@@ -41,7 +41,7 @@ public class Card1210_072 extends AbstractStarfighter {
     public Card1210_072() {
         super(Side.DARK, 2, 1, 1, null, 4, null, 3, "Black 2", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
         setVirtualSuffix(true);
-        setLore("TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithels' young son, Rejili.");
+        setLore("TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithel's young son, Rejlii.");
         setGameText("May add 1 pilot. During your deploy phase, may take one Pride Of The Empire into hand from Reserve Deck; reshuffle. All Wings Report In and Organized Attack are canceled. While DS-61-2 piloting, immune to attrition < 5.");
         addPersona(Persona.BLACK_2);
         addModelType(ModelType.TIE_LN);

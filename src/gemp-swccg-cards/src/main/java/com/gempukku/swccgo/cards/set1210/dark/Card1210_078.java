@@ -36,7 +36,7 @@ import java.util.List;
 public class Card1210_078 extends AbstractCombatVehicle {
     public Card1210_078() {
         super(Side.DARK, 1, 7, 5, 7, null, 1, 7, "Cyclone 1", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
-        setLore("Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar t23 heat dissipation units.");
+        setLore("Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar z23 heat dissipation units.");
         setGameText("Power +1 for each Sandtrooper present. Permanent pilots provide total ability of 2. May add 7 passengers. Once per game, may deploy a vehicle site or vehicle weapon aboard from Reserve Deck; reshuffle. Immune to attrition < 4.");
         addModelType(ModelType.AT_AT);
         addIcons(Icon.SPECIAL_EDITION, Icon.SCOMP_LINK);

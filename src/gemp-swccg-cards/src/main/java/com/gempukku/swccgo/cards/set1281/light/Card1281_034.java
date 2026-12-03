@@ -37,7 +37,7 @@ import java.util.List;
 public class Card1281_034 extends AbstractNormalEffect {
     public Card1281_034() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, "Scoundrel's Bravado", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
-        setLore("");
+        setLore("Imperial troops with strict orders are often caught off-guard by innovative Rebel ambushes, sneak attacks, or sabotage efforts.");
         setGameText("Deploy from under Scoundrel's Luck on a scoundrel. Scoundrel (or starship they pilot) is defense value +2 and immune to attrition <5 (or adds 2 to immunity). Once per turn may lose 1 Force to add a battle destiny anywhere (you draw no more than two battle destiny there).");
         addIcons(Icon.SCOUNDREL);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);

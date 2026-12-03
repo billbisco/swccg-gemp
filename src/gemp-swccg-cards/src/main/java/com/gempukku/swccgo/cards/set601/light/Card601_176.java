@@ -37,7 +37,7 @@ import java.util.List;
 public class Card601_176 extends AbstractNormalEffect {
     public Card601_176() {
         super(Side.LIGHT, 2, PlayCardZoneOption.ATTACHED, "We'll Take The Long Way", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
-        setLore("Actions borne of the love of one's planet can heavily outweigh those generated from simple battle orders.");
+        setLore("Actions borne of the love for one's planet can heavily outweigh those generated from simple battle orders.");
         setGameText("Deploy on a site. Your Republic characters may deploy here regardless of Objective deployment restrictions. Once per turn, if you just deployed a Republic character to an interior Naboo site, retrieve a non-character card into hand. (Immune to Alter.)");
         addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.LEGACY_BLOCK_5);

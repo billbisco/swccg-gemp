@@ -40,6 +40,7 @@ public class Card1281_032 extends AbstractNormalEffect {
     public Card1281_032() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, "Imperial Navigation Charts", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_8_1, Rarity.V);
         setGameText("Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, 'steal' this Effect (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter.)");
+        setLore("Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.");
         addImmuneToCardTitle(Title.Alter);
     }
 

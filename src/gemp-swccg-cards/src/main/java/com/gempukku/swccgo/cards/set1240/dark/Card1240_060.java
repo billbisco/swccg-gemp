@@ -32,7 +32,7 @@ import java.util.List;
 public class Card1240_060 extends AbstractCapitalStarship {
     public Card1240_060() {
         super(Side.DARK, 3, 6, 5, 4, null, 3, 6, "Katana", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
-        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.");
+        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.");
         setGameText("May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.");
         addIcons(Icon.PREMIUM, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.LEGACY_BLOCK_4);
         addModelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER);

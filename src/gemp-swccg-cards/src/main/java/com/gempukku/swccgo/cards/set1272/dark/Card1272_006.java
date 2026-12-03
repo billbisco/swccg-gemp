@@ -42,7 +42,7 @@ import java.util.List;
 public class Card1272_006 extends AbstractNormalEffect {
     public Card1272_006() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Trophy Of A Bounty Hunter", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_2, Rarity.V);
-        setLore("The Abyssins are known for their regenerative abilities. Jabba keeps several statue heads of Abyssin creatures on his repulsor sled.");
+        setLore("The Abyssins are known for their regenerative abilities. Jabba keeps several statue heads of Abyssin creatures on his repulsorsled.");
         setGameText("Deploy on table. Whenever opponent's card hit by your bounty hunter leaves table, stack it here face down. Your bounty hunters are power and defense value +X, where X = number of cards stacked here. Once per game, may deploy Desilijic Tattoo or Jabba's Influence from Reserve Deck; reshuffle. (Immune to Alter.)");
         addIcons(Icon.JABBAS_PALACE);
         addImmuneToCardTitle(Title.Alter);

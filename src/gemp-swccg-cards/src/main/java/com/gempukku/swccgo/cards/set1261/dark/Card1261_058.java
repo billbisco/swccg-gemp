@@ -27,7 +27,7 @@ public class Card1261_058 extends AbstractCombatVehicle {
         addKeywords(Keyword.ENCLOSED);
         setPilotCapacity(1);
         setPassengerCapacity(6);
-        setLore("Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offense thrust and unload troops to hold it. Enclosed.");
+        setLore("Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offensive thrust and unload troops to hold it. Enclosed.");
         setGameText("May add 1 pilot and 6 passengers. Permanent pilot provides ability of 2. When deployed, may deploy a non-pilot Imperial warrior aboard (for free). Immune to attrition < 4.");
     }
 
