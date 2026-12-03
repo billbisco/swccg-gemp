@@ -63233,7 +63233,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "lore": "One of numerous vehicle computer operation droids, manufactured by Industrial Automation. This unit, R4-E1, is a companion of BoShek. Rambunctious. Fiercely independent.",
+    "lore": "One of numerous vehicle computer operation droids, manufactured by Industrial Automaton. This unit, R4-E1, is a companion of BoShek. Rambunctious. Fiercely independent.",
     "gameText": "While aboard a non-creature vehicle, adds 1 to power, maneuver and landspeed. May drive transport vehicles.",
     "deployCost": 1.0,
     "destiny": 4.0,
@@ -123594,7 +123594,7 @@
     "cardTypes": [
       "DEVICE"
     ],
-    "lore": "Popular R2 astromech accessory manufactured by Industrial Automation. Can monitor radiation levels and detect nearby lifeforms.",
+    "lore": "Popular R2 astromech accessory manufactured by Industrial Automaton. Can monitor radiation levels and detect nearby lifeforms.",
     "gameText": "Deploy on any R-unit droid. Your character present may move as a 'react' from a creature attack. Also, adds 3 to search party destiny draws at same and adjacent sites.",
     "destiny": 6.0,
     "credits": 0,

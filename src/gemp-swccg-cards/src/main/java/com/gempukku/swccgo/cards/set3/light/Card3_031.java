@@ -27,7 +27,7 @@ import java.util.List;
 public class Card3_031 extends AbstractCharacterDevice {
     public Card3_031() {
         super(Side.LIGHT, 6, "R2 Sensor Array", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.C2);
-        setLore("Popular R2 astromech accessory manufactured by Industrial Automation. Can monitor radiation levels and detect nearby lifeforms.");
+        setLore("Popular R2 astromech accessory manufactured by Industrial Automaton. Can monitor radiation levels and detect nearby lifeforms.");
         setGameText("Deploy on any R-unit droid. Your character present may move as a 'react' from a creature attack. Also, adds 3 to search party destiny draws at same and adjacent sites.");
         addIcons(Icon.HOTH);
         addKeywords(Keyword.DEVICE_THAT_DEPLOYS_ON_DROIDS, Keyword.DEPLOYS_ON_CHARACTERS);
