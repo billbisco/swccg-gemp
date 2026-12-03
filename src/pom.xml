@@ -27,6 +27,17 @@
         <java.version>21</java.version>
     </properties>
 
+    <profiles>
+        <!-- The new Angular front end (swccg-guild/work#1460): mvn -Pfrontend install builds it into
+             gemp-swccg-async/src/main/web/ng/. Off by default, so the normal build and deploy are unchanged. -->
+        <profile>
+            <id>frontend</id>
+            <modules>
+                <module>gemp-swccg-frontend</module>
+            </modules>
+        </profile>
+    </profiles>
+
     <build>
         <pluginManagement>
             <plugins>

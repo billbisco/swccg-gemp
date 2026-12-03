@@ -71,3 +71,10 @@ database/*
 /.vs
 .local/*
 .vscode/*
+
+# New Angular front end (swccg-guild/work#1460): build output and the Node that Maven downloads
+src/gemp-swccg-async/src/main/web/ng/
+src/gemp-swccg-frontend/node/
+src/gemp-swccg-frontend/node_modules/
+!src/gemp-swccg-frontend/package.json
+!src/gemp-swccg-frontend/package-lock.json
