@@ -1620,6 +1620,8 @@ var GameAnimations = Class.extend({
             function (next) {
                 if (!that.game.replayMode && that.game.startTimerTick)
                     that.game.startTimerTick();
+                // The decision now on screen: only an answer for this id is sent (swccg-guild/work#1485).
+                that.game.pendingDecisionId = decision.getAttribute("id");
                 var decisionType = decision.getAttribute("decisionType");
                 if (decisionType == "EMPTY") {
                     that.game.emptyDecision(decision);

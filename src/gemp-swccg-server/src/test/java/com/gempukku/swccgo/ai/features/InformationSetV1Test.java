@@ -363,6 +363,28 @@ public class InformationSetV1Test {
     }
 
     @Test
+    public void everyRevealOfAGameIsRecordedNotOnlyTheFirst() {
+        // swccg-guild/work#1485: decisions used to all be numbered 1, so the tracker skipped every reveal after the
+        // first as an already-seen decision. Each decision now has its own id.
+        InformationSetTracker tracker = new InformationSetTracker(LIGHT);
+        InformationSetGameStateListener listener = new InformationSetGameStateListener(tracker);
+        for (int i = 0; i < 3; i++) {
+            PhysicalCard oppHand = mockCard("opp_bp_" + i, "Opponent card " + i, CardCategory.INTERRUPT,
+                    Side.DARK, DARK, Zone.HAND, 5f);
+            ArbitraryCardsSelectionDecision shown = new ArbitraryCardsSelectionDecision(
+                    "Opponent's hand", Collections.singletonList(oppHand), Collections.<PhysicalCard>emptyList(), 0, 0) {
+                @Override
+                public void decisionMade(String result) throws DecisionResultInvalidException {
+                }
+            };
+            listener.decisionRequired(LIGHT, shown);
+            // The same decision shown again (a re-send) is still read only once.
+            listener.decisionRequired(LIGHT, shown);
+        }
+        assertEquals(3, tracker.opponentRevealedSize());
+    }
+
+    @Test
     public void revealedSabaccHandIsRecordedAndUnrevealedSabaccIsNot() {
         InformationSetTracker tracker = new InformationSetTracker(LIGHT);
         InformationSetGameStateListener listener = new InformationSetGameStateListener(tracker);
