@@ -40150,6 +40150,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
     "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, 'steal' this Effect (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
@@ -40219,7 +40220,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "",
+    "lore": "Imperial troops with strict orders are often caught off-guard by innovative Rebel ambushes, sneak attacks, or sabotage efforts.",
     "gameText": "Deploy from under Scoundrel's Luck on a scoundrel. Scoundrel (or starship they pilot) is defense value +2 and immune to attrition <5 (or adds 2 to immunity). Once per turn may lose 1 Force to add a battle destiny anywhere (you draw no more than two battle destiny there).",
     "destiny": 3.0,
     "credits": 0,
@@ -115778,6 +115779,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
     "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, 'steal' this Effect (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
@@ -116189,6 +116191,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
     "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, may 'steal' (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter).",
     "destiny": 3.0,
     "credits": 0,
@@ -116712,6 +116715,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
     "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, 'steal' this Effect (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
@@ -116817,6 +116821,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
     "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, 'steal' this Effect (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
@@ -134240,7 +134245,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Actions borne of the love of one's planet can heavily outweigh those generated from simple battle orders.",
+    "lore": "Actions borne of the love for one's planet can heavily outweigh those generated from simple battle orders.",
     "gameText": "Deploy on a site. Your Republic characters may deploy here regardless of Objective deployment restrictions. Once per turn, if you just deployed a Republic character to an interior Naboo site, retrieve a non-character card into hand. (Immune to Alter.)",
     "destiny": 2.0,
     "credits": 0,

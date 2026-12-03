@@ -3504,7 +3504,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
-    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithels' young son, Rejili.",
+    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithel's young son, Rejlii.",
     "gameText": "May add 1 pilot. During your deploy phase, may take one Pride Of The Empire into hand from Reserve Deck; reshuffle. All Wings Report In and Organized Attack are canceled. While DS-61-2 piloting, immune to attrition < 5.",
     "deployCost": 1.0,
     "destiny": 2.0,
@@ -23550,7 +23550,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
-    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithels' young son, Rejili.",
+    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithel's young son, Rejlii.",
     "gameText": "May add 1 pilot. During your deploy phase, may take one Pride Of The Empire into hand from Reserve Deck; reshuffle. All Wings Report In and Organized Attack are canceled. While DS-61-2 piloting, immune to attrition < 5.",
     "deployCost": 1.0,
     "destiny": 2.0,
@@ -23826,7 +23826,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar t23 heat dissipation units.",
+    "lore": "Enclosed armored transport adapted for hot climates by replacing tertiary weapons systems with additional Sienar z23 heat dissipation units.",
     "gameText": "Power +1 for each Sandtrooper present. Permanent pilots provide total ability of 2. May add 7 passengers. Once per game, may deploy a vehicle site or vehicle weapon aboard from Reserve Deck; reshuffle. Immune to attrition < 4.",
     "deployCost": 7.0,
     "destiny": 1.0,
@@ -31767,7 +31767,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -35344,7 +35344,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offense thrust and unload troops to hold it. Enclosed.",
+    "lore": "Staffed by an experienced crew. Blizzard 4's role in all engagements is to seek out new terrain uncovered by the initial offensive thrust and unload troops to hold it. Enclosed.",
     "gameText": "May add 1 pilot and 6 passengers. Permanent pilot provides ability of 2. When deployed, may deploy a non-pilot Imperial warrior aboard (for free). Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 2.0,
@@ -38386,7 +38386,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Abyssins are known for their regenerative abilities. Jabba keeps several statue heads of Abyssin creatures on his repulsor sled.",
+    "lore": "The Abyssins are known for their regenerative abilities. Jabba keeps several statue heads of Abyssin creatures on his repulsorsled.",
     "gameText": "Deploy on table. Whenever opponent's card hit by your bounty hunter leaves table, stack it here face down. Your bounty hunters are power and defense value +X, where X = number of cards stacked here. Once per game, may deploy Desilijic Tattoo or Jabba's Influence from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
@@ -63592,7 +63592,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
-    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithels' young son, Rejili.",
+    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithel's young son, Rejlii.",
     "gameText": "May add 1 pilot. Must have pilot aboard to use power, maneuver or hyperspeed.",
     "deployCost": 1.0,
     "destiny": 2.0,
@@ -65681,7 +65681,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
-    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithels' young son, Rejili.",
+    "lore": "TIE/ln assigned to pilot DS-61-2. Has 27 'flames' on cockpit, one for each Rebel kill. Control yoke has a holo of Mithel's young son, Rejlii.",
     "gameText": "May add 1 pilot. During your deploy phase, may [upload] one Pride Of The Empire. During battle, All Wings Report In and Organized Attack are canceled. While DS-61-2 piloting, immune to attrition < 5.",
     "deployCost": 1.0,
     "destiny": 2.0,
@@ -96702,7 +96702,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and Immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -97659,7 +97659,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -98600,7 +98600,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
