@@ -46,6 +46,16 @@ public class ClassicSignInClosedTests {
     }
 
     @Test
+    public void TestAccountFormOnlyLoadsWhenTheServerSaysSo() throws IOException {
+        //test5 (#1476): index.html loads js/test-accounts.js only after GET /testAccounts succeeds (Test server only).
+        String index = read("web/index.html");
+        int probe = index.indexOf("GEMP_SERVER + \"/testAccounts\"");
+        assertTrue(probe > 0, "index.html must ask /testAccounts first");
+        assertTrue(index.indexOf("$.getScript(\"js/test-accounts.js\")", probe) > probe, "form must load only after the check");
+        assertTrue(Files.exists(MAIN.resolve("web/js/test-accounts.js")));
+    }
+
+    @Test
     public void TestAccountsAreOffByDefault() throws IOException {
         //test4 (#1476): test-only accounts default to off, so Play (which never sets TEST_ACCOUNTS_ENABLED) keeps 404.
         String props = Files.readString(Paths.get("..", "gemp-swccg-common", "src", "main", "resources", "gemp-swccg.properties"),

@@ -105,33 +105,11 @@
             testAccountForm();
         }
 
-        // #1476: on the Test server only (the server answers /testAccounts there, 404 elsewhere), a simple
-        // name + password form for agents and testers. Play never shows it.
+        // #1476: on the Test server only (the server answers /testAccounts there, 404 elsewhere), load the
+        // simple name + password form for agents and testers from js/test-accounts.js. Play never loads it.
         function testAccountForm() {
             $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
-                success: function () {
-                    var box = $("<div id='testAccountBox'><p><b>Test server accounts</b> (test.swccg.com only)</p></div>");
-                    var name = $("<input type='text' id='testLogin' placeholder='Name' autocomplete='username'>");
-                    var pass = $("<input type='password' id='testPassword' placeholder='Password (10+ characters)' autocomplete='current-password'>");
-                    var msg = $("<div class='testAccountMsg'></div>");
-                    function send(path) {
-                        msg.text("");
-                        $.ajax({ type: "POST", url: GEMP_SERVER + path, cache: false,
-                            data: { login: name.val(), password: pass.val() },
-                            success: function () { window.location.replace("hall.html"); },
-                            error: function (xhr) {
-                                msg.text(path === "/register"
-                                    ? "Couldn't create that account (" + xhr.status + "): " + (xhr.responseText || "name taken or password too short.")
-                                    : "Sign-in failed (" + xhr.status + ").");
-                            }
-                        });
-                    }
-                    var signIn = $("<button>Sign in</button>").button().click(function () { send("/login"); });
-                    var create = $("<button>Create test account</button>").button().click(function () { send("/register"); });
-                    box.append(name).append(" ").append(pass).append("<br/>").append(signIn).append(" ").append(create).append(msg);
-                    $(".interaction").append(box);
-                    $(".centerContainer").center();
-                }
+                success: function () { $.getScript("js/test-accounts.js"); }
             });
         }
 
