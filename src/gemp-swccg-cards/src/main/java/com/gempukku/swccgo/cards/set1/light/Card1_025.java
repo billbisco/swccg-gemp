@@ -30,7 +30,7 @@ import java.util.List;
 public class Card1_025 extends AbstractDroid {
     public Card1_025() {
         super(Side.LIGHT, 4, 1, 1, 3, "R4-E1 (Arfour-Eeone)", Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("One of numerous vehicle computer operation droids, manufactured by Industrial Automation. This unit, R4-E1, is a companion of BoShek. Rambunctious. Fiercely independent.");
+        setLore("One of numerous vehicle computer operation droids, manufactured by Industrial Automaton. This unit, R4-E1, is a companion of BoShek. Rambunctious. Fiercely independent.");
         setGameText("While aboard a non-creature vehicle, adds 1 to power, maneuver and landspeed. May drive transport vehicles.");
         addModelType(ModelType.VEHICLE);
     }
