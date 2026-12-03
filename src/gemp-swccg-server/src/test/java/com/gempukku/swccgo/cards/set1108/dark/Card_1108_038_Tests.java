@@ -86,9 +86,7 @@ public class Card_1108_038_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(barge));
         scn.DSPlayCard(barge);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertAtLocation(site, barge);
     }

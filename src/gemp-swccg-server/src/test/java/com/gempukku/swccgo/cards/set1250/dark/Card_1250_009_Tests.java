@@ -106,7 +106,7 @@ public class Card_1250_009_Tests {
         var before = scn.GetDSLifeForceRemaining();
         assertTrue(scn.DSCardActionAvailable(keder, LOSE));
         scn.DSUseCardAction(keder, LOSE);
-        if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target);
+        scn.DSChooseCard(target);
         scn.PassAllResponses();
         scn.DSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();

@@ -144,7 +144,7 @@ public class Card_1250_023_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);assertEquals(4,scn.GetAbility(scn.GetDSCard("jabba")));
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("guard"));scn.DSPlayCard(scn.GetDSCard("alter"));
         scn.DSChooseCard(scn.GetLSCard("controlEffect"));
-        if(scn.DSHasCardChoiceAvailable(scn.GetDSCard("jabba")))scn.DSChooseCard(scn.GetDSCard("jabba"));
+        scn.DSChooseCard(scn.GetDSCard("jabba"));
         scn.PassAllResponses();
         // Guard's printed 3 is below ability4; an incorrect generic +1 would make Alter fail.
         assertInZone(Zone.USED_PILE,scn.GetDSCard("guard"));assertInZone(Zone.LOST_PILE,scn.GetLSCard("controlEffect"));

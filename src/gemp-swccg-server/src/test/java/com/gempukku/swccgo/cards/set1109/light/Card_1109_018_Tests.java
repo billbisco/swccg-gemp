@@ -84,12 +84,9 @@ public class Card_1109_018_Tests {
         assertTrue(scn.LSCardPlayAvailable(rapid, "Deploy Rebel scout from Reserve Deck"));
         scn.LSPlayCard(rapid, "Deploy Rebel scout from Reserve Deck");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card")) {
-            scn.LSChooseCard(delevar);
-        }
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSExpectDecision("Choose card");
+        scn.LSChooseCard(delevar);
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertAtLocation(site, delevar);
     }

@@ -186,9 +186,7 @@ public class Card_1283_003_Tests {
         assertFalse(scn.HasKeyword(valarian, Keyword.HEROIC));
         assertTrue(scn.DSCardActionAvailable(valarian, "Heroic")); //test1
         scn.DSUseCardAction(valarian, "Heroic");
-        if (scn.DSHasCardChoiceAvailable(valarian)) {
-            scn.DSChooseCard(valarian);
-        }
+        scn.DSChooseCard(valarian);
         scn.PassAllResponses();
         assertTrue(scn.HasKeyword(valarian, Keyword.HEROIC)); //test2
         if (scn.LSGetDecision() != null) {

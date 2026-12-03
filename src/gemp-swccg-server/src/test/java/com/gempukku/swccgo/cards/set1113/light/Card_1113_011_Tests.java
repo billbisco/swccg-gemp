@@ -97,12 +97,8 @@ public class Card_1113_011_Tests {
 
         assertTrue(scn.LSCardActionAvailable(post, "Relocate a leader here to a site you occupy"));
         scn.LSUseCardAction(post, "Relocate a leader here to a site you occupy");
-        if (scn.LSHasCardChoiceAvailable(leia)) {
-            scn.LSChooseCard(leia);
-        }
-        if (scn.LSHasCardChoiceAvailable(occupied)) {
-            scn.LSChooseCard(occupied);
-        }
+        scn.LSChooseCard(leia);
+        scn.LSChooseCard(occupied);
         scn.PassAllResponses();
 
         assertAtLocation(occupied, leia);

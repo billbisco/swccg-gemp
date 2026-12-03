@@ -82,9 +82,7 @@ public class Card_1220_063_Tests {
         scn.DSPlayCard(telemetry, "Take Probe Droid into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(probe)) {
-            scn.DSChooseCard(probe);
-        }
+        scn.DSChooseCard(probe);
         scn.PassAllResponses();
         assertInHand(probe);
         assertInZone(Zone.USED_PILE, telemetry);

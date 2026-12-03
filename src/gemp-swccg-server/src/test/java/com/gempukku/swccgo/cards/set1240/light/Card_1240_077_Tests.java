@@ -148,7 +148,7 @@ public class Card_1240_077_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(site);
         scn.PrepareDSDestiny(4);
         scn.DSUseCardAction(blaster, "Fire Imperial Blaster");
-        if (scn.DSHasCardChoiceAvailable(han)) scn.DSChooseCard(han);
+        scn.DSChooseCard(han);
         scn.PassAllResponses();
         assertEquals(!armored, han.isHit());
     }
@@ -250,8 +250,8 @@ public class Card_1240_077_Tests {
         if (scn.AwaitingDSControlPhaseActions()) scn.DSPass();
         scn.PrepareLSDestiny(3);
         scn.LSPlayCard(alter, "Draw destiny to cancel Effect");
-        if (scn.LSHasCardChoiceAvailable(effect)) scn.LSChooseCard(effect);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.LSChooseCard(effect);
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
         assertInZone(opposingQualifier ? Zone.SIDE_OF_TABLE : Zone.LOST_PILE, effect);
     }

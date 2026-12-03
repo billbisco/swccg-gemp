@@ -67,6 +67,38 @@ public interface Decisions extends GameProperties, TestBase  {
      * @param text The text snippet to search for.
      * @return False if the given player has no current decisions or if the current decision does not contain the given text.
      */
+    /**
+     * Asserts that the Dark Side player is currently presented with a decision containing the given text. Use this
+     * instead of {@code if (scn.DSDecisionAvailable(text)) ...}: a test that only acts when the prompt happens to
+     * appear passes whether or not the card works (swccg-guild/work#1438 rule 12).
+     * @param text The text snippet the pending decision must contain.
+     */
+    default void DSExpectDecision(String text) { ExpectDecision(DS, text); }
+    /**
+     * Asserts that the Light Side player is currently presented with a decision containing the given text.
+     * See {@link #DSExpectDecision(String)}.
+     * @param text The text snippet the pending decision must contain.
+     */
+    default void LSExpectDecision(String text) { ExpectDecision(LS, text); }
+    /**
+     * Asserts that the given player is currently presented with a decision containing the given text, failing with
+     * the decision that is actually pending (if any) so a broken card is easy to diagnose.
+     */
+    default void ExpectDecision(String playerID, String text) {
+        if (!DecisionAvailable(playerID, text))
+            throw new AssertionError("Expected " + playerID + " to have a decision containing \"" + text + "\" but "
+                    + DescribeDecision(playerID));
+    }
+    /**
+     * @return A short description of the given player's pending decision, for failure messages.
+     */
+    default String DescribeDecision(String playerID) {
+        AwaitingDecision ad = GetAwaitingDecision(playerID);
+        if (ad == null)
+            return "they have no pending decision";
+        return "the pending decision is \"" + ad.getText() + "\" (" + ad.getDecisionType() + ")";
+    }
+
     default boolean DecisionAvailable(String playerID, String text)
     {
         AwaitingDecision ad = GetAwaitingDecision(playerID);

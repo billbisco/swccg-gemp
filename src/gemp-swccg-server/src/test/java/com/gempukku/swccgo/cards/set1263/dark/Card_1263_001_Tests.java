@@ -67,7 +67,7 @@ public class Card_1263_001_Tests {
         scn.DSActivateForceCheat(4);
         int force = scn.GetDSForcePileCount();
         scn.DSDeployCard(blaster);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard(on))) scn.DSChooseCard(scn.GetDSCard(on));
+        scn.DSChooseCard(scn.GetDSCard(on));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard(on), blaster));
         return force - scn.GetDSForcePileCount();
@@ -100,7 +100,7 @@ public class Card_1263_001_Tests {
         assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));
         scn.PrepareDSDestiny(6);
         scn.DSUseCardAction(blaster, "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         scn.PassForceUseResponses();
         scn.PassResponses("Fire ");
         scn.PassDestinyDrawResponses();

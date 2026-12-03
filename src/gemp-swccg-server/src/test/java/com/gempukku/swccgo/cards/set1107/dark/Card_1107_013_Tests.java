@@ -105,9 +105,7 @@ public class Card_1107_013_Tests {
                 scn.DSGetADParam("cardId") != null
                         && scn.DSCardPlayAvailable(brief, "Prevent opponent from controlling a location"));
         scn.DSPlayCard(brief, "Prevent opponent from controlling a location");
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, brief);
     }

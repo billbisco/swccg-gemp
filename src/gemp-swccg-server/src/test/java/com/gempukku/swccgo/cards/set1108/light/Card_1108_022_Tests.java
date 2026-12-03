@@ -74,9 +74,7 @@ public class Card_1108_022_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(mask));
         scn.LSPlayCard(mask);
-        if (scn.LSHasCardChoiceAvailable(farm)) {
-            scn.LSChooseCard(farm);
-        }
+        scn.LSChooseCard(farm);
         scn.PassAllResponses();
         assertInZone(Zone.ATTACHED, mask);
     }

@@ -161,9 +161,8 @@ public class Card_1291_048_Tests {
         scn.DSInitiateBattle(site);
         Vb91LightTestSupport.reach(scn, () -> Vb91LightTestSupport.dsAction(scn, saber, "Fire"));
         scn.DSUseCardAction(saber, "Fire");
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(voolvif);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(voolvif);
         scn.PrepareDSDestiny(6);
     }
 

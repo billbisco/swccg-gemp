@@ -116,10 +116,9 @@ public class Card_1283_029_Tests {
         assertTrue(scn.LSCardActionAvailable(saber, "lose 1 Force"));
         scn.LSUseCardAction(saber, "lose 1 Force");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
+        scn.PassAllResponses();
         assertEquals(dsLifeForce - 1, scn.GetDSLifeForceRemaining());
         if (scn.DSAnyDecisionsAvailable()) {
             scn.DSPass();

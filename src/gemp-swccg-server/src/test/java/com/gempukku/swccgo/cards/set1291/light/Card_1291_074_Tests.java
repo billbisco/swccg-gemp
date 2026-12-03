@@ -133,9 +133,7 @@ public class Card_1291_074_Tests {
         scn.DSInitiateBattle(clouds);
         assertTrue(scn.LSCardPlayAvailable(gunship));
         scn.LSPlayCard(gunship);
-        if (scn.LSHasCardChoiceAvailable(clouds)) {
-            scn.LSChooseCard(clouds);
-        }
+        scn.LSChooseCard(clouds);
         scn.PassAllResponses();
         assertAtLocation(clouds, gunship);
     }

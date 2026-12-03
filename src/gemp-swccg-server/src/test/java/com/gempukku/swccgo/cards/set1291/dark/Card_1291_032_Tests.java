@@ -97,9 +97,7 @@ public class Card_1291_032_Tests {
         int forceBefore = scn.GetDSForcePileCount();
         assertTrue(scn.DSDeployAvailable(hailfire));
         scn.DSDeployCard(hailfire);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(scn.CardsAtLocation(site, hailfire));
         assertEquals(forceBefore - 3, scn.GetDSForcePileCount());
@@ -116,9 +114,7 @@ public class Card_1291_032_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         int forceBefore = scn.GetDSForcePileCount();
         scn.DSDeployCard(hailfire);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(scn.CardsAtLocation(site, hailfire));
         assertEquals(forceBefore - 4, scn.GetDSForcePileCount());

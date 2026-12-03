@@ -251,7 +251,8 @@ public interface Choices extends Decisions {
      * @param card The card to pick.
      */
     default void DSChooseCard(PhysicalCardImpl card) {
-        assertTrue("Card choice unavailable",DSHasCardChoiceAvailable(card));
+        if (!DSHasCardChoiceAvailable(card))
+            throw new AssertionError("Card choice unavailable for Dark Side: " + card.getTitle() + "; " + DescribeDecision(DS));
         DSChooseCards(card);
     }
     /**
@@ -259,7 +260,8 @@ public interface Choices extends Decisions {
      * @param card The card to pick.
      */
     default void LSChooseCard(PhysicalCardImpl card) {
-        assertTrue("Card choice unavailable",LSHasCardChoiceAvailable(card));
+        if (!LSHasCardChoiceAvailable(card))
+            throw new AssertionError("Card choice unavailable for Light Side: " + card.getTitle() + "; " + DescribeDecision(LS));
         LSChooseCards(card);
     }
 

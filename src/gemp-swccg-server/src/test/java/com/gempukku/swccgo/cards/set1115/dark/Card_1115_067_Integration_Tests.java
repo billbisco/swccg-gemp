@@ -131,8 +131,8 @@ public class Card_1115_067_Integration_Tests {
         assertTrue(scn.DSCardPlayAvailable(interrupt, "Initiate epic duel"));
         scn.DSPlayCard(interrupt, "Initiate epic duel");
         scn.DSChooseCard(obi);
-        if (scn.DSDecisionAvailable("Choose Vader"))
-            scn.DSChooseCard(duelist);
+        scn.DSExpectDecision("Choose Vader");
+        scn.DSChooseCard(duelist);
         scn.PassAllResponses();
         scn.PassAllResponses();
         scn.PassAllResponses();
@@ -222,10 +222,9 @@ public class Card_1115_067_Integration_Tests {
         int before = scn.GetLSLifeForceRemaining();
         scn.DSPlayCard(interrupt, "Make opponent lose Force (Maul or Mara Jade: 2)");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose Force to lose")) {
-            scn.LSPayRemainingForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
         assertEquals(before - 2, scn.GetLSLifeForceRemaining());
         assertInZone(Zone.LOST_PILE, interrupt);
     }

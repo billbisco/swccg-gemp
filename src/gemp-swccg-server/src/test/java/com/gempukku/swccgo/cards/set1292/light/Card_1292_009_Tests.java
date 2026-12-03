@@ -156,9 +156,8 @@ public class Card_1292_009_Tests {
         assertTrue(scn.LSCardActionAvailable(jan, "Fire"));
         scn.PrepareLSDestiny(destiny);
         scn.LSUseCardAction(jan, "Fire");
-        if (scn.LSDecisionAvailable("Choose target")) {
-            scn.LSChooseCard(motti);
-        }
+        scn.LSExpectDecision("Choose target");
+        scn.LSChooseCard(motti);
         scn.PassAllResponses();
         // initiating the battle cost 1 Force; firing is free
         assertEquals(force - 1, scn.GetLSForcePileCount());

@@ -85,9 +85,8 @@ public class Card_1291_066_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(hunt));
         scn.LSDeployCard(hunt);
-        if (scn.LSDecisionAvailable("Choose")) {
-            scn.LSChooseCard(begun);
-        }
+        scn.LSExpectDecision("Choose");
+        scn.LSChooseCard(begun);
         PassAllResponsesThroughDuel(scn);
         assertTrue(scn.IsAttachedTo(begun, hunt));
     }
@@ -221,9 +220,8 @@ public class Card_1291_066_Tests {
         var vader = scn.GetDSCard("vader");
         SetUpDuel(scn, "obi", "vader");
         Duel(scn, 6, 5);
-        if (scn.LSDecisionAvailable("Do you want to take")) {
-            scn.LSChooseNo();
-        }
+        scn.LSExpectDecision("Do you want to take");
+        scn.LSChooseNo();
         PassAllResponsesThroughDuel(scn);
         assertTrue(scn.IsStackedOn(hunt, vader));
     }
@@ -283,9 +281,8 @@ public class Card_1291_066_Tests {
         }
         assertTrue(seenDuringDuel);
         PassAllResponsesThroughDuel(scn);
-        if (scn.LSDecisionAvailable("Do you want to take")) {
-            scn.LSChooseNo();
-        }
+        scn.LSExpectDecision("Do you want to take");
+        scn.LSChooseNo();
         PassAllResponsesThroughDuel(scn);
         // Only until the end of the duel
         assertFalse(huntMayNotCancelDestinyModifierActive(scn));
@@ -334,9 +331,8 @@ public class Card_1291_066_Tests {
         var vader2 = scn.GetDSCard("vader2");
         SetUpDuel(scn, "anakin", "vader");
         Duel(scn, 6, 5);
-        if (scn.LSDecisionAvailable("Do you want to take")) {
-            scn.LSChooseNo();
-        }
+        scn.LSExpectDecision("Do you want to take");
+        scn.LSChooseNo();
         PassAllResponsesThroughDuel(scn);
         assertTrue(scn.IsStackedOn(hunt, scn.GetDSCard("vader")));
 
@@ -345,9 +341,8 @@ public class Card_1291_066_Tests {
         scn.EnsureDSForcePile(10);
         assertTrue(scn.DSDeployAvailable(vader2));
         scn.DSDeployCard(vader2);
-        if (scn.DSDecisionAvailable("Choose where to deploy")) {
-            scn.DSChooseCard(scn.GetDSStartingLocation());
-        }
+        scn.DSExpectDecision("Choose where to deploy");
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         PassAllResponsesThroughDuel(scn);
 
         assertTrue(hunt.getZone() == Zone.USED_PILE || hunt.getZone() == Zone.TOP_OF_USED_PILE);
@@ -360,18 +355,16 @@ public class Card_1291_066_Tests {
         var trooper = scn.GetDSCard("trooper");
         SetUpDuel(scn, "anakin", "vader");
         Duel(scn, 6, 5);
-        if (scn.LSDecisionAvailable("Do you want to take")) {
-            scn.LSChooseNo();
-        }
+        scn.LSExpectDecision("Do you want to take");
+        scn.LSChooseNo();
         PassAllResponsesThroughDuel(scn);
 
         scn.MoveCardsToDSHand(trooper);
         PassToDarkSideDeployPhase(scn);
         scn.EnsureDSForcePile(10);
         scn.DSDeployCard(trooper);
-        if (scn.DSDecisionAvailable("Choose where to deploy")) {
-            scn.DSChooseCard(scn.GetDSStartingLocation());
-        }
+        scn.DSExpectDecision("Choose where to deploy");
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         PassAllResponsesThroughDuel(scn);
 
         assertTrue(scn.IsStackedOn(hunt, scn.GetDSCard("vader")));

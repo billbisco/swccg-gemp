@@ -82,8 +82,7 @@ public class Card_1261_036_Tests {
                 fail("No site drain response: DS=" + ds + ", LS=" + ls);
         }
         scn.DSUseCardAction(card);
-        if (scn.DSHasCardChoiceAvailable(site))
-            scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertSame(site, card.getAttachedTo());
         assertFalse(scn.IsActiveForceDrain());
@@ -145,8 +144,7 @@ public class Card_1261_036_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("failure"), TARGET_DROID));
         scn.DSUseCardAction(scn.GetDSCard("failure"), TARGET_DROID);
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("artoo")))
-            scn.DSChooseCard(scn.GetLSCard("artoo"));
+        scn.DSChooseCard(scn.GetLSCard("artoo"));
         scn.PassAllResponses();
     }
 

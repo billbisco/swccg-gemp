@@ -84,7 +84,8 @@ public class Card_1250_034_Tests {
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("political"));
         scn.MoveCardsToHand(bail); scn.LSActivateForceCheat(6); scn.SkipToLSTurn(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount(); scn.LSDeployCard(bail); scn.LSChooseCard(scn.GetLSStartingLocation()); scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card to be lost")) { scn.LSChooseCard(scn.GetLSCard("senator")); scn.PassAllResponses(); }
+        scn.LSExpectDecision("Choose card to be lost");
+        scn.LSChooseCard(scn.GetLSCard("senator")); scn.PassAllResponses(); 
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("senator")));
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("political")));
         assertEquals(force - 2, scn.GetLSForcePileCount());

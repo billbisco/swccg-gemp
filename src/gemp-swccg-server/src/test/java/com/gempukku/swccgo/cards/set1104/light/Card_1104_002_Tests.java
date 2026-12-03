@@ -88,9 +88,8 @@ public class Card_1104_002_Tests {
         scn.DSPass();
         scn.SkipToPowerSegment();
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("battle destiny")) {
-            scn.LSChooseYes();
-        }
+        scn.LSExpectDecision("battle destiny");
+        scn.LSChooseYes();
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
         for (int i = 0; i < 12; i++) {

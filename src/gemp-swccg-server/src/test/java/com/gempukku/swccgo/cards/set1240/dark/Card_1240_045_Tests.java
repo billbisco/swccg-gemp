@@ -121,8 +121,8 @@ public class Card_1240_045_Tests {
         var womp = scn.GetDSCard("womp");
         var luke = scn.GetLSCard("luke");
         scn.DSPlayCard(letspass, "Have ferocious creature attack");
-        if (scn.DSHasCardChoiceAvailable(womp)) scn.DSChooseCard(womp);
-        if (scn.DSHasCardChoiceAvailable(luke)) scn.DSChooseCard(luke);
+        scn.DSChooseCard(womp);
+        scn.DSChooseCard(luke);
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.gameState().isDuringAttack(), 10);
         assertTrue(Block4DarkTestSupport.describe(scn), scn.gameState().isDuringAttack());
         Block4DarkTestSupport.advanceUntil(scn, () -> !scn.gameState().isDuringAttack(), 60);

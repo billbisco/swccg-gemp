@@ -191,9 +191,7 @@ public class Card_1272_016_Tests {
         scn.MoveCardsToLSHand(luke);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(luke);
-        if (scn.LSHasCardChoiceAvailable(camp)) {
-            scn.LSChooseCard(camp);
-        }
+        scn.LSChooseCard(camp);
         scn.PassAllResponses();
 
         assertEquals(Title.Hunt_Down_And_Destroy_The_Jedi, hunt.getBlueprint().getTitle());
@@ -223,9 +221,7 @@ public class Card_1272_016_Tests {
         scn.MoveCardsToLSHand(luke);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(luke);
-        if (scn.LSHasCardChoiceAvailable(camp)) {
-            scn.LSChooseCard(camp);
-        }
+        scn.LSChooseCard(camp);
         scn.PassAllResponses();
 
         assertEquals(Title.Their_Fire_Has_Gone_Out_Of_The_Universe, hunt.getBlueprint().getTitle());

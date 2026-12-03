@@ -221,7 +221,7 @@ public class Card_1240_073_Tests {
         scn.LSChoose("Pilot");
         finishLightAction(scn);
         scn.LSDeployCard(bigOne);
-        if (scn.LSHasCardChoiceAvailable(kessel)) scn.LSChooseCard(kessel); // Big One sector of the Kessel system.
+        scn.LSChooseCard(kessel); // Big One sector of the Kessel system.
         finishLightAction(scn);
         scn.LSDeployCard(kesselRun);
         scn.LSChooseCard(kessel);

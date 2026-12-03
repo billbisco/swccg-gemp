@@ -178,9 +178,7 @@ public class Card_1210_056_Tests {
         assertEquals(5, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), black3), scn.epsilon);
         assertTrue(scn.DSCardPlayAvailable(attack, "Cancel Heroic"));
         scn.DSPlayCard(attack, "Cancel Heroic");
-        if (scn.DSHasCardChoiceAvailable(black3)) {
-            scn.DSChooseCard(black3);
-        }
+        scn.DSChooseCard(black3);
         scn.PassAllResponses();
 
         assertFalse(scn.HasKeyword(black3, Keyword.HEROIC));

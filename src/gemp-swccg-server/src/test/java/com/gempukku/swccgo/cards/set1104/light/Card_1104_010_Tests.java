@@ -84,9 +84,7 @@ public class Card_1104_010_Tests {
 
         assertTrue(scn.LSCardActionAvailable(medlab, "Deploy a medical droid from Reserve Deck"));
         scn.LSUseCardAction(medlab, "Deploy a medical droid from Reserve Deck");
-        if (scn.LSHasCardChoiceAvailable(tooonebee)) {
-            scn.LSChooseCard(tooonebee);
-        }
+        scn.LSChooseCard(tooonebee);
         scn.PassAllResponses();
 
         assertAtLocation(medlab, tooonebee);

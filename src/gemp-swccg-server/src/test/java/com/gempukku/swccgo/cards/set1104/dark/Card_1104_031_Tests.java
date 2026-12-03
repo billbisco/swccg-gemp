@@ -80,18 +80,14 @@ public class Card_1104_031_Tests {
         int lsForceBefore = scn.GetLSForcePileCount();
         assertTrue(scn.LSCardPlayAvailable(lando) || scn.LSDeployAvailable(lando));
         scn.LSPlayCard(lando);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassForceUseResponses();
         scn.PassCardPlayResponses();
         assertTrue("just-deployed window missing. lsDec=" + (scn.LSGetDecision() != null ? scn.LSGetDecision().getText() : null)
                         + " dsDec=" + (scn.DSGetDecision() != null ? scn.DSGetDecision().getText() : null),
                 scn.DSDecisionAvailable("just deployed"));
         scn.DSPlayCard(breached);
-        if (scn.DSHasCardChoiceAvailable(lando)) {
-            scn.DSChooseCard(lando);
-        }
+        scn.DSChooseCard(lando);
         scn.PassAllResponses();
         assertEquals("breached zone=" + breached.getZone() + " attachedTo=" + breached.getAttachedTo()
                         + " dsDec=" + (scn.DSGetDecision() != null ? scn.DSGetDecision().getText() : null),

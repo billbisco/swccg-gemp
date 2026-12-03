@@ -154,7 +154,7 @@ public class Card_1261_056_Tests {
         }
         assertTrue(scn.LSCardPlayAvailable(cocky, "Make a TIE/ln lost"));
         scn.LSPlayCard(cocky, "Make a TIE/ln lost"); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("tie"))) scn.LSChooseCard(scn.GetDSCard("tie"));
+        scn.LSChooseCard(scn.GetDSCard("tie"));
         scn.PassAllResponses();
         com.gempukku.swccgo.framework.Assertions.assertInZone(Zone.LOST_PILE, scn.GetDSCard("tie"));
     }

@@ -125,9 +125,7 @@ public class Card_1240_097_Tests {
 
         scn.LSUseCardAction(skull, "Your pack attacks");
         scn.LSChooseCard(snake1);
-        if (scn.LSHasCardChoiceAvailable(trooper)) {
-            scn.LSChooseCard(trooper);
-        }
+        scn.LSChooseCard(trooper);
         // Pass responses until the attack has begun; then check weapon targeting restriction.
         for (int i = 0; i < 10 && scn.gameState().getAttackState() == null; i++) {
             if (scn.DSDecisionAvailable("")) {

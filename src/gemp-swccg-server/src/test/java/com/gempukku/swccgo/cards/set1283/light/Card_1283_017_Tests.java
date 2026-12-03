@@ -83,9 +83,7 @@ public class Card_1283_017_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount();
         scn.LSDeployCard(edian);
-        if (scn.LSHasCardChoiceAvailable(cloudCity)) {
-            scn.LSChooseCard(cloudCity);
-        }
+        scn.LSChooseCard(cloudCity);
         scn.PassAllResponses();
         assertInZone(Zone.AT_LOCATION, edian);
         assertEquals(force, scn.GetLSForcePileCount());

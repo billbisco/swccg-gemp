@@ -84,12 +84,8 @@ public class Card_1210_051_Tests {
         int force = scn.GetDSForcePileCount();
         assertTrue(scn.DSCardPlayAvailable(recall));
         scn.DSPlayCard(recall);
-        if (scn.DSHasCardChoiceAvailable(lsSite)) {
-            scn.DSChooseCard(lsSite);
-        }
-        if (scn.DSHasCardChoiceAvailable(leia)) {
-            scn.DSChooseCard(leia);
-        }
+        scn.DSChooseCard(lsSite);
+        scn.DSChooseCard(leia);
         scn.PassAllResponses();
 
         assertEquals(lsSite, recall.getAttachedTo());

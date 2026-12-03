@@ -82,9 +82,7 @@ public class Card_1291_008_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSDeployAvailable(pillars));
         scn.DSDeployCard(pillars);
-        if (scn.DSHasCardChoiceAvailable(petranaki)) {
-            scn.DSChooseCard(petranaki);
-        }
+        scn.DSChooseCard(petranaki);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(petranaki, pillars));
     }

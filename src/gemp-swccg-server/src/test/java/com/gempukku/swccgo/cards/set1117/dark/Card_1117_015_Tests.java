@@ -42,7 +42,7 @@ public class Card_1117_015_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(3), scn.GetDSDestiny(2));
         assertTrue(scn.DSCardActionAvailable(saber, FIRE));
         scn.DSUseCardAction(saber, FIRE);
-        if (scn.DSHasCardChoiceAvailable(mynock)) scn.DSChooseCard(mynock);
+        scn.DSChooseCard(mynock);
         scn.PassAllResponses();
         assertTrue(mynock.isHit() || mynock.getZone() == Zone.LOST_PILE);
     }

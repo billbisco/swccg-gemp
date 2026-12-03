@@ -80,7 +80,7 @@ public class Card_1262_003_Tests {
         var deal = scn.GetDSCard("deal");
         assertTrue(scn.DSDeployAvailable(deal));
         scn.DSDeployCard(deal);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("dining"))) scn.DSChooseCard(scn.GetDSCard("dining"));
+        scn.DSChooseCard(scn.GetDSCard("dining"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("dining"), deal));
     }

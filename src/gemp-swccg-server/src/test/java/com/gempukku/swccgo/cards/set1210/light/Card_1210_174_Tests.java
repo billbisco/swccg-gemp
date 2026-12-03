@@ -89,9 +89,7 @@ public class Card_1210_174_Tests {
 
         assertTrue(scn.LSCardActionAvailable(farm, "Deploy a Lars from Reserve Deck"));
         scn.LSUseCardAction(farm, "Deploy a Lars from Reserve Deck");
-        if (scn.LSHasCardChoiceAvailable(owen)) {
-            scn.LSChooseCard(owen);
-        }
+        scn.LSChooseCard(owen);
         scn.PassAllResponses();
 
         assertAtLocation(farm, owen);

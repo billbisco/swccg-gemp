@@ -72,7 +72,7 @@ public class Card_1250_019_Tests {
         var bounty = scn.GetDSCard("bounty");
         assertTrue(scn.DSCardActionAvailable(bounty, "Capture and seize"));
         scn.DSUseCardAction(bounty, "Capture and seize");
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("bossk"))) scn.DSChooseCard(scn.GetDSCard("bossk"));
+        scn.DSChooseCard(scn.GetDSCard("bossk"));
         scn.PassAllResponses();
     }
 

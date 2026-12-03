@@ -119,8 +119,7 @@ public class Card_1104_040_Tests {
         assertTrue(scn.DSCardPlayAvailable(garrison, "Retrieve AT-AT Can"));
         scn.DSPlayCard(garrison, "Retrieve AT-AT Can");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(cannon))
-            scn.DSChooseCard(cannon);
+        scn.DSChooseCard(cannon);
         scn.PassAllResponses();
         assertFalse(scn.GetDSLostPile().contains(cannon));
     }

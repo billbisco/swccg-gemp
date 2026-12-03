@@ -139,7 +139,7 @@ public class Card_1240_005_Tests {
         scn.MoveCardsToLocation(system, hunter);
 
         scn.DSDeployCard(tie);
-        if (scn.DSHasCardChoiceAvailable(system)) scn.DSChooseCard(system);
+        scn.DSChooseCard(system);
         passOptional(scn);
         for (int i = 0; i < 4 && scn.DSDecisionAvailable("Choose card to be lost"); i++) {
             scn.DSChooseCard(hunter);

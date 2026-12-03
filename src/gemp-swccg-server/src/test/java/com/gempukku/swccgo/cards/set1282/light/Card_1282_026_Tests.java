@@ -179,9 +179,8 @@ public class Card_1282_026_Tests {
             assertEquals(1, scn.GetStackedCards(laugh).size());
         }
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("battle destiny?")) {
-            scn.LSChooseNo();
-        }
+        scn.LSExpectDecision("battle destiny?");
+        scn.LSChooseNo();
         scn.PassAllResponses();
         return scn.GetDSTotalDestiny();
     }

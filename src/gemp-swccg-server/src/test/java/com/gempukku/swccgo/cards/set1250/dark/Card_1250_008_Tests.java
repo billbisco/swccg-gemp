@@ -68,7 +68,7 @@ public class Card_1250_008_Tests {
         int force = scn.GetDSForcePileCount();
         assertTrue(scn.DSCardActionAvailable(jango, "Deploy Jet Pack"));
         scn.DSUseCardAction(jango, "Deploy Jet Pack");
-        if (scn.DSHasCardChoiceAvailable(jetpack)) scn.DSChooseCard(jetpack);
+        scn.DSChooseCard(jetpack);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(jango, jetpack));
         assertEquals(force, scn.GetDSForcePileCount());
@@ -161,7 +161,7 @@ public class Card_1250_008_Tests {
         int life = scn.GetDSLifeForceRemaining();
         assertTrue(scn.DSCardActionAvailable(jango, "Fire"));
         scn.DSUseCardAction(jango, "Fire");
-        if (scn.DSHasCardChoiceAvailable(obiwan)) scn.DSChooseCard(obiwan);
+        scn.DSChooseCard(obiwan);
         scn.PassAllResponses();
         if (scn.AwaitingDSForceLossPayment()) scn.DSPayForceLossFromForcePile();
         scn.PassAllResponses();

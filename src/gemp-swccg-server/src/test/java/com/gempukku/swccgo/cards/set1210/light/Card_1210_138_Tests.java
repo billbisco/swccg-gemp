@@ -102,9 +102,8 @@ public class Card_1210_138_Tests {
             scn.LSChoose("Peek at opponent's hand");
         }
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Opponent's hand")) {
-            scn.LSDecided("");
-        }
+        scn.LSExpectDecision("Opponent's hand");
+        scn.LSDecided("");
         scn.PassAllResponses();
         assertEquals(Zone.HAND, trooper.getZone());
     }

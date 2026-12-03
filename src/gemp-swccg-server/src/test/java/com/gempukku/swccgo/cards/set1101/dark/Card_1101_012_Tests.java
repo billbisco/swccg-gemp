@@ -112,9 +112,7 @@ public class Card_1101_012_Tests {
         assertTrue(scn.DSCardActionAvailable(prophetess, "Peek at top card of a pile"));
         scn.DSUseCardAction(prophetess, "Peek at top card of a pile");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(top)) {
-            scn.DSChooseCard(top);
-        }
+        scn.DSChooseCard(top);
         scn.PassAllResponses();
         assertTrue(scn.DSDecisionAvailable("shuffle") || scn.DSDecisionAvailable("Shuffle"));
         scn.DSChooseYes();

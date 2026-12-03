@@ -114,9 +114,7 @@ public class Card_1210_067_Tests {
         assertTrue(scn.DSCardPlayAvailable(empires, "Retrieve from Lost Pile"));
         scn.DSPlayCard(empires, "Retrieve from Lost Pile");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(tarkin)) {
-            scn.DSChooseCard(tarkin);
-        }
+        scn.DSChooseCard(tarkin);
         scn.PassAllResponses();
 
         assertTrue(tarkin.getZone() == Zone.USED_PILE || tarkin.getZone() == Zone.TOP_OF_USED_PILE
@@ -144,10 +142,9 @@ public class Card_1210_067_Tests {
         assertTrue(scn.DSCardPlayAvailable(empires, "Make opponent lose Force"));
         scn.DSPlayCard(empires, "Make opponent lose Force");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose Force to lose")) {
-            scn.LSPayRemainingForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
 
         assertEquals(lsBefore - 2, scn.GetLSLifeForceRemaining());
         assertInZone(Zone.LOST_PILE, empires);

@@ -182,15 +182,13 @@ public class Card_1210_147_Tests {
 
         scn.LSInitiateBattle(farm);
         scn.SkipToPowerSegment();
-        if (scn.LSDecisionAvailable("battle destiny?")) {
-            scn.LSChooseYes();
-            scn.PassDestinyDrawResponses();
-        }
+        scn.LSExpectDecision("battle destiny?");
+        scn.LSChooseYes();
+        scn.PassDestinyDrawResponses();
         scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
-        if (scn.DSDecisionAvailable("battle destiny?")) {
-            scn.DSChooseYes();
-            scn.PassDestinyDrawResponses();
-        }
+        scn.DSExpectDecision("battle destiny?");
+        scn.DSChooseYes();
+        scn.PassDestinyDrawResponses();
         scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
         if (scn.DSDecisionAvailable("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_BOTH") && !hasCropAction(scn)) {
             scn.DSPass();
@@ -256,11 +254,10 @@ public class Card_1210_147_Tests {
 
     private void drawBattleDestiny(VirtualTableScenario scn, boolean dark) {
         if (dark) {
-            if (scn.DSDecisionAvailable("battle destiny?")) {
-                scn.DSChooseYes();
-                scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
-                scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
-            }
+            scn.DSExpectDecision("battle destiny?");
+            scn.DSChooseYes();
+            scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+            scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
             if (scn.DSDecisionAvailable("DESTINY_DRAWN") && !hasCardActions(scn, true)) {
                 scn.DSPass();
             }
@@ -269,11 +266,10 @@ public class Card_1210_147_Tests {
             }
             return;
         }
-        if (scn.LSDecisionAvailable("battle destiny?")) {
-            scn.LSChooseYes();
-            scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
-            scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
-        }
+        scn.LSExpectDecision("battle destiny?");
+        scn.LSChooseYes();
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
         if (scn.LSDecisionAvailable("DESTINY_DRAWN") && !hasCropAction(scn)) {
             scn.LSPass();
         }

@@ -45,7 +45,7 @@ public class Card_1261_006_Tests {
         scn.PrepareDSDestiny(first); scn.PrepareDSDestiny(second);
         int reserveAfterPreparation = scn.GetDSReserveDeckCount();
         scn.DSUseCardAction(scn.GetDSCard("maul"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target);
+        scn.DSChooseCard(target);
         scn.PassAllResponses();
         return reserveAfterPreparation;
     }

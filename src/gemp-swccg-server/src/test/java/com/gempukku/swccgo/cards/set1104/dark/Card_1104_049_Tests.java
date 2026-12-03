@@ -81,9 +81,7 @@ public class Card_1104_049_Tests {
         scn.DSPlayCard(stopmotion, "Take a card into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(coldfeet)) {
-            scn.DSChooseCard(coldfeet);
-        }
+        scn.DSChooseCard(coldfeet);
         scn.PassAllResponses();
         assertInHand(coldfeet);
         assertInZone(Zone.USED_PILE, stopmotion);

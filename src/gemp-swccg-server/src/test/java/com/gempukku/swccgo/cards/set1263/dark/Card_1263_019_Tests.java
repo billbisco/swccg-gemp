@@ -92,7 +92,7 @@ public class Card_1263_019_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSActivateForceCheat(10);
         scn.DSDeployCard(scn.GetDSCard("droid2"));
-        if (scn.DSHasCardChoiceAvailable(ship)) scn.DSChooseCard(ship);
+        scn.DSChooseCard(ship);
         scn.PassAllResponses();
         assertEquals(ship, scn.GetDSCard("droid2").getAttachedTo());
         assertEquals(ship, scn.GetDSCard("vader").getAttachedTo());

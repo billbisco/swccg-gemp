@@ -67,8 +67,8 @@ public class Card_1261_088_Tests {
     private void deploy(VirtualTableScenario scn, String key, PhysicalCardImpl location, PhysicalCardImpl target) {
         var effect = scn.GetLSCard(key);
         assertTrue(scn.LSCardPlayAvailable(effect)); scn.LSPlayCard(effect);
-        if (scn.LSHasCardChoiceAvailable(location)) scn.LSChooseCard(location);
-        if (scn.LSHasCardChoiceAvailable(target)) scn.LSChooseCard(target);
+        scn.LSChooseCard(location);
+        scn.LSChooseCard(target);
         scn.PassAllResponses(); assertTrue(scn.IsAttachedTo(location, effect));
         assertEquals(target, effect.getTargetedCard(scn.gameState(), TargetId.UTINNI_EFFECT_TARGET_1));
     }

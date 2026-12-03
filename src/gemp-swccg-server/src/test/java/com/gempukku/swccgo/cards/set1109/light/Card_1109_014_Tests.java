@@ -101,9 +101,7 @@ public class Card_1109_014_Tests {
         scn.LSUseCardAction(mace, "Take Blaster Deflection into hand from Reserve Deck");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.LSHasCardChoiceAvailable(deflection)) {
-            scn.LSChooseCard(deflection);
-        }
+        scn.LSChooseCard(deflection);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, deflection.getZone());
     }

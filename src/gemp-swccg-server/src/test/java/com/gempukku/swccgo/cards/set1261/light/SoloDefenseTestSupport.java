@@ -49,8 +49,8 @@ public abstract class SoloDefenseTestSupport {
         int before = scn.GetLSForcePileCount();
         scn.LSPlayCard(card, "Deploy from Reserve Deck");
         scn.PassForceUseResponses(); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(person)) scn.LSChooseCard(person);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(person);
+        scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassForceUseResponses(); scn.PassAllResponses();
         assertEquals(scn.GetLSStartingLocation(), person.getAtLocation());
         assertTrue(scn.GetLSLostPile().contains(card));
@@ -66,7 +66,7 @@ public abstract class SoloDefenseTestSupport {
         int before = scn.GetLSForcePileCount();
         scn.LSPlayCard(card, "Retrieve from Lost Pile");
         scn.PassForceUseResponses(); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(person)) scn.LSChooseCard(person);
+        scn.LSChooseCard(person);
         scn.PassAllResponses();
         assertTrue(scn.GetLSUsedPile().contains(person));
         assertTrue(scn.GetLSLostPile().contains(wrong));
@@ -98,7 +98,7 @@ public abstract class SoloDefenseTestSupport {
         var scn = battle("person", true, true); var card = scn.GetLSCard("interrupt"); var person = scn.GetLSCard("person");
         assertTrue(scn.LSCardPlayAvailable(card, PROTECT));
         scn.LSPlayCard(card, PROTECT);
-        if (scn.LSHasCardChoiceAvailable(person)) scn.LSChooseCard(person);
+        scn.LSChooseCard(person);
         assertFalse(scn.GetDSAvailableActions().stream().anyMatch(x -> x.contains("Draw destiny to cancel")));
         scn.PassAllResponses();
         var query = scn.game().getModifiersQuerying(); var state = scn.gameState();
@@ -122,7 +122,7 @@ public abstract class SoloDefenseTestSupport {
         assertEquals(0, scn.GetLSForcePileCount());
         if (protect) {
             scn.LSPlayCard(interrupt, PROTECT);
-            if (scn.LSHasCardChoiceAvailable(person)) scn.LSChooseCard(person);
+            scn.LSChooseCard(person);
         }
         var power = scn.GetLSDestiny(2); var battle = scn.GetLSDestiny(3);
         // The helper puts the last listed card on top. Power-only destiny resolves first.
@@ -161,13 +161,13 @@ public abstract class SoloDefenseTestSupport {
         assertTrue(printedForfeit > 0);
         if (protect) {
             scn.LSPlayCard(scn.GetLSCard("interrupt"), PROTECT);
-            if (scn.LSHasCardChoiceAvailable(person)) scn.LSChooseCard(person);
+            scn.LSChooseCard(person);
         }
         scn.PassAllResponses();
         if (scn.AwaitingLSWeaponsSegmentActions()) scn.LSPass();
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(3), scn.GetDSDestiny(4));
         scn.DSUseCardAction(saber, "Fire");
-        if (scn.DSHasCardChoiceAvailable(person)) scn.DSChooseCard(person);
+        scn.DSChooseCard(person);
         scn.PassAllResponses(); scn.PassWeaponFireWithDestinyDraw(2);
         assertTrue(person.isHit());
         assertEquals(protect ? printedForfeit : 0, scn.GetForfeit(person));

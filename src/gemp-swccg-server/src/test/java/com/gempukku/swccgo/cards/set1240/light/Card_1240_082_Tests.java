@@ -101,9 +101,7 @@ public class Card_1240_082_Tests {
         assertTrue(scn.LSCardActionAvailable(disarming, "Deploy Tauntaun Bones"));
         scn.LSUseCardAction(disarming, "Deploy Tauntaun Bones");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(bones)) {
-            scn.LSChooseCard(bones);
-        }
+        scn.LSChooseCard(bones);
         scn.PassAllResponses();
         assertEquals(Zone.SIDE_OF_TABLE, bones.getZone());
 

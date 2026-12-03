@@ -297,16 +297,16 @@ public class Card_1240_070_Tests {
             scn.SkipToPhase(Phase.CONTROL);
             assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("alter"), "Draw destiny to cancel Effect"));
             scn.LSPlayCard(scn.GetLSCard("alter"), "Draw destiny to cancel");
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard(effect))) scn.LSChooseCard(scn.GetLSCard(effect));
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+            scn.LSChooseCard(scn.GetLSCard(effect));
+            scn.LSChooseCard(scn.GetLSCard("luke"));
         } else {
             scn.MoveCardsToDSHand(scn.GetDSCard("alter"));
             scn.PrepareDSDestiny(0);
             scn.SkipToPhase(Phase.CONTROL);
             assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("alter"), "Draw destiny to cancel Effect"));
             scn.DSPlayCard(scn.GetDSCard("alter"), "Draw destiny to cancel");
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard(effect))) scn.DSChooseCard(scn.GetLSCard(effect));
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
+            scn.DSChooseCard(scn.GetLSCard(effect));
+            scn.DSChooseCard(scn.GetDSCard("vader"));
         }
     }
 

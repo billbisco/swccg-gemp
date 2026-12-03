@@ -123,9 +123,7 @@ public class Card_1102_022_Tests {
         scn.LSChooseCard(jawa);
         if (scn.LSHasCardChoiceAvailable(site)) {
             scn.LSChooseCard(site);
-        } else if (scn.LSHasCardChoiceAvailable(sandcrawler)) {
-            scn.LSChooseCard(sandcrawler);
-        }
+        } else scn.LSChooseCard(sandcrawler);
         scn.PassAllResponses();
         assertTrue(jawa.getAtLocation() == site || jawa.getAttachedTo() == sandcrawler);
     }

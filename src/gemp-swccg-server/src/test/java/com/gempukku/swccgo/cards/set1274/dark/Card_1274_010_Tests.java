@@ -144,16 +144,14 @@ public class Card_1274_010_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSUsedPile(vader);
         scn.DSDeployCard(trooper);
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(site);
         assertTrue(passUntil(scn, () -> dsCan(scn, powers, "Take a card from Used Pile")));
         scn.DSUseCardAction(powers, "Take a card from Used Pile");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(vader);
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(vader);
+        scn.PassAllResponses();
         assertInZone(Zone.HAND, vader);
         assertInZone(Zone.LOST_PILE, powers);
     }
@@ -172,9 +170,8 @@ public class Card_1274_010_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSUsedPile(vader);
         scn.DSDeployCard(trooper);
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(site);
         assertFalse(dsCan(scn, powers, "Take a card from Used Pile"));
     }
 }

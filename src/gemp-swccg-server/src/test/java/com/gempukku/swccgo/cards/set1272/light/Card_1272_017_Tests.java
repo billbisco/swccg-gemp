@@ -127,9 +127,8 @@ public class Card_1272_017_Tests {
         assertTrue(scn.LSCardActionAvailable(beezer, "Lose 1 Force to cancel Force drain"));
         scn.LSUseCardAction(beezer, "Lose 1 Force to cancel Force drain");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose Force to lose")) {
-            scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
-        }
+        scn.LSExpectDecision("Choose Force to lose");
+        scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
         scn.PassResponses("optional");
 
         assertFalse(scn.IsActiveForceDrain());

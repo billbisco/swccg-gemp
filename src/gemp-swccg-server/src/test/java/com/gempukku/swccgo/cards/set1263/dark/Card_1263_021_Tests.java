@@ -45,7 +45,7 @@ public class Card_1263_021_Tests {
     }
     private void deployWalker(VirtualTableScenario scn,int cost) {
         var card=scn.GetDSCard("walker");int before=scn.GetDSForcePileCount();assertTrue(scn.DSDeployAvailable(card));
-        scn.DSDeployCard(card);if(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()))scn.DSChooseCard(scn.GetDSStartingLocation());scn.PassAllResponses();
+        scn.DSDeployCard(card);scn.DSChooseCard(scn.GetDSStartingLocation());scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION,card.getZone());assertEquals(before-cost,scn.GetDSForcePileCount());
         assertEquals(4,scn.GetPower(card));assertEquals(0,scn.GetAbility(card));
     }

@@ -85,9 +85,7 @@ public class Card_1283_006_Tests {
         int force = scn.GetDSForcePileCount();
 
         scn.DSDeployCard(ommni);
-        if (scn.DSHasCardChoiceAvailable(techmor)) {
-            scn.DSChooseCard(techmor);
-        }
+        scn.DSChooseCard(techmor);
         scn.PassAllResponses();
         assertEquals(techmor, ommni.getAttachedTo()); //test1
         assertEquals(force, scn.GetDSForcePileCount()); //test1

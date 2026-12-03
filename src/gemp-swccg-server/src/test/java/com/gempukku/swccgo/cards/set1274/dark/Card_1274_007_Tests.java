@@ -117,9 +117,8 @@ public class Card_1274_007_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(territory));
         scn.DSPlayCard(territory);
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(site, territory));
     }

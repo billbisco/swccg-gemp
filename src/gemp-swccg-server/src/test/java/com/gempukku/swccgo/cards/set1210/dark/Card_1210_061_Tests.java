@@ -214,9 +214,7 @@ public class Card_1210_061_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(reinforcements, "Cancel"));
         scn.DSPlayCard(reinforcements, "Cancel");
-        if (scn.DSHasCardChoiceAvailable(slug)) {
-            scn.DSChooseCard(slug);
-        }
+        scn.DSChooseCard(slug);
         scn.PassAllResponses();
 
         assertInZone(Zone.LOST_PILE, slug);

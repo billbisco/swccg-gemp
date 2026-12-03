@@ -154,9 +154,7 @@ public class Card_1282_020_Tests {
 
         assertTrue(scn.LSDeployAvailable(planet));
         scn.LSDeployCard(planet);
-        if (scn.LSHasCardChoiceAvailable(hyperdrive)) {
-            scn.LSChooseCard(hyperdrive);
-        }
+        scn.LSChooseCard(hyperdrive);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(hyperdrive, planet));
     }
@@ -264,9 +262,7 @@ public class Card_1282_020_Tests {
         scn.LSUseCardAction(planet, "Deploy Qui-Gon");
         assertTrue(scn.LSHasCardChoiceAvailable(quigon));
         scn.LSChooseCard(quigon);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, quigon.getZone());
 

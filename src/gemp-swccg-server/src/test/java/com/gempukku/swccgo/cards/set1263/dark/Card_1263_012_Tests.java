@@ -126,8 +126,7 @@ public class Card_1263_012_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSReserveDeck(cardToTake);
         scn.DSUseCardAction(failure, "Target a unique");
-        if (scn.DSHasCardChoiceAvailable(artoo))
-            scn.DSChooseCard(artoo);
+        scn.DSChooseCard(artoo);
         scn.PassAllResponses();
         scn.LSChoose("Place Protocol Failure in Lost Pile");
         scn.PassAllResponses();

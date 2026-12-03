@@ -87,7 +87,7 @@ public class Card_1261_080_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("celebration")); scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("celebration")));
         scn.LSPlayCard(scn.GetLSCard("celebration"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("bespin"))) scn.LSChooseCard(scn.GetLSCard("bespin"));
+        scn.LSChooseCard(scn.GetLSCard("bespin"));
         scn.PassAllResponses();
         return scn;
     }
@@ -146,7 +146,7 @@ public class Card_1261_080_Tests {
         assertTrue(scn.DSCardActionAvailable(maul, "Fire"));
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(0), scn.GetDSDestiny(1));
         scn.DSUseCardAction(maul, "Fire");
-        if (scn.DSHasCardChoiceAvailable(luke)) scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         scn.PassAllResponses(); scn.PassWeaponFireWithDestinyDraw(2);
         assertFalse(luke.isHit());
         if (scn.AwaitingLSWeaponsSegmentActions()) scn.LSPass();

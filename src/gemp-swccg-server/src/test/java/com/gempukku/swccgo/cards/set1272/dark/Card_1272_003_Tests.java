@@ -129,9 +129,8 @@ public class Card_1272_003_Tests {
         assertTrue(scn.DSCardActionAvailable(irol, "Lose 1 Force to cancel Force drain"));
         scn.DSUseCardAction(irol, "Lose 1 Force to cancel Force drain");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
         scn.PassResponses("optional");
 
         assertFalse(scn.IsActiveForceDrain());

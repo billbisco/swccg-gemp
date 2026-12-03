@@ -79,9 +79,7 @@ public class Card_1109_007_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(scn.LSCardPlayAvailable(celebration, "Cancel Effect with occupation in title"));
         scn.LSPlayCard(celebration, "Cancel Effect with occupation in title");
-        if (scn.LSHasCardChoiceAvailable(occupation)) {
-            scn.LSChooseCard(occupation);
-        }
+        scn.LSChooseCard(occupation);
         scn.PassAllResponses();
         assertTrue(occupation.getZone() == Zone.LOST_PILE || occupation.getZone() == Zone.TOP_OF_LOST_PILE);
     }

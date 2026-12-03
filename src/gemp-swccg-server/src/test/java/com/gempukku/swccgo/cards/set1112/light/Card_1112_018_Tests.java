@@ -167,9 +167,7 @@ public class Card_1112_018_Tests {
         assertTrue(scn.HasKeyword(chewie, Keyword.HEROIC));
         assertTrue(scn.LSCardPlayAvailable(precise, "Cancel Heroic"));
         scn.LSPlayCard(precise, "Cancel Heroic");
-        if (scn.LSHasCardChoiceAvailable(chewie)) {
-            scn.LSChooseCard(chewie);
-        }
+        scn.LSChooseCard(chewie);
         scn.PassAllResponses();
 
         assertFalse(scn.HasKeyword(chewie, Keyword.HEROIC));
@@ -191,9 +189,7 @@ public class Card_1112_018_Tests {
         assertFalse(scn.HasKeyword(luke, Keyword.HEROIC));
         assertTrue(scn.LSCardPlayAvailable(precise, "Cancel Heroic"));
         scn.LSPlayCard(precise, "Cancel Heroic");
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, precise);
     }

@@ -110,12 +110,10 @@ public class Card_1281_022_Tests {
 
         assertTrue(scn.DSCardActionAvailable(lair, "Relocate an assassin as a regular move"));
         scn.DSUseCardAction(lair, "Relocate an assassin as a regular move");
-        if (scn.DSDecisionAvailable("Choose assassin")) {
-            scn.DSChooseCard(assassin);
-        }
-        if (scn.DSDecisionAvailable("Choose site")) {
-            scn.DSChooseCard(marketplace);
-        }
+        scn.DSExpectDecision("Choose assassin");
+        scn.DSChooseCard(assassin);
+        scn.DSExpectDecision("Choose site");
+        scn.DSChooseCard(marketplace);
         scn.PassAllResponses();
         assertAtLocation(marketplace, assassin);
         assertFalse(Vb81RestTestSupport.dsCardActionAvailable(scn, lair, "Relocate an assassin as a regular move"));

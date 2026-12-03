@@ -214,10 +214,9 @@ public class Card_1230_095_Tests {
     }
 
     private void AssertNoCancelOffered(VirtualTableScenario scn, String key) {
-        if (scn.LSDecisionAvailable("Optional responses")) {
-            assertFalse(scn.LSCardActionAvailable(scn.GetLSCard(key), "Place out of play"));
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Optional responses");
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard(key), "Place out of play"));
+        scn.PassAllResponses();
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
     }
 
@@ -230,7 +229,8 @@ public class Card_1230_095_Tests {
         scn.LSChooseAction("Activate Force");
         int activated = Math.min(scn.GetLSReserveDeckCount() - 1, scn.LSGetChoiceMax());
         scn.LSDecided(activated);
-        if (scn.DSDecisionAvailable("Choose amount of Force to allow opponent")) scn.DSDecided(activated);
+        scn.DSExpectDecision("Choose amount of Force to allow opponent");
+        scn.DSDecided(activated);
         scn.EnsureLSForcePile(force);
         scn.DrainLSForcePileTo(force);
         scn.PassAllResponses();

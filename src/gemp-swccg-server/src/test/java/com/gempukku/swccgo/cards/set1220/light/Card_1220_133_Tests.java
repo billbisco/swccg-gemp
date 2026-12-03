@@ -119,9 +119,7 @@ public class Card_1220_133_Tests {
         else {
             scn.LSPlayCard(scout);
         }
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         int safety = 0;
         while (safety++ < 20 && scn.LSGetDecision() != null
                 && !String.valueOf(scn.LSGetDecision().getText()).toLowerCase().contains("blaster")) {
@@ -142,9 +140,7 @@ public class Card_1220_133_Tests {
                     break;
                 }
             }
-            if (scn.LSHasCardChoiceAvailable(rifle)) {
-                scn.LSChooseCard(rifle);
-            }
+            scn.LSChooseCard(rifle);
             scn.PassAllResponses();
         }
         else {

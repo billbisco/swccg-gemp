@@ -82,9 +82,7 @@ public class Card_1108_037_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(jabba));
         scn.DSPlayCard(jabba);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertAtLocation(site, jabba);
     }

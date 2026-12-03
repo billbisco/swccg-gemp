@@ -88,9 +88,7 @@ public class Card_1283_019_Tests {
         assertTrue(scn.LSCardActionAvailable(uutkik, "pilfer"));
         scn.PrepareLSDestiny(destiny);
         scn.LSUseCardAction(uutkik, "pilfer");
-        if (scn.LSHasCardChoiceAvailable(backpack)) {
-            scn.LSChooseCard(backpack);
-        }
+        scn.LSChooseCard(backpack);
         scn.PassAllResponses();
         return scn;
     }
@@ -123,9 +121,7 @@ public class Card_1283_019_Tests {
         scn.SkipToLSTurn(Phase.MOVE);
         scn.PrepareLSDestiny(0);
         scn.LSUseCardAction(uutkik, "pilfer");
-        if (scn.LSHasCardChoiceAvailable(backpack)) {
-            scn.LSChooseCard(backpack);
-        }
+        scn.LSChooseCard(backpack);
         scn.PassAllResponses();
         if (scn.DSAnyDecisionsAvailable()) {
             scn.DSPass();
@@ -151,9 +147,7 @@ public class Card_1283_019_Tests {
         scn.DSPass();
         assertTrue(scn.LSCardActionAvailable(uutkik, "Steal"));
         scn.LSUseCardAction(uutkik, "Steal");
-        if (scn.LSHasCardChoiceAvailable(rifle)) {
-            scn.LSChooseCard(rifle);
-        }
+        scn.LSChooseCard(rifle);
         scn.PassAllResponses();
         assertTrue(rifle.getZone() == Zone.HAND || rifle2.getZone() == Zone.HAND);
         scn.SkipToDSTurn(Phase.DEPLOY);

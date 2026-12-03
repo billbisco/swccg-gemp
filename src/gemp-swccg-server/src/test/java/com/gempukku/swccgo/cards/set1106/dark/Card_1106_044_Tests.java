@@ -81,9 +81,7 @@ public class Card_1106_044_Tests {
         scn.SkipToDSTurn(Phase.MOVE);
         assertTrue(scn.DSCardPlayAvailable(slip, "Relocate your character to Weather Vane"));
         scn.DSPlayCard(slip, "Relocate your character to Weather Vane");
-        if (scn.DSHasCardChoiceAvailable(trooper)) {
-            scn.DSChooseCard(trooper);
-        }
+        scn.DSChooseCard(trooper);
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, slip);
         assertTrue(scn.IsStackedOn(vane, trooper));

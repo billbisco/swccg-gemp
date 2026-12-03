@@ -263,7 +263,8 @@ public class Card_1230_115_Tests {
         scn.LSChooseAction("Activate Force");
         int activated = Math.min(scn.GetLSReserveDeckCount() - 1, scn.LSGetChoiceMax());
         scn.LSDecided(activated);
-        if (scn.DSDecisionAvailable("Choose amount of Force to allow opponent")) scn.DSDecided(activated);
+        scn.DSExpectDecision("Choose amount of Force to allow opponent");
+        scn.DSDecided(activated);
         scn.EnsureLSForcePile(force);
         scn.DrainLSForcePileTo(force);
         scn.PassAllResponses();

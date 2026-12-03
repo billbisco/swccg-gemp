@@ -120,9 +120,7 @@ public class Card_1273_026_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfLSReserveDeck(blaster);
         scn.LSDeployCard(luke);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         Vb81RestTestSupport.passUntil(scn, () -> scn.LSActionAvailable("Deploy a blaster on Luke"));
         assertTrue(scn.LSActionAvailable("Deploy a blaster on Luke"));
         scn.LSChooseAction("Deploy a blaster on Luke");
@@ -158,9 +156,7 @@ public class Card_1273_026_Tests {
         scn.LSActivateForceCheat(8);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(luke);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         Vb81RestTestSupport.passUntil(scn, () -> scn.LSActionAvailable("Deploy a blaster on Luke"));
         scn.LSChooseAction("Deploy a blaster on Luke");
         for (int i = 0; i < 12 && !(scn.IsAttachedTo(luke, blaster) || scn.IsAttachedTo(luke, blaster2)); ++i) {

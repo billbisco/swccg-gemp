@@ -264,9 +264,8 @@ public class Card_1281_024_Tests {
         scn.DSUseCardAction(killers, "Deploy a Coruscant battleground from Reserve Deck");
         assertTrue(Vb81RestTestSupport.passUntil(scn, () -> scn.DSHasCardChoiceAvailable(casino)));
         scn.DSChooseCard(casino);
-        if (scn.DSDecisionAvailable("On which side")) {
-            scn.DSDecided("0");
-        }
+        scn.DSExpectDecision("On which side");
+        scn.DSDecided("0");
         scn.PassAllResponses();
         assertTrue(casino.getZone().isInPlay());
         assertFalse(Vb81RestTestSupport.dsCardActionAvailable(scn, killers, "Deploy a Coruscant battleground from Reserve Deck"));

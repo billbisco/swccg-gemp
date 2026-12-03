@@ -80,7 +80,7 @@ public class Card_1261_103_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("trooper")); scn.SkipToLSTurn(Phase.DEPLOY); scn.LSActivateForceCheat(3);
         scn.LSDeployCard(scn.GetLSCard("trooper"));
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("falcon")));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("royal"))) scn.LSChooseCard(scn.GetLSCard("royal"));
+        scn.LSChooseCard(scn.GetLSCard("royal"));
         scn.PassAllResponses(); assertEquals(scn.GetLSCard("royal"), scn.GetLSCard("trooper").getAttachedTo());
     }
 

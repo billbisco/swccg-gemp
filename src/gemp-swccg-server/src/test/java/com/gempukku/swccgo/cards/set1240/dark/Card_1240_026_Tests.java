@@ -99,7 +99,7 @@ public class Card_1240_026_Tests {
     private void DeployHost(VirtualTableScenario scn, String name) {
         var host = scn.GetLSCard(name);
         scn.LSDeployCard(host);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassForceUseResponses();
         scn.PassCardPlayResponses();
     }
@@ -109,7 +109,7 @@ public class Card_1240_026_Tests {
         Reach(scn, "Deploy");
         int force = scn.GetDSForcePileCount();
         scn.DSPlayCard(scn.GetDSCard("he"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard(host))) scn.DSChooseCard(scn.GetLSCard(host));
+        scn.DSChooseCard(scn.GetLSCard(host));
         passOptional(scn);
         assertEquals(scn.GetLSCard(host), scn.GetDSCard("he").getAttachedTo());
         assertEquals(force, scn.GetDSForcePileCount());
@@ -411,7 +411,7 @@ public class Card_1240_026_Tests {
         scn.PassCardPlayResponses();
         assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("sacrifice")));
         scn.LSPlayCard(scn.GetLSCard("sacrifice"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("garrison"))) scn.LSChooseCard(scn.GetDSCard("garrison"));
+        scn.LSChooseCard(scn.GetDSCard("garrison"));
         PassWithoutOffer(scn, "Reduce Force loss");
         passOptional(scn);
         assertEquals(scn.GetDSCard("garrison"), scn.GetLSCard("sacrifice").getAttachedTo());
@@ -537,7 +537,7 @@ public class Card_1240_026_Tests {
         assertTrue(scn.LSCardPlayAvailable(control));
         scn.LSPlayCard(control);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSCard("he")));
-        if (scn.LSHasCardChoiceAvailable(bombing)) scn.LSChooseCard(bombing);
+        scn.LSChooseCard(bombing);
         passOptional(scn);
         assertInZone(Zone.LOST_PILE, bombing);
         assertEquals(scn.GetLSCard("lando"), scn.GetDSCard("he").getAttachedTo());

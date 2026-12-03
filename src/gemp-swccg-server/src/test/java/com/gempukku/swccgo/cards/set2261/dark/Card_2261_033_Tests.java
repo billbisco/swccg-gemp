@@ -249,8 +249,7 @@ public class Card_2261_033_Tests {
         assertTrue(luke.isCaptive());
         assertTrue(scn.DSCardActionAvailable(waters, RELOCATE));
         scn.DSUseCardAction(waters, RELOCATE);
-        if (scn.DSHasCardChoiceAvailable(luke))
-            scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         scn.PassAllResponses();
         assertSame(scn.GetDSCard("pit"), scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), luke));
     }

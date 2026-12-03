@@ -77,7 +77,7 @@ public class Card_1261_064_Tests {
     private void fire(VirtualTableScenario scn, int destiny) {
         var target = scn.GetLSCard("obiwan"); var pistol = scn.GetDSCard("pistol");
         int force = scn.GetDSForcePileCount(); scn.PrepareDSDestiny(destiny); int reserve = scn.GetDSReserveDeckCount();
-        scn.DSUseCardAction(pistol, "Fire"); if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target);
+        scn.DSUseCardAction(pistol, "Fire"); scn.DSChooseCard(target);
         scn.PassAllResponses(); assertEquals(force, scn.GetDSForcePileCount()); assertEquals(reserve - 1, scn.GetDSReserveDeckCount());
     }
 
@@ -114,7 +114,7 @@ public class Card_1261_064_Tests {
         scn.DSUseCardAction(site, "Initiate attack on creature"); scn.PassAllResponses(); assertTrue(scn.gameState().isDuringAttack());
         int force = scn.GetDSForcePileCount(); scn.PrepareDSDestiny(5);
         scn.DSUseCardAction(scn.GetDSCard("pistol"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("worrt"))) scn.DSChooseCard(scn.GetLSCard("worrt"));
+        scn.DSChooseCard(scn.GetLSCard("worrt"));
         scn.PassAllResponses();
         assertTrue(scn.GetLSCard("worrt").isHit()); assertEquals(force, scn.GetDSForcePileCount());
     }

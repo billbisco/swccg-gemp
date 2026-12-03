@@ -104,7 +104,7 @@ public class Card_1250_007_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(senator));
         scn.DSPlayCard(senator);
-        if (scn.DSHasCardChoiceAvailable(senate)) scn.DSChooseCard(senate);
+        scn.DSChooseCard(senate);
         scn.PassAllResponses();
         assertEquals(senate, senator.getAtLocation());
         assertFalse(q.isProhibitedFromHavingGameTextCanceled(scn.gameState(), sidious));

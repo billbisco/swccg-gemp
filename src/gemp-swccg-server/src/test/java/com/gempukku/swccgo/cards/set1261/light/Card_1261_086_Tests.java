@@ -51,7 +51,7 @@ public class Card_1261_086_Tests {
         assertEquals(endor, scn.LSCardPlayAvailable(reflection));
         if (endor) {
             scn.LSPlayCard(reflection);
-            if (scn.LSHasCardChoiceAvailable(leia)) scn.LSChooseCard(leia);
+            scn.LSChooseCard(leia);
             scn.PassAllResponses();
             assertEquals(leia, reflection.getAttachedTo());
         }

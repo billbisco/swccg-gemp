@@ -80,9 +80,7 @@ public class Card_1210_049_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(mines));
         scn.DSPlayCard(mines);
-        if (scn.DSHasCardChoiceAvailable(kessel)) {
-            scn.DSChooseCard(kessel);
-        }
+        scn.DSChooseCard(kessel);
         scn.PassAllResponses();
 
         assertEquals(kessel, mines.getAttachedTo());

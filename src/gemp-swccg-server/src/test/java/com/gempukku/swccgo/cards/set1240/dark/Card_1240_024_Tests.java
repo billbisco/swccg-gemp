@@ -105,9 +105,7 @@ public class Card_1240_024_Tests {
         assertTrue(scn.DSCardActionAvailable(dinner, "Deploy Krayt Dragon Bones from Reserve Deck"));
         scn.DSUseCardAction(dinner, "Deploy Krayt Dragon Bones from Reserve Deck");
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.DSHasCardChoiceAvailable(bones) || bones.getZone() == Zone.SIDE_OF_TABLE, 10);
-        if (scn.DSHasCardChoiceAvailable(bones)) {
-            scn.DSChooseCard(bones);
-        }
+        scn.DSChooseCard(bones);
         scn.PassAllResponses();
         assertEquals(Zone.SIDE_OF_TABLE, bones.getZone());
         Block4DarkTestSupport.advanceUntil(scn, scn::AwaitingDSDeployPhaseActions, 10);
@@ -151,9 +149,7 @@ public class Card_1240_024_Tests {
         float damageBefore = scn.gameState().getBattleState().getBattleDamageRemaining(scn.game(), scn.DS);
         assertTrue(damageBefore > 0);
         scn.DSPlayCard(yaggle, "Place creature in Lost Pile");
-        if (scn.DSHasCardChoiceAvailable(womp)) {
-            scn.DSChooseCard(womp);
-        }
+        scn.DSChooseCard(womp);
         scn.PassAllResponses();
 
         assertTrue(scn.GetDSLostPile().contains(womp));

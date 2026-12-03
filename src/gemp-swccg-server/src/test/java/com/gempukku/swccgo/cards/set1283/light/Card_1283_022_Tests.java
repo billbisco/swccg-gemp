@@ -172,9 +172,7 @@ public class Card_1283_022_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfLSUsedPile(boshek);
         scn.LSDeployCard(han);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         assertFalse(usedPileOptionOffered(scn, oon));
     }
 

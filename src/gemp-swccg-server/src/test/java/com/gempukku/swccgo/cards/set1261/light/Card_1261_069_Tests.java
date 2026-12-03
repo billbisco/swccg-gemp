@@ -87,7 +87,7 @@ public class Card_1261_069_Tests {
         assertEquals(optimistic ? 4 : 3, scn.GetPower(leia));
         scn.SkipToLSTurn(Phase.BATTLE); scn.LSInitiateBattle(site); scn.PassAllResponses();
         scn.PrepareLSDestiny(2); scn.LSUseCardAction(blaster, "Fire");
-        if (scn.LSHasCardChoiceAvailable(trooper)) scn.LSChooseCard(trooper);
+        scn.LSChooseCard(trooper);
         scn.PassAllResponses(); scn.PassWeaponFireWithDestinyDraw();
         return trooper.isHit();
     }
@@ -109,7 +109,7 @@ public class Card_1261_069_Tests {
         scn.DSInitiateBattle(target);
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Move using landspeed as a 'react"));
         scn.LSUseCardAction(scn.GetLSCard("leia"), "Move using landspeed as a 'react");
-        if (scn.LSHasCardChoiceAvailable(target)) scn.LSChooseCard(target);
+        scn.LSChooseCard(target);
         scn.PassForceUseResponses();
         for (int i = 0; i < 18 && scn.GetLSAvailableActions().stream().noneMatch(x -> x.contains(COMPANION)); i++) {
             var d = scn.GetCurrentDecision();

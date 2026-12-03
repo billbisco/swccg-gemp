@@ -86,9 +86,7 @@ public class Card_1273_031_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(shield));
         scn.LSDeployCard(shield);
-        if (scn.LSHasCardChoiceAvailable(coruscant)) {
-            scn.LSChooseCard(coruscant);
-        }
+        scn.LSChooseCard(coruscant);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(coruscant, shield));
     }

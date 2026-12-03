@@ -148,9 +148,8 @@ public class Card_1291_043_Tests {
         if (Vb91LightTestSupport.lsCardChoiceCount(scn) > 0) {
             scn.LSChooseCard(corvette);
         }
-        if (scn.LSDecisionAvailable("capacity slot")) {
-            scn.LSChoose("Pilot");
-        }
+        scn.LSExpectDecision("capacity slot");
+        scn.LSChoose("Pilot");
         Vb91LightTestSupport.reach(scn, () -> bel.getZone() == Zone.OUT_OF_PLAY);
         assertInZone(Zone.OUT_OF_PLAY, bel);
     }

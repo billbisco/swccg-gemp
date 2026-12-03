@@ -115,9 +115,7 @@ public class Card_1274_016_Tests {
         scn.EnsureLSForcePile(4);
         scn.MoveCardsToTopOfOwnReserveDeck(leia);
         scn.LSDeployCard(a3);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         passUntil(scn, () -> lsHasAction(scn, a3, "Draw top card of Reserve Deck"));
         assertTrue(lsHasAction(scn, a3, "Draw top card of Reserve Deck"));
         scn.LSUseCardAction(a3, "Draw top card of Reserve Deck");
@@ -158,9 +156,7 @@ public class Card_1274_016_Tests {
         passUntil(scn, () -> lsHasAction(scn, a3, "Re-target"));
         assertTrue(lsHasAction(scn, a3, "Re-target"));
         scn.LSUseCardAction(a3, "Re-target");
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         passUntil(scn, () -> scn.gameState().getWeaponFiringState() == null
                 || scn.gameState().getWeaponFiringState().getTargets().contains(a3)
                 || lsHasAction(scn, droids, "Cancel"));

@@ -198,7 +198,7 @@ public class Card_1240_049_Tests {
         scn.DSPlayCard(scn.GetDSCard("rebels"), "Take Stinger or Virago into hand");
         PassWithoutStackOffer(scn);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("stinger"))) scn.DSChooseCard(scn.GetDSCard("stinger"));
+        scn.DSChooseCard(scn.GetDSCard("stinger"));
         scn.PassAllResponses();
         assertTrue(scn.GetStackedCards(scn.GetDSCard("academy")).isEmpty());
         assertInZone(Zone.USED_PILE, scn.GetDSCard("rebels"));

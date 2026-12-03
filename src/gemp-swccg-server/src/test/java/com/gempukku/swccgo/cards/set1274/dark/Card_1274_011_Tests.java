@@ -79,10 +79,9 @@ public class Card_1274_011_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(sabers));
         scn.DSPlayCard(sabers);
-        if (scn.DSDecisionAvailable("Choose")) {
-            assertFalse(scn.DSHasCardChoiceAvailable(vader));
-            scn.DSChooseCard(grievous);
-        }
+        scn.DSExpectDecision("Choose");
+        assertFalse(scn.DSHasCardChoiceAvailable(vader));
+        scn.DSChooseCard(grievous);
         scn.PassAllResponses();
         assertEquals(grievous, sabers.getAttachedTo());
     }

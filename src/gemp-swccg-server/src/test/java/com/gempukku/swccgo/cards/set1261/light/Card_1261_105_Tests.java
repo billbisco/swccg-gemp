@@ -56,7 +56,7 @@ public class Card_1261_105_Tests {
         else scn.LSUseForceCheat(scn.GetLSForcePileCount());
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(combo, TRANSPORT);
-        if (scn.LSHasCardChoiceAvailable(source)) scn.LSChooseCard(source);
+        scn.LSChooseCard(source);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSCard("dining")));
         scn.LSChooseCard(scn.GetLSCard(destination));
         assertFalse(scn.LSHasCardChoiceAvailable(opposing));
@@ -165,7 +165,7 @@ public class Card_1261_105_Tests {
         var weapon = permanentWeapon ? shooter : scn.GetDSCard("saber");
         assertTrue(scn.GetDSAvailableActions().toString(), scn.DSCardActionAvailable(weapon, "Fire"));
         scn.DSUseCardAction(weapon, "Fire");
-        if (scn.DSHasCardChoiceAvailable(leia)) scn.DSChooseCard(leia);
+        scn.DSChooseCard(leia);
         return scn;
     }
 
@@ -176,7 +176,7 @@ public class Card_1261_105_Tests {
         assertEquals(0, scn.GetForfeit(leia), scn.epsilon);
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardPlayAvailable(scn.GetLSCard("combo"), RESTORE));
         scn.LSPlayCard(scn.GetLSCard("combo"), RESTORE);
-        if (scn.LSHasCardChoiceAvailable(leia)) scn.LSChooseCard(leia);
+        scn.LSChooseCard(leia);
     }
 
     private boolean dsSenseOffered(VirtualTableScenario scn) {
@@ -239,7 +239,7 @@ public class Card_1261_105_Tests {
         passUntil(scn, () -> dsHas(scn, "'Operate'"));
         assertTrue(scn.GetDSAvailableActions().toString(), dsHas(scn, "'Operate'"));
         scn.DSUseCardAction(scn.GetDSCard("evazan"), "'Operate'");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("leia"))) scn.DSChooseCard(scn.GetLSCard("leia"));
+        scn.DSChooseCard(scn.GetLSCard("leia"));
         return scn;
     }
 
@@ -307,7 +307,7 @@ public class Card_1261_105_Tests {
         if (scn.LSGetDecision() == null && scn.DSGetDecision() != null) scn.DSPass();
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardActionAvailable(delevar, "'Operate'"));
         scn.LSUseCardAction(delevar, "'Operate'");
-        if (scn.LSHasCardChoiceAvailable(han)) scn.LSChooseCard(han);
+        scn.LSChooseCard(han);
         passUntil(scn, () -> lsHas(scn, CANCEL_OPERATE));
         assertTrue(scn.GetLSAvailableActions().toString(), scn.LSCardPlayAvailable(scn.GetLSCard("combo"), CANCEL_OPERATE));
         scn.LSPlayCard(scn.GetLSCard("combo"), CANCEL_OPERATE);

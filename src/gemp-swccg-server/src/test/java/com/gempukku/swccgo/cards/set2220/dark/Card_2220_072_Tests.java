@@ -132,8 +132,7 @@ public class Card_2220_072_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(cannon);
         assertTrue(scn.DSCardActionAvailable(objective, UPLOAD));
         scn.DSUseCardAction(objective, UPLOAD);
-        if (scn.DSHasCardChoiceAvailable(cannon))
-            scn.DSChooseCard(cannon);
+        scn.DSChooseCard(cannon);
         scn.PassAllResponses();
         assertTrue(scn.GetDSHand().contains(cannon));
     }

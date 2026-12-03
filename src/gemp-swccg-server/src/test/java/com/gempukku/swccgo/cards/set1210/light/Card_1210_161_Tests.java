@@ -104,9 +104,7 @@ public class Card_1210_161_Tests {
         assertTrue(scn.LSCardPlayAvailable(returnjedi, "Retrieve from Lost Pile"));
         scn.LSPlayCard(returnjedi, "Retrieve from Lost Pile");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(obi)) {
-            scn.LSChooseCard(obi);
-        }
+        scn.LSChooseCard(obi);
         scn.PassAllResponses();
 
         assertTrue(obi.getZone() == Zone.USED_PILE || obi.getZone() == Zone.TOP_OF_USED_PILE

@@ -170,9 +170,7 @@ public class Card_1210_036_Tests {
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         scn.PrepareLSDestiny(1);
         scn.LSUseCardAction(blaster, "Fire");
-        if (scn.LSHasCardChoiceAvailable(stormtrooper)) {
-            scn.LSChooseCard(stormtrooper);
-        }
+        scn.LSChooseCard(stormtrooper);
         scn.PassResponses("Fire ");
         scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
         scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");

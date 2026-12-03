@@ -82,10 +82,8 @@ public class Card_1261_010_Tests {
         scn.EnsureDSForcePile(5);
         assertTrue(scn.DSCardPlayAvailable(circle, "Initiate duel"));
         scn.DSPlayCard(circle, "Initiate duel");
-        if (scn.DSHasCardChoiceAvailable(obi))
-            scn.DSChooseCard(obi);
-        if (scn.DSHasCardChoiceAvailable(vader))
-            scn.DSChooseCard(vader);
+        scn.DSChooseCard(obi);
+        scn.DSChooseCard(vader);
         scn.PassAllResponses();
         assertTrue(scn.GetDSLostPile().contains(circle));
         assertTrue(vader.getZone().isInPlay());

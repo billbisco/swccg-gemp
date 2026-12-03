@@ -64,8 +64,7 @@ public class Card_1261_049_Tests {
         reachUsedResponse(scn, orders);
         assertEquals(0, scn.GetDSBattleDestinyCount());
         scn.DSPlayCard(orders, USED);
-        if (scn.DSHasCardChoiceAvailable(tagge))
-            scn.DSChooseCard(tagge);
+        scn.DSChooseCard(tagge);
         assertTrue("Used remains vulnerable to Sense", scn.LSCardPlayAvailable(scn.GetLSCard("sense"), "cancel"));
         scn.PassAllResponses();
         assertTrue(scn.game().getModifiersQuerying().isProhibitedFromHavingForfeitReduced(scn.gameState(), tagge));
@@ -90,8 +89,7 @@ public class Card_1261_049_Tests {
         int before = scn.GetDSBattleDestinyCount();
         assertTrue(before >= 1);
         scn.DSPlayCard(orders, USED);
-        if (scn.DSHasCardChoiceAvailable(tagge))
-            scn.DSChooseCard(tagge);
+        scn.DSChooseCard(tagge);
         scn.PassAllResponses();
         assertEquals(before, scn.GetDSBattleDestinyCount());
     }
@@ -149,8 +147,7 @@ public class Card_1261_049_Tests {
         for (String key : List.of("veers", "pilot", "vader", "alien"))
             assertFalse("Not a legal choice: " + key, selectable(scn, scn.GetDSCard(key)));
         scn.DSChooseCard(tagge);
-        if (scn.DSHasCardChoiceAvailable(site))
-            scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(tagge.getZone().isInPlay());
         assertEquals(before - 4, scn.GetDSForcePileCount());
@@ -180,8 +177,7 @@ public class Card_1261_049_Tests {
         assertTrue(scn.DSCardPlayAvailable(orders, RETRIEVE));
         scn.DSPlayCard(orders, RETRIEVE);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(eriadu))
-            scn.DSChooseCard(eriadu);
+        scn.DSChooseCard(eriadu);
         scn.PassAllResponses();
         assertTrue(eriadu.getZone() == Zone.USED_PILE || eriadu.getZone() == Zone.TOP_OF_USED_PILE);
         assertTrue(scn.GetDSLostPile().contains(veers));

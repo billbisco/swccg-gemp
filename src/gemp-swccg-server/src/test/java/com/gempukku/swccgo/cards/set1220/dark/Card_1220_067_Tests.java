@@ -99,9 +99,7 @@ public class Card_1220_067_Tests {
 
         assertTrue(scn.DSCardActionAvailable(platform, "Deploy Biker Scout Gear from Reserve Deck"));
         scn.DSUseCardAction(platform, "Deploy Biker Scout Gear from Reserve Deck");
-        if (scn.DSHasCardChoiceAvailable(gear)) {
-            scn.DSChooseCard(gear);
-        }
+        scn.DSChooseCard(gear);
         scn.PassAllResponses();
 
         assertInZone(Zone.SIDE_OF_TABLE, gear);
@@ -130,9 +128,7 @@ public class Card_1220_067_Tests {
 
         assertTrue(scn.DSCardActionAvailable(platform, "Deploy a card from Biker Scout Gear game text"));
         scn.DSUseCardAction(platform, "Deploy a card from Biker Scout Gear game text");
-        if (scn.DSHasCardChoiceAvailable(rack)) {
-            scn.DSChooseCard(rack);
-        }
+        scn.DSChooseCard(rack);
         scn.PassAllResponses();
 
         assertInZone(Zone.SIDE_OF_TABLE, rack);
@@ -210,8 +206,7 @@ public class Card_1220_067_Tests {
         if (!scn.DSCardActionAvailable(platform, NAMED))
             return false;
         scn.DSUseCardAction(platform, NAMED);
-        if (scn.DSHasCardChoiceAvailable(card))
-            scn.DSChooseCard(card);
+        scn.DSChooseCard(card);
         scn.PassAllResponses();
         return true;
     }

@@ -88,9 +88,7 @@ public class Card_1105_008_Tests {
         scn.LSUseCardAction(harc, "Take Immediate Effect into hand from Reserve Deck");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.LSHasCardChoiceAvailable(hook)) {
-            scn.LSChooseCard(hook);
-        }
+        scn.LSChooseCard(hook);
         scn.PassAllResponses();
         assertInHand(hook);
         assertEquals(Zone.AT_LOCATION, harc.getZone());

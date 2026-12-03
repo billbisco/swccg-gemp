@@ -114,9 +114,8 @@ public class Card_1108_023_Tests {
 
         assertTrue(scn.LSCardActionAvailable(ultimatum, "Place out of play to make a player activate 2 Force"));
         scn.LSUseCardAction(ultimatum, "Place out of play to make a player activate 2 Force");
-        if (scn.LSDecisionAvailable("Choose player")) {
-            scn.LSChoose("Light side");
-        }
+        scn.LSExpectDecision("Choose player");
+        scn.LSChoose("Light side");
         scn.PassAllResponses();
 
         assertEquals(Zone.OUT_OF_PLAY, ultimatum.getZone());

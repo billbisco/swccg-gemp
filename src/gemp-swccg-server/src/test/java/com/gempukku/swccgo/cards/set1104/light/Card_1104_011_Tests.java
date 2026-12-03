@@ -115,8 +115,7 @@ public class Card_1104_011_Tests {
                 scn.game().getModifiersQuerying().getInterruptType(scn.gameState(), formation));
         assertTrue(scn.LSCardPlayAvailable(formation, "Cancel Walker Garrison"));
         scn.LSPlayCard(formation, "Cancel Walker Garrison");
-        if (scn.LSHasCardChoiceAvailable(garrison))
-            scn.LSChooseCard(garrison);
+        scn.LSChooseCard(garrison);
         scn.PassAllResponses();
         assertTrue(scn.GetDSLostPile().contains(garrison));
     }

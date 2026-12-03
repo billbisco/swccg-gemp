@@ -88,12 +88,8 @@ public class Card_1240_096_Tests {
 
         assertTrue(scn.LSCardActionAvailable(shoo, "Relocate opponent's ferocious creature"));
         scn.LSUseCardAction(shoo, "Relocate opponent's ferocious creature");
-        if (scn.LSHasCardChoiceAvailable(wampa)) {
-            scn.LSChooseCard(wampa);
-        }
-        if (scn.LSHasCardChoiceAvailable(northridge)) {
-            scn.LSChooseCard(northridge);
-        }
+        scn.LSChooseCard(wampa);
+        scn.LSChooseCard(northridge);
         scn.PassAllResponses();
         assertAtLocation(northridge, wampa);
     }

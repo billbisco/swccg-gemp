@@ -184,12 +184,8 @@ public class Card_1220_108_Tests {
         assertTrue(scn.LSCardActionAvailable(golan, "Fire"));
         scn.PrepareLSDestiny(1);
         scn.LSUseCardAction(golan, "Fire");
-        if (scn.LSHasCardChoiceAvailable(warrior)) {
-            scn.LSChooseCard(warrior);
-        }
-        if (scn.LSHasCardChoiceAvailable(stormtrooper)) {
-            scn.LSChooseCard(stormtrooper);
-        }
+        scn.LSChooseCard(warrior);
+        scn.LSChooseCard(stormtrooper);
         scn.PassForceUseResponses();
         boolean placed = false;
         for (int i = 0; i < 12; i++) {
