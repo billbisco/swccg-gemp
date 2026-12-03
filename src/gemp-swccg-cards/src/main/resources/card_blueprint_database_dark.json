@@ -64026,7 +64026,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "System of enclosed high-speed vertical and horizontal transport cylinders. Used in space stations, large starships, Death Stars, etc.",
+    "lore": "System of enclosed, high-speed vertical and horizontal transport cylinders. Used in space stations, large starships, Death Stars, etc.",
     "gameText": "May carry 4 passengers. Deploy and move only at interior mobile sites. May move without presence aboard. Also, may move as a 'react' only to a battle or Force drain (if within range).",
     "deployCost": 1.0,
     "destiny": 6.0,
@@ -64066,7 +64066,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "Warren-like enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters longs, 17 meters tall. Originally mining vehicles. No two look alike.",
+    "lore": "Warren-like, enclosed homes for Jawa tribes. Protect against Tusken Raiders, krayt dragons, etc. 36 meters long. 17 meters tall. Originally mining vehicles. No two look alike.",
     "gameText": "Deploys only to a Tatooine site. May add 1 driver and 7 passengers. Cannot move to mobile sites. Adds 1 to forfeit of each Jawa at same exterior site.",
     "deployCost": 3.0,
     "destiny": 2.0,
