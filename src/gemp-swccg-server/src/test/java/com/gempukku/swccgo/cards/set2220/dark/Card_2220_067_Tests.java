@@ -71,8 +71,7 @@ public class Card_2220_067_Tests {
         if (!scn.DSCardActionAvailable(platform, NAMED))
             return false;
         scn.DSUseCardAction(platform, NAMED);
-        if (scn.DSHasCardChoiceAvailable(card))
-            scn.DSChooseCard(card);
+        scn.DSChooseCard(card);
         scn.PassAllResponses();
         return true;
     }

@@ -48,7 +48,7 @@ public class Card_1262_022_Tests {
         scn.MoveLocationToTable(hut);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(peace);
-        if (scn.LSHasCardChoiceAvailable(hut)) scn.LSChooseCard(hut);
+        scn.LSChooseCard(hut);
         scn.PassAllResponses();
         assertEquals(hut, peace.getAttachedTo());
     }
@@ -92,7 +92,7 @@ public class Card_1262_022_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(site);
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(6), scn.GetDSDestiny(7));
         scn.DSUseCardAction(saber, "Fire");
-        if (scn.DSHasCardChoiceAvailable(luke)) scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         scn.PassResponses("Fire ");
         for (int i = 0; i < 2; i++) scn.PassDestinyDrawResponses();
         if (scn.DSDecisionAvailable("ABOUT_TO_BE_HIT")) scn.DSPass();

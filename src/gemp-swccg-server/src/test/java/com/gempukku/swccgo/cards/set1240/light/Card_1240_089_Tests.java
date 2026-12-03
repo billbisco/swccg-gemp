@@ -138,9 +138,7 @@ public class Card_1240_089_Tests {
         int lifeForce = scn.GetPlayerLifeForceRemaining(scn.LS);
         assertTrue(scn.LSCardActionAvailable(scrambled, "cancel a Political Effect"));
         scn.LSUseCardAction(scrambled, "cancel a Political Effect");
-        if (scn.LSHasCardChoiceAvailable(motion)) {
-            scn.LSChooseCard(motion);
-        }
+        scn.LSChooseCard(motion);
         scn.PassAllResponses();
         if (scn.AwaitingLSForceLossPayment()) {
             scn.LSPayRemainingForceLossFromReserveDeck();

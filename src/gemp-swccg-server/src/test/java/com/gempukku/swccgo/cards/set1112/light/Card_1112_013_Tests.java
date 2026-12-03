@@ -119,7 +119,7 @@ public class Card_1112_013_Tests {
         assertEquals(1, scn.LSGetChoiceMax());
         scn.LSDecided(1);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(second)) scn.LSChooseCard(second);
+        scn.LSChooseCard(second);
         scn.PassAllResponses();
         assertEquals(Zone.STACKED_FACE_DOWN, card.getZone());
         assertEquals(Zone.STACKED, second.getZone());

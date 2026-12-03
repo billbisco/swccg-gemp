@@ -45,7 +45,7 @@ public class Card_1261_085_Tests {
     private void cancelDrain(VirtualTableScenario scn) {
         int lost = scn.GetLSLostPileCount(); scn.DSForceDrainAt(scn.GetLSStartingLocation());
         scn.LSPlayCard(scn.GetLSCard("return"), "Deploy to cancel");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses(); assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("return").getAttachedTo());
         assertEquals(lost, scn.GetLSLostPileCount()); assertNull(scn.gameState().getForceDrainState());
     }
@@ -104,7 +104,7 @@ public class Card_1261_085_Tests {
     }
     private void deployOn(VirtualTableScenario scn, String key) {
         var target = scn.GetDSCard(key); scn.LSDeployCard(scn.GetLSCard("return"));
-        if (scn.LSHasCardChoiceAvailable(target)) scn.LSChooseCard(target);
+        scn.LSChooseCard(target);
         scn.PassAllResponses(); assertEquals(target, scn.GetLSCard("return").getAttachedTo());
     }
     @Test public void ReturnActuallyDeploysOnSidiousDuringOwnControl() { deployOn(host("sidious", false), "sidious"); }
@@ -117,7 +117,7 @@ public class Card_1261_085_Tests {
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke")); scn.MoveCardsToDSHand(scn.GetDSCard("lightning"));
         scn.SkipToDSTurn(Phase.CONTROL); assertEquals(scn.GetDSCard("emperor"), scn.GetLSCard("return").getAttachedTo());
         int defense = scn.GetDefense(scn.GetLSCard("luke")); scn.DSPlayCard(scn.GetDSCard("lightning"), "Reduce target");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses(); assertInZone(Zone.LOST_PILE, scn.GetDSCard("lightning")); assertEquals(defense, scn.GetDefense(scn.GetLSCard("luke")));
         assertEquals(3, scn.GetPower(scn.GetLSCard("luke")));
     }
@@ -143,7 +143,7 @@ public class Card_1261_085_Tests {
         scn.MoveCardsToLSSideOfTable(scn.GetLSCard("normalImmediate")); scn.MoveCardsToDSHand(scn.GetDSCard("control"));
         scn.SkipToDSTurn(Phase.CONTROL); scn.DSPlayCard(scn.GetDSCard("control"));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSCard("return")));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("normalImmediate"))) scn.DSChooseCard(scn.GetLSCard("normalImmediate"));
+        scn.DSChooseCard(scn.GetLSCard("normalImmediate"));
         scn.PassAllResponses(); assertInZone(Zone.LOST_PILE, scn.GetLSCard("normalImmediate"));
         assertEquals(scn.GetDSCard("emperor"), scn.GetLSCard("return").getAttachedTo());
     }

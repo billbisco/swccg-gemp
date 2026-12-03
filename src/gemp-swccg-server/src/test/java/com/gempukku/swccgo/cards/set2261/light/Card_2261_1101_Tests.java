@@ -77,7 +77,7 @@ public class Card_2261_1101_Tests extends SoloDefenseTestSupport {
         var han = scn.GetLSCard("person");
         float before = scn.GetPower(han);
         scn.LSPlayCard(scn.GetLSCard("interrupt"), PROTECT);
-        if (scn.LSHasCardChoiceAvailable(han)) scn.LSChooseCard(han);
+        scn.LSChooseCard(han);
         scn.PassAllResponses();
         // Han, Vader, the trooper and the Sandcrawler are present.
         assertEquals(before + 4, scn.GetPower(han), 0.01);

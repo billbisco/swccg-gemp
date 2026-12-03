@@ -126,9 +126,7 @@ public class Card_1210_081_Tests {
         scn.DSChooseCard(jawa);
         if (scn.DSHasCardChoiceAvailable(site)) {
             scn.DSChooseCard(site);
-        } else if (scn.DSHasCardChoiceAvailable(sandcrawler)) {
-            scn.DSChooseCard(sandcrawler);
-        }
+        } else scn.DSChooseCard(sandcrawler);
         scn.PassAllResponses();
         assertTrue(jawa.getAtLocation() == site || jawa.getAttachedTo() == sandcrawler);
     }

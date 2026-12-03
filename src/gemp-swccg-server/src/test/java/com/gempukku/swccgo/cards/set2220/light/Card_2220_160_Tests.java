@@ -70,10 +70,8 @@ public class Card_2220_160_Tests {
         assertTrue("LS actions: " + scn.GetLSAvailableActions() + " target zone " + target.getZone() + " strangle zone " + strangle.getZone(),
                 scn.LSCardPlayAvailable(strangle, "Target a character"));
         scn.LSPlayCard(strangle, "Target a character");
-        if (scn.LSHasCardChoiceAvailable(target))
-            scn.LSChooseCard(target);
-        if (scn.LSHasCardChoiceAvailable(chewie))
-            scn.LSChooseCard(chewie);
+        scn.LSChooseCard(target);
+        scn.LSChooseCard(chewie);
         for (int i = 0; i < 24; i++) {
             if (strangle.getZone() == Zone.OUT_OF_PLAY
                     && (target.getZone() == Zone.LOST_PILE || target.getZone() == Zone.TOP_OF_LOST_PILE))

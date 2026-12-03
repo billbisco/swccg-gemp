@@ -87,7 +87,7 @@ public class Card_1250_021_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.DSDeployAvailable(permanent));
         scn.DSDeployCard(permanent);
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         finishDeploy(scn);
         assertInZone(Zone.LOST_PILE, permanent);
     }
@@ -137,7 +137,8 @@ public class Card_1250_021_Tests {
         assertTrue(scn.DSCardPlayAvailable(interrupt, "Initiate epic duel"));
         scn.DSPlayCard(interrupt, "Initiate epic duel");
         scn.DSChooseCard(obi);
-        if (scn.DSDecisionAvailable("Choose Vader")) scn.DSChooseCard(character);
+        scn.DSExpectDecision("Choose Vader");
+        scn.DSChooseCard(character);
         scn.PassAllResponses();
         scn.PassAllResponses();
         scn.PassAllResponses();

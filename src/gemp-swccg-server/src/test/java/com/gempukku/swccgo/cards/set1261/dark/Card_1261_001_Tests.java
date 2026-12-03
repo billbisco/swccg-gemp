@@ -166,7 +166,7 @@ public class Card_1261_001_Tests {
         var ambush = scn.GetLSCard("ambush"); scn.MoveCardsToLSHand(ambush);
         scn.LSStartBattleAndSkipToWeaponsSegment(elsewhere);
         scn.LSPlayCard(ambush);
-        if (scn.LSHasCardChoiceAvailable(hallway)) scn.LSChooseCard(hallway);
+        scn.LSChooseCard(hallway);
         scn.PassAllResponses();
         assertEquals(hallway, droid.getAtLocation());
         com.gempukku.swccgo.framework.Assertions.assertInZone(Zone.USED_PILE, unprotected);

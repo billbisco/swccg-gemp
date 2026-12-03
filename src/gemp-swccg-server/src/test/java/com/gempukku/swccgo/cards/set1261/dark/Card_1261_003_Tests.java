@@ -106,7 +106,8 @@ public class Card_1261_003_Tests {
                 });
         scn.DSUseCardAction(driver, "Deploy vehicle site from Reserve Deck"); scn.PassAllResponses();
         scn.DSChooseCard(secondSite); scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("On which side of")) { scn.DSChooseOption("Right"); scn.PassAllResponses(); }
+        scn.DSExpectDecision("On which side of");
+        scn.DSChooseOption("Right"); scn.PassAllResponses(); 
         assertEquals(walker, secondSite.getRelatedStarshipOrVehicle()); assertEquals(Zone.LOCATIONS, secondSite.getZone());
         assertEquals(force - 2, scn.GetDSForcePileCount());
     }

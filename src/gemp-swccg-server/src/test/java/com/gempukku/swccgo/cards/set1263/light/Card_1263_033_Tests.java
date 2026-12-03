@@ -59,7 +59,7 @@ public class Card_1263_033_Tests {
         scn.MoveCardsToLSHand(pilot); scn.LSActivateForceCheat(14); scn.SkipToLSTurn(Phase.DEPLOY);
         int before = scn.GetLSForcePile().size();
         scn.LSDeployCard(pilot);
-        if (scn.LSHasCardChoiceAvailable(ship)) scn.LSChooseCard(ship);
+        scn.LSChooseCard(ship);
         scn.PassAllResponses();
         assertEquals(ship, pilot.getAttachedTo());
         assertEquals(pilot.getBlueprint().getDeployCost() - discount, before - scn.GetLSForcePile().size(), scn.epsilon);

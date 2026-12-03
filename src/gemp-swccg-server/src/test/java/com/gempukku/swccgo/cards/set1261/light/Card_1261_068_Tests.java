@@ -65,7 +65,7 @@ public class Card_1261_068_Tests {
     }
     private void convert(VirtualTableScenario scn, boolean retrieve) {
         scn.LSUseCardAction(scn.GetLSCard("lando"), "Convert opponent's Lando");
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("enemy"))) scn.LSChooseCard(scn.GetDSCard("enemy"));
+        scn.LSChooseCard(scn.GetDSCard("enemy"));
         scn.PassAllResponses(); assertEquals(scn.LS, scn.GetDSCard("enemy").getOwner());
         assertTrue(scn.LSDecisionAvailable("duplicated persona"));
         scn.LSChooseCard(scn.GetDSCard("enemy")); scn.PassAllResponses();

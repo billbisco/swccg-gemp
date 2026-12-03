@@ -48,7 +48,7 @@ public class Card_1261_058_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(trooper, piett); int force = scn.GetDSForcePileCount();
         assertTrue("Blizzard deployment needs six Force", force >= 6);
         scn.DSDeployCard(b);
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         for (int i = 0; i < 20 && !scn.GetDSAvailableActions().stream().anyMatch(text -> text.contains("Deploy a non-pilot Imperial warrior from Reserve Deck")); i++) {
             assertTrue("Expected an optional response before the download", scn.GetCurrentDecision().getText().toLowerCase().contains("optional"));
             scn.PlayerPass(scn.GetDecidingPlayer());

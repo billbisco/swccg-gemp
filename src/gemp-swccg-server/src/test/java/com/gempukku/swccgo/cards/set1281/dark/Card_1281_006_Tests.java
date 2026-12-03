@@ -108,9 +108,7 @@ public class Card_1281_006_Tests {
         int lsForce = scn.GetLSForcePile().size();
         int dsForce = scn.GetDSForcePile().size();
         scn.DSDeployCard(trooper1);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         if (scn.LSDecisionAvailable("Optional responses")) {
             scn.LSPass();
         }
@@ -124,9 +122,7 @@ public class Card_1281_006_Tests {
             scn.LSPass();
         }
         scn.DSDeployCard(trooper2);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         if (scn.LSDecisionAvailable("Optional responses")) {
             scn.LSPass();
         }

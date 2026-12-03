@@ -59,7 +59,7 @@ public class Card_1261_070_Tests {
         assertTrue(scn.DSCardActionAvailable(maul, "Fire"));
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSDestiny(0), scn.GetDSDestiny(1));
         scn.DSUseCardAction(maul, "Fire");
-        if (scn.DSHasCardChoiceAvailable(luke)) scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         scn.PassAllResponses(); scn.PassWeaponFireWithDestinyDraw(2);
         assertFalse(luke.isHit());
         if (scn.AwaitingLSWeaponsSegmentActions()) scn.LSPass();

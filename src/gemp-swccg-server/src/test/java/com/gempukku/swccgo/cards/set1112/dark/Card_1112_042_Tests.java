@@ -203,9 +203,7 @@ public class Card_1112_042_Tests {
         assertTrue(scn.DSCardActionAvailable(effect, "Take Laser Gate"));
         scn.DSUseCardAction(effect, "Take Laser Gate");
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(blown)) {
-            scn.DSChooseCard(blown);
-        }
+        scn.DSChooseCard(blown);
         scn.PassAllResponses();
         assertEquals(com.gempukku.swccgo.common.Zone.HAND, blown.getZone());
     }

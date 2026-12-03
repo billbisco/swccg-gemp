@@ -194,9 +194,7 @@ public class Card_1281_013_Tests {
         scn.MoveCardsToTopOfOwnReserveDeck(ordmantell);
         assertTrue(scn.DSCardActionAvailable(circle, "Deploy Ord Mantell"));
         scn.DSUseCardAction(circle, "Deploy Ord Mantell");
-        if (scn.DSHasCardChoiceAvailable(ordmantell)) {
-            scn.DSChooseCard(ordmantell);
-        }
+        scn.DSChooseCard(ordmantell);
         scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, ordmantell.getZone());
         if (scn.AwaitingLSDeployPhaseActions()) {

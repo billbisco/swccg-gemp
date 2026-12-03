@@ -133,9 +133,7 @@ public class Card_1103_049_Tests {
             scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
         }
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(looksir)) {
-            scn.DSChooseCard(looksir);
-        }
+        scn.DSChooseCard(looksir);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, looksir.getZone());
         assertEquals(lifeBefore - 1, scn.GetDSLifeForceRemaining());

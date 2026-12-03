@@ -136,9 +136,8 @@ public class Card_1292_005_Tests {
         assertTrue(scn.DSDeployAvailable(durge));
         scn.DSDeployCard(durge);
         scn.DSChooseCard(novasword);
-        if (scn.DSDecisionAvailable("capacity slot")) {
-            scn.DSChoose("Pilot");
-        }
+        scn.DSExpectDecision("capacity slot");
+        scn.DSChoose("Pilot");
         scn.PassAllResponses();
 
         assertTrue(scn.IsAboardAsPilot(novasword, durge));

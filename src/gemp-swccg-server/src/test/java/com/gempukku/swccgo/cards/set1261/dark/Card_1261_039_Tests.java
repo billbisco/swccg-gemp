@@ -139,10 +139,8 @@ public class Card_1261_039_Tests {
             scn.LSPass();
         assertTrue("Epic mode is available", scn.DSCardActionAvailable(play, "Initiate epic duel"));
         scn.DSUseCardAction(play, "Initiate epic duel");
-        if (scn.DSHasCardChoiceAvailable(vader))
-            scn.DSChooseCard(vader);
-        if (scn.DSHasCardChoiceAvailable(light))
-            scn.DSChooseCard(light);
+        scn.DSChooseCard(vader);
+        scn.DSChooseCard(light);
         for (int i = 0; i < 70 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
             if (scn.DSGetDecision() != null)
                 scn.DSPass();

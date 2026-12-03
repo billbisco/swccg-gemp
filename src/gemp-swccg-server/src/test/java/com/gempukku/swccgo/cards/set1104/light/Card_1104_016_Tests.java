@@ -100,9 +100,8 @@ public class Card_1104_016_Tests {
         assertTrue(scn.LSDecisionAvailable("Peek at top of a Reserve Deck")
                 || scn.GetLSAvailableActions().toString().contains("Peek at top of a Reserve Deck"));
         scn.LSChooseAction("Peek at top of a Reserve Deck");
-        if (scn.LSDecisionAvailable("Choose Reserve Deck")) {
-            scn.LSChooseCard(peek);
-        }
+        scn.LSExpectDecision("Choose Reserve Deck");
+        scn.LSChooseCard(peek);
         if (scn.LSDecisionAvailable("Place") || scn.LSDecisionAvailable("bottom")) {
             scn.LSChooseYes();
         }

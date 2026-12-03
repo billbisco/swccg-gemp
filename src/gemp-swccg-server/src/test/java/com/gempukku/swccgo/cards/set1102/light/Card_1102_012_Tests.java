@@ -110,12 +110,9 @@ public class Card_1102_012_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(lightning, "Make target lost"));
         scn.DSPlayCard(lightning, "Make target lost");
-        if (scn.DSDecisionAvailable("Choose Emperor")) {
-            scn.DSChooseCard(emperor);
-        }
-        if (scn.DSHasCardChoiceAvailable(luke)) {
-            scn.DSChooseCard(luke);
-        }
+        scn.DSExpectDecision("Choose Emperor");
+        scn.DSChooseCard(emperor);
+        scn.DSChooseCard(luke);
         scn.PassResponses("ATTRIBUTE");
         scn.PassCardPlayResponses();
         scn.PassDestinyDrawResponses();
@@ -134,9 +131,7 @@ public class Card_1102_012_Tests {
         if (scn.LSDecisionAvailable("Choose character") || scn.DSDecisionAvailable("Choose character")) {
             if (scn.LSHasCardChoiceAvailable(luke)) {
                 scn.LSChooseCard(luke);
-            } else if (scn.DSHasCardChoiceAvailable(luke)) {
-                scn.DSChooseCard(luke);
-            }
+            } else scn.DSChooseCard(luke);
             scn.PassAllResponses();
         }
         assertInZone(Zone.LOST_PILE, luke);

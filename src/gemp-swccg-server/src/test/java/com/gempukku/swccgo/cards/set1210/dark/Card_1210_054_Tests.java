@@ -85,9 +85,7 @@ public class Card_1210_054_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(undercover));
         scn.DSPlayCard(undercover);
-        if (scn.DSHasCardChoiceAvailable(spy)) {
-            scn.DSChooseCard(spy);
-        }
+        scn.DSChooseCard(spy);
         scn.PassAllResponses();
 
         assertEquals(spy, undercover.getAttachedTo());

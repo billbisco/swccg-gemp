@@ -205,9 +205,8 @@ public class Card_1282_011_Tests {
         assertTrue(dsHasAction(scn, rifle, "Place bounty in Used Pile"));
         int lostPile = scn.GetDSLostPileCount();
         scn.DSUseCardAction(rifle, "Place bounty in Used Pile");
-        if (scn.DSDecisionAvailable("Choose bounty")) {
-            scn.DSChooseCard(bounty);
-        }
+        scn.DSExpectDecision("Choose bounty");
+        scn.DSChooseCard(bounty);
         scn.PassAllResponses();
 
         assertInZone(Zone.USED_PILE, bounty);

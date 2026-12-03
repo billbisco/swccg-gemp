@@ -102,9 +102,7 @@ public class Card_1102_013_Tests {
         assertTrue(scn.LSCardPlayAvailable(leiasback, "Retrieve from Lost Pile"));
         scn.LSPlayCard(leiasback, "Retrieve from Lost Pile");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(leia)) {
-            scn.LSChooseCard(leia);
-        }
+        scn.LSChooseCard(leia);
         scn.PassAllResponses();
 
         assertTrue(leia.getZone() == Zone.USED_PILE || leia.getZone() == Zone.TOP_OF_USED_PILE

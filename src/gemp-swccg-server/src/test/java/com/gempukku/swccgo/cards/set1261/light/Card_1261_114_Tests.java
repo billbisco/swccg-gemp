@@ -160,7 +160,7 @@ public class Card_1261_114_Tests {
         assertEquals(8, scn.GetLSForcePileCount());
         // A normal Ric deployment refreshes the real deploy decision after moving the fixture to hand.
         scn.LSDeployCard(scn.GetLSCard("ric"));
-        if (scn.LSHasCardChoiceAvailable(site)) scn.LSChooseCard(site);
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(scn.AwaitingDSDeployPhaseActions()); scn.DSPass();
         scn.LSDeployCard(scn.GetLSCard("ship"));

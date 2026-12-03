@@ -65,9 +65,7 @@ public class Card_1210_063_Tests {
         if (scn.DSHasCardChoiceAvailable(st1) || scn.DSHasCardChoiceAvailable(st2)) {
             scn.DSChooseCards(st1, st2);
         }
-        if (scn.DSHasCardChoiceAvailable(opponent)) {
-            scn.DSChooseCard(opponent);
-        }
+        scn.DSChooseCard(opponent);
         scn.PassAllResponses();
         if (scn.DSDecisionAvailable("BATTLE_INITIATED") || scn.LSDecisionAvailable("BATTLE_INITIATED")) {
             scn.PassBattleStartResponses();

@@ -136,7 +136,8 @@ public class Card_1230_097_Tests {
         for (String key : new String[]{"figrin", "neb", "clakdor", "luke"}) scn.MoveOutOfPlay(scn.GetLSCard(key));
         scn.LSChooseAction("Activate Force");
         int activated = Math.min(scn.GetLSReserveDeckCount() - 1, scn.LSGetChoiceMax()); scn.LSDecided(activated);
-        if (scn.DSDecisionAvailable("Choose amount of Force to allow opponent")) scn.DSDecided(activated);
+        scn.DSExpectDecision("Choose amount of Force to allow opponent");
+        scn.DSDecided(activated);
         scn.EnsureLSForcePile(force); scn.DrainLSForcePileTo(force);
         scn.PassAllResponses(); scn.PassActivateActions(); scn.PassAllResponses();
         for (String key : new String[]{"figrin", "neb", "clakdor", "luke"}) scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard(key));

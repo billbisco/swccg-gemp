@@ -1,0 +1,25 @@
+# Card test audit, warn-only (swccg-guild/work#1439). Scores the card test files a PR adds or changes against the
+# lintable test-quality rules (#1438) and posts each finding as a warning annotation. It never fails the build;
+# the switch to failing on new violations is an open question on #1439.
+name: testaudit
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/cards/**'
+      - 'card-tests/tools/testaudit.py'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Card test audit (warn-only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Audit changed card test files
+        run: python3 card-tests/tools/testaudit.py --changed "origin/${{ github.base_ref }}" --github

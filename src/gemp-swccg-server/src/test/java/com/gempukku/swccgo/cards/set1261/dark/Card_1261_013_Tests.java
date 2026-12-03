@@ -47,7 +47,7 @@ public class Card_1261_013_Tests {
         if (deathStar) scn.MoveLocationToTable(scn.GetDSCard("bay"));
         var target = deathStar ? scn.GetDSCard("bay") : scn.GetDSStartingLocation();
         scn.MoveCardsToDSHand(tarkin); scn.SkipToDSTurn(Phase.DEPLOY); int force = scn.GetDSForcePileCount();
-        scn.DSDeployCard(tarkin); if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target); scn.PassAllResponses();
+        scn.DSDeployCard(tarkin); scn.DSChooseCard(target); scn.PassAllResponses();
         assertEquals(target, tarkin.getAtLocation()); assertEquals(force - (deathStar ? 2 : 4), scn.GetDSForcePileCount());
     }
 
@@ -100,7 +100,7 @@ public class Card_1261_013_Tests {
         assertNotEquals("The rig reuses one physical fixture per destiny value", first, second);
         scn.PrepareDSDestiny(second); scn.PrepareDSDestiny(first); int reserve = scn.GetDSReserveDeckCount();
         scn.DSUseCardAction(scn.GetDSCard("superlaser"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("tantive"))) scn.DSChooseCard(scn.GetLSCard("tantive"));
+        scn.DSChooseCard(scn.GetLSCard("tantive"));
         scn.PassAllResponses(); assertEquals(reserve - 2, scn.GetDSReserveDeckCount());
     }
 

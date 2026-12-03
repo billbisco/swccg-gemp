@@ -89,10 +89,9 @@ public class Card_1210_058_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(marketplace));
         scn.DSChooseCard(dune);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
+        scn.PassAllResponses();
 
         assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), vader), scn.epsilon);
         assertInZone(Zone.USED_PILE, gravel);
@@ -116,10 +115,9 @@ public class Card_1210_058_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(marketplace));
         scn.DSChooseCard(marketplace);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
+        scn.PassAllResponses();
 
         assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), vader), scn.epsilon);
         assertInZone(Zone.USED_PILE, gravel);
@@ -143,10 +141,9 @@ public class Card_1210_058_Tests {
         assertFalse(scn.DSHasCardChoiceAvailable(cantina));
         scn.DSChooseCard(marketplace);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSForcePile() != null ? scn.GetTopOfDSForcePile() : scn.GetTopOfDSReserveDeck());
+        scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, gravel);
     }
 }

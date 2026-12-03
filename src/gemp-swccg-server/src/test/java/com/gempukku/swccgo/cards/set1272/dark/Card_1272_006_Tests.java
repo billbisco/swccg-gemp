@@ -209,9 +209,7 @@ public class Card_1272_006_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(tattoo)); //test1
         assertTrue(scn.DSHasCardChoiceAvailable(influence)); //test1
         scn.DSChooseCard(influence);
-        if (scn.DSHasCardChoiceAvailable(bossk)) {
-            scn.DSChooseCard(bossk);
-        }
+        scn.DSChooseCard(bossk);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(bossk, influence)); //test1
 

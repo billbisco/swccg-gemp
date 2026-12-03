@@ -66,7 +66,7 @@ public class Card_1250_028_Tests {
         var tactics = scn.GetDSCard("tactics");
         assertTrue(scn.DSCardPlayAvailable(tactics));
         scn.DSPlayCard(tactics);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("sil"))) scn.DSChooseCard(scn.GetDSCard("sil"));
+        scn.DSChooseCard(scn.GetDSCard("sil"));
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("jango")));
         scn.DSChooseCard(scn.GetDSCard("jango"));
         scn.PassAllResponses();
@@ -102,7 +102,7 @@ public class Card_1250_028_Tests {
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         scn.PrepareLSDestiny(7);
         scn.LSUseCardAction(scn.GetLSCard("torpedoes"), "Fire");
-        if (scn.LSHasCardChoiceAvailable(avenger)) scn.LSChooseCard(avenger);
+        scn.LSChooseCard(avenger);
         scn.PassForceUseResponses();
         scn.PassResponses("Fire ");
         scn.PassDestinyDrawResponses();
@@ -112,7 +112,7 @@ public class Card_1250_028_Tests {
         }
         assertTrue(scn.DSCardPlayAvailable(tactics));
         scn.DSPlayCard(tactics);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("jango"))) scn.DSChooseCard(scn.GetDSCard("jango"));
+        scn.DSChooseCard(scn.GetDSCard("jango"));
         scn.PassAllResponses();
         assertFalse(avenger.isHit());
         assertTrue(scn.GetDSCard("jango").isHit());
@@ -133,7 +133,7 @@ public class Card_1250_028_Tests {
         assertTrue(scn.DSCardPlayAvailable(tactics));
         scn.DSPlayCard(tactics);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(sil)) scn.DSChooseCard(sil);
+        scn.DSChooseCard(sil);
         if (scn.DSDecisionAvailable("Choose where to deploy") || scn.DSDecisionAvailable("Choose location where to deploy")) scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, sil.getZone());
@@ -185,7 +185,7 @@ public class Card_1250_028_Tests {
         lightSidePerforms(scn, a -> new com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect(a, sil));
         assertTrue(waitForDSPlay(scn, "Re-target loss"));
         scn.DSPlayCard(tactics, "Re-target loss");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, sil.getZone());
         assertTrue(scn.GetDSLostPile().contains(jango));
@@ -202,7 +202,7 @@ public class Card_1250_028_Tests {
         lightSidePerforms(scn, a -> new com.gempukku.swccgo.logic.effects.HitCardEffect(a, sil, luke));
         assertTrue(waitForDSPlay(scn, "Re-target 'hit'"));
         scn.DSPlayCard(tactics, "Re-target 'hit'");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, sil.getZone());
         assertFalse(sil.isHit());
@@ -234,7 +234,7 @@ public class Card_1250_028_Tests {
         scn.carryOutEffectInPhaseActionByPlayer(scn.DS, action);
         assertTrue(waitForDSPlay(scn, "Re-target loss"));
         scn.DSPlayCard(scn.GetDSCard("tactics"), "Re-target loss");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, sil.getZone());
         assertTrue(scn.GetDSLostPile().contains(jango));
@@ -261,7 +261,7 @@ public class Card_1250_028_Tests {
         lightSideDrawsDestinyThen(scn, a -> new com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect(a, avenger));
         assertTrue(waitForDSPlay(scn, "Re-target loss"));
         scn.DSPlayCard(scn.GetDSCard("tactics"), "Re-target loss");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, avenger.getZone());
         assertTrue(scn.GetDSLostPile().contains(jango));
@@ -276,7 +276,7 @@ public class Card_1250_028_Tests {
         lightSideDrawsDestinyThen(scn, a -> new com.gempukku.swccgo.logic.effects.HitCardEffect(a, avenger, luke));
         assertTrue(waitForDSPlay(scn, "Re-target 'hit'"));
         scn.DSPlayCard(scn.GetDSCard("tactics"), "Re-target 'hit'");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertFalse(avenger.isHit());
         assertTrue(jango.isHit() || scn.GetDSLostPile().contains(jango));
@@ -311,7 +311,7 @@ public class Card_1250_028_Tests {
         scn.LSUseCardAction(avenger, "asteroid");
         assertTrue(waitForDSPlay(scn, "Re-target loss"));
         scn.DSPlayCard(tactics, "Re-target loss");
-        if (scn.DSHasCardChoiceAvailable(jango)) scn.DSChooseCard(jango);
+        scn.DSChooseCard(jango);
         scn.PassAllResponses();
         assertEquals(Zone.AT_LOCATION, avenger.getZone());
         assertTrue(scn.GetDSLostPile().contains(jango));

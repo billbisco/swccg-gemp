@@ -97,9 +97,7 @@ public class Card_1113_014_Tests {
 
         assertTrue(scn.DSCardActionAvailable(platform, "Deploy Biker Scout Gear from Reserve Deck"));
         scn.DSUseCardAction(platform, "Deploy Biker Scout Gear from Reserve Deck");
-        if (scn.DSHasCardChoiceAvailable(gear)) {
-            scn.DSChooseCard(gear);
-        }
+        scn.DSChooseCard(gear);
         scn.PassAllResponses();
 
         assertInZone(Zone.SIDE_OF_TABLE, gear);
@@ -128,9 +126,7 @@ public class Card_1113_014_Tests {
 
         assertTrue(scn.DSCardActionAvailable(platform, "Deploy a Biker Scout Gear card from Reserve Deck for free"));
         scn.DSUseCardAction(platform, "Deploy a Biker Scout Gear card from Reserve Deck for free");
-        if (scn.DSHasCardChoiceAvailable(rack)) {
-            scn.DSChooseCard(rack);
-        }
+        scn.DSChooseCard(rack);
         scn.PassAllResponses();
 
         assertInZone(Zone.SIDE_OF_TABLE, rack);

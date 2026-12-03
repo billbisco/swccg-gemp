@@ -199,7 +199,7 @@ public class Card_1220_138_Tests {
     private void startJessDeploy(VirtualTableScenario scn) {
         var jess = scn.GetLSCard("jess"); var site = scn.GetLSStartingLocation();
         scn.LSDeployCard(jess);
-        if (scn.LSHasCardChoiceAvailable(site)) scn.LSChooseCard(site);
+        scn.LSChooseCard(site);
     }
 
     /** Pass the opponent through the "Use N Force - Optional responses" window until Light Side holds it. */
@@ -335,7 +335,7 @@ public class Card_1220_138_Tests {
         assertEquals(2, scn.LSGetChoiceMin());
         scn.LSDecided(2);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("stackThree"))) scn.LSChooseCard(scn.GetLSCard("stackThree"));
+        scn.LSChooseCard(scn.GetLSCard("stackThree"));
         scn.PassAllResponses();
         assertEquals(Zone.STACKED, scn.GetLSCard("stackThree").getZone());
         assertEquals(2, faceDown(scn));

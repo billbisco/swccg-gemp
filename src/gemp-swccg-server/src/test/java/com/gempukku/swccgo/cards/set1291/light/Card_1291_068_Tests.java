@@ -158,9 +158,7 @@ public class Card_1291_068_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(missiles));
         scn.LSDeployCard(missiles);
-        if (scn.LSHasCardChoiceAvailable(acclamator)) {
-            scn.LSChooseCard(acclamator);
-        }
+        scn.LSChooseCard(acclamator);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(acclamator, missiles));
     }

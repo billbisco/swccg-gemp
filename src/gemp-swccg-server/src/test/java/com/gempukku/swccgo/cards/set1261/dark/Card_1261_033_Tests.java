@@ -60,8 +60,7 @@ public class Card_1261_033_Tests {
         scn.EnsureDSForcePile(5);
         scn.DSDeployCard(waters);
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
-        if (scn.DSHasCardChoiceAvailable(pit))
-            scn.DSChooseCard(pit);
+        scn.DSChooseCard(pit);
         scn.PassAllResponses();
         assertSame(pit, waters.getAttachedTo());
     }
@@ -247,8 +246,7 @@ public class Card_1261_033_Tests {
         assertTrue(luke.isCaptive());
         assertTrue(scn.DSCardActionAvailable(waters, RELOCATE));
         scn.DSUseCardAction(waters, RELOCATE);
-        if (scn.DSHasCardChoiceAvailable(luke))
-            scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         scn.PassAllResponses();
         assertSame(scn.GetDSCard("pit"), scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), luke));
     }
@@ -276,8 +274,7 @@ public class Card_1261_033_Tests {
         scn.SkipToDSTurn(Phase.BATTLE);
         assertTrue(scn.DSCardActionAvailable(waters, RELOCATE));
         scn.DSUseCardAction(waters, RELOCATE);
-        if (scn.DSHasCardChoiceAvailable(luke))
-            scn.DSChooseCard(luke);
+        scn.DSChooseCard(luke);
         for (int i = 0; i < 20 && !scn.AwaitingDSBattlePhaseActions(); i++) {
             assertFalse("A frozen captive is not released", scn.LSReleaseDecisionAvailable());
             scn.PlayerPass(scn.GetDecidingPlayer());

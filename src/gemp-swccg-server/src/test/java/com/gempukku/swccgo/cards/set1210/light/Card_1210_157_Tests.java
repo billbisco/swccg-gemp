@@ -103,9 +103,7 @@ public class Card_1210_157_Tests {
         assertTrue(scn.LSCardPlayAvailable(lukesback, "Retrieve from Lost Pile"));
         scn.LSPlayCard(lukesback, "Retrieve from Lost Pile");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
 
         assertTrue(luke.getZone() == Zone.USED_PILE || luke.getZone() == Zone.TOP_OF_USED_PILE

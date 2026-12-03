@@ -120,9 +120,7 @@ public class Card_1106_031_Tests {
         scn.DSUseCardAction(bewil, "Take Interrupt into hand from Force Pile");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(interrupt)) {
-            scn.DSChooseCard(interrupt);
-        }
+        scn.DSChooseCard(interrupt);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, interrupt.getZone());
     }

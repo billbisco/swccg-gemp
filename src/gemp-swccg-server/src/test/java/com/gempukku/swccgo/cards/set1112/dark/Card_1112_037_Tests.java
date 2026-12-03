@@ -101,9 +101,7 @@ public class Card_1112_037_Tests {
 
         assertTrue(scn.DSCardActionAvailable(maneuver, "Target a system as Subjugated"));
         scn.DSUseCardAction(maneuver, "Target a system as Subjugated");
-        if (scn.DSHasCardChoiceAvailable(tatooine)) {
-            scn.DSChooseCard(tatooine);
-        }
+        scn.DSChooseCard(tatooine);
         scn.PassAllResponses();
 
         assertEquals("Tatooine", scn.gameState().getSubjugatedPlanet());
@@ -127,9 +125,7 @@ public class Card_1112_037_Tests {
 
         assertTrue(scn.DSCardActionAvailable(maneuver, "Target a system as Subjugated"));
         scn.DSUseCardAction(maneuver, "Target a system as Subjugated");
-        if (scn.DSHasCardChoiceAvailable(tatooine)) {
-            scn.DSChooseCard(tatooine);
-        }
+        scn.DSChooseCard(tatooine);
         scn.PassAllResponses();
 
         assertNull(scn.gameState().getSubjugatedPlanet());
@@ -149,9 +145,7 @@ public class Card_1112_037_Tests {
         scn.EnsureDSForcePile(2);
         assertTrue(scn.DSCardPlayAvailable(scout));
         scn.DSPlayCard(scout);
-        if (scn.DSHasCardChoiceAvailable(deathStar)) {
-            scn.DSChooseCard(deathStar);
-        }
+        scn.DSChooseCard(deathStar);
         scn.PassAllResponses();
         assertAtLocation(deathStar, scout);
 

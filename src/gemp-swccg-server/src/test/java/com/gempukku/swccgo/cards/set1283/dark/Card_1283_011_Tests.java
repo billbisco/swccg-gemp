@@ -111,9 +111,7 @@ public class Card_1283_011_Tests {
         assertTrue(scn.DSCardActionAvailable(hewins, "Deploy Sebulba or Tatooine from Reserve Deck"));
         scn.DSUseCardAction(hewins, "Deploy Sebulba or Tatooine from Reserve Deck");
         scn.DSChooseCard(sebulba);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation())) {
-            scn.DSChooseCard(scn.GetDSStartingLocation());
-        }
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertInZone(Zone.AT_LOCATION, sebulba);
     }

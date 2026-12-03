@@ -260,9 +260,7 @@ public class Card_1240_041_Tests {
         }
         assertTrue(scn.LSCardActionAvailable(sense, "Draw destiny to cancel"));
         scn.LSUseCardAction(sense, "Draw destiny to cancel");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) {
-            scn.LSChooseCard(scn.GetLSCard("luke"));
-        }
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         passOptional(scn);
 
         assertInZone(Zone.LOST_PILE, conflict);

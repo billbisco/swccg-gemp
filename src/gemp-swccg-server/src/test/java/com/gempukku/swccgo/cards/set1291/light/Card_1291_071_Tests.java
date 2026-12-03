@@ -117,9 +117,7 @@ public class Card_1291_071_Tests {
         scn.DSInitiateBattle(docking);
         assertTrue(scn.LSCardActionAvailable(atrt, "react"));
         scn.LSUseCardAction(atrt, "react");
-        if (scn.LSHasCardChoiceAvailable(docking)) {
-            scn.LSChooseCard(docking);
-        }
+        scn.LSChooseCard(docking);
         scn.PassAllResponses();
         assertAtLocation(docking, atrt);
     }
@@ -137,9 +135,7 @@ public class Card_1291_071_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(cannon));
         scn.LSDeployCard(cannon);
-        if (scn.LSHasCardChoiceAvailable(atrt)) {
-            scn.LSChooseCard(atrt);
-        }
+        scn.LSChooseCard(atrt);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(atrt, cannon));
     }
@@ -208,9 +204,7 @@ public class Card_1291_071_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfLSReserveDeck(cannon);
         scn.LSDeployCard(atrt);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassForceUseResponses();
         scn.PassResponses("PLAY - Optional responses");
         assertTrue(scn.LSDecisionAvailable("just deployed"));
@@ -233,9 +227,7 @@ public class Card_1291_071_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToTopOfLSReserveDeck(cannon);
         scn.LSDeployCard(atrt);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassForceUseResponses();
         boolean offered;
         try {

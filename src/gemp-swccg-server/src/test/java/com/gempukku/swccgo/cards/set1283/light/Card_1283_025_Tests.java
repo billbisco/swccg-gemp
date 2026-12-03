@@ -107,9 +107,7 @@ public class Card_1283_025_Tests {
         assertTrue(scn.LSCardActionAvailable(cantina, "Mos Eisley"));
         scn.LSUseCardAction(cantina, "Mos Eisley");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(moseisley)) {
-            scn.LSChooseCard(moseisley);
-        }
+        scn.LSChooseCard(moseisley);
         scn.PassAllResponses();
         assertEquals(com.gempukku.swccgo.common.Zone.LOCATIONS, moseisley.getZone());
         assertEquals(force - 1, scn.GetLSForcePileCount());
@@ -167,10 +165,9 @@ public class Card_1283_025_Tests {
         int dsLifeForce = scn.GetDSLifeForceRemaining();
         scn.LSForceDrainAt(kessel);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
-            scn.PassAllResponses();
-        }
+        scn.DSExpectDecision("Choose Force to lose");
+        scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
+        scn.PassAllResponses();
         assertTrue(scn.GetDSLifeForceRemaining() < dsLifeForce);
     }
 }

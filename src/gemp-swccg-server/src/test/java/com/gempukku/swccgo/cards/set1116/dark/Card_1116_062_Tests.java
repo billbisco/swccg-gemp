@@ -81,9 +81,7 @@ public class Card_1116_062_Tests {
         scn.DSPlayCard(anger, "Take Your Powers Are Weak, Old Man into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(powers)) {
-            scn.DSChooseCard(powers);
-        }
+        scn.DSChooseCard(powers);
         scn.PassAllResponses();
         assertInHand(powers);
         assertInZone(Zone.USED_PILE, anger);

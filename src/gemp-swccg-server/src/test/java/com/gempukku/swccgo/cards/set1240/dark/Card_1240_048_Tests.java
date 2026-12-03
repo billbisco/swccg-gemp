@@ -315,7 +315,7 @@ public class Card_1240_048_Tests {
         for (int i = 0; i < 80; i++) {
             if (scn.LSAnyActionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("spin"))) {
                 scn.LSPlayCard(scn.GetLSCard("spin"));
-                if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("red1"))) scn.LSChooseCard(scn.GetLSCard("red1"));
+                scn.LSChooseCard(scn.GetLSCard("red1"));
                 return scn;
             }
             if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseYes();

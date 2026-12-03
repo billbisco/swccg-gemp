@@ -98,8 +98,7 @@ public class Card_1261_031_Tests {
         assertTrue(scn.DSCardActionAvailable(racks, MOVE_TO_USED));
         int before = scn.GetDSForcePileCount();
         scn.DSUseCardAction(racks, MOVE_TO_USED);
-        if (scn.DSHasCardChoiceAvailable(droid))
-            scn.DSChooseCard(droid);
+        scn.DSChooseCard(droid);
         scn.PassAllResponses();
         assertEquals(before - 2, scn.GetDSForcePileCount());
         assertTrue(scn.GetDSUsedPile().contains(droid));

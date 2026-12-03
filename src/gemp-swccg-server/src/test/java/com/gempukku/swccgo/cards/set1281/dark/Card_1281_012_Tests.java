@@ -84,9 +84,7 @@ public class Card_1281_012_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(onthehunt));
         scn.DSDeployCard(onthehunt);
-        if (scn.DSHasCardChoiceAvailable(host)) {
-            scn.DSChooseCard(host);
-        }
+        scn.DSChooseCard(host);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(host, onthehunt));
     }

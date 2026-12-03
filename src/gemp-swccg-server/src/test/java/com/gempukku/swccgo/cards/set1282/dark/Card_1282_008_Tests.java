@@ -208,12 +208,10 @@ public class Card_1282_008_Tests {
         int lsLifeForce = scn.GetLSLifeForceRemaining();
 
         scn.DSPlayCard(ttmg, ATTEMPT);
-        if (scn.DSDecisionAvailable("Choose AT-AT Cannon")) {
-            scn.DSChooseCard(scn.GetDSCard("cannon"));
-        }
-        if (scn.DSDecisionAvailable("Choose AT-AT pilot")) {
-            scn.DSChooseCard(scn.GetDSCard("blizzard2"));
-        }
+        scn.DSExpectDecision("Choose AT-AT Cannon");
+        scn.DSChooseCard(scn.GetDSCard("cannon"));
+        scn.DSExpectDecision("Choose AT-AT pilot");
+        scn.DSChooseCard(scn.GetDSCard("blizzard2"));
         passUntil(scn, () -> scn.AwaitingLSForceLossPayment() || scn.AwaitingDSControlPhaseActions());
         while (scn.AwaitingLSForceLossPayment()) {
             scn.LSPayForceLossFromReserveDeck();

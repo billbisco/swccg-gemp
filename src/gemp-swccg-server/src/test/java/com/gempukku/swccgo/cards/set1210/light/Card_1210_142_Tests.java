@@ -82,9 +82,7 @@ public class Card_1210_142_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(undercover) || scn.LSDeployAvailable(undercover));
         scn.LSPlayCard(undercover);
-        if (scn.LSHasCardChoiceAvailable(spy)) {
-            scn.LSChooseCard(spy);
-        }
+        scn.LSChooseCard(spy);
         scn.PassAllResponses();
 
         assertEquals(spy, undercover.getAttachedTo());

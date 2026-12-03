@@ -82,9 +82,7 @@ public class Card_1240_081_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.EnsureForcePile(scn.DS, 10);
         scn.DSDeployCard(garrison);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         for (int i = 0; i < 8; i++) {
             if (scn.LSGetDecision() != null && scn.LSCardPlayAvailable(eject)) {
                 break;
@@ -98,9 +96,7 @@ public class Card_1240_081_Tests {
         }
         assertTrue(scn.LSCardPlayAvailable(eject));
         scn.LSPlayCard(eject);
-        if (scn.LSHasCardChoiceAvailable(garrison)) {
-            scn.LSChooseCard(garrison);
-        }
+        scn.LSChooseCard(garrison);
     }
 
     @Test
@@ -147,9 +143,7 @@ public class Card_1240_081_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.EnsureForcePile(scn.DS, 10);
         scn.DSDeployCard(trooper);
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-        }
+        scn.DSChooseCard(site);
         assertFalse(scn.LSCardPlayAvailable(eject));
     }
 

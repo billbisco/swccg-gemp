@@ -88,7 +88,8 @@ public class Card_1240_055_Tests {
         assertTrue(scn.DSDecisionAvailable("Choose number of destiny to draw"));
         scn.DSDecided("1");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose card to stack")) scn.DSChooseOption("Stack opponent's destiny");
+        scn.DSExpectDecision("Choose card to stack");
+        scn.DSChooseOption("Stack opponent's destiny");
         scn.PassAllResponses();
         assertTrue(scn.IsStackedOn(operations, spice));
         return spice;

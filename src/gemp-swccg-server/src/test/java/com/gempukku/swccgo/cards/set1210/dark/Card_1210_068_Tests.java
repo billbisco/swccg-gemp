@@ -197,10 +197,9 @@ public class Card_1210_068_Tests {
         assertTrue(scn.DSCardActionAvailable(objective, "Deploy Tatooine battleground site from Reserve Deck"));
 
         scn.DSUseCardAction(objective, "Deploy Tatooine battleground site from Reserve Deck");
-        if (scn.DSDecisionAvailable("Choose card")) {
-            assertTrue(scn.DSHasCardChoiceAvailable(jundland));
-            scn.DSChooseCard(jundland);
-        }
+        scn.DSExpectDecision("Choose card");
+        assertTrue(scn.DSHasCardChoiceAvailable(jundland));
+        scn.DSChooseCard(jundland);
         for (int i = 0; i < 4 && scn.DSDecisionAvailable("On which side"); i++) {
             scn.DSChoose("Left");
         }
@@ -241,9 +240,7 @@ public class Card_1210_068_Tests {
         scn.EnsureDSForcePile(8);
         if (scn.DSCardPlayAvailable(occupation)) {
             scn.DSPlayCard(occupation);
-            if (scn.DSHasCardChoiceAvailable(tatooine)) {
-                scn.DSChooseCard(tatooine);
-            }
+            scn.DSChooseCard(tatooine);
             scn.PassAllResponses();
         }
         else {

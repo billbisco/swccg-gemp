@@ -105,8 +105,7 @@ public class Card_2220_163_Tests {
         scn.EnsureDSForcePile(5);
         assertTrue(scn.LSCardPlayAvailable(first, "Cancel Walker Garrison"));
         scn.LSPlayCard(first, "Cancel Walker Garrison");
-        if (scn.LSHasCardChoiceAvailable(garrison))
-            scn.LSChooseCard(garrison);
+        scn.LSChooseCard(garrison);
         scn.PassAllResponses();
         assertEquals(Zone.OUT_OF_PLAY, first.getZone()); //test2
         assertTrue(scn.GetDSLostPile().contains(garrison));

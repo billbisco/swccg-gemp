@@ -156,9 +156,8 @@ public class Card_1292_008_Tests {
         int force = scn.GetLSForcePileCount();
         assertTrue(scn.LSCardActionAvailable(dexter, "Break cover"));
         scn.LSUseCardAction(dexter, "Break cover");
-        if (scn.LSDecisionAvailable("Undercover spy")) {
-            scn.LSChooseCard(keder);
-        }
+        scn.LSExpectDecision("Undercover spy");
+        scn.LSChooseCard(keder);
         scn.PassAllResponses();
 
         assertFalse(keder.isUndercover());

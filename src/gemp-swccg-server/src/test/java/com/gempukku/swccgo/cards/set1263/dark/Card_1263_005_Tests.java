@@ -58,7 +58,7 @@ public class Card_1263_005_Tests {
     }
     private void capture(VirtualTableScenario scn,PhysicalCardImpl target) {
         reachCapture(scn);scn.DSUseCardAction(scn.GetDSCard("jodo"),CAPTURE);
-        if(scn.DSHasCardChoiceAvailable(target))scn.DSChooseCard(target);scn.PassAllResponses();
+        scn.DSChooseCard(target);scn.PassAllResponses();
         assertTrue(scn.DSDecisionAvailable("capturing"));scn.DSChooseSeizeCaptive();scn.PassAllResponses();assertTrue(target.isCaptive());assertEquals(scn.GetDSCard("jodo"),target.getAttachedTo());
     }
     @Test public void JodoKastActuallyCapturesCharacterTransportedHereByNabrunLeids() {

@@ -111,9 +111,8 @@ public class Card_1291_037_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(a280));
         scn.LSDeployCard(a280);
-        if (scn.LSDecisionAvailable("Choose")) {
-            scn.LSChooseCard(sniper);
-        }
+        scn.LSExpectDecision("Choose");
+        scn.LSChooseCard(sniper);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(sniper, a280));
     }

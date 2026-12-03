@@ -139,8 +139,10 @@ public class Card_1250_037_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("yularen")); scn.MoveCardsToHand(scn.GetDSCard("alter"));
         scn.SkipToDSTurn(Phase.CONTROL); scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("snoova"));
         assertEquals(2, scn.GetAbility(scn.GetDSCard("yularen"))); scn.DSPlayCard(scn.GetDSCard("alter"), "cancel Effect");
-        if (scn.DSDecisionAvailable("Choose Effect")) scn.DSChooseCard(planners);
-        if (scn.DSDecisionAvailable("Choose a character")) scn.DSChooseCard(scn.GetDSCard("yularen"));
+        scn.DSExpectDecision("Choose Effect");
+        scn.DSChooseCard(planners);
+        scn.DSExpectDecision("Choose a character");
+        scn.DSChooseCard(scn.GetDSCard("yularen"));
         scn.PassAllResponses(); assertTrue(scn.GetLSLostPile().contains(planners));
     }
 }

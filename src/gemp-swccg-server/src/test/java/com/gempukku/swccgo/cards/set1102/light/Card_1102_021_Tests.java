@@ -109,12 +109,9 @@ public class Card_1102_021_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(lightning, "Make target lost"));
         scn.DSPlayCard(lightning, "Make target lost");
-        if (scn.DSDecisionAvailable("Choose Emperor")) {
-            scn.DSChooseCard(emperor);
-        }
-        if (scn.DSHasCardChoiceAvailable(luke)) {
-            scn.DSChooseCard(luke);
-        }
+        scn.DSExpectDecision("Choose Emperor");
+        scn.DSChooseCard(emperor);
+        scn.DSChooseCard(luke);
         scn.PassResponses("ATTRIBUTE");
         scn.PassCardPlayResponses();
         scn.PassDestinyDrawResponses();

@@ -61,7 +61,7 @@ public class Card_1263_030_Tests {
         scn.LSUseCardAction(dressel, RETRIEVE); scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(cost));
         scn.LSChooseCard(cost); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(trooper)) scn.LSChooseCard(trooper);
+        scn.LSChooseCard(trooper);
         scn.PassAllResponses();
         assertInHand(trooper); assertInZone(Zone.LOST_PILE, cost); assertInZone(Zone.LOST_PILE, droid);
         assertEquals(lost, scn.GetLSLostPileCount());
@@ -144,7 +144,7 @@ public class Card_1263_030_Tests {
         dsBattleAtMarketplace(scn);
         assertTrue(reactAvailable(scn));
         scn.LSUseCardAction(wookiee, "Move using landspeed as a 'react'");
-        if (scn.LSHasCardChoiceAvailable(marketplace)) scn.LSChooseCard(marketplace);
+        scn.LSChooseCard(marketplace);
         scn.PassAllResponses();
         assertEquals(marketplace, wookiee.getAtLocation());
     }

@@ -78,8 +78,7 @@ public class Card_2210_159_Tests {
         assertEquals(5, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), vader), scn.epsilon);
         assertTrue(scn.LSCardPlayAvailable(precise, "Cancel Heroic")); //test1
         scn.LSPlayCard(precise, "Cancel Heroic");
-        if (scn.LSHasCardChoiceAvailable(vader))
-            scn.LSChooseCard(vader);
+        scn.LSChooseCard(vader);
         scn.PassAllResponses();
         assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), vader), scn.epsilon); //test2
         assertInZone(Zone.LOST_PILE, precise);
@@ -98,8 +97,7 @@ public class Card_2210_159_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertTrue(scn.HasKeyword(chewie, Keyword.HEROIC));
         scn.LSPlayCard(precise, "Cancel Heroic");
-        if (scn.LSHasCardChoiceAvailable(chewie))
-            scn.LSChooseCard(chewie);
+        scn.LSChooseCard(chewie);
         scn.PassAllResponses();
         assertFalse(scn.HasKeyword(chewie, Keyword.HEROIC));
     }

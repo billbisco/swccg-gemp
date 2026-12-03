@@ -194,10 +194,9 @@ public class Card_1274_019_Tests {
             passUntil(scn, () -> scn.AwaitingDSBattleDamagePayment() || scn.AwaitingLSBattlePhaseActions()
                     || scn.DSDecisionAvailable("card from battle to forfeit"));
         }
-        if (scn.DSDecisionAvailable("card from battle to forfeit")) {
-            scn.DSChooseCard(trooper);
-            passUntil(scn, () -> scn.AwaitingLSBattlePhaseActions());
-        }
+        scn.DSExpectDecision("card from battle to forfeit");
+        scn.DSChooseCard(trooper);
+        passUntil(scn, () -> scn.AwaitingLSBattlePhaseActions());
         assertTrue(scn.AwaitingLSBattlePhaseActions());
         assertEquals(1, scn.GetStackedCards(sacrifice).size());
     }

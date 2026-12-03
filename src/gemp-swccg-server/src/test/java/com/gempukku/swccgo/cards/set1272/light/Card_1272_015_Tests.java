@@ -96,9 +96,7 @@ public class Card_1272_015_Tests {
         scn.EnsureLSForcePile(6);
 
         scn.LSDeployCard(kota);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
 
         assertTrue(quigon.getZone() == Zone.LOST_PILE || quigon.getZone() == Zone.TOP_OF_LOST_PILE);

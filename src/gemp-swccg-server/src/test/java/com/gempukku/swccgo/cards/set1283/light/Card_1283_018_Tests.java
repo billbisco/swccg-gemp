@@ -88,9 +88,7 @@ public class Card_1283_018_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount();
         scn.LSDeployCard(utris);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertTrue(scn.CardsAtLocation(site, utris));
         assertEquals(force - expectedCost, scn.GetLSForcePileCount());

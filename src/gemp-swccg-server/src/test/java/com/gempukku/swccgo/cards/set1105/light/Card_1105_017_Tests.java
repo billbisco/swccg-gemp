@@ -89,9 +89,7 @@ public class Card_1105_017_Tests {
         scn.LSUseCardAction(rayc, "Take card into hand from Reserve Deck");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.LSHasCardChoiceAvailable(kessel)) {
-            scn.LSChooseCard(kessel);
-        }
+        scn.LSChooseCard(kessel);
         scn.PassAllResponses();
         assertInHand(kessel);
     }

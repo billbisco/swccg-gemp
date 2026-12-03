@@ -175,9 +175,8 @@ public class Card_1291_051_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSDeployAvailable(trooper));
         scn.LSDeployCard(trooper);
-        if (scn.LSDecisionAvailable("Choose where to deploy")) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSExpectDecision("Choose where to deploy");
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertAtLocation(site, trooper);
     }

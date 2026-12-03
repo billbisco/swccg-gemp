@@ -56,7 +56,7 @@ public class Card_1261_059_Tests {
 
     private void fire(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
         scn.PrepareDSDestiny(destiny); scn.DSUseCardAction(scn.GetDSCard("cannon"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target);
+        scn.DSChooseCard(target);
         scn.PassAllResponses();
     }
 

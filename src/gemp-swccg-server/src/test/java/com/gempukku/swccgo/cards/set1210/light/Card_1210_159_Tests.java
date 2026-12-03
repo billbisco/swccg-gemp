@@ -168,9 +168,7 @@ public class Card_1210_159_Tests {
         assertTrue(scn.HasKeyword(chewie, Keyword.HEROIC));
         assertTrue(scn.LSCardPlayAvailable(precise, "Cancel Heroic"));
         scn.LSPlayCard(precise, "Cancel Heroic");
-        if (scn.LSHasCardChoiceAvailable(chewie)) {
-            scn.LSChooseCard(chewie);
-        }
+        scn.LSChooseCard(chewie);
         scn.PassAllResponses();
 
         assertFalse(scn.HasKeyword(chewie, Keyword.HEROIC));

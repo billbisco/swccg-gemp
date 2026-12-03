@@ -72,7 +72,7 @@ public class Card_1261_079_Tests {
         assertTrue(scn.LSCardPlayAvailable(commander));
         int before = scn.GetLSForcePile().size();
         scn.LSPlayCard(commander); scn.PassForceUseResponses(); scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassForceUseResponses(); scn.PassAllResponses();
         assertEquals(site, commander.getAtLocation());
         assertEquals(commander.getBlueprint().getDeployCost().intValue(), before - scn.GetLSForcePile().size());
@@ -184,8 +184,8 @@ public class Card_1261_079_Tests {
         scn.MoveCardsToDSHand(alter);
         scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(1);
         scn.DSPlayCard(alter, "Draw destiny to cancel Effect");
-        if (scn.DSHasCardChoiceAvailable(ordinary)) scn.DSChooseCard(ordinary);
-        if (scn.DSHasCardChoiceAvailable(vader)) scn.DSChooseCard(vader);
+        scn.DSChooseCard(ordinary);
+        scn.DSChooseCard(vader);
         scn.PassAllResponses(); scn.PassDestinyDrawResponses(); scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(ordinary));
         assertTrue(scn.IsCardActive(combo));

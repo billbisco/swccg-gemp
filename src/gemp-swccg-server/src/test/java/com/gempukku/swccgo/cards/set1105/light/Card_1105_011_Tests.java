@@ -82,9 +82,7 @@ public class Card_1105_011_Tests {
         scn.LSPlayCard(levitation, "Retrieve a non-[Maintenance] character into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertInHand(luke);
         assertInZone(Zone.LOST_PILE, levitation);

@@ -77,9 +77,7 @@ public class Card_1108_036_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(bounty));
         scn.DSPlayCard(bounty);
-        if (scn.DSHasCardChoiceAvailable(jabba)) {
-            scn.DSChooseCard(jabba);
-        }
+        scn.DSChooseCard(jabba);
         scn.PassAllResponses();
         assertInZone(Zone.ATTACHED, bounty);
     }

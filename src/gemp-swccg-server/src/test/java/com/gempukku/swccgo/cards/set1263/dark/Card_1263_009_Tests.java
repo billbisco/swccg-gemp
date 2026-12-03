@@ -74,7 +74,7 @@ public class Card_1263_009_Tests {
         scn.EnsureDSForcePile(8);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(maul);
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         settleDeploy(scn);
         assertInZone(Zone.LOST_PILE, maul);
     }

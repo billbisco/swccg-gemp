@@ -92,9 +92,8 @@ public class Card_1292_011_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(mishap, "Suspend"));
         scn.LSPlayCard(mishap, "Suspend");
-        if (scn.LSDecisionAvailable("Choose Hutt Bounty")) {
-            scn.LSChooseCard(huttbountyv);
-        }
+        scn.LSExpectDecision("Choose Hutt Bounty");
+        scn.LSChooseCard(huttbountyv);
         scn.PassAllResponses();
 
         assertTrue(huttbountyv.isSuspended());
@@ -116,9 +115,8 @@ public class Card_1292_011_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(mishap, "Suspend"));
         scn.LSPlayCard(mishap, "Suspend");
-        if (scn.LSDecisionAvailable("Choose Hutt Bounty")) {
-            scn.LSChooseCard(scum);
-        }
+        scn.LSExpectDecision("Choose Hutt Bounty");
+        scn.LSChooseCard(scum);
         scn.PassAllResponses();
         assertTrue(scum.isSuspended());
     }
@@ -159,9 +157,8 @@ public class Card_1292_011_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(mishap, "icon"));
         scn.LSPlayCard(mishap, "icon");
-        if (scn.LSDecisionAvailable("planet site")) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSExpectDecision("planet site");
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertEquals(icons + 1, lsIcons(scn));
         assertInZone(Zone.USED_PILE, mishap);
@@ -187,9 +184,8 @@ public class Card_1292_011_Tests {
         int icons = lsIcons(scn);
         assertTrue(scn.LSCardPlayAvailable(mishap, "icon"));
         scn.LSPlayCard(mishap, "icon");
-        if (scn.LSDecisionAvailable("planet site")) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSExpectDecision("planet site");
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertEquals(icons + 1, lsIcons(scn));
     }

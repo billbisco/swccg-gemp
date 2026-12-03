@@ -148,9 +148,7 @@ public class Card_1273_028_Tests {
         Vb81RestTestSupport.passUntil(scn, () -> scn.LSCardActionAvailable(ten, "Reduce power"));
         assertTrue(scn.LSCardActionAvailable(ten, "Reduce power"));
         scn.LSUseCardAction(ten, "Reduce power");
-        if (scn.LSHasCardChoiceAvailable(black2)) {
-            scn.LSChooseCard(black2);
-        }
+        scn.LSChooseCard(black2);
         assertEquals(before - 4, scn.GetPower(black2));
         Vb81RestTestSupport.passUntil(scn, () -> scn.AwaitingLSWeaponsSegmentActions());
         assertFalse(Vb81RestTestSupport.lsCardActionAvailable(scn, ten, "Reduce power"));

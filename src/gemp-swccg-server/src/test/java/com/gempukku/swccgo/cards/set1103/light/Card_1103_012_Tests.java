@@ -86,9 +86,7 @@ public class Card_1103_012_Tests {
 
         assertTrue(scn.LSCardActionAvailable(leia, "out of play"));
         scn.LSUseCardAction(leia, "out of play");
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         for (int i = 0; i < 16; i++) {
             if (leia.getZone() == Zone.OUT_OF_PLAY) {
                 break;

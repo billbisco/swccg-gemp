@@ -162,9 +162,7 @@ public class Card_1210_046_Tests {
             break;
         }
         assertTrue(played);
-        if (scn.LSHasCardChoiceAvailable(stormtrooper)) {
-            scn.LSChooseCard(stormtrooper);
-        }
+        scn.LSChooseCard(stormtrooper);
         scn.PrepareLSDestiny(7);
         scn.PassAllResponses();
 

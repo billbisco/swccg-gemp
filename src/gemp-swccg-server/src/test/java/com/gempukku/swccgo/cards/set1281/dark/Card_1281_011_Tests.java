@@ -98,9 +98,7 @@ public class Card_1281_011_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(juod));
         scn.DSDeployCard(juod);
-        if (scn.DSHasCardChoiceAvailable(throne)) {
-            scn.DSChooseCard(throne);
-        }
+        scn.DSChooseCard(throne);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(throne, juod));
     }
@@ -129,9 +127,8 @@ public class Card_1281_011_Tests {
         assertTrue(scn.DSCardActionAvailable(juod, "Deploy card from Reserve Deck"));
         scn.DSUseCardAction(juod, "Deploy card from Reserve Deck");
         scn.DSChooseCard(db94);
-        if (scn.DSDecisionAvailable("On which side")) {
-            scn.DSChoose("Left");
-        }
+        scn.DSExpectDecision("On which side");
+        scn.DSChoose("Left");
         scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, db94.getZone());
         if (scn.AwaitingLSDeployPhaseActions()) {

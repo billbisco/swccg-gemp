@@ -106,9 +106,8 @@ public class Card_1274_008_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(shadows));
         scn.DSPlayCard(shadows);
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(agents);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(agents);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(agents, shadows));
         assertInZone(Zone.LOST_PILE, luke);
@@ -228,10 +227,9 @@ public class Card_1274_008_Tests {
         int lsLostBefore = scn.GetLSLostPileCount();
         scn.DSUseCardAction(shadows, "Draw a card from Force Pile");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose Force to lose")) {
-            scn.LSPayRemainingForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
         assertEquals(lsLostBefore + 1, scn.GetLSLostPileCount());
     }
 

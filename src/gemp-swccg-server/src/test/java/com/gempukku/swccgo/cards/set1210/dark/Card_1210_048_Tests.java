@@ -84,12 +84,8 @@ public class Card_1210_048_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(detachment));
         scn.DSPlayCard(detachment);
-        if (scn.DSHasCardChoiceAvailable(rifle)) {
-            scn.DSChooseCard(rifle);
-        }
-        if (scn.DSHasCardChoiceAvailable(stormtrooper)) {
-            scn.DSChooseCard(stormtrooper);
-        }
+        scn.DSChooseCard(rifle);
+        scn.DSChooseCard(stormtrooper);
         scn.PassAllResponses();
 
         assertEquals(rifle, detachment.getAttachedTo());

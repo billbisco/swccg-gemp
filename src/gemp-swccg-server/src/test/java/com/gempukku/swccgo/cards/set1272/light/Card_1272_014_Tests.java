@@ -113,14 +113,11 @@ public class Card_1272_014_Tests {
         scn.EnsureLSForcePile(4);
 
         scn.LSDeployCard(bail);
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card to be lost")) {
-            scn.LSChooseCard(liana);
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Choose card to be lost");
+        scn.LSChooseCard(liana);
+        scn.PassAllResponses();
 
         assertTrue(inLostPile(liana));
         assertTrue(inLostPile(defer));

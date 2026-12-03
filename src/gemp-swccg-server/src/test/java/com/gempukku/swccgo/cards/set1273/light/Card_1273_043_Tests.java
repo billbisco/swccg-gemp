@@ -140,9 +140,7 @@ public class Card_1273_043_Tests {
         scn.LSActivateForceCheat(8);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(padawan);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("backdoor"))) {
-            scn.LSChooseCard(scn.GetLSCard("backdoor"));
-        }
+        scn.LSChooseCard(scn.GetLSCard("backdoor"));
         scn.PassAllResponses();
         assertTrue(Vb81RestTestSupport.inZone(padawan, Zone.LOST_PILE));
     }

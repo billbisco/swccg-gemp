@@ -222,9 +222,7 @@ public class Card_1283_020_Tests {
         scn.PrepareDSDestiny(0);
         assertTrue(scn.DSCardPlayAvailable(alter, "cancel Effect"));
         scn.DSPlayCard(alter, "cancel Effect");
-        if (scn.DSHasCardChoiceAvailable(combo)) {
-            scn.DSChooseCard(combo);
-        }
+        scn.DSChooseCard(combo);
         if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(vader)) {
             scn.DSChooseCard(vader);
         }

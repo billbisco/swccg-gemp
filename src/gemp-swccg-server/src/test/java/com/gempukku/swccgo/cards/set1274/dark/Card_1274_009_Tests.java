@@ -157,10 +157,9 @@ public class Card_1274_009_Tests {
         scn.LSChooseCard(to);
         scn.LSChooseCard(han);
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Do you want")) {
-            scn.LSChooseYes();
-            scn.PassAllResponses();
-        }
+        scn.LSExpectDecision("Do you want");
+        scn.LSChooseYes();
+        scn.PassAllResponses();
         assertAtLocation(from, han);
         assertInZone(Zone.LOST_PILE, nabrun);
     }
@@ -205,9 +204,8 @@ public class Card_1274_009_Tests {
         int forceBefore = scn.GetLSForcePileCount();
         assertTrue(scn.LSCardActionAvailable(wayt, "Use 2 Force"));
         scn.LSUseCardAction(wayt, "Use 2 Force");
-        if (scn.LSDecisionAvailable("Choose")) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSExpectDecision("Choose");
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, luke);
         assertEquals(forceBefore - 2, scn.GetLSForcePileCount());

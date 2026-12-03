@@ -51,7 +51,7 @@ public class Card_1261_019_Tests {
         var scn = scenario(); scn.StartGame(); var d = scn.GetDSCard("dianoga"); var site = scn.GetDSStartingLocation();
         scn.AttachCardsTo(site, scn.GetDSCard("waters")); scn.MoveCardsToDSHand(d); scn.SkipToDSTurn(Phase.DEPLOY);
         int force = scn.GetDSForcePileCount(); scn.DSDeployCard(d);
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         scn.PassAllResponses(); assertEquals(site, d.getAtLocation()); assertEquals(force - 4, scn.GetDSForcePileCount());
     }
 

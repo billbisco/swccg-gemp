@@ -82,10 +82,9 @@ public class Card_1274_012_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(saber));
         scn.DSPlayCard(saber);
-        if (scn.DSDecisionAvailable("Choose")) {
-            assertFalse(scn.DSHasCardChoiceAvailable(vader));
-            scn.DSChooseCard(sidious);
-        }
+        scn.DSExpectDecision("Choose");
+        assertFalse(scn.DSHasCardChoiceAvailable(vader));
+        scn.DSChooseCard(sidious);
         scn.PassAllResponses();
         assertEquals(sidious, saber.getAttachedTo());
     }
@@ -107,9 +106,8 @@ public class Card_1274_012_Tests {
         assertTrue(scn.DSDecisionAvailable("Battle just initiated"));
         assertTrue(scn.DSCardActionAvailable(saber));
         scn.DSUseCardAction(saber);
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(sidious);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(sidious);
         scn.PassAllResponses();
         assertEquals(sidious, saber.getAttachedTo());
     }

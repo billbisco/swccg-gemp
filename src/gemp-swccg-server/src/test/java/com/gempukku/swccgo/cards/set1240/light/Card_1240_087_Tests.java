@@ -86,9 +86,7 @@ public class Card_1240_087_Tests {
         assertTrue(scn.LSCardActionAvailable(insurrection, "Deploy No Disintegrations!"));
         scn.LSUseCardAction(insurrection, "Deploy No Disintegrations!");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(nod)) {
-            scn.LSChooseCard(nod);
-        }
+        scn.LSChooseCard(nod);
         scn.PassAllResponses();
         assertEquals(Zone.SIDE_OF_TABLE, nod.getZone());
 

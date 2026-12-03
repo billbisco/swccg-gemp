@@ -34,7 +34,7 @@ public class Card_1261_060_Tests {
         var scn = scenario(); scn.StartGame(); var boba = scn.GetDSCard("boba"); var rifle = scn.GetDSCard("rifle");
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), boba); scn.MoveCardsToDSHand(rifle);
         scn.SkipToDSTurn(Phase.DEPLOY); int force = scn.GetDSForcePileCount();
-        scn.DSDeployCard(rifle); if (scn.DSHasCardChoiceAvailable(boba)) scn.DSChooseCard(boba); scn.PassAllResponses();
+        scn.DSDeployCard(rifle); scn.DSChooseCard(boba); scn.PassAllResponses();
         assertSame(boba, rifle.getAttachedTo()); assertEquals(force, scn.GetDSForcePileCount());
     }
 
@@ -42,7 +42,7 @@ public class Card_1261_060_Tests {
         var scn = scenario(); scn.StartGame(); var boba = scn.GetDSCard("jpBoba"); var rifle = scn.GetDSCard("rifle");
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), boba); scn.MoveCardsToDSHand(rifle);
         scn.SkipToDSTurn(Phase.DEPLOY); int force = scn.GetDSForcePileCount();
-        scn.DSDeployCard(rifle); if (scn.DSHasCardChoiceAvailable(boba)) scn.DSChooseCard(boba); scn.PassAllResponses();
+        scn.DSDeployCard(rifle); scn.DSChooseCard(boba); scn.PassAllResponses();
         assertSame(boba, rifle.getAttachedTo()); assertEquals(force, scn.GetDSForcePileCount());
     }
 
@@ -71,7 +71,7 @@ public class Card_1261_060_Tests {
     private void fire(VirtualTableScenario scn, int destiny) {
         int force = scn.GetDSForcePileCount(); scn.PrepareDSDestiny(destiny); int reserve = scn.GetDSReserveDeckCount();
         scn.DSUseCardAction(scn.GetDSCard("rifle"), "Fire");
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("obiwan"))) scn.DSChooseCard(scn.GetLSCard("obiwan"));
+        scn.DSChooseCard(scn.GetLSCard("obiwan"));
         scn.PassAllResponses(); assertEquals(force, scn.GetDSForcePileCount()); assertEquals(reserve - 1, scn.GetDSReserveDeckCount());
     }
 
@@ -104,7 +104,7 @@ public class Card_1261_060_Tests {
         scn.gameState().markCardsRevealedFromPile(java.util.Collections.singletonList(remaining));
         assertTrue(scn.gameState().isCardRevealedFromPile(remaining));
         scn.DSUseCardAction(rifle, "Deploy Special Delivery from Reserve Deck"); scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(delivery)) scn.DSChooseCard(delivery); scn.PassAllResponses();
+        scn.DSChooseCard(delivery); scn.PassAllResponses();
         assertEquals(scn.GetCurrentDecision().getText(), Zone.SIDE_OF_TABLE, delivery.getZone()); assertEquals(force, scn.GetDSForcePileCount());
         assertTrue(scn.GetDSReserveDeck().contains(remaining)); assertFalse(scn.gameState().isCardRevealedFromPile(remaining));
         if (scn.AwaitingLSDeployPhaseActions()) scn.LSPass();
@@ -112,7 +112,7 @@ public class Card_1261_060_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(delivery);
         // A normal deployment refreshes the action menu after the manual removal fixture.
         scn.DSDeployCard(scn.GetDSCard("officer"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation())) scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses(); if (scn.AwaitingLSDeployPhaseActions()) scn.LSPass();
         assertTrue(scn.AwaitingDSDeployPhaseActions());
         assertEquals(force - 2, scn.GetDSForcePileCount());
@@ -132,7 +132,7 @@ public class Card_1261_060_Tests {
         var scn = battle(true, false);
         int reserve = scn.GetDSReserveDeckCount();
         scn.DSPlayCard(scn.GetDSCard("hidden"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("obiwan"))) scn.DSChooseCard(scn.GetLSCard("obiwan"));
+        scn.DSChooseCard(scn.GetLSCard("obiwan"));
         scn.PassAllResponses();
         com.gempukku.swccgo.framework.Assertions.assertInZone(Zone.LOST_PILE, scn.GetDSCard("hidden"));
         assertFalse(scn.GetLSCard("obiwan").isHit()); assertEquals(reserve, scn.GetDSReserveDeckCount());
@@ -142,7 +142,7 @@ public class Card_1261_060_Tests {
         var scn = battle(false, false);
         int reserve = scn.GetDSReserveDeckCount();
         scn.DSPlayCard(scn.GetDSCard("hidden"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("obiwan"))) scn.DSChooseCard(scn.GetLSCard("obiwan"));
+        scn.DSChooseCard(scn.GetLSCard("obiwan"));
         scn.PassAllResponses();
         assertTrue(scn.GetLSCard("obiwan").isHit()); assertEquals(reserve - 1, scn.GetDSReserveDeckCount());
     }

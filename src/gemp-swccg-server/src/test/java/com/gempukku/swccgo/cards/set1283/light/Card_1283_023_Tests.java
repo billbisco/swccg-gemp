@@ -91,9 +91,7 @@ public class Card_1283_023_Tests {
         scn.DSInitiateBattle(site);
         assertTrue(scn.LSCardPlayAvailable(rughug, "react"));
         scn.LSPlayCard(rughug, "react");
-        if (scn.LSHasCardChoiceAvailable(han)) {
-            scn.LSChooseCard(han);
-        }
+        scn.LSChooseCard(han);
         scn.PassAllResponses();
         assertTrue(scn.CardsAtLocation(site, han));
         assertEquals(force - 2, scn.GetLSForcePileCount());

@@ -198,9 +198,7 @@ public class Card_1240_035_Tests {
         assertTrue(scn.LSHasCardChoiceAvailable(normal));
         assertFalse(scn.LSHasCardChoiceAvailable(facility));
         scn.LSChooseCard(normal);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) {
-            scn.LSChooseCard(scn.GetLSCard("luke"));
-        }
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PrepareLSDestiny(1);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, normal);

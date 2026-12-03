@@ -80,9 +80,7 @@ public class Card_1105_042_Tests {
         scn.DSPlayCard(system, "Take Lando or 'Lando' card into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(lando)) {
-            scn.DSChooseCard(lando);
-        }
+        scn.DSChooseCard(lando);
         scn.PassAllResponses();
         assertInHand(lando);
         assertInZone(Zone.USED_PILE, system);

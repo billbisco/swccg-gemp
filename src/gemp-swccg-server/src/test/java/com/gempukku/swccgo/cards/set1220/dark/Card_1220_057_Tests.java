@@ -82,9 +82,7 @@ public class Card_1220_057_Tests {
         scn.DSPlayCard(debris, "Take Crash Landing or Weapon Malfunction into hand");
         scn.PassAllResponses();
         scn.PassCardAndForceUseResponses();
-        if (scn.DSHasCardChoiceAvailable(crash)) {
-            scn.DSChooseCard(crash);
-        }
+        scn.DSChooseCard(crash);
         scn.PassAllResponses();
         assertInHand(crash);
         assertInZone(Zone.USED_PILE, debris);

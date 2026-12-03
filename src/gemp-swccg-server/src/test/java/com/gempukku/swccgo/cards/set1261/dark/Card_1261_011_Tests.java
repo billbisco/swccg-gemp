@@ -44,7 +44,7 @@ public class Card_1261_011_Tests {
     private void fire(VirtualTableScenario scn, int destiny) {
         var target = scn.GetLSCard("obiwan"); var kir = scn.GetDSCard("kir");
         scn.PrepareDSDestiny(destiny); int reserve = scn.GetDSReserveDeckCount(); int force = scn.GetDSForcePileCount();
-        scn.DSUseCardAction(kir, "Fire"); if (scn.DSHasCardChoiceAvailable(target)) scn.DSChooseCard(target);
+        scn.DSUseCardAction(kir, "Fire"); scn.DSChooseCard(target);
         scn.PassAllResponses(); assertEquals(force, scn.GetDSForcePileCount()); assertEquals(reserve - 1, scn.GetDSReserveDeckCount());
     }
 

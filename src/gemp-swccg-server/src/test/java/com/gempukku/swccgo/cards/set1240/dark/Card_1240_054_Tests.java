@@ -101,7 +101,7 @@ public class Card_1240_054_Tests {
         var scn = Ready(false, 0);
         if (scn.DSCardActionAvailable(scn.GetDSCard("bay"), "transit")) {
             scn.DSUseCardAction(scn.GetDSCard("bay"), "transit");
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("otherbay"))) scn.DSChooseCard(scn.GetLSCard("otherbay"));
+            scn.DSChooseCard(scn.GetLSCard("otherbay"));
             assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("traveler")));
         }
         assertAtLocation(scn.GetDSCard("bay"), scn.GetDSCard("traveler"));
@@ -112,7 +112,7 @@ public class Card_1240_054_Tests {
         var scn = Ready(true, 2);
         if (scn.LSCardActionAvailable(scn.GetDSCard("bay"), "transit")) {
             scn.LSUseCardAction(scn.GetDSCard("bay"), "transit");
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("otherbay"))) scn.LSChooseCard(scn.GetLSCard("otherbay"));
+            scn.LSChooseCard(scn.GetLSCard("otherbay"));
             assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("traveler")));
         }
         assertAtLocation(scn.GetDSCard("bay"), scn.GetLSCard("traveler"));

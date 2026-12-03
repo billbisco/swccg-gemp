@@ -92,7 +92,7 @@ public class Card_1261_110_Tests {
     public void SnowspeederGarrisonReactsToBattleForTwoForceOnHoth() {
         var scn = react(true, 2); var g = scn.GetLSCard("garrison"); int before = scn.GetLSForcePile().size();
         assertTrue(scn.LSCardActionAvailable(g, "react")); scn.LSUseCardAction(g, "react");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("hoth"))) scn.LSChooseCard(scn.GetLSCard("hoth"));
+        scn.LSChooseCard(scn.GetLSCard("hoth"));
         scn.PassAllResponses(); assertEquals(scn.GetLSCard("hoth"), g.getAtLocation());
         assertEquals(before - 2, scn.GetLSForcePile().size());
     }
@@ -120,7 +120,7 @@ public class Card_1261_110_Tests {
         int before = scn.GetLSForcePile().size();
         assertTrue(scn.DSForceDrainAvailable(target)); scn.DSForceDrainAt(target);
         assertTrue(scn.LSCardActionAvailable(g, "react")); scn.LSUseCardAction(g, "react");
-        if (scn.LSHasCardChoiceAvailable(target)) scn.LSChooseCard(target);
+        scn.LSChooseCard(target);
         scn.PassAllResponses(); assertEquals(target, g.getAtLocation());
         assertEquals(before - 2, scn.GetLSForcePile().size());
     }

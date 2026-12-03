@@ -81,12 +81,8 @@ public class Card_1106_025_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(strangle, "Target a character"));
         scn.LSPlayCard(strangle, "Target a character");
-        if (scn.LSHasCardChoiceAvailable(stormtrooper)) {
-            scn.LSChooseCard(stormtrooper);
-        }
-        if (scn.LSHasCardChoiceAvailable(chewie)) {
-            scn.LSChooseCard(chewie);
-        }
+        scn.LSChooseCard(stormtrooper);
+        scn.LSChooseCard(chewie);
         for (int i = 0; i < 24; i++) {
             if ((strangle.getZone() == Zone.LOST_PILE || strangle.getZone() == Zone.TOP_OF_LOST_PILE)
                     && (stormtrooper.getZone() == Zone.LOST_PILE || stormtrooper.getZone() == Zone.TOP_OF_LOST_PILE)) {

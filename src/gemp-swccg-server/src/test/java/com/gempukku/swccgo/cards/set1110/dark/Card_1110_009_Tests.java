@@ -135,9 +135,7 @@ public class Card_1110_009_Tests {
 
         assertTrue(scn.DSCardActionAvailable(justice, "Take stacked card into hand"));
         scn.DSUseCardAction(justice, "Take stacked card into hand");
-        if (scn.DSHasCardChoiceAvailable(stacked)) {
-            scn.DSChooseCard(stacked);
-        }
+        scn.DSChooseCard(stacked);
         scn.PassAllResponses();
 
         assertEquals(Zone.HAND, stacked.getZone());

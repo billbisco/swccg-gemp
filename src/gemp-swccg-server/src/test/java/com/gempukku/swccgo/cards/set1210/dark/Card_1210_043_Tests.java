@@ -315,12 +315,11 @@ public class Card_1210_043_Tests {
         }
         assertTrue(forceLoss);
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose Force to lose")) {
-            if (scn.GetLSForcePileCount() > 0) {
-                scn.LSChooseCard(scn.GetTopOfLSForcePile());
-            } else {
-                scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
-            }
+        scn.LSExpectDecision("Choose Force to lose");
+        if (scn.GetLSForcePileCount() > 0) {
+            scn.LSChooseCard(scn.GetTopOfLSForcePile());
+        } else {
+            scn.LSChooseCard(scn.GetTopOfLSReserveDeck());
         }
         scn.PassAllResponses();
         assertTrue(scn.GetLSLifeForceRemaining() < lsForceBefore);

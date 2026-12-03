@@ -60,7 +60,8 @@ public class Card_1250_070_Tests {
         assertTrue(captive.isImprisoned());
         assertTrue(scn.LSCardActionAvailable(prison, "Release an imprisoned captive"));
         scn.LSUseCardAction(prison, "Release an imprisoned captive");
-        if (scn.LSDecisionAvailable("Choose captive to release")) scn.LSChooseCard(captive);
+        scn.LSExpectDecision("Choose captive to release");
+        scn.LSChooseCard(captive);
         scn.PassAllResponses();
         assertFalse(captive.isCaptive()); assertEquals(prison, captive.getAtLocation());
     }
@@ -133,7 +134,8 @@ public class Card_1250_070_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertEquals(1, scn.game().getModifiersQuerying().getForceDrainAmount(scn.gameState(), cantina, scn.LS), scn.epsilon);
         scn.LSUseCardAction(prison, "Release an imprisoned captive");
-        if (scn.LSDecisionAvailable("Choose captive to release")) scn.LSChooseCard(palpatine);
+        scn.LSExpectDecision("Choose captive to release");
+        scn.LSChooseCard(palpatine);
         scn.PassAllResponses(); assertFalse(palpatine.isImprisoned());
         assertEquals(2, scn.game().getModifiersQuerying().getForceDrainAmount(scn.gameState(), cantina, scn.LS), scn.epsilon);
         scn.DSPass(); scn.LSForceDrainAt(cantina); scn.DSPass(); scn.PassForceDrainStartResponses();

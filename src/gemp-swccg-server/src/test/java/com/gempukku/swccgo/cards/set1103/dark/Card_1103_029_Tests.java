@@ -83,9 +83,7 @@ public class Card_1103_029_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(come));
         scn.DSPlayCard(come);
-        if (scn.DSHasCardChoiceAvailable(vader)) {
-            scn.DSChooseCard(vader);
-        }
+        scn.DSChooseCard(vader);
         scn.PassAllResponses();
 
         assertEquals(vader, come.getAttachedTo());

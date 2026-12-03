@@ -89,12 +89,8 @@ public class Card_1210_044_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(lukeCall));
         scn.DSPlayCard(lukeCall);
-        if (scn.DSHasCardChoiceAvailable(stormtrooper)) {
-            scn.DSChooseCard(stormtrooper);
-        }
-        if (scn.DSHasCardChoiceAvailable(ben)) {
-            scn.DSChooseCard(ben);
-        }
+        scn.DSChooseCard(stormtrooper);
+        scn.DSChooseCard(ben);
         scn.PassAllResponses();
 
         assertEquals(stormtrooper, lukeCall.getAttachedTo());
@@ -141,12 +137,11 @@ public class Card_1210_044_Tests {
         assertTrue(scn.LSForceDrainAvailable(lsSite));
         scn.LSForceDrainAt(lsSite);
         scn.PassForceDrainStartResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose")) {
-            if (scn.GetDSForcePileCount() > 0) {
-                scn.DSChooseCard(scn.GetTopOfDSForcePile());
-            } else {
-                scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
-            }
+        scn.DSExpectDecision("Choose Force to lose");
+        if (scn.GetDSForcePileCount() > 0) {
+            scn.DSChooseCard(scn.GetTopOfDSForcePile());
+        } else {
+            scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
         }
         scn.PassForceDrainEndResponses();
 

@@ -115,9 +115,8 @@ public class Card_1281_021_Tests {
 
         assertTrue(scn.DSCardActionAvailable(casino, "Place a 'reputation' in Used Pile"));
         scn.DSUseCardAction(casino, "Place a 'reputation' in Used Pile");
-        if (scn.DSDecisionAvailable("Choose")) {
-            scn.DSChooseCard(rep1);
-        }
+        scn.DSExpectDecision("Choose");
+        scn.DSChooseCard(rep1);
         scn.PassAllResponses();
         assertEquals(1, scn.gameState().getStackedCards(assassin).size());
         assertTrue(Vb81RestTestSupport.inZone(rep1, Zone.USED_PILE) || Vb81RestTestSupport.inZone(rep2, Zone.USED_PILE));

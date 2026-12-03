@@ -108,7 +108,7 @@ public class Card_1261_005_Tests {
         var scn = escort(true, 4, Phase.MOVE); var boba = scn.GetDSCard("boba"); var han = scn.GetLSCard("han");
         assertEquals(Zone.ATTACHED, han.getZone()); assertTrue(han.isCaptive()); assertSame(boba, han.getAttachedTo());
         scn.DSUseCardAction(boba, "Relocate with captive to docking bay");
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("bay"))) scn.DSChooseCard(scn.GetDSCard("bay")); scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("bay")); scn.PassAllResponses();
         assertEquals(scn.GetDSCard("bay"), boba.getAtLocation()); assertEquals(2, scn.GetDSForcePileCount());
         assertSame(boba, han.getAttachedTo()); assertEquals(Zone.ATTACHED, han.getZone()); assertTrue(han.isCaptive());
         if (scn.AwaitingLSMovePhaseActions()) scn.LSPass();
@@ -122,7 +122,7 @@ public class Card_1261_005_Tests {
         assertTrue(scn.DSCardActionAvailable(boba, "Relocate with captive to docking bay"));
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(boba, "Relocate with captive to docking bay");
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("otherBay"))) scn.DSChooseCard(scn.GetDSCard("otherBay")); scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("otherBay")); scn.PassAllResponses();
         assertEquals(scn.GetDSCard("otherBay"), boba.getAtLocation()); assertEquals(force - 2, scn.GetDSForcePileCount());
         assertSame(boba, han.getAttachedTo());
     }

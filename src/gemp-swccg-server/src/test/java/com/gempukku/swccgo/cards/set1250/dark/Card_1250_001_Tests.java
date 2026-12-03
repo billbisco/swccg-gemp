@@ -83,7 +83,7 @@ public class Card_1250_001_Tests {
         scn.EnsureDSForcePile((int) original - 1);
         int forceBefore = scn.GetDSForcePileCount();
         scn.DSDeployCard(trooper);
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertSame(site, trooper.getAtLocation());
         assertEquals(forceBefore - (int) original + 1, scn.GetDSForcePileCount());
