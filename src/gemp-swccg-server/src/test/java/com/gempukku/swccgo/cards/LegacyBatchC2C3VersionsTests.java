@@ -115,6 +115,12 @@ public class LegacyBatchC2C3VersionsTests {
             Map.entry("2281_1002", new String[]{"1281_2", "PC-E1", "Adds 2 to the power of anything he pilots. Once per turn, may 'mindscan' by placing a card from hand on your Used Pile; choose: until end of turn Malar is power +2 and may fire a weapon twice per battle. OR peek at the top X cards of your Force pile where X = number of characters here.", "2012-07-21", "2013-04-27"}),
             Map.entry("2281_2002", new String[]{"1281_2", "PC-E2", "Adds 2 to the power of anything he pilots. Once per turn, may 'mindscan' by placing a card from hand on your Used Pile; choose: Until end of turn Malar is power +2 and may fire a weapon twice per battle. OR Peek at the top X cards of your Force Pile where X = number of characters here.", "2013-04-27", "2013-05-07"}));
 
+    /** Versions whose own printing prints a different lore from the current card (each printing keeps its printed text,
+     * swccg-guild/work#1383): Katana PC-E2, the PC card image, prints "cargo space ... hangar"; the Master List (current)
+     * prints "cargo spaces ... hanger". */
+    private static final Map<String, String> OWN_LORE = Map.of(
+            "2240_2060", "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.");
+
     private static SwccgCardBlueprintLibrary library;
 
     @BeforeClass
@@ -136,6 +142,9 @@ public class LegacyBatchC2C3VersionsTests {
     @Test
     public void OlderVersionsAreTheirOwnCards() {
         assertEquals(63, VERSIONS.size());
+        OWN_LORE.keySet().forEach(id -> assertNotNull(id, VERSIONS.get(id)));
+        assertEquals("Introduced during the Clone Wars. 600 meters long. Some have cargo spaces converted to TIE hanger bays. Still used to maintain an Imperial presence in the Outer Rim.",
+                library.getSwccgoCardBlueprint("1240_60").getLore());
         VERSIONS.forEach((id, v) -> {
             SwccgCardBlueprint card = library.getSwccgoCardBlueprint(id);
             assertNotNull(id, card);
@@ -149,7 +158,7 @@ public class LegacyBatchC2C3VersionsTests {
             assertEquals(id, LocalDate.parse(v[4]), version.supersededOn());
             SwccgCardBlueprint current = library.getSwccgoCardBlueprint(v[0]);
             assertEquals(id, current.getTitle(), card.getTitle());
-            assertEquals(id, current.getLore(), card.getLore());
+            assertEquals(id, OWN_LORE.getOrDefault(id, current.getLore()), card.getLore());
             assertEquals(id, current.getSide(), card.getSide());
             assertNull(id, card.getDisplayTitle());
         });
