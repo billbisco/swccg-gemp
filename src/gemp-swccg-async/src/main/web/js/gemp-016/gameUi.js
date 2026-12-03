@@ -2262,6 +2262,12 @@ var GempSwccgGameUI = Class.extend({
 
     decisionFunction: function (decisionId, result) {
         var that = this;
+        // Send at most one answer per decision, and never one for a decision that is no longer on screen: a timer
+        // (empty decision, "no actions" pass, auto-pass countdown) or a double click can fire after the answer was
+        // sent or after the next decision arrived (swccg-guild/work#1485).
+        if (this.pendingDecisionId == null || String(decisionId) !== String(this.pendingDecisionId))
+            return;
+        this.pendingDecisionId = null;
         this.stopAnimatingTitle();
         this.stopTimerTick();
         this.communication.gameDecisionMade(decisionId, result,

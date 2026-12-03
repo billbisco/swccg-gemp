@@ -13,7 +13,7 @@ import java.util.*;
 import static com.gempukku.swccgo.game.state.GameEvent.Type.*;
 
 public class GameCommunicationChannel implements GameStateListener, LongPollableResource {
-    private List<GameEvent> _events = Collections.synchronizedList(new LinkedList<GameEvent>());
+    private volatile List<GameEvent> _events = Collections.synchronizedList(new LinkedList<GameEvent>());
     private String _self;
     private long _lastConsumed = System.currentTimeMillis();
     private int _channelNumber;
@@ -240,7 +240,8 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
             appendEvent(new GameEvent(D).awaitingDecision(decision).participantId(playerId));
     }
 
-    public List<GameEvent> consumeGameEvents() {
+    // synchronized: a poll and a decision POST must not consume one channel's events at the same time (PC #3427)
+    public synchronized List<GameEvent> consumeGameEvents() {
         updateLastAccess();
         List<GameEvent> result = _events;
         _events = Collections.synchronizedList(new LinkedList<GameEvent>());
