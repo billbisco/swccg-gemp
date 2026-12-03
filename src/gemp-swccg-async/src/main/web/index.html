@@ -102,6 +102,37 @@
             $(".interaction").append(go);
             $(".interaction").append("<p>Sign in or create an account on the swccg.com sign-in page. One account for Play, the wiki and the forum.</p>");
             $(".interaction").append("<p>Play the LOTR-TCG on GEMP at <a href='https://play.lotrtcgpc.net'>play.lotrtcgpc.net</a></p>");
+            testAccountForm();
+        }
+
+        // #1476: on the Test server only (the server answers /testAccounts there, 404 elsewhere), a simple
+        // name + password form for agents and testers. Play never shows it.
+        function testAccountForm() {
+            $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
+                success: function () {
+                    var box = $("<div id='testAccountBox'><p><b>Test server accounts</b> (test.swccg.com only)</p></div>");
+                    var name = $("<input type='text' id='testLogin' placeholder='Name' autocomplete='username'>");
+                    var pass = $("<input type='password' id='testPassword' placeholder='Password (10+ characters)' autocomplete='current-password'>");
+                    var msg = $("<div class='testAccountMsg'></div>");
+                    function send(path) {
+                        msg.text("");
+                        $.ajax({ type: "POST", url: GEMP_SERVER + path, cache: false,
+                            data: { login: name.val(), password: pass.val() },
+                            success: function () { window.location.replace("hall.html"); },
+                            error: function (xhr) {
+                                msg.text(path === "/register"
+                                    ? "Couldn't create that account (" + xhr.status + "): " + (xhr.responseText || "name taken or password too short.")
+                                    : "Sign-in failed (" + xhr.status + ").");
+                            }
+                        });
+                    }
+                    var signIn = $("<button>Sign in</button>").button().click(function () { send("/login"); });
+                    var create = $("<button>Create test account</button>").button().click(function () { send("/register"); });
+                    box.append(name).append(" ").append(pass).append("<br/>").append(signIn).append(" ").append(create).append(msg);
+                    $(".interaction").append(box);
+                    $(".centerContainer").center();
+                }
+            });
         }
 
         $(document).keydown(function (e) {
