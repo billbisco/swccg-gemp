@@ -27,7 +27,7 @@ import java.util.List;
 public class Card1_148 extends AbstractTransportVehicle {
     public Card1_148() {
         super(Side.LIGHT, 6, 1, 0, null, 1, 3, 1, Title.Lift_Tube, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.C2);
-        setLore("System of enclosed high-speed vertical and horizontal transport cylinders. Used in space stations, large starships, Death Stars, etc.");
+        setLore("System of enclosed, high-speed vertical and horizontal transport cylinders. Main transportation in space stations and large starships. Uses repulsor field technology.");
         setGameText("May carry 4 passengers. Deploy and move only at interior mobile sites. May move without presence aboard. Also, may move as a 'react' only to a battle or Force drain (if within range).");
         addKeywords(Keyword.ENCLOSED);
         setPassengerCapacity(4);

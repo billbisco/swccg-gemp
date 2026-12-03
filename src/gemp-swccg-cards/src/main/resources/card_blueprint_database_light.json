@@ -62208,7 +62208,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "System of enclosed high-speed vertical and horizontal transport cylinders. Used in space stations, large starships, Death Stars, etc.",
+    "lore": "System of enclosed, high-speed vertical and horizontal transport cylinders. Main transportation in space stations and large starships. Uses repulsor field technology.",
     "gameText": "May carry 4 passengers. Deploy and move only at interior mobile sites. May move without presence aboard. Also, may move as a 'react' only to a battle or Force drain (if within range).",
     "deployCost": 1.0,
     "destiny": 6.0,
@@ -62333,7 +62333,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "Warren-like enclosed homes for Jawa tribes. Protects against Tatooine predators. Originally mining vehicles. Jawas claimed them when mines abandoned. No two look alike.",
+    "lore": "Warren-like, enclosed homes for Jawa tribes. Protects against Tatooine predators. Originally mining vehicles. Jawas claimed them when mines abandoned. No two look alike.",
     "gameText": "Deploys only to a Tatooine site. May add 1 driver and 7 passengers. Cannot move to mobile sites. Adds 1 to forfeit of each Jawa at same exterior site.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -132738,7 +132738,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "COMBAT",
-    "lore": "Enclosed high altitude vehicle designed by Bespin Motors. Top speed of 1,500 kph. Repulsorlift drives and ion engines allow it to reach the upper atmosphere.",
+    "lore": "Enclosed high-altitude vehicle designed by Bespin Motors. Top speed of 1,500 kph. Repulsorlift drives and ion engines allow it to reach the upper atmosphere.",
     "gameText": "May add 1 pilot or passenger. At cloud sectors, power +1, may deploy as a 'react' and may move and be targeted by weapons like a starfighter. Permanent pilot aboard provides ability of 1.",
     "deployCost": 2.0,
     "destiny": 2.0,
