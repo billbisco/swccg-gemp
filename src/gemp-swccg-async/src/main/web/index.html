@@ -102,6 +102,15 @@
             $(".interaction").append(go);
             $(".interaction").append("<p>Sign in or create an account on the swccg.com sign-in page. One account for Play, the wiki and the forum.</p>");
             $(".interaction").append("<p>Play the LOTR-TCG on GEMP at <a href='https://play.lotrtcgpc.net'>play.lotrtcgpc.net</a></p>");
+            testAccountForm();
+        }
+
+        // #1476: on the Test server only (the server answers /testAccounts there, 404 elsewhere), load the
+        // simple name + password form for agents and testers from js/test-accounts.js. Play never loads it.
+        function testAccountForm() {
+            $.ajax({ type: "GET", url: GEMP_SERVER + "/testAccounts", cache: false, timeout: 4000,
+                success: function () { $.getScript("js/test-accounts.js"); }
+            });
         }
 
         $(document).keydown(function (e) {

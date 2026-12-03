@@ -26,10 +26,14 @@ public class ClassicSignInClosedTests {
         int route = root.indexOf("uri.startsWith(_serverContextPath + \"login\") || uri.startsWith(_serverContextPath + \"register\")");
         assertTrue(route > 0, "login/register route missing");
         assertTrue(root.indexOf("throw new HttpProcessingException(404);", route) > route, "login/register must answer 404");
-        assertTrue(root.contains("_loginRequestHandler = classicSignInEnabled() ? new LoginRequestHandler(context) : null;"),
+        assertTrue(root.contains("_loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;"),
                 "classic sign-in handler must only be built when switched on");
         assertTrue(root.contains("_loginRequestHandler != null && uri.startsWith(_serverContextPath + \"login\")"));
-        assertFalse(root.contains("new RegisterRequestHandler("), "classic sign-up handler still created");
+        // #1476: the sign-up handler exists only behind the test-accounts switch.
+        assertTrue(root.contains("_testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;"),
+                "sign-up handler must only be built for test accounts");
+        assertTrue(root.indexOf("new RegisterRequestHandler(") == root.lastIndexOf("new RegisterRequestHandler("),
+                "sign-up handler created somewhere else too");
     }
 
     @Test
@@ -39,6 +43,25 @@ public class ClassicSignInClosedTests {
                 StandardCharsets.UTF_8);
         assertTrue(props.contains("classicSignIn.enabled=${CLASSIC_SIGNIN_ENABLED:-false}"));
         assertFalse(RootUriRequestHandler.classicSignInEnabled());
+    }
+
+    @Test
+    public void TestAccountFormOnlyLoadsWhenTheServerSaysSo() throws IOException {
+        //test5 (#1476): index.html loads js/test-accounts.js only after GET /testAccounts succeeds (Test server only).
+        String index = read("web/index.html");
+        int probe = index.indexOf("GEMP_SERVER + \"/testAccounts\"");
+        assertTrue(probe > 0, "index.html must ask /testAccounts first");
+        assertTrue(index.indexOf("$.getScript(\"js/test-accounts.js\")", probe) > probe, "form must load only after the check");
+        assertTrue(Files.exists(MAIN.resolve("web/js/test-accounts.js")));
+    }
+
+    @Test
+    public void TestAccountsAreOffByDefault() throws IOException {
+        //test4 (#1476): test-only accounts default to off, so Play (which never sets TEST_ACCOUNTS_ENABLED) keeps 404.
+        String props = Files.readString(Paths.get("..", "gemp-swccg-common", "src", "main", "resources", "gemp-swccg.properties"),
+                StandardCharsets.UTF_8);
+        assertTrue(props.contains("testAccounts.enabled=${TEST_ACCOUNTS_ENABLED:-false}"));
+        assertFalse(RootUriRequestHandler.testAccountsEnabled());
     }
 
     @Test

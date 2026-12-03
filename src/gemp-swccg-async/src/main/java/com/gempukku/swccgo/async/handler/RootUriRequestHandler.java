@@ -46,6 +46,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
      * Only the CI integration test turns it on (it has no sign-in service); test and prod Play keep it off.
      */
     private final LoginRequestHandler _loginRequestHandler;
+    /**
+     * Test-only accounts (swccg-guild/work#1476): sign-up with a name and password, for agents and testers on
+     * test.swccg.com. Null, so /register and /testAccounts answer 404, unless TEST_ACCOUNTS_ENABLED=true.
+     * Never set on Play.
+     */
+    private final RegisterRequestHandler _testAccountRegisterHandler;
     /** Sign-in through swccg-login; null (404) unless SWCCG_LOGIN_ENABLED=true. */
     private final OidcRequestHandler _oidcRequestHandler;
 
@@ -74,7 +80,14 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _soloDraftRequestHandler = new SoloDraftRequestHandler(context);
         _guestRequestHandler = new GuestRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
-        _loginRequestHandler = classicSignInEnabled() ? new LoginRequestHandler(context) : null;
+        _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
+        _testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;
+    }
+
+    /** Test-only name + password accounts (#1476). Off unless TEST_ACCOUNTS_ENABLED=true; Play never sets it. */
+    static boolean testAccountsEnabled() {
+        String value = ApplicationConfiguration.getProperty("testAccounts.enabled");
+        return value != null && Boolean.parseBoolean(value.trim());
     }
 
     static boolean classicSignInEnabled() {
@@ -141,6 +154,13 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 // CI integration test only (CLASSIC_SIGNIN_ENABLED=true); see _loginRequestHandler.
                 _loginRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 5), request, context,
                         responseWriter, remoteIp);
+            } else if (_testAccountRegisterHandler != null && uri.startsWith(_serverContextPath + "register")) {
+                // Test server only (TEST_ACCOUNTS_ENABLED=true, #1476); see _testAccountRegisterHandler.
+                _testAccountRegisterHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request, context,
+                        responseWriter, remoteIp);
+            } else if (_testAccountRegisterHandler != null && uri.startsWith(_serverContextPath + "testAccounts")) {
+                // Lets the sign-in page show the test-account form (#1476). 404 everywhere else.
+                responseWriter.writeXmlResponse(null);
             } else if (uri.startsWith(_serverContextPath + "login") || uri.startsWith(_serverContextPath + "register")) {
                 // #264: Play's own password sign-in and sign-up are closed. Everyone signs in and signs up at
                 // swccg.com/login (OIDC); the sign-in service checks passwords through the signed internal API.
