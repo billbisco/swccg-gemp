@@ -464,77 +464,12 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
     }
 
 
-    /**
-     * Outside-of-deck Defensive Shield caps by Starting Effect class:
-     * <ul>
-     *   <li>Originals An Unusual Amount Of Fear / Fear Is My Ally (13_5 / 13_69): max 10</li>
-     *   <li>Legacy Virtual Anger, Fear, Aggression (V) / Knowledge And Defense (V)
-     *       (601_39 / 601_1, or those titles when Legacy / set 601): max 15</li>
-     *   <li>Their pre-errata versions (2240_78 / 2240_31, Virtual Block 4 sheet, Dec 2009): max 12</li>
-     *   <li>Modern Virtual Anger, Fear, Aggression (V) / Knowledge And Defense (V)
-     *       (200_35 / 200_110): uncapped (any number)</li>
-     * </ul>
-     * Enforced on validate and on table create/join so the in-game pick-subset UI cannot be
-     * used to switch shield subsets tournament-to-tournament.
+    /*
+     * swccg-guild/work#1514 (Bill, 7 Dec 2026): deck validation no longer caps the Defensive Shields outside the deck
+     * at the Starting Effect's number (10 / 15 / 12, added by PR #235). A deck may hold any number of shields there;
+     * the Starting Effect's own number is enforced in game, where the player chooses which shields go under it
+     * (StackCardsFromOutsideDeckEffect). The 50-card outside-of-deck limit below still applies.
      */
-    public static final int ORIGINAL_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS = 10;
-    public static final int LEGACY_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS = 15;
-    /** Pre-errata (Dec 2009 sheet) Anger, Fear, Aggression (V) / Knowledge And Defense (V): "up to 12 cards". */
-    public static final int LEGACY_VERSION_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS = 12;
-
-    /**
-     * Fails if the deck uses a capped Starting Effect with more OOD Defensive Shields than
-     * that Starting Effect allows (originals 10, Legacy Virtual 15). Modern Virtual any-number
-     * SEs (200_35 / 200_110) are intentionally uncapped.
-     */
-    public static void validateOriginalStartingEffectOutsideDeckShieldCap(SwccgCardBlueprintLibrary library, SwccgDeck deck) throws DeckInvalidException {
-        int maxOutsideDeckShields = -1; // -1 = uncapped
-        for (String blueprintId : deck.getCards()) {
-            SwccgCardBlueprint card = library.getSwccgoCardBlueprint(blueprintId);
-            if (card == null)
-                continue;
-            if (card.getCardCategory() == CardCategory.EFFECT && card.getCardSubtype() == CardSubtype.STARTING) {
-                String title = card.getTitle();
-                // Normalize deck blueprint ids (strip * / path suffixes) for Legacy set-prefix checks
-                String baseBlueprintId = blueprintId;
-                int slash = baseBlueprintId.indexOf('/');
-                if (slash >= 0)
-                    baseBlueprintId = baseBlueprintId.substring(0, slash);
-                int star = baseBlueprintId.indexOf('*');
-                if (star >= 0)
-                    baseBlueprintId = baseBlueprintId.substring(0, star);
-
-                boolean legacyById = LegacyIds.isLegacyBlueprint(baseBlueprintId);
-                boolean legacyByMeta = card.isLegacy() || card.getExpansionSet() == ExpansionSet.LEGACY;
-                boolean isLegacyVirtualSE = (legacyById || legacyByMeta)
-                        && (Title.Anger_Fear_Aggression.equals(title) || "Knowledge And Defense".equals(title));
-
-                if (Title.An_Unusual_Amount_Of_Fear.equals(title) || Title.Fear_Is_My_Ally.equals(title)) {
-                    maxOutsideDeckShields = Math.max(maxOutsideDeckShields, ORIGINAL_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS);
-                }
-                else if (isLegacyVirtualSE) {
-                    maxOutsideDeckShields = Math.max(maxOutsideDeckShields, LegacyVersion.isVersionBlueprint(baseBlueprintId)
-                            ? LEGACY_VERSION_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS : LEGACY_STARTING_EFFECT_MAX_OUTSIDE_DECK_SHIELDS);
-                }
-                // modern Virtual 200_35 / 200_110: leave uncapped
-            }
-        }
-        if (maxOutsideDeckShields < 0)
-            return;
-
-        int defensiveShieldCount = 0;
-        for (String blueprintId : deck.getCardsOutsideDeck()) {
-            SwccgCardBlueprint card = library.getSwccgoCardBlueprint(blueprintId);
-            if (card != null && card.getCardCategory() == CardCategory.DEFENSIVE_SHIELD)
-                defensiveShieldCount++;
-            // Cards such as Light Side Jabba's Prize subtract from the number of cards the Starting Effect may hold
-            if (card != null)
-                maxOutsideDeckShields -= Math.max(0, card.getStartingEffectCapacityReduction());
-        }
-        if (defensiveShieldCount > maxOutsideDeckShields) {
-            throw new DeckInvalidException("Invalid deck.  More defensive shields in outside of deck area than what starting effect allows.");
-        }
-    }
 
     @Override
     public void validateDeck(SwccgDeck deck) throws DeckInvalidException {
@@ -665,9 +600,6 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
 
             if (deck.getCardsOutsideDeck().size() > 50)
                 throw new DeckInvalidException("Deck specifies more than 50 cards as 'outside of deck'");
-
-            if (!rules.isUncappedShields())
-                validateOriginalStartingEffectOutsideDeckShieldCap(_library, deck);
 
             // Verify that all cards are valid
             for (String card : deck.getCards())

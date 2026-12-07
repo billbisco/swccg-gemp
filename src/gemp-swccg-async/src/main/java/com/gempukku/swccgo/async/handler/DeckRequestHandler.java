@@ -259,9 +259,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             if (createOnly || (expectedRevision != null && !expectedRevision.isEmpty()))
                 DeckSaveGuard.check(_deckDao.getDeckForPlayer(resourceOwner, deckName), createOnly, expectedRevision);
 
-            // #145: the Starting Effects' 10 / 15 cap on Defensive Shields outside the deck is a format rule, checked
-            // when the deck is used (every format still enforces it). Saving no longer refuses an over-cap deck, so it
-            // can be played at a table with the option "Shields: no play limit".
+            // #145 / #1514: any number of Defensive Shields may sit outside the deck; the Starting Effect's number
+            // is applied in game, when the player picks the shields to stack under it.
             swccgDeck.setSourceCollection(collectionType);
             swccgDeck.setFormatIndex("|");
             _deckDao.saveDeckForPlayer(resourceOwner, deckName, swccgDeck);

@@ -128,19 +128,6 @@ public abstract class LegacyInsertPodraceShieldTests {
         assertFalse(dark() ? s.DSCardActionAvailable(fear, "Defensive Shield") : s.LSCardActionAvailable(fear, "Defensive Shield"));
     }
 
-    protected void checkBothPrintingsCountTowardTheExistingOutsideDeckShieldCap() throws com.gempukku.swccgo.game.DeckInvalidException {
-        var library = new SwccgCardBlueprintLibrary();
-        var deck = new com.gempukku.swccgo.logic.vo.SwccgDeck("shield-cap");
-        deck.addCard(dark() ? "13_69" : "13_5");
-        for (int n = 0; n < 10; n++) deck.addCardOutsideDeck(shieldId());
-        com.gempukku.swccgo.game.formats.DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck);
-        deck.addCardOutsideDeck(shieldId());
-        try {
-            com.gempukku.swccgo.game.formats.DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck);
-            fail("Eleven physical shields exceed the original Starting Effect cap");
-        } catch (com.gempukku.swccgo.game.DeckInvalidException expected) { assertTrue(expected.getMessage().contains("More defensive shields")); }
-    }
-
     protected void checkAnOpponentsActualInsertPlayIsCanceled() { assertInsertCanceled(false); }
     protected void checkAnOwnersActualInsertPlayIsAlsoCanceled() { assertInsertCanceled(true); }
     private void assertInsertCanceled(boolean ownInsert) {
