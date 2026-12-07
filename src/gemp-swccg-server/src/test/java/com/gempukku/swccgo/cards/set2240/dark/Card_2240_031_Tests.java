@@ -40,7 +40,17 @@ public class Card_2240_031_Tests {
                     cards.put("s" + i, SHIELDS[i]);
                 return cards;
             }
-            @Override public void Setup(VirtualTableScenario scn) { }
+            @Override public void Setup(VirtualTableScenario scn) {
+                // #1514: a bigger pool than the Starting Effect takes is legal; the player picks up to its number
+                var d = scn.DSGetDecision();
+                if (d != null && d.getText().contains("to stack under")) {
+                    int max = Integer.parseInt(scn.DSGetADParamAsList("max").getFirst());
+                    var chosen = new com.gempukku.swccgo.game.PhysicalCardImpl[max];
+                    for (int i = 0; i < max; i++)
+                        chosen[i] = scn.GetDSCard("s" + i);
+                    scn.DSChooseCards(chosen);
+                }
+            }
         };
         return new VirtualTableScenario(theirs, mine, 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -76,23 +86,11 @@ public class Card_2240_031_Tests {
     @Test
     public void OriginalKnowledgeAndDefenseDeploysWithUpToTwelveCardsFromOutsideTheDeck() {
         //test1: 12 Defensive Shields outside the deck all go under the original
-        //test2: with 13 (more than the original allows; the deck is invalid) none are stacked
+        //test2: with 13 (more than the original takes; legal since #1514) the player chooses 12
         //test3: the current card takes all 13
         assertEquals(12, stackedUnder("2240_31", 12)); //test1
-        assertEquals(0, stackedUnder("2240_31", 13)); //test2
+        assertEquals(12, stackedUnder("2240_31", 13)); //test2
         assertEquals(13, stackedUnder("1240_31", 13)); //test3
     }
 
-    @Test
-    public void OriginalKnowledgeAndDefenseDeckMayHaveAtMostTwelveOutsideDeckShields() throws DeckInvalidException {
-        //test1: 12 is legal, 13 is not; the current card allows 15
-        DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck("2240_31", 12)); //test1
-        try {
-            DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck("2240_31", 13));
-            fail("13 shields with the original KnowledgeAndDefense");
-        } catch (DeckInvalidException expected) {
-            assertTrue(expected.getMessage(), expected.getMessage().contains("More defensive shields in outside of deck area"));
-        }
-        DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck("1240_31", 13)); //test1
-    }
 }

@@ -36,7 +36,6 @@ public class Card_1261_027_Tests extends LegacyInsertPodraceShieldTests {
     @Test public void YouCannotHideForeverBothPrintingLookupsRetainPhysicalImageIdsAndOneCanonicalRuleClass() { checkBothPrintingLookupsRetainPhysicalImageIdsAndOneCanonicalRuleClass(); }
     @Test public void YouCannotHideForeverShieldActuallyPlaysFromTheStartingEffectForFree() { checkShieldActuallyPlaysFromTheStartingEffectForFree(); }
     @Test public void YouCannotHideForeverASecondPrintingCannotBePlayedAlongsideTheSameShieldTitle() { checkASecondPrintingCannotBePlayedAlongsideTheSameShieldTitle(); }
-    @Test public void YouCannotHideForeverBothPrintingsCountTowardTheExistingOutsideDeckShieldCap() throws com.gempukku.swccgo.game.DeckInvalidException { checkBothPrintingsCountTowardTheExistingOutsideDeckShieldCap(); }
     @Test public void YouCannotHideForeverAnOpponentsActualInsertPlayIsCanceled() { checkAnOpponentsActualInsertPlayIsCanceled(); }
     @Test public void YouCannotHideForeverAnOwnersActualInsertPlayIsAlsoCanceled() { checkAnOwnersActualInsertPlayIsAlsoCanceled(); }
     @Test public void YouCannotHideForeverCancelingARevealedInsertAllowsActualActivationToContinue() { checkCancelingARevealedInsertAllowsActualActivationToContinue(); }

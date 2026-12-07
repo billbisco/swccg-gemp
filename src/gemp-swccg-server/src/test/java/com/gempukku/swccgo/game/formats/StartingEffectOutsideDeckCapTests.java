@@ -7,13 +7,11 @@ import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 /**
- * Outside-of-deck Defensive Shield caps by Starting Effect:
- * originals (13_5 / 13_69) max 10; Legacy Virtual (601_39 / 601_1) max 15;
- * modern Virtual (200_35 / 200_110) uncapped.
+ * swccg-guild/work#1514 (Bill, 7 Dec 2026): deck validation does not cap the Defensive Shields outside the deck at the
+ * Starting Effect's number (PR #235 had: originals 10, Legacy Virtual 15). The number applies in game only, when the
+ * player picks the shields to stack (StartingEffectStackChoiceTests).
  */
 public class StartingEffectOutsideDeckCapTests {
     private static SwccgCardBlueprintLibrary library;
@@ -51,81 +49,42 @@ public class StartingEffectOutsideDeckCapTests {
         legacyFormat = formats.getFormat("legacy");
     }
 
-    @Test
-    public void AnUnusualAmountOfFearRejectsElevenOutsideDeckShields() {
-        SwccgDeck deck = lightDeckWithStartingEffect(LS_ORIGINAL_SE, 11);
-        try {
-            openFormat.validateDeck(deck);
-            fail("Expected DeckInvalidException for original SE with 11 shields");
-        } catch (DeckInvalidException e) {
-            assertTrue(e.getMessage().contains("More defensive shields in outside of deck area than what starting effect allows"));
-        }
+    private static void valid(SwccgFormat format, SwccgDeck deck) throws DeckInvalidException {
+        format.validateDeck(deck);
     }
 
     @Test
-    public void FearIsMyAllyRejectsElevenOutsideDeckShields() {
-        SwccgDeck deck = darkDeckWithStartingEffect(DS_ORIGINAL_SE, 11);
-        try {
-            openFormat.validateDeck(deck);
-            fail("Expected DeckInvalidException for original SE with 11 shields");
-        } catch (DeckInvalidException e) {
-            assertTrue(e.getMessage().contains("More defensive shields in outside of deck area than what starting effect allows"));
-        }
+    public void AnUnusualAmountOfFearAllowsSixteenOutsideDeckShields() throws DeckInvalidException {
+        valid(openFormat, lightDeckWithStartingEffect(LS_ORIGINAL_SE, 16));
+    }
+
+    @Test
+    public void FearIsMyAllyAllowsSixteenOutsideDeckShields() throws DeckInvalidException {
+        valid(openFormat, darkDeckWithStartingEffect(DS_ORIGINAL_SE, 16));
     }
 
     @Test
     public void AnUnusualAmountOfFearAllowsTenOutsideDeckShields() throws DeckInvalidException {
-        openFormat.validateDeck(lightDeckWithStartingEffect(LS_ORIGINAL_SE, 10));
+        valid(openFormat, lightDeckWithStartingEffect(LS_ORIGINAL_SE, 10));
     }
 
     @Test
-    public void AngerFearAggressionVirtualAllowsElevenOutsideDeckShields() throws DeckInvalidException {
-        openFormat.validateDeck(lightDeckWithStartingEffect(LS_VIRTUAL_SE, 11));
+    public void ModernVirtualStartingEffectsAllowSixteenOutsideDeckShields() throws DeckInvalidException {
+        valid(openFormat, lightDeckWithStartingEffect(LS_VIRTUAL_SE, 16));
+        valid(openFormat, darkDeckWithStartingEffect(DS_VIRTUAL_SE, 16));
     }
 
     @Test
-    public void KnowledgeAndDefenseVirtualAllowsElevenOutsideDeckShields() throws DeckInvalidException {
-        openFormat.validateDeck(darkDeckWithStartingEffect(DS_VIRTUAL_SE, 11));
+    public void LegacyVirtualStartingEffectsAllowSixteenOutsideDeckShields() throws DeckInvalidException {
+        valid(legacyFormat, lightDeckWithStartingEffect(LS_LEGACY_VIRTUAL_SE, 16));
+        valid(legacyFormat, darkDeckWithStartingEffect(DS_LEGACY_VIRTUAL_SE, 16));
     }
 
     @Test
-    public void AngerFearAggressionLegacyVirtualAllowsFifteenOutsideDeckShields() throws DeckInvalidException {
-        legacyFormat.validateDeck(lightDeckWithStartingEffect(LS_LEGACY_VIRTUAL_SE, 15));
-    }
-
-    @Test
-    public void AngerFearAggressionLegacyVirtualRejectsSixteenOutsideDeckShields() {
-        SwccgDeck deck = lightDeckWithStartingEffect(LS_LEGACY_VIRTUAL_SE, 16);
-        try {
-            legacyFormat.validateDeck(deck);
-            fail("Expected DeckInvalidException for Legacy SE with 16 shields");
-        } catch (DeckInvalidException e) {
-            assertTrue(e.getMessage().contains("More defensive shields in outside of deck area than what starting effect allows"));
-        }
-    }
-
-    @Test
-    public void KnowledgeAndDefenseLegacyVirtualAllowsFifteenOutsideDeckShields() throws DeckInvalidException {
-        legacyFormat.validateDeck(darkDeckWithStartingEffect(DS_LEGACY_VIRTUAL_SE, 15));
-    }
-
-    @Test
-    public void KnowledgeAndDefenseLegacyVirtualRejectsSixteenOutsideDeckShields() {
-        SwccgDeck deck = darkDeckWithStartingEffect(DS_LEGACY_VIRTUAL_SE, 16);
-        try {
-            legacyFormat.validateDeck(deck);
-            fail("Expected DeckInvalidException for Legacy SE with 16 shields");
-        } catch (DeckInvalidException e) {
-            assertTrue(e.getMessage().contains("More defensive shields in outside of deck area than what starting effect allows"));
-        }
-    }
-
-    @Test
-    public void OriginalStartingEffectAllowsNonShieldOutsideDeckBeyondTenTotal() throws DeckInvalidException {
-        // 10 shields + Hidden Base (or equivalent non-shield OOD) must still be legal
-        SwccgDeck deck = lightDeckWithStartingEffect(LS_ORIGINAL_SE, 10);
+    public void OriginalStartingEffectAllowsNonShieldOutsideDeckToo() throws DeckInvalidException {
+        SwccgDeck deck = lightDeckWithStartingEffect(LS_ORIGINAL_SE, 16);
         deck.addCardOutsideDeck("200_16"); // The Mythrol (non-shield OOD)
-        openFormat.validateDeck(deck);
+        valid(openFormat, deck);
     }
 
     private static SwccgDeck lightDeckWithStartingEffect(String startingEffectId, int shieldCount) {

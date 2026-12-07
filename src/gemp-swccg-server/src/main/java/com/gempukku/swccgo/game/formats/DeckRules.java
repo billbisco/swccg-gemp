@@ -28,7 +28,7 @@ public final class DeckRules {
     /** "Starting: Effects" (#142 R2c): how many Starting Effects a deck may hold. */
     public int getStartingEffects() { return _startingEffects; }
 
-    /** "Shields: no play limit" (#145): no Starting Effect cap (10 / 15) on Defensive Shields outside the deck. */
+    /** "Shields: no play limit" (#145): a play rule (no Starting Effect stacking cap in game); since #1514 deck validation never caps outside-of-deck shields. */
     public boolean isUncappedShields() { return _uncappedShields; }
 
     /** "Shields: none" (#144): no card with the Defensive Shield icon, as in Open (no shields). */

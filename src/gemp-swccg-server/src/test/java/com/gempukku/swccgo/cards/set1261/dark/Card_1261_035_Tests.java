@@ -27,7 +27,16 @@ public class Card_1261_035_Tests {
             }
 
             @Override
-            public void Setup(VirtualTableScenario scn) { }
+            public void Setup(VirtualTableScenario scn) {
+                // #1514: with more than 5 cards outside the deck the player chooses which 5 go under the effect
+                var d = scn.DSGetDecision();
+                if (d != null && d.getText().contains("to stack under")) {
+                    assertEquals("5", scn.DSGetADParamAsList("min").getFirst());
+                    assertEquals("5", scn.DSGetADParamAsList("max").getFirst());
+                    scn.DSChooseCards(scn.GetDSCard("outside0"), scn.GetDSCard("outside1"), scn.GetDSCard("outside2"),
+                            scn.GetDSCard("outside3"), scn.GetDSCard("outside4"));
+                }
+            }
         };
     }
 
@@ -94,13 +103,21 @@ public class Card_1261_035_Tests {
     }
 
     @Test
-    public void pregameDoesNotSelectAnArbitrarySubsetOrSilentlyStackFewerThanFive() {
-        for (int count : List.of(4, 6)) {
-            var scn = scenario(true, count);
-            var effect = scn.GetDSCard("jedi");
-            startWithoutObjective(scn);
-            assertTrue(scn.GetStackedCards(effect).isEmpty());
-        }
+    public void pregameNeverStacksFewerThanFive() {
+        var scn = scenario(true, 4);
+        var effect = scn.GetDSCard("jedi");
+        startWithoutObjective(scn);
+        assertTrue(scn.GetStackedCards(effect).isEmpty());
+    }
+
+    @Test
+    public void pregameWithSixOutsideLetsThePlayerChooseFive() {
+        // #1514 (Bill, 7 Dec 2026): the number of cards outside the deck is not capped; the player picks the 5
+        var scn = scenario(true, 6);
+        var effect = scn.GetDSCard("jedi");
+        startWithoutObjective(scn);
+        assertEquals(5, scn.GetStackedCards(effect).size());
+        assertEquals(Zone.OUTSIDE_OF_DECK, scn.GetDSCard("outside5").getZone());
     }
 
     @Test

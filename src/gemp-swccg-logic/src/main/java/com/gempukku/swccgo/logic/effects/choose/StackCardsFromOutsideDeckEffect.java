@@ -157,20 +157,8 @@ public class StackCardsFromOutsideDeckEffect extends AbstractSubActionEffect {
                         }
                 );
             }
-            else if (_stackOn.getBlueprint().getCardCategory() == CardCategory.EFFECT
-                    && _stackOn.getBlueprint().getCardSubtype() == CardSubtype.STARTING
-                    && outsideOfDeck.size() > _max) {
-                // Original Starting Effects are capped at deck-validation time; never offer a
-                // pick-subset UI that would let a player switch among a larger shield pool.
-                subAction.appendEffect(
-                        new PassthruEffect(subAction) {
-                            @Override
-                            protected void doPlayEffect(SwccgGame game) {
-                                gameState.sendMessage("Invalid deck.  More defensive shields in outside of deck area than what starting effect allows.");
-                            }
-                        }
-                );
-            }
+            // #1514: a bigger pool than the Starting Effect takes is legal (Bill, 7 Dec 2026); the player chooses
+            // up to the Starting Effect's number below, and the rest stay outside the deck.
             else {
                 subAction.appendEffect(
                         new PlayoutDecisionEffect(subAction, _playerId,

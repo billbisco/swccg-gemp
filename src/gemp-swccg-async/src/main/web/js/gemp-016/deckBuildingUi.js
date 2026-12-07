@@ -1182,7 +1182,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                 alert("Deck was saved");
             }, {
                 "400":function () {
-                    alert("Invalid deck.  More defensive shields in outside of deck area than what starting effect allows.");
+                    alert("Invalid deck format.");
                 }
             }, this.collectionType);
     },

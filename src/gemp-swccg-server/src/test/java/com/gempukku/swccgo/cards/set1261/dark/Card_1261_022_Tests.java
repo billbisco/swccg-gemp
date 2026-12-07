@@ -74,24 +74,6 @@ public class Card_1261_022_Tests {
     }
 
     @Test
-    public void NoEscapeConversionPrintingCountsTowardTheExistingOutsideDeckShieldCap() throws DeckInvalidException {
-        var library = new SwccgCardBlueprintLibrary();
-        assertEquals("1261_22", library.getBaseBlueprintId(shieldId()));
-        var deck = new SwccgDeck("shield-cap");
-        deck.addCard("13_69");
-        for (int i = 0; i < 10; i++)
-            deck.addCardOutsideDeck(shieldId());
-        DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck);
-        deck.addCardOutsideDeck(shieldId());
-        try {
-            DefaultSwccgFormat.validateOriginalStartingEffectOutsideDeckShieldCap(library, deck);
-            org.junit.Assert.fail("The eleventh physical shield must exceed the original Starting Effect cap");
-        } catch (DeckInvalidException expected) {
-            assertTrue(expected.getMessage().contains("More defensive shields"));
-        }
-    }
-
-    @Test
     public void NoEscapePrintingsKeepTheirOwnImageIdsButShareRulesAndUniqueness() {
         var scn = scenario();
         var shield = scn.GetDSCard("shield");
