@@ -115231,7 +115231,11 @@
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "The Mandalorian & Grogu",
+        "name": "The Mandalorian",
+        "uniqueness": "UNIQUE"
+      },
+      {
+        "name": "Grogu",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -115279,7 +115283,8 @@
       "DIN",
       "GROGU"
     ],
-    "species": "MANDALORIAN"
+    "species": "MANDALORIAN",
+    "isComboCard": true
   },
   {
     "cardId": "227_27",
