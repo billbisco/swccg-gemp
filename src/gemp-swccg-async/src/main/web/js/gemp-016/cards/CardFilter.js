@@ -179,6 +179,7 @@ var CardFilter = Class.extend({
             + "<option value='premiere_ref2_m'>Premiere - Reflections II (Modified)</option>"
             + "<option value='premiere_jpsd'>Premiere - JPSD</option>"
             + "<option value='premiere_ds2'>Premiere - Death Star II</option>"
+            + "<option value='premiere_ejp'>Premiere - Enhanced Jabba's Palace</option>"
             + "<option value='premiere_endor'>Premiere - Endor</option>"
             + "<option value='premiere_se'>Premiere - Special Edition</option>"
             + "<option value='premiere_jp'>Premiere - Jabba's Palace</option>"
