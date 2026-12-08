@@ -20,6 +20,7 @@ import java.util.*;
  * The implementation of the actions environment interface, which keeps track of action-related information for the game.
  */
 public class DefaultActionsEnvironment implements ActionsEnvironment {
+    private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(DefaultActionsEnvironment.class);
     private SwccgGame _swccgGame;
     private ActionStack _actionStack;
     private List<ActionProxy> _actionProxies = new LinkedList<ActionProxy>();
@@ -101,6 +102,14 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
             _swccgGame.getGameState().recordStartingEpicEventPlayed(play.getPerformingPlayerId());
         }
         _effectResults.add(effectResult);
+        AchievementListener listener = _swccgGame.getAchievementListener();
+        if (listener == null)
+            return;
+        try {
+            listener.onEffectResult(_swccgGame, effectResult);
+        } catch (RuntimeException ex) {
+            LOG.warn("Achievement listener failed on {}", effectResult.getType(), ex);
+        }
     }
 
     @Override
