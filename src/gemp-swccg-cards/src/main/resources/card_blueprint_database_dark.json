@@ -140750,7 +140750,7 @@
       "ALIEN"
     ],
     "lore": "Strong-armed H'nemthe thugs working for the Hutts. Work alongside Rodians and other unscrupulous aliens.",
-    "gameText": "While at a Nal Hutta site: adds 1 to your Force drains there, is power +1 (or +2 if your gangster or Rodian is on Nal Hutta) and, once during each of your deploy phases, may deploy one site to Nal Hutta from Reserve Deck; reshuffle.",
+    "gameText": "While at a Nal Hutta site: adds 1 to your Force drains there, is power +1 (or +2 if your gangster or Rodian is on Nal Hutta) and, once during each of your control phases, may deploy one site to Nal Hutta from Reserve Deck; reshuffle.",
     "deployCost": 1.0,
     "destiny": 3.0,
     "credits": 0,
