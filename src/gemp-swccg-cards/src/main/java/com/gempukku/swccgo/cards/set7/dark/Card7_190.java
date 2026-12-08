@@ -41,7 +41,7 @@ public class Card7_190 extends AbstractAlien {
     public Card7_190() {
         super(Side.DARK, 3, 1, 1, 1, 2, "Nal Hutta Operative", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.C);
         setLore("Strong-armed H'nemthe thugs working for the Hutts. Work alongside Rodians and other unscrupulous aliens.");
-        setGameText("While at a Nal Hutta site: adds 1 to your Force drains there, is power +1 (or +2 if your gangster or Rodian is on Nal Hutta) and, once during each of your deploy phases, may deploy one site to Nal Hutta from Reserve Deck; reshuffle.");
+        setGameText("While at a Nal Hutta site: adds 1 to your Force drains there, is power +1 (or +2 if your gangster or Rodian is on Nal Hutta) and, once during each of your control phases, may deploy one site to Nal Hutta from Reserve Deck; reshuffle.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.OPERATIVE);
         setSpecies(Species.HNEMTHE);
@@ -65,9 +65,9 @@ public class Card7_190 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.NAL_HUTTA_OPERATIVE__DOWNLOAD_SITE_TO_NAL_HUTTA;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.isAtLocation(game, self, Filters.Nal_Hutta_site)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, false)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy site from Reserve Deck");
