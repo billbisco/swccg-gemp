@@ -11,6 +11,8 @@ import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
+import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
+import com.gempukku.swccgo.logic.timing.results.HitResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.google.common.base.Objects;
 
@@ -101,6 +103,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
                 && _swccgGame.getGameState().getCurrentPhase() == Phase.PLAY_STARTING_CARDS) {
             _swccgGame.getGameState().recordStartingEpicEventPlayed(play.getPerformingPlayerId());
         }
+        stampCause(effectResult);
         _effectResults.add(effectResult);
         AchievementListener listener = _swccgGame.getAchievementListener();
         if (listener == null)
@@ -110,6 +113,19 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
         } catch (RuntimeException ex) {
             LOG.warn("Achievement listener failed on {}", effectResult.getType(), ex);
         }
+    }
+
+    /** Records which card's action fired or hit, when that action is the one on the stack. */
+    private void stampCause(EffectResult effectResult) {
+        if (_actionStack == null || _actionStack.isEmpty())
+            return;
+        Action top = _actionStack.top();
+        if (top == null || top.getActionSource() == null)
+            return;
+        if (effectResult instanceof HitResult hit && hit.getCauseCard() == null)
+            hit.setCauseCard(top.getActionSource());
+        else if (effectResult instanceof FiredWeaponResult fired && fired.getCauseCard() == null)
+            fired.setCauseCard(top.getActionSource());
     }
 
     @Override

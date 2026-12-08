@@ -66,6 +66,11 @@ public class DestinyDrawnResult extends EffectResult {
         return _drawDestinyEffect.getSubstituteDestiny() != null;
     }
 
+    /** A card or a number was used instead of drawing. Not a substitute after a card was already drawn. */
+    public boolean wasSubstituteInsteadOfDraw() {
+        return _drawDestinyEffect.wasSubstituteInsteadOfDraw();
+    }
+
     /**
      * Gets the destiny type.
      * @return the destiny type

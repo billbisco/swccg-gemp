@@ -179,6 +179,14 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                             }
                         }
 
+                        if (battleState != null) {
+                            for (java.util.Map.Entry<PhysicalCard, Float> attritionPaid : _totalAttritionToSatisfyMap.entrySet()) {
+                                if (attritionPaid.getValue() != null && attritionPaid.getValue() > 0
+                                        && Filters.character.accepts(game, attritionPaid.getKey()))
+                                    battleState.noteForfeitedToAttrition(attritionPaid.getKey());
+                            }
+                        }
+
                         // Satisfy battle damage
                         if (_satisfyAllBattleDamage) {
                             battleState.satisfyAllBattleDamage(_action.getPerformingPlayer());

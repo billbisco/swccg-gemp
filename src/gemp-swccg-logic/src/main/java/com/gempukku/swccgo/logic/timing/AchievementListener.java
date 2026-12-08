@@ -8,4 +8,8 @@ import com.gempukku.swccgo.game.SwccgGame;
  */
 public interface AchievementListener {
     void onEffectResult(SwccgGame game, EffectResult result);
+
+    /** A fact that is not itself an effect result. Default does nothing. */
+    default void onFact(SwccgGame game, String playerId, String factId) {
+    }
 }

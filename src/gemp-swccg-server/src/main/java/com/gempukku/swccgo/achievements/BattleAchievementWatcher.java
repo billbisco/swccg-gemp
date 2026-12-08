@@ -11,13 +11,21 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
 import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
 import com.gempukku.swccgo.logic.timing.results.BlownAwayCalculateForceLossStepResult;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 import com.gempukku.swccgo.logic.timing.results.DuelResultDeterminedResult;
+import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
+import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToLostPileFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.HitResult;
 import com.gempukku.swccgo.logic.timing.results.LightsaberCombatEndedResult;
+import com.gempukku.swccgo.logic.timing.results.LostCardFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromTableResult;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Turns engine results the game already emits into achievement earns.
@@ -25,6 +33,8 @@ import java.util.List;
  */
 public final class BattleAchievementWatcher implements AchievementListener {
     private final com.gempukku.swccgo.game.SwccgGameMediator _mediator;
+    /** Card id of a character hit this battle, and the player whose weapon hit them. */
+    private final Map<Integer, String> _hitBy = new HashMap<Integer, String>();
 
     public BattleAchievementWatcher(com.gempukku.swccgo.game.SwccgGameMediator mediator) {
         _mediator = mediator;
@@ -39,12 +49,31 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onBattleStarted(game, format, result.getPerformingPlayerId());
         else if (result instanceof HitResult hit)
             onHit(game, format, hit);
+        else if (result instanceof FiredWeaponResult fired)
+            onFired(game, format, fired);
+        else if (result instanceof LostCardFromTableResult lost)
+            onLeftTable(game, format, lost.getCard(), lost.getPerformingPlayerId());
+        else if (result instanceof ForfeitedCardToLostPileFromTableResult forfeited)
+            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+        else if (result instanceof ForfeitedCardToUsedPileFromTableResult forfeited)
+            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+        else if (result instanceof DestinyDrawnResult drawn)
+            onSubstitute(format, drawn);
+        else if (result instanceof PlacedCardOutOfPlayFromTableResult placed)
+            onPlacedOutOfPlay(format, placed);
         else if (result instanceof LightsaberCombatEndedResult)
             onLightsaber(game, format);
         else if (result instanceof DuelResultDeterminedResult duel)
             onDuel(format, duel);
         else if (result instanceof BlownAwayCalculateForceLossStepResult blown)
             onBlownAway(game, format, blown);
+    }
+
+    @Override
+    public void onFact(SwccgGame game, String playerId, String factId) {
+        if (!"hidden-weapons".equals(factId) || !FormatLadder.allows(formatCode(game), FormatLadder.ENHANCED_JABBAS_PALACE))
+            return;
+        give(RecordedFactAwards.hiddenWeapons(playerId));
     }
 
     private void onBattleEnded(SwccgGame game, String format, BattleEndedResult ended) {
@@ -61,6 +90,13 @@ public final class BattleAchievementWatcher implements AchievementListener {
                 state.getNumBattleDestinyDrawn(light), state.getBattleDestinyDrawsValues(light)));
         give(AttritionAbilityAwards.inForce(dark, participating(state, dark)));
         give(AttritionAbilityAwards.inForce(light, participating(state, light)));
+        String winner = state.isWinner(dark) ? dark : (state.isWinner(light) ? light : null);
+        String loser = state.isLoser(dark) ? dark : (state.isLoser(light) ? light : null);
+        if (winner != null) {
+            Float ability = state.getAbilityWhenResultDetermined(winner);
+            if (ability != null && ability == 0f)
+                give(RecordedFactAwards.abilityZero(winner, loser));
+        }
     }
 
     private void onBattleStarted(SwccgGame game, String format, String player) {
@@ -79,6 +115,45 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (hit.getHitByPermanentWeapon() == null && !Filters.weapon.accepts(game, by))
             return;
         give(WeaponHitAwards.from(by.getOwner(), target.getOwner()));
+        _hitBy.put(target.getCardId(), by.getOwner());
+        if (hit.getCauseCard() != null)
+            give(SpecialBattleAwards.fromHit(hit.getCauseCard().getTitle(), hit.getCauseCard().getOwner(), by.getOwner(), target.getOwner()));
+    }
+
+    private void onFired(SwccgGame game, String format, FiredWeaponResult fired) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || fired.getCauseCard() == null || fired.getTargetsNotHit() == null)
+            return;
+        String title = fired.getCauseCard().getTitle();
+        String owner = fired.getCauseCard().getOwner();
+        for (PhysicalCard missed : fired.getTargetsNotHit()) {
+            if (missed != null && Filters.character.accepts(game, missed))
+                give(SpecialBattleAwards.fromMiss(title, owner, missed.getOwner()));
+        }
+    }
+
+    private void onLeftTable(SwccgGame game, String format, PhysicalCard card, String performingPlayer) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || card == null || !Filters.character.accepts(game, card))
+            return;
+        String hitter = _hitBy.remove(card.getCardId());
+        if (card.wasPreviouslyHit() || card.isHit())
+            give(RecordedFactAwards.operate(hitter != null ? hitter : performingPlayer));
+        BattleState battle = game.getGameState().getBattleState();
+        if (battle != null && battle.wasForfeitedToAttrition(card))
+            give(RecordedFactAwards.attrition(card.getOwner(), game.getOpponent(card.getOwner())));
+    }
+
+    private void onSubstitute(String format, DestinyDrawnResult drawn) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || drawn.isCanceled() || !drawn.wasSubstituteInsteadOfDraw())
+            return;
+        give(RecordedFactAwards.substitution(drawn.getPerformingPlayerId()));
+    }
+
+    private void onPlacedOutOfPlay(String format, PlacedCardOutOfPlayFromTableResult placed) {
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            return;
+        String cause = placed.getCauseCard() == null ? null : placed.getCauseCard().getTitle();
+        String placedTitle = placed.getCard() == null ? null : placed.getCard().getTitle();
+        give(RecordedFactAwards.chosenOne(placed.getPerformingPlayerId(), cause, placedTitle));
     }
 
     private void onLightsaber(SwccgGame game, String format) {

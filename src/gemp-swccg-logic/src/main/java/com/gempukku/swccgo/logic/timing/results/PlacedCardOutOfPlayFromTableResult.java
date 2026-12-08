@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
  */
 public class PlacedCardOutOfPlayFromTableResult extends EffectResult {
     private PhysicalCard _card;
+    private PhysicalCard _causeCard;
 
     /**
      * Creates an effect result that is triggered when a card is placed out of play from table.
@@ -31,6 +32,12 @@ public class PlacedCardOutOfPlayFromTableResult extends EffectResult {
     public PlacedCardOutOfPlayFromTableResult(Action action, String performingPlayerId, PhysicalCard card) {
         super(Type.PLACED_OUT_OF_PLAY_FROM_TABLE, performingPlayerId);
         _card = card;
+        _causeCard = action == null ? null : action.getActionSource();
+    }
+
+    /** The card whose action placed this card out of play, or null. */
+    public PhysicalCard getCauseCard() {
+        return _causeCard;
     }
 
     /**

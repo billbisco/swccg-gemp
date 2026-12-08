@@ -24,5 +24,16 @@
   {"id": "fully-armed-and-operational", "name": "Fully Armed and Operational", "points": 1},
   {"id": "in-force", "name": "In Force", "points": 3},
   {"id": "maul-strikes", "name": "Maul Strikes", "points": 5},
-  {"id": "no-match-for-a-sith", "name": "No Match For A Sith", "points": 1}
+  {"id": "no-match-for-a-sith", "name": "No Match For A Sith", "points": 1},
+  {"id": "no-ability", "name": "No Ability", "points": 5},
+  {"id": "they-had-none", "name": "They Had None", "points": 1},
+  {"id": "expendable", "name": "Expendable", "points": 3},
+  {"id": "eject", "name": "Eject", "points": 1},
+  {"id": "there-is-no-luck", "name": "There Is No Luck", "points": 3},
+  {"id": "hidden-weapons", "name": "Hidden Weapons", "points": 3},
+  {"id": "operate", "name": "Operate", "points": 3},
+  {"id": "the-chosen-one", "name": "The Chosen One", "points": 5},
+  {"id": "bad-aim", "name": "Bad Aim", "points": 1},
+  {"id": "theyre-lost", "name": "They're Lost", "points": 3},
+  {"id": "missed-me", "name": "Missed Me", "points": 1}
 ]

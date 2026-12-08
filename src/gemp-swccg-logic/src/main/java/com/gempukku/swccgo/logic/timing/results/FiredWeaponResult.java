@@ -18,6 +18,8 @@ public class FiredWeaponResult extends EffectResult {
     private boolean _repeatedFiring;
     private Collection<PhysicalCard> _targets;
     private Collection<PhysicalCard> _targetsNotHit;
+    /** The interrupt or other card whose action fired the weapon. Null when unknown. */
+    private PhysicalCard _causeCard;
 
     /**
      * Creates an effect result that is triggered when a weapon (or permanent weapon) has been fired.
@@ -63,6 +65,14 @@ public class FiredWeaponResult extends EffectResult {
      * Gets the weapon card fired.
      * @return the weapon card, or null
      */
+    public void setCauseCard(PhysicalCard causeCard) {
+        _causeCard = causeCard;
+    }
+
+    public PhysicalCard getCauseCard() {
+        return _causeCard;
+    }
+
     public PhysicalCard getWeaponCardFired() {
         return _weaponCard;
     }
