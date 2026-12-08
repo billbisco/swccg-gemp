@@ -22,6 +22,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
 
     private volatile boolean _setupColumnReady;
     private volatile boolean _playerIdColumnsReady;
+    private final ThreadLocal<Integer> _lastGameId = new ThreadLocal<>();
 
     /** Adds game_history.game_setup (#116, approved by Bill in swccg-guild/work#114 Q2). Idempotent. */
     private void ensureSetupColumn(Connection connection) throws SQLException {
@@ -88,7 +89,7 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
             try {
                 ensureSetupColumn(connection);
                 PreparedStatement statement = connection.prepareStatement("insert into game_history (winner, loser, win_reason, lose_reason, win_recording_id, lose_recording_id, format_name, tournament, winner_deck_name, loser_deck_name, winner_deck_archetype, loser_deck_archetype, winner_side, dark_deck_string, light_deck_string, league_type, sealed_league_type, start_date, end_date, game_setup, winner_id, loser_id) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,"
-                        + " (SELECT id FROM player WHERE name = ?), (SELECT id FROM player WHERE name = ?))");
+                        + " (SELECT id FROM player WHERE name = ?), (SELECT id FROM player WHERE name = ?))", java.sql.Statement.RETURN_GENERATED_KEYS);
                 try {
                     statement.setString(1, winner);
                     statement.setString(2, loser);
@@ -114,6 +115,10 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
                     statement.setString(22, loser);
 
                     statement.execute();
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (keys.next())
+                            _lastGameId.set(keys.getInt(1));
+                    }
                 } finally {
                     statement.close();
                 }
@@ -123,6 +128,13 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
         } catch (SQLException exp) {
             throw new RuntimeException("Unable to store game history", exp);
         }
+    }
+
+    @Override
+    public int takeLastInsertedGameId() {
+        Integer id = _lastGameId.get();
+        _lastGameId.remove();
+        return id == null ? 0 : id;
     }
 
     public List<GameHistoryEntry> getGameHistoryForPlayer(Player player, int start, int count) {

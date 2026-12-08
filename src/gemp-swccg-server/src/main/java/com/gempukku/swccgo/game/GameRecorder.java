@@ -1,8 +1,14 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.AchievementAwardDAO;
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.achievements.AchievementGrants;
+import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.PlayerDAO;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import com.gempukku.swccgo.game.state.EventSerializer;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
@@ -26,6 +32,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 public class GameRecorder {
+    private static final Logger LOG = LogManager.getLogger(GameRecorder.class);
     private static String _possibleChars = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static int _charsCount = _possibleChars.length();
 
@@ -33,6 +40,12 @@ public class GameRecorder {
     private SoloDraftDefinitions _soloDraftDefinitions;
     private final PlayerDAO _playerDAO;
     private final File _replayRoot;
+    private AchievementAwardDAO _awardDAO;
+
+    /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
+    public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
+        _awardDAO = awardDAO;
+    }
 
     public GameRecorder(GameHistoryService gameHistoryService,
                         SoloDraftDefinitions soloDraftDefinitions) {
@@ -135,8 +148,27 @@ public class GameRecorder {
                 Map<String, String> playerRecordingId = saveRecordedChannels(byAccount, mediator.getGameRulesSummary());
                 String winnerName = accountName(winner);
                 String loserName = accountName(loser);
-                _gameHistoryService.addGameHistory(winnerName, loserName, winReason, loseReason, playerRecordingId.get(winnerName), playerRecordingId.get(loserName), formatName, tournament, deckNames.get(winner), deckNames.get(loser), mediator.getDeckArchetypeLabel(winner), mediator.getDeckArchetypeLabel(loser), mediator.getWinningSideString(), mediator.getDeckString(Side.DARK), mediator.getDeckString(Side.LIGHT), leagueType, sealedLeagueType, startData, new Date(),
+                int gameId = _gameHistoryService.addGameHistory(winnerName, loserName, winReason, loseReason, playerRecordingId.get(winnerName), playerRecordingId.get(loserName), formatName, tournament, deckNames.get(winner), deckNames.get(loser), mediator.getDeckArchetypeLabel(winner), mediator.getDeckArchetypeLabel(loser), mediator.getWinningSideString(), mediator.getDeckString(Side.DARK), mediator.getDeckString(Side.LIGHT), leagueType, sealedLeagueType, startData, new Date(),
                         mediator.getGameSetup() != null && !mediator.getGameSetup().isDefault() ? mediator.getGameSetup().toJson() : null);
+                saveAchievements(mediator, gameId, winnerName, loserName, tournament, leagueType);
+            }
+
+            private void saveAchievements(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String tournament, String leagueType) {
+                if (_awardDAO == null || gameId <= 0 || mediator.isBotGame())
+                    return;
+                Integer winnerId = accountId(winnerName);
+                Integer loserId = accountId(loserName);
+                Map<String, Integer> accounts = new HashMap<String, Integer>();
+                for (EarnedAchievement earned : mediator.getEarnedAchievements()) {
+                    Integer id = accountId(accountName(earned.playerId()));
+                    if (id != null)
+                        accounts.put(earned.playerId(), id);
+                }
+                try {
+                    _awardDAO.insertIgnore(AchievementGrants.decide(winnerId, loserId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
+                } catch (RuntimeException ex) {
+                    LOG.warn("Achievement awards were not saved for game {}", gameId, ex);
+                }
             }
 
             private String accountName(String playerId) {

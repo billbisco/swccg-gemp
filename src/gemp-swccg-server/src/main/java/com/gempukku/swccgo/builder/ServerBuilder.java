@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.builder;
 
+import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.game.save.GameSaveCodec;
 import com.gempukku.swccgo.game.save.GameSaveDAO;
 import com.gempukku.swccgo.game.save.SaveBuild;
@@ -75,10 +76,11 @@ public class ServerBuilder {
                         extract(objectMap, SwccgCardBlueprintLibrary.class),
                         extract(objectMap, SwccgoFormatLibrary.class)));
 
-        objectMap.put(GameRecorder.class,
-                new GameRecorder(
-                        extract(objectMap, GameHistoryService.class), extract(objectMap, SoloDraftDefinitions.class),
-                        extract(objectMap, PlayerDAO.class), null));
+        GameRecorder gameRecorder = new GameRecorder(
+                extract(objectMap, GameHistoryService.class), extract(objectMap, SoloDraftDefinitions.class),
+                extract(objectMap, PlayerDAO.class), null);
+        gameRecorder.setAchievementAwardDAO(extract(objectMap, AchievementAwardDAO.class));
+        objectMap.put(GameRecorder.class, gameRecorder);
 
         objectMap.put(LeagueService.class,
                 new LeagueService(

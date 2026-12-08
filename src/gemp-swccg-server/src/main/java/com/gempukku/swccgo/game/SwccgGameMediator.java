@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.PrivateInformationException;
 import com.gempukku.swccgo.SubscriptionConflictException;
 import com.gempukku.swccgo.SubscriptionExpiredException;
@@ -307,6 +308,22 @@ public class SwccgGameMediator {
             return false;
         }
         return System.currentTimeMillis() <= channel.getLastAccessed() + _playerDecisionTimeoutPeriod;
+    }
+
+    private final List<EarnedAchievement> _earnedAchievements = new ArrayList<>();
+
+    /**
+     * Notes an achievement earned in this game. Cards, Force, and the winner are unchanged.
+     * swccg-guild/work#1447.
+     */
+    public void earnAchievement(String playerId, String achievementId, String detail) {
+        if (playerId == null || achievementId == null || achievementId.isEmpty())
+            return;
+        _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));
+    }
+
+    public List<EarnedAchievement> getEarnedAchievements() {
+        return Collections.unmodifiableList(_earnedAchievements);
     }
 
     /** A game with a bot seat. Bot games have no decision timeout, no game clock and no auto-cancel. */

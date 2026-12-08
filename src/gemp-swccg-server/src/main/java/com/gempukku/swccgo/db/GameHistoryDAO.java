@@ -15,6 +15,11 @@ public interface GameHistoryDAO {
         addGameHistory(winner, loser, winReason, loseReason, winRecordingId, loseRecordingId, formatName, tournament, winnerDeckName, loserDeckName, winnerDeckArchetype, loserDeckArchetype, winningSide, darkDeckString, lightDeckString, leagueType, sealedLeagueType, startDate, endDate);
     }
 
+    /** The id of the game_history row just inserted on this thread, or 0 when the store does not report one. */
+    default int takeLastInsertedGameId() {
+        return 0;
+    }
+
     public List<GameHistoryEntry> getGameHistoryForPlayer(Player player, int start, int count);
 
     /**

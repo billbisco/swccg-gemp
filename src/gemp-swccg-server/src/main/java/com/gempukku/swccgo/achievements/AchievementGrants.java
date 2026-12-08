@@ -1,0 +1,77 @@
+package com.gempukku.swccgo.achievements;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Decides which award rows a finished game writes. It does not touch cards, Force, or the winner.
+ * swccg-guild/work#1447.
+ */
+public final class AchievementGrants {
+    public static final String SILVER = "silver";
+    public static final String GOLD = "gold";
+
+    private AchievementGrants() {
+    }
+
+    /** Tournament name when set, otherwise the league type, otherwise null (a hall game). */
+    public static String eventKey(String tournament, String leagueType) {
+        if (hasText(tournament))
+            return tournament;
+        if (hasText(leagueType))
+            return leagueType;
+        return null;
+    }
+
+    public static String metal(String tournament, String leagueType) {
+        return eventKey(tournament, leagueType) == null ? SILVER : GOLD;
+    }
+
+    /**
+     * Gold if any row is gold. A later casual earn does not replace a tournament earn.
+     */
+    public static String bestMetal(List<AchievementAward> rows) {
+        String metal = null;
+        for (AchievementAward row : rows) {
+            if (GOLD.equals(row.metal()))
+                return GOLD;
+            metal = row.metal();
+        }
+        return metal;
+    }
+
+    /**
+     * @param winnerId account id of the winner, null for a bot or guest
+     * @param loserId  account id of the loser, null for a bot or guest
+     * @param accountIds seat id to account id
+     * @param knownIds achievement ids from the catalog; anything else is dropped
+     */
+    public static List<AchievementAward> decide(Integer winnerId, Integer loserId, String tournament, String leagueType,
+                                                int gameId, long earnedAt, List<EarnedAchievement> earned,
+                                                Map<String, Integer> accountIds, Set<String> knownIds) {
+        if (winnerId == null || loserId == null || winnerId.equals(loserId) || gameId <= 0 || earned == null || earned.isEmpty())
+            return List.of();
+        String metal = metal(tournament, leagueType);
+        String eventKey = eventKey(tournament, leagueType);
+        List<AchievementAward> awards = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (EarnedAchievement row : earned) {
+            if (row == null || row.achievementId() == null || !knownIds.contains(row.achievementId()))
+                continue;
+            Integer accountId = accountIds.get(row.playerId());
+            if (accountId == null || (!accountId.equals(winnerId) && !accountId.equals(loserId)))
+                continue;
+            if (!seen.add(accountId + "\0" + row.achievementId()))
+                continue;
+            awards.add(new AchievementAward(accountId, row.achievementId(), gameId, eventKey, metal, row.detail(), earnedAt));
+        }
+        return awards;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+}
