@@ -69,7 +69,12 @@ import java.util.Set;
  * Called while the battle or combat state is still on the game. swccg-guild/work#1578.
  */
 public final class BattleAchievementWatcher implements AchievementListener {
-    private final com.gempukku.swccgo.game.SwccgGameMediator _mediator;
+    /** Where an earn is delivered. The live game uses the mediator. A test records the same calls. */
+    public interface Earn {
+        void earn(String playerId, String achievementId, String detail);
+    }
+
+    private final Earn _earn;
     /** Card id of a character hit this battle, and the player whose weapon hit them. */
     private final Map<Integer, String> _hitBy = new HashMap<Integer, String>();
     /** playerId#turn -> location card ids where that player completed a Force drain. */
@@ -86,7 +91,11 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private final Map<String, Integer> _grabs = new HashMap<String, Integer>();
 
     public BattleAchievementWatcher(com.gempukku.swccgo.game.SwccgGameMediator mediator) {
-        _mediator = mediator;
+        this(mediator::earnAchievement);
+    }
+
+    public BattleAchievementWatcher(Earn earn) {
+        _earn = earn;
     }
 
     @Override
@@ -865,7 +874,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     private void give(List<EarnedAchievement> awards) {
         for (EarnedAchievement award : awards)
-            _mediator.earnAchievement(award.playerId(), award.achievementId(), award.detail());
+            _earn.earn(award.playerId(), award.achievementId(), award.detail());
     }
 
     private static String opponentOf(SwccgGame game, String player) {

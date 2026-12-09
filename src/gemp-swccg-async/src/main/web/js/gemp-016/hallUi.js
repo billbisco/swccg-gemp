@@ -4586,6 +4586,16 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
+
+        // On the hall bar, not only inside Create table. One click opens the game.
+        var asked = getUrlParam("scenario");
+        var label = (asked == "battle-damage-30") ? "Open the 30 battle damage game" : "30 battle damage";
+        this.seeAchievementButton = $("<button type='button' id='see-achievement-button' class='play-buttons hall-play-button'></button>");
+        this.seeAchievementButton.append("<span class='hall-play-button-label'><b>" + label + "</b></span>");
+        this.seeAchievementButton.button().click(function () {
+            that.startWatchScenario("watch");
+        });
+        $("#open-table-button").after(this.seeAchievementButton);
     },
 
     startWatchScenario:function (checkpoint) {
