@@ -5,6 +5,8 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.achievements.AchievementBoard;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.achievements.EventAchievementPage;
+import com.gempukku.swccgo.achievements.EventEarn;
 import com.gempukku.swccgo.achievements.PlayerEarn;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
@@ -23,6 +25,7 @@ import java.util.Map;
  * GET /achievements[?player=Name]
  * The logged-in player's board, or another player's board when {@code player} names them.
  * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored.
+ * GET /achievements/event?event=KEY lists every achievement earned in that event, and who earned it.
  */
 public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final AchievementAwardDAO _awards;
@@ -36,6 +39,8 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if ("".equals(uri) && request.method() == HttpMethod.GET)
             getBoard(request, responseWriter);
+        else if ("/event".equals(uri) && request.method() == HttpMethod.GET)
+            getEvent(request, responseWriter);
         else
             responseWriter.writeError(404);
     }
@@ -59,6 +64,53 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         body.put("self", owner.getName().equals(viewer.getName()));
         body.put("groups", groups(tiles));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private void getEvent(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        getResourceOwnerSafely(request, null);
+        String eventKey = getQueryParameterSafely(query, "event");
+        if (eventKey == null || eventKey.isBlank())
+            throw new HttpProcessingException(400);
+
+        List<EventEarn> earns = _awards.listForEvent(eventKey);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("event", eventKey);
+        body.put("rows", rowsJson(EventAchievementPage.rows(AchievementCatalog.entries(), earns, namesFor(earns))));
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private Map<Integer, String> namesFor(List<EventEarn> earns) {
+        Map<Integer, String> names = new LinkedHashMap<>();
+        if (earns == null)
+            return names;
+        for (EventEarn earn : earns) {
+            if (earn == null || names.containsKey(earn.playerId()))
+                continue;
+            Player player = _playerDao.getPlayer(earn.playerId());
+            names.put(earn.playerId(), player == null ? null : player.getName());
+        }
+        return names;
+    }
+
+    private static List<Map<String, Object>> rowsJson(List<EventAchievementPage.Row> rows) {
+        List<Map<String, Object>> json = new ArrayList<>();
+        for (EventAchievementPage.Row row : rows) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("id", row.id());
+            one.put("name", row.name());
+            one.put("points", row.points());
+            List<Map<String, Object>> earners = new ArrayList<>();
+            for (EventAchievementPage.Earner earner : row.earners()) {
+                Map<String, Object> player = new LinkedHashMap<>();
+                player.put("player", earner.player());
+                player.put("metal", earner.metal());
+                earners.add(player);
+            }
+            one.put("earners", earners);
+            json.add(one);
+        }
+        return json;
     }
 
     private static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {

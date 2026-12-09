@@ -90,6 +90,32 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
         }
     }
 
+    @Override
+    public List<EventEarn> listForEvent(String eventKey) {
+        if (eventKey == null || eventKey.isBlank())
+            return List.of();
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT player_id, achievement_id, metal, earned_at FROM achievement_award WHERE event_key = ?")) {
+                statement.setString(1, eventKey);
+                try (ResultSet results = statement.executeQuery()) {
+                    List<EventEarn> earns = new ArrayList<>();
+                    while (results.next()) {
+                        earns.add(new EventEarn(
+                                results.getInt("player_id"),
+                                results.getString("achievement_id"),
+                                results.getString("metal"),
+                                results.getLong("earned_at")));
+                    }
+                    return earns;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to read achievement awards", e);
+        }
+    }
+
     private void ensureTable(Connection connection) throws SQLException {
         if (_tableReady)
             return;

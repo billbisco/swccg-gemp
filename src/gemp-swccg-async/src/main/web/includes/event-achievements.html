@@ -1,0 +1,33 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Event achievements</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+
+    <link rel="stylesheet" type="text/css" href="../css/gemp-001/achievements.css?v=20261209e"/>
+    <style type="text/css">
+        html, body { background: #000000; color: #ffffff; margin: 8px; font: 12px Verdana, Arial, sans-serif; }
+    </style>
+
+    <script type="text/javascript" src="../js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="../js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="../js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="../js/gemp-016/eventAchievementsUi.js?v=20261209-event"></script>
+</head>
+<body>
+<script type="text/javascript">
+    $("#eventAchievementsRoot").ready(function () {
+        if ($("#eventAchievementsRoot").data("eventAchievementsUI") == null) {
+            var ui = new EventAchievementsUI(GEMP_SERVER, $("#eventAchievementsRoot"));
+            $("#eventAchievementsRoot").data("eventAchievementsUI", ui);
+        }
+    });
+</script>
+<div class="ach-page">
+    <h1 id="eventAchievementsTitle">Event achievements</h1>
+    <p><a class="ach-event-page" href="../hall.html#account/achievements">My achievements</a></p>
+    <div id="eventAchievementsRoot"></div>
+</div>
+</body>
+</html>
