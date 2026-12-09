@@ -4,7 +4,9 @@ import com.gempukku.swccgo.db.DbAccess;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,6 +58,35 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Unable to store achievement awards", e);
+        }
+    }
+
+    @Override
+    public List<PlayerEarn> listForPlayer(int playerId) {
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT a.achievement_id, a.metal, a.earned_at, a.event_key, "
+                            + "CASE WHEN h.winner_id = a.player_id THEN h.win_recording_id "
+                            + "WHEN h.loser_id = a.player_id THEN h.lose_recording_id ELSE NULL END AS recording_id "
+                            + "FROM achievement_award a LEFT JOIN game_history h ON h.id = a.game_id "
+                            + "WHERE a.player_id = ?")) {
+                statement.setInt(1, playerId);
+                try (ResultSet results = statement.executeQuery()) {
+                    List<PlayerEarn> earns = new ArrayList<>();
+                    while (results.next()) {
+                        earns.add(new PlayerEarn(
+                                results.getString("achievement_id"),
+                                results.getString("metal"),
+                                results.getLong("earned_at"),
+                                results.getString("event_key"),
+                                results.getString("recording_id")));
+                    }
+                    return earns;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to read achievement awards", e);
         }
     }
 
