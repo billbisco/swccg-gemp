@@ -4587,26 +4587,30 @@ var GempSwccgHallUI = Class.extend({
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
 
-        // On the hall bar, not only inside Create table. One click opens the game.
+        // hall.html?scenario=battle-damage-30 opens that game in this tab.
         var asked = getUrlParam("scenario");
-        var label = (asked == "battle-damage-30") ? "Open the 30 battle damage game" : "30 battle damage";
-        this.seeAchievementButton = $("<button type='button' id='see-achievement-button' class='play-buttons hall-play-button'></button>");
-        this.seeAchievementButton.append("<span class='hall-play-button-label'><b>" + label + "</b></span>");
-        this.seeAchievementButton.button().click(function () {
-            that.startWatchScenario("watch");
-        });
-        $("#open-table-button").after(this.seeAchievementButton);
+        if (!asked || this.scenarioAutoStarted)
+            return;
+        var listed = false;
+        for (var j = 0; j < nodes.length; j++) {
+            if (nodes[j].getAttribute("id") == asked)
+                listed = true;
+        }
+        if (!listed)
+            return;
+        this.scenarioAutoStarted = true;
+        this.startWatchScenario("watch", true);
     },
 
-    startWatchScenario:function (checkpoint) {
+    startWatchScenario:function (checkpoint, sameWindow) {
         var that = this;
-        // Open on the click. A window opened from the ajax callback is blocked,
-        // and the scenario only deals damage after the game page connects.
         var win = null;
-        try {
-            win = window.open("about:blank", "_blank");
-        } catch (e) {
-            win = null;
+        if (!sameWindow) {
+            try {
+                win = window.open("about:blank", "_blank");
+            } catch (e) {
+                win = null;
+            }
         }
         $.ajax({
             type:"POST",
@@ -4631,12 +4635,24 @@ var GempSwccgHallUI = Class.extend({
                         that.chat.appendMessage("Could not start the watch scenario.", "warningMessage");
                     return;
                 }
+                if (sameWindow) {
+                    var participantId = getUrlParam("participantId");
+                    var url = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(gameId);
+                    if (participantId != null)
+                        url += "&participantId=" + encodeURIComponent(participantId);
+                    window.location.href = url;
+                    return;
+                }
                 that.openStartedGame(gameId, win);
             },
-            error:function () {
+            error:function (xhr) {
                 if (win && !win.closed)
                     win.close();
-                if (that.chat != null)
+                if (that.chat == null)
+                    return;
+                if (sameWindow && xhr && xhr.status == 401)
+                    that.chat.appendMessage("Log in, then open this link again.", "warningMessage");
+                else
                     that.chat.appendMessage("Could not start the watch scenario.", "warningMessage");
             }
         });
