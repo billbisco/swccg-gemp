@@ -16,6 +16,7 @@ import com.gempukku.swccgo.game.layout.LocationPlacement;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.PlayNowSide;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SystemQueueAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
@@ -117,13 +118,23 @@ public final class BattleDamageWatch {
         if (opponent == null)
             return;
         PhysicalCard location = locationInPlay(game, library, human);
-        game.getGameState().beginBattle(human, location, false, null, null);
-        game.getGameState().getBattleState().setBaseBattleDamage(opponent, DAMAGE);
-        SystemQueueAction action = new SystemQueueAction();
-        action.setPerformingPlayer(human);
-        game.getActionsEnvironment().emitEffectResult(
-                new BattleEndedResult(action, location, game.getGameState().getBattleState()));
-        LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealt + ")");
+        GameState state = game.getGameState();
+        // beginBattle tells the client to open the battle. endBattle is what closes it.
+        // A throw after the battle exists must still close it, or the table stays in battle.
+        try {
+            state.beginBattle(human, location, false, null, null);
+            if (state.getBattleState() != null && !state.getBattleState().isCanceled()) {
+                state.getBattleState().setBaseBattleDamage(opponent, DAMAGE);
+                state.sendMessage("Battle at " + GameUtils.getCardLink(location) + " ends");
+                SystemQueueAction action = new SystemQueueAction();
+                action.setPerformingPlayer(human);
+                game.getActionsEnvironment().emitEffectResult(
+                        new BattleEndedResult(action, location, state.getBattleState()));
+            }
+            LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealt + ")");
+        } finally {
+            state.endBattle();
+        }
     }
 
     private static PhysicalCard locationInPlay(SwccgGame game, SwccgCardBlueprintLibrary library, String owner) {
