@@ -72,4 +72,7 @@ public interface GameStateListener {
     void cardActivated(String playerPerforming, PhysicalCard card, GameState gameState);
 
     void decisionRequired(String playerId, AwaitingDecision awaitingDecision);
+
+    default void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
+    }
 }

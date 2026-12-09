@@ -19,11 +19,17 @@ public final class AchievementGrants {
 
     /** Tournament name when set, otherwise the league type, otherwise null (a hall game). */
     public static String eventKey(String tournament, String leagueType) {
-        if (hasText(tournament))
+        if (hasText(tournament) && !hallLabel(tournament))
             return tournament;
         if (hasText(leagueType))
             return leagueType;
         return null;
+    }
+
+    /** The hall stores these words on every casual table. They are not an event. */
+    private static boolean hallLabel(String tournament) {
+        return "Casual".equals(tournament) || "Casual (Private)".equals(tournament)
+                || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament);
     }
 
     public static String metal(String tournament, String leagueType) {

@@ -65,6 +65,15 @@ public class ClassicSignInClosedTests {
     }
 
     @Test
+    public void WatchScenariosAreOffByDefault() throws IOException {
+        // Watch scenarios default to off, so Play (which never sets GEMP_WATCH_SCENARIOS) keeps 404.
+        String props = Files.readString(Paths.get("..", "gemp-swccg-common", "src", "main", "resources", "gemp-swccg.properties"),
+                StandardCharsets.UTF_8);
+        assertTrue(props.contains("watchScenarios.enabled=${GEMP_WATCH_SCENARIOS:-false}"));
+        assertFalse(RootUriRequestHandler.watchScenariosEnabled());
+    }
+
+    @Test
     public void BrowserCodeNoLongerPostsPasswords() throws IOException {
         //test2: the web client has no password POST to /login or /register, and the old sign-in box script is gone.
         String comm = read("web/js/gemp-016/communication.js");

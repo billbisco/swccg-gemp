@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.achievements.AchievementGrants;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -86,6 +88,7 @@ public class SwccgGameMediator {
     private int _secondsGameTimerExtended;
     private boolean _isPrivate;
     private League _league;
+    private String _tournamentName;
     private ChatRoomMediator _chatRoom;  // For AI player messages
 
     private ReentrantReadWriteLock _lock = new ReentrantReadWriteLock(true);
@@ -243,6 +246,10 @@ public class SwccgGameMediator {
         return _league;
     }
 
+    public void setTournamentName(String tournamentName) {
+        _tournamentName = tournamentName;
+    }
+
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {
         if (isPlayerPlaying(playerId)) {
             _swccgoGame.setPlayerAutoPassSettings(playerId, phases);
@@ -328,6 +335,12 @@ public class SwccgGameMediator {
         if (playerId == null || achievementId == null || achievementId.isEmpty())
             return;
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));
+        String leagueType = _league == null ? null : _league.getType();
+        String metal = AchievementGrants.metal(_tournamentName, leagueType);
+        String name = AchievementCatalog.name(achievementId);
+        int points = AchievementCatalog.points(achievementId);
+        _swccgoGame.getGameState().sendMessage(playerId + " earns " + name + ".");
+        _swccgoGame.getGameState().achievementEarned(playerId, achievementId, name, points, metal);
     }
 
     public List<EarnedAchievement> getEarnedAchievements() {

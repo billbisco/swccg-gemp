@@ -39,6 +39,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final TournamentRequestHandler _tournamentRequestHandler;
     private SoloDraftRequestHandler _soloDraftRequestHandler;
     private final GuestRequestHandler _guestRequestHandler;
+    /**
+     * Test-only watch scenarios. Null, so /watchScenarios answers 404, unless GEMP_WATCH_SCENARIOS=true.
+     * Never set on Play. A Play host answers 404 even when the flag is on.
+     */
+    private final WatchScenarioRequestHandler _watchScenarioRequestHandler;
 
     private final OriginPolicy _originPolicy;
     /**
@@ -82,6 +87,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _oidcRequestHandler = createOidcHandler(context);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
         _testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;
+        _watchScenarioRequestHandler = watchScenariosEnabled() ? new WatchScenarioRequestHandler(context) : null;
     }
 
     /** Test-only name + password accounts (#1476). Off unless TEST_ACCOUNTS_ENABLED=true; Play never sets it. */
@@ -93,6 +99,24 @@ public class RootUriRequestHandler implements UriRequestHandler {
     static boolean classicSignInEnabled() {
         String value = ApplicationConfiguration.getProperty("classicSignIn.enabled");
         return value != null && Boolean.parseBoolean(value.trim());
+    }
+
+    /** Test-only watch scenarios. Off unless GEMP_WATCH_SCENARIOS=true; Play never sets it. */
+    static boolean watchScenariosEnabled() {
+        String value = ApplicationConfiguration.getProperty("watchScenarios.enabled");
+        return value != null && Boolean.parseBoolean(value.trim());
+    }
+
+    /** Play's public hosts never serve watch scenarios, even when the flag is on. */
+    static boolean isPlayHost(HttpRequest request) {
+        String host = request.headers().get("Host");
+        if (host == null)
+            return false;
+        host = host.trim().toLowerCase(java.util.Locale.ROOT);
+        int colon = host.lastIndexOf(':');
+        if (colon > 0 && host.indexOf(']') < 0)
+            host = host.substring(0, colon);
+        return "play.swccg.com".equals(host) || "www.play.swccg.com".equals(host);
     }
 
     private static OidcRequestHandler createOidcHandler(Map<Type, Object> context) {
@@ -215,6 +239,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "soloDraft")) {
                 _soloDraftRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 9), request, context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "watchScenarios")) {
+                if (_watchScenarioRequestHandler == null || isPlayHost(request))
+                    throw new HttpProcessingException(404);
+                _watchScenarioRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "watchScenarios".length()), request, context,
+                        responseWriter, remoteIp);
             } else {
                 responseWriter.writeError(404);
             }

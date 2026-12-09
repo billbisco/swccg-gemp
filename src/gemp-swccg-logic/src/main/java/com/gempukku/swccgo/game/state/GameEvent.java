@@ -26,7 +26,9 @@ public class GameEvent {
         SS, RSH, ES,
         M, W,
         GS,
-        CAC, IP, DD, CA, D
+        CAC, IP, DD, CA, D,
+        // Achievement
+        ACH
     }
 
     private String _message;
@@ -60,6 +62,10 @@ public class GameEvent {
     private Collection<Integer> _locationIndexes;
     private GameStats _gameStats;
     private AwaitingDecision _awaitingDecision;
+    private String _achievementId;
+    private String _achievementName;
+    private Integer _points;
+    private String _metal;
 
     public GameEvent(Type type) {
         _type = type;
@@ -383,6 +389,42 @@ public class GameEvent {
 
     public GameEvent destinyText(String destinyType) {
         _destinyText = destinyType;
+        return this;
+    }
+
+    public String getAchievementId() {
+        return _achievementId;
+    }
+
+    public GameEvent achievementId(String achievementId) {
+        _achievementId = achievementId;
+        return this;
+    }
+
+    public String getAchievementName() {
+        return _achievementName;
+    }
+
+    public GameEvent achievementName(String achievementName) {
+        _achievementName = achievementName;
+        return this;
+    }
+
+    public Integer getPoints() {
+        return _points;
+    }
+
+    public GameEvent points(int points) {
+        _points = points;
+        return this;
+    }
+
+    public String getMetal() {
+        return _metal;
+    }
+
+    public GameEvent metal(String metal) {
+        _metal = metal;
         return this;
     }
 }

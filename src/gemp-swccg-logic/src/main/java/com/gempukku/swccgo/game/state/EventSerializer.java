@@ -14,6 +14,14 @@ public class EventSerializer {
     public Node serializeEvent(Document doc, GameEvent gameEvent) {
         Element eventElem = doc.createElement("ge");
         eventElem.setAttribute("type", gameEvent.getType().name());
+        if (gameEvent.getAchievementId() != null)
+            eventElem.setAttribute("achievementId", gameEvent.getAchievementId());
+        if (gameEvent.getAchievementName() != null)
+            eventElem.setAttribute("achievementName", gameEvent.getAchievementName());
+        if (gameEvent.getPoints() != null)
+            eventElem.setAttribute("points", gameEvent.getPoints().toString());
+        if (gameEvent.getMetal() != null)
+            eventElem.setAttribute("metal", gameEvent.getMetal());
         if (gameEvent.getBlueprintId() != null)
             eventElem.setAttribute("blueprintId", gameEvent.getBlueprintId());
         if (gameEvent.getTestingText() != null)
