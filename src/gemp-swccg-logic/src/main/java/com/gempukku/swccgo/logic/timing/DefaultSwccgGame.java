@@ -32,7 +32,8 @@ public class DefaultSwccgGame implements SwccgGame {
     private GameState _gameState;
     private ModifiersLogic _modifiersLogic;
     private ActionsEnvironment _actionsEnvironment;
-    private AchievementListener _achievementListener;
+    /** Not saved. The mediator attaches a fresh watcher when a game is resumed. */
+    private transient AchievementListener _achievementListener;
     private UserFeedback _userFeedback;
     private TurnProcedure _turnProcedure;
 
