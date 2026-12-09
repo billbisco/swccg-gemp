@@ -391,7 +391,8 @@ var GameAnimations = Class.extend({
 
                 if (targetCardId != null) {
                     var targetCardData = $(".card:cardId(" + targetCardId + ")").data("card");
-                    targetCardData.attachedCards.push(cardDiv);
+                    if (targetCardData != null)
+                        targetCardData.attachedCards.push(cardDiv);
                 }
 
                 next();
@@ -964,8 +965,10 @@ var GameAnimations = Class.extend({
         var that = this;
         $("#main").queue(
             function (next) {
-                that.game.battleGroupDiv.remove();
-                that.game.battleGroupDiv = null;
+                if (that.game.battleGroupDiv != null) {
+                    that.game.battleGroupDiv.remove();
+                    that.game.battleGroupDiv = null;
+                }
                 that.game.battleLocationIndex = null;
 
                 $(".card").each(function () {
