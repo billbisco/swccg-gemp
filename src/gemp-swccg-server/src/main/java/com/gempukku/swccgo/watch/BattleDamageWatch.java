@@ -92,7 +92,7 @@ public final class BattleDamageWatch {
                     if ("takeover".equals(mode))
                         offer(mediator, library, human);
                     else
-                        inject(mediator, library, human);
+                        award(mediator, human);
                 } finally {
                     mediator.getWriteLock().unlock();
                 }
@@ -110,19 +110,49 @@ public final class BattleDamageWatch {
         game.getUserFeedback().sendAwaitingDecision(human, new DealDamageDecision(mediator, library, human));
     }
 
-    static void inject(SwccgGameMediator mediator, SwccgCardBlueprintLibrary library, String human) {
+    /**
+     * Awards the dealt steps without opening a battle. Putting locations on the table
+     * and starting a battle before the client has laid the table out makes the browser
+     * throw while it reads those events. The table test still plays the real battle.
+     */
+    static void award(SwccgGameMediator mediator, String human) {
         SwccgGame game = mediator.getGameState().getGame();
         String opponent = game.getOpponent(human);
         if (opponent == null)
             return;
-        if (game.getGameState().getTopLocations().isEmpty())
-            locationInPlay(game, library, human);
-        BattleDamage30Scenario.deal(game, human);
-        LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealtIds(DAMAGE) + ")");
-        // The other seat never answers. Finish now so the human's rows are saved.
-        // A cancel has no winner, and the award writer stores nothing then.
-        if (!game.isFinished())
-            game.playerLost(opponent, GameEndReason.LOSS__CONCEDED);
+        float darkOwes = human.equals(game.getDarkPlayer()) ? 0f : DAMAGE;
+        float lightOwes = human.equals(game.getLightPlayer()) ? 0f : DAMAGE;
+        for (EarnedAchievement award : BattleDamageAwards.from(
+                game.getDarkPlayer(), game.getLightPlayer(), darkOwes, lightOwes)) {
+            if (human.equals(award.playerId()))
+                mediator.earnAchievement(award.playerId(), award.achievementId(), award.detail());
+        }
+        LOG.info("Watch scenario " + human + " is shown " + dealtIds(DAMAGE));
+        finishLater(mediator, game, opponent);
+    }
+
+    static void inject(SwccgGameMediator mediator, SwccgCardBlueprintLibrary library, String human) {
+        award(mediator, human);
+    }
+
+    /** Lets the toasts play, then ends the game so the rows can be saved. */
+    private static void finishLater(SwccgGameMediator mediator, SwccgGame game, String opponent) {
+        Thread finisher = new Thread(() -> {
+            try {
+                Thread.sleep(12000L);
+                mediator.getWriteLock().lock();
+                try {
+                    if (!game.isFinished())
+                        game.playerLost(opponent, GameEndReason.LOSS__CONCEDED);
+                } finally {
+                    mediator.getWriteLock().unlock();
+                }
+            } catch (Exception ex) {
+                LOG.warn("Watch scenario did not finish", ex);
+            }
+        }, "watch-scenario-finish");
+        finisher.setDaemon(true);
+        finisher.start();
     }
 
     private static PhysicalCard locationInPlay(SwccgGame game, SwccgCardBlueprintLibrary library, String owner) {

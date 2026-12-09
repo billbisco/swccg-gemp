@@ -2590,6 +2590,8 @@ var GempSwccgGameUI = Class.extend({
                 this.startAnimatingTitle();
             }
         } catch (e) {
+            if (window.console && console.error)
+                console.error(e);
             this.showErrorDialog("Game error", "There was an error while processing game events in your browser. Reload the game to continue", true, false, false);
         }
     },
@@ -3657,6 +3659,11 @@ var GempSwccgGameUI = Class.extend({
 
     addLocationDiv: function (index, systemName) {
         var that = this;
+        if (index == null || index === "")
+            return;
+        index = parseInt(index, 10);
+        if (isNaN(index))
+            return;
 
         // Increment locationIndex for existing cards on the table to the right of the added location
         var locationBeforeCount = this.locationDivs.length;
@@ -4310,7 +4317,7 @@ var GempSwccgGameUI = Class.extend({
         this.achievementGapTimer = setTimeout(function () {
             that.achievementGapTimer = null;
             that.showNextAchievement();
-        }, 750);
+        }, 2000);
     },
 
     showAchievementToast: function (item) {
