@@ -77,7 +77,9 @@ public final class BattleDamageWatch {
         final String mode = "takeover".equals(checkpoint) ? "takeover" : "watch";
         Thread thread = new Thread(() -> {
             try {
-                for (int i = 0; i < 40 && !mediator.hasLiveClientConnection(human); i++)
+                // 60s. The hall opens the game from the click, but a blocked popup
+                // waits on a second click and the game page still has to load.
+                for (int i = 0; i < 240 && !mediator.hasLiveClientConnection(human); i++)
                     Thread.sleep(250L);
                 if (!mediator.hasLiveClientConnection(human)) {
                     LOG.warn("Watch scenario client did not connect");

@@ -4286,10 +4286,7 @@ var GempSwccgGameUI = Class.extend({
         if (this.achievementSlot != null && this.achievementSlot.parent().length > 0)
             return;
         this.achievementSlot = $("<div id='achievementPlaqueLayer'></div>");
-        var parent = $("#main");
-        if (parent.length == 0)
-            parent = $(document.body);
-        parent.append(this.achievementSlot);
+        $(document.body).append(this.achievementSlot);
     },
 
     positionAchievementPlaque: function () {
@@ -4311,6 +4308,10 @@ var GempSwccgGameUI = Class.extend({
             clearTimeout(this.achievementHoldTimer);
             this.achievementHoldTimer = null;
         }
+        if (this.achievementImageTimer != null) {
+            clearTimeout(this.achievementImageTimer);
+            this.achievementImageTimer = null;
+        }
         if (this.achievementQueue == null || this.achievementQueue.length == 0) {
             this.removeAchievementSlot();
             return;
@@ -4319,19 +4320,28 @@ var GempSwccgGameUI = Class.extend({
         var item = this.achievementQueue.shift();
         this.achievementBusy = true;
         this.ensureAchievementSlot();
-        this.fillAchievementPlaque(item);
-        this.playAchievementChime();
-
         var seq = ++this.achievementSeq;
-        this.achievementHoldTimer = setTimeout(function () {
-            if (seq != that.achievementSeq)
+        var armed = false;
+        var arm = function () {
+            if (armed || seq != that.achievementSeq)
                 return;
-            that.achievementHoldTimer = null;
-            that.showNextAchievement();
-        }, 1200);
+            armed = true;
+            if (that.achievementImageTimer != null) {
+                clearTimeout(that.achievementImageTimer);
+                that.achievementImageTimer = null;
+            }
+            that.achievementHoldTimer = setTimeout(function () {
+                if (seq != that.achievementSeq)
+                    return;
+                that.achievementHoldTimer = null;
+                that.showNextAchievement();
+            }, 1200);
+        };
+        this.fillAchievementPlaque(item, arm);
+        this.playAchievementChime();
     },
 
-    fillAchievementPlaque: function (item) {
+    fillAchievementPlaque: function (item, arm) {
         var that = this;
         var plaque = $("<div class='achievement-plaque'></div>");
         var url = this.achievementImageUrl(item.id, item.metal);
@@ -4347,12 +4357,16 @@ var GempSwccgGameUI = Class.extend({
                 revealed = true;
                 img.addClass("achievement-plaque-img-ready");
                 art.addClass("achievement-sheen-on");
+                if (arm)
+                    arm();
             };
             var hideBroken = function () {
                 if (failed)
                     return;
                 failed = true;
                 art.remove();
+                if (arm)
+                    arm();
             };
             img.bind("load", reveal);
             img.bind("error", hideBroken);
@@ -4362,6 +4376,17 @@ var GempSwccgGameUI = Class.extend({
             img.attr("src", url);
             if (img[0].complete && img[0].naturalWidth !== 0)
                 reveal();
+            else if (img[0].complete)
+                hideBroken();
+            else {
+                this.achievementImageTimer = setTimeout(function () {
+                    that.achievementImageTimer = null;
+                    if (arm)
+                        arm();
+                }, 2500);
+            }
+        } else if (arm) {
+            arm();
         }
 
         var nameEl = $("<div class='achievement-plaque-name'></div>");
@@ -4398,6 +4423,10 @@ var GempSwccgGameUI = Class.extend({
             clearTimeout(this.achievementGapTimer);
             this.achievementGapTimer = null;
         }
+        if (this.achievementImageTimer != null) {
+            clearTimeout(this.achievementImageTimer);
+            this.achievementImageTimer = null;
+        }
         var seq = ++this.achievementSeq;
         if (this.achievementQueue == null || this.achievementQueue.length == 0) {
             this.removeAchievementSlot();
@@ -4421,6 +4450,10 @@ var GempSwccgGameUI = Class.extend({
         if (this.achievementGapTimer != null) {
             clearTimeout(this.achievementGapTimer);
             this.achievementGapTimer = null;
+        }
+        if (this.achievementImageTimer != null) {
+            clearTimeout(this.achievementImageTimer);
+            this.achievementImageTimer = null;
         }
         if (this.achievementSlot != null) {
             this.achievementSlot.remove();

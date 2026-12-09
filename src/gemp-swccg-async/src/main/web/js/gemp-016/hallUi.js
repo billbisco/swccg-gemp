@@ -4590,6 +4590,14 @@ var GempSwccgHallUI = Class.extend({
 
     startWatchScenario:function (checkpoint) {
         var that = this;
+        // Open on the click. A window opened from the ajax callback is blocked,
+        // and the scenario only deals damage after the game page connects.
+        var win = null;
+        try {
+            win = window.open("about:blank", "_blank");
+        } catch (e) {
+            win = null;
+        }
         $.ajax({
             type:"POST",
             url:this.comm.url + "/watchScenarios",
@@ -4606,9 +4614,18 @@ var GempSwccgHallUI = Class.extend({
                     if (gameId == null || gameId === "")
                         gameId = xml.documentElement.getAttribute("gameId");
                 }
-                that.openStartedGame(gameId, null);
+                if (gameId == null || gameId === "") {
+                    if (win && !win.closed)
+                        win.close();
+                    if (that.chat != null)
+                        that.chat.appendMessage("Could not start the watch scenario.", "warningMessage");
+                    return;
+                }
+                that.openStartedGame(gameId, win);
             },
             error:function () {
+                if (win && !win.closed)
+                    win.close();
                 if (that.chat != null)
                     that.chat.appendMessage("Could not start the watch scenario.", "warningMessage");
             }
