@@ -1,0 +1,28 @@
+package com.gempukku.swccgo.lrevent;
+
+import java.util.List;
+
+/** Persistence for a long-running event. Nothing here deletes a row. */
+public interface LongRunningEventRepository {
+    int insertEvent(LongRunningEvent event);
+
+    List<LongRunningEvent> listEvents();
+
+    int insertLeg(EventLeg leg);
+
+    List<EventLeg> listLegs(int eventId);
+
+    int insertParticipant(EventParticipant participant);
+
+    List<EventParticipant> listParticipants(int eventId);
+
+    int insertPairing(EventPairing pairing);
+
+    void updatePairing(EventPairing pairing);
+
+    List<EventPairing> listPairings(int eventId);
+
+    int insertAudit(EventAudit audit);
+
+    List<EventAudit> listAudit(int eventId);
+}
