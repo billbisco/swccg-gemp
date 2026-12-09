@@ -2,6 +2,7 @@ package com.gempukku.swccgo.watch;
 
 import com.gempukku.swccgo.achievements.BattleDamageAwards;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
+import com.gempukku.swccgo.common.GameEndReason;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -134,6 +135,10 @@ public final class BattleDamageWatch {
             LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealt + ")");
         } finally {
             state.endBattle();
+            // The other seat never answers. Finish now so the human's rows are saved.
+            // A cancel has no winner, and the award writer stores nothing then.
+            if (!game.isFinished())
+                game.playerLost(opponent, GameEndReason.LOSS__CONCEDED);
         }
     }
 

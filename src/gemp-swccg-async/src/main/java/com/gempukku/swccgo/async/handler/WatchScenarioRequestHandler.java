@@ -2,6 +2,8 @@ package com.gempukku.swccgo.async.handler;
 
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.db.LoginInvalidException;
+import com.gempukku.swccgo.db.RegisterNotAllowedException;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgoServer;
@@ -69,7 +71,11 @@ public class WatchScenarioRequestHandler extends SwccgoServerRequestHandler impl
                 checkpoint = getQueryParameterSafely(new QueryStringDecoder(request.uri()), "checkpoint");
             if (checkpoint == null || checkpoint.isEmpty())
                 checkpoint = "watch";
-            String gameId = BattleDamageWatch.start(_swccgoServer, _formatLibrary, _library, resourceOwner.getName(), checkpoint);
+            String human = resourceOwner.getName();
+            if (human != null && human.equalsIgnoreCase(BattleDamageWatch.DRIVER_NAME))
+                throw new HttpProcessingException(409);
+            ensureDriverAccount();
+            String gameId = BattleDamageWatch.start(_swccgoServer, _formatLibrary, _library, human, checkpoint);
             DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             Document doc = documentBuilder.newDocument();
             Element game = doc.createElement("game");
@@ -79,6 +85,25 @@ public class WatchScenarioRequestHandler extends SwccgoServerRequestHandler impl
         }
         finally {
             postDecoder.destroy();
+        }
+    }
+
+    /**
+     * The award writer stores nothing unless both seats are accounts, and it stores nothing
+     * when both seats are the same account. This seat has no password anyone knows.
+     */
+    private void ensureDriverAccount() throws Exception {
+        Player existing = _playerDao.getPlayer(BattleDamageWatch.DRIVER_NAME, true);
+        if (existing != null && BattleDamageWatch.DRIVER_NAME.equals(existing.getName()))
+            return;
+        if (existing != null)
+            throw new HttpProcessingException(409);
+        try {
+            Player created = _authService.createPlayerWithoutPassword(BattleDamageWatch.DRIVER_NAME, "127.0.0.1");
+            if (created == null)
+                throw new HttpProcessingException(409);
+        } catch (LoginInvalidException | RegisterNotAllowedException ex) {
+            throw new HttpProcessingException(409);
         }
     }
 }
