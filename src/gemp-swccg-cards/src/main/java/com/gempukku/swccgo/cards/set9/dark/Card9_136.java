@@ -25,8 +25,10 @@ import com.gempukku.swccgo.logic.effects.ModifyDefenseValueUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -76,7 +78,24 @@ public class Card9_136 extends AbstractUsedOrLostInterrupt {
 
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new ModifyDefenseValueUntilEndOfTurnEffect(action, finalTarget, -4));
+                                                    new ModifyDefenseValueUntilEndOfTurnEffect(action, finalTarget, -4) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            String owner = self.getOwner();
+                                                            boolean own = owner != null && finalTarget != null && owner.equals(finalTarget.getOwner());
+                                                            boolean blocked = false;
+                                                            if (own) {
+                                                                blocked = game.getModifiersQuerying().isProhibitedFromHavingDefenseValueReduced(
+                                                                        game.getGameState(), finalTarget, action.getPerformingPlayer());
+                                                            }
+                                                            super.doPlayEffect(game);
+                                                            if (!own || blocked)
+                                                                return;
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onFact(game, owner, "lightning-own");
+                                                        }
+                                                    });
                                         }
                                     }
                             );
@@ -141,8 +160,29 @@ public class Card9_136 extends AbstractUsedOrLostInterrupt {
                                                                                 gameState.sendMessage("Defense value: " + GuiUtils.formatAsString(defenseValue));
                                                                                 if ((totalDestiny + 1) > defenseValue) {
                                                                                     gameState.sendMessage("Result: Succeeded");
-                                                                                    action.appendEffect(
-                                                                                            new LoseCardFromTableEffect(action, finalTarget));
+                                                                                    String owner = self.getOwner();
+                                                                                    if (owner != null && finalTarget != null && owner.equals(finalTarget.getOwner())) {
+                                                                                        final boolean[] wasOnTable = new boolean[1];
+                                                                                        action.appendEffect(new PassthruEffect(action) {
+                                                                                            @Override
+                                                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                                                wasOnTable[0] = Filters.onTable.accepts(game, finalTarget);
+                                                                                            }
+                                                                                        });
+                                                                                        action.appendEffect(
+                                                                                                new LoseCardFromTableEffect(action, finalTarget));
+                                                                                        action.appendEffect(new PassthruEffect(action) {
+                                                                                            @Override
+                                                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                                                if (!wasOnTable[0] || Filters.onTable.accepts(game, finalTarget))
+                                                                                                    return;
+                                                                                            }
+                                                                                        });
+                                                                                    }
+                                                                                    else {
+                                                                                        action.appendEffect(
+                                                                                                new LoseCardFromTableEffect(action, finalTarget));
+                                                                                    }
                                                                                 } else {
                                                                                     gameState.sendMessage("Result: Failed");
                                                                                 }

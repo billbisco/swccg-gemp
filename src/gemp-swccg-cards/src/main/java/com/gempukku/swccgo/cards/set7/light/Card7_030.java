@@ -16,6 +16,7 @@ import com.gempukku.swccgo.logic.effects.ResetForfeitUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostAboardModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
 
@@ -65,7 +66,30 @@ public class Card7_030 extends AbstractRebel {
                 action.setActionMsg("Reset forfeit of characters aboard " + GameUtils.getAppendedNames(targets) + " to 0");
                 // Perform result(s)
                 action.appendEffect(
-                        new ResetForfeitUntilEndOfTurnEffect(action, characters, 0));
+                        new ResetForfeitUntilEndOfTurnEffect(action, characters, 0) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                String owner = self.getOwner();
+                                boolean applied = false;
+                                if (owner != null) {
+                                    for (PhysicalCard character : characters) {
+                                        if (character == null)
+                                            continue;
+                                        float currentForfeit = game.getModifiersQuerying().getForfeit(game.getGameState(), character);
+                                        if (!(0 < currentForfeit && game.getModifiersQuerying().isProhibitedFromHavingForfeitReduced(game.getGameState(), character))) {
+                                            applied = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                super.doPlayEffect(game);
+                                if (!applied)
+                                    return;
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onFact(game, owner, "forfeit-zero");
+                            }
+                        });
                 return Collections.singletonList(action);
             }
         }

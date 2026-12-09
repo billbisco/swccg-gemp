@@ -4,6 +4,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.ArrayList;
@@ -75,6 +76,9 @@ public class RearrangeRelatedSitesEffect extends AbstractSuccessfulEffect {
         }
         if (done && _action.getPerformingPlayer() != null) {
             game.getGameState().sendMessage(_action.getPerformingPlayer() + " rearranges sites");
+            AchievementListener listener = game.getAchievementListener();
+            if (listener != null)
+                listener.onFact(game, _action.getPerformingPlayer(), "new-order");
         }
     }
 }

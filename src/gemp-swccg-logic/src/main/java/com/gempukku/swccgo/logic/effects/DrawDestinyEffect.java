@@ -196,6 +196,11 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
         return _performingPlayerId;
     }
 
+    /** True when a number replaced the draw before any card was drawn. A cancel-and-substitute after a draw is false. */
+    public boolean wasSubstituteInsteadOfDraw() {
+        return _substitutedDestinyInitially;
+    }
+
     /**
      * Gets the value of the current substitute destiny.
      * @return the value, or null if no substitute destiny

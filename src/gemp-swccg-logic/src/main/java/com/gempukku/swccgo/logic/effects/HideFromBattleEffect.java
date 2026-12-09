@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.ExcludedFromBattleModifier;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.AboutToHideFromBattleResult;
@@ -66,6 +67,9 @@ public class HideFromBattleEffect extends AbstractSubActionEffect implements Pre
                             return;
 
                         gameState.sendMessage(GameUtils.getCardLink(_cardToHide) + " 'hides' from battle");
+                        AchievementListener listener = game.getAchievementListener();
+                        if (listener != null)
+                            listener.onFact(game, subAction.getPerformingPlayer(), "hide-from-battle");
                         game.getModifiersEnvironment().addUntilEndOfBattleModifier(new ExcludedFromBattleModifier(subAction.getActionSource(), _cardToHide));
                         battleState.updateParticipants(game);
                         game.getActionsEnvironment().emitEffectResult(new ExcludedFromBattleResult(subAction.getPerformingPlayer(), subAction.getActionSource(), Collections.singletonList(_cardToHide), null, null));

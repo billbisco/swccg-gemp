@@ -14,15 +14,18 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Arrays;
@@ -91,7 +94,27 @@ public class Card6_045 extends AbstractAlien {
                     new UseForceEffect(action, playerId, numberOnCard));
             // Perform result(s)
             action.appendEffect(
-                    new ModifyDestinyEffect(action, numberOnCard));
+                    new ModifyDestinyEffect(action, numberOnCard) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            DrawDestinyState drawDestinyState = game.getGameState().getTopDrawDestinyState();
+                            DrawDestinyEffect draw = drawDestinyState != null ? drawDestinyState.getDrawDestinyEffect() : null;
+                            Float before = (draw != null && !draw.isDestinyCanceled() && draw.getDrawnDestinyCard() != null)
+                                    ? draw.getDestinyDrawValue() : null;
+                            super.doPlayEffect(game);
+                            if (numberOnCard != 2 || before == null || Math.abs(before - 2f) > 0.001f || draw.isDestinyCanceled())
+                                return;
+                            Float after = draw.getDestinyDrawValue();
+                            if (after == null || Math.abs(after - (before + 2f)) > 0.001f)
+                                return;
+                            String owner = self.getOwner();
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener == null || owner == null)
+                                return;
+                            boolean kiffexOnTable = GameConditions.canSpotLocation(game, Filters.title(Title.Kiffex));
+                            listener.onFact(game, owner, kiffexOnTable ? "vul-kiffex" : "vul");
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

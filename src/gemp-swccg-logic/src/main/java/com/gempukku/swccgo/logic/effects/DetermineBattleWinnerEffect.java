@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
@@ -35,6 +37,8 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
         Result result = getUpcomingResult(game);
 
         battleState.setCardsParticipatingWhenResultDetermined();
+        recordAbility(game, battleState, game.getDarkPlayer());
+        recordAbility(game, battleState, game.getLightPlayer());
 
         if (result == Result.TIE) {
             game.getGameState().sendMessage("Battle results in a tie");
@@ -62,6 +66,15 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
      * @param game the game
      * @return the result
      */
+    private static void recordAbility(SwccgGame game, BattleState battleState, String playerId) {
+        float total = 0;
+        for (PhysicalCard card : battleState.getCardsParticipatingWhenResultDetermined(playerId)) {
+            if (card != null && Filters.character.accepts(game, card))
+                total += game.getModifiersQuerying().getAbility(game.getGameState(), card);
+        }
+        battleState.setAbilityWhenResultDetermined(playerId, total);
+    }
+
     private Result getUpcomingResult(SwccgGame game) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();

@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.effects.*;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.GameStats;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 import com.gempukku.swccgo.logic.timing.Snapshotable;
@@ -4876,6 +4877,12 @@ public class GameState implements Snapshotable<GameState> {
     //
     public void beginEpicEvent(EpicEventState epicEventState) {
         _epicEventState = epicEventState;
+        if (epicEventState == null || epicEventState.getEpicEventType() != EpicEventState.Type.ATTACK_RUN)
+            return;
+        PhysicalCard event = epicEventState.getEpicEvent();
+        if (event == null || _game == null || _game.getAchievementListener() == null)
+            return;
+        _game.getAchievementListener().onFact(_game, event.getOwner(), "attack-run");
     }
 
     public EpicEventState getEpicEventState() {

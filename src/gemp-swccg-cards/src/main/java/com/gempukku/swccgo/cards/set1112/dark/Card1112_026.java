@@ -30,9 +30,11 @@ import com.gempukku.swccgo.logic.effects.ReturnCardToHandFromTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -128,7 +130,17 @@ public class Card1112_026 extends AbstractImmediateEffect {
                             action.appendEffect(
                                     new ReturnCardToHandFromTableEffect(action, self));
                             action.appendEffect(
-                                    new RetrieveForceEffect(action, playerId, 4));
+                                    new RetrieveForceEffect(action, playerId, 4) {
+                                        @Override
+                                        protected void cardsRetrieved(Collection<PhysicalCard> retrievedCards) {
+                                            super.cardsRetrieved(retrievedCards);
+                                            if (retrievedCards.isEmpty() || captive == null)
+                                                return;
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "bounty-victim", captive);
+                                        }
+                                    });
                         }
                     });
             return Collections.singletonList(action);

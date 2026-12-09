@@ -16,6 +16,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.effects.CaptureCharacterOnTableEffect;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.HitCardEffect;
@@ -87,6 +88,11 @@ public class Card6_154 extends AbstractUsedInterrupt {
                                                                         return;
                                                                     }
 
+                                                                    if (totalDestiny >= 2) {
+                                                                        AchievementListener listener = game.getAchievementListener();
+                                                                        if (listener != null)
+                                                                            listener.onFact(game, playerId, "hidden-weapons");
+                                                                    }
                                                                     if (totalDestiny >= 2 && totalDestiny <= 3) {
                                                                         gameState.sendMessage("Result: Target captured");
                                                                         action.appendEffect(

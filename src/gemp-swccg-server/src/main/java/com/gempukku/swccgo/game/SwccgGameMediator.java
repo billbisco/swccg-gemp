@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.PrivateInformationException;
 import com.gempukku.swccgo.SubscriptionConflictException;
@@ -135,6 +136,7 @@ public class SwccgGameMediator {
         _userFeedback = new DefaultUserFeedback();
         _swccgoGame = new DefaultSwccgGame(swccgFormat, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
         _userFeedback.setGame(_swccgoGame);
+        attachBattleAwards();
     }
 
     /**
@@ -156,6 +158,12 @@ public class SwccgGameMediator {
         _userFeedback = root.feedback();
         _swccgoGame = root.game();
         _playerClocks = root.game().getPlayerClocks();
+        attachBattleAwards();
+    }
+
+    private void attachBattleAwards() {
+        if (_swccgoGame != null)
+            _swccgoGame.setAchievementListener(new BattleAchievementWatcher(this));
     }
 
     public void setSaveHooks(SaveHooks saveHooks) {

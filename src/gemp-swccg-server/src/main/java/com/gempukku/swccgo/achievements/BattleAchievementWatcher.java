@@ -1,0 +1,882 @@
+package com.gempukku.swccgo.achievements;
+
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.DestinyType;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.state.EpicEventState;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.LightsaberCombatState;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.BattleResultDeterminedResult;
+import com.gempukku.swccgo.logic.timing.results.CancelCardOnTableResult;
+import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
+import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
+import com.gempukku.swccgo.logic.timing.results.BlownAwayCalculateForceLossStepResult;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
+import com.gempukku.swccgo.logic.timing.results.CancelBattleResult;
+import com.gempukku.swccgo.logic.timing.results.CaptureStarshipResult;
+import com.gempukku.swccgo.logic.timing.results.CollapsedSiteResult;
+import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
+import com.gempukku.swccgo.logic.timing.results.CoverBrokenResult;
+import com.gempukku.swccgo.logic.timing.results.DefeatedResult;
+import com.gempukku.swccgo.logic.timing.results.DisarmedResult;
+import com.gempukku.swccgo.logic.timing.results.DuelResultDeterminedResult;
+import com.gempukku.swccgo.logic.timing.results.EatenResult;
+import com.gempukku.swccgo.logic.timing.results.GoneMissingResult;
+import com.gempukku.swccgo.logic.timing.results.FiredWeaponResult;
+import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
+import com.gempukku.swccgo.logic.timing.results.LostForceResult;
+import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToLostPileFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.HitResult;
+import com.gempukku.swccgo.logic.timing.results.IonizedResult;
+import com.gempukku.swccgo.logic.timing.results.LightsaberCombatEndedResult;
+import com.gempukku.swccgo.logic.timing.results.LostCardFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.PodraceFinishedResult;
+import com.gempukku.swccgo.logic.timing.results.PutUndercoverResult;
+import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
+import com.gempukku.swccgo.logic.timing.results.SquadronReplacementResult;
+import com.gempukku.swccgo.logic.timing.results.StackedCardResult;
+import com.gempukku.swccgo.logic.timing.results.StolenResult;
+import com.gempukku.swccgo.logic.timing.results.CrossedOverResult;
+import com.gempukku.swccgo.logic.timing.results.FrozenResult;
+import com.gempukku.swccgo.logic.timing.results.JediTestCompletedResult;
+import com.gempukku.swccgo.logic.timing.results.MovedResult;
+import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
+import com.gempukku.swccgo.logic.timing.results.ReleaseCaptiveResult;
+import com.gempukku.swccgo.logic.timing.results.VehicleCrashedResult;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Turns engine results the game already emits into achievement earns.
+ * Called while the battle or combat state is still on the game. swccg-guild/work#1578.
+ */
+public final class BattleAchievementWatcher implements AchievementListener {
+    private final com.gempukku.swccgo.game.SwccgGameMediator _mediator;
+    /** Card id of a character hit this battle, and the player whose weapon hit them. */
+    private final Map<Integer, String> _hitBy = new HashMap<Integer, String>();
+    /** playerId#turn -> location card ids where that player completed a Force drain. */
+    private final Map<String, Set<Integer>> _drainSites = new HashMap<String, Set<Integer>>();
+    /** playerId#turn -> locations that player deployed this turn. */
+    private final Map<String, Integer> _locationsDeployed = new HashMap<String, Integer>();
+    /** playerId#turn#interrupt title -> times that Interrupt was played this turn. */
+    private final Map<String, Integer> _interruptPlays = new HashMap<String, Integer>();
+    /** playerId#battle location -> reacts to that battle. */
+    private final Map<String, Integer> _reacts = new HashMap<String, Integer>();
+    /** Players whose Lando added or subtracted 1 during the current sabacc hand. */
+    private final Set<String> _sabaccLando = new HashSet<String>();
+    /** Grabs this game, per player. */
+    private final Map<String, Integer> _grabs = new HashMap<String, Integer>();
+
+    public BattleAchievementWatcher(com.gempukku.swccgo.game.SwccgGameMediator mediator) {
+        _mediator = mediator;
+    }
+
+    @Override
+    public void onEffectResult(SwccgGame game, EffectResult result) {
+        String format = formatCode(game);
+        if (result instanceof BattleEndedResult ended)
+            onBattleEnded(game, format, ended);
+        else if (result instanceof BattleInitiatedResult)
+            onBattleStarted(game, format, result.getPerformingPlayerId());
+        else if (result instanceof HitResult hit)
+            onHit(game, format, hit);
+        else if (result instanceof FiredWeaponResult fired)
+            onFired(game, format, fired);
+        else if (result instanceof LostCardFromTableResult lost) {
+            onLeftTable(game, format, lost.getCard(), lost.getPerformingPlayerId());
+            onGravel(format, lost);
+            onPeopleLoss(game, format, lost);
+            onIconicLoss(game, format, lost);
+            onTrench(game, format, lost.getCard());
+            onAsteroid(game, format, lost);
+        }
+        else if (result instanceof ForfeitedCardToLostPileFromTableResult forfeited)
+            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+        else if (result instanceof ForfeitedCardToUsedPileFromTableResult forfeited)
+            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+        else if (result instanceof DestinyDrawnResult drawn) {
+            onSubstitute(format, drawn);
+            onRaceDestiny(format, drawn);
+        }
+        else if (result instanceof PlacedCardOutOfPlayFromTableResult placed)
+            onPlacedOutOfPlay(game, format, placed);
+        else if (result instanceof DefeatedResult defeated)
+            onDefeated(format, defeated);
+        else if (result instanceof CaptureCharacterResult captured)
+            onCaptured(game, format, captured);
+        else if (result instanceof PutUndercoverResult undercover)
+            onUndercover(format, undercover);
+        else if (result instanceof CoverBrokenResult cover)
+            onCover(format, cover);
+        else if (result instanceof RetrieveForceResult retrieved)
+            onBounty(game, format, retrieved);
+        else if (result instanceof IonizedResult ionized)
+            onIonized(format, ionized);
+        else if (result instanceof VehicleCrashedResult crashed)
+            onCrashed(format, crashed);
+        else if (result instanceof CollapsedSiteResult collapsed)
+            onCollapsed(format, collapsed);
+        else if (result instanceof CaptureStarshipResult starship)
+            onStarshipCaptured(format, starship);
+        else if (result instanceof SquadronReplacementResult squadron)
+            onSquadron(format, squadron);
+        else if (result instanceof StolenResult stolen)
+            onStolen(format, stolen);
+        else if (result instanceof PodraceFinishedResult)
+            onPodrace(game, format);
+        else if (result instanceof LostForceResult lost)
+            onLostForce(game, format, lost);
+        else if (result instanceof ForceDrainCompletedResult drain)
+            onDrainCompleted(game, format, drain);
+        else if (result instanceof CancelBattleResult canceled)
+            onLeftBattle(format, canceled.getPerformingPlayerId(), game.getOpponent(canceled.getPerformingPlayerId()));
+        else if (result instanceof GoneMissingResult missing)
+            onMissing(format, missing);
+        else if (result instanceof EatenResult eaten)
+            onEaten(game, format, eaten);
+        else if (result instanceof DisarmedResult disarmed)
+            onDisarmed(format, disarmed);
+        else if (result instanceof LightsaberCombatEndedResult)
+            onLightsaber(game, format);
+        else if (result instanceof DuelResultDeterminedResult duel)
+            onDuel(game, format, duel);
+        else if (result instanceof PlayCardResult played)
+            onPlayed(game, format, played);
+        else if (result instanceof MovedResult moved && moved.isReact())
+            onReact(game, format, result.getPerformingPlayerId());
+        else if (result instanceof FrozenResult frozen)
+            onFrozen(format, frozen);
+        else if (result instanceof JediTestCompletedResult jedi)
+            onJediTest(game, format, jedi);
+        else if (result instanceof ReleaseCaptiveResult released)
+            onReleased(game, format, released);
+        else if (result instanceof CrossedOverResult crossed)
+            onCrossed(game, format, crossed);
+        else if (result instanceof BlownAwayCalculateForceLossStepResult blown)
+            onBlownAway(game, format, blown);
+        else if (result instanceof BattleResultDeterminedResult determined)
+            onBombingRun(game, format, determined);
+        else if (result instanceof CancelCardOnTableResult canceledCard)
+            onDarkDealCanceled(game, format, canceledCard);
+        else if (result instanceof StackedCardResult stacked)
+            onStacked(game, format, stacked);
+    }
+
+    @Override
+    public void onFact(SwccgGame game, String playerId, String factId) {
+        String format = formatCode(game);
+        if ("hidden-weapons".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(RecordedFactAwards.hiddenWeapons(playerId));
+        else if ("hide-from-battle".equals(factId))
+            onLeftBattle(format, playerId, game.getOpponent(playerId));
+        else if ("attack-run".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(ShipsGroupAwards.attackRun(playerId));
+        else if ("captive-fury".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(PeopleMoreAwards.captiveFury(playerId, opponentOf(game, playerId)));
+        else if ("human-shield".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(PeopleMoreAwards.humanShield(playerId, opponentOf(game, playerId), false));
+        else if ("human-shield-redirect".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(PeopleMoreAwards.humanShield(playerId, opponentOf(game, playerId), true));
+        else if ("greedo-threat".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(PeopleMoreAwards.greedo(playerId, "Greedo"));
+        else if ("lightning-own".equals(factId) && FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
+            give(PeopleMoreAwards.lightningTarget(playerId));
+        else if ("new-order".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(ShipsGroupAwards.newOrder(playerId));
+        else if ("utinni".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(ShipsGroupAwards.utinni(playerId));
+        else if ("forfeit-zero".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(ShipsGroupAwards.forfeitZero(playerId));
+        else if ("sabacc-lando".equals(factId) && playerId != null)
+            _sabaccLando.add(playerId);
+        else if (factId != null && factId.startsWith("sabacc-win|"))
+            onSabacc(game, format, playerId, factId);
+        else if (factId != null && factId.startsWith("sense-alter:"))
+            onSenseAlter(game, format, playerId, factId);
+        else if ("wager-win".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            give(PlaysGroupAwards.wager(playerId, opponentOf(game, playerId)));
+        else if ("grab".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY) && playerId != null) {
+            int count = _grabs.merge(playerId, 1, Integer::sum);
+            give(PlaysGroupAwards.grab(playerId, opponentOf(game, playerId), count));
+        }
+        else if ("vul".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(PlaysGroupAwards.vulTazaene(playerId, 2, 2, false));
+        else if ("vul-kiffex".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(PlaysGroupAwards.vulTazaene(playerId, 2, 2, true));
+        else if (factId != null && factId.startsWith("rennek|") && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            onRennek(game, playerId, factId);
+    }
+
+    @Override
+    public void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        String format = formatCode(game);
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        boolean ejp = FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE);
+        if ("insert-resolved".equals(factId) && card != null)
+            give(ForceGroupAwards.insertResolved(card.getOwner(), opponentOf(game, card.getOwner()), card.getTitle(), ejp));
+        else if ("insert-canceled".equals(factId) && card != null)
+            give(ForceGroupAwards.insertCanceled(playerId, card.getOwner(), ejp));
+        else if ("could-be-worse".equals(factId))
+            give(ForceGroupAwards.couldBeWorse(playerId));
+        else if ("its-worse".equals(factId))
+            give(ForceGroupAwards.itsWorse(playerId, opponentOf(game, playerId)));
+        else if ("mindscan".equals(factId) && card != null && ejp)
+            give(PeopleMoreAwards.mindscan(playerId != null ? playerId : card.getOwner(), card.getTitle()));
+        else if ("objective-flipped".equals(factId) && card != null)
+            give(IconicAwards.objectiveFlipped(format, card.getOwner(), card.getTitle()));
+        else if ("docking-bay".equals(factId) && card != null && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
+            give(ShipsGroupAwards.dockingBay(playerId != null ? playerId : card.getOwner(), card.getTitle()));
+        else if ("bounty-victim".equals(factId) && card != null)
+            give(PeopleMoreAwards.bounty(null, card.getOwner(), PeopleMoreAwards.BOUNTY_CARD));
+        else if ("revolution".equals(factId) && card != null)
+            give(ShipsGroupAwards.revolution(playerId, card.getOwner(), ShipsGroupAwards.REVOLUTION_CARD));
+    }
+
+    private void onLostForce(SwccgGame game, String format, LostForceResult lost) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        String victim = lost.getPerformingPlayerId();
+        if (lost.isFromForceDrain()) {
+            give(ForceGroupAwards.drain(opponentOf(game, victim), victim, lost.getAmountOfForceLost()));
+            return;
+        }
+        if (!FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE) || lost.getSourceCard() == null)
+            return;
+        String title = lost.getSourceCard().getTitle();
+        String causer = lost.getSourceCard().getOwner();
+        give(ForceGroupAwards.numbers(causer, victim, title));
+        give(ForceGroupAwards.atrocity(causer, victim, title));
+    }
+
+    private void onDrainCompleted(SwccgGame game, String format, ForceDrainCompletedResult drain) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || drain.getLocation() == null)
+            return;
+        String drainer = drain.getPerformingPlayerId();
+        if (drainer == null)
+            return;
+        String key = drainer + "#" + game.getGameState().getPlayersLatestTurnNumber(drainer);
+        Set<Integer> sites = _drainSites.computeIfAbsent(key, ignored -> new HashSet<Integer>());
+        sites.add(drain.getLocation().getCardId());
+        give(ForceGroupAwards.locations(drainer, game.getOpponent(drainer), sites.size()));
+    }
+
+    private void onMissing(String format, GoneMissingResult missing) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || missing.getMissingCharacter() == null)
+            return;
+        String title = missing.getSourceCard() == null ? null : missing.getSourceCard().getTitle();
+        String causer = missing.getPerformingPlayerId();
+        if (causer == null && missing.getSourceCard() != null)
+            causer = missing.getSourceCard().getOwner();
+        give(PeopleGroupAwards.missing(causer, missing.getMissingCharacter().getOwner(), title,
+                FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE)));
+    }
+
+    private void onEaten(SwccgGame game, String format, EatenResult eaten) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || eaten.getEatenByCard() == null || eaten.getCardEaten() == null)
+            return;
+        if (!Filters.creature.accepts(game, eaten.getEatenByCard()) || !Filters.character.accepts(game, eaten.getCardEaten()))
+            return;
+        give(PeopleGroupAwards.eaten(eaten.getEatenByCard().getOwner(), eaten.getCardEaten().getOwner(), eaten.getEatenByCard().getTitle()));
+        give(IconicAwards.rancorOrSarlacc(format, eaten.getEatenByCard().getOwner(), eaten.getCardEaten().getOwner(), eaten.getEatenByCard().getTitle(), false));
+    }
+
+    private void onDisarmed(String format, DisarmedResult disarmed) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || disarmed.getCardDisarmed() == null)
+            return;
+        give(PeopleGroupAwards.disarm(disarmed.getPerformingPlayerId(), disarmed.getCardDisarmed().getOwner()));
+    }
+
+    private void onGravel(String format, LostCardFromTableResult lost) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || lost.getSourceCard() == null || lost.getCard() == null)
+            return;
+        if (!PeopleGroupAwards.GRAVEL_STORM.equals(lost.getSourceCard().getTitle()))
+            return;
+        give(PeopleGroupAwards.gravel(lost.getSourceCard().getOwner(), lost.getCard().getOwner()));
+    }
+
+    private void onLeftBattle(String format, String player, String opponent) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        give(ForceGroupAwards.leftBattle(player, opponent));
+    }
+
+    private void onBattleEnded(SwccgGame game, String format, BattleEndedResult ended) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        BattleState state = ended.getBattleState();
+        if (state == null || state.isCanceled())
+            return;
+        String dark = game.getDarkPlayer();
+        String light = game.getLightPlayer();
+        give(BattleDamageAwards.from(dark, light, state.getBattleDamageTotal(game, dark), state.getBattleDamageTotal(game, light)));
+        give(BattleDestinyAwards.from(dark, light,
+                state.getNumBattleDestinyDrawn(dark), state.getBattleDestinyDrawsValues(dark),
+                state.getNumBattleDestinyDrawn(light), state.getBattleDestinyDrawsValues(light)));
+        give(AttritionAbilityAwards.inForce(dark, participating(state, dark)));
+        give(AttritionAbilityAwards.inForce(light, participating(state, light)));
+        String winner = state.isWinner(dark) ? dark : (state.isWinner(light) ? light : null);
+        String loser = state.isLoser(dark) ? dark : (state.isLoser(light) ? light : null);
+        if (winner != null) {
+            Float ability = state.getAbilityWhenResultDetermined(winner);
+            if (ability != null && ability == 0f)
+                give(RecordedFactAwards.abilityZero(winner, loser));
+        }
+    }
+
+    private void onBattleStarted(SwccgGame game, String format, String player) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || player == null)
+            return;
+        give(BattlesStartedAwards.from(player, game.getModifiersQuerying().getNumBattlesInitiatedThisTurn(player)));
+    }
+
+    private void onHit(SwccgGame game, String format, HitResult hit) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        PhysicalCard target = hit.getCardHit();
+        PhysicalCard by = hit.getHitByCard();
+        if (target == null || by == null || !Filters.character.accepts(game, target))
+            return;
+        if (hit.getHitByPermanentWeapon() == null && !Filters.weapon.accepts(game, by))
+            return;
+        give(WeaponHitAwards.from(by.getOwner(), target.getOwner()));
+        _hitBy.put(target.getCardId(), by.getOwner());
+        if (hit.getCauseCard() != null)
+            give(SpecialBattleAwards.fromHit(hit.getCauseCard().getTitle(), hit.getCauseCard().getOwner(), by.getOwner(), target.getOwner()));
+    }
+
+    private void onFired(SwccgGame game, String format, FiredWeaponResult fired) {
+        if (FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            noteLaser(fired);
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || fired.getCauseCard() == null || fired.getTargetsNotHit() == null)
+            return;
+        String title = fired.getCauseCard().getTitle();
+        String owner = fired.getCauseCard().getOwner();
+        for (PhysicalCard missed : fired.getTargetsNotHit()) {
+            if (missed != null && Filters.character.accepts(game, missed))
+                give(SpecialBattleAwards.fromMiss(title, owner, missed.getOwner()));
+        }
+    }
+
+    private void onLeftTable(SwccgGame game, String format, PhysicalCard card, String performingPlayer) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || card == null || !Filters.character.accepts(game, card))
+            return;
+        String hitter = _hitBy.remove(card.getCardId());
+        if (card.wasPreviouslyHit() || card.isHit())
+            give(RecordedFactAwards.operate(hitter != null ? hitter : performingPlayer));
+        BattleState battle = game.getGameState().getBattleState();
+        if (battle != null && battle.wasForfeitedToAttrition(card))
+            give(RecordedFactAwards.attrition(card.getOwner(), game.getOpponent(card.getOwner())));
+    }
+
+    private void onSubstitute(String format, DestinyDrawnResult drawn) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || drawn.isCanceled() || !drawn.wasSubstituteInsteadOfDraw())
+            return;
+        give(RecordedFactAwards.substitution(drawn.getPerformingPlayerId()));
+    }
+
+    private void onPlacedOutOfPlay(SwccgGame game, String format, PlacedCardOutOfPlayFromTableResult placed) {
+        PhysicalCard card = placed.getCard();
+        if (card != null && FormatLadder.allows(format, FormatLadder.CLOUD_CITY) && Filters.character.accepts(game, card))
+            give(PeopleMoreAwards.placedOut(placed.getPerformingPlayerId(), card.getOwner()));
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            return;
+        String cause = placed.getCauseCard() == null ? null : placed.getCauseCard().getTitle();
+        String placedTitle = card == null ? null : card.getTitle();
+        give(RecordedFactAwards.chosenOne(placed.getPerformingPlayerId(), cause, placedTitle));
+    }
+
+    private void onDefeated(String format, DefeatedResult defeated) {
+        if (!FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE) || defeated.getCardDefeated() == null)
+            return;
+        give(PeopleMoreAwards.dragon(defeated.getPerformingPlayerId(), defeated.getCardDefeated().getOwner(), defeated.getCardDefeated().getTitle()));
+    }
+
+    private void onCaptured(SwccgGame game, String format, CaptureCharacterResult captured) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || captured.getCapturedCard() == null)
+            return;
+        String owner = captured.getCapturedCard().getOwner();
+        String capturer = captured.getPerformingPlayerId();
+        if (capturer == null && captured.getSourceCard() != null)
+            capturer = captured.getSourceCard().getOwner();
+        give(PeopleMoreAwards.captured(capturer, owner));
+        noteCaptives(game, capturer);
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            return;
+        String seized = captured.getSeizedBy() == null ? null : captured.getSeizedBy().getTitle();
+        give(PeopleMoreAwards.maulAmidala(capturer, owner, seized, captured.getCapturedCard().getTitle()));
+    }
+
+    private void onUndercover(String format, PutUndercoverResult undercover) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        String player = undercover.getPerformingPlayerId();
+        if (player == null && undercover.getUndercoverSpy() != null)
+            player = undercover.getUndercoverSpy().getOwner();
+        give(PeopleMoreAwards.undercover(player));
+    }
+
+    private void onCover(String format, CoverBrokenResult cover) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || cover.getUndercoverSpy() == null)
+            return;
+        String breaker = cover.getPerformingPlayerId();
+        if (breaker == null)
+            breaker = cover.getUndercoverSpy().getOwner();
+        give(PeopleMoreAwards.coverBroken(breaker, cover.getUndercoverSpy().getOwner()));
+    }
+
+    private void onBounty(SwccgGame game, String format, RetrieveForceResult retrieved) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || retrieved.getSourceCard() == null)
+            return;
+        String title = retrieved.getSourceCard().getTitle();
+        String hunter = retrieved.getSourceCard().getOwner();
+        give(PeopleMoreAwards.bounty(hunter, null, title));
+        give(ShipsGroupAwards.kesselRetrieve(hunter, title));
+        give(ShipsGroupAwards.rycar(hunter, opponentOf(game, hunter), title));
+    }
+
+    private void onIonized(String format, IonizedResult ionized) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || ionized.getCardIonized() == null)
+            return;
+        give(ShipsGroupAwards.ion(ionized.getPerformingPlayerId(), ionized.getCardIonized().getOwner()));
+    }
+
+    private void onCrashed(String format, VehicleCrashedResult crashed) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || crashed.getVehicleCrashed() == null)
+            return;
+        give(ShipsGroupAwards.crashed(crashed.getPerformingPlayerId(), crashed.getVehicleCrashed().getOwner()));
+    }
+
+    private void onCollapsed(String format, CollapsedSiteResult collapsed) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || collapsed.getCollapsedBy() == null)
+            return;
+        give(ShipsGroupAwards.collapsed(collapsed.getPerformingPlayerId(), collapsed.getCollapsedBy().getTitle()));
+    }
+
+    private void onStarshipCaptured(String format, CaptureStarshipResult captured) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || captured.getCapturedCard() == null || captured.getSourceCard() == null)
+            return;
+        String source = captured.getSourceCard().getTitle();
+        if (source == null || !source.toLowerCase().contains("tractor"))
+            return;
+        give(ShipsGroupAwards.tractor(captured.getSourceCard().getOwner(), captured.getCapturedCard().getOwner()));
+    }
+
+    private void onSquadron(String format, SquadronReplacementResult squadron) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        give(ShipsGroupAwards.squadron(squadron.getPerformingPlayerId()));
+    }
+
+    private void onStolen(String format, StolenResult stolen) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        String previous = stolen.getStolenFrom() == null ? null : stolen.getStolenFrom().getOwner();
+        give(PlaysGroupAwards.stolen(stolen.getPerformingPlayerId(), previous));
+    }
+
+    private void onPodrace(SwccgGame game, String format) {
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD) || game.getGameState() == null)
+            return;
+        give(ShipsGroupAwards.podrace(game.getGameState().getPodraceWinner(), game.getGameState().getPodraceLoser()));
+    }
+
+    private void onPeopleLoss(SwccgGame game, String format, LostCardFromTableResult lost) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || lost.getSourceCard() == null || lost.getCard() == null)
+            return;
+        if (!Filters.character.accepts(game, lost.getCard()))
+            return;
+        String title = lost.getSourceCard().getTitle();
+        String causer = lost.getSourceCard().getOwner();
+        String owner = lost.getCard().getOwner();
+        give(PeopleMoreAwards.choke(causer, owner, title));
+        give(PeopleMoreAwards.strangle(causer, owner, title));
+        if (FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
+            give(PeopleMoreAwards.lightningLost(causer, owner, title));
+        give(IconicAwards.strangleEscort(format, causer, owner, title));
+    }
+
+    private void onIconicLoss(SwccgGame game, String format, LostCardFromTableResult lost) {
+        if (lost.getCard() == null)
+            return;
+        String owner = lost.getCard().getOwner();
+        give(IconicAwards.rancorOrSarlacc(format, owner, opponentOf(game, owner), lost.getCard().getTitle(), true));
+    }
+
+    private void onLightsaber(SwccgGame game, String format) {
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            return;
+        LightsaberCombatState state = game.getGameState().getLightsaberCombatState();
+        if (state == null || state.getWinner() == null || state.getLoser() == null)
+            return;
+        give(LightsaberAwards.from(state.getWinner(), state.getLoser(),
+                state.getFinalLightsaberCombatTotal(state.getWinner()),
+                state.getFinalLightsaberCombatTotal(state.getLoser())));
+    }
+
+    private void onDuel(SwccgGame game, String format, DuelResultDeterminedResult duel) {
+        PhysicalCard winner = duel.getWinningCharacter();
+        PhysicalCard loser = duel.getLosingCharacter();
+        if (FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            give(SpecialBattleAwards.fromDuel(
+                    winner == null ? null : winner.getTitle(),
+                    winner == null ? null : winner.getOwner(),
+                    loser == null ? null : loser.getOwner(),
+                    true));
+        if (isEpicDuel(game))
+            give(IconicAwards.epicDuel(format, duel.getWinner(), duel.getLoser(),
+                    winner == null ? null : winner.getTitle(),
+                    loser == null ? null : loser.getTitle(),
+                    false));
+    }
+
+    private void onTrench(SwccgGame game, String format, PhysicalCard card) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || card == null || game.getGameState() == null)
+            return;
+        if (!game.getGameState().isDuringAttackRun() || !Filters.starfighter.accepts(game, card))
+            return;
+        give(ShipsGroupAwards.trenchLoss(card.getOwner()));
+    }
+
+    private void onRaceDestiny(String format, DestinyDrawnResult drawn) {
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD) || drawn.getDestinyType() != DestinyType.RACE_DESTINY)
+            return;
+        give(ShipsGroupAwards.raceDestiny(drawn.getPerformingPlayerId(), drawn.getNumDestinyDrawnSoFar()));
+    }
+
+    private void noteLaser(FiredWeaponResult fired) {
+        PhysicalCard weapon = fired.getWeaponCardFired();
+        if (weapon == null || weapon.getBlueprint() == null || !weapon.getBlueprint().hasKeyword(Keyword.LASER_CANNON))
+            return;
+        give(ShipsGroupAwards.laserCannon(weapon.getOwner()));
+    }
+
+    private void onPlayed(SwccgGame game, String format, PlayCardResult played) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || played.getPlayedCard() == null)
+            return;
+        PhysicalCard card = played.getPlayedCard();
+        String player = played.getPerformingPlayerId();
+        if (player == null)
+            player = card.getOwner();
+        CardCategory category = card.getBlueprint() == null ? null : card.getBlueprint().getCardCategory();
+        if (played.isDeployed() && category == CardCategory.LOCATION)
+            noteLocations(game, player);
+        if (!played.isDeployed() && category == CardCategory.INTERRUPT)
+            noteInterrupt(game, player, card.getTitle());
+        if (category == CardCategory.DEFENSIVE_SHIELD && FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
+            give(PlaysGroupAwards.defensiveShield(player));
+        if (played.isAsReact())
+            onReact(game, format, player);
+        if (played.isDeployed() && Filters.droid.accepts(game, card) && played.getAttachedTo() != null
+                && Filters.starship.accepts(game, played.getAttachedTo()))
+            give(ShipsGroupAwards.aboard(player));
+        if (played.isDeployed() && category == CardCategory.EFFECT && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE)) {
+            String title = card.getTitle();
+            if (title != null && title.contains("Celebration"))
+                give(PlaysGroupAwards.celebration(player, opponentOf(game, player)));
+            if (title != null && title.contains("Occupation"))
+                give(PlaysGroupAwards.occupation(player, opponentOf(game, player)));
+        }
+        if (Title.Dark_Deal.equals(card.getTitle())) {
+            PhysicalCard where = played.getAtLocation() != null ? played.getAtLocation() : played.getToLocation();
+            boolean onCloudCity = where != null && Title.Bespin_Cloud_City.equals(where.getTitle());
+            give(IconicAwards.darkDeal(format, player, game.getLightPlayer(), game.getDarkPlayer(), onCloudCity, false, false));
+        }
+        noteChain(game, player, card.getTitle());
+        noteSenate(game, format);
+        noteJedi(game, player);
+    }
+
+    private void noteChain(SwccgGame game, String player, String title) {
+        if (player == null || title == null || !FormatLadder.allows(formatCode(game), FormatLadder.DEATH_STAR_II))
+            return;
+        if (!"That's One".equals(title) && !"Count Me In".equals(title) && !"I'm With You Too".equals(title))
+            return;
+        boolean thatsOne = false;
+        boolean countMeIn = false;
+        boolean imWithYou = false;
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card == null || !player.equals(card.getOwner()) || card.getTitle() == null)
+                continue;
+            if ("That's One".equals(card.getTitle()))
+                thatsOne = true;
+            else if ("Count Me In".equals(card.getTitle()))
+                countMeIn = true;
+            else if ("I'm With You Too".equals(card.getTitle()))
+                imWithYou = true;
+        }
+        give(PlaysGroupAwards.chain(player, opponentOf(game, player), thatsOne, countMeIn, imWithYou));
+    }
+
+    private void noteSenate(SwccgGame game, String format) {
+        if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD) || game.getModifiersQuerying() == null)
+            return;
+        String majority = game.getModifiersQuerying().getPlayerWithSenateMajority(game.getGameState());
+        if (majority != null)
+            give(PlaysGroupAwards.senate(majority, opponentOf(game, majority)));
+    }
+
+    private void noteJedi(SwccgGame game, String player) {
+        if (player == null || !FormatLadder.allows(formatCode(game), FormatLadder.REFLECTIONS_GOLD))
+            return;
+        int count = 0;
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card == null || !player.equals(card.getOwner()))
+                continue;
+            if (Filters.Jedi_Knight.accepts(game, card) || Filters.Jedi_Master.accepts(game, card))
+                count++;
+        }
+        give(PlaysGroupAwards.jediCouncil(player, opponentOf(game, player), count));
+    }
+
+    private void onStacked(SwccgGame game, String format, StackedCardResult stacked) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || stacked.getCard() == null)
+            return;
+        String player = stacked.getPerformingPlayerId();
+        if (player == null)
+            player = stacked.getCard().getOwner();
+        int count = 0;
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card == null || card.getZone() != Zone.STACKED_FACE_DOWN || !player.equals(card.getOwner()))
+                continue;
+            PhysicalCard on = card.getStackedOn();
+            if (on != null && (Filters.character.accepts(game, on) || Filters.location.accepts(game, on)))
+                count++;
+        }
+        give(PlaysGroupAwards.faceDown(player, count));
+    }
+
+    private void noteLocations(SwccgGame game, String player) {
+        if (player == null)
+            return;
+        String key = player + "#" + game.getGameState().getPlayersLatestTurnNumber(player);
+        int count = _locationsDeployed.merge(key, 1, Integer::sum);
+        give(ShipsGroupAwards.locationsDeployed(player, opponentOf(game, player), count));
+    }
+
+    private void noteInterrupt(SwccgGame game, String player, String title) {
+        if (player == null || title == null)
+            return;
+        String key = player + "#" + game.getGameState().getPlayersLatestTurnNumber(player) + "#" + title;
+        int count = _interruptPlays.merge(key, 1, Integer::sum);
+        give(PlaysGroupAwards.interruptRepeats(player, count));
+    }
+
+    private void onReact(SwccgGame game, String format, String player) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || player == null)
+            return;
+        int count = 1;
+        BattleState battle = game.getGameState().getBattleState();
+        if (battle != null && battle.getBattleLocation() != null) {
+            String key = player + "#" + battle.getBattleLocation().getCardId();
+            count = _reacts.merge(key, 1, Integer::sum);
+        }
+        give(PlaysGroupAwards.react(player, opponentOf(game, player), count));
+    }
+
+    private void onFrozen(String format, FrozenResult frozen) {
+        if (frozen.getCaptive() == null)
+            return;
+        give(IconicAwards.frozen(format, frozen.getPerformingPlayerId(), frozen.getCaptive().getOwner()));
+    }
+
+    private void onJediTest(SwccgGame game, String format, JediTestCompletedResult jedi) {
+        if (jedi.getJediTest() == null)
+            return;
+        String completer = jedi.getJediTest().getOwner();
+        String title = jedi.getJediTest().getTitle();
+        if (Title.It_Is_The_Future_You_See.equals(title))
+            give(IconicAwards.jediTestFive(format, completer, opponentOf(game, completer)));
+        else if (Title.You_Must_Confront_Vader.equals(title))
+            give(IconicAwards.confrontVader(format, completer, opponentOf(game, completer)));
+    }
+
+    private void onReleased(SwccgGame game, String format, ReleaseCaptiveResult released) {
+        PhysicalCard captive = released.getCaptiveReleased();
+        if (captive == null || captive.getTitle() == null || !captive.getTitle().contains("Leia"))
+            return;
+        String owner = captive.getOwner();
+        give(IconicAwards.leiaReleased(format, owner, opponentOf(game, owner)));
+    }
+
+    private void onCrossed(SwccgGame game, String format, CrossedOverResult crossed) {
+        PhysicalCard character = crossed.getCharacter();
+        if (character == null || character.getTitle() == null)
+            return;
+        Side side = game.getSide(character.getOwner());
+        if (side == Side.LIGHT && character.getTitle().contains("Vader"))
+            give(IconicAwards.vaderCrossesToLight(format, character.getOwner(), opponentOf(game, character.getOwner())));
+        if (side == Side.DARK && isEpicDuel(game) && character.getTitle().contains("Luke"))
+            give(IconicAwards.epicDuel(format, character.getOwner(), opponentOf(game, character.getOwner()), null, character.getTitle(), true));
+    }
+
+    private void onSabacc(SwccgGame game, String format, String winner, String factId) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || winner == null)
+            return;
+        String[] parts = factId.split("\\|");
+        boolean perfect = parts.length > 1 && "1".equals(parts[1]);
+        boolean clone = parts.length > 2 && "1".equals(parts[2]);
+        boolean lando = _sabaccLando.contains(winner);
+        if (lando)
+            perfect = false;
+        give(PlaysGroupAwards.sabacc(winner, opponentOf(game, winner), perfect, clone, lando));
+    }
+
+    private void onRennek(SwccgGame game, String player, String factId) {
+        String[] parts = factId.split("\\|");
+        int power = 0;
+        if (parts.length > 1) {
+            try {
+                power = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException ignored) {
+                return;
+            }
+        }
+        give(PlaysGroupAwards.rennek(player, opponentOf(game, player), "Rennek", power));
+    }
+
+    private void onSenseAlter(SwccgGame game, String format, String actor, String factId) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            return;
+        String[] parts = factId.split(":");
+        if (parts.length < 4)
+            return;
+        boolean same = "same".equals(parts[3]);
+        give(PlaysGroupAwards.senseAlter(actor, same ? actor : opponentOf(game, actor), parts[1], parts[2], same));
+    }
+
+    private void onBombingRun(SwccgGame game, String format, BattleResultDeterminedResult determined) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || determined.getLocation() == null || determined.getWinner() == null)
+            return;
+        if (!Filters.hasAttached(Filters.Bombing_Run).accepts(game, determined.getLocation()))
+            return;
+        give(ShipsGroupAwards.bombingRun(determined.getWinner()));
+    }
+
+    private void onDarkDealCanceled(SwccgGame game, String format, CancelCardOnTableResult canceled) {
+        if (canceled.getCard() == null || !Title.Dark_Deal.equals(canceled.getCard().getTitle()))
+            return;
+        give(IconicAwards.darkDeal(format, null, game.getLightPlayer(), canceled.getCard().getOwner(), false, true, bespinOccupiedByLight(game) >= 4));
+    }
+
+    private static int bespinOccupiedByLight(SwccgGame game) {
+        if (game.getGameState() == null || game.getModifiersQuerying() == null || game.getLightPlayer() == null)
+            return 0;
+        int count = 0;
+        String light = game.getLightPlayer();
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card != null && card.getZone() == Zone.LOCATIONS
+                    && Filters.Bespin_location.accepts(game.getGameState(), game.getModifiersQuerying(), card)
+                    && game.getModifiersQuerying().occupiesLocation(game.getGameState(), card, light, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE))
+                count++;
+        }
+        return count;
+    }
+
+    private void onAsteroid(SwccgGame game, String format, LostCardFromTableResult lost) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || lost.getCard() == null || game.getGameState() == null)
+            return;
+        if (lost.getCard() != game.getGameState().getStarshipDrawingAsteroidDestinyAgainst())
+            return;
+        String owner = lost.getCard().getOwner();
+        String causer = lost.getPerformingPlayerId();
+        if (causer == null || causer.equals(owner))
+            causer = opponentOf(game, owner);
+        if (owner != null && owner.equals(causer))
+            causer = null;
+        give(ShipsGroupAwards.asteroid(causer, owner));
+    }
+
+    private void noteCaptives(SwccgGame game, String holder) {
+        if (!FormatLadder.allows(formatCode(game), FormatLadder.CLOUD_CITY) || holder == null || game.getGameState() == null)
+            return;
+        String victim = opponentOf(game, holder);
+        int held = 0;
+        int ofTheirs = 0;
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card == null || !card.isCaptive() || card.getAttachedTo() == null)
+                continue;
+            if (!holder.equals(card.getAttachedTo().getOwner()))
+                continue;
+            held++;
+            if (victim != null && victim.equals(card.getOwner()))
+                ofTheirs++;
+        }
+        give(PeopleMoreAwards.captives(holder, victim, held, ofTheirs));
+    }
+
+    private static boolean isEpicDuel(SwccgGame game) {
+        if (game.getGameState() == null)
+            return false;
+        EpicEventState epic = game.getGameState().getEpicEventState();
+        return epic != null && epic.getEpicEvent() != null && Title.Epic_Duel.equals(epic.getEpicEvent().getTitle());
+    }
+
+    private static List<AttritionAbilityAwards.ParticipatingCard> participating(BattleState state, String player) {
+        Collection<PhysicalCard> cards = state.getCardsParticipatingWhenResultDetermined(player);
+        if (cards == null || cards.isEmpty())
+            cards = state.getCardsParticipating(player);
+        List<AttritionAbilityAwards.ParticipatingCard> rows = new ArrayList<>();
+        if (cards == null)
+            return rows;
+        for (PhysicalCard card : cards) {
+            if (card == null || card.getBlueprint() == null)
+                continue;
+            boolean unique = card.getBlueprint().getUniqueness() == Uniqueness.UNIQUE;
+            rows.add(new AttritionAbilityAwards.ParticipatingCard(card.getTitle(), unique));
+        }
+        return rows;
+    }
+
+    private void onBlownAway(SwccgGame game, String format, BlownAwayCalculateForceLossStepResult blown) {
+        PhysicalCard card = blown.getBlownAwayCard();
+        if (card == null)
+            return;
+        String sourceTitle = blown.getSourceCard() == null ? null : blown.getSourceCard().getTitle();
+        give(IconicAwards.blownAwayIconic(format, blown.getPerformingPlayerId(), card.getOwner(), card.getTitle(), sourceTitle));
+        boolean deathStar = Filters.Death_Star_system.accepts(game, card);
+        boolean deathStarII = Filters.Death_Star_II_system.accepts(game, card);
+        if (deathStar && !FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
+            deathStar = false;
+        if (deathStarII && !FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
+            deathStarII = false;
+        if (!deathStar && !deathStarII)
+            return;
+        give(DeathStarAwards.from(blown.getPerformingPlayerId(), card.getOwner(), deathStar, deathStarII, sourceTitle));
+    }
+
+    private void give(List<EarnedAchievement> awards) {
+        for (EarnedAchievement award : awards)
+            _mediator.earnAchievement(award.playerId(), award.achievementId(), award.detail());
+    }
+
+    private static String opponentOf(SwccgGame game, String player) {
+        if (player == null)
+            return null;
+        return game.getOpponent(player);
+    }
+
+    private static String formatCode(SwccgGame game) {
+        if (game.getFormat() == null)
+            return null;
+        return game.getFormat().getBaseCode();
+    }
+}

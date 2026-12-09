@@ -344,6 +344,15 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
          * @param selectableCards the selectable cards
          * @param isOptionalSelection true if selection is optional, otherwise selection is required
          */
+        /** A character forfeited while attrition is still owed was lost to attrition. Does not change the forfeit. */
+        private void forfeitFromBattle(SwccgGame game, SubAction subAction, PhysicalCard card) {
+            SubAction forfeitCardSubAction = new SubAction(subAction);
+            forfeitCardSubAction.appendEffect(new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
+            subAction.stackSubAction(forfeitCardSubAction);
+            subAction.appendEffect(
+                    new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+        }
+
         private void chooseCardDecision(final SwccgGame game, final SubAction subAction, final List<PhysicalCard> selectableCards, final boolean isOptionalSelection) {
             game.getUserFeedback().sendAwaitingDecision(_playerId,
                     new CardsSelectionDecision(_text, selectableCards, isOptionalSelection ? 0 : 1, 1) {
@@ -407,15 +416,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                             new YesNoDecision("You are choosing to forfeit " + GameUtils.getCardLink(card) + ", which has other cards aboard that could be forfeited first. Do you still want to forfeit it?") {
                                                 @Override
                                                 protected void yes() {
-                                                    // Forfeit card from battle
-                                                    SubAction forfeitCardSubAction = new SubAction(subAction);
-                                                    forfeitCardSubAction.appendEffect(
-                                                            new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
-                                                    subAction.stackSubAction(forfeitCardSubAction);
-
-                                                    // Check other player next
-                                                    subAction.appendEffect(
-                                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                                    forfeitFromBattle(game, subAction, card);
                                                 }
                                                 @Override
                                                 protected void no() {
@@ -424,15 +425,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                             });
                                 }
                                 else {
-                                    // Forfeit card from battle
-                                    SubAction forfeitCardSubAction = new SubAction(subAction);
-                                    forfeitCardSubAction.appendEffect(
-                                            new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
-                                    subAction.stackSubAction(forfeitCardSubAction);
-
-                                    // Check other player next
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                    forfeitFromBattle(game, subAction, card);
                                 }
                             }
                         }

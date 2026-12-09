@@ -95,6 +95,11 @@ public class ActionStack implements Snapshotable<ActionStack> {
         return _actionStack.isEmpty();
     }
 
+    /** The action currently being played, or null. Does not remove it. */
+    public Action top() {
+        return _actionStack.isEmpty() ? null : _actionStack.peek();
+    }
+
     /**
      * Log the contents of the action stack.
      */

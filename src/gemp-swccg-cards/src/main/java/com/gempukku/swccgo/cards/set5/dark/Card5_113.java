@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.DeliveredCaptiveToPrisonResult;
@@ -91,6 +92,16 @@ public class Card5_113 extends AbstractNormalEffect {
                             @Override
                             public Collection<PhysicalCard> getAdditionalCardsInvolvedInForceRetrieval() {
                                 return Arrays.asList(escort, captive);
+                            }
+
+                            @Override
+                            protected void cardsRetrieved(Collection<PhysicalCard> retrievedCards) {
+                                super.cardsRetrieved(retrievedCards);
+                                if (retrievedCards.isEmpty() || captive == null)
+                                    return;
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "bounty-victim", captive);
                             }
                         });
             }

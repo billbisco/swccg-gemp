@@ -29,6 +29,7 @@ import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
@@ -118,6 +119,10 @@ public class Card2_089 extends AbstractAlien {
                                                                 @Override
                                                                 protected void no() {
                                                                     game.getGameState().sendMessage(opponent + " chooses to not cancel threat");
+                                                                    String owner = self.getOwner();
+                                                                    AchievementListener listener = game.getAchievementListener();
+                                                                    if (listener != null && owner != null)
+                                                                        listener.onFact(game, owner, "greedo-threat");
                                                                     action.appendEffect(
                                                                             new DrawDestinyEffect(action, playerId, 1, DestinyType.THREATEN_DESTINY) {
                                                                                 @Override

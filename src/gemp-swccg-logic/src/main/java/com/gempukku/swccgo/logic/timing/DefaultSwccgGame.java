@@ -32,6 +32,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private GameState _gameState;
     private ModifiersLogic _modifiersLogic;
     private ActionsEnvironment _actionsEnvironment;
+    private AchievementListener _achievementListener;
     private UserFeedback _userFeedback;
     private TurnProcedure _turnProcedure;
 
@@ -379,6 +380,16 @@ public class DefaultSwccgGame implements SwccgGame {
     @Override
     public ActionsEnvironment getActionsEnvironment() {
         return _actionsEnvironment;
+    }
+
+    @Override
+    public AchievementListener getAchievementListener() {
+        return _achievementListener;
+    }
+
+    @Override
+    public void setAchievementListener(AchievementListener listener) {
+        _achievementListener = listener;
     }
 
     @Override

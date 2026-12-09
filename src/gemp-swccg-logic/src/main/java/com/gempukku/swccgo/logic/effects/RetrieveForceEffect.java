@@ -45,11 +45,11 @@ public class RetrieveForceEffect extends ForceRetrievalEffect {
     }
 
     /**
-     * A callback method for the cards retrieved.
+     * A callback method for the cards retrieved. Not final so the retrieving card can run after Force is actually retrieved.
      * @param retrievedCards the cards retrieved
      */
     @Override
-    protected final void cardsRetrieved(Collection<PhysicalCard> retrievedCards) {
+    protected void cardsRetrieved(Collection<PhysicalCard> retrievedCards) {
         if (retrievedCards.size() == 1) {
             cardRetrieved(retrievedCards.iterator().next());
         }

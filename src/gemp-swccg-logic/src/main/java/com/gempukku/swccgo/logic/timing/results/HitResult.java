@@ -15,6 +15,8 @@ public class HitResult extends EffectResult {
     private SwccgBuiltInCardBlueprint _hitByPermanentWeapon;
     private PhysicalCard _cardFiringWeapon;
     private boolean _hitByRepeatedFiring;
+    /** The interrupt or other card whose action caused the hit. Null when unknown. */
+    private PhysicalCard _causeCard;
 
     /**
      * Creates an effect result that is emitted when a card is 'hit'.
@@ -41,6 +43,14 @@ public class HitResult extends EffectResult {
      * Gets the card that was 'hit'.
      * @return the card that was 'hit'
      */
+    public void setCauseCard(PhysicalCard causeCard) {
+        _causeCard = causeCard;
+    }
+
+    public PhysicalCard getCauseCard() {
+        return _causeCard;
+    }
+
     public PhysicalCard getCardHit() {
         return _cardHit;
     }

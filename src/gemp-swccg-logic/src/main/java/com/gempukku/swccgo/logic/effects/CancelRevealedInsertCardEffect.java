@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.InsertCardRevealedResult;
@@ -55,6 +56,11 @@ public class CancelRevealedInsertCardEffect extends AbstractSubActionEffect {
                                 gameState.sendMessage(performingPlayer + " cancels " + GameUtils.getCardLink(cardToCancel) + " using " + GameUtils.getCardLink(actionSource));
                             else
                                 gameState.sendMessage(GameUtils.getCardLink(actionSource) + " cancels " + GameUtils.getCardLink(cardToCancel));
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null) {
+                                String canceler = performingPlayer != null ? performingPlayer : (actionSource == null ? null : actionSource.getOwner());
+                                listener.onCardFact(game, canceler, "insert-canceled", cardToCancel);
+                            }
 
                             // Check if card should be placed in Used Pile or Lost Pile
                             if (modifiersQuerying.isPlacedInUsedPileWhenCanceled(gameState, cardToCancel, performingPlayer, actionSource)) {

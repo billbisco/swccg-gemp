@@ -9,6 +9,7 @@ import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.timing.GameSnapshot;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -60,6 +61,14 @@ public interface SwccgGame {
      * @return the actions environment
      */
     ActionsEnvironment getActionsEnvironment();
+
+    /** Award listener. Null on a game that is not recording achievements. swccg-guild/work#1578. */
+    default AchievementListener getAchievementListener() {
+        return null;
+    }
+
+    default void setAchievementListener(AchievementListener listener) {
+    }
 
     /**
      * Gets the user feedback.

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.logic.actions.RequiredRuleTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.RotateCardEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.LinkedList;
@@ -58,6 +59,10 @@ public class EffectsOfRevolutionRule implements Rule {
                                     // Perform result(s)
                                     action.appendEffect(
                                             new RotateCardEffect(action, location, shouldBeRotated));
+                                    PhysicalCard revolution = Filters.findFirstActive(game, null, Filters.Revolution);
+                                    AchievementListener listener = game.getAchievementListener();
+                                    if (revolution != null && listener != null)
+                                        listener.onCardFact(game, revolution.getOwner(), "revolution", location);
                                     triggerActions.add(action);
                                 }
                             }
