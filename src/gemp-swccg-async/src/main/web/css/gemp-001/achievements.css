@@ -1,7 +1,24 @@
-/* My Account > Achievements. Plaques sit on the hall's black page. */
+/* My Account > Achievements. Plaques sit on the hall's black page.
+   Filter colors are tokens so a later light mode can flip them.
+   Today nothing sets the light hook. A site theme can use either
+   html[data-theme="light"] or class ach-theme-light on .ach-page. */
 .ach-page {
+    --ach-muted: #bbbbbb;
+    --ach-field-text: #ffffff;
+    --ach-field-bg: #222222;
+    --ach-field-border: #888888;
+    --ach-field-scheme: dark;
     padding: 0 12px 2em;
     color: #ffffff;
+}
+
+html[data-theme="light"] .ach-page,
+.ach-page.ach-theme-light {
+    --ach-muted: #333333;
+    --ach-field-text: #111111;
+    --ach-field-bg: #ffffff;
+    --ach-field-border: #666666;
+    --ach-field-scheme: light;
 }
 
 .ach-page h1 {
@@ -27,11 +44,22 @@
 }
 
 .ach-bar label {
-    color: #bbbbbb;
+    color: var(--ach-muted);
+    font: inherit;
 }
 
 .ach-bar select {
-    color: #111111;
+    color: var(--ach-field-text);
+    background-color: var(--ach-field-bg);
+    border: 1px solid var(--ach-field-border);
+    color-scheme: var(--ach-field-scheme);
+    font: inherit;
+    padding: 1px 4px;
+}
+
+.ach-bar select option {
+    color: var(--ach-field-text);
+    background-color: var(--ach-field-bg);
 }
 
 .ach-groups {
