@@ -10,6 +10,7 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     private final List<LongRunningEvent> events = new ArrayList<>();
     private final List<EventLeg> legs = new ArrayList<>();
     private final List<EventParticipant> participants = new ArrayList<>();
+    private final List<FormatEntry> entries = new ArrayList<>();
     private final List<EventPairing> pairings = new ArrayList<>();
     private final List<EventAudit> audits = new ArrayList<>();
 
@@ -59,6 +60,44 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     }
 
     @Override
+    public synchronized void updateParticipant(EventParticipant participant) {
+        for (int i = 0; i < participants.size(); i++) {
+            if (participants.get(i).id() == participant.id()) {
+                participants.set(i, participant);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No participant " + participant.id());
+    }
+
+    @Override
+    public synchronized int insertEntry(FormatEntry entry) {
+        int id = ids.getAndIncrement();
+        entries.add(new FormatEntry(id, entry.eventId(), entry.legId(), entry.playerId(), entry.status()));
+        return id;
+    }
+
+    @Override
+    public synchronized void updateEntry(FormatEntry entry) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).id() == entry.id()) {
+                entries.set(i, entry);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No format entry " + entry.id());
+    }
+
+    @Override
+    public synchronized List<FormatEntry> listEntries(int eventId) {
+        List<FormatEntry> found = new ArrayList<>();
+        for (FormatEntry entry : entries)
+            if (entry.eventId() == eventId)
+                found.add(entry);
+        return found;
+    }
+
+    @Override
     public synchronized int insertPairing(EventPairing pairing) {
         int id = ids.getAndIncrement();
         pairings.add(copy(id, pairing));
@@ -104,6 +143,6 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     private static EventPairing copy(int id, EventPairing pairing) {
         return new EventPairing(id, pairing.eventId(), pairing.legId(), pairing.playerA(), pairing.playerB(),
                 pairing.windowStart(), pairing.windowEnd(), pairing.state(), pairing.gameId(), pairing.winnerId(),
-                pairing.recordedBy(), pairing.reason());
+                pairing.recordedBy(), pairing.reason(), pairing.lightPlayerId());
     }
 }

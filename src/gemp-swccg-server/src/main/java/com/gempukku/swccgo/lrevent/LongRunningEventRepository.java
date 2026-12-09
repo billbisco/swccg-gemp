@@ -14,7 +14,15 @@ public interface LongRunningEventRepository {
 
     int insertParticipant(EventParticipant participant);
 
+    void updateParticipant(EventParticipant participant);
+
     List<EventParticipant> listParticipants(int eventId);
+
+    int insertEntry(FormatEntry entry);
+
+    void updateEntry(FormatEntry entry);
+
+    List<FormatEntry> listEntries(int eventId);
 
     int insertPairing(EventPairing pairing);
 

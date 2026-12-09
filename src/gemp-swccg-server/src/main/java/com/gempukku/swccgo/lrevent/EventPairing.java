@@ -13,5 +13,6 @@ public record EventPairing(
         String gameId,
         Integer winnerId,
         RecordedBy recordedBy,
-        String reason) {
+        String reason,
+        Integer lightPlayerId) {
 }

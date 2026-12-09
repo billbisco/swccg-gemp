@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * JDBC store for a long-running event. Tables are created on first use.
- * Rollback is DROP TABLE lr_audit, lr_pairing, lr_participant, lr_leg, lr_event.
+ * Rollback is DROP TABLE lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
  * swccg-guild/work#1428.
  */
 public class DbLongRunningEventRepository implements LongRunningEventRepository {
@@ -49,6 +49,15 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     + "PRIMARY KEY (id),"
                     + "UNIQUE KEY lr_participant_once (event_id, player_id)"
                     + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
+            "CREATE TABLE IF NOT EXISTS lr_format_entry ("
+                    + "id INT(11) NOT NULL AUTO_INCREMENT,"
+                    + "event_id INT(11) NOT NULL,"
+                    + "leg_id INT(11) NOT NULL,"
+                    + "player_id INT(11) NOT NULL,"
+                    + "status VARCHAR(16) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
+                    + "PRIMARY KEY (id),"
+                    + "UNIQUE KEY lr_format_entry_once (leg_id, player_id)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
             "CREATE TABLE IF NOT EXISTS lr_pairing ("
                     + "id INT(11) NOT NULL AUTO_INCREMENT,"
                     + "event_id INT(11) NOT NULL,"
@@ -62,6 +71,7 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     + "winner_id INT(11) NULL,"
                     + "recorded_by VARCHAR(8) CHARACTER SET utf8 COLLATE utf8_bin NULL,"
                     + "reason VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL,"
+                    + "light_player_id INT(11) NULL,"
                     + "PRIMARY KEY (id),"
                     + "INDEX lr_pairing_event (event_id)"
                     + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
@@ -165,8 +175,60 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
     }
 
     @Override
+    public void updateParticipant(EventParticipant participant) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE lr_participant SET status=?, tier=?, withdrawn_at=?, notes=? WHERE id=?")) {
+                statement.setString(1, participant.status().name());
+                statement.setString(2, participant.tier());
+                if (participant.withdrawnAt() == null)
+                    statement.setNull(3, java.sql.Types.DECIMAL);
+                else
+                    statement.setLong(3, participant.withdrawnAt());
+                statement.setString(4, participant.notes());
+                statement.setInt(5, participant.id());
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public int insertEntry(FormatEntry entry) {
+        return insert("INSERT INTO lr_format_entry (event_id, leg_id, player_id, status) VALUES (?,?,?,?)",
+                statement -> {
+                    statement.setInt(1, entry.eventId());
+                    statement.setInt(2, entry.legId());
+                    statement.setInt(3, entry.playerId());
+                    statement.setString(4, entry.status().name());
+                });
+    }
+
+    @Override
+    public void updateEntry(FormatEntry entry) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE lr_format_entry SET status=? WHERE id=?")) {
+                statement.setString(1, entry.status().name());
+                statement.setInt(2, entry.id());
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public List<FormatEntry> listEntries(int eventId) {
+        return query("SELECT id, event_id, leg_id, player_id, status FROM lr_format_entry WHERE event_id=? ORDER BY id",
+                statement -> statement.setInt(1, eventId),
+                results -> new FormatEntry(
+                        results.getInt("id"), results.getInt("event_id"), results.getInt("leg_id"),
+                        results.getInt("player_id"), ParticipantStatus.valueOf(results.getString("status"))));
+    }
+
+    @Override
     public int insertPairing(EventPairing pairing) {
-        return insert("INSERT INTO lr_pairing (event_id, leg_id, player_a, player_b, window_start, window_end, state, game_id, winner_id, recorded_by, reason) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        return insert("INSERT INTO lr_pairing (event_id, leg_id, player_a, player_b, window_start, window_end, state, game_id, winner_id, recorded_by, reason, light_player_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 statement -> bindPairing(statement, pairing));
     }
 
@@ -174,9 +236,9 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
     public void updatePairing(EventPairing pairing) {
         withConnection(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(
-                    "UPDATE lr_pairing SET event_id=?, leg_id=?, player_a=?, player_b=?, window_start=?, window_end=?, state=?, game_id=?, winner_id=?, recorded_by=?, reason=? WHERE id=?")) {
+                    "UPDATE lr_pairing SET event_id=?, leg_id=?, player_a=?, player_b=?, window_start=?, window_end=?, state=?, game_id=?, winner_id=?, recorded_by=?, reason=?, light_player_id=? WHERE id=?")) {
                 bindPairing(statement, pairing);
-                statement.setInt(12, pairing.id());
+                statement.setInt(13, pairing.id());
                 statement.executeUpdate();
             }
             return null;
@@ -185,7 +247,7 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
 
     @Override
     public List<EventPairing> listPairings(int eventId) {
-        return query("SELECT id, event_id, leg_id, player_a, player_b, window_start, window_end, state, game_id, winner_id, recorded_by, reason FROM lr_pairing WHERE event_id=? ORDER BY id",
+        return query("SELECT id, event_id, leg_id, player_a, player_b, window_start, window_end, state, game_id, winner_id, recorded_by, reason, light_player_id FROM lr_pairing WHERE event_id=? ORDER BY id",
                 statement -> statement.setInt(1, eventId),
                 this::readPairing);
     }
@@ -224,7 +286,13 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                 PairingState.valueOf(results.getString("state")),
                 results.getString("game_id"), winnerId,
                 recorded == null ? null : RecordedBy.valueOf(recorded),
-                results.getString("reason"));
+                results.getString("reason"),
+                lightId(results));
+    }
+
+    private static Integer lightId(ResultSet results) throws SQLException {
+        int light = results.getInt("light_player_id");
+        return results.wasNull() ? null : light;
     }
 
     private static void bindPairing(PreparedStatement statement, EventPairing pairing) throws SQLException {
@@ -245,6 +313,10 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
         else
             statement.setString(10, pairing.recordedBy().name());
         statement.setString(11, pairing.reason());
+        if (pairing.lightPlayerId() == null)
+            statement.setNull(12, java.sql.Types.INTEGER);
+        else
+            statement.setInt(12, pairing.lightPlayerId());
     }
 
     private int insert(String sql, Binder binder) {

@@ -12,7 +12,7 @@ public class LongRunningEventServiceTests {
     public void aRestartReloadsTheEventUnchanged() {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);
-        int eventId = service.createEvent("Players Championship", "WormTime", "[\"td\"]");
+        int eventId = service.createEvent("Players Championship", "WormTime", "[\"td\"]", LeagueKind.CHAMPIONSHIP);
         service.addLeg(eventId, 1, "premiere_cc_m", "{}", 1L, 2L);
         service.addLeg(eventId, 2, "premiere_ds2", "{}", 3L, 4L);
         for (int playerId = 1; playerId <= 6; playerId++)
@@ -37,7 +37,7 @@ public class LongRunningEventServiceTests {
     public void voidingAPairingKeepsTheRowAndWritesAnAudit() {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);
-        int eventId = service.createEvent("Players Championship", "", "[]");
+        int eventId = service.createEvent("Players Championship", "", "[]", LeagueKind.CHAMPIONSHIP);
         int legId = service.addLeg(eventId, 1, "premiere_cc_m", "{}", 1L, 2L);
         int pairingId = service.addPublishedPairing(eventId, legId, 1, 2, 1L, 2L);
 

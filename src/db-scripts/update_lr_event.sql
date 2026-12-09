@@ -1,6 +1,6 @@
 -- Long-running multi-format events. swccg-guild/work#1428.
 -- The Java store also creates these on first use. Rollback:
---   DROP TABLE lr_audit, lr_pairing, lr_participant, lr_leg, lr_event;
+--   DROP TABLE lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event;
 
 CREATE TABLE IF NOT EXISTS lr_event (
     id INT(11) NOT NULL AUTO_INCREMENT,
@@ -37,6 +37,16 @@ CREATE TABLE IF NOT EXISTS lr_participant (
     UNIQUE KEY lr_participant_once (event_id, player_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
+CREATE TABLE IF NOT EXISTS lr_format_entry (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    event_id INT(11) NOT NULL,
+    leg_id INT(11) NOT NULL,
+    player_id INT(11) NOT NULL,
+    status VARCHAR(16) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY lr_format_entry_once (leg_id, player_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
 CREATE TABLE IF NOT EXISTS lr_pairing (
     id INT(11) NOT NULL AUTO_INCREMENT,
     event_id INT(11) NOT NULL,
@@ -50,6 +60,7 @@ CREATE TABLE IF NOT EXISTS lr_pairing (
     winner_id INT(11) NULL,
     recorded_by VARCHAR(8) CHARACTER SET utf8 COLLATE utf8_bin NULL,
     reason VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL,
+    light_player_id INT(11) NULL,
     PRIMARY KEY (id),
     INDEX lr_pairing_event (event_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
