@@ -963,6 +963,11 @@ public class GameState implements Snapshotable<GameState> {
             listener.sendMessage(message);
     }
 
+    public void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
+        for (GameStateListener listener : getAllGameStateListeners())
+            listener.achievementEarned(playerId, achievementId, achievementName, points, metal);
+    }
+
     public java.util.List<String> getLastMessages() {
         return java.util.Collections.unmodifiableList(_lastMessages);
     }

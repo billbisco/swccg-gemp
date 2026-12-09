@@ -240,6 +240,12 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
             appendEvent(new GameEvent(D).awaitingDecision(decision).participantId(playerId));
     }
 
+    @Override
+    public void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
+        if (playerId.equals(_self))
+            appendEvent(new GameEvent(ACH).achievementId(achievementId).achievementName(achievementName).points(points).metal(metal));
+    }
+
     // synchronized: a poll and a decision POST must not consume one channel's events at the same time (PC #3427)
     public synchronized List<GameEvent> consumeGameEvents() {
         updateLastAccess();

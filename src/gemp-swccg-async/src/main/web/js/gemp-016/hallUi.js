@@ -327,6 +327,7 @@ var GempSwccgHallUI = Class.extend({
     deckOptions:[],
     tableDescInput:null,
     createTableButton:null,
+    watchScenariosAsked:false,
     playerDeckSelect:null,
     libraryDeckSelect:null,
     playerDeckLabel:null,
@@ -4543,11 +4544,83 @@ var GempSwccgHallUI = Class.extend({
         }
     },
 
+    loadWatchScenarios:function () {
+        if (this.watchScenariosAsked || this.comm == null)
+            return;
+        this.watchScenariosAsked = true;
+        var that = this;
+        $.ajax({
+            type:"GET",
+            url:this.comm.url + "/watchScenarios",
+            cache:false,
+            dataType:"xml",
+            success:function (xml) {
+                that.showWatchScenarioButtons(xml);
+            },
+            error:function (xhr) {
+                if (!xhr || xhr.status !== 404)
+                    that.watchScenariosAsked = false;
+            }
+        });
+    },
+
+    showWatchScenarioButtons:function (xml) {
+        if (this.createTableButton == null || xml == null || xml.documentElement == null)
+            return;
+        var nodes = xml.getElementsByTagName("scenario");
+        var found = false;
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].getAttribute("id") == "battle-damage-30")
+                found = true;
+        }
+        if (!found || this.watchScenarioButton != null)
+            return;
+        var that = this;
+        this.watchScenarioButton = $("<button type='button' class='play-submit-button'>Watch this</button>");
+        this.takeOverButton = $("<button type='button' class='play-submit-button'>Take over</button>");
+        this.watchScenarioButton.button().click(function () {
+            that.startWatchScenario("watch");
+        });
+        this.takeOverButton.button().click(function () {
+            that.startWatchScenario("takeover");
+        });
+        this.createTableButton.after(this.takeOverButton);
+        this.createTableButton.after(this.watchScenarioButton);
+    },
+
+    startWatchScenario:function (checkpoint) {
+        var that = this;
+        $.ajax({
+            type:"POST",
+            url:this.comm.url + "/watchScenarios",
+            cache:false,
+            data:{
+                checkpoint:checkpoint,
+                participantId:getUrlParam("participantId")
+            },
+            dataType:"xml",
+            success:function (xml) {
+                var gameId = null;
+                if (xml != null && xml.documentElement != null) {
+                    gameId = xml.documentElement.getAttribute("id");
+                    if (gameId == null || gameId === "")
+                        gameId = xml.documentElement.getAttribute("gameId");
+                }
+                that.openStartedGame(gameId, null);
+            },
+            error:function () {
+                if (that.chat != null)
+                    that.chat.appendMessage("Could not start the watch scenario.", "warningMessage");
+            }
+        });
+    },
+
     processHall:function (xml) {
         var that = this;
 
         var root = xml.documentElement;
         if (root.tagName == "hall") {
+            this.loadWatchScenarios();
             this.hallChannelId = root.getAttribute("channelNumber");
 
             var currency = parseInt(root.getAttribute("currency"));

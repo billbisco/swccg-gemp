@@ -34,6 +34,16 @@ public class AchievementGrantTests {
     }
 
     @Test
+    public void casualHallLabelStaysSilver() {
+        List<AchievementAward> awards = AchievementGrants.decide(10, 20, "Casual", "", 7, 1000L, gotHim(), ACCOUNTS, KNOWN);
+
+        assertNull(awards.get(0).eventKey());
+        assertEquals(AchievementGrants.SILVER, awards.get(0).metal());
+        assertEquals(AchievementGrants.SILVER, AchievementGrants.metal("Casual (Private)", null));
+        assertEquals(AchievementGrants.SILVER, AchievementGrants.metal("Playtesting", null));
+    }
+
+    @Test
     public void tournamentGameStoresGold() {
         List<AchievementAward> awards = AchievementGrants.decide(10, 20, "Mega", "", 8, 1000L, gotHim(), ACCOUNTS, KNOWN);
 

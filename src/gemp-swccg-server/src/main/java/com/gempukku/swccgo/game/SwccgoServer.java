@@ -160,7 +160,7 @@ public class SwccgoServer extends AbstractServer {
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, swccgFormat, league, participants, _swccgCardBlueprintLibrary,
                         maxPlayerTime, allowSpectators, cancelIfNoActions, allowCancelling, allowExtendGameTimer, decisionTimeoutSeconds, isPrivate,
                         bonusAbilitiesEnabled&&(tournamentName==null||tournamentName.equals("Casual")));
-
+            swccgGameMediator.setTournamentName(tournamentName);
 
             swccgGameMediator.addGameResultListener(
                     new GameResultListener() {

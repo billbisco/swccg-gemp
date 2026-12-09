@@ -683,3 +683,105 @@ ul.ui-tabs-nav {
     display: block;
     text-align: center;
 }
+
+#achievementPlaqueLayer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 40;
+    pointer-events: none;
+}
+
+.achievement-plaque {
+    position: absolute;
+    left: 50%;
+    top: 142px;
+    transform: translateX(-50%);
+    z-index: 40;
+    pointer-events: auto;
+    cursor: pointer;
+    text-align: center;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid #c8ccd4;
+    border-radius: 6px;
+    padding: 6px 8px 7px;
+    max-width: 260px;
+    min-width: 80px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    user-select: none;
+    animation: achievement-plaque-fade 0.18s ease-out 1;
+}
+
+.achievement-plaque-art {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    line-height: 0;
+    max-width: 240px;
+}
+
+.achievement-plaque-art img {
+    display: none;
+    max-width: 240px;
+    max-height: 150px;
+    width: auto;
+    height: auto;
+}
+
+.achievement-plaque-art img.achievement-plaque-img-ready {
+    display: block;
+}
+
+.achievement-sheen {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -55%;
+    width: 42%;
+    pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.achievement-plaque-art.achievement-sheen-on .achievement-sheen {
+    display: block;
+    animation: achievement-sheen 0.75s ease-in-out 1;
+}
+
+.achievement-plaque-name {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.25;
+    text-shadow: 0 1px 2px #000000;
+}
+
+.achievement-plaque-points {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+@keyframes achievement-plaque-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes achievement-sheen {
+    from { left: -55%; }
+    to { left: 130%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement-plaque-art.achievement-sheen-on .achievement-sheen {
+        display: none;
+        animation: none;
+    }
+
+    .achievement-plaque {
+        animation: achievement-plaque-fade 0.18s ease-out 1;
+    }
+}
