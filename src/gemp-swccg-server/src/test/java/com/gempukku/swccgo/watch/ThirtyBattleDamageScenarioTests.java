@@ -21,7 +21,29 @@ import static org.junit.Assert.assertFalse;
  */
 public class ThirtyBattleDamageScenarioTests {
     @Test
+    public void NineBattleDamageEarnsNoDamageStep() {
+        assertEquals(List.of(), damageSteps(9f));
+    }
+
+    @Test
+    public void TenBattleDamageEarnsOnlyGotHim() {
+        assertEquals(List.of(BattleDamageAwards.GOT_HIM), damageSteps(10f));
+    }
+
+    @Test
+    public void TwentyBattleDamageEarnsGotHimAndIHaveYouNow() {
+        assertEquals(List.of(BattleDamageAwards.GOT_HIM, BattleDamageAwards.I_HAVE_YOU_NOW), damageSteps(20f));
+    }
+
+    @Test
     public void ThirtyBattleDamageEarnsGotHimThenIHaveYouNowThenIntensify() {
+        assertEquals(List.of(
+                BattleDamageAwards.GOT_HIM,
+                BattleDamageAwards.I_HAVE_YOU_NOW,
+                BattleDamageAwards.INTENSIFY), damageSteps(30f));
+    }
+
+    private static List<String> damageSteps(float damage) {
         VirtualTableScenario scn = new VirtualTableScenario(new HashMap<>(), new HashMap<>(), 10, 10,
                 StartingSetup.LSStartingLocation("5_079"),
                 StartingSetup.DSStartingLocation("1_282"),
@@ -41,18 +63,15 @@ public class ThirtyBattleDamageScenarioTests {
                 dealt.add(achievementId);
         }));
 
-        BattleDamage30Scenario.deal(game, dealer);
+        BattleDamage30Scenario.deal(game, dealer, damage);
 
-        List<String> damage = new ArrayList<>();
+        List<String> steps = new ArrayList<>();
         for (String id : dealt) {
             if (BattleDamageAwards.GOT_HIM.equals(id)
                     || BattleDamageAwards.I_HAVE_YOU_NOW.equals(id)
                     || BattleDamageAwards.INTENSIFY.equals(id))
-                damage.add(id);
+                steps.add(id);
         }
-        assertEquals(List.of(
-                BattleDamageAwards.GOT_HIM,
-                BattleDamageAwards.I_HAVE_YOU_NOW,
-                BattleDamageAwards.INTENSIFY), damage);
+        return steps;
     }
 }
