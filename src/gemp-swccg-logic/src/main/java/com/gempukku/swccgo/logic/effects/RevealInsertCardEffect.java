@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.InsertCardRevealedResult;
@@ -66,6 +67,9 @@ public class RevealInsertCardEffect extends AbstractSubActionEffect {
                         if (_card.isInsertCardRevealed()) {
                             Action insertCardRevealedAction = _card.getBlueprint().getInsertCardRevealedAction(game, _card);
                             if (insertCardRevealedAction != null) {
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, _card.getOwner(), "insert-resolved", _card);
                                 subAction.appendEffect(
                                         new StackActionEffect(subAction, insertCardRevealedAction));
                             }

@@ -7,6 +7,7 @@ import com.gempukku.swccgo.logic.conditions.GameTextCanceledCondition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.IconModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 /**
@@ -31,6 +32,9 @@ public class MindscanCharacterUntilEndOfBattleEffect extends AddModifierWithDura
     public final void doPlayEffect(SwccgGame game) {
         sendMsg(game);
         game.getModifiersEnvironment().addUntilEndOfBattleModifier(_modifier);
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && _self != null)
+            listener.onCardFact(game, _self.getOwner(), "mindscan", _self);
 
         if(game.getModifiersQuerying().hasMindscannedCharacter(game.getGameState(), _self)) {
             boolean mindscannedCharacterHadGameTextCanceled = _mindscanned.isGameTextCanceled();

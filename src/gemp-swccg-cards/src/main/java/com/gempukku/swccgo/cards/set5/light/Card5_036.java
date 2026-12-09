@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.conditions.OrCondition;
 import com.gempukku.swccgo.logic.modifiers.*;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -176,6 +177,10 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                 List<Modifier> modifiers = new LinkedList<>();
 
                 modifiers.add(new CaptiveMayParticipateInBattleModifier(self, Filters.in(chosenCaptives)));
+                String owner = self.getOwner();
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null && owner != null && !chosenCaptives.isEmpty())
+                    listener.onFact(game, owner, "captive-fury");
                 modifiers.add(new MayNotUseWeaponsModifier(self, Filters.in(chosenCaptives)));
                 modifiers.add(new MayNotUseDevicesModifier(self, Filters.in(chosenCaptives)));
                 // Hit captives may always be forfeited. Non-hit captives may not be forfeited

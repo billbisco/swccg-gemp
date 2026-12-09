@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -9,6 +11,7 @@ import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.PlaceOnBottomOfForcePileWhenCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -59,6 +62,23 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
                                 gameState.sendMessage(GameUtils.getCardLink(actionSource) + " cancels " + GameUtils.getCardLink(cardToCancel));
 
                             _playingCardEffect.cancel(actionSource);
+                            if (actionSource != null && cardToCancel != null) {
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null
+                                        && Title.It_Could_Be_Worse.equals(cardToCancel.getTitle())
+                                        && (Title.Its_Worse.equals(actionSource.getTitle()) || Title.Ommni_Box_Its_Worse.equals(actionSource.getTitle())))
+                                    listener.onCardFact(game, actionSource.getOwner(), "its-worse", actionSource);
+                                String sourceTitle = actionSource.getTitle();
+                                CardCategory canceled = cardToCancel.getBlueprint() == null ? null : cardToCancel.getBlueprint().getCardCategory();
+                                if (listener != null && (Title.Sense.equals(sourceTitle) || Title.Alter.equals(sourceTitle))
+                                        && (canceled == CardCategory.INTERRUPT || canceled == CardCategory.EFFECT)) {
+                                    String actor = actionSource.getOwner();
+                                    String canceledOwner = cardToCancel.getOwner();
+                                    boolean same = actor != null && actor.equals(canceledOwner);
+                                    String kind = canceled == CardCategory.INTERRUPT ? "Interrupt" : "Effect";
+                                    listener.onCardFact(game, actor, "sense-alter:" + sourceTitle + ":" + kind + ":" + (same ? "same" : "other"), actionSource);
+                                }
+                            }
 
                             // Check if card is not longer in the "void" (which means it was already moved somewhere else)
                             // or if it is to be placed out of play

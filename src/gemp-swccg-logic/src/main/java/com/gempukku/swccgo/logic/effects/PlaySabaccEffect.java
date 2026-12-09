@@ -281,6 +281,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                 String winner = playerHasPerfectSabacc ? _playerId : _opponent;
                                                 PhysicalCard winningCharacter = playerHasPerfectSabacc ? _sabaccPlayer : _opponentSabaccPlayer;
                                                 gameState.sendMessage(winner + " 'wins double' with a perfect sabacc!");
+                                                noteSabacc(game, winner, true, false);
 
                                                 checkForPerfectAction.appendEffect(
                                                         new SabaccVictoryEffect(checkForPerfectAction, winner, winningCharacter, true));
@@ -483,6 +484,16 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                 winsDouble = modifiersQuerying.winsDoubleAtSabacc(gameState, winningCharacter);
                                 if(winsDouble) gameState.sendMessage(winningPlayer + " 'wins double' using " + GameUtils.getCardLink(winningCharacter));
                             }
+
+                            boolean clone = false;
+                            Collection<PhysicalCard> winningHand = game.getGameState().getSabaccHand(winningPlayer);
+                            if (winningHand != null) {
+                                for (PhysicalCard sabaccCard : winningHand) {
+                                    if (sabaccCard != null && sabaccCard.getSabaccCardCloned() != null)
+                                        clone = true;
+                                }
+                            }
+                            noteSabacc(game, winningPlayer, false, clone);
 
                             final SubAction determineWinnerAction = new SubAction(subAction);
                             determineWinnerAction.appendEffect(
@@ -814,6 +825,14 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     /**
      * A private effect that performs the steps for a sabacc victory.
      */
+    private void noteSabacc(SwccgGame game, String winner, boolean perfect, boolean clone) {
+        if (winner == null)
+            return;
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onFact(game, winner, "sabacc-win|" + (perfect ? "1" : "0") + "|" + (clone ? "1" : "0"));
+    }
+
     private class SabaccVictoryEffect extends AbstractSubActionEffect {
         private String _winningPlayerId;
         private PhysicalCard _characterToWin;

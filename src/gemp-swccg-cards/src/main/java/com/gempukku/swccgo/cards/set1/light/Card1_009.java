@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.SendMessageEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
 import java.util.Collections;
@@ -81,6 +82,9 @@ public class Card1_009 extends AbstractAlien {
 
                                             if (winner != null) {
                                                 gameState.sendMessage("Result: " + winner + " wins the 'wager'");
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onFact(game, winner, "wager-win");
                                                 if (!Filters.mayContributeToForceRetrieval.accepts(game, self)) {
                                                     action.appendEffect(
                                                             new SendMessageEffect(action, "Force retrieval not allowed due to including cards not allowed to contribute to Force retrieval"));

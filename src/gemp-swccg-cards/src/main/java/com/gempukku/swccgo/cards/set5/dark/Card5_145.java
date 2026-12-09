@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.effects.RestoreCardToNormalEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardsOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -91,12 +92,10 @@ public class Card5_145 extends AbstractUsedOrLostInterrupt {
                                                                     ((AboutToBeHitResult) effectResult).getPreventableCardEffect().preventEffectOnCard(cardHit);
                                                                 }
                                                             });
-                                                    action.appendEffect(
-                                                            new HitCardEffect(action, captiveToHit, self));
+                                                    appendCaptiveHit(action, self, captiveToHit, "human-shield-redirect");
                                                 }
                                                 else {
-                                                    action.appendEffect(
-                                                            new HitCardEffect(action, captiveToHit, self));
+                                                    appendCaptiveHit(action, self, captiveToHit, "human-shield-redirect");
                                                     action.appendEffect(
                                                             new RestoreCardToNormalEffect(action, cardHit)
                                                     );
@@ -138,9 +137,7 @@ public class Card5_145 extends AbstractUsedOrLostInterrupt {
                                             // Get the targeted card(s) from the action using the targetGroupId.
                                             // This needs to be done in case the target(s) were changed during the responses.
                                             final Collection<PhysicalCard> finalCharacters = action.getPrimaryTargetCards(targetGroupId);
-                                            action.appendEffect(
-                                                    new ForfeitCardsFromTableSimultaneouslyEffect(action, finalCharacters)
-                                            );
+                                            appendForfeitCaptives(action, self, finalCharacters);
                                         }
                                     });
                         }
@@ -157,5 +154,59 @@ public class Card5_145 extends AbstractUsedOrLostInterrupt {
      */
     protected boolean playsWhenAboutToBeHit() {
         return true;
+    }
+
+    /** Records the fact only after this hit lands. Both USED paths turn an opponent's weapon hit onto the captive. */
+    private static void appendCaptiveHit(final PlayInterruptAction action, final PhysicalCard self, final PhysicalCard captive, final String factId) {
+        final HitCardEffect hit = new HitCardEffect(action, captive, self);
+        action.appendEffect(hit);
+        action.appendEffect(new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                if (captive == null || hit.isEffectOnCardPrevented(captive) || !captive.isHit())
+                    return;
+                String owner = self.getOwner();
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null && owner != null)
+                    listener.onFact(game, owner, factId);
+            }
+        });
+    }
+
+    /** Records the fact only after at least one targeted captive is actually forfeited. */
+    private static void appendForfeitCaptives(final PlayInterruptAction action, final PhysicalCard self, final Collection<PhysicalCard> captives) {
+        final ForfeitCardsFromTableSimultaneouslyEffect forfeit = new ForfeitCardsFromTableSimultaneouslyEffect(action, captives);
+        final Collection<PhysicalCard> onTableBefore = new LinkedList<PhysicalCard>();
+        action.appendEffect(new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                for (PhysicalCard captive : captives) {
+                    if (captive != null && Filters.onTable.accepts(game, captive))
+                        onTableBefore.add(captive);
+                }
+            }
+        });
+        action.appendEffect(forfeit);
+        action.appendEffect(new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                boolean forfeited = false;
+                for (PhysicalCard captive : onTableBefore) {
+                    if (forfeit.isEffectOnCardPrevented(captive))
+                        continue;
+                    if (!Filters.onTable.accepts(game, captive)
+                            || game.getModifiersQuerying().isRemainsInPlayAndReducesForfeitWhenForfeited(game.getGameState(), captive)) {
+                        forfeited = true;
+                        break;
+                    }
+                }
+                if (!forfeited)
+                    return;
+                String owner = self.getOwner();
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null && owner != null)
+                    listener.onFact(game, owner, "human-shield");
+            }
+        });
     }
 }

@@ -10,6 +10,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
@@ -107,6 +108,11 @@ public class ExchangeCardsInHandWithTopCardInCardPileEffect extends AbstractSubA
                                 }
                                 gameState.removeCardFromZone(cardFromPile);
                                 gameState.addCardToZone(cardFromPile, Zone.HAND, _playerId);
+
+                                PhysicalCard source = subAction.getActionSource();
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null && source != null)
+                                    listener.onCardFact(game, source.getOwner(), "docking-bay", source);
 
                                 actionsEnvironment.emitEffectResult(
                                         new ExchangedCardsInCardPileResult(subAction));

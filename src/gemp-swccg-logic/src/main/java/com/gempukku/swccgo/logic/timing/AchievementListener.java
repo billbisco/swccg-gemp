@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 
 /**
@@ -11,5 +12,9 @@ public interface AchievementListener {
 
     /** A fact that is not itself an effect result. Default does nothing. */
     default void onFact(SwccgGame game, String playerId, String factId) {
+    }
+
+    /** Same as {@link #onFact}, plus the card the fact is about. Default does nothing. */
+    default void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
     }
 }

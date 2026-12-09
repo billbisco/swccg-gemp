@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.modifiers.MayNotAttackModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeAttackedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -66,7 +67,20 @@ public class Card6_035 extends AbstractAlien {
                     new UseForceEffect(action, playerId, 1));
             // Perform result(s)
             action.appendEffect(
-                    new ModifyPowerUntilEndOfTurnEffect(action, self, 1));
+                    new ModifyPowerUntilEndOfTurnEffect(action, self, 1) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            float before = game.getModifiersQuerying().getPower(game.getGameState(), self);
+                            super.doPlayEffect(game);
+                            float after = game.getModifiersQuerying().getPower(game.getGameState(), self);
+                            if (!(after > before) || after < 6f)
+                                return;
+                            String owner = self.getOwner();
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && owner != null)
+                                listener.onFact(game, owner, "rennek|" + Math.round(after));
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.ForceLossState;
@@ -9,6 +11,7 @@ import com.gempukku.swccgo.logic.modifiers.ForceLossMinimumModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceLossModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
@@ -104,6 +107,7 @@ public class ReduceForceLossEffect extends AbstractSuccessfulEffect {
                         }
                         modifiersEnvironment.addUntilEndOfForceLossModifier(
                                 new ForceLossModifier(_action.getActionSource(), -_amount, _playerId, forceLossState.getId()));
+                        noteCouldBeWorse(game);
                     }
                 }
             } else {
@@ -121,11 +125,23 @@ public class ReduceForceLossEffect extends AbstractSuccessfulEffect {
                         gameState.sendMessage(_playerId + "'s battle damage is reduced by " + GuiUtils.formatAsString(_amount));
                         modifiersEnvironment.addUntilEndOfBattleModifier(
                                 new BattleDamageModifier(_action.getActionSource(), -_amount, _playerId));
+                        noteCouldBeWorse(game);
                     }
                 } else {
                     throw new UnsupportedOperationException("Reducing unknown Force loss");
                 }
             }
         }
+    }
+
+    private void noteCouldBeWorse(SwccgGame game) {
+        if (_action == null || _action.getActionSource() == null)
+            return;
+        PhysicalCard source = _action.getActionSource();
+        if (!Title.It_Could_Be_Worse.equals(source.getTitle()))
+            return;
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, source.getOwner(), "could-be-worse", source);
     }
 }

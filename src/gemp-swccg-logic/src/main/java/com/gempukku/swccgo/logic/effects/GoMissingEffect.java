@@ -135,8 +135,9 @@ public class GoMissingEffect extends AbstractSubActionEffect implements Preventa
                                         @Override
                                         protected void doPlayEffect(SwccgGame game) {
                                             for (PhysicalCard character : charactersToGoMissing) {
-                                                game.getActionsEnvironment().emitEffectResult(
-                                                        new GoneMissingResult(performingPlayerId, character, captivesGoneMissing.contains(character)));
+                                                GoneMissingResult missing = new GoneMissingResult(performingPlayerId, character, captivesGoneMissing.contains(character));
+                                                missing.setSourceCard(source);
+                                                game.getActionsEnvironment().emitEffectResult(missing);
                                             }
                                         }
                                     }

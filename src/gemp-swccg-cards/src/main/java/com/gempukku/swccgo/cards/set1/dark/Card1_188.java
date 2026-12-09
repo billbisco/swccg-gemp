@@ -33,6 +33,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.MouseDroidTargetModifier;
 import com.gempukku.swccgo.logic.modifiers.MouseDroidUtinniCarry;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -201,7 +202,19 @@ public class Card1_188 extends AbstractDroid {
                                             MouseDroidUtinniCarry.rememberHostsOnMouseRelocate(utinniEffect, previousHost, game.getGameState());
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new AttachCardFromTableEffect(action, utinniEffect, self));
+                                                    new AttachCardFromTableEffect(action, utinniEffect, self) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            super.doPlayEffect(game);
+                                                            String owner = self.getOwner();
+                                                            String utinniOwner = utinniEffect.getOwner();
+                                                            if (utinniEffect.getAttachedTo() != self || owner == null || utinniOwner == null || owner.equals(utinniOwner))
+                                                                return;
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onFact(game, owner, "utinni");
+                                                        }
+                                                    });
                                         }
                                     }
                             );

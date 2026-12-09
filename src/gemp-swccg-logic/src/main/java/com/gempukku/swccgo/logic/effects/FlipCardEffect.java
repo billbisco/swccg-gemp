@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.results.DoubleSidedCardFlippedResult;
 
@@ -37,6 +38,11 @@ public class FlipCardEffect extends AbstractSuccessfulEffect {
                 && !modifiersQuerying.cannotBeFlipped(gameState, _cardToFlip)) {
 
             String oldCardLink = GameUtils.getCardLink(_cardToFlip);
+            if (_toBack) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null)
+                    listener.onCardFact(game, _cardToFlip.getOwner(), "objective-flipped", _cardToFlip);
+            }
             gameState.flipCard(game, _cardToFlip, _toBack);
             String newCardLink = GameUtils.getCardLink(_cardToFlip);
             gameState.sendMessage(oldCardLink + " is flipped to " + newCardLink);

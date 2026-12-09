@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.state.SabaccState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.SabaccTotalModifier;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
@@ -38,6 +39,12 @@ public class ModifySabaccTotalEffect extends AbstractSuccessfulEffect {
 
             game.getModifiersEnvironment().addUntilEndOfSabaccModifier(
                     new SabaccTotalModifier(source, _modifierAmount, _playerId));
+            if (source != null && source.getTitle() != null && source.getTitle().contains("Lando")
+                    && (_modifierAmount == 1 || _modifierAmount == -1)) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null)
+                    listener.onFact(game, _playerId, "sabacc-lando");
+            }
             if (_modifierAmount > 0) {
                 gameState.sendMessage(GameUtils.getCardLink(source) + " adds " + GuiUtils.formatAsString(_modifierAmount) + " to " + _playerId + "'s Sabacc total");
             }

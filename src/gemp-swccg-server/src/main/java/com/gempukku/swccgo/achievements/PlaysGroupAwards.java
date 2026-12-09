@@ -1,0 +1,267 @@
+package com.gempukku.swccgo.achievements;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Sense, Alter, sabacc, reacts, grabs, and other plays. */
+public final class PlaysGroupAwards {
+    public static final String KEEP_FIRING = "keep-firing";
+    public static final String I_SENSE_SOMETHING = "i-sense-something";
+    public static final String STRONG_INFLUENCE = "strong-influence";
+    public static final String THE_WEAK_MINDED = "the-weak-minded";
+    public static final String A_PRESENCE = "a-presence-ive-not-felt-since";
+    public static final String I_AM_ALTERING = "i-am-altering-the-deal";
+    public static final String LOYAL_BEAST = "loyal-beast";
+    public static final String SPARED = "spared";
+    public static final String BAD_FEELING = "i-have-a-bad-feeling-about-this";
+    public static final String DEFLECTED = "deflected";
+    public static final String FAIR_MOVE = "he-made-a-fair-move";
+    public static final String HHHHRRRRR_GHH = "hhhhrrrrr-ghh";
+    public static final String LUCKY = "lucky";
+    public static final String GAMBLERS_LUCK = "gamblers-luck";
+    public static final String WILD_CARD = "wild-card";
+    public static final String CHEATER = "cheater";
+    public static final String BAD_LUCK = "bad-luck";
+    public static final String GAMBLERS_FOLLY = "gamblers-folly";
+    public static final String THE_WAGER = "the-wager";
+    public static final String THE_HOUSE = "the-house";
+    public static final String INCOMING = "incoming";
+    public static final String THEY_REACTED = "they-reacted";
+    public static final String FULL_RESPONSE = "full-response";
+    public static final String GRABBED = "grabbed";
+    public static final String GRABBED_FROM_YOU = "grabbed-from-you";
+    public static final String THREE_GRABS = "three-grabs";
+    public static final String STOLEN = "stolen";
+    public static final String TAKEN = "taken";
+    public static final String THREE_DOWN = "three-down";
+    public static final String NO_ONE_ON_BOARD = "no-one-on-board";
+    public static final String VUL_TAZAENE = "vul-tazaene";
+    public static final String VUL_TAZAENE_SUPERSTAR = "vul-tazaene-superstar";
+    public static final String RENNEK = "rennek";
+    public static final String THAT_POWER = "that-power";
+    public static final String CELEBRATION = "celebration";
+    public static final String THEIR_PARTY = "their-party";
+    public static final String OCCUPATION = "occupation";
+    public static final String OCCUPIED = "occupied";
+    public static final String IM_WITH_YOU_TOO = "im-with-you-too";
+    public static final String THEIR_CHAIN = "their-chain";
+    public static final String SHIELDS_UP = "shields-up";
+    public static final String MAJORITY = "majority";
+    public static final String THEIR_MAJORITY = "their-majority";
+    public static final String THE_COUNCIL = "the-council";
+    public static final String THEIR_COUNCIL = "their-council";
+
+    public static final String SENSE = "Sense";
+    public static final String ALTER = "Alter";
+    public static final String INTERRUPT = "Interrupt";
+    public static final String EFFECT = "Effect";
+    public static final String HOUJIX = "Houjix";
+    public static final String GHHHK = "Ghhhk";
+    public static final String MONNOK = "Monnok";
+    public static final String GRIMTAASH = "Grimtaash";
+    public static final String SCANNING_CREW = "Scanning Crew";
+    public static final String RENNEK_NAME = "Rennek";
+
+    private PlaysGroupAwards() {
+    }
+
+    public static List<EarnedAchievement> interruptRepeats(String player, int count) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        addAmount(awards, player, count, 3, KEEP_FIRING);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> senseAlter(String actor, String victim, String actorCardTitle,
+            String canceledCardType, boolean sameOwner) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        boolean sense = SENSE.equals(actorCardTitle);
+        boolean alter = ALTER.equals(actorCardTitle);
+        if (!sense && !alter)
+            return awards;
+        boolean interrupt = INTERRUPT.equals(canceledCardType);
+        boolean effect = EFFECT.equals(canceledCardType);
+        if (!interrupt && !effect)
+            return awards;
+        if (sameOwner) {
+            if (sense && interrupt)
+                add(awards, actor, A_PRESENCE);
+            if (alter && effect)
+                add(awards, actor, I_AM_ALTERING);
+            return awards;
+        }
+        if (sense && interrupt)
+            add(awards, actor, I_SENSE_SOMETHING);
+        if (alter && effect)
+            add(awards, actor, STRONG_INFLUENCE);
+        if (victim != null && !victim.equals(actor))
+            add(awards, victim, THE_WEAK_MINDED);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> beast(String actor, String opponent, String creatureTitle, int damageCanceled) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (!HOUJIX.equals(creatureTitle) && !GHHHK.equals(creatureTitle))
+            return awards;
+        if (damageCanceled < 10)
+            return awards;
+        addAmount(awards, actor, damageCanceled, 10, LOYAL_BEAST);
+        if (opponent != null && !opponent.equals(actor))
+            awards.add(new EarnedAchievement(opponent, SPARED, Integer.toString(damageCanceled)));
+        return awards;
+    }
+
+    public static List<EarnedAchievement> retarget(String actor, String cardOwner) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, actor, BAD_FEELING);
+        if (actor != null && cardOwner != null && !actor.equals(cardOwner))
+            add(awards, cardOwner, DEFLECTED);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> fairMove(String actor, String victim, String sourceTitle) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (!MONNOK.equals(sourceTitle) && !GRIMTAASH.equals(sourceTitle))
+            return awards;
+        if (victim == null || victim.equals(actor))
+            return awards;
+        add(awards, actor, FAIR_MOVE);
+        add(awards, victim, HHHHRRRRR_GHH);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> sabacc(String winner, String loser, boolean perfect, boolean clone, boolean landoAdjusted) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (winner != null && !winner.equals(loser)) {
+            add(awards, winner, LUCKY);
+            if (perfect && !landoAdjusted)
+                add(awards, winner, GAMBLERS_LUCK);
+            if (clone)
+                add(awards, winner, WILD_CARD);
+            if (landoAdjusted)
+                add(awards, winner, CHEATER);
+        }
+        if (loser != null && !loser.equals(winner)) {
+            add(awards, loser, BAD_LUCK);
+            if (perfect)
+                add(awards, loser, GAMBLERS_FOLLY);
+        }
+        return awards;
+    }
+
+    public static List<EarnedAchievement> wager(String winner, String loser) {
+        return pair(winner, THE_WAGER, loser, THE_HOUSE);
+    }
+
+    public static List<EarnedAchievement> react(String player, String opponent, int cardsToThisBattle) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (cardsToThisBattle < 1)
+            return awards;
+        add(awards, player, INCOMING);
+        if (cardsToThisBattle >= 3)
+            addAmount(awards, player, cardsToThisBattle, 3, FULL_RESPONSE);
+        if (opponent != null && !opponent.equals(player))
+            add(awards, opponent, THEY_REACTED);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> grab(String grabber, String victim, int grabsThisGame) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, grabber, GRABBED);
+        addAmount(awards, grabber, grabsThisGame, 3, THREE_GRABS);
+        if (victim != null && !victim.equals(grabber))
+            add(awards, victim, GRABBED_FROM_YOU);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> stolen(String taker, String owner) {
+        if (taker != null && taker.equals(owner))
+            return new ArrayList<>();
+        return pair(taker, STOLEN, owner, TAKEN);
+    }
+
+    public static List<EarnedAchievement> faceDown(String player, int count) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        addAmount(awards, player, count, 3, THREE_DOWN);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> scanningCrew(String player, String sourceTitle) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (SCANNING_CREW.equals(sourceTitle))
+            add(awards, player, NO_ONE_ON_BOARD);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> vulTazaene(String player, int added, int destinyWas, boolean kiffexOnTable) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (added != 2 || destinyWas != 2)
+            return awards;
+        add(awards, player, VUL_TAZAENE);
+        if (kiffexOnTable)
+            add(awards, player, VUL_TAZAENE_SUPERSTAR);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> rennek(String player, String opponent, String title, int power) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (title == null || !title.contains(RENNEK_NAME) || power < 6)
+            return awards;
+        addAmount(awards, player, power, 6, RENNEK);
+        if (opponent != null && !opponent.equals(player))
+            awards.add(new EarnedAchievement(opponent, THAT_POWER, Integer.toString(power)));
+        return awards;
+    }
+
+    public static List<EarnedAchievement> celebration(String player, String opponent) {
+        return pair(player, CELEBRATION, opponent, THEIR_PARTY);
+    }
+
+    public static List<EarnedAchievement> occupation(String player, String opponent) {
+        return pair(player, OCCUPATION, opponent, OCCUPIED);
+    }
+
+    public static List<EarnedAchievement> chain(String player, String opponent, boolean hasThatsOne, boolean hasCountMeIn,
+            boolean hasImWithYouToo) {
+        if (!hasThatsOne || !hasCountMeIn || !hasImWithYouToo)
+            return new ArrayList<>();
+        return pair(player, IM_WITH_YOU_TOO, opponent, THEIR_CHAIN);
+    }
+
+    public static List<EarnedAchievement> defensiveShield(String player) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, player, SHIELDS_UP);
+        return awards;
+    }
+
+    public static List<EarnedAchievement> senate(String player, String opponent) {
+        return pair(player, MAJORITY, opponent, THEIR_MAJORITY);
+    }
+
+    public static List<EarnedAchievement> jediCouncil(String player, String opponent, int count) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (count < 6)
+            return awards;
+        addAmount(awards, player, count, 6, THE_COUNCIL);
+        if (opponent != null && !opponent.equals(player))
+            awards.add(new EarnedAchievement(opponent, THEIR_COUNCIL, Integer.toString(count)));
+        return awards;
+    }
+
+    private static List<EarnedAchievement> pair(String actor, String actorId, String other, String otherId) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, actor, actorId);
+        if (other != null && !other.equals(actor))
+            add(awards, other, otherId);
+        return awards;
+    }
+
+    private static void add(List<EarnedAchievement> awards, String player, String id) {
+        if (player != null)
+            awards.add(new EarnedAchievement(player, id, null));
+    }
+
+    private static void addAmount(List<EarnedAchievement> awards, String player, int amount, int step, String id) {
+        if (player != null && amount >= step)
+            awards.add(new EarnedAchievement(player, id, Integer.toString(amount)));
+    }
+}

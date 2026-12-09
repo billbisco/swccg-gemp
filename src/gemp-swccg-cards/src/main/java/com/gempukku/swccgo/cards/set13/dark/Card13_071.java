@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
 import java.util.Collections;
@@ -86,6 +87,10 @@ public class Card13_071 extends AbstractAlien {
                                                     ((playersTotalDestiny != null && (opponentsTotalDestiny == null || opponentsTotalDestiny < playersTotalDestiny)) ? opponent : null);
 
                                             if (loser != null) {
+                                                String winner = playerId.equals(loser) ? opponent : playerId;
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null && winner != null)
+                                                    listener.onFact(game, winner, "wager-win");
                                                 action.appendEffect(
                                                         new LoseForceEffect(action, loser, 1)
                                                 );

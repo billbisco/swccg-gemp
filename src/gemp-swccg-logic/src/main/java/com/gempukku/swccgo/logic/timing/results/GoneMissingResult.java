@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 public class GoneMissingResult extends EffectResult {
     private PhysicalCard _character;
     private boolean _wasCaptive;
+    private PhysicalCard _sourceCard;
 
     /**
      * Creates an effect result that is emitted when a character goes 'missing'.
@@ -30,6 +31,15 @@ public class GoneMissingResult extends EffectResult {
      */
     public PhysicalCard getMissingCharacter() {
         return _character;
+    }
+
+    public void setSourceCard(PhysicalCard sourceCard) {
+        _sourceCard = sourceCard;
+    }
+
+    /** The card that made the character missing, or null. */
+    public PhysicalCard getSourceCard() {
+        return _sourceCard;
     }
 
     /**
