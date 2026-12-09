@@ -4274,12 +4274,16 @@ var GempSwccgGameUI = Class.extend({
         if (achievementName == null || achievementName == "")
             achievementName = achievementId;
 
+        var metal = gameEvent.getAttribute("metal");
         this.achievementQueue.push({
             id: achievementId,
             name: achievementName,
             detail: this.achievementDetail(achievementId),
-            metal: gameEvent.getAttribute("metal")
+            metal: metal
         });
+        // Start the picture now, including the ones still waiting in line,
+        // so the later toasts are not still downloading when they appear.
+        this.preloadAchievementImage(this.achievementImageUrl(achievementId, metal));
 
         if (!(this.watchMode && !this.watchStarted))
             this.pumpAchievements();
@@ -4300,6 +4304,44 @@ var GempSwccgGameUI = Class.extend({
             return;
         this.achievementPumping = true;
         this.showNextAchievement();
+    },
+
+    preloadAchievementImage: function (url) {
+        if (url == null)
+            return;
+        if (this.achievementImageLoads == null)
+            this.achievementImageLoads = {};
+        if (this.achievementImageLoads[url] != null)
+            return;
+        var loadOnce = function () {
+            return new Promise(function (resolve) {
+                var img = new Image();
+                var settled = false;
+                var timer = setTimeout(function () { finish(false); }, 8000);
+                var finish = function (ok) {
+                    if (settled)
+                        return;
+                    settled = true;
+                    clearTimeout(timer);
+                    img.onload = null;
+                    img.onerror = null;
+                    if (!ok) {
+                        resolve(null);
+                        return;
+                    }
+                    var decoded = (img.decode ? img.decode() : Promise.resolve());
+                    decoded.then(function () { resolve(img); }, function () { resolve(img); });
+                };
+                img.onload = function () { finish(img.naturalWidth !== 0); };
+                img.onerror = function () { finish(false); };
+                img.src = url;
+                if (img.complete)
+                    finish(img.naturalWidth !== 0);
+            });
+        };
+        this.achievementImageLoads[url] = loadOnce().then(function (img) {
+            return img != null ? img : loadOnce();
+        });
     },
 
     achievementImageUrl: function (id, metal) {
@@ -4350,29 +4392,25 @@ var GempSwccgGameUI = Class.extend({
 
     prepareAchievementToast: function (item, ready) {
         var that = this;
+        var url = this.achievementImageUrl(item.id, item.metal);
+        var pending = (url != null && this.achievementImageLoads != null) ? this.achievementImageLoads[url] : null;
+        var mount = function (img) {
+            that.mountAchievementToast(item, img, ready);
+        };
+        if (pending != null && pending.then)
+            pending.then(mount, function () { mount(null); });
+        else
+            mount(null);
+    },
+
+    mountAchievementToast: function (item, preloaded, ready) {
+        var that = this;
         var plaque = $("<div class='achievement-plaque'></div>");
         var art = $("<div class='achievement-plaque-art'></div>");
-        var url = this.achievementImageUrl(item.id, item.metal);
-        var finished = false;
-        var finish = function () {
-            if (finished)
-                return;
-            finished = true;
-            ready(plaque);
-        };
-        if (url != null) {
-            var img = $("<img alt=''>");
-            img.bind("load", function () {
-                if (img[0].naturalWidth !== 0)
-                    img.addClass("achievement-plaque-img-ready");
-                finish();
-            });
-            img.bind("error", function () {
-                img.remove();
-                finish();
-            });
+        if (preloaded != null) {
+            var img = $(preloaded);
+            img.addClass("achievement-plaque-img-ready");
             art.append(img);
-            plaque.data("pendingImg", img);
         }
         plaque.append(art);
         var copy = $("<div class='achievement-plaque-copy'></div>");
@@ -4392,16 +4430,7 @@ var GempSwccgGameUI = Class.extend({
                 that.dismissAchievementToast(plaque);
             }
         });
-        var img = plaque.data("pendingImg");
-        if (img == null) {
-            finish();
-            return;
-        }
-        img.attr("src", url);
-        if (img[0].complete)
-            img.trigger(img[0].naturalWidth !== 0 ? "load" : "error");
-        else
-            setTimeout(finish, 2500);
+        ready(plaque);
     },
 
     revealAchievementToast: function (plaque) {
@@ -4437,6 +4466,9 @@ var GempSwccgGameUI = Class.extend({
                 this.style.transition = "none";
                 this.style.transform = "translateY(" + dy + "px)";
                 var el = this;
+                // Force the inverse position to paint. Without this read, the
+                // first bump jumps and only a later bump slides.
+                el.offsetHeight;
                 requestAnimationFrame(function () {
                     el.style.transition = "transform 0.28s ease-out";
                     el.style.transform = "";
