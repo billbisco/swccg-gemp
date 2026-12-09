@@ -4,7 +4,8 @@
 			$("#eventsMain").tabs().addClass("ui-tabs-vertical ui-helper-clearfix");
 			$("#event-tabs > ol > li").removeClass("ui-corner-top").addClass("ui-corner-left");
 
-			// Sub-tab indexes: 0 = calendar, 1 = leagues, 2 = tournaments.
+			// Sub-tab indexes: 0 = calendar, 1 = leagues, 2 = tournaments, 3 = championship.
+			var championship = new ChampionshipUI(GEMP_SERVER, $("#championshipLeagues"));
 			var calendar = null;
 
 			// Current Leagues / Current Tournaments: one header row per event, whose + Details button opens that
@@ -71,6 +72,7 @@
 				GempHallTabs.onReturn($("#events-calendar"), function () { calendar.refresh(); });
 				GempHallTabs.onReturn($("#eventLeagueList"), function () { leagueUI.refreshList(); });
 				GempHallTabs.onReturn($("#eventTournamentList"), function () { tourneyUI.refreshList(); });
+				GempHallTabs.onReturn($("#championshipLeagues"), function () { championship.refresh(); });
 			}
 		});
 </script>
@@ -81,6 +83,7 @@
 			<li><a href="#events-calendar">Calendar</a></li>
 			<li><a href="#events-leagues">Current Leagues</a></li>
 			<li><a href="#events-tournaments">Current Tournaments</a></li>
+			<li><a href="#events-championship">Championship</a></li>
 		</ol>
 	</div>
 	<div id="events-calendar">
@@ -111,6 +114,12 @@
 			<div id="eventTournamentList" class="event-list"></div>
 			<hr class="event-section-rule" />
 			<div id="tournamentHistory"></div>
+		</div>
+	</div>
+	<div id="events-championship">
+		<div class="article events-article">
+			<div class="event-tab-intro">Wins are the standings. Week 20 is filled from those standings. Play opens a private table for your opponent.</div>
+			<div id="championshipLeagues"></div>
 		</div>
 	</div>
 </div>

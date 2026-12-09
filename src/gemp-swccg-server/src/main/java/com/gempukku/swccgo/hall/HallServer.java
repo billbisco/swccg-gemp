@@ -1931,7 +1931,22 @@ public class HallServer extends AbstractServer {
         return blueprintId;
     }
 
+    /**
+     * Opens a private table for one published league game. The opponent is the only player who can join.
+     * The clock is 45 minutes a side and 5 minutes to act. When the game finishes, the pairing records the winner.
+     */
+    public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName,
+                                            String opponentName, String eventName, int pairingId) throws HallException {
+        AwaitingTable table = createNewTable(formatCode, player, deckName, false, opponentName,
+                true, null, false, null, null, false, true, new LinkedHashMap<String, String>());
+        table.setLeaguePairing(pairingId, eventName);
+        table.setGameTimer(HallGameTimer.LEAGUE);
+        return table;
+    }
+
     private String getTournamentName(AwaitingTable table) {
+        if (table.getLeagueEventName() != null)
+            return table.getLeagueEventName();
         String tournamentName = (table.getSwccgoFormat().isPlaytesting() ? "Playtesting" : "Casual");
         if (table.isPrivate())
             tournamentName += " (Private)";
@@ -2008,6 +2023,8 @@ public class HallServer extends AbstractServer {
                 mediator -> {
                     mediator.getGameState().setStartingCredits(awaitingTable.getStartingCredits());
                     mediator.setGameSetup(awaitingTable.getGameSetup());
+                    if (awaitingTable.getLeaguePairingId() != null)
+                        mediator.setLeaguePairingId(awaitingTable.getLeaguePairingId());
                 });
         awaitingTable.setStartedGameId(gameId);
         _awaitingTables.remove(tableId);

@@ -229,6 +229,33 @@ public class LongRunningEventService {
         reload();
     }
 
+    /**
+     * A finished league game. The same game id and winner a second time changes nothing.
+     * A cancelled game never calls this.
+     */
+    public void recordFinishedGame(int pairingId, int winnerId, int loserId, String gameId) {
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() == PairingState.PLAYED
+                && current.winnerId() != null && current.winnerId() == winnerId
+                && gameId != null && gameId.equals(current.gameId()))
+            return;
+        if (current.state() != PairingState.PUBLISHED)
+            throw new IllegalArgumentException("Pairing is " + current.state());
+        if (winnerId != current.playerA() && winnerId != current.playerB())
+            throw new IllegalArgumentException("Winner is not in this game");
+        int expectedLoser = winnerId == current.playerA() ? current.playerB() : current.playerA();
+        if (loserId != expectedLoser)
+            throw new IllegalArgumentException("Loser is not in this game");
+        repository.updatePairing(new EventPairing(
+                current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
+                current.windowStart(), current.windowEnd(), PairingState.PLAYED, gameId, winnerId,
+                RecordedBy.AUTO, current.reason(), current.lightPlayerId()));
+        audit(current.eventId(), "GEMP", "result", "played " + winnerId);
+        reload();
+    }
+
     public void recordResult(int pairingId, int winnerId, PairingState state, RecordedBy recordedBy, String actor) {
         if (state != PairingState.PLAYED && state != PairingState.FORFEIT)
             throw new IllegalArgumentException("Result must be played or forfeit");
@@ -268,6 +295,10 @@ public class LongRunningEventService {
 
     public LongRunningEvent event(int eventId) {
         return events.get(eventId);
+    }
+
+    public List<LongRunningEvent> events() {
+        return List.copyOf(events.values());
     }
 
     public List<EventLeg> legs(int eventId) {

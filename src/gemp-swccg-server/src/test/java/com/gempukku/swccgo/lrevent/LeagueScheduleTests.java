@@ -137,6 +137,38 @@ public class LeagueScheduleTests {
     }
 
     @Test
+    public void aFinishedGameRecordsTheWinnerOnce() {
+        MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
+        LongRunningEventService service = new LongRunningEventService(repository);
+        int eventId = service.createEvent("Players Championship", "", "[]", LeagueKind.CHAMPIONSHIP);
+        for (int player = 1; player <= 4; player++)
+            service.addParticipant(eventId, player, null);
+        service.publishChampionship(eventId, 0L);
+        EventPairing pairing = service.pairings(eventId).get(0);
+
+        service.recordFinishedGame(pairing.id(), pairing.playerA(), pairing.playerB(), "88");
+        service.recordFinishedGame(pairing.id(), pairing.playerA(), pairing.playerB(), "88");
+
+        LongRunningEventService restarted = new LongRunningEventService(repository);
+        assertEquals(PairingState.PLAYED, restarted.pairing(pairing.id()).state());
+        assertEquals(Integer.valueOf(pairing.playerA()), restarted.pairing(pairing.id()).winnerId());
+        assertEquals("88", restarted.pairing(pairing.id()).gameId());
+        assertEquals(1, restarted.standings(eventId).get(0).wins());
+        int results = 0;
+        for (EventAudit audit : restarted.audit(eventId)) {
+            if ("result".equals(audit.action()))
+                results++;
+        }
+        assertEquals(1, results);
+        try {
+            service.recordFinishedGame(pairing.id(), pairing.playerB(), pairing.playerA(), "89");
+            fail("second result");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("PLAYED"));
+        }
+    }
+
+    @Test
     public void weekTwentyFillsTheBlankWeekOnce() {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);

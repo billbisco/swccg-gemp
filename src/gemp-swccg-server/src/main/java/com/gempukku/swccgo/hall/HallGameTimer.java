@@ -6,6 +6,8 @@ package com.gempukku.swccgo.hall;
  */
 public enum HallGameTimer {
     DEFAULT("default", 45, 6, "Default (45m/6m)", "Default"),
+    /** Championship and Challenger games: 45 minutes a side, 5 minutes to act. Not offered on the casual hall form. */
+    LEAGUE("league", 45, 5, "League (45m/5m)", "League"),
     BLITZ("blitz", 25, 3, "Blitz! (25m/3m)", "Blitz"),
     WC("WC", 20, 10, "Championship (20m/10m)", "Championship"),
     SLOW("slow", 80, 10, "Slow (80m/10m)", "Slow"),
