@@ -2247,7 +2247,6 @@ var GempSwccgGameUI = Class.extend({
         if (this.animations != null && this.animations.updateFrozenAssetsLabels != null) {
             this.animations.updateFrozenAssetsLabels();
         }
-        this.positionAchievementPlaque();
     },
 
     startReplaySession: function (replayId) {
