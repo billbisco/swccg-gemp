@@ -17,6 +17,16 @@ public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
             _rows.putIfAbsent(key(award), award);
     }
 
+    @Override
+    public List<PlayerEarn> listForPlayer(int playerId) {
+        List<PlayerEarn> earns = new ArrayList<>();
+        for (AchievementAward award : _rows.values()) {
+            if (award.playerId() == playerId)
+                earns.add(new PlayerEarn(award.achievementId(), award.metal(), award.earnedAt(), award.eventKey(), null));
+        }
+        return earns;
+    }
+
     public List<AchievementAward> rows() {
         return new ArrayList<>(_rows.values());
     }

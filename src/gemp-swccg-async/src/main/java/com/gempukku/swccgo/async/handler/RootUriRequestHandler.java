@@ -32,6 +32,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final MerchantRequestHandler _merchantRequestHandler;
     private final ReplayRequestHandler _replayRequestHandler;
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
+    private final AchievementsRequestHandler _achievementsRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
     private final ServerStatsRequestHandler _serverStatsRequestHandler;
@@ -77,6 +78,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _merchantRequestHandler = new MerchantRequestHandler(context);
         _replayRequestHandler = new ReplayRequestHandler(context);
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
+        _achievementsRequestHandler = new AchievementsRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
         _serverStatsRequestHandler = new ServerStatsRequestHandler(context);
@@ -192,6 +194,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
             } else if (uri.startsWith(_serverContextPath + "replay")) {
                 _replayRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 6), request, context,
                         responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "achievements")) {
+                _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,
+                        context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "gameHistory")) {
                 _gameHistoryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 11), request,
                         context, responseWriter, remoteIp);

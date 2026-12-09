@@ -1,0 +1,107 @@
+package com.gempukku.swccgo.async.handler;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.gempukku.swccgo.achievements.AchievementAwardDAO;
+import com.gempukku.swccgo.achievements.AchievementBoard;
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.achievements.PlayerEarn;
+import com.gempukku.swccgo.async.HttpProcessingException;
+import com.gempukku.swccgo.async.ResponseWriter;
+import com.gempukku.swccgo.game.Player;
+import io.netty.handler.codec.http.HttpMethod;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.QueryStringDecoder;
+
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * GET /achievements[?player=Name]
+ * The logged-in player's board, or another player's board when {@code player} names them.
+ * Every catalog achievement is returned. An earn carries the replay id of that game when one was stored.
+ */
+public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
+    private final AchievementAwardDAO _awards;
+
+    public AchievementsRequestHandler(Map<Type, Object> context) {
+        super(context);
+        _awards = extractObject(context, AchievementAwardDAO.class);
+    }
+
+    @Override
+    public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
+        if ("".equals(uri) && request.method() == HttpMethod.GET)
+            getBoard(request, responseWriter);
+        else
+            responseWriter.writeError(404);
+    }
+
+    private void getBoard(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        Player viewer = getResourceOwnerSafely(request, null);
+        String requested = getQueryParameterSafely(query, "player");
+        Player owner = viewer;
+        if (requested != null && !requested.isEmpty() && !requested.equals(viewer.getName())) {
+            owner = _playerDao.getPlayer(requested);
+            if (owner == null)
+                throw new HttpProcessingException(404);
+        }
+
+        List<PlayerEarn> earns = _awards.listForPlayer(owner.getId());
+        List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.entries(), earns, owner.getName());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("player", owner.getName());
+        body.put("self", owner.getName().equals(viewer.getName()));
+        body.put("groups", groups(tiles));
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
+        List<Map<String, Object>> groups = new ArrayList<>();
+        Map<String, Object> current = null;
+        List<Map<String, Object>> currentTiles = null;
+        String currentName = null;
+        for (AchievementBoard.Tile tile : tiles) {
+            String name = tile.group() == null || tile.group().isEmpty() ? "Other" : tile.group();
+            if (!name.equals(currentName)) {
+                currentTiles = new ArrayList<>();
+                current = new LinkedHashMap<>();
+                current.put("name", name);
+                current.put("tiles", currentTiles);
+                groups.add(current);
+                currentName = name;
+            }
+            currentTiles.add(tileJson(tile));
+        }
+        return groups;
+    }
+
+    private static Map<String, Object> tileJson(AchievementBoard.Tile tile) {
+        Map<String, Object> json = new LinkedHashMap<>();
+        json.put("id", tile.id());
+        json.put("name", tile.name());
+        json.put("description", tile.description());
+        json.put("points", tile.points());
+        json.put("side", tile.side());
+        json.put("metal", tile.metal());
+        json.put("count", tile.count());
+        json.put("firstEarnedAt", tile.firstEarnedAt());
+        json.put("replay", tile.replay());
+        List<Map<String, Object>> earns = new ArrayList<>();
+        for (AchievementBoard.ShownEarn earn : tile.earns()) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("metal", earn.metal());
+            one.put("at", earn.earnedAt());
+            one.put("event", earn.eventKey());
+            one.put("replay", earn.replay());
+            earns.add(one);
+        }
+        json.put("earns", earns);
+        return json;
+    }
+}

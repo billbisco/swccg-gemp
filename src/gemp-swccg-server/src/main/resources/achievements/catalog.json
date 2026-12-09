@@ -1,254 +1,2033 @@
 [
-  {"id": "test-got-him", "name": "Got Him!", "points": 10},
-  {"id": "got-him", "name": "Got Him!", "points": 1},
-  {"id": "i-have-you-now", "name": "I Have You Now", "points": 3},
-  {"id": "intensify-forward-firepower", "name": "Intensify Forward Firepower", "points": 5},
-  {"id": "im-hit", "name": "I'm Hit!", "points": 1},
-  {"id": "i-cant-shake-him", "name": "I Can't Shake Him", "points": 1},
-  {"id": "ive-got-a-problem-here", "name": "I've Got A Problem Here", "points": 1},
-  {"id": "dont-get-cocky", "name": "Don't Get Cocky", "points": 1},
-  {"id": "the-force-is-strong-with-this-one", "name": "The Force Is Strong With This One", "points": 3},
-  {"id": "most-impressive", "name": "Most Impressive", "points": 5},
-  {"id": "seven", "name": "Seven", "points": 5},
-  {"id": "their-seven", "name": "Their Seven", "points": 1},
-  {"id": "three-battles", "name": "Three Battles", "points": 3},
-  {"id": "four-battles", "name": "Four Battles", "points": 5},
-  {"id": "blast-him", "name": "Blast Him!", "points": 3},
-  {"id": "blasted", "name": "Blasted", "points": 1},
-  {"id": "higher-total", "name": "Higher Total", "points": 3},
-  {"id": "lowest-total", "name": "Lowest Total", "points": 1},
-  {"id": "the-difference-is-5", "name": "The Difference Is 5", "points": 5},
-  {"id": "great-shot-kid", "name": "Great Shot, Kid", "points": 5},
-  {"id": "our-moment-of-triumph", "name": "Our Moment of Triumph", "points": 1},
-  {"id": "yee-haaa", "name": "Yee-haaa!", "points": 5},
-  {"id": "fully-armed-and-operational", "name": "Fully Armed and Operational", "points": 1},
-  {"id": "in-force", "name": "In Force", "points": 3},
-  {"id": "maul-strikes", "name": "Maul Strikes", "points": 5},
-  {"id": "no-match-for-a-sith", "name": "No Match For A Sith", "points": 1},
-  {"id": "no-ability", "name": "No Ability", "points": 5},
-  {"id": "they-had-none", "name": "They Had None", "points": 1},
-  {"id": "expendable", "name": "Expendable", "points": 3},
-  {"id": "eject", "name": "Eject", "points": 1},
-  {"id": "there-is-no-luck", "name": "There Is No Luck", "points": 3},
-  {"id": "hidden-weapons", "name": "Hidden Weapons", "points": 3},
-  {"id": "operate", "name": "Operate", "points": 3},
-  {"id": "the-chosen-one", "name": "The Chosen One", "points": 5},
-  {"id": "bad-aim", "name": "Bad Aim", "points": 1},
-  {"id": "theyre-lost", "name": "They're Lost", "points": 3},
-  {"id": "missed-me", "name": "Missed Me", "points": 1},
-  {"id": "your-powers-are-weak-old-man", "name": "Your Powers Are Weak, Old Man", "points": 1},
-  {"id": "dont-underestimate-the-force", "name": "Don't Underestimate The Force", "points": 3},
-  {"id": "the-power-of-the-force", "name": "The Power Of The Force", "points": 5},
-  {"id": "curse-my-metal-body", "name": "Curse My Metal Body", "points": 1},
-  {"id": "i-felt-a-great-disturbance", "name": "I Felt A Great Disturbance", "points": 1},
-  {"id": "suddenly-silenced", "name": "Suddenly Silenced", "points": 1},
-  {"id": "three-locations", "name": "Three Locations", "points": 1},
-  {"id": "five-locations", "name": "Five Locations", "points": 3},
-  {"id": "six-locations", "name": "Six Locations", "points": 5},
-  {"id": "drained-at-three", "name": "Drained At Three", "points": 1},
-  {"id": "drained-at-five", "name": "Drained At Five", "points": 1},
-  {"id": "drained-at-six", "name": "Drained At Six", "points": 1},
-  {"id": "not-this-fight", "name": "Not This Fight", "points": 3},
-  {"id": "they-slipped-away", "name": "They Slipped Away", "points": 1},
-  {"id": "survival-training", "name": "Survival Training", "points": 3},
-  {"id": "nobody-knows-where-he-is", "name": "Nobody Knows Where He Is", "points": 1},
-  {"id": "no-warning", "name": "No Warning", "points": 3},
-  {"id": "caught-in-the-rocks", "name": "Caught In The Rocks", "points": 1},
-  {"id": "ill-see-you-in-hell", "name": "I'll See You In Hell", "points": 3},
-  {"id": "left-out-in-the-cold", "name": "Left Out In The Cold", "points": 1},
-  {"id": "teeth-of-the-wind", "name": "Teeth Of The Wind", "points": 3},
-  {"id": "lost-in-the-jundland", "name": "Lost In The Jundland", "points": 1},
-  {"id": "eaten-by-the-snake", "name": "Eaten By The Snake", "points": 3},
-  {"id": "the-host", "name": "The Host", "points": 1},
-  {"id": "swallowed", "name": "Swallowed", "points": 3},
-  {"id": "eaten", "name": "Eaten", "points": 1},
-  {"id": "disarmed", "name": "Disarmed", "points": 3},
-  {"id": "negola-dewaghi-wooldugger", "name": "Negola Dewaghi Wooldugger", "points": 1},
-  {"id": "it-could-be-worse", "name": "It Could Be Worse", "points": 3},
-  {"id": "its-worse", "name": "It's Worse", "points": 3},
-  {"id": "it-soon-was", "name": "It Soon Was", "points": 1},
-  {"id": "millions-of-voices", "name": "Millions Of Voices", "points": 5},
-  {"id": "never-for-attack", "name": "Never For Attack", "points": 5},
-  {"id": "the-dark-side-are-they", "name": "The Dark Side Are They", "points": 5},
-  {"id": "consume-you-it-will", "name": "Consume You It Will", "points": 1},
-  {"id": "numbers", "name": "Numbers", "points": 5},
-  {"id": "the-possibility", "name": "The Possibility", "points": 1},
-  {"id": "lost-in-the-shuffle", "name": "Lost In The Shuffle", "points": 3},
-  {"id": "it-never-fired", "name": "It Never Fired", "points": 1},
-  {"id": "atrocity", "name": "Atrocity", "points": 3},
-  {"id": "the-broadcast", "name": "The Broadcast", "points": 1},
-  {"id": "the-dragon", "name": "The Dragon", "points": 5},
-  {"id": "dragon-bones", "name": "Dragon Bones", "points": 1},
-  {"id": "i-find-your-lack-of-faith-disturbing", "name": "I Find Your Lack Of Faith Disturbing", "points": 5},
-  {"id": "hkk", "name": "—Hkk!", "points": 1},
-  {"id": "take-her-away", "name": "Take Her Away", "points": 3},
-  {"id": "a-traitor", "name": "A Traitor", "points": 1},
-  {"id": "hes-all-yours-bounty-hunter", "name": "He's All Yours, Bounty Hunter", "points": 5},
-  {"id": "the-price-on-your-head", "name": "The Price On Your Head", "points": 1},
-  {"id": "undercover", "name": "Undercover", "points": 1},
-  {"id": "break-cover", "name": "Break Cover", "points": 3},
-  {"id": "blown-cover", "name": "Blown Cover", "points": 1},
-  {"id": "wookiee-strangle", "name": "Wookiee Strangle", "points": 5},
-  {"id": "three-captives", "name": "Three Captives", "points": 3},
-  {"id": "five-captives", "name": "Five Captives", "points": 5},
-  {"id": "three-of-yours", "name": "Three Of Yours", "points": 1},
-  {"id": "five-of-yours", "name": "Five Of Yours", "points": 1},
-  {"id": "captive-fury", "name": "Captive Fury", "points": 5},
-  {"id": "they-rose", "name": "They Rose", "points": 1},
-  {"id": "human-shield", "name": "Human Shield", "points": 3},
-  {"id": "in-front", "name": "In Front", "points": 1},
-  {"id": "mindscan", "name": "Mindscan", "points": 3},
-  {"id": "waiting-for-you", "name": "Waiting For You", "points": 3},
-  {"id": "taken-by-maul", "name": "Taken By Maul", "points": 5},
-  {"id": "amidala-captured", "name": "Amidala Captured", "points": 1},
-  {"id": "gone", "name": "Gone", "points": 5},
-  {"id": "no-longer-on-the-table", "name": "No Longer On The Table", "points": 1},
-  {"id": "full-power-of-the-dark-side", "name": "Full Power Of The Dark Side", "points": 1},
-  {"id": "you-will-be-destroyed", "name": "You Will Be Destroyed", "points": 5},
-  {"id": "stay-on-target", "name": "Stay On Target", "points": 3},
-  {"id": "pull-up", "name": "Pull Up", "points": 1},
-  {"id": "fast-enough-for-you", "name": "Fast Enough For You", "points": 5},
-  {"id": "the-spice-mines", "name": "The Spice Mines", "points": 1},
-  {"id": "rycars-run", "name": "Rycar's Run", "points": 5},
-  {"id": "they-made-the-run", "name": "They Made The Run", "points": 1},
-  {"id": "they-do-not-concern-me", "name": "They Do Not Concern Me", "points": 3},
-  {"id": "lost-in-the-field", "name": "Lost In The Field", "points": 1},
-  {"id": "ion-control", "name": "Ion Control", "points": 3},
-  {"id": "disabled", "name": "Disabled", "points": 1},
-  {"id": "crashed", "name": "Crashed", "points": 3},
-  {"id": "downed", "name": "Downed", "points": 1},
-  {"id": "collapsed", "name": "Collapsed", "points": 5},
-  {"id": "bombing-run", "name": "Bombing Run", "points": 5},
-  {"id": "revolution", "name": "Revolution", "points": 3},
-  {"id": "turned-around", "name": "Turned Around", "points": 1},
-  {"id": "location-location-location", "name": "Location, Location, Location", "points": 3},
-  {"id": "system-after-system", "name": "System After System", "points": 5},
-  {"id": "they-built-it", "name": "They Built It", "points": 1},
-  {"id": "picked-up", "name": "Picked Up", "points": 3},
-  {"id": "new-order", "name": "New Order", "points": 3},
-  {"id": "laser-cannon", "name": "Laser Cannon", "points": 1},
-  {"id": "aboard", "name": "Aboard", "points": 1},
-  {"id": "tractor-beam", "name": "Tractor Beam", "points": 5},
-  {"id": "caught-in-the-beam", "name": "Caught In The Beam", "points": 1},
-  {"id": "squadron", "name": "Squadron", "points": 3},
-  {"id": "docking-bay", "name": "Docking Bay", "points": 3},
-  {"id": "forfeit-zero", "name": "Forfeit Zero", "points": 3},
-  {"id": "i-did-it", "name": "I Did It!", "points": 5},
-  {"id": "youre-bantha-fodder", "name": "You're Bantha Fodder", "points": 1},
-  {"id": "its-skywalker", "name": "It's Skywalker", "points": 3},
-  {"id": "keep-firing", "name": "Keep Firing", "points": 3},
-  {"id": "i-sense-something", "name": "I Sense Something", "points": 3},
-  {"id": "strong-influence", "name": "Strong Influence", "points": 3},
-  {"id": "the-weak-minded", "name": "The Weak-Minded", "points": 1},
-  {"id": "a-presence-ive-not-felt-since", "name": "A Presence I've Not Felt Since", "points": 1},
-  {"id": "i-am-altering-the-deal", "name": "I Am Altering The Deal", "points": 1},
-  {"id": "loyal-beast", "name": "Loyal Beast", "points": 3},
-  {"id": "spared", "name": "Spared", "points": 1},
-  {"id": "i-have-a-bad-feeling-about-this", "name": "I Have A Bad Feeling About This", "points": 3},
-  {"id": "deflected", "name": "Deflected", "points": 1},
-  {"id": "he-made-a-fair-move", "name": "He Made A Fair Move", "points": 3},
-  {"id": "hhhhrrrrr-ghh", "name": "Hhhhrrrrr-ghh!", "points": 1},
-  {"id": "lucky", "name": "Lucky", "points": 3},
-  {"id": "gamblers-luck", "name": "Gambler's Luck", "points": 5},
-  {"id": "wild-card", "name": "Wild Card", "points": 3},
-  {"id": "cheater", "name": "Cheater", "points": 3},
-  {"id": "bad-luck", "name": "Bad Luck", "points": 1},
-  {"id": "gamblers-folly", "name": "Gambler's Folly", "points": 1},
-  {"id": "the-wager", "name": "The Wager", "points": 3},
-  {"id": "the-house", "name": "The House", "points": 1},
-  {"id": "incoming", "name": "Incoming", "points": 3},
-  {"id": "they-reacted", "name": "They Reacted", "points": 1},
-  {"id": "full-response", "name": "Full Response", "points": 5},
-  {"id": "grabbed", "name": "Grabbed", "points": 1},
-  {"id": "grabbed-from-you", "name": "Grabbed From You", "points": 1},
-  {"id": "three-grabs", "name": "Three Grabs", "points": 3},
-  {"id": "stolen", "name": "Stolen", "points": 3},
-  {"id": "taken", "name": "Taken", "points": 1},
-  {"id": "three-down", "name": "Three Down", "points": 3},
-  {"id": "no-one-on-board", "name": "No One On Board", "points": 3},
-  {"id": "vul-tazaene", "name": "Vul Tazaene", "points": 3},
-  {"id": "vul-tazaene-superstar", "name": "Vul Tazaene: Superstar", "points": 5},
-  {"id": "rennek", "name": "Rennek", "points": 3},
-  {"id": "that-power", "name": "That Power", "points": 1},
-  {"id": "celebration", "name": "Celebration", "points": 3},
-  {"id": "their-party", "name": "Their Party", "points": 1},
-  {"id": "occupation", "name": "Occupation", "points": 3},
-  {"id": "occupied", "name": "Occupied", "points": 1},
-  {"id": "im-with-you-too", "name": "I'm With You Too", "points": 5},
-  {"id": "their-chain", "name": "Their Chain", "points": 1},
-  {"id": "shields-up", "name": "Shields Up", "points": 1},
-  {"id": "majority", "name": "Majority", "points": 3},
-  {"id": "their-majority", "name": "Their Majority", "points": 1},
-  {"id": "the-council", "name": "The Council", "points": 5},
-  {"id": "their-council", "name": "Their Council", "points": 1},
-  {"id": "base-one-is-gone", "name": "Base One Is Gone", "points": 1},
-  {"id": "no-escape-this-time", "name": "No Escape This Time", "points": 1},
-  {"id": "imperial-troops-have-entered-the-base", "name": "Imperial Troops Have Entered the Base", "points": 1},
-  {"id": "more-powerful-than-you-can-imagine", "name": "More Powerful Than You Can Imagine", "points": 1},
-  {"id": "full-of-surprises", "name": "Full of Surprises", "points": 5},
-  {"id": "noooooooooooo", "name": "NOOOOOOOOOOOO!", "points": 3},
-  {"id": "i-know", "name": "I Know", "points": 1},
-  {"id": "size-matters-not", "name": "Size Matters Not", "points": 5},
-  {"id": "this-deal-is-getting-worse-all-the-time", "name": "This Deal Is Getting Worse All the Time", "points": 1},
-  {"id": "here-goes-nothing", "name": "Here Goes Nothing", "points": 5},
-  {"id": "you-may-fire-when-ready", "name": "You May Fire When Ready", "points": 5},
-  {"id": "the-rebels-are-there", "name": "The Rebels Are There", "points": 5},
-  {"id": "the-shield-will-be-down-in-moments", "name": "The Shield Will Be Down in Moments", "points": 5},
-  {"id": "now-i-am-the-master", "name": "Now I Am the Master", "points": 3},
-  {"id": "obi-wan-has-taught-you-well", "name": "Obi-Wan Has Taught You Well", "points": 1},
-  {"id": "it-is-your-destiny", "name": "It Is Your Destiny", "points": 10},
-  {"id": "hes-no-good-to-me-dead", "name": "He's No Good to Me Dead", "points": 3},
-  {"id": "must-not-become-a-jedi", "name": "Must Not Become a Jedi", "points": 1},
-  {"id": "pray-i-dont-alter-it-any-further", "name": "Pray I Don't Alter It Any Further", "points": 5},
-  {"id": "bring-my-shuttle", "name": "Bring My Shuttle", "points": 1},
-  {"id": "more-dangerous-than-you-realize", "name": "More Dangerous Than You Realize", "points": 5},
-  {"id": "systems-will-slip-through-your-fingers", "name": "Systems Will Slip Through Your Fingers", "points": 5},
-  {"id": "liberation", "name": "Liberation", "points": 5},
-  {"id": "save-you-it-can", "name": "Save You It Can", "points": 5},
-  {"id": "sometimes-i-amaze-even-myself", "name": "Sometimes I Amaze Even Myself", "points": 5},
-  {"id": "garrison-destroyed", "name": "Garrison Destroyed", "points": 5},
-  {"id": "independent-operation", "name": "Independent Operation", "points": 5},
-  {"id": "or-be-destroyed", "name": "Or Be Destroyed", "points": 5},
-  {"id": "there-will-be-no-bargain", "name": "There Will Be No Bargain", "points": 1},
-  {"id": "oona-ah", "name": "Oona, ah! Oooh la toova!", "points": 5},
-  {"id": "thousand-year-lunch", "name": "Thousand-Year Lunch", "points": 1},
-  {"id": "strangle", "name": "Strangle", "points": 3},
-  {"id": "first-chance-to-escape", "name": "First Chance to Escape", "points": 5},
-  {"id": "move-move-move", "name": "Move! Move! Move!", "points": 5},
-  {"id": "carbon-chamber-testing", "name": "Carbon Chamber Testing", "points": 5},
-  {"id": "hunt-down-and-destroy-the-jedi", "name": "Hunt Down And Destroy The Jedi", "points": 5},
-  {"id": "imperial-occupation", "name": "Imperial Occupation", "points": 5},
-  {"id": "isb-operations", "name": "ISB Operations", "points": 5},
-  {"id": "ralltiir-operations", "name": "Ralltiir Operations", "points": 5},
-  {"id": "endor-operations", "name": "Endor Operations", "points": 5},
-  {"id": "this-deal-is-getting-worse-all-the-time-ds", "name": "This Deal Is Getting Worse All The Time", "points": 5},
-  {"id": "court-of-the-vile-gangster", "name": "Court Of The Vile Gangster", "points": 5},
-  {"id": "boscka", "name": "Boscka!", "points": 5},
-  {"id": "malakili-weeps", "name": "Malakili Weeps", "points": 1},
-  {"id": "all-powerful-sarlacc", "name": "All-Powerful Sarlacc", "points": 5},
-  {"id": "aacccck", "name": "Aacccck!", "points": 1},
-  {"id": "off-the-chain", "name": "Off the Chain", "points": 1},
-  {"id": "the-shield-is-down", "name": "The Shield Is Down", "points": 1},
-  {"id": "you-were-right", "name": "You Were Right", "points": 10},
-  {"id": "i-can-save-him", "name": "I Can Save Him", "points": 5},
-  {"id": "one-in-a-million", "name": "One In A Million", "points": 5},
-  {"id": "tell-your-sister", "name": "Tell Your Sister", "points": 3},
-  {"id": "take-your-fathers-place", "name": "Take Your Father's Place", "points": 5},
-  {"id": "the-ultimate-power-in-the-universe", "name": "The Ultimate Power In The Universe", "points": 5},
-  {"id": "no-love-for-the-empire", "name": "No Love For The Empire", "points": 5},
-  {"id": "fearless-and-inventive", "name": "Fearless And Inventive", "points": 5},
-  {"id": "this-place-can-be-a-little-rough", "name": "This Place Can Be A Little Rough", "points": 5},
-  {"id": "vengeance-of-the-dark-prince", "name": "Vengeance Of The Dark Prince", "points": 5},
-  {"id": "now-this-is-podracing", "name": "Now This Is Podracing!", "points": 5},
-  {"id": "they-all-broke-ed", "name": "They All Broke-ed", "points": 1},
-  {"id": "sanity-and-compassion", "name": "Sanity And Compassion", "points": 5},
-  {"id": "well-need-a-new-one", "name": "We'll Need A New One", "points": 5},
-  {"id": "duel-of-the-fates", "name": "Duel Of The Fates", "points": 5},
-  {"id": "they-will-be-lost-and-confused", "name": "They Will Be Lost And Confused", "points": 5},
-  {"id": "i-will-make-it-legal", "name": "I Will Make It Legal", "points": 5},
-  {"id": "youre-a-slave", "name": "You're A Slave?", "points": 5},
-  {"id": "at-last-we-will-have-revenge", "name": "At Last We Will Have Revenge", "points": 5},
-  {"id": "in-complete-control", "name": "In Complete Control", "points": 5},
-  {"id": "i-am-a-jedi", "name": "I Am A Jedi", "points": 5},
-  {"id": "young-fool", "name": "Young Fool", "points": 1}
+  {
+    "id": "got-him",
+    "name": "Got Him!",
+    "description": "You do 10 or more battle damage in one battle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "i-have-you-now",
+    "name": "I Have You Now",
+    "description": "You do 20 or more battle damage in one battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "intensify-forward-firepower",
+    "name": "Intensify Forward Firepower",
+    "description": "You do 30 or more battle damage in one battle.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "im-hit",
+    "name": "I'm Hit!",
+    "description": "You take 10 or more battle damage in one battle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "i-cant-shake-him",
+    "name": "I Can't Shake Him",
+    "description": "You take 20 or more battle damage in one battle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "ive-got-a-problem-here",
+    "name": "I've Got A Problem Here",
+    "description": "You take 30 or more battle damage in one battle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "dont-get-cocky",
+    "name": "Don't Get Cocky",
+    "description": "You draw 3 battle destiny in one battle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "the-force-is-strong-with-this-one",
+    "name": "The Force Is Strong With This One",
+    "description": "You draw 4 battle destiny in one battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "most-impressive",
+    "name": "Most Impressive",
+    "description": "You draw 5 battle destiny in one battle.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "seven",
+    "name": "Seven",
+    "description": "You draw a battle destiny of 7.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "their-seven",
+    "name": "Their Seven",
+    "description": "An opponent draws a battle destiny of 7 against you.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "there-is-no-luck",
+    "name": "There Is No Luck",
+    "description": "You use a card or an ability number instead of drawing a destiny.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "expendable",
+    "name": "Expendable",
+    "description": "An opponent's character is lost to attrition in a battle with you.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "eject",
+    "name": "Eject",
+    "description": "Your character is lost to attrition.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "no-ability",
+    "name": "No Ability",
+    "description": "You win a battle in which your total ability is 0.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "they-had-none",
+    "name": "They Had None",
+    "description": "An opponent wins a battle with you in which their total ability is 0.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "in-force",
+    "name": "In Force",
+    "description": "You have 3 copies of the same non-unique card in one battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "three-battles",
+    "name": "Three Battles",
+    "description": "You start 3 battles in one turn.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "four-battles",
+    "name": "Four Battles",
+    "description": "You start 4 battles in one turn.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "blast-him",
+    "name": "Blast Him!",
+    "description": "Your weapon hits a character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "blasted",
+    "name": "Blasted",
+    "description": "Your character is hit by a weapon.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "operate",
+    "name": "Operate",
+    "description": "A character that was just hit is lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "bad-aim",
+    "name": "Bad Aim",
+    "description": "Your Sniper or Sorry About The Mess misses.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "theyre-lost",
+    "name": "They're Lost",
+    "description": "Your Sniper or Sorry About The Mess hits an opponent's character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "missed-me",
+    "name": "Missed Me",
+    "description": "An opponent's Sniper or Sorry About The Mess misses your character.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "hidden-weapons",
+    "name": "Hidden Weapons",
+    "description": "You resolve Hidden Weapons.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "higher-total",
+    "name": "Higher Total",
+    "description": "You win lightsaber combat.",
+    "points": 3,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "lowest-total",
+    "name": "Lowest Total",
+    "description": "You lose lightsaber combat.",
+    "points": 1,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "the-difference-is-5",
+    "name": "The Difference Is 5",
+    "description": "You win lightsaber combat by 5 or more, and the losing character is lost.",
+    "points": 5,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "maul-strikes",
+    "name": "Maul Strikes",
+    "description": "Your Maul wins a duel.",
+    "points": 5,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "no-match-for-a-sith",
+    "name": "No Match For A Sith",
+    "description": "Your character loses a duel to Maul.",
+    "points": 1,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "the-chosen-one",
+    "name": "The Chosen One",
+    "description": "Your Darth Maul's Demise places Maul out of play.",
+    "points": 5,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Generic"
+  },
+  {
+    "id": "more-powerful-than-you-can-imagine",
+    "name": "More Powerful Than You Can Imagine",
+    "description": "Your Obi-Wan loses an Epic Duel.",
+    "points": 1,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Light Side"
+  },
+  {
+    "id": "full-of-surprises",
+    "name": "Full of Surprises",
+    "description": "You win an Epic Duel against Vader.",
+    "points": 5,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Light Side"
+  },
+  {
+    "id": "now-i-am-the-master",
+    "name": "Now I Am the Master",
+    "description": "You win an Epic Duel against Obi-Wan.",
+    "points": 3,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Dark Side"
+  },
+  {
+    "id": "obi-wan-has-taught-you-well",
+    "name": "Obi-Wan Has Taught You Well",
+    "description": "Your Vader loses an Epic Duel.",
+    "points": 1,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Dark Side"
+  },
+  {
+    "id": "your-powers-are-weak-old-man",
+    "name": "Your Powers Are Weak, Old Man",
+    "description": "You complete a Force drain of 3 or more.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "dont-underestimate-the-force",
+    "name": "Don't Underestimate The Force",
+    "description": "You complete a Force drain of 5 or more.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-power-of-the-force",
+    "name": "The Power Of The Force",
+    "description": "You complete a Force drain of 6 or more.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "curse-my-metal-body",
+    "name": "Curse My Metal Body",
+    "description": "An opponent completes a Force drain of 3 or more against you.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "i-felt-a-great-disturbance",
+    "name": "I Felt A Great Disturbance",
+    "description": "An opponent completes a Force drain of 5 or more against you.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "suddenly-silenced",
+    "name": "Suddenly Silenced",
+    "description": "An opponent completes a Force drain of 6 or more against you.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "three-locations",
+    "name": "Three Locations",
+    "description": "You Force drain at 3 different locations in one turn.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "five-locations",
+    "name": "Five Locations",
+    "description": "You Force drain at 5 different locations in one turn.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "six-locations",
+    "name": "Six Locations",
+    "description": "You Force drain at 6 different locations in one turn.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "drained-at-three",
+    "name": "Drained At Three",
+    "description": "An opponent Force drains you at 3 different locations in one turn.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "drained-at-five",
+    "name": "Drained At Five",
+    "description": "An opponent Force drains you at 5 different locations in one turn.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "drained-at-six",
+    "name": "Drained At Six",
+    "description": "An opponent Force drains you at 6 different locations in one turn.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "not-this-fight",
+    "name": "Not This Fight",
+    "description": "You cancel a battle, or you hide from a battle.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "they-slipped-away",
+    "name": "They Slipped Away",
+    "description": "An opponent cancels a battle with you, or hides from a battle with you.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "it-could-be-worse",
+    "name": "It Could Be Worse",
+    "description": "You reduce a Force loss with It Could Be Worse.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "its-worse",
+    "name": "It's Worse",
+    "description": "Your It's Worse cancels It Could Be Worse, or raises Force an opponent loses from a battle.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "it-soon-was",
+    "name": "It Soon Was",
+    "description": "Opponent's It's Worse cancels your It Could Be Worse, or raises Force you lose.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "millions-of-voices",
+    "name": "Millions Of Voices",
+    "description": "Your A Disturbance In The Force or your A Tremor In The Force resolves.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "never-for-attack",
+    "name": "Never For Attack",
+    "description": "Your Knowledge And Defense resolves.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-dark-side-are-they",
+    "name": "The Dark Side Are They",
+    "description": "Your Anger, Fear, Aggression resolves.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "consume-you-it-will",
+    "name": "Consume You It Will",
+    "description": "Opponent's Anger, Fear, Aggression resolves against you.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "numbers",
+    "name": "Numbers",
+    "description": "Opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-possibility",
+    "name": "The Possibility",
+    "description": "You lose Force to Never Tell Me The Odds or 3,720 To 1.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "lost-in-the-shuffle",
+    "name": "Lost In The Shuffle",
+    "description": "You cancel an opponent's insert card.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "it-never-fired",
+    "name": "It Never Fired",
+    "description": "Your insert card is canceled.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "atrocity",
+    "name": "Atrocity",
+    "description": "An opponent loses Force to your Imperial Atrocity or your Imperial Propaganda.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-broadcast",
+    "name": "The Broadcast",
+    "description": "You lose Force to an opponent's Imperial Atrocity or Imperial Propaganda.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "survival-training",
+    "name": "Survival Training",
+    "description": "You make an opponent's character missing.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "nobody-knows-where-he-is",
+    "name": "Nobody Knows Where He Is",
+    "description": "Your character is missing.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "no-warning",
+    "name": "No Warning",
+    "description": "Your Gravel Storm loses an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "caught-in-the-rocks",
+    "name": "Caught In The Rocks",
+    "description": "Your character is lost to Gravel Storm.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "ill-see-you-in-hell",
+    "name": "I'll See You In Hell",
+    "description": "Your Ice Storm makes an opponent's character missing.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "left-out-in-the-cold",
+    "name": "Left Out In The Cold",
+    "description": "Your character is missing because of an Ice Storm.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "teeth-of-the-wind",
+    "name": "Teeth Of The Wind",
+    "description": "Your Sandwhirl makes an opponent's character missing.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "lost-in-the-jundland",
+    "name": "Lost In The Jundland",
+    "description": "Your character is missing because of a Sandwhirl.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "eaten-by-the-snake",
+    "name": "Eaten By The Snake",
+    "description": "Your Vine Snake eats an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "the-host",
+    "name": "The Host",
+    "description": "Your character is eaten by a Vine Snake.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "swallowed",
+    "name": "Swallowed",
+    "description": "Your creature eats an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "eaten",
+    "name": "Eaten",
+    "description": "Your character is eaten by a creature.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "the-dragon",
+    "name": "The Dragon",
+    "description": "You defeat a Krayt Dragon.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "dragon-bones",
+    "name": "Dragon Bones",
+    "description": "Your Krayt Dragon is defeated.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "i-find-your-lack-of-faith-disturbing",
+    "name": "I Find Your Lack Of Faith Disturbing",
+    "description": "Your Vader chokes a character.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "hkk",
+    "name": "—Hkk!",
+    "description": "Your character is choked by an opponent's Vader.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "disarmed",
+    "name": "Disarmed",
+    "description": "You Disarm an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "negola-dewaghi-wooldugger",
+    "name": "Negola Dewaghi Wooldugger",
+    "description": "Your character is Disarmed.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "take-her-away",
+    "name": "Take Her Away",
+    "description": "You capture an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "a-traitor",
+    "name": "A Traitor",
+    "description": "Your character is captured.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "hes-all-yours-bounty-hunter",
+    "name": "He's All Yours, Bounty Hunter",
+    "description": "A bounty on an opponent's character resolves for you.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "the-price-on-your-head",
+    "name": "The Price On Your Head",
+    "description": "A bounty on your character resolves for an opponent.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "undercover",
+    "name": "Undercover",
+    "description": "You put a spy Undercover.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "break-cover",
+    "name": "Break Cover",
+    "description": "You break cover.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "blown-cover",
+    "name": "Blown Cover",
+    "description": "Your spy's cover is broken.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "wookiee-strangle",
+    "name": "Wookiee Strangle",
+    "description": "Your Wookiee Strangle loses an opponent's character.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "three-captives",
+    "name": "Three Captives",
+    "description": "You have 3 captives at once.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "five-captives",
+    "name": "Five Captives",
+    "description": "You have 5 captives at once.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "three-of-yours",
+    "name": "Three Of Yours",
+    "description": "An opponent has 3 of your characters captive at once.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "five-of-yours",
+    "name": "Five Of Yours",
+    "description": "An opponent has 5 of your characters captive at once.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "captive-fury",
+    "name": "Captive Fury",
+    "description": "Your Captive Fury lets one of your captives battle.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "they-rose",
+    "name": "They Rose",
+    "description": "An opponent's captive battles you because of Captive Fury.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "human-shield",
+    "name": "Human Shield",
+    "description": "Your Human Shield puts a hit on a captive, or you forfeit a captive with it.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "in-front",
+    "name": "In Front",
+    "description": "An opponent's Human Shield turns your weapon hit onto a captive.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "mindscan",
+    "name": "Mindscan",
+    "description": "Your Bane Malar mindscans an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "waiting-for-you",
+    "name": "Waiting For You",
+    "description": "Your Greedo threatens a smuggler.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "taken-by-maul",
+    "name": "Taken By Maul",
+    "description": "Your Maul captures Amidala.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "amidala-captured",
+    "name": "Amidala Captured",
+    "description": "Your Amidala is captured by Maul.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "gone",
+    "name": "Gone",
+    "description": "You place an opponent's character out of play.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "no-longer-on-the-table",
+    "name": "No Longer On The Table",
+    "description": "Your character is placed out of play.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "full-power-of-the-dark-side",
+    "name": "Full Power Of The Dark Side",
+    "description": "Your Force Lightning targets one of your characters.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "you-will-be-destroyed",
+    "name": "You Will Be Destroyed",
+    "description": "Your Force Lightning makes an opponent's character lost.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "noooooooooooo",
+    "name": "NOOOOOOOOOOOO!",
+    "description": "Your Luke is crossed to the Dark Side in an Epic Duel.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "i-know",
+    "name": "I Know",
+    "description": "One of your characters is frozen in carbonite.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "there-will-be-no-bargain",
+    "name": "There Will Be No Bargain",
+    "description": "Your character is eaten by Opponent's Rancor.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "oona-ah",
+    "name": "Oona, ah! Oooh la toova!",
+    "description": "Opponent's Rancor is lost.",
+    "points": 5,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "thousand-year-lunch",
+    "name": "Thousand-Year Lunch",
+    "description": "Your character is eaten by Opponent's Sarlacc.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "strangle",
+    "name": "Strangle",
+    "description": "Your Strangle causes Opponent's escort to be lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "first-chance-to-escape",
+    "name": "First Chance to Escape",
+    "description": "Your Princess Leia Organa is released.",
+    "points": 5,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "you-were-right",
+    "name": "You Were Right",
+    "description": "Opponent's Vader crosses to the Light Side.",
+    "points": 10,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "it-is-your-destiny",
+    "name": "It Is Your Destiny",
+    "description": "Luke loses an Epic Duel and is crossed to your side.",
+    "points": 10,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "hes-no-good-to-me-dead",
+    "name": "He's No Good to Me Dead",
+    "description": "You freeze a character in carbonite.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "boscka",
+    "name": "Boscka!",
+    "description": "Your Rancor eats Opponent's character.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "malakili-weeps",
+    "name": "Malakili Weeps",
+    "description": "Your Rancor is lost.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "all-powerful-sarlacc",
+    "name": "All-Powerful Sarlacc",
+    "description": "Your Sarlacc eats Opponent's character.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "aacccck",
+    "name": "Aacccck!",
+    "description": "Your escort is lost to Opponent's Strangle.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "off-the-chain",
+    "name": "Off the Chain",
+    "description": "Your captive Princess Leia Organa is released.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "tell-your-sister",
+    "name": "Tell Your Sister",
+    "description": "Your Vader crosses to the Light Side.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "stay-on-target",
+    "name": "Stay On Target",
+    "description": "You make an Attack Run.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "pull-up",
+    "name": "Pull Up",
+    "description": "Your starfighter is lost in the trench during an Attack Run.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "fast-enough-for-you",
+    "name": "Fast Enough For You",
+    "description": "You complete a Kessel Run and retrieve Force.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "the-spice-mines",
+    "name": "The Spice Mines",
+    "description": "Your starship is lost on a Kessel Run.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "rycars-run",
+    "name": "Rycar's Run",
+    "description": "You complete Rycar's Run and retrieve Force.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "they-made-the-run",
+    "name": "They Made The Run",
+    "description": "An opponent completes Rycar's Run and retrieves Force.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "they-do-not-concern-me",
+    "name": "They Do Not Concern Me",
+    "description": "An opponent's starship is lost to asteroid destiny.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "lost-in-the-field",
+    "name": "Lost In The Field",
+    "description": "Your starship is lost to asteroid destiny.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "ion-control",
+    "name": "Ion Control",
+    "description": "Your Ion Cannon hits a starship.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "disabled",
+    "name": "Disabled",
+    "description": "Your starship is hit by an Ion Cannon.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "crashed",
+    "name": "Crashed",
+    "description": "You crash an opponent's vehicle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "downed",
+    "name": "Downed",
+    "description": "Your vehicle is crashed.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "collapsed",
+    "name": "Collapsed",
+    "description": "Your Proton Bombs collapse an interior site.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "bombing-run",
+    "name": "Bombing Run",
+    "description": "You win a battle at a Bombing Run.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "revolution",
+    "name": "Revolution",
+    "description": "You rotate a location with Revolution.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "turned-around",
+    "name": "Turned Around",
+    "description": "Your location is rotated by Revolution.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "location-location-location",
+    "name": "Location, Location, Location",
+    "description": "You deploy 3 locations in one turn.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "system-after-system",
+    "name": "System After System",
+    "description": "You deploy 5 locations in one turn.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "they-built-it",
+    "name": "They Built It",
+    "description": "An opponent deploys 3 or more locations in one turn.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "picked-up",
+    "name": "Picked Up",
+    "description": "Your mouse droid picks up an opponent's Utinni Effect.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "new-order",
+    "name": "New Order",
+    "description": "You change the order of the sites on the table.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "laser-cannon",
+    "name": "Laser Cannon",
+    "description": "You fire a laser cannon.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "aboard",
+    "name": "Aboard",
+    "description": "You deploy a droid to a starship.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "tractor-beam",
+    "name": "Tractor Beam",
+    "description": "Your tractor beam captures a starship.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "caught-in-the-beam",
+    "name": "Caught In The Beam",
+    "description": "Your starship is captured by a tractor beam.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "squadron",
+    "name": "Squadron",
+    "description": "You replace starfighters with a squadron, or you deploy a squadron.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "docking-bay",
+    "name": "Docking Bay",
+    "description": "Your Ketwol or Brangus Glee exchanges a docking bay with the top card of your Lost Pile.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "forfeit-zero",
+    "name": "Forfeit Zero",
+    "description": "Your Tarn Mison makes the characters aboard a starship forfeit = 0.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "i-did-it",
+    "name": "I Did It!",
+    "description": "You win Boonta Eve Podrace.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "youre-bantha-fodder",
+    "name": "You're Bantha Fodder",
+    "description": "You lose Boonta Eve Podrace.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "its-skywalker",
+    "name": "It's Skywalker",
+    "description": "You draw 3 race destiny in one podrace draw.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "great-shot-kid",
+    "name": "Great Shot, Kid",
+    "description": "You blow away the Death Star.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "base-one-is-gone",
+    "name": "Base One Is Gone",
+    "description": "Yavin 4 is blown away.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "no-escape-this-time",
+    "name": "No Escape This Time",
+    "description": "The Hoth system is blown away.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "imperial-troops-have-entered-the-base",
+    "name": "Imperial Troops Have Entered the Base",
+    "description": "Your Main Power Generators are blown away.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "move-move-move",
+    "name": "Move! Move! Move!",
+    "description": "Your Deactivate The Shield Generator blows away the Bunker.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "yee-haaa",
+    "name": "Yee-haaa!",
+    "description": "Your piloted starfighter blows away the Death Star II with That Thing's Operational.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "now-this-is-podracing",
+    "name": "Now This Is Podracing!",
+    "description": "Your Bravo Fighter blows away the Blockade Flagship.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "our-moment-of-triumph",
+    "name": "Our Moment of Triumph",
+    "description": "Your Death Star is blown away.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "you-may-fire-when-ready",
+    "name": "You May Fire When Ready",
+    "description": "You blow away Yavin 4 with Commence Primary Ignition.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-rebels-are-there",
+    "name": "The Rebels Are There",
+    "description": "You blow away the Hoth system with Commence Primary Ignition.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-shield-will-be-down-in-moments",
+    "name": "The Shield Will Be Down in Moments",
+    "description": "You blow away Hoth: Main Power Generators (1st Marker). (Blowing away the Hoth system does not count.)",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-shield-is-down",
+    "name": "The Shield Is Down",
+    "description": "Opponent blows away the Bunker.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "fully-armed-and-operational",
+    "name": "Fully Armed and Operational",
+    "description": "Opponent blows away your Death Star II.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "they-all-broke-ed",
+    "name": "They All Broke-ed",
+    "description": "Opponent blows away your Blockade Flagship.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "keep-firing",
+    "name": "Keep Firing",
+    "description": "You play the same Interrupt 3 times in one turn.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "i-sense-something",
+    "name": "I Sense Something",
+    "description": "Your Sense cancels an opponent's Interrupt.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "strong-influence",
+    "name": "Strong Influence",
+    "description": "Your Alter cancels an opponent's Effect.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "the-weak-minded",
+    "name": "The Weak-Minded",
+    "description": "Opponent's Sense or Alter cancels your Interrupt or your Effect.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "a-presence-ive-not-felt-since",
+    "name": "A Presence I've Not Felt Since",
+    "description": "Your Sense cancels an Interrupt you played.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "i-am-altering-the-deal",
+    "name": "I Am Altering The Deal",
+    "description": "Your Alter cancels your Effect.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "loyal-beast",
+    "name": "Loyal Beast",
+    "description": "Your Houjix or your Ghhhk cancels 10 or more battle damage.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "spared",
+    "name": "Spared",
+    "description": "Opponent's Houjix or Ghhhk cancels 10 or more battle damage.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "i-have-a-bad-feeling-about-this",
+    "name": "I Have A Bad Feeling About This",
+    "description": "You retarget a card.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "deflected",
+    "name": "Deflected",
+    "description": "An opponent retargets your card.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "he-made-a-fair-move",
+    "name": "He Made A Fair Move",
+    "description": "Your Monnok or your Grimtaash makes an opponent lose cards from hand.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "hhhhrrrrr-ghh",
+    "name": "Hhhhrrrrr-ghh!",
+    "description": "You lose the cards you have two or more of from your hand.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "lucky",
+    "name": "Lucky",
+    "description": "You win a hand of sabacc.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "gamblers-luck",
+    "name": "Gambler's Luck",
+    "description": "You win with perfect sabacc.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "wild-card",
+    "name": "Wild Card",
+    "description": "You win sabacc with a clone card in your hand.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "cheater",
+    "name": "Cheater",
+    "description": "You win sabacc after your Lando adds 1 to or subtracts 1 from your total.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "bad-luck",
+    "name": "Bad Luck",
+    "description": "You lose a hand of sabacc.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "gamblers-folly",
+    "name": "Gambler's Folly",
+    "description": "You lose to perfect sabacc.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "the-wager",
+    "name": "The Wager",
+    "description": "You win a wager.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "the-house",
+    "name": "The House",
+    "description": "You lose a wager.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "incoming",
+    "name": "Incoming",
+    "description": "You react to a battle, or away from a battle.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "they-reacted",
+    "name": "They Reacted",
+    "description": "An opponent reacts to a battle with you, or away from a battle with you.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "full-response",
+    "name": "Full Response",
+    "description": "You react to one battle with 3 or more cards.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "grabbed",
+    "name": "Grabbed",
+    "description": "You grab a card.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "grabbed-from-you",
+    "name": "Grabbed From You",
+    "description": "An opponent grabs one of your cards.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "three-grabs",
+    "name": "Three Grabs",
+    "description": "You grab 3 cards in one game.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "stolen",
+    "name": "Stolen",
+    "description": "You take a card from the other side of the Force.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "taken",
+    "name": "Taken",
+    "description": "An opponent takes one of your cards to their side.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "three-down",
+    "name": "Three Down",
+    "description": "You have 3 face-down cards on characters and sites at the same time.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "no-one-on-board",
+    "name": "No One On Board",
+    "description": "Your Scanning Crew moves a Rebel from an opponent's hand to that player's Used Pile.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "vul-tazaene",
+    "name": "Vul Tazaene",
+    "description": "You add 2 to a destiny of 2 with Vul Tazaene.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "vul-tazaene-superstar",
+    "name": "Vul Tazaene: Superstar",
+    "description": "You add 2 to a destiny of 2 with Vul Tazaene while Kiffex is on table.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "rennek",
+    "name": "Rennek",
+    "description": "Your Rennek's power is 6 or more.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "that-power",
+    "name": "That Power",
+    "description": "An opponent's Rennek's power is 6 or more.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "celebration",
+    "name": "Celebration",
+    "description": "You deploy a celebration.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "their-party",
+    "name": "Their Party",
+    "description": "An opponent deploys a celebration.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "occupation",
+    "name": "Occupation",
+    "description": "You deploy an occupation.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "occupied",
+    "name": "Occupied",
+    "description": "An opponent deploys an occupation.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "im-with-you-too",
+    "name": "I'm With You Too",
+    "description": "That's One, Count Me In, and I'm With You Too are all on table for you.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "their-chain",
+    "name": "Their Chain",
+    "description": "An opponent has That's One, Count Me In, and I'm With You Too all on table.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "shields-up",
+    "name": "Shields Up",
+    "description": "You play a defensive shield.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "majority",
+    "name": "Majority",
+    "description": "You are in a senate majority.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "their-majority",
+    "name": "Their Majority",
+    "description": "An opponent is in a senate majority.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "the-council",
+    "name": "The Council",
+    "description": "You have 6 Jedi Knights and Jedi Masters on table.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "their-council",
+    "name": "Their Council",
+    "description": "An opponent has 6 Jedi Knights and Jedi Masters on table.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "this-deal-is-getting-worse-all-the-time",
+    "name": "This Deal Is Getting Worse All the Time",
+    "description": "Dark Deal is deployed on Bespin: Cloud City.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "here-goes-nothing",
+    "name": "Here Goes Nothing",
+    "description": "You occupy four Bespin locations and Dark Deal is canceled.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "pray-i-dont-alter-it-any-further",
+    "name": "Pray I Don't Alter It Any Further",
+    "description": "You deploy Dark Deal on Bespin: Cloud City.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "bring-my-shuttle",
+    "name": "Bring My Shuttle",
+    "description": "Your Dark Deal is canceled.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "size-matters-not",
+    "name": "Size Matters Not",
+    "description": "You complete Jedi Test #5.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "more-dangerous-than-you-realize",
+    "name": "More Dangerous Than You Realize",
+    "description": "Your Dantooine Base Operations flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "systems-will-slip-through-your-fingers",
+    "name": "Systems Will Slip Through Your Fingers",
+    "description": "Your Hidden Base flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "liberation",
+    "name": "Liberation",
+    "description": "Your Local Uprising flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "save-you-it-can",
+    "name": "Save You It Can",
+    "description": "Your Mind What You Have Learned flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "sometimes-i-amaze-even-myself",
+    "name": "Sometimes I Amaze Even Myself",
+    "description": "Your Rescue The Princess flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "garrison-destroyed",
+    "name": "Garrison Destroyed",
+    "description": "Your Rebel Strike Team flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "independent-operation",
+    "name": "Independent Operation",
+    "description": "Your Quiet Mining Colony flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "or-be-destroyed",
+    "name": "Or Be Destroyed",
+    "description": "Your You Can Either Profit By This flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "i-am-a-jedi",
+    "name": "I Am A Jedi",
+    "description": "You complete You Must Confront Vader.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "i-can-save-him",
+    "name": "I Can Save Him",
+    "description": "Your There Is Good In Him flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "one-in-a-million",
+    "name": "One In A Million",
+    "description": "Your Massassi Base Operations flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "no-love-for-the-empire",
+    "name": "No Love For The Empire",
+    "description": "Your Agents In The Court flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "this-place-can-be-a-little-rough",
+    "name": "This Place Can Be A Little Rough",
+    "description": "Your Watch Your Step flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "sanity-and-compassion",
+    "name": "Sanity And Compassion",
+    "description": "Your Plead My Case To The Senate flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "well-need-a-new-one",
+    "name": "We'll Need A New One",
+    "description": "Your The Hyperdrive Generator's Gone flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "duel-of-the-fates",
+    "name": "Duel Of The Fates",
+    "description": "Your We'll Handle This flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "they-will-be-lost-and-confused",
+    "name": "They Will Be Lost And Confused",
+    "description": "Your We Have A Plan flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "must-not-become-a-jedi",
+    "name": "Must Not Become a Jedi",
+    "description": "Your opponent completes Jedi Test #5.",
+    "points": 1,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "carbon-chamber-testing",
+    "name": "Carbon Chamber Testing",
+    "description": "Your Carbon Chamber Testing flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "hunt-down-and-destroy-the-jedi",
+    "name": "Hunt Down And Destroy The Jedi",
+    "description": "Your Hunt Down And Destroy The Jedi flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "imperial-occupation",
+    "name": "Imperial Occupation",
+    "description": "Your Imperial Occupation flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "isb-operations",
+    "name": "ISB Operations",
+    "description": "Your ISB Operations flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ralltiir-operations",
+    "name": "Ralltiir Operations",
+    "description": "Your Ralltiir Operations flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "endor-operations",
+    "name": "Endor Operations",
+    "description": "Your Endor Operations flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "this-deal-is-getting-worse-all-the-time-ds",
+    "name": "This Deal Is Getting Worse All The Time",
+    "description": "Your This Deal Is Getting Worse All The Time flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "court-of-the-vile-gangster",
+    "name": "Court Of The Vile Gangster",
+    "description": "Your Court Of The Vile Gangster flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "young-fool",
+    "name": "Young Fool",
+    "description": "Opponent completes You Must Confront Vader.",
+    "points": 1,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "take-your-fathers-place",
+    "name": "Take Your Father's Place",
+    "description": "Your Bring Him Before Me flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-ultimate-power-in-the-universe",
+    "name": "The Ultimate Power In The Universe",
+    "description": "Your Set Your Course For Alderaan flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "fearless-and-inventive",
+    "name": "Fearless And Inventive",
+    "description": "Your My Kind Of Scum flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "vengeance-of-the-dark-prince",
+    "name": "Vengeance Of The Dark Prince",
+    "description": "Your Agents Of Black Sun flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "i-will-make-it-legal",
+    "name": "I Will Make It Legal",
+    "description": "Your My Lord, Is That Legal? flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "youre-a-slave",
+    "name": "You're A Slave?",
+    "description": "Your No Money, No Parts, No Deal! flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "at-last-we-will-have-revenge",
+    "name": "At Last We Will Have Revenge",
+    "description": "Your Let Them Make The First Move flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "in-complete-control",
+    "name": "In Complete Control",
+    "description": "Your Invasion flips.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "shell-hold-together",
+    "name": "She'll Hold Together",
+    "description": "You win the game with only 1 Life Force.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "that-is-why-you-fail",
+    "name": "That Is Why You Fail",
+    "description": "You lose the game to an opponent with only 1 Life Force.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "test-got-him",
+    "name": "Got Him!",
+    "description": "",
+    "points": 10,
+    "group": ""
+  }
 ]

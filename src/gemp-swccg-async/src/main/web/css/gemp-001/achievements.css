@@ -1,0 +1,168 @@
+/* My Account > Achievements. Plaques sit on the hall's black page. */
+.ach-page {
+    padding: 0 12px 2em;
+    color: #ffffff;
+}
+
+.ach-page h1 {
+    font-size: 160%;
+    margin: 0.6em 0 0.4em;
+}
+
+.ach-status {
+    color: #bbbbbb;
+}
+
+.ach-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em 1.2em;
+    align-items: center;
+    margin: 0.4em 0 1em;
+}
+
+.ach-summary {
+    margin: 0;
+    color: #ffe81f;
+}
+
+.ach-bar label {
+    color: #bbbbbb;
+}
+
+.ach-bar select {
+    color: #111111;
+}
+
+.ach-groups {
+    min-width: 0;
+}
+
+.ach-group h2 {
+    font-size: 105%;
+    margin: 1em 0 0.4em;
+    color: #ffa84a;
+}
+
+.ach-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 12px 8px;
+    position: relative;
+}
+
+.ach-group-open {
+    position: relative;
+    z-index: 3;
+}
+
+.ach-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #eeeeee;
+    cursor: pointer;
+    font: inherit;
+}
+
+.ach-tile:hover,
+.ach-tile.ach-selected {
+    border-color: #d4af37;
+    background: #161616;
+}
+
+.ach-plaque {
+    display: grid;
+    width: 80px;
+    height: 80px;
+}
+
+.ach-plaque img,
+.ach-fallback {
+    grid-area: 1 / 1;
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+}
+
+.ach-metal-black .ach-fallback {
+    background: #141414;
+    box-shadow: inset 0 0 0 2px #3a3a3a;
+}
+
+.ach-metal-silver .ach-fallback {
+    background: linear-gradient(#f2f2f2, #8d8d8d);
+    box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.ach-metal-gold .ach-fallback {
+    background: linear-gradient(#ffe7a3, #a67c00);
+    box-shadow: inset 0 0 0 2px #ffe81f;
+}
+
+.ach-name {
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    min-height: 2.5em;
+}
+
+.ach-pop {
+    position: absolute;
+    z-index: 4;
+    width: 300px;
+    padding: 10px 12px;
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    background: #141414;
+    box-shadow: 0 10px 28px #000;
+    text-align: left;
+}
+
+.ach-pop h2 {
+    margin: 0 0 0.35em;
+    font-size: 110%;
+    color: #ffffff;
+}
+
+.ach-pop-desc {
+    color: #dddddd;
+    margin: 0 0 0.6em;
+}
+
+.ach-pop-close {
+    float: right;
+    margin: 0 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #bbbbbb;
+    cursor: pointer;
+    font: inherit;
+}
+
+.ach-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25em 0.8em;
+    margin: 0;
+}
+
+.ach-facts dt {
+    color: #bbbbbb;
+}
+
+.ach-facts a {
+    color: #6f6fff;
+}
+
+@media (max-width: 800px) {
+    .ach-pop {
+        width: min(300px, 92%);
+    }
+}

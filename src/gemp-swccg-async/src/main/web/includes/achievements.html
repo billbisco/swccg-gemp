@@ -1,0 +1,15 @@
+<script type="text/javascript">
+    $("#achievementsRoot").ready(function () {
+        if ($("#achievementsRoot").data("achievementsUI") == null) {
+            var ui = new AchievementsUI(GEMP_SERVER, {container: $("#achievementsRoot")});
+            $("#achievementsRoot").data("achievementsUI", ui);
+            window.GempAchievementsPage = ui;
+            if (window.GempHallTabs)
+                GempHallTabs.onReturn($("#achievementsRoot"), function () { ui.refresh(); });
+        }
+    });
+</script>
+<div class="ach-page">
+    <h1>Achievements</h1>
+    <div id="achievementsRoot"></div>
+</div>

@@ -49,7 +49,8 @@ var GempLinks = {
             {slug: "overview", match: ["#account-overview"]},
             {slug: "history", match: ["gameHistory"]},
             {slug: "stats", match: ["yourStats"]},
-            {slug: "collection", match: ["yourCollectionStats"]}
+            {slug: "collection", match: ["yourCollectionStats"]},
+            {slug: "achievements", match: ["achievements.html"]}
         ]},
         {slug: "admin", li: "#admin-tab", panel: "#adminMain", subs: [
             {slug: "general", match: ["generalAdmin"]},
