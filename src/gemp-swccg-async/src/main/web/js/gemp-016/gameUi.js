@@ -4247,23 +4247,31 @@ var GempSwccgGameUI = Class.extend({
         if (achievementName == null || achievementName == "")
             achievementName = achievementId;
 
-        var pointsText = "";
-        var pointsAttr = gameEvent.getAttribute("points");
-        if (pointsAttr != null && pointsAttr != "") {
-            var pointsNum = Number(pointsAttr);
-            if (!isNaN(pointsNum) && isFinite(pointsNum))
-                pointsText = "" + pointsAttr;
-        }
-
         this.achievementQueue.push({
             id: achievementId,
             name: achievementName,
-            points: pointsText,
+            detail: this.achievementDetail(achievementId),
             metal: gameEvent.getAttribute("metal")
         });
 
-        if (!this.achievementBusy)
-            this.showNextAchievement();
+        this.pumpAchievements();
+    },
+
+    achievementDetail: function (id) {
+        if (id == "got-him")
+            return "You do 10 or more battle damage in one battle.";
+        if (id == "i-have-you-now")
+            return "You do 20 or more battle damage in one battle.";
+        if (id == "intensify-forward-firepower")
+            return "You do 30 or more battle damage in one battle.";
+        return "";
+    },
+
+    pumpAchievements: function () {
+        if (this.achievementPumping)
+            return;
+        this.achievementPumping = true;
+        this.showNextAchievement();
     },
 
     achievementImageUrl: function (id, metal) {
@@ -4289,183 +4297,133 @@ var GempSwccgGameUI = Class.extend({
         $(document.body).append(this.achievementSlot);
     },
 
-    positionAchievementPlaque: function () {
-        if (this.achievementSlot == null)
-            return;
-        var top = this.tableAreaTop;
-        if (top == null) {
-            var height = this.windowHeight;
-            if (height == null)
-                height = $(window).height();
-            top = Math.min(140, Math.max(114, Math.floor(height * 0.15))) + 2;
-        }
-        $(".achievement-plaque", this.achievementSlot).css("top", top + "px");
-    },
-
     showNextAchievement: function () {
         var that = this;
-        if (this.achievementHoldTimer != null) {
-            clearTimeout(this.achievementHoldTimer);
-            this.achievementHoldTimer = null;
-        }
-        if (this.achievementImageTimer != null) {
-            clearTimeout(this.achievementImageTimer);
-            this.achievementImageTimer = null;
-        }
         if (this.achievementQueue == null || this.achievementQueue.length == 0) {
-            this.removeAchievementSlot();
+            this.achievementPumping = false;
             return;
         }
-
         var item = this.achievementQueue.shift();
-        this.achievementBusy = true;
-        this.ensureAchievementSlot();
-        var seq = ++this.achievementSeq;
-        var armed = false;
-        var arm = function () {
-            if (armed || seq != that.achievementSeq)
-                return;
-            armed = true;
-            if (that.achievementImageTimer != null) {
-                clearTimeout(that.achievementImageTimer);
-                that.achievementImageTimer = null;
-            }
-            that.achievementHoldTimer = setTimeout(function () {
-                if (seq != that.achievementSeq)
-                    return;
-                that.achievementHoldTimer = null;
-                that.showNextAchievement();
-            }, 1200);
-        };
-        this.fillAchievementPlaque(item, arm);
+        this.showAchievementToast(item);
         this.playAchievementChime();
+        // Long enough for the chime to finish before the next toast bumps the stack up.
+        this.achievementGapTimer = setTimeout(function () {
+            that.achievementGapTimer = null;
+            that.showNextAchievement();
+        }, 750);
     },
 
-    fillAchievementPlaque: function (item, arm) {
+    showAchievementToast: function (item) {
         var that = this;
+        this.ensureAchievementSlot();
+        var layer = this.achievementSlot;
+        var before = [];
+        $(".achievement-plaque", layer).each(function () {
+            before.push({el: this, top: this.getBoundingClientRect().top});
+        });
+        while ($(".achievement-plaque", layer).length >= 4)
+            $(".achievement-plaque", layer).first().remove();
+
         var plaque = $("<div class='achievement-plaque'></div>");
+        var art = $("<div class='achievement-plaque-art'></div>");
         var url = this.achievementImageUrl(item.id, item.metal);
         if (url != null) {
-            var art = $("<div class='achievement-plaque-art'></div>");
             var img = $("<img alt=''>");
-            var sheen = $("<span class='achievement-sheen'></span>");
-            var revealed = false;
-            var failed = false;
-            var reveal = function () {
-                if (revealed || failed)
-                    return;
-                revealed = true;
-                img.addClass("achievement-plaque-img-ready");
-                art.addClass("achievement-sheen-on");
-                if (arm)
-                    arm();
-            };
-            var hideBroken = function () {
-                if (failed)
-                    return;
-                failed = true;
-                art.remove();
-                if (arm)
-                    arm();
-            };
-            img.bind("load", reveal);
-            img.bind("error", hideBroken);
+            img.bind("load", function () {
+                if (img[0].naturalWidth !== 0)
+                    img.addClass("achievement-plaque-img-ready");
+            });
+            img.bind("error", function () {
+                img.remove();
+            });
             art.append(img);
-            art.append(sheen);
-            plaque.append(art);
             img.attr("src", url);
             if (img[0].complete && img[0].naturalWidth !== 0)
-                reveal();
-            else if (img[0].complete)
-                hideBroken();
-            else {
-                this.achievementImageTimer = setTimeout(function () {
-                    that.achievementImageTimer = null;
-                    if (arm)
-                        arm();
-                }, 2500);
-            }
-        } else if (arm) {
-            arm();
+                img.addClass("achievement-plaque-img-ready");
         }
-
+        plaque.append(art);
+        var copy = $("<div class='achievement-plaque-copy'></div>");
         var nameEl = $("<div class='achievement-plaque-name'></div>");
         nameEl.text(item.name == null ? "" : item.name);
-        plaque.append(nameEl);
-        if (item.points != null && item.points != "") {
-            var pointsEl = $("<div class='achievement-plaque-points'></div>");
-            pointsEl.text(item.points);
-            plaque.append(pointsEl);
+        copy.append(nameEl);
+        if (item.detail) {
+            var detailEl = $("<div class='achievement-plaque-detail'></div>");
+            detailEl.text(item.detail);
+            copy.append(detailEl);
         }
-
+        plaque.append(copy);
         plaque.bind("mousedown mouseup click", function (event) {
             event.stopPropagation();
             if (event.type == "click") {
                 event.preventDefault();
-                that.dismissAchievementPlaque();
+                that.dismissAchievementToast(plaque);
             }
         });
-
-        this.achievementSlot.empty();
-        this.achievementSlot.append(plaque);
-        this.positionAchievementPlaque();
+        layer.append(plaque);
+        this.bumpAchievementStack(before);
+        var hold = setTimeout(function () {
+            that.dismissAchievementToast(plaque);
+        }, 4500);
+        plaque.data("hold", hold);
     },
 
-    dismissAchievementPlaque: function () {
-        var that = this;
-        if (!this.achievementBusy)
+    bumpAchievementStack: function (before) {
+        var layer = this.achievementSlot;
+        if (layer == null)
             return;
-        if (this.achievementHoldTimer != null) {
-            clearTimeout(this.achievementHoldTimer);
-            this.achievementHoldTimer = null;
-        }
-        if (this.achievementGapTimer != null) {
-            clearTimeout(this.achievementGapTimer);
-            this.achievementGapTimer = null;
-        }
-        if (this.achievementImageTimer != null) {
-            clearTimeout(this.achievementImageTimer);
-            this.achievementImageTimer = null;
-        }
-        var seq = ++this.achievementSeq;
-        if (this.achievementQueue == null || this.achievementQueue.length == 0) {
-            this.removeAchievementSlot();
-            return;
-        }
-        if (this.achievementSlot != null)
-            this.achievementSlot.empty();
-        this.achievementGapTimer = setTimeout(function () {
-            if (seq != that.achievementSeq)
+        $(".achievement-plaque", layer).each(function () {
+            for (var i = 0; i < before.length; i++) {
+                if (before[i].el !== this)
+                    continue;
+                var dy = before[i].top - this.getBoundingClientRect().top;
+                if (!dy)
+                    return;
+                this.style.transition = "none";
+                this.style.transform = "translateY(" + dy + "px)";
+                var el = this;
+                requestAnimationFrame(function () {
+                    el.style.transition = "transform 0.28s ease-out";
+                    el.style.transform = "";
+                });
                 return;
-            that.achievementGapTimer = null;
-            that.showNextAchievement();
-        }, 200);
+            }
+        });
+    },
+
+    dismissAchievementToast: function (plaque) {
+        if (plaque == null || plaque.length == 0 || plaque.hasClass("achievement-toast-out"))
+            return;
+        var hold = plaque.data("hold");
+        if (hold != null)
+            clearTimeout(hold);
+        plaque.addClass("achievement-toast-out");
+        var that = this;
+        setTimeout(function () {
+            plaque.remove();
+            if (that.achievementSlot != null && $(".achievement-plaque", that.achievementSlot).length == 0)
+                that.removeAchievementSlot();
+        }, 280);
     },
 
     removeAchievementSlot: function () {
-        if (this.achievementHoldTimer != null) {
-            clearTimeout(this.achievementHoldTimer);
-            this.achievementHoldTimer = null;
-        }
         if (this.achievementGapTimer != null) {
             clearTimeout(this.achievementGapTimer);
             this.achievementGapTimer = null;
-        }
-        if (this.achievementImageTimer != null) {
-            clearTimeout(this.achievementImageTimer);
-            this.achievementImageTimer = null;
         }
         if (this.achievementSlot != null) {
             this.achievementSlot.remove();
             this.achievementSlot = null;
         }
-        this.achievementBusy = false;
+        this.achievementPumping = false;
+        if (this.achievementQueue != null && this.achievementQueue.length > 0)
+            this.pumpAchievements();
     },
 
     // Not playSound: that helper plays when the window is unfocused.
     playAchievementChime: function () {
         if (this.timerAudioMuted)
             return;
+        var that = this;
         try {
             if (!document.hasFocus() || document.hidden || document.msHidden || document.webkitHidden)
                 return;
@@ -4475,9 +4433,23 @@ var GempSwccgGameUI = Class.extend({
             chime.currentTime = 0;
             var promise = chime.play();
             if (promise !== undefined && promise !== null && promise.catch)
-                promise.catch(function () {});
+                promise.catch(function () {
+                    that.armAchievementChimeUnlock();
+                });
         } catch (e) {
         }
+    },
+
+    armAchievementChimeUnlock: function () {
+        if (this.achievementChimeUnlock)
+            return;
+        var that = this;
+        this.achievementChimeUnlock = function () {
+            document.removeEventListener("pointerdown", that.achievementChimeUnlock, true);
+            that.achievementChimeUnlock = null;
+            that.playAchievementChime();
+        };
+        document.addEventListener("pointerdown", this.achievementChimeUnlock, true);
     }
 });
 
