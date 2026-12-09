@@ -163,6 +163,8 @@ var GempSwccgGameUI = Class.extend({
 
     init: function (url, replayMode) {
         this.replayMode = replayMode;
+        this.watchMode = !replayMode && getUrlParam("watch") == "1";
+        this.watchStarted = false;
         this.playNowMode = !replayMode && getUrlParam("playNow") == "1";
         this.guestMode = this.playNowMode && getUrlParam("guest") == "1";
         this.achievementQueue = [];
@@ -228,6 +230,18 @@ var GempSwccgGameUI = Class.extend({
 
             $("#main").append(replayDiv);
             replayDiv.css({ "z-index": 1000 });
+        }
+
+        if (this.watchMode) {
+            var watchPlay = $("<img id='watchPlayButton' class='watch-play' src='https://swccg.com/gemp/play.png' width='64' height='64' alt='Play'>");
+            watchPlay.click(function () {
+                if (that.watchStarted)
+                    return;
+                that.watchStarted = true;
+                watchPlay.remove();
+                that.pumpAchievements();
+            });
+            $("#main").append(watchPlay);
         }
 
         this.locationDivs = new Array();
@@ -1856,6 +1870,9 @@ var GempSwccgGameUI = Class.extend({
         if (this.replayMode) {
             $(".replay").css({ position: "absolute", left: width - 70 - 4 - BORDER_PADDING, top: height - 97 - 2 - BORDER_PADDING, width: 70, height: 97, "z-index": 1000 });
         }
+        if (this.watchMode) {
+            $(".watch-play").css({ position: "absolute", left: width - 64 - 8 - BORDER_PADDING, top: height - 64 - 8 - BORDER_PADDING, width: 64, height: 64, "z-index": 12050 });
+        }
 
         if (!this.gameUiInitialized) {
             return;
@@ -2519,7 +2536,11 @@ var GempSwccgGameUI = Class.extend({
         } else if (eventType == "CA") {
             this.animations.cardActivated(gameEvent, animate);
         } else if (eventType == "D") {
-            this.animations.processDecision(gameEvent, animate);
+            if (this.watchMode) {
+                this.watchHeldDecisionId = gameEvent.getAttribute("id");
+            } else {
+                this.animations.processDecision(gameEvent, animate);
+            }
         } else if (eventType == "ACH") {
             this.enqueueAchievement(gameEvent);
         }
@@ -4260,7 +4281,8 @@ var GempSwccgGameUI = Class.extend({
             metal: gameEvent.getAttribute("metal")
         });
 
-        this.pumpAchievements();
+        if (!(this.watchMode && !this.watchStarted))
+            this.pumpAchievements();
     },
 
     achievementDetail: function (id) {
@@ -4305,47 +4327,52 @@ var GempSwccgGameUI = Class.extend({
 
     showNextAchievement: function () {
         var that = this;
+        if (this.watchMode && !this.watchStarted) {
+            this.achievementPumping = false;
+            return;
+        }
         if (this.achievementQueue == null || this.achievementQueue.length == 0) {
             this.achievementPumping = false;
             return;
         }
         var item = this.achievementQueue.shift();
-        this.showAchievementToast(item);
-        this.playAchievementChime();
-        // Long enough for the chime to finish before the next toast bumps the stack up.
-        this.achievementGapTimer = setTimeout(function () {
-            that.achievementGapTimer = null;
-            that.showNextAchievement();
-        }, 2000);
+        // The next toast waits until this one is fully on screen, so the bump
+        // starts from a finished plaque instead of one whose picture is still arriving.
+        this.prepareAchievementToast(item, function (plaque) {
+            that.revealAchievementToast(plaque);
+            that.playAchievementChime();
+            that.achievementGapTimer = setTimeout(function () {
+                that.achievementGapTimer = null;
+                that.showNextAchievement();
+            }, 2000);
+        });
     },
 
-    showAchievementToast: function (item) {
+    prepareAchievementToast: function (item, ready) {
         var that = this;
-        this.ensureAchievementSlot();
-        var layer = this.achievementSlot;
-        var before = [];
-        $(".achievement-plaque", layer).each(function () {
-            before.push({el: this, top: this.getBoundingClientRect().top});
-        });
-        while ($(".achievement-plaque", layer).length >= 4)
-            $(".achievement-plaque", layer).first().remove();
-
         var plaque = $("<div class='achievement-plaque'></div>");
         var art = $("<div class='achievement-plaque-art'></div>");
         var url = this.achievementImageUrl(item.id, item.metal);
+        var finished = false;
+        var finish = function () {
+            if (finished)
+                return;
+            finished = true;
+            ready(plaque);
+        };
         if (url != null) {
             var img = $("<img alt=''>");
             img.bind("load", function () {
                 if (img[0].naturalWidth !== 0)
                     img.addClass("achievement-plaque-img-ready");
+                finish();
             });
             img.bind("error", function () {
                 img.remove();
+                finish();
             });
             art.append(img);
-            img.attr("src", url);
-            if (img[0].complete && img[0].naturalWidth !== 0)
-                img.addClass("achievement-plaque-img-ready");
+            plaque.data("pendingImg", img);
         }
         plaque.append(art);
         var copy = $("<div class='achievement-plaque-copy'></div>");
@@ -4365,7 +4392,30 @@ var GempSwccgGameUI = Class.extend({
                 that.dismissAchievementToast(plaque);
             }
         });
+        var img = plaque.data("pendingImg");
+        if (img == null) {
+            finish();
+            return;
+        }
+        img.attr("src", url);
+        if (img[0].complete)
+            img.trigger(img[0].naturalWidth !== 0 ? "load" : "error");
+        else
+            setTimeout(finish, 2500);
+    },
+
+    revealAchievementToast: function (plaque) {
+        var that = this;
+        this.ensureAchievementSlot();
+        var layer = this.achievementSlot;
+        var before = [];
+        $(".achievement-plaque", layer).each(function () {
+            before.push({el: this, top: this.getBoundingClientRect().top});
+        });
+        while ($(".achievement-plaque", layer).length >= 4)
+            $(".achievement-plaque", layer).first().remove();
         layer.append(plaque);
+        plaque.addClass("achievement-toast-in");
         this.bumpAchievementStack(before);
         var hold = setTimeout(function () {
             that.dismissAchievementToast(plaque);

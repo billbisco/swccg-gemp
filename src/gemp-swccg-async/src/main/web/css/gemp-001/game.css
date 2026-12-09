@@ -711,7 +711,6 @@ ul.ui-tabs-nav {
     border-bottom: 2px solid #c5a059;
     padding: 8px 12px 8px 8px;
     user-select: none;
-    animation: achievement-toast-in 0.22s ease-out 1;
 }
 
 .achievement-plaque.achievement-toast-out {
@@ -758,9 +757,13 @@ ul.ui-tabs-nav {
     color: #c8c8c8;
 }
 
+.achievement-plaque.achievement-toast-in {
+    animation: achievement-toast-in 0.22s ease-out 1;
+}
+
 @keyframes achievement-toast-in {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes achievement-toast-out {

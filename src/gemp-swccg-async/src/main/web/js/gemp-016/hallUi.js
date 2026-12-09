@@ -454,6 +454,10 @@ var GempSwccgHallUI = Class.extend({
             }
         });
         this.chat = chat;
+        if (getUrlParam("scenario") == "battle-damage-30") {
+            window.location.replace(GEMP_UI_ROOT + "game.html?replayId=scenario$battle-damage-30");
+            return;
+        }
         this.showGuestCarryOverNotice();
         this.readyChecks = {};
         this.readyModals = {};
@@ -4637,7 +4641,7 @@ var GempSwccgHallUI = Class.extend({
                 }
                 if (sameWindow) {
                     var participantId = getUrlParam("participantId");
-                    var url = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(gameId);
+                    var url = GEMP_UI_ROOT + "game.html?gameId=" + encodeURIComponent(gameId) + "&watch=1";
                     if (participantId != null)
                         url += "&participantId=" + encodeURIComponent(participantId);
                     window.location.href = url;
@@ -4650,6 +4654,7 @@ var GempSwccgHallUI = Class.extend({
                     win.close();
                 if (that.chat == null)
                     return;
+                document.documentElement.style.visibility = "";
                 if (sameWindow && xhr && xhr.status == 401)
                     that.chat.appendMessage("Log in, then open this link again.", "warningMessage");
                 else

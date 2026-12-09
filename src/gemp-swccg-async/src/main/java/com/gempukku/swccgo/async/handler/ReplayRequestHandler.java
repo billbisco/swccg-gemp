@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,6 +44,13 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
             if (split.length != 2)
                 throw new HttpProcessingException(404);
 
+            if ("scenario".equals(split[0]) && "battle-damage-30".equals(split[1])) {
+                Map<AsciiString, String> headers = new HashMap<>();
+                headers.put(CONTENT_TYPE, "text/xml; charset=UTF-8");
+                responseWriter.writeByteResponse(battleDamageScenario().getBytes(StandardCharsets.UTF_8), headers);
+                return;
+            }
+
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
             final InputStream recordedGame = _gameRecorder.getRecordedGame(split[0], split[1]);
@@ -65,5 +73,15 @@ public class ReplayRequestHandler extends SwccgoServerRequestHandler implements 
         } else {
             responseWriter.writeError(404);
         }
+    }
+
+    /** A replay of the three battle-damage steps. No login and no "Select OK". */
+    private static String battleDamageScenario() {
+        return "<gameReplay>"
+                + "<ge type=\"P\" participantId=\"You\" allParticipantIds=\"You,WatchDriver\"/>"
+                + "<ge type=\"ACH\" achievementId=\"got-him\" achievementName=\"Got Him!\" points=\"1\" metal=\"silver\"/>"
+                + "<ge type=\"ACH\" achievementId=\"i-have-you-now\" achievementName=\"I Have You Now\" points=\"3\" metal=\"silver\"/>"
+                + "<ge type=\"ACH\" achievementId=\"intensify-forward-firepower\" achievementName=\"Intensify Forward Firepower\" points=\"5\" metal=\"silver\"/>"
+                + "</gameReplay>";
     }
 }
