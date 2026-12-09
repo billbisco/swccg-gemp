@@ -193,6 +193,55 @@ public class LeagueScheduleTests {
         }
     }
 
+    @Test
+    public void directorCanExtendSwapWithdrawAndOnlyOneTableOpens() {
+        MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
+        LongRunningEventService service = new LongRunningEventService(repository);
+        int eventId = service.createEvent("Players Championship", "", "[\"WormTime\"]", LeagueKind.CHAMPIONSHIP);
+        int legId = service.addLeg(eventId, 1, "premiere_cc_m", "{}", 0L, 20 * LongRunningEventService.WEEK_MS - 1);
+        service.addParticipant(eventId, 1, null);
+        service.addParticipant(eventId, 2, null);
+        int pairingId = service.addPublishedPairing(eventId, legId, 1, 2, 0L, LongRunningEventService.WEEK_MS - 1);
+
+        assertTrue(service.isDirector(eventId, "WormTime"));
+        assertFalse(service.isDirector(eventId, "Bill"));
+        for (int token = 0; token < 3; token++)
+            service.grantExtension(pairingId, 1, "WormTime");
+        assertEquals(0, service.extensionsLeft(eventId, 1));
+        assertEquals(3 * LongRunningEventService.WEEK_MS, service.pairing(pairingId).windowStart());
+        try {
+            service.grantExtension(pairingId, 1, "WormTime");
+            fail("fourth token");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("tokens"));
+        }
+
+        int lastWeek = service.addLeg(eventId, 2, "premiere_ds2", "{}", 0L, LongRunningEventService.WEEK_MS - 1);
+        int late = service.addPublishedPairing(eventId, lastWeek, 1, 2, 0L, LongRunningEventService.WEEK_MS - 1);
+        try {
+            service.grantExtension(late, 2, "WormTime");
+            fail("last week");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("last week"));
+        }
+
+        service.claimTable(pairingId);
+        try {
+            service.claimTable(pairingId);
+            fail("second table");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("already open"));
+        }
+        service.releaseTable(pairingId, "WormTime");
+        service.claimTable(pairingId);
+        service.recordFinishedGame(pairingId, 1, 2, "50");
+        assertEquals(PairingState.PLAYED, service.pairing(pairingId).state());
+
+        service.withdraw(eventId, 2, "WormTime", "dropped");
+        assertEquals(1, service.standings(eventId).size());
+        assertEquals(ParticipantStatus.WITHDRAWN, status(service, eventId, 2));
+    }
+
     private static void assertLightSplit(int players, int low, int high) {
         int[] light = new int[players + 1];
         for (ChampionshipSchedule.Game game : ChampionshipSchedule.schedule(players(players))) {

@@ -40,6 +40,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
         if (("".equals(uri) || "/".equals(uri)) && request.method() == HttpMethod.GET)
             list(responseWriter);
+        else if ("/direct".equals(uri) && request.method() == HttpMethod.POST)
+            direct(request, responseWriter);
         else if (uri.startsWith("/pairing/") && uri.endsWith("/table") && request.method() == HttpMethod.POST)
             openTable(uri, request, responseWriter);
         else if (eventId(uri) != null && request.method() == HttpMethod.GET)
@@ -75,12 +77,22 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         body.put("league", leagueLabel(event.scoringConfig()));
         body.put("status", event.status().name());
         body.put("you", viewer == null ? null : viewer.getName());
+        body.put("director", viewer != null && _events.isDirector(eventId, viewer.getName()));
+        List<Map<String, Object>> formats = new ArrayList<>();
+        for (EventLeg format : _events.legs(eventId)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", format.id());
+            row.put("code", format.formatCode());
+            formats.add(row);
+        }
+        body.put("formats", formats);
         List<Map<String, Object>> standings = new ArrayList<>();
         for (Week20Pairing.Seed seed : _events.standings(eventId)) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("player", names.getOrDefault(seed.playerId(), String.valueOf(seed.playerId())));
             row.put("wins", seed.wins());
             row.put("losses", seed.losses());
+            row.put("extensions", _events.extensionsLeft(eventId, seed.playerId()));
             standings.add(row);
         }
         body.put("standings", standings);
@@ -101,10 +113,88 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("state", pairing.state().name());
             row.put("winner", pairing.winnerId() == null ? "" : names.getOrDefault(pairing.winnerId(), ""));
             row.put("week20", "week-20".equals(pairing.reason()));
+            row.put("tableOpen", LongRunningEventService.TABLE_OPEN.equals(pairing.gameId()));
             games.add(row);
         }
         body.put("games", games);
         responseWriter.writeJsonResponse(JSON.toJSONString(body));
+    }
+
+    private void direct(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
+        try {
+            Player actor = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            int eventId = integer(getFormParameterSafely(post, "eventId"));
+            LongRunningEvent event = _events.event(eventId);
+            if (event == null)
+                throw new HttpProcessingException(404);
+            String action = getFormParameterSafely(post, "action");
+            boolean ownFormat = "join".equals(action) || "leave".equals(action);
+            if (!ownFormat && !_events.isDirector(eventId, actor.getName()))
+                throw new HttpProcessingException(403);
+            try {
+                run(action, eventId, actor, post);
+            } catch (IllegalArgumentException ex) {
+                refused(responseWriter, ex.getMessage());
+                return;
+            }
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", true);
+            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        } finally {
+            post.destroy();
+        }
+    }
+
+    private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
+        int pairingId = integer(getFormParameterSafely(post, "pairingId"));
+        if ("week20".equals(action))
+            _events.publishWeek20(eventId);
+        else if ("void".equals(action))
+            _events.voidPairing(integer(getFormParameterSafely(post, "pairingId")), actor.getName(), text(post, "reason"));
+        else if ("swap".equals(action))
+            _events.swapSides(pairingId, actor.getName());
+        else if ("release".equals(action))
+            _events.releaseTable(pairingId, actor.getName());
+        else if ("extend".equals(action))
+            _events.grantExtension(pairingId, playerId(text(post, "player")), actor.getName());
+        else if ("result".equals(action) || "forfeit".equals(action)) {
+            com.gempukku.swccgo.lrevent.PairingState state = "forfeit".equals(action)
+                    ? com.gempukku.swccgo.lrevent.PairingState.FORFEIT
+                    : com.gempukku.swccgo.lrevent.PairingState.PLAYED;
+            _events.recordResult(pairingId, playerId(text(post, "winner")), state,
+                    com.gempukku.swccgo.lrevent.RecordedBy.TD, actor.getName());
+        } else if ("withdraw".equals(action))
+            _events.withdraw(eventId, playerId(text(post, "player")), actor.getName(), text(post, "reason"));
+        else if ("seat".equals(action))
+            _events.takeChampionshipSeat(eventId, integer(getFormParameterSafely(post, "challengerId")),
+                    playerId(text(post, "outgoing")), playerId(text(post, "incoming")), actor.getName());
+        else if ("assign".equals(action)) {
+            int playerA = playerId(text(post, "playerA"));
+            int playerB = playerId(text(post, "playerB"));
+            int light = playerId(text(post, "light"));
+            _events.assignPairing(eventId, integer(getFormParameterSafely(post, "legId")), playerA, playerB, light, actor.getName());
+        } else if ("join".equals(action))
+            _events.enterFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());
+        else if ("leave".equals(action))
+            _events.leaveFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());
+        else
+            throw new IllegalArgumentException("Unknown action");
+    }
+
+    private int playerId(String name) {
+        if (name == null || name.isBlank())
+            throw new IllegalArgumentException("Name the player");
+        Player player = _playerDao.getPlayer(name);
+        if (player == null)
+            throw new IllegalArgumentException("No player named " + name);
+        return player.getId();
+    }
+
+    private static void refused(ResponseWriter responseWriter, String message) {
+        Map<String, Object> error = new LinkedHashMap<>();
+        error.put("error", message);
+        responseWriter.writeJsonResponse(JSON.toJSONString(error));
     }
 
     private void openTable(String uri, HttpRequest request, ResponseWriter responseWriter) throws Exception {
@@ -130,11 +220,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             if (leg == null || event == null)
                 throw new HttpProcessingException(404);
             try {
+                _events.claimTable(pairing.id());
+            } catch (IllegalArgumentException ex) {
+                refused(responseWriter, ex.getMessage());
+                return;
+            }
+            try {
                 _hall.openLeaguePairing(player, leg.formatCode(), deckName, opponent.getName(), event.name(), pairing.id());
             } catch (HallException ex) {
-                Map<String, Object> error = new LinkedHashMap<>();
-                error.put("error", ex.getMessage());
-                responseWriter.writeJsonResponse(JSON.toJSONString(error));
+                _events.releaseTable(pairing.id(), player.getName());
+                refused(responseWriter, ex.getMessage());
                 return;
             }
             Map<String, Object> body = new LinkedHashMap<>();
@@ -168,6 +263,19 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         if (scoring != null && scoring.contains("CHALLENGER"))
             return "Challenger League";
         return "";
+    }
+
+    private String text(HttpPostRequestDecoder post, String name) throws Exception {
+        String value = getFormParameterSafely(post, name);
+        return value == null ? "" : value.trim();
+    }
+
+    private static int integer(String value) {
+        try {
+            return Integer.parseInt(value == null ? "" : value.trim());
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
     }
 
     private static Integer eventId(String uri) {

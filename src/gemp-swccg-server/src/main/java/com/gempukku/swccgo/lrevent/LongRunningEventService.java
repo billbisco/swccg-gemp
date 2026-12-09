@@ -11,6 +11,10 @@ import java.util.Map;
  */
 public class LongRunningEventService {
     static final long WEEK_MS = 7L * 24 * 60 * 60 * 1000;
+    /** One-week extensions a player can be granted in a season. Not usable in the last week of a format. */
+    public static final int EXTENSIONS = 3;
+    /** Stored on the pairing until the game finishes, so a second table cannot be opened. */
+    public static final String TABLE_OPEN = "open";
 
     private final LongRunningEventRepository repository;
     private final Map<Integer, LongRunningEvent> events = new LinkedHashMap<>();
@@ -118,6 +122,8 @@ public class LongRunningEventService {
         EventLeg last = lastLeg(eventId);
         long[] window = openWindow(eventId, last);
         List<Week20Pairing.Seed> seeds = SeasonStandings.rank(activePlayerIds(eventId), pairings(eventId));
+        if (seeds.size() % 2 != 0)
+            throw new IllegalArgumentException("Week 20 needs an even field. Fill the open seat first.");
         for (Week20Pairing.Paired paired : Week20Pairing.pair(seeds)) {
             repository.insertPairing(published(
                     eventId, last.id(), paired.playerA(), paired.playerB(),
@@ -273,6 +279,121 @@ public class LongRunningEventService {
         reload();
     }
 
+    /** One open table per pairing. A second Play is refused until a director releases it. */
+    public synchronized void claimTable(int pairingId) {
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() != PairingState.PUBLISHED)
+            throw new IllegalArgumentException("Pairing is " + current.state());
+        if (current.gameId() != null)
+            throw new IllegalArgumentException("A table is already open for this game");
+        repository.updatePairing(copyGameId(current, TABLE_OPEN));
+        reload();
+    }
+
+    public void releaseTable(int pairingId, String actor) {
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() != PairingState.PUBLISHED || !TABLE_OPEN.equals(current.gameId()))
+            throw new IllegalArgumentException("No open table");
+        repository.updatePairing(copyGameId(current, null));
+        audit(current.eventId(), actor, "release-table", String.valueOf(pairingId));
+        reload();
+    }
+
+    /** Moves one published game forward a week and spends one of that player's three tokens. */
+    public void grantExtension(int pairingId, int playerId, String actor) {
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() != PairingState.PUBLISHED)
+            throw new IllegalArgumentException("Pairing is " + current.state());
+        if (playerId != current.playerA() && playerId != current.playerB())
+            throw new IllegalArgumentException("That player is not in this game");
+        if (TABLE_OPEN.equals(current.gameId()))
+            throw new IllegalArgumentException("Release the open table before moving the week");
+        EventLeg leg = requireLeg(current.eventId(), current.legId());
+        if (current.windowStart() + WEEK_MS > leg.windowEnd())
+            throw new IllegalArgumentException("No extension in the last week of a format");
+        if (extensionsLeft(current.eventId(), playerId) <= 0)
+            throw new IllegalArgumentException("No extension tokens left");
+        repository.updatePairing(new EventPairing(
+                current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
+                current.windowStart() + WEEK_MS, current.windowEnd() + WEEK_MS, current.state(),
+                current.gameId(), current.winnerId(), RecordedBy.TD, current.reason(), current.lightPlayerId()));
+        audit(current.eventId(), actor, "extension", playerId + " pairing " + pairingId);
+        reload();
+    }
+
+    public int extensionsLeft(int eventId, int playerId) {
+        int used = 0;
+        for (EventAudit row : audit(eventId)) {
+            if ("extension".equals(row.action()) && row.afterJson() != null && row.afterJson().startsWith(playerId + " "))
+                used++;
+        }
+        return Math.max(0, EXTENSIONS - used);
+    }
+
+    /** The seat stays empty and the remaining games stay published for a replacement. */
+    public void withdraw(int eventId, int playerId, String actor, String reason) {
+        EventParticipant current = requireActive(eventId, playerId);
+        repository.updateParticipant(new EventParticipant(
+                current.id(), eventId, playerId, ParticipantStatus.WITHDRAWN, current.tier(),
+                current.joinedAt(), System.currentTimeMillis(), reason));
+        audit(eventId, actor, "withdraw", playerId + " " + reason);
+        reload();
+    }
+
+    /** Light and Dark trade places. Only before the game is played. */
+    public void swapSides(int pairingId, String actor) {
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() != PairingState.PUBLISHED || current.lightPlayerId() == null)
+            throw new IllegalArgumentException("Sides can be swapped before the game");
+        int light = current.lightPlayerId() == current.playerA() ? current.playerB() : current.playerA();
+        repository.updatePairing(new EventPairing(
+                current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
+                current.windowStart(), current.windowEnd(), current.state(), current.gameId(),
+                current.winnerId(), RecordedBy.TD, current.reason(), light));
+        audit(current.eventId(), actor, "swap-sides", String.valueOf(pairingId));
+        reload();
+    }
+
+    /** A director-assigned game. It does not have to be part of the generated schedule. */
+    public int assignPairing(int eventId, int legId, int playerA, int playerB, int lightPlayerId, String actor) {
+        if (playerA == playerB)
+            throw new IllegalArgumentException("A player cannot face themselves");
+        requireActive(eventId, playerA);
+        requireActive(eventId, playerB);
+        EventLeg leg = requireLeg(eventId, legId);
+        if (lightPlayerId != playerA && lightPlayerId != playerB)
+            throw new IllegalArgumentException("Light must be one of the two players");
+        long start = leg.windowStart();
+        long now = System.currentTimeMillis();
+        if (now > start && now < leg.windowEnd())
+            start = start + ((now - start) / WEEK_MS) * WEEK_MS;
+        int id = repository.insertPairing(published(
+                eventId, legId, playerA, playerB, start, start + WEEK_MS - 1, lightPlayerId, "assigned"));
+        audit(eventId, actor, "assign", playerA + " vs " + playerB);
+        reload();
+        return id;
+    }
+
+    public boolean isDirector(int eventId, String name) {
+        LongRunningEvent event = events.get(eventId);
+        if (event == null || name == null || event.tdList() == null)
+            return false;
+        String body = event.tdList().replace("[", "").replace("]", "").replace("\"", "");
+        for (String part : body.split(",")) {
+            if (name.equals(part.trim()))
+                return true;
+        }
+        return false;
+    }
+
     /** Keeps the pairing row and records who voided it. */
     public void voidPairing(int pairingId, String actor, String reason) {
         EventPairing current = pairingById.get(pairingId);
@@ -403,6 +524,13 @@ public class LongRunningEventService {
 
     private void audit(int eventId, String actor, String action, String after) {
         repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), action, null, after));
+    }
+
+    private static EventPairing copyGameId(EventPairing current, String gameId) {
+        return new EventPairing(
+                current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
+                current.windowStart(), current.windowEnd(), current.state(), gameId, current.winnerId(),
+                current.recordedBy(), current.reason(), current.lightPlayerId());
     }
 
     private static EventPairing published(int eventId, int legId, int playerA, int playerB,
