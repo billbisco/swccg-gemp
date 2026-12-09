@@ -17,10 +17,7 @@ import com.gempukku.swccgo.game.layout.LocationPlacement;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.PlayNowSide;
-import com.gempukku.swccgo.logic.GameUtils;
-import com.gempukku.swccgo.logic.actions.SystemQueueAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
-import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,13 +25,16 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Test-only private game that ends one battle so the dealt-damage awards can fire. */
+/**
+     * Seats a logged-in player in a private Test game and runs {@link BattleDamage30Scenario}.
+     * The scenario itself is what the VirtualTableScenario test runs.
+     */
 public final class BattleDamageWatch {
-    public static final String SCENARIO_ID = "battle-damage-30";
-    public static final String SCENARIO_NAME = "30 battle damage";
+    public static final String SCENARIO_ID = BattleDamage30Scenario.ID;
+    public static final String SCENARIO_NAME = BattleDamage30Scenario.NAME;
     public static final String FORMAT_CODE = "premiere_cc_m";
     public static final String DRIVER_NAME = "WatchDriver";
-    public static final float DAMAGE = 30f;
+    public static final float DAMAGE = BattleDamage30Scenario.DAMAGE;
     /** Premiere Tatooine (set 1). */
     private static final String SYSTEM_BLUEPRINT = "1_289";
     /** Premiere Tatooine: Lars' Moisture Farm (set 1). */
@@ -111,35 +111,18 @@ public final class BattleDamageWatch {
     }
 
     static void inject(SwccgGameMediator mediator, SwccgCardBlueprintLibrary library, String human) {
-        List<String> dealt = dealtIds(DAMAGE);
-        if (dealt.isEmpty())
-            return;
         SwccgGame game = mediator.getGameState().getGame();
         String opponent = game.getOpponent(human);
         if (opponent == null)
             return;
-        PhysicalCard location = locationInPlay(game, library, human);
-        GameState state = game.getGameState();
-        // beginBattle tells the client to open the battle. endBattle is what closes it.
-        // A throw after the battle exists must still close it, or the table stays in battle.
-        try {
-            state.beginBattle(human, location, false, null, null);
-            if (state.getBattleState() != null && !state.getBattleState().isCanceled()) {
-                state.getBattleState().setBaseBattleDamage(opponent, DAMAGE);
-                state.sendMessage("Battle at " + GameUtils.getCardLink(location) + " ends");
-                SystemQueueAction action = new SystemQueueAction();
-                action.setPerformingPlayer(human);
-                game.getActionsEnvironment().emitEffectResult(
-                        new BattleEndedResult(action, location, state.getBattleState()));
-            }
-            LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealt + ")");
-        } finally {
-            state.endBattle();
-            // The other seat never answers. Finish now so the human's rows are saved.
-            // A cancel has no winner, and the award writer stores nothing then.
-            if (!game.isFinished())
-                game.playerLost(opponent, GameEndReason.LOSS__CONCEDED);
-        }
+        if (game.getGameState().getTopLocations().isEmpty())
+            locationInPlay(game, library, human);
+        BattleDamage30Scenario.deal(game, human);
+        LOG.info("Watch scenario " + human + " deals " + (int) DAMAGE + " (" + dealtIds(DAMAGE) + ")");
+        // The other seat never answers. Finish now so the human's rows are saved.
+        // A cancel has no winner, and the award writer stores nothing then.
+        if (!game.isFinished())
+            game.playerLost(opponent, GameEndReason.LOSS__CONCEDED);
     }
 
     private static PhysicalCard locationInPlay(SwccgGame game, SwccgCardBlueprintLibrary library, String owner) {

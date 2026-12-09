@@ -9,6 +9,8 @@ import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.watch.BattleDamageWatch;
+import com.gempukku.swccgo.watch.GameScenario;
+import com.gempukku.swccgo.watch.GameScenarios;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -51,10 +53,12 @@ public class WatchScenarioRequestHandler extends SwccgoServerRequestHandler impl
         DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
         Document doc = documentBuilder.newDocument();
         Element root = doc.createElement("watchScenarios");
-        Element scenario = doc.createElement("scenario");
-        scenario.setAttribute("id", BattleDamageWatch.SCENARIO_ID);
-        scenario.setAttribute("name", BattleDamageWatch.SCENARIO_NAME);
-        root.appendChild(scenario);
+        for (GameScenario scenario : GameScenarios.all()) {
+            Element row = doc.createElement("scenario");
+            row.setAttribute("id", scenario.id());
+            row.setAttribute("name", scenario.name());
+            root.appendChild(row);
+        }
         doc.appendChild(root);
         responseWriter.writeXmlResponse(doc);
     }
