@@ -38,6 +38,11 @@ public final class BattleDamage30Scenario implements GameScenario {
 
     /** Ends one battle in which {@code dealer}'s opponent owes {@link #DAMAGE}. */
     public static void deal(SwccgGame game, String dealer) {
+        deal(game, dealer, DAMAGE);
+    }
+
+    /** Ends one battle in which {@code dealer}'s opponent owes {@code damage}. */
+    public static void deal(SwccgGame game, String dealer, float damage) {
         String opponent = game.getOpponent(dealer);
         if (opponent == null)
             throw new IllegalStateException("No opponent for " + dealer);
@@ -49,7 +54,7 @@ public final class BattleDamage30Scenario implements GameScenario {
             state.beginBattle(dealer, site, false, null, null);
             if (state.getBattleState() == null || state.getBattleState().isCanceled())
                 return;
-            state.getBattleState().setBaseBattleDamage(opponent, DAMAGE);
+            state.getBattleState().setBaseBattleDamage(opponent, damage);
             state.sendMessage("Battle at " + GameUtils.getCardLink(site) + " ends");
             SystemQueueAction action = new SystemQueueAction();
             action.setPerformingPlayer(dealer);
