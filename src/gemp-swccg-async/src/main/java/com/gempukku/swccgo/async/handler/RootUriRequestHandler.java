@@ -9,6 +9,10 @@ import com.gempukku.polling.LongPollingSystem;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
+import com.gempukku.swccgo.service.LoggedUserHolder;
+import io.netty.handler.codec.http.cookie.CookieHeaderNames;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 
 import java.lang.reflect.Type;
@@ -60,6 +64,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final RegisterRequestHandler _testAccountRegisterHandler;
     /** Sign-in through swccg-login; null (404) unless SWCCG_LOGIN_ENABLED=true. */
     private final OidcRequestHandler _oidcRequestHandler;
+    private final LoggedUserHolder _loggedUserHolder;
 
     public RootUriRequestHandler(Map<Type, Object> context, LongPollingSystem longPollingSystem) {
         _webRequestHandler = new WebRequestHandler(ApplicationConfiguration.getProperty("web.path"));
@@ -87,6 +92,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _soloDraftRequestHandler = new SoloDraftRequestHandler(context);
         _guestRequestHandler = new GuestRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
+        _loggedUserHolder = (LoggedUserHolder) context.get(LoggedUserHolder.class);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
         _testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;
         _watchScenarioRequestHandler = watchScenariosEnabled() ? new WatchScenarioRequestHandler(context) : null;
@@ -121,6 +127,31 @@ public class RootUriRequestHandler implements UriRequestHandler {
         return "play.swccg.com".equals(host) || "www.play.swccg.com".equals(host);
     }
 
+    private boolean isLocalSignOut(String uri, HttpRequest request) {
+        String path = uri;
+        int q = path.indexOf('?');
+        if (q >= 0)
+            path = path.substring(0, q);
+        return path.equals(_serverContextPath + "oidc/logout") && request.method() == HttpMethod.POST;
+    }
+
+    /** Sign out when swccg-login is off: end this GEMP session, clear its cookie, 303 to the front page. */
+    private void localSignOut(HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
+        // Same CSRF rule as the swccg-login Sign out: only from our own pages.
+        if (!_originPolicy.allowsOnlyFromOurPages("POST", request.headers().get("Origin"), request.headers().get("Referer")))
+            throw new HttpProcessingException(403);
+        String sessionId = SwccgoServerRequestHandler.getCookieValue(request, "loggedUser");
+        boolean ended = _loggedUserHolder != null && _loggedUserHolder.logoutSession(sessionId);
+        Map<String, String> h = new java.util.HashMap<>();
+        h.put("Location", "/");
+        h.put(HttpHeaderNames.SET_COOKIE.toString(), SwccgoServerRequestHandler.encodeProtectedCookie(
+                "loggedUser", "", 0, CookieHeaderNames.SameSite.Lax));
+        h.put("Cache-Control", "no-store");
+        org.apache.logging.log4j.LogManager.getLogger(RootUriRequestHandler.class)
+                .info("Sign out without swccg-login (session ended: " + ended + ")");
+        responseWriter.writeError(303, h);
+    }
+
     private static OidcRequestHandler createOidcHandler(Map<Type, Object> context) {
         try {
             OidcConfig cfg = OidcConfig.fromEnvironment();
@@ -144,8 +175,15 @@ public class RootUriRequestHandler implements UriRequestHandler {
         } else if (uri.startsWith(_serverContextPath + "oidc/")) {
             // Top-level navigations from swccg-login (GET) and its server-to-server back-channel
             // logout (POST, signed token, no Origin), so outside the Origin check below.
-            if (_oidcRequestHandler == null)
+            if (_oidcRequestHandler == null) {
+                // Test server accounts (#1476) sign in without swccg-login. The hall's Sign out button still
+                // posts to oidc/logout, so end this GEMP session here and land on this host's front page.
+                if (isLocalSignOut(uri, request)) {
+                    localSignOut(request, responseWriter);
+                    return;
+                }
                 throw new HttpProcessingException(404);
+            }
             // Sign out (#504) is a state-changing browser POST: only from our own pages.
             if (uri.startsWith(_serverContextPath + "oidc/logout")
                     && !_originPolicy.allowsOnlyFromOurPages("POST", request.headers().get("Origin"), request.headers().get("Referer")))
