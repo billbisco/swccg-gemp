@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * JDBC awards on {@code achievement_award} (db-scripts/update_achievement_award.sql).
@@ -83,6 +85,25 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
                                 results.getString("recording_id")));
                     }
                     return earns;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to read achievement awards", e);
+        }
+    }
+
+    @Override
+    public Set<String> ownedAchievementIds(int playerId) {
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT DISTINCT achievement_id FROM achievement_award WHERE player_id = ?")) {
+                statement.setInt(1, playerId);
+                try (ResultSet results = statement.executeQuery()) {
+                    Set<String> ids = new HashSet<>();
+                    while (results.next())
+                        ids.add(results.getString(1));
+                    return ids;
                 }
             }
         } catch (SQLException e) {
