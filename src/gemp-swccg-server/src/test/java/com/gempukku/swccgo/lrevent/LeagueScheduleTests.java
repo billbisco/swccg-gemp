@@ -194,6 +194,48 @@ public class LeagueScheduleTests {
     }
 
     @Test
+    public void openingASeasonSchedulesTheChampionshipAndRostersTheRest() {
+        MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
+        LongRunningEventService service = new LongRunningEventService(repository);
+        List<Integer> tooMany = new ArrayList<>();
+        for (int player = 1; player <= 21; player++)
+            tooMany.add(player);
+        try {
+            service.openSeason("Players Championship", "Challenger League", "[\"WormTime\"]",
+                    LongRunningEventService.monday("2027-02-01"), LongRunningEventService.monday("2027-01-25"),
+                    tooMany, List.of());
+            fail("21 players");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("20"));
+        }
+        assertEquals(0, service.events().size());
+        try {
+            LongRunningEventService.monday("2027-02-02");
+            fail("Tuesday");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("Monday"));
+        }
+
+        int[] ids = service.openSeason("Players Championship", "Challenger League", "[\"WormTime\"]",
+                LongRunningEventService.monday("2027-02-01"), LongRunningEventService.monday("2027-01-25"),
+                List.of(1, 2, 3, 4), List.of(5, 6));
+
+        assertEquals(6, service.pairings(ids[0]).size());
+        assertEquals(5, service.legs(ids[0]).size());
+        assertEquals(4, service.participants(ids[0]).size());
+        assertEquals(5, service.legs(ids[1]).size());
+        assertEquals(2, service.participants(ids[1]).size());
+        assertEquals(0, service.pairings(ids[1]).size());
+        assertTrue(service.isDirector(ids[0], "WormTime"));
+        assertTrue(service.isDirector(ids[1], "WormTime"));
+
+        LongRunningEventService restarted = new LongRunningEventService(repository);
+        assertEquals("Players Championship", restarted.event(ids[0]).name());
+        assertEquals(6, restarted.pairings(ids[0]).size());
+        assertEquals(2, restarted.participants(ids[1]).size());
+    }
+
+    @Test
     public void directorCanExtendSwapWithdrawAndOnlyOneTableOpens() {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);

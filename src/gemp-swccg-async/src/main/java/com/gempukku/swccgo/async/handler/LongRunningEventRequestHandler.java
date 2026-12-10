@@ -83,6 +83,12 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", format.id());
             row.put("code", format.formatCode());
+            int scheduled = 0;
+            for (EventPairing pairing : _events.pairings(eventId)) {
+                if (pairing.legId() == format.id() && pairing.state() != com.gempukku.swccgo.lrevent.PairingState.VOID)
+                    scheduled++;
+            }
+            row.put("scheduled", scheduled);
             formats.add(row);
         }
         body.put("formats", formats);
@@ -124,11 +130,15 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
             Player actor = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            String action = getFormParameterSafely(post, "action");
+            if ("season".equals(action)) {
+                openSeason(actor, post, responseWriter);
+                return;
+            }
             int eventId = integer(getFormParameterSafely(post, "eventId"));
             LongRunningEvent event = _events.event(eventId);
             if (event == null)
                 throw new HttpProcessingException(404);
-            String action = getFormParameterSafely(post, "action");
             boolean ownFormat = "join".equals(action) || "leave".equals(action);
             if (!ownFormat && !_events.isDirector(eventId, actor.getName()))
                 throw new HttpProcessingException(403);
@@ -144,6 +154,62 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         } finally {
             post.destroy();
         }
+    }
+
+    private void openSeason(Player actor, HttpPostRequestDecoder post, ResponseWriter responseWriter) throws Exception {
+        try {
+            String directors = directorList(text(post, "directors"), actor.getName());
+            List<Integer> championship = playerIds(text(post, "championship"));
+            List<Integer> challenger = playerIds(text(post, "challenger"));
+            int[] ids = _events.openSeason(
+                    text(post, "championshipName"), text(post, "challengerName"), directors,
+                    LongRunningEventService.monday(text(post, "championshipStart")),
+                    LongRunningEventService.monday(text(post, "challengerStart")),
+                    championship, challenger);
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", true);
+            body.put("championshipId", ids[0]);
+            body.put("challengerId", ids[1]);
+            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        } catch (IllegalArgumentException ex) {
+            refused(responseWriter, ex.getMessage());
+        }
+    }
+
+    private String directorList(String raw, String actor) {
+        java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+        for (String part : raw.split("[\\n,]")) {
+            String name = part.trim();
+            if (name.isEmpty())
+                continue;
+            if (name.indexOf('"') >= 0 || name.indexOf('\\') >= 0)
+                throw new IllegalArgumentException("Director names cannot contain quotes");
+            names.add(name);
+        }
+        if (!names.contains(actor))
+            throw new IllegalArgumentException("Add your own name to the directors");
+        StringBuilder json = new StringBuilder("[");
+        boolean first = true;
+        for (String name : names) {
+            if (!first)
+                json.append(',');
+            first = false;
+            json.append('"').append(name).append('"');
+        }
+        json.append(']');
+        return json.toString();
+    }
+
+    private List<Integer> playerIds(String raw) {
+        List<Integer> ids = new ArrayList<>();
+        if (raw == null || raw.isBlank())
+            return ids;
+        for (String part : raw.split("[\\n,]")) {
+            String name = part.trim();
+            if (!name.isEmpty())
+                ids.add(playerId(name));
+        }
+        return ids;
     }
 
     private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
@@ -174,7 +240,11 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             int playerB = playerId(text(post, "playerB"));
             int light = playerId(text(post, "light"));
             _events.assignPairing(eventId, integer(getFormParameterSafely(post, "legId")), playerA, playerB, light, actor.getName());
-        } else if ("join".equals(action))
+        } else if ("publish-format".equals(action))
+            _events.publishChallengerFormat(eventId, integer(getFormParameterSafely(post, "legId")));
+        else if ("add-player".equals(action))
+            _events.addChallengerPlayer(eventId, playerId(text(post, "player")));
+        else if ("join".equals(action))
             _events.enterFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());
         else if ("leave".equals(action))
             _events.leaveFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());

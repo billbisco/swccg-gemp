@@ -27,6 +27,7 @@ var ChampionshipUI = Class.extend({
         var that = this;
         var root = $("<div class='championship-leagues'></div>");
         var events = (body && body.events) || [];
+        root.append(this.seasonForm());
         if (!events.length)
             root.append("<p>No Championship or Challenger League is open.</p>");
         $.each(events, function (i, event) {
@@ -55,6 +56,37 @@ var ChampionshipUI = Class.extend({
             success: function (body) { that.showEvent(body); },
             error: function () { that.detail().html("<p>This league could not be loaded.</p>"); }
         });
+    },
+
+    seasonForm: function () {
+        var that = this;
+        var form = $("<div class='championship-season'></div>");
+        form.append($("<h3></h3>").text("Open a season"));
+        var directors = $("<textarea rows='2' cols='40'></textarea>");
+        var championship = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
+        var challenger = $("<textarea rows='6' cols='40' placeholder='One name per line'></textarea>");
+        var championshipStart = $("<input type='text' size='12' value='2027-02-01'>");
+        var challengerStart = $("<input type='text' size='12' value='2027-01-25'>");
+        var note = $("<p class='championship-note'></p>");
+        var open = $("<button type='button'>Open the season</button>");
+        open.bind("click", function () {
+            that.direct({
+                action: "season",
+                eventId: 0,
+                directors: directors.val(),
+                championship: championship.val(),
+                challenger: challenger.val(),
+                championshipStart: championshipStart.val(),
+                challengerStart: challengerStart.val()
+            }, note);
+        });
+        form.append($("<p></p>").text("Directors, one name per line. Include yourself.").append("<br>").append(directors));
+        form.append($("<p></p>").text("Championship players. At most 20, and an even number.").append("<br>").append(championship));
+        form.append($("<p></p>").text("Challenger League. Everyone else.").append("<br>").append(challenger));
+        form.append($("<p></p>").text("Championship Monday ").append(championshipStart)
+            .append(" Challenger Monday ").append(challengerStart).append(" ").append(open));
+        form.append(note);
+        return form;
     },
 
     detail: function () {
@@ -142,6 +174,12 @@ var ChampionshipUI = Class.extend({
         var drop = $("<button type='button'>Drop</button>");
         drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
         panel.append(dropName).append(drop);
+        if (body.league === "Challenger League") {
+            var addName = $("<input type='text' size='16' placeholder='Add a player'>");
+            var add = $("<button type='button'>Add to Challenger</button>");
+            add.bind("click", function () { that.direct({action: "add-player", player: addName.val()}, note); });
+            panel.append($("<p></p>").append(addName).append(add));
+        }
         var playerA = $("<input type='text' size='12' placeholder='Player A'>");
         var playerB = $("<input type='text' size='12' placeholder='Player B'>");
         var light = $("<input type='text' size='12' placeholder='Light'>");
@@ -187,7 +225,15 @@ var ChampionshipUI = Class.extend({
             var leave = $("<button type='button'>Leave</button>");
             join.bind("click", function () { that.direct({action: "join", legId: format.id}, note); });
             leave.bind("click", function () { that.direct({action: "leave", legId: format.id}, note); });
-            panel.append($("<p></p>").text(that.formatName(format.code) + " ").append(join).append(leave));
+            var line = $("<p></p>").text(that.formatName(format.code) + " ").append(join).append(leave);
+            if (body.director && !format.scheduled) {
+                var publish = $("<button type='button'>Publish schedule</button>");
+                publish.bind("click", function () { that.direct({action: "publish-format", legId: format.id}, note); });
+                line.append(publish);
+            } else if (format.scheduled) {
+                line.append(document.createTextNode(" Scheduled"));
+            }
+            panel.append(line);
         });
         panel.append(note);
         return panel;
@@ -196,7 +242,8 @@ var ChampionshipUI = Class.extend({
     direct: function (fields, note) {
         var that = this;
         fields.participantId = getUrlParam("participantId");
-        fields.eventId = this.eventId;
+        if (fields.eventId == null)
+            fields.eventId = this.eventId;
         if (!note || !note.length)
             note = this.detail().find(".championship-note").eq(0);
         if (note)
@@ -210,6 +257,9 @@ var ChampionshipUI = Class.extend({
                 if (body && body.error) {
                     if (note)
                         note.text(body.error);
+                } else if (body.championshipId) {
+                    that.eventId = body.championshipId;
+                    that.refresh();
                 } else {
                     that.open(that.eventId);
                 }

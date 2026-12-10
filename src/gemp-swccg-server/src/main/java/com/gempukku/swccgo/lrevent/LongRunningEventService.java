@@ -1,9 +1,14 @@
 package com.gempukku.swccgo.lrevent;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The in-memory copy of every long-running event. A new instance loads the
@@ -131,6 +136,83 @@ public class LongRunningEventService {
         }
         audit(eventId, "schedule", "publish-week-20", seeds.size() + " players");
         reload();
+    }
+
+    /** Monday 00:00 in Eastern time. The season calendars are counted in those weeks. */
+    public static long monday(String day) {
+        LocalDate date;
+        try {
+            date = LocalDate.parse(day);
+        } catch (RuntimeException ex) {
+            throw new IllegalArgumentException("Use a Monday, written as YYYY-MM-DD");
+        }
+        if (date.getDayOfWeek() != DayOfWeek.MONDAY)
+            throw new IllegalArgumentException("The season starts on a Monday");
+        return date.atStartOfDay(ZoneId.of("America/New_York")).toInstant().toEpochMilli();
+    }
+
+    /**
+     * Opens both leagues. The Championship list is scheduled at once.
+     * Challenger players are on the roster and join the formats they want.
+     * Returns the Championship id, then the Challenger id.
+     */
+    public int[] openSeason(String championshipName, String challengerName, String tdList,
+                            long championshipStart, long challengerStart,
+                            List<Integer> championshipPlayers, List<Integer> challengerPlayers) {
+        if (championshipPlayers == null || championshipPlayers.isEmpty())
+            throw new IllegalArgumentException("Name the Championship players");
+        if (championshipPlayers.size() > ChampionshipSchedule.FULL_FIELD)
+            throw new IllegalArgumentException("The Championship holds 20 players. Put the rest in the Challenger League.");
+        if (championshipPlayers.size() < 2 || championshipPlayers.size() % 2 != 0)
+            throw new IllegalArgumentException("Championship field must be an even number from 2 to 20");
+        Set<Integer> seen = new HashSet<>();
+        for (int playerId : championshipPlayers) {
+            if (!seen.add(playerId))
+                throw new IllegalArgumentException("A player is listed twice");
+        }
+        if (challengerPlayers != null) {
+            for (int playerId : challengerPlayers) {
+                if (!seen.add(playerId))
+                    throw new IllegalArgumentException("A player is listed twice");
+            }
+        }
+        int championshipId = createEvent(blank(championshipName, "Players Championship"), "", tdList, LeagueKind.CHAMPIONSHIP);
+        for (int playerId : championshipPlayers)
+            addParticipant(championshipId, playerId, null);
+        publishChampionship(championshipId, championshipStart);
+        int challengerId = openChallenger(blank(challengerName, "Challenger League"), "", tdList, challengerStart);
+        if (challengerPlayers != null) {
+            for (int playerId : challengerPlayers)
+                addParticipant(challengerId, playerId, null);
+        }
+        return new int[]{championshipId, challengerId};
+    }
+
+    /** A late arrival joins the Challenger League, not the published Championship schedule. */
+    public void addChallengerPlayer(int eventId, int playerId) {
+        requireEvent(eventId, LeagueKind.CHALLENGER);
+        for (LongRunningEvent other : events()) {
+            if (other.id() == eventId)
+                continue;
+            EventParticipant existing = participant(other.id(), playerId);
+            if (existing != null && existing.status() == ParticipantStatus.ACTIVE)
+                throw new IllegalArgumentException("That player is already in " + other.name());
+        }
+        EventParticipant current = participant(eventId, playerId);
+        if (current != null && current.status() == ParticipantStatus.ACTIVE)
+            throw new IllegalArgumentException("That player is already in this league");
+        if (current != null) {
+            repository.updateParticipant(new EventParticipant(
+                    current.id(), eventId, playerId, ParticipantStatus.ACTIVE, current.tier(),
+                    current.joinedAt(), null, null));
+            reload();
+            return;
+        }
+        addParticipant(eventId, playerId, null);
+    }
+
+    private static String blank(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value.trim();
     }
 
     /** Creates the five Challenger formats, four weeks each. */
