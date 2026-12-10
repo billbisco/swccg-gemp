@@ -80,6 +80,11 @@ public class ServerBuilder {
                 extract(objectMap, GameHistoryService.class), extract(objectMap, SoloDraftDefinitions.class),
                 extract(objectMap, PlayerDAO.class), null);
         gameRecorder.setAchievementAwardDAO(extract(objectMap, AchievementAwardDAO.class));
+        com.gempukku.swccgo.lrevent.LongRunningEventService leagueEvents =
+                new com.gempukku.swccgo.lrevent.LongRunningEventService(
+                        extract(objectMap, com.gempukku.swccgo.lrevent.LongRunningEventRepository.class));
+        objectMap.put(com.gempukku.swccgo.lrevent.LongRunningEventService.class, leagueEvents);
+        gameRecorder.setLeagueEvents(leagueEvents);
         objectMap.put(GameRecorder.class, gameRecorder);
 
         objectMap.put(LeagueService.class,

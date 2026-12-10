@@ -26,6 +26,8 @@ public class AwaitingTable {
     private String _aiPlayerId;
     private String _aiSkill;
     private String _startedGameId;
+    private Integer _leaguePairingId;
+    private String _leagueEventName;
     private final long _createdAt = System.currentTimeMillis();
 
     private int _capacity = 2;
@@ -123,6 +125,23 @@ public class AwaitingTable {
 
     public LeagueSeriesData getLeagueSeries() {
         return _leagueSeries;
+    }
+
+    public void setLeaguePairing(int pairingId, String eventName) {
+        _leaguePairingId = pairingId;
+        _leagueEventName = eventName;
+    }
+
+    public Integer getLeaguePairingId() {
+        return _leaguePairingId;
+    }
+
+    public String getLeagueEventName() {
+        return _leagueEventName;
+    }
+
+    public void setGameTimer(HallGameTimer gameTimer) {
+        _gameTimer = gameTimer;
     }
 
     public String getTableDesc() {

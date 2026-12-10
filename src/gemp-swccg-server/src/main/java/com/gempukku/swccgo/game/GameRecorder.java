@@ -7,6 +7,7 @@ import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.PlayerDAO;
+import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.gempukku.swccgo.game.state.EventSerializer;
@@ -41,10 +42,16 @@ public class GameRecorder {
     private final PlayerDAO _playerDAO;
     private final File _replayRoot;
     private AchievementAwardDAO _awardDAO;
+    private LongRunningEventService _leagueEvents;
 
     /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
     public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
         _awardDAO = awardDAO;
+    }
+
+    /** Null leaves a finished league game off the standings. The game itself still saves. */
+    public void setLeagueEvents(LongRunningEventService leagueEvents) {
+        _leagueEvents = leagueEvents;
     }
 
     /** One lookup for a new game. Null when awards are not stored. */
@@ -158,6 +165,22 @@ public class GameRecorder {
                 int gameId = _gameHistoryService.addGameHistory(winnerName, loserName, winReason, loseReason, playerRecordingId.get(winnerName), playerRecordingId.get(loserName), formatName, tournament, deckNames.get(winner), deckNames.get(loser), mediator.getDeckArchetypeLabel(winner), mediator.getDeckArchetypeLabel(loser), mediator.getWinningSideString(), mediator.getDeckString(Side.DARK), mediator.getDeckString(Side.LIGHT), leagueType, sealedLeagueType, startData, new Date(),
                         mediator.getGameSetup() != null && !mediator.getGameSetup().isDefault() ? mediator.getGameSetup().toJson() : null);
                 saveAchievements(mediator, gameId, winnerName, loserName, tournament, leagueType);
+                saveLeagueResult(mediator, gameId, winnerName, loserName, winReason);
+            }
+
+            private void saveLeagueResult(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String winReason) {
+                if (_leagueEvents == null || mediator.getLeaguePairingId() == null || gameId <= 0
+                        || "Game cancelled due to error".equals(winReason))
+                    return;
+                Integer winnerId = accountId(winnerName);
+                Integer loserId = accountId(loserName);
+                if (winnerId == null || loserId == null)
+                    return;
+                try {
+                    _leagueEvents.recordFinishedGame(mediator.getLeaguePairingId(), winnerId, loserId, String.valueOf(gameId));
+                } catch (RuntimeException ex) {
+                    LOG.warn("League result was not saved for game {}", gameId, ex);
+                }
             }
 
             private void saveAchievements(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String tournament, String leagueType) {

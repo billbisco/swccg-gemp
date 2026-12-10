@@ -185,8 +185,32 @@ html[data-theme="light"] .ach-page,
     color: #bbbbbb;
 }
 
-.ach-facts a {
+.ach-facts a,
+.ach-event-page {
     color: #6f6fff;
+}
+
+.ach-event-row {
+    margin: 0 0 1.2em;
+}
+
+.ach-event-row h2 {
+    font-size: 105%;
+    margin: 1em 0 0.2em;
+    color: #ffa84a;
+}
+
+.ach-event-row ul {
+    margin: 0.2em 0 0;
+    padding-left: 1.2em;
+}
+
+.ach-earner-gold {
+    color: #ffe81f;
+}
+
+.ach-earner-silver {
+    color: #d8d8d8;
 }
 
 @media (max-width: 800px) {
