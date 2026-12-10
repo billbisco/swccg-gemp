@@ -236,6 +236,27 @@ public class LeagueScheduleTests {
     }
 
     @Test
+    public void aGameOpensTwoMondaysEarlyAndClosesAtTheEndOfItsWeek() {
+        long start = 21 * PlayWindow.WEEK_MS;
+        long end = start + PlayWindow.WEEK_MS - 1;
+        assertTrue(PlayWindow.allows(start, end, PlayWindow.opens(start)));
+        assertFalse(PlayWindow.allows(start, end, PlayWindow.opens(start) - 1));
+        assertTrue(PlayWindow.allows(start, end, end));
+        assertFalse(PlayWindow.allows(start, end, end + 1));
+    }
+
+    @Test
+    public void theRunningRecordGrowsAfterEachFinishedGame() {
+        EventPairing first = new EventPairing(1, 1, 1, 10, 11, 0L, 1L, PairingState.PLAYED, "1", 10, null, null, null);
+        EventPairing second = new EventPairing(2, 1, 1, 12, 10, 2L, 3L, PairingState.FORFEIT, "2", 12, null, null, null);
+        EventPairing later = new EventPairing(3, 1, 1, 10, 13, 4L, 5L, PairingState.PUBLISHED, null, null, null, null, null);
+        java.util.Map<Integer, String> record = RunningRecord.afterEachGame(10, java.util.List.of(later, second, first));
+        assertEquals("1-0", record.get(1));
+        assertEquals("1-1", record.get(2));
+        assertEquals(null, record.get(3));
+    }
+
+    @Test
     public void aPlaceholderKeepsTheScheduleWhenAnAccountIsAttached() {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);
@@ -273,7 +294,8 @@ public class LeagueScheduleTests {
         for (int token = 0; token < 3; token++)
             service.grantExtension(pairingId, 1, "WormTime");
         assertEquals(0, service.extensionsLeft(eventId, 1));
-        assertEquals(3 * LongRunningEventService.WEEK_MS, service.pairing(pairingId).windowStart());
+        assertEquals(0L, service.pairing(pairingId).windowStart());
+        assertEquals(4 * LongRunningEventService.WEEK_MS - 1, service.pairing(pairingId).windowEnd());
         try {
             service.grantExtension(pairingId, 1, "WormTime");
             fail("fourth token");

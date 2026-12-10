@@ -5,6 +5,7 @@ import com.gempukku.swccgo.db.GameHistoryFilter;
 import com.gempukku.swccgo.db.LeagueDecklistEntry;
 import com.gempukku.swccgo.db.PlayerStatistic;
 import com.gempukku.swccgo.db.vo.GameHistoryEntry;
+import com.gempukku.swccgo.db.vo.StoredLeagueGame;
 
 import java.util.Date;
 import java.util.List;
@@ -52,6 +53,10 @@ public class GameHistoryService {
         if (loserCount != null)
             _playerGameCount.put(loser, loserCount + 1);
         return _gameHistoryDAO.takeLastInsertedGameId();
+    }
+
+    public StoredLeagueGame getStoredGame(int id) {
+        return _gameHistoryDAO.getStoredGame(id);
     }
 
     public int getGameHistoryForPlayerCount(Player player) {

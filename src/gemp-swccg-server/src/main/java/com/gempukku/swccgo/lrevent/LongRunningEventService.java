@@ -362,6 +362,19 @@ public class LongRunningEventService {
         reload();
     }
 
+    /** Refuses a league table outside the early window and the scheduled week. */
+    public void assertPlayable(int pairingId, long now) {
+        EventPairing pairing = pairingById.get(pairingId);
+        if (pairing == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (pairing.state() != PairingState.PUBLISHED)
+            throw new IllegalArgumentException("Pairing is " + pairing.state());
+        if (now < PlayWindow.opens(pairing.windowStart()))
+            throw new IllegalArgumentException("This game opens two weeks before its Monday");
+        if (now > pairing.windowEnd())
+            throw new IllegalArgumentException("This game's week has ended");
+    }
+
     /** One open table per pairing. A second Play is refused until a director releases it. */
     public synchronized void claimTable(int pairingId) {
         EventPairing current = pairingById.get(pairingId);
@@ -404,7 +417,7 @@ public class LongRunningEventService {
             throw new IllegalArgumentException("No extension tokens left");
         repository.updatePairing(new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
-                current.windowStart() + WEEK_MS, current.windowEnd() + WEEK_MS, current.state(),
+                current.windowStart(), current.windowEnd() + WEEK_MS, current.state(),
                 current.gameId(), current.winnerId(), RecordedBy.TD, current.reason(), current.lightPlayerId()));
         audit(current.eventId(), actor, "extension", playerId + " pairing " + pairingId);
         reload();

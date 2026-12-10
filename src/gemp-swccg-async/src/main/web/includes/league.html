@@ -1,0 +1,34 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>League</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <style type="text/css">
+        html, body { margin: 0; background: #111; color: #eee; font: 14px Verdana, Arial, sans-serif; }
+        .league-page { max-width: none; padding: 16px 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #444; padding: 6px 8px; text-align: left; vertical-align: top; }
+        a { color: #8ecbff; }
+        input, select, button, textarea { color: #111; background: #eee; font: 14px Verdana, Arial, sans-serif; }
+        h1, h2 { font-weight: normal; }
+        pre.league-deck { white-space: pre-wrap; margin: 0; background: #1b1b1b; color: #eee; padding: 12px; }
+        .league-note { color: #fc8; }
+    </style>
+    <script type="text/javascript" src="../js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="../js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="../js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="../js/gemp-016/leagueUi.js?v=20261210-league"></script>
+</head>
+<body>
+<script type="text/javascript">
+    $("#leagueRoot").ready(function () {
+        if ($("#leagueRoot").data("leagueUI") == null) {
+            var ui = new LeagueUI(GEMP_SERVER, $("#leagueRoot"));
+            $("#leagueRoot").data("leagueUI", ui);
+        }
+    });
+</script>
+<div id="leagueRoot" class="league-page"></div>
+</body>
+</html>

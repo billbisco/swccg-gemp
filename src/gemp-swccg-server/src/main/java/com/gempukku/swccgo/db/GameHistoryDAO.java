@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.db;
 
 import com.gempukku.swccgo.db.vo.GameHistoryEntry;
+import com.gempukku.swccgo.db.vo.StoredLeagueGame;
 import com.gempukku.swccgo.game.Player;
 
 import java.util.Date;
@@ -31,6 +32,11 @@ public interface GameHistoryDAO {
     }
 
     public int getGameHistoryForPlayerCount(Player player);
+
+    /** The decks and both replays for one game_history row, or null. */
+    default StoredLeagueGame getStoredGame(int id) {
+        return null;
+    }
 
     /** The player's games matching the filter, newest first. */
     public List<GameHistoryEntry> getGameHistoryForPlayer(Player player, GameHistoryFilter filter, int start, int count);

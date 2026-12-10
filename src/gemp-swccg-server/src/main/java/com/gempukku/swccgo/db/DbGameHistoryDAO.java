@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.db;
 
 import com.gempukku.swccgo.db.vo.GameHistoryEntry;
+import com.gempukku.swccgo.db.vo.StoredLeagueGame;
 import com.gempukku.swccgo.game.Player;
 
 import java.sql.Connection;
@@ -560,6 +561,40 @@ public class DbGameHistoryDAO implements GameHistoryDAO {
             }
         } catch (SQLException exp) {
             throw new RuntimeException("Unable to get league decklists", exp);
+        }
+    }
+
+    @Override
+    public StoredLeagueGame getStoredGame(int id) {
+        try (Connection connection = open();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT id, winner, loser, winner_id, loser_id, win_recording_id, lose_recording_id, "
+                             + "winner_deck_name, loser_deck_name, dark_deck_string, light_deck_string, winner_side "
+                             + "FROM game_history WHERE id=?")) {
+            statement.setInt(1, id);
+            try (ResultSet results = statement.executeQuery()) {
+                if (!results.next())
+                    return null;
+                int winnerId = results.getInt("winner_id");
+                Integer winner = results.wasNull() ? null : winnerId;
+                int loserId = results.getInt("loser_id");
+                Integer loser = results.wasNull() ? null : loserId;
+                return new StoredLeagueGame(
+                        results.getInt("id"),
+                        results.getString("winner"),
+                        results.getString("loser"),
+                        winner,
+                        loser,
+                        results.getString("win_recording_id"),
+                        results.getString("lose_recording_id"),
+                        results.getString("winner_deck_name"),
+                        results.getString("loser_deck_name"),
+                        results.getString("dark_deck_string"),
+                        results.getString("light_deck_string"),
+                        results.getString("winner_side"));
+            }
+        } catch (SQLException exp) {
+            throw new RuntimeException("Unable to read game " + id, exp);
         }
     }
 }
