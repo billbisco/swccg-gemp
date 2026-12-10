@@ -30,6 +30,18 @@ public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
     }
 
     @Override
+    public List<EventEarn> listForEvent(String eventKey) {
+        if (eventKey == null || eventKey.isBlank())
+            return List.of();
+        List<EventEarn> earns = new ArrayList<>();
+        for (AchievementAward award : _rows.values()) {
+            if (eventKey.equals(award.eventKey()))
+                earns.add(new EventEarn(award.playerId(), award.achievementId(), award.metal(), award.earnedAt()));
+        }
+        return earns;
+    }
+
+    @Override
     public Set<String> ownedAchievementIds(int playerId) {
         Set<String> ids = new HashSet<>();
         for (AchievementAward award : _rows.values()) {

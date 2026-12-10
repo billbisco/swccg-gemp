@@ -90,6 +90,7 @@ public class SwccgGameMediator {
     private boolean _isPrivate;
     private League _league;
     private String _tournamentName;
+    private Integer _leaguePairingId;
     private ChatRoomMediator _chatRoom;  // For AI player messages
 
     private ReentrantReadWriteLock _lock = new ReentrantReadWriteLock(true);
@@ -249,6 +250,14 @@ public class SwccgGameMediator {
 
     public void setTournamentName(String tournamentName) {
         _tournamentName = tournamentName;
+    }
+
+    public void setLeaguePairingId(Integer leaguePairingId) {
+        _leaguePairingId = leaguePairingId;
+    }
+
+    public Integer getLeaguePairingId() {
+        return _leaguePairingId;
     }
 
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {

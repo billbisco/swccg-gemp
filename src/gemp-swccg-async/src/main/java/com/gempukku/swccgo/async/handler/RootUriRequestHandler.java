@@ -33,6 +33,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final ReplayRequestHandler _replayRequestHandler;
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
+    private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
     private final ServerStatsRequestHandler _serverStatsRequestHandler;
@@ -79,6 +80,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _replayRequestHandler = new ReplayRequestHandler(context);
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
+        _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
         _serverStatsRequestHandler = new ServerStatsRequestHandler(context);
@@ -194,6 +196,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
             } else if (uri.startsWith(_serverContextPath + "replay")) {
                 _replayRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 6), request, context,
                         responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "lr-event")) {
+                _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
+                        context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
                 _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,
                         context, responseWriter, remoteIp);

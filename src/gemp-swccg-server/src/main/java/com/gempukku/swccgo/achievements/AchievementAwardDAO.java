@@ -9,6 +9,9 @@ public interface AchievementAwardDAO {
     /** Every earn stored for this account. Empty when the player has none. */
     List<PlayerEarn> listForPlayer(int playerId);
 
+    /** Every earn stored for this event. Empty when {@code eventKey} is null or blank, or the event has none. */
+    List<EventEarn> listForEvent(String eventKey);
+
     /** Achievement ids this account already has a row for. Empty when the player has none. */
     java.util.Set<String> ownedAchievementIds(int playerId);
 }

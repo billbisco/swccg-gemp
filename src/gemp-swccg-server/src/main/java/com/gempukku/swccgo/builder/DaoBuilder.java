@@ -9,6 +9,8 @@ import com.gempukku.swccgo.collection.CollectionSerializer;
 import com.gempukku.swccgo.collection.TransferDAO;
 import com.gempukku.swccgo.db.*;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.lrevent.DbLongRunningEventRepository;
+import com.gempukku.swccgo.lrevent.LongRunningEventRepository;
 import com.gempukku.swccgo.tournament.TournamentDAO;
 import com.gempukku.swccgo.tournament.TournamentMatchDAO;
 import com.gempukku.swccgo.tournament.TournamentPlayerDAO;
@@ -47,6 +49,7 @@ public class DaoBuilder {
         objectMap.put(LeagueScheduleDAO.class, new DbLeagueScheduleDAO(dbAccess));
         objectMap.put(GameHistoryDAO.class, new DbGameHistoryDAO(dbAccess));
         objectMap.put(AchievementAwardDAO.class, new DbAchievementAwardDAO(dbAccess));
+        objectMap.put(LongRunningEventRepository.class, new DbLongRunningEventRepository(dbAccess));
         objectMap.put(com.gempukku.swccgo.db.PlayerGameSettingsDAO.class, new com.gempukku.swccgo.db.DbPlayerGameSettingsDAO(dbAccess));
 
         DbDeckDAO dbDeckDao = new DbDeckDAO(dbAccess, library);

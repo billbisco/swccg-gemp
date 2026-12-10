@@ -109,6 +109,11 @@ var AchievementsUI = Class.extend({
             event.val(this.eventFilter);
         bar.append($("<label></label>").text("Event ").append(event));
 
+        var eventHref = "includes/event-achievements.html";
+        if (this.eventFilter)
+            eventHref += "?event=" + encodeURIComponent(this.eventFilter);
+        bar.append($("<a class='ach-event-page'></a>").attr("href", eventHref).text("Event achievements"));
+
         var grid = $("<div class='ach-groups'></div>");
         var visible = [];
         var gold = 0;
