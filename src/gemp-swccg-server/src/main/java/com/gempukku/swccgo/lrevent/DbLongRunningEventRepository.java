@@ -16,6 +16,12 @@ import java.util.List;
  * swccg-guild/work#1428.
  */
 public class DbLongRunningEventRepository implements LongRunningEventRepository {
+    /** Existing Play and Test tables were created before seats could be placeholders. */
+    private static final String[] ALTER = {
+            "ALTER TABLE lr_participant MODIFY player_id INT(11) NULL",
+            "ALTER TABLE lr_participant ADD COLUMN label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL"
+    };
+
     private static final String[] CREATE = {
             "CREATE TABLE IF NOT EXISTS lr_event ("
                     + "id INT(11) NOT NULL AUTO_INCREMENT,"
@@ -40,7 +46,8 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
             "CREATE TABLE IF NOT EXISTS lr_participant ("
                     + "id INT(11) NOT NULL AUTO_INCREMENT,"
                     + "event_id INT(11) NOT NULL,"
-                    + "player_id INT(11) NOT NULL,"
+                    + "player_id INT(11) NULL,"
+                    + "label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL,"
                     + "status VARCHAR(16) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
                     + "tier VARCHAR(16) CHARACTER SET utf8 COLLATE utf8_bin NULL,"
                     + "joined_at DECIMAL(20,0) NOT NULL,"
@@ -145,30 +152,36 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
 
     @Override
     public int insertParticipant(EventParticipant participant) {
-        return insert("INSERT INTO lr_participant (event_id, player_id, status, tier, joined_at, withdrawn_at, notes) VALUES (?,?,?,?,?,?,?)",
+        return insert("INSERT INTO lr_participant (event_id, player_id, label, status, tier, joined_at, withdrawn_at, notes) VALUES (?,?,?,?,?,?,?,?)",
                 statement -> {
                     statement.setInt(1, participant.eventId());
-                    statement.setInt(2, participant.playerId());
-                    statement.setString(3, participant.status().name());
-                    statement.setString(4, participant.tier());
-                    statement.setLong(5, participant.joinedAt());
-                    if (participant.withdrawnAt() == null)
-                        statement.setNull(6, java.sql.Types.BIGINT);
+                    if (participant.playerId() == null)
+                        statement.setNull(2, java.sql.Types.INTEGER);
                     else
-                        statement.setLong(6, participant.withdrawnAt());
-                    statement.setString(7, participant.notes());
+                        statement.setInt(2, participant.playerId());
+                    statement.setString(3, participant.label());
+                    statement.setString(4, participant.status().name());
+                    statement.setString(5, participant.tier());
+                    statement.setLong(6, participant.joinedAt());
+                    if (participant.withdrawnAt() == null)
+                        statement.setNull(7, java.sql.Types.BIGINT);
+                    else
+                        statement.setLong(7, participant.withdrawnAt());
+                    statement.setString(8, participant.notes());
                 });
     }
 
     @Override
     public List<EventParticipant> listParticipants(int eventId) {
-        return query("SELECT id, event_id, player_id, status, tier, joined_at, withdrawn_at, notes FROM lr_participant WHERE event_id=? ORDER BY id",
+        return query("SELECT id, event_id, player_id, label, status, tier, joined_at, withdrawn_at, notes FROM lr_participant WHERE event_id=? ORDER BY id",
                 statement -> statement.setInt(1, eventId),
                 results -> {
+                    int account = results.getInt("player_id");
+                    Integer playerId = results.wasNull() ? null : account;
                     long withdrawn = results.getLong("withdrawn_at");
                     Long withdrawnAt = results.wasNull() ? null : withdrawn;
                     return new EventParticipant(
-                            results.getInt("id"), results.getInt("event_id"), results.getInt("player_id"),
+                            results.getInt("id"), results.getInt("event_id"), playerId, results.getString("label"),
                             ParticipantStatus.valueOf(results.getString("status")),
                             results.getString("tier"), results.getLong("joined_at"), withdrawnAt, results.getString("notes"));
                 });
@@ -178,15 +191,20 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
     public void updateParticipant(EventParticipant participant) {
         withConnection(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(
-                    "UPDATE lr_participant SET status=?, tier=?, withdrawn_at=?, notes=? WHERE id=?")) {
-                statement.setString(1, participant.status().name());
-                statement.setString(2, participant.tier());
-                if (participant.withdrawnAt() == null)
-                    statement.setNull(3, java.sql.Types.DECIMAL);
+                    "UPDATE lr_participant SET player_id=?, label=?, status=?, tier=?, withdrawn_at=?, notes=? WHERE id=?")) {
+                if (participant.playerId() == null)
+                    statement.setNull(1, java.sql.Types.INTEGER);
                 else
-                    statement.setLong(3, participant.withdrawnAt());
-                statement.setString(4, participant.notes());
-                statement.setInt(5, participant.id());
+                    statement.setInt(1, participant.playerId());
+                statement.setString(2, participant.label());
+                statement.setString(3, participant.status().name());
+                statement.setString(4, participant.tier());
+                if (participant.withdrawnAt() == null)
+                    statement.setNull(5, java.sql.Types.DECIMAL);
+                else
+                    statement.setLong(5, participant.withdrawnAt());
+                statement.setString(6, participant.notes());
+                statement.setInt(7, participant.id());
                 statement.executeUpdate();
             }
             return null;
@@ -365,6 +383,14 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
             try (Statement statement = connection.createStatement()) {
                 for (String sql : CREATE)
                     statement.execute(sql);
+                for (String sql : ALTER) {
+                    try {
+                        statement.execute(sql);
+                    } catch (SQLException already) {
+                        if (already.getErrorCode() != 1060)
+                            throw already;
+                    }
+                }
             }
             tablesReady = true;
         }

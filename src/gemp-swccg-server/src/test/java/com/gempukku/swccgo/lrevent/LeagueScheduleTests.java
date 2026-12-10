@@ -110,9 +110,9 @@ public class LeagueScheduleTests {
 
         LongRunningEventService restarted = new LongRunningEventService(repository);
         assertEquals(PairingState.PLAYED, restarted.pairing(played).state());
-        assertEquals(Integer.valueOf(99), restarted.pairing(played).winnerId());
+        assertEquals(Integer.valueOf(winner), restarted.pairing(played).winnerId());
         assertEquals(1, restarted.standings(championship).get(0).wins());
-        assertEquals(99, restarted.standings(championship).get(0).playerId());
+        assertEquals(winner, restarted.standings(championship).get(0).playerId());
         assertEquals(ParticipantStatus.WITHDRAWN, status(restarted, challenger, 99));
         assertEquals(ParticipantStatus.ACTIVE, status(restarted, championship, 99));
     }
@@ -132,8 +132,8 @@ public class LeagueScheduleTests {
         service.publishChallengerFormat(eventId, legId);
 
         assertEquals(1, service.pairings(eventId).size());
-        assertEquals(1, service.pairings(eventId).get(0).playerA());
-        assertEquals(2, service.pairings(eventId).get(0).playerB());
+        assertEquals(seatId(service, eventId, 1), service.pairings(eventId).get(0).playerA());
+        assertEquals(seatId(service, eventId, 2), service.pairings(eventId).get(0).playerB());
     }
 
     @Test
@@ -203,7 +203,7 @@ public class LeagueScheduleTests {
         try {
             service.openSeason("Players Championship", "Challenger League", "[\"WormTime\"]",
                     LongRunningEventService.monday("2027-02-01"), LongRunningEventService.monday("2027-01-25"),
-                    tooMany, List.of());
+                    names(tooMany), List.of());
             fail("21 players");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("20"));
@@ -218,7 +218,7 @@ public class LeagueScheduleTests {
 
         int[] ids = service.openSeason("Players Championship", "Challenger League", "[\"WormTime\"]",
                 LongRunningEventService.monday("2027-02-01"), LongRunningEventService.monday("2027-01-25"),
-                List.of(1, 2, 3, 4), List.of(5, 6));
+                names(1, 2, 3, 4), names(5, 6));
 
         assertEquals(6, service.pairings(ids[0]).size());
         assertEquals(5, service.legs(ids[0]).size());
@@ -233,6 +233,29 @@ public class LeagueScheduleTests {
         assertEquals("Players Championship", restarted.event(ids[0]).name());
         assertEquals(6, restarted.pairings(ids[0]).size());
         assertEquals(2, restarted.participants(ids[1]).size());
+    }
+
+    @Test
+    public void aPlaceholderKeepsTheScheduleWhenAnAccountIsAttached() {
+        MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
+        LongRunningEventService service = new LongRunningEventService(repository);
+        int[] ids = service.openSeason("Players Championship", "Challenger League", "[\"Admin\"]",
+                LongRunningEventService.monday("2027-02-01"), LongRunningEventService.monday("2027-01-25"),
+                List.of(new RosterName(null, "Alpha"), new RosterName(null, "Beta")),
+                List.of(new RosterName(null, "Gamma")));
+        EventParticipant alpha = service.participants(ids[0]).get(0);
+        assertEquals(null, alpha.playerId());
+        int seat = service.pairings(ids[0]).get(0).playerA();
+        service.bindAccount(ids[0], alpha.id(), 50, "Admin");
+        LongRunningEventService restarted = new LongRunningEventService(repository);
+        assertEquals(Integer.valueOf(50), restarted.participants(ids[0]).get(0).playerId());
+        assertEquals(seat, restarted.pairings(ids[0]).get(0).playerA());
+        try {
+            service.recordFinishedGame(restarted.pairings(ids[0]).get(0).id(), 50, 51, "9");
+            fail("unbound opponent");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("not in this game"));
+        }
     }
 
     @Test
@@ -305,6 +328,28 @@ public class LeagueScheduleTests {
         return new Week20Pairing.Seed(playerId, 0, 0, light, dark);
     }
 
+    private static List<RosterName> names(int... ids) {
+        List<RosterName> names = new ArrayList<>();
+        for (int id : ids)
+            names.add(new RosterName(id, String.valueOf(id)));
+        return names;
+    }
+
+    private static List<RosterName> names(List<Integer> ids) {
+        List<RosterName> names = new ArrayList<>();
+        for (int id : ids)
+            names.add(new RosterName(id, String.valueOf(id)));
+        return names;
+    }
+
+    private static int seatId(LongRunningEventService service, int eventId, int accountId) {
+        for (EventParticipant participant : service.participants(eventId)) {
+            if (participant.playerId() != null && participant.playerId() == accountId)
+                return participant.id();
+        }
+        throw new AssertionError("no seat for " + accountId);
+    }
+
     private static List<Integer> players(int count) {
         List<Integer> ids = new ArrayList<>();
         for (int player = 1; player <= count; player++)
@@ -333,7 +378,7 @@ public class LeagueScheduleTests {
 
     private static ParticipantStatus status(LongRunningEventService service, int eventId, int playerId) {
         for (EventParticipant participant : service.participants(eventId)) {
-            if (participant.playerId() == playerId)
+            if (participant.playerId() != null && participant.playerId() == playerId)
                 return participant.status();
         }
         return null;

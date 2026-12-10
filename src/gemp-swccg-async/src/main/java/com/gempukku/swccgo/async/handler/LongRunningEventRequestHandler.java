@@ -95,10 +95,12 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         List<Map<String, Object>> standings = new ArrayList<>();
         for (Week20Pairing.Seed seed : _events.standings(eventId)) {
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("player", names.getOrDefault(seed.playerId(), String.valueOf(seed.playerId())));
+            EventParticipant standing = seat(eventId, seed.playerId());
+            row.put("player", seatName(eventId, seed.playerId(), names));
             row.put("wins", seed.wins());
             row.put("losses", seed.losses());
-            row.put("extensions", _events.extensionsLeft(eventId, seed.playerId()));
+            row.put("extensions", standing != null && standing.playerId() != null
+                    ? _events.extensionsLeft(eventId, standing.playerId()) : LongRunningEventService.EXTENSIONS);
             standings.add(row);
         }
         body.put("standings", standings);
@@ -111,13 +113,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", pairing.id());
             row.put("format", leg == null ? "" : leg.formatCode());
-            row.put("playerA", names.getOrDefault(pairing.playerA(), String.valueOf(pairing.playerA())));
-            row.put("playerB", names.getOrDefault(pairing.playerB(), String.valueOf(pairing.playerB())));
-            row.put("light", pairing.lightPlayerId() == null ? "" : names.getOrDefault(pairing.lightPlayerId(), ""));
+            row.put("playerA", seatName(eventId, pairing.playerA(), names));
+            row.put("playerB", seatName(eventId, pairing.playerB(), names));
+            row.put("light", pairing.lightPlayerId() == null ? "" : seatName(eventId, pairing.lightPlayerId(), names));
+            EventParticipant sideA = seat(eventId, pairing.playerA());
+            EventParticipant sideB = seat(eventId, pairing.playerB());
+            row.put("ready", sideA != null && sideA.playerId() != null && sideB != null && sideB.playerId() != null);
             row.put("windowStart", pairing.windowStart());
             row.put("windowEnd", pairing.windowEnd());
             row.put("state", pairing.state().name());
-            row.put("winner", pairing.winnerId() == null ? "" : names.getOrDefault(pairing.winnerId(), ""));
+            row.put("winner", pairing.winnerId() == null ? "" : seatName(eventId, pairing.winnerId(), names));
             row.put("week20", "week-20".equals(pairing.reason()));
             row.put("tableOpen", LongRunningEventService.TABLE_OPEN.equals(pairing.gameId()));
             games.add(row);
@@ -159,8 +164,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private void openSeason(Player actor, HttpPostRequestDecoder post, ResponseWriter responseWriter) throws Exception {
         try {
             String directors = directorList(text(post, "directors"), actor.getName());
-            List<Integer> championship = playerIds(text(post, "championship"));
-            List<Integer> challenger = playerIds(text(post, "challenger"));
+            List<com.gempukku.swccgo.lrevent.RosterName> championship = roster(text(post, "championship"));
+            List<com.gempukku.swccgo.lrevent.RosterName> challenger = roster(text(post, "challenger"));
             int[] ids = _events.openSeason(
                     text(post, "championshipName"), text(post, "challengerName"), directors,
                     LongRunningEventService.monday(text(post, "championshipStart")),
@@ -200,16 +205,18 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         return json.toString();
     }
 
-    private List<Integer> playerIds(String raw) {
-        List<Integer> ids = new ArrayList<>();
+    private List<com.gempukku.swccgo.lrevent.RosterName> roster(String raw) {
+        List<com.gempukku.swccgo.lrevent.RosterName> names = new ArrayList<>();
         if (raw == null || raw.isBlank())
-            return ids;
+            return names;
         for (String part : raw.split("[\\n,]")) {
             String name = part.trim();
-            if (!name.isEmpty())
-                ids.add(playerId(name));
+            if (name.isEmpty())
+                continue;
+            Player player = _playerDao.getPlayer(name);
+            names.add(new com.gempukku.swccgo.lrevent.RosterName(player == null ? null : player.getId(), name));
         }
-        return ids;
+        return names;
     }
 
     private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
@@ -230,8 +237,12 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                     : com.gempukku.swccgo.lrevent.PairingState.PLAYED;
             _events.recordResult(pairingId, playerId(text(post, "winner")), state,
                     com.gempukku.swccgo.lrevent.RecordedBy.TD, actor.getName());
-        } else if ("withdraw".equals(action))
-            _events.withdraw(eventId, playerId(text(post, "player")), actor.getName(), text(post, "reason"));
+        } else if ("withdraw".equals(action)) {
+            String who = text(post, "player");
+            Player existing = _playerDao.getPlayer(who);
+            int id = existing == null ? seatByName(eventId, who).id() : existing.getId();
+            _events.withdraw(eventId, id, actor.getName(), text(post, "reason"));
+        }
         else if ("seat".equals(action))
             _events.takeChampionshipSeat(eventId, integer(getFormParameterSafely(post, "challengerId")),
                     playerId(text(post, "outgoing")), playerId(text(post, "incoming")), actor.getName());
@@ -242,8 +253,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             _events.assignPairing(eventId, integer(getFormParameterSafely(post, "legId")), playerA, playerB, light, actor.getName());
         } else if ("publish-format".equals(action))
             _events.publishChallengerFormat(eventId, integer(getFormParameterSafely(post, "legId")));
-        else if ("add-player".equals(action))
-            _events.addChallengerPlayer(eventId, playerId(text(post, "player")));
+        else if ("bind".equals(action))
+            _events.bindAccount(eventId, seatByName(eventId, text(post, "seat")).id(), playerId(text(post, "player")), actor.getName());
+        else if ("add-player".equals(action)) {
+            String added = text(post, "player");
+            Player existing = _playerDao.getPlayer(added);
+            if (existing == null)
+                _events.addRosterLine(eventId, new com.gempukku.swccgo.lrevent.RosterName(null, added));
+            else
+                _events.addChallengerPlayer(eventId, existing.getId());
+        }
         else if ("join".equals(action))
             _events.enterFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());
         else if ("leave".equals(action))
@@ -279,9 +298,15 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             EventPairing pairing = _events.pairing(pairingId);
             if (pairing == null || pairing.state() != com.gempukku.swccgo.lrevent.PairingState.PUBLISHED)
                 throw new HttpProcessingException(404);
-            if (player.getId() != pairing.playerA() && player.getId() != pairing.playerB())
+            EventParticipant sideA = seat(pairing.eventId(), pairing.playerA());
+            EventParticipant sideB = seat(pairing.eventId(), pairing.playerB());
+            if (sideA == null || sideB == null || sideA.playerId() == null || sideB.playerId() == null) {
+                refused(responseWriter, "That seat has no account yet");
+                return;
+            }
+            if (player.getId() != sideA.playerId() && player.getId() != sideB.playerId())
                 throw new HttpProcessingException(403);
-            int opponentId = player.getId() == pairing.playerA() ? pairing.playerB() : pairing.playerA();
+            int opponentId = player.getId() == sideA.playerId() ? sideB.playerId() : sideA.playerId();
             Player opponent = _playerDao.getPlayer(opponentId);
             if (opponent == null)
                 throw new HttpProcessingException(404);
@@ -308,6 +333,36 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         } finally {
             post.destroy();
         }
+    }
+
+    private EventParticipant seat(int eventId, int seatId) {
+        for (EventParticipant participant : _events.participants(eventId)) {
+            if (participant.id() == seatId)
+                return participant;
+        }
+        return null;
+    }
+
+    private EventParticipant seatByName(int eventId, String name) {
+        for (EventParticipant participant : _events.participants(eventId)) {
+            if (name.equals(participant.label()))
+                return participant;
+            if (participant.playerId() != null) {
+                Player account = _playerDao.getPlayer(participant.playerId());
+                if (account != null && name.equals(account.getName()))
+                    return participant;
+            }
+        }
+        throw new IllegalArgumentException("No seat named " + name);
+    }
+
+    private String seatName(int eventId, int seatId, Map<Integer, String> accounts) {
+        EventParticipant participant = seat(eventId, seatId);
+        if (participant == null)
+            return accounts.getOrDefault(seatId, String.valueOf(seatId));
+        if (participant.playerId() != null)
+            return accounts.getOrDefault(participant.playerId(), participant.label() == null ? String.valueOf(participant.playerId()) : participant.label());
+        return participant.label() == null ? "Seat " + seatId : participant.label();
     }
 
     private EventLeg leg(int eventId, int legId) {

@@ -45,8 +45,8 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     @Override
     public synchronized int insertParticipant(EventParticipant participant) {
         int id = ids.getAndIncrement();
-        participants.add(new EventParticipant(id, participant.eventId(), participant.playerId(), participant.status(),
-                participant.tier(), participant.joinedAt(), participant.withdrawnAt(), participant.notes()));
+        participants.add(new EventParticipant(id, participant.eventId(), participant.playerId(), participant.label(),
+                participant.status(), participant.tier(), participant.joinedAt(), participant.withdrawnAt(), participant.notes()));
         return id;
     }
 
