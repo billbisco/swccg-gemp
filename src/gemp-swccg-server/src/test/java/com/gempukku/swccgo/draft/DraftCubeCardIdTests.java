@@ -55,6 +55,33 @@ public class DraftCubeCardIdTests {
         assertNotNull(library.getSwccgoCardBlueprint("9_36"));
     }
 
+    @Test
+    public void EveryCardIdInTheCube7DraftFilesResolvesToAPlayableCard() throws Exception {
+        var library = new SwccgCardBlueprintLibrary();
+        var unresolved = new TreeSet<String>();
+        for (String name : List.of("cube7Draft.json", "cube7RevisedDraft.json", "cubeObj7Draft.json")) {
+            var ids = new ArrayList<String>();
+            collectCardIds(JsonParser.parseString(Files.readString(DRAFT_DIRECTORY.resolve(name))), ids);
+            assertFalse(name + " lists no card ids", ids.isEmpty());
+            for (String id : ids)
+                if (library.getSwccgoCardBlueprint(id) == null)
+                    unresolved.add(name + ": " + id);
+        }
+        assertTrue("Draft card ids with no playable card: " + unresolved, unresolved.isEmpty());
+    }
+
+    @Test
+    public void Cube7ObjectiveDraftKeepsTheCardsItWasBuiltWith() throws Exception {
+        var ids = new ArrayList<String>();
+        collectCardIds(JsonParser.parseString(Files.readString(DRAFT_DIRECTORY.resolve("cubeObj7Draft.json"))), ids);
+        // Cards later blanked keep their old text under 702_ ids; Ralltiir Operations (V) is 702_210042.
+        assertTrue(ids.contains("702_210042"));
+        assertTrue(ids.contains("702_200027"));
+        assertFalse(ids.contains("210_42"));
+        assertFalse(ids.contains("203_16"));
+        assertFalse(ids.contains("203_30"));
+    }
+
     // The live draft definition and every file under the Worlds 2025 cube-building folder (the build log files hold names, not ids).
     private static List<Path> worlds2025Files() throws Exception {
         var files = new ArrayList<Path>();
