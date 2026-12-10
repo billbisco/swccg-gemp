@@ -54,6 +54,13 @@ public class GameRecorder {
         _leagueEvents = leagueEvents;
     }
 
+    /** One lookup for a new game. Null when awards are not stored. */
+    public PriorAwardLookup priorAwards() {
+        if (_playerDAO == null || _awardDAO == null)
+            return null;
+        return new PriorAwardLookup(_playerDAO, _awardDAO);
+    }
+
     public GameRecorder(GameHistoryService gameHistoryService,
                         SoloDraftDefinitions soloDraftDefinitions) {
         this(gameHistoryService, soloDraftDefinitions, null, null);
