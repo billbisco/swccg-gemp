@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.achievements;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** In-memory awards, for tests. The unique key matches achievement_award_once. */
 public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
@@ -25,6 +27,16 @@ public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
                 earns.add(new PlayerEarn(award.achievementId(), award.metal(), award.earnedAt(), award.eventKey(), null));
         }
         return earns;
+    }
+
+    @Override
+    public Set<String> ownedAchievementIds(int playerId) {
+        Set<String> ids = new HashSet<>();
+        for (AchievementAward award : _rows.values()) {
+            if (award.playerId() == playerId)
+                ids.add(award.achievementId());
+        }
+        return ids;
     }
 
     public List<AchievementAward> rows() {

@@ -161,6 +161,7 @@ public class SwccgoServer extends AbstractServer {
                         maxPlayerTime, allowSpectators, cancelIfNoActions, allowCancelling, allowExtendGameTimer, decisionTimeoutSeconds, isPrivate,
                         bonusAbilitiesEnabled&&(tournamentName==null||tournamentName.equals("Casual")));
             swccgGameMediator.setTournamentName(tournamentName);
+            swccgGameMediator.setPriorAwards(_gameRecorder.priorAwards());
 
             swccgGameMediator.addGameResultListener(
                     new GameResultListener() {
@@ -235,6 +236,7 @@ public class SwccgoServer extends AbstractServer {
 
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
                     allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, false);
+            swccgGameMediator.setPriorAwards(_gameRecorder.priorAwards());
             swccgGameMediator.addGameResultListener(
                     new GameResultListener() {
                         @Override

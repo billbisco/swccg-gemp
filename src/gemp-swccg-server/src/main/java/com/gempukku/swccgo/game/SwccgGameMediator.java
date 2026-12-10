@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.AchievementAnnounce;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.AchievementGrants;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
@@ -326,16 +327,44 @@ public class SwccgGameMediator {
     }
 
     private final List<EarnedAchievement> _earnedAchievements = new ArrayList<>();
+    private final Set<String> _earnedKeys = new HashSet<>();
+    private PriorAwards _priorAwards;
+
+    /**
+     * Achievements this account already has from earlier games. Unset means none are known,
+     * so the first earn in the game still shows a notice.
+     */
+    public interface PriorAwards {
+        boolean alreadyOwned(String playerId, String achievementId);
+    }
+
+    public void setPriorAwards(PriorAwards priorAwards) {
+        _priorAwards = priorAwards;
+    }
 
     /**
      * Notes an achievement earned in this game. Cards, Force, and the winner are unchanged.
-     * swccg-guild/work#1447.
+     * The notice plays the first time, and again in a tournament or league, once per game.
+     * A later hall game and a second hit in the same game stay quiet. The earn is still stored.
+     * swccg-guild/work#1447. Notice rule: swccg-guild/work#1448.
      */
     public void earnAchievement(String playerId, String achievementId, String detail) {
         if (playerId == null || achievementId == null || achievementId.isEmpty())
             return;
+        boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));
         String leagueType = _league == null ? null : _league.getType();
+        boolean eventGame = AchievementGrants.eventKey(_tournamentName, leagueType) != null;
+        boolean owned = false;
+        if (_priorAwards != null) {
+            try {
+                owned = _priorAwards.alreadyOwned(playerId, achievementId);
+            } catch (RuntimeException ex) {
+                LOG.warn("Could not read prior achievements for {}", playerId, ex);
+            }
+        }
+        if (!AchievementAnnounce.announce(owned, eventGame, alreadyThisGame))
+            return;
         String metal = AchievementGrants.metal(_tournamentName, leagueType);
         String name = AchievementCatalog.name(achievementId);
         int points = AchievementCatalog.points(achievementId);

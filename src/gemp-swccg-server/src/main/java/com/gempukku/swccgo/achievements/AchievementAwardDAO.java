@@ -8,4 +8,7 @@ public interface AchievementAwardDAO {
 
     /** Every earn stored for this account. Empty when the player has none. */
     List<PlayerEarn> listForPlayer(int playerId);
+
+    /** Achievement ids this account already has a row for. Empty when the player has none. */
+    java.util.Set<String> ownedAchievementIds(int playerId);
 }
