@@ -109,8 +109,34 @@ LeagueUI.prototype.showIndex = function () {
         url: this.server + "/lr-event",
         cache: false,
         dataType: "json",
-        success: function (body) { that.renderIndex(body); },
+        success: function (body) { that.loadAll(body); },
         error: function () { that.container.html("<p>The leagues could not be loaded.</p>"); }
+    });
+};
+
+LeagueUI.prototype.loadAll = function (body) {
+    var that = this;
+    var events = (body && body.events) || [];
+    if (!events.length) {
+        this.container.html("<h1>Leagues</h1><p>No Championship or Challenger League is open.</p>");
+        return;
+    }
+    var left = events.length;
+    var details = [];
+    $.each(events, function (i, event) {
+        $.ajax({
+            type: "GET",
+            url: LeaguePages.eventUrl(that.server, event.id, "all"),
+            cache: false,
+            dataType: "json",
+            success: function (detail) { details[i] = detail; },
+            error: function () { details[i] = {id: event.id, name: event.name, games: []}; },
+            complete: function () {
+                left--;
+                if (left === 0)
+                    that.renderLeagues(details);
+            }
+        });
     });
 };
 
@@ -193,64 +219,162 @@ LeagueUI.prototype.filterBar = function (body) {
     return $("<p></p>").text("Show ").append(select);
 };
 
-LeagueUI.prototype.gamesTable = function (body) {
+LeagueUI.prototype.renderLeagues = function (details) {
+    var that = this;
+    var root = $("<div></div>");
+    root.append($("<h1></h1>").text("Leagues"));
+    root.append($("<p></p>").text("Open a league. The list starts on you. Light stays on the left until you pick a player."));
+    $.each(details, function (i, detail) {
+        if (!detail)
+            return;
+        var open = i === 0;
+        var chev = $("<span></span>").text(open ? "\u25BC" : "\u25B6");
+        var bar = $("<button type='button'></button>").css({display: "flex", width: "100%", textAlign: "left", background: "#1a1a20", color: "#eee", border: "0", borderBottom: "1px solid #2a2a32", padding: "14px 16px", font: "inherit", cursor: "pointer"});
+        bar.append(chev).append($("<span></span>").css("marginLeft", "10px").text(detail.name || "League"));
+        var panel = $("<div></div>").css("padding", "12px 0 24px");
+        if (!open)
+            panel.hide();
+        panel.append(that.leaguePanel(detail));
+        bar.bind("click", function () {
+            var shown = panel.is(":visible");
+            panel.toggle();
+            chev.text(shown ? "\u25B6" : "\u25BC");
+        });
+        root.append(bar).append(panel);
+    });
+    this.container.empty().append(root);
+};
+
+LeagueUI.prototype.leaguePanel = function (body) {
+    var that = this;
+    var box = $("<div></div>");
     var games = body.games || [];
-    var filterAll = !body.filter || body.filter === "all";
-    var opponent = LeaguePages.filled(games, "opponent") || LeaguePages.filled(games, "side");
-    var pair = LeaguePages.filled(games, "playerA") || LeaguePages.filled(games, "playerB");
-    var usePair = filterAll ? (pair || !opponent) : (!opponent && pair);
-    var table = $("<table></table>");
-    var head = $("<tr></tr>")
-        .append($("<th></th>").text("Week"))
-        .append($("<th></th>").text("Format"));
-    if (usePair) {
-        head.append($("<th></th>").text("Player A")).append($("<th></th>").text("Player B"));
-    } else {
-        head.append($("<th></th>").text("Opponent")).append($("<th></th>").text("Side"));
+    var who = $("<select></select>");
+    var me = body.you || "";
+    who.append($("<option></option>").attr("value", "all").text("Everyone"));
+    $.each(body.players || [], function (i, player) {
+        var name = player.name || player;
+        var option = $("<option></option>").attr("value", name).text(name + (name === me ? " (you)" : ""));
+        if (name === me)
+            option.attr("selected", "selected");
+        who.append(option);
+    });
+    var format = $("<select></select>").append($("<option></option>").attr("value", "all").text("All formats"));
+    var seen = {};
+    $.each(games, function (i, game) {
+        var name = LeaguePages.formatName(game.format);
+        if (name && !seen[name]) {
+            seen[name] = true;
+            format.append($("<option></option>").attr("value", name).text(name));
+        }
+    });
+    var status = $("<select></select>");
+    status.append($("<option></option>").attr("value", "all").text("All games"));
+    status.append($("<option></option>").attr("value", "open").text("Still to play"));
+    status.append($("<option></option>").attr("value", "done").text("Finished"));
+    var summary = $("<span></span>").css("marginLeft", "12px");
+    var tableHost = $("<div></div>");
+    function draw() {
+        tableHost.empty().append(that.gamesTable(games, who.val(), format.val(), status.val(), summary));
     }
-    head.append($("<th></th>").text("State")).append($("<th></th>").text("Result"));
-    var showRecord = LeaguePages.filled(games, "record");
-    if (showRecord)
-        head.append($("<th></th>").text("Record"));
-    var showReady = false;
+    who.bind("change", draw);
+    format.bind("change", draw);
+    status.bind("change", draw);
+    box.append($("<p></p>").text("Player ").append(who).append(" Format ").append(format).append(" Games ").append(status).append(summary));
+    box.append(tableHost);
+    draw();
+    return box;
+};
+
+LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summary) {
+    var personal = who && who !== "all";
+    var filtered = [];
     var i;
     for (i = 0; i < games.length; i++) {
-        if (games[i].ready != null) {
-            showReady = true;
-            break;
-        }
+        var game = games[i];
+        if (game.state === "VOID")
+            continue;
+        if (formatName !== "all" && LeaguePages.formatName(game.format) !== formatName)
+            continue;
+        if (personal && game.playerA !== who && game.playerB !== who)
+            continue;
+        var done = game.state === "PLAYED" || game.state === "FORFEIT";
+        if (status === "done" && !done)
+            continue;
+        if (status === "open" && done)
+            continue;
+        filtered.push(game);
     }
-    if (showReady)
-        head.append($("<th></th>").text("Ready"));
-    head.append($("<th></th>").text("Game"));
+    var wins = 0;
+    var losses = 0;
+    var table = $("<table></table>").css("width", "100%");
+    var head = $("<tr></tr>")
+        .append($("<th></th>").text("Due"))
+        .append($("<th></th>").text("Format"));
+    if (personal) {
+        head.append($("<th></th>").text(who)).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
+        head.append($("<th></th>").text("Opponent")).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
+        head.append($("<th></th>").text("Record"));
+    } else {
+        head.append($("<th></th>").text("Light")).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
+        head.append($("<th></th>").text("Dark")).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
+    }
     table.append(head);
-    if (!games.length)
-        table.append($("<tr></tr>").append($("<td></td>").attr("colspan", 8).text("No games.")));
-    $.each(games, function (index, game) {
+    function person(name, side, won, played, replay, pairingId) {
+        var nameCell = $("<td></td>");
+        if (played) {
+            nameCell.append($("<a></a>")
+                .attr("href", "league-game.html?pairing=" + encodeURIComponent(pairingId))
+                .text(name));
+        } else {
+            nameCell.text(name);
+        }
+        var sideCell = $("<td></td>").text(side);
+        var resultCell = $("<td></td>");
+        if (!played) {
+            resultCell.text("Not yet played").css("color", "#8d8d96");
+        } else if (replay) {
+            resultCell.append($("<a></a>")
+                .attr("href", "../game.html?replayId=" + encodeURIComponent(replay))
+                .text(won ? "Win" : "Loss"));
+        } else {
+            resultCell.text(won ? "Win" : "Loss");
+        }
+        return [nameCell, sideCell, resultCell];
+    }
+    $.each(filtered, function (index, game) {
+        var played = game.state === "PLAYED" || game.state === "FORFEIT";
+        var lightName = game.light || game.playerA;
+        var darkName = lightName === game.playerA ? game.playerB : game.playerA;
+        var lightReplay = lightName === game.playerA ? game.aReplay : game.bReplay;
+        var darkReplay = lightName === game.playerA ? game.bReplay : game.aReplay;
+        var lightWon = played && game.winner === lightName;
         var row = $("<tr></tr>");
         row.append($("<td></td>").text(LeaguePages.weekOf(game)));
         row.append($("<td></td>").text(LeaguePages.formatName(game.format)));
-        if (usePair) {
-            row.append($("<td></td>").text(game.playerA || ""));
-            row.append($("<td></td>").text(game.playerB || ""));
-        } else {
-            row.append($("<td></td>").text(game.opponent || ""));
-            row.append($("<td></td>").text(game.side || ""));
+        var leftName = lightName, leftSide = "Light", leftWon = lightWon, leftReplay = lightReplay;
+        var rightName = darkName, rightSide = "Dark", rightWon = played && !lightWon, rightReplay = darkReplay;
+        if (personal && darkName === who) {
+            leftName = darkName; leftSide = "Dark"; leftWon = played && game.winner === darkName; leftReplay = darkReplay;
+            rightName = lightName; rightSide = "Light"; rightWon = lightWon; rightReplay = lightReplay;
         }
-        row.append($("<td></td>").text(game.state || ""));
-        row.append($("<td></td>").text(LeaguePages.resultText(game)));
-        if (showRecord)
-            row.append($("<td></td>").text(game.record == null ? "" : game.record));
-        if (showReady)
-            row.append($("<td></td>").text(game.ready === false ? "No account yet" : (game.ready ? "Yes" : "")));
-        var gameCell = $("<td></td>");
-        if (game.state === "PLAYED" || game.state === "FORFEIT") {
-            var href = LeaguePages.withParticipant("league-game.html?pairing=" + encodeURIComponent(game.id));
-            gameCell.append($("<a></a>").attr("href", href).text("Game"));
+        if (personal && played) {
+            if (leftWon) wins++; else losses++;
         }
-        row.append(gameCell);
+        var cells = person(leftName, leftSide, leftWon, played, leftReplay, game.id);
+        var other = person(rightName, rightSide, rightWon, played, rightReplay, game.id);
+        var c;
+        for (c = 0; c < cells.length; c++) row.append(cells[c]);
+        for (c = 0; c < other.length; c++) row.append(other[c]);
+        if (personal)
+            row.append($("<td></td>").text(played ? (wins + "\u2013" + losses) : ""));
         table.append(row);
     });
+    if (summary) {
+        summary.text(personal ? (who + " is " + wins + "\u2013" + losses + " in this list") : (filtered.length + " games"));
+    }
+    if (!filtered.length)
+        table.append($("<tr></tr>").append($("<td></td>").attr("colspan", personal ? 9 : 8).text("No games match these filters.")));
     return table;
 };
 

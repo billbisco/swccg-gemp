@@ -136,6 +136,9 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("winner", pairing.winnerId() == null ? "" : seatName(eventId, pairing.winnerId(), names));
             row.put("week20", "week-20".equals(pairing.reason()));
             row.put("tableOpen", LongRunningEventService.TABLE_OPEN.equals(pairing.gameId()));
+            StoredLeagueGame finished = stored(pairing.gameId());
+            row.put("aReplay", replayFor(sideA, finished));
+            row.put("bReplay", replayFor(sideB, finished));
             games.add(row);
         }
         List<Map<String, Object>> players = new ArrayList<>();
@@ -383,6 +386,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         row.put("deck", deck);
         row.put("replay", replay);
         return row;
+    }
+
+    private static String replayFor(EventParticipant participant, StoredLeagueGame game) {
+        if (game == null || participant == null || participant.playerId() == null)
+            return "";
+        boolean winner = game.winnerId() != null && game.winnerId().equals(participant.playerId());
+        String recording = winner ? game.winnerRecording() : game.loserRecording();
+        if (recording == null || recording.isBlank())
+            return "";
+        return participant.playerId() + "$" + recording;
     }
 
     private StoredLeagueGame stored(String gameId) {
