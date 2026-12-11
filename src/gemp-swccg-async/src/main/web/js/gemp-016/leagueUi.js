@@ -221,6 +221,13 @@ LeagueUI.prototype.filterBar = function (body) {
 
 LeagueUI.prototype.renderLeagues = function (details) {
     var that = this;
+    var director = false;
+    $.each(details, function (i, detail) {
+        if (detail && detail.director)
+            director = true;
+    });
+    if (this.onDirector)
+        this.onDirector(director);
     var root = $("<div></div>");
     root.append($("<h1></h1>").text("Leagues"));
     root.append($("<p></p>").text("Open a league. The list starts on you. Light stays on the left until you pick a player."));

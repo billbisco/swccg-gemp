@@ -5,7 +5,23 @@
 			$("#event-tabs > ol > li").removeClass("ui-corner-top").addClass("ui-corner-left");
 
 			// Sub-tab indexes: 0 = calendar, 1 = leagues, 2 = tournaments, 3 = championship.
-			var championship = new ChampionshipUI(GEMP_SERVER, $("#championshipLeagues"));
+			// Championship has Schedule for everyone and Director for a named director.
+			var championshipSchedule = new LeagueUI(GEMP_SERVER, $("#championshipSchedule"));
+			var championshipDirector = null;
+			championshipSchedule.onDirector = function (isDirector) {
+				if (isDirector)
+					$("#champDirectorBtn").show();
+			};
+			$("#champScheduleBtn").bind("click", function () {
+				$("#championshipSchedule").show();
+				$("#championshipDirector").hide();
+			});
+			$("#champDirectorBtn").bind("click", function () {
+				$("#championshipSchedule").hide();
+				$("#championshipDirector").show();
+				if (championshipDirector == null)
+					championshipDirector = new ChampionshipUI(GEMP_SERVER, $("#championshipDirector"));
+			});
 			var calendar = null;
 
 			// Current Leagues / Current Tournaments: one header row per event, whose + Details button opens that
@@ -72,7 +88,7 @@
 				GempHallTabs.onReturn($("#events-calendar"), function () { calendar.refresh(); });
 				GempHallTabs.onReturn($("#eventLeagueList"), function () { leagueUI.refreshList(); });
 				GempHallTabs.onReturn($("#eventTournamentList"), function () { tourneyUI.refreshList(); });
-				GempHallTabs.onReturn($("#championshipLeagues"), function () { championship.refresh(); });
+				GempHallTabs.onReturn($("#championshipSchedule"), function () { championshipSchedule.showIndex(); });
 			}
 		});
 </script>
@@ -118,10 +134,12 @@
 	</div>
 	<div id="events-championship">
 		<div class="article events-article">
-			<div class="event-tab-intro">Wins are the standings. A name can be a placeholder, and a director attaches the account when the person is ready. A director can move a week, give a seat to someone else, void a game, or correct a winner. Play opens one private table for your opponent.
-				<a href="includes/league.html">Open the full schedule</a>
-			</div>
-			<div id="championshipLeagues"></div>
+			<p>
+				<button type="button" id="champScheduleBtn">Schedule</button>
+				<button type="button" id="champDirectorBtn" style="display:none">Director</button>
+			</p>
+			<div id="championshipSchedule"></div>
+			<div id="championshipDirector" style="display:none"></div>
 		</div>
 	</div>
 </div>
