@@ -162,6 +162,7 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
                     appendCardGroup(card, blueprint);
                     appendCardHorizontal(card, blueprint);
                     appendCardTestingText(card, blueprint);
+                    appendCardTitle(card, blueprint);
                     appendCardBackSideTestingText(card, _library.getSwccgoCardBlueprintBack(blueprintId));
                     collectionElem.appendChild(card);
                 } else {
@@ -229,6 +230,7 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
                     appendCardSide(card, blueprint);
                     appendCardHorizontal(card, blueprint);
                     appendCardTestingText(card, blueprint);
+                    appendCardTitle(card, blueprint);
                     appendCardBackSideTestingText(card, _library.getSwccgoCardBlueprintBack(blueprintId));
                     collectionElem.appendChild(card);
                 } else {
@@ -362,6 +364,12 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
     private void appendCardHorizontal(Element card, SwccgCardBlueprint blueprint) {
         boolean horizontal = blueprint.isHorizontal();
         card.setAttribute("horizontal", String.valueOf(horizontal));
+    }
+
+    private void appendCardTitle(Element card, SwccgCardBlueprint blueprint) {
+        if (blueprint != null && blueprint.getTitle() != null) {
+            card.setAttribute("title", blueprint.getTitle());
+        }
     }
 
     private void appendCardTestingText(Element card, SwccgCardBlueprint blueprint) {
