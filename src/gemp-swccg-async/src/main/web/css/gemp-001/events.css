@@ -717,3 +717,9 @@ hr.event-section-rule {
     min-width: 560px;
     margin-top: 1.5em;
 }
+
+/* Three views across the top of the Players Championship page. Not nested jQuery tabs. */
+.champ-top { margin: 0 0 12px; border-bottom: 1px solid #666; }
+.champ-top button { background: #222; color: #ccc; border: 1px solid #555; border-bottom: 0; padding: 8px 14px; font: inherit; cursor: pointer; }
+.champ-top button.champ-top-on { background: #3a3a3a; color: #fff; }
+.champ-top svg { vertical-align: middle; margin-right: 6px; }

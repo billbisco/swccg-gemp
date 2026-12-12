@@ -4,7 +4,8 @@
 			$("#eventsMain").tabs().addClass("ui-tabs-vertical ui-helper-clearfix");
 			$("#event-tabs > ol > li").removeClass("ui-corner-top").addClass("ui-corner-left");
 
-			// Sub-tab indexes: 0 calendar, 1 leagues, 2 tournaments, 3 Players Championship, 4 Challenger League, 5 Achievements.
+			// Sub-tab indexes: 0 calendar, 1 leagues, 2 tournaments, 3 Players Championship.
+			// That page has three tabs across the top: Players Championship, Challenger League, Achievements.
 			// Championship has Schedule for everyone and Director for a named director.
 			var championshipSchedule = new LeagueUI(GEMP_SERVER, $("#championshipSchedule"), "Players Championship");
 			var challengerSchedule = new LeagueUI(GEMP_SERVER, $("#challengerSchedule"), "Challenger League");
@@ -14,6 +15,16 @@
 				if (isDirector)
 					$("#champDirectorBtn").show();
 			};
+			function showChampTop(which) {
+				$("#champPaneSchedule").toggle(which === "schedule");
+				$("#champPaneChallenger").toggle(which === "challenger");
+				$("#champPaneAchievements").toggle(which === "achievements");
+				$("#champTop button").removeClass("champ-top-on");
+				$("#champTop button[data-champ='" + which + "']").addClass("champ-top-on");
+			}
+			$("#champTop button").bind("click", function () {
+				showChampTop($(this).attr("data-champ"));
+			});
 			$("#champScheduleBtn").bind("click", function () {
 				$("#championshipSchedule").show();
 				$("#championshipDirector").hide();
@@ -104,8 +115,6 @@
 			<li><a href="#events-leagues">Current Leagues</a></li>
 			<li><a href="#events-tournaments">Current Tournaments</a></li>
 			<li><a href="#events-championship">Players Championship</a></li>
-			<li><a href="#events-challenger">Challenger League</a></li>
-			<li><a href="#events-achievements"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor"/></svg>Achievements</a></li>
 		</ol>
 	</div>
 	<div id="events-calendar">
@@ -140,22 +149,25 @@
 	</div>
 	<div id="events-championship">
 		<div class="article events-article">
-			<p>
-				<button type="button" id="champScheduleBtn">Schedule</button>
-				<button type="button" id="champDirectorBtn" style="display:none">Director</button>
+			<p id="champTop" class="champ-top">
+				<button type="button" data-champ="schedule" class="champ-top-on">Players Championship</button>
+				<button type="button" data-champ="challenger">Challenger League</button>
+				<button type="button" data-champ="achievements"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor"/></svg>Achievements</button>
 			</p>
-			<div id="championshipSchedule"></div>
-			<div id="championshipDirector" style="display:none"></div>
-		</div>
-	</div>
-	<div id="events-challenger">
-		<div class="article events-article">
-			<div id="challengerSchedule"></div>
-		</div>
-	</div>
-	<div id="events-achievements">
-		<div class="article events-article">
-			<div id="tournamentAchievements"></div>
+			<div id="champPaneSchedule">
+				<p>
+					<button type="button" id="champScheduleBtn">Schedule</button>
+					<button type="button" id="champDirectorBtn" style="display:none">Director</button>
+				</p>
+				<div id="championshipSchedule"></div>
+				<div id="championshipDirector" style="display:none"></div>
+			</div>
+			<div id="champPaneChallenger" style="display:none">
+				<div id="challengerSchedule"></div>
+			</div>
+			<div id="champPaneAchievements" style="display:none">
+				<div id="tournamentAchievements"></div>
+			</div>
 		</div>
 	</div>
 </div>
