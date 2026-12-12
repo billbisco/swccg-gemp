@@ -97,7 +97,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.clearCollection();
                 },
                 function (elem, type, blueprintId, testingText, backSideTestingText, count) {
-                    that.addCardToCollection(type, blueprintId, testingText, backSideTestingText, count, elem.getAttribute("side"), elem.getAttribute("contents"), elem.getAttribute("horizontal"));
+                    that.addCardToCollection(type, blueprintId, testingText, backSideTestingText, count, elem.getAttribute("side"), elem.getAttribute("contents"), elem.getAttribute("horizontal"), elem.getAttribute("title"));
                 },
                 function () {
                     that.finishCollection();
@@ -1040,7 +1040,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
                         return false;
                     } else if (selectedCardElem.hasClass("cardInCollection")) {
                         var cardData = selectedCardElem.data("card");
-                        this.selectionFunc(cardData.blueprintId, cardData.testingText, cardData.backSideTestingText, cardData.horizontal);
+                        this.selectionFunc(cardData.blueprintId, cardData.testingText, cardData.backSideTestingText, cardData.horizontal, cardData.cardTitle);
                         cardData.tokens = {count:(parseInt(cardData.tokens["count"]) - 1)};
                         layoutTokens(selectedCardElem);
                     } else if (selectedCardElem.hasClass("packInCollection")) {
@@ -1187,26 +1187,27 @@ var GempSwccgDeckBuildingUI = Class.extend({
             }, this.collectionType);
     },
 
-    addCardToContainer:function (blueprintId, testingText, backSideTestingText, horizontal, zone, container, tokens) {
+    addCardToContainer:function (blueprintId, testingText, backSideTestingText, horizontal, zone, container, tokens, title) {
         var card = new Card(blueprintId, testingText, backSideTestingText, horizontal, zone, "deck", "player");
+        card.cardTitle = title;
         var cardDiv = Card.CreateCardDiv(card.imageUrl, card.testingText, null, card.isFoil(), tokens, card.isPack(), card.incomplete);
         cardDiv.data("card", card);
         container.append(cardDiv);
         return cardDiv;
     },
 
-    addCardToDeckAndLayout:function (blueprintId, testingText, backSideTestingText, horizontal) {
+    addCardToDeckAndLayout:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
         var that = this;
 
-        this.addCardToDeck(blueprintId, testingText, backSideTestingText, horizontal);
+        this.addCardToDeck(blueprintId, testingText, backSideTestingText, horizontal, title);
         that.deckGroup.layoutCards();
 
         that.deckModified(true);
     },
 
-    addCardToOutsideDeckAndLayout:function (blueprintId, testingText, backSideTestingText, horizontal) {
+    addCardToOutsideDeckAndLayout:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
         var that = this;
-        var cardDiv = this.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "outsideDeck", that.outsideDeckDiv, false);
+        var cardDiv = this.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "outsideDeck", that.outsideDeckDiv, false, title);
         cardDiv.addClass("cardOutsideDeck");
         that.outsideDeckGroup.layoutCards()
         that.deckDirty = true;
@@ -1220,13 +1221,10 @@ var GempSwccgDeckBuildingUI = Class.extend({
         var shieldUrl = GEMP_SERVER + "/collection/default?participantId=null&filter=side%3A" + side + "+format%3Aall+cardType%3ADEFENSIVE_SHIELD+sort%3Aname%2Cset%2CcardType+product%3Acard&start=0&count=100&_=1726509590294"
         this.comm.loadShields(shieldUrl, function (xml) {
               var $xml = $(xml);
-              var blueprintIds = $xml.find('card').map(function() {
-                  return $(this).attr('blueprintId');
-              }).get();
-              for (let blueprintId of blueprintIds) {
-                  var cardDiv = that.addCardToContainer(blueprintId, null, null, false, "outsideDeck", that.outsideDeckDiv, false);
+              $xml.find('card').each(function() {
+                  var cardDiv = that.addCardToContainer($(this).attr('blueprintId'), null, null, false, "outsideDeck", that.outsideDeckDiv, false, $(this).attr('title'));
                   cardDiv.addClass("cardOutsideDeck");
-              };
+              });
               if (side === "LIGHT") {
                 var addMythrol = that.addCardToContainer("200_16", null, null, false, "outsideDeck", that.outsideDeckDiv, false);
                 addMythrol.addClass("cardOutsideDeck");
@@ -1261,20 +1259,20 @@ var GempSwccgDeckBuildingUI = Class.extend({
             $("#editingDeck").text(name);
     },
 
-    addCardToDeck:function (blueprintId, testingText, backSideTestingText, horizontal) {
+    addCardToDeck:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
         var that = this;
         var added = false;
         $(".card.cardInDeck", this.drawDeckDiv).each(
                 function () {
                     var cardData = $(this).data("card");
                     if (cardData.blueprintId == blueprintId) {
-                        var attDiv = that.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "attached", that.drawDeckDiv, false);
+                        var attDiv = that.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "attached", that.drawDeckDiv, false, title);
                         cardData.attachedCards.push(attDiv);
                         added = true;
                     }
                 });
         if (!added) {
-            var div = this.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "deck", this.drawDeckDiv, false)
+            var div = this.addCardToContainer(blueprintId, testingText, backSideTestingText, horizontal, "deck", this.drawDeckDiv, false, title)
             div.addClass("cardInDeck");
         }
 
@@ -1375,11 +1373,11 @@ var GempSwccgDeckBuildingUI = Class.extend({
             }
             var cards = root.getElementsByTagName("card");
             for (var i = 0; i < cards.length; i++)
-                this.addCardToDeck(cards[i].getAttribute("blueprintId"), cards[i].getAttribute("testingText"), cards[i].getAttribute("backSideTestingText"), cards[i].getAttribute("horizontal"));
+                this.addCardToDeck(cards[i].getAttribute("blueprintId"), cards[i].getAttribute("testingText"), cards[i].getAttribute("backSideTestingText"), cards[i].getAttribute("horizontal"), cards[i].getAttribute("title"));
 
             var cardsOutsideDeck = root.getElementsByTagName("cardOutsideDeck");
             for (var i = 0; i < cardsOutsideDeck.length; i++)
-                this.addCardToContainer(cardsOutsideDeck[i].getAttribute("blueprintId"), cardsOutsideDeck[i].getAttribute("testingText"), cardsOutsideDeck[i].getAttribute("backSideTestingText"), cardsOutsideDeck[i].getAttribute("horizontal"), "outsideDeck", this.outsideDeckDiv, false).addClass("cardOutsideDeck");
+                this.addCardToContainer(cardsOutsideDeck[i].getAttribute("blueprintId"), cardsOutsideDeck[i].getAttribute("testingText"), cardsOutsideDeck[i].getAttribute("backSideTestingText"), cardsOutsideDeck[i].getAttribute("horizontal"), "outsideDeck", this.outsideDeckDiv, false, cardsOutsideDeck[i].getAttribute("title")).addClass("cardOutsideDeck");
 
             this.layoutUI(false);
 
@@ -1392,7 +1390,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         $(".card", this.normalCollectionDiv).remove();
     },
 
-    addCardToCollection:function (type, blueprintId, testingText, backSideTestingText, count, side, contents, horizontal) {
+    addCardToCollection:function (type, blueprintId, testingText, backSideTestingText, count, side, contents, horizontal, title) {
         if (type == "pack") {
             if (blueprintId.substr(0, 3) == "(S)") {
                 var card = new Card(blueprintId, null, null, horizontal, "pack", "selection", "player");
@@ -1411,6 +1409,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             this.normalCollectionDiv.append(cardDiv);
         } else if (type == "card") {
             var card = new Card(blueprintId, testingText, backSideTestingText, horizontal, "card", "collection", "player");
+            card.cardTitle = title;
             var countInDeck = 0;
             $(".card", this.deckDiv).each(
                     function () {
