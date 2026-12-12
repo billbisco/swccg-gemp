@@ -504,6 +504,14 @@
     "side": "Generic"
   },
   {
+    "id": "eight-drains",
+    "name": "Eight Drains",
+    "description": "You cancel more than 8 Force drains in one game.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
     "id": "survival-training",
     "name": "Survival Training",
     "description": "You make an opponent's character missing.",
@@ -2008,6 +2016,62 @@
     "side": "Dark Side"
   },
   {
+    "id": "twenty-power",
+    "name": "Twenty Power",
+    "description": "You have a character with power 20 or more.",
+    "points": 5,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "landspeed-3",
+    "name": "Landspeed 3",
+    "description": "You have a character with landspeed 3.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "tourist",
+    "name": "Tourist",
+    "description": "One of your characters is at 4 or more different systems in one turn.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "tallon-roll",
+    "name": "Tallon Roll",
+    "description": "Your Tallon Roll is successful.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "right-behind-you",
+    "name": "Right Behind You",
+    "description": "Opponent's Tallon Roll is successful against you.",
+    "points": 1,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "super-trample",
+    "name": "Super Trample",
+    "description": "You Trample a Jedi.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "only-a-master-of-evil",
+    "name": "Only A Master Of Evil",
+    "description": "Your Obi-Wan wins a Duel.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
     "id": "shell-hold-together",
     "name": "She'll Hold Together",
     "description": "You win the game with only 1 Life Force.",
@@ -2020,6 +2084,14 @@
     "name": "That Is Why You Fail",
     "description": "You lose the game to an opponent with only 1 Life Force.",
     "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "ten-games",
+    "name": "Ten Games",
+    "description": "You finish 10 or more games in a season.",
+    "points": 3,
     "group": "Game",
     "side": "Generic"
   },

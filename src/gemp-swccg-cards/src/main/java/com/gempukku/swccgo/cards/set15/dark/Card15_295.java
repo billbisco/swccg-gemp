@@ -101,7 +101,7 @@ public class Card15_295 extends Card3_129 {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new TriggeringResultEffect(action,
-                                                                                    new TrampleDestinySuccessfulResult(playerId)));
+                                                                                    new TrampleDestinySuccessfulResult(playerId, finalTarget)));
                                                                     action.appendEffect(
                                                                             new LoseCardFromTableEffect(action, finalTarget));
                                                                 }
@@ -114,7 +114,7 @@ public class Card15_295 extends Card3_129 {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new TriggeringResultEffect(action,
-                                                                                    new TrampleDestinySuccessfulResult(playerId)));
+                                                                                    new TrampleDestinySuccessfulResult(playerId, finalTarget)));
                                                                     action.appendEffect(
                                                                             new LoseCardFromTableEffect(action, finalTarget));
                                                                 }

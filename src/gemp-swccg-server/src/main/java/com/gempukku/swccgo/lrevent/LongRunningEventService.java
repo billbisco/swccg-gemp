@@ -539,6 +539,25 @@ public class LongRunningEventService {
         return pairingById.get(pairingId);
     }
 
+    /** Finished games this account's seat has in the pairing's season. A forfeit does not count. */
+    public int playedGames(int pairingId, int accountId) {
+        EventPairing pairing = pairingById.get(pairingId);
+        if (pairing == null)
+            return 0;
+        EventParticipant seat = seatByAccount(pairing.eventId(), accountId);
+        if (seat == null)
+            return 0;
+        return SeasonGames.played(seat.id(), pairings.getOrDefault(pairing.eventId(), List.of()));
+    }
+
+    public String eventName(int pairingId) {
+        EventPairing pairing = pairingById.get(pairingId);
+        if (pairing == null)
+            return null;
+        LongRunningEvent event = events.get(pairing.eventId());
+        return event == null ? null : event.name();
+    }
+
     public List<EventAudit> audit(int eventId) {
         return List.copyOf(audits.getOrDefault(eventId, List.of()));
     }

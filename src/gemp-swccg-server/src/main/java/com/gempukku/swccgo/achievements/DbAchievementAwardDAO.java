@@ -7,6 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -109,6 +110,53 @@ public class DbAchievementAwardDAO implements AchievementAwardDAO {
                                 results.getString("achievement_id"),
                                 results.getString("metal"),
                                 results.getLong("earned_at")));
+                    }
+                    return earns;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to read achievement awards", e);
+        }
+    }
+
+    @Override
+    public List<TournamentEarn> listForEvents(Collection<String> eventKeys) {
+        if (eventKeys == null || eventKeys.isEmpty())
+            return List.of();
+        List<String> keys = new ArrayList<>();
+        for (String key : eventKeys) {
+            if (key != null && !key.isBlank())
+                keys.add(key);
+        }
+        if (keys.isEmpty())
+            return List.of();
+        StringBuilder sql = new StringBuilder(
+                "SELECT a.player_id, a.achievement_id, a.metal, a.earned_at, a.game_id, a.event_key, "
+                        + "CASE WHEN h.winner_id = a.player_id THEN h.win_recording_id "
+                        + "WHEN h.loser_id = a.player_id THEN h.lose_recording_id ELSE NULL END AS recording_id "
+                        + "FROM achievement_award a LEFT JOIN game_history h ON h.id = a.game_id WHERE a.event_key IN (");
+        for (int i = 0; i < keys.size(); i++) {
+            if (i > 0)
+                sql.append(',');
+            sql.append('?');
+        }
+        sql.append(')');
+        try (Connection connection = _dbAccess.getDataSource().getConnection()) {
+            ensureTable(connection);
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                for (int i = 0; i < keys.size(); i++)
+                    statement.setString(i + 1, keys.get(i));
+                try (ResultSet results = statement.executeQuery()) {
+                    List<TournamentEarn> earns = new ArrayList<>();
+                    while (results.next()) {
+                        earns.add(new TournamentEarn(
+                                results.getInt("player_id"),
+                                results.getString("achievement_id"),
+                                results.getString("metal"),
+                                results.getLong("earned_at"),
+                                results.getInt("game_id"),
+                                results.getString("recording_id"),
+                                results.getString("event_key")));
                     }
                     return earns;
                 }

@@ -91,9 +91,10 @@ var LeaguePages = {
     }
 };
 
-var LeagueUI = function (server, container) {
+var LeagueUI = function (server, container, leagueName) {
     this.server = server;
     this.container = container;
+    this.leagueName = leagueName || "";
     this.eventId = LeaguePages.param("event");
     if (!this.eventId)
         this.showIndex();
@@ -117,6 +118,11 @@ LeagueUI.prototype.showIndex = function () {
 LeagueUI.prototype.loadAll = function (body) {
     var that = this;
     var events = (body && body.events) || [];
+    if (this.leagueName) {
+        events = $.grep(events, function (event) {
+            return event.league === that.leagueName;
+        });
+    }
     if (!events.length) {
         this.container.html("<h1>Leagues</h1><p>No Championship or Challenger League is open.</p>");
         return;
@@ -228,6 +234,10 @@ LeagueUI.prototype.renderLeagues = function (details) {
     });
     if (this.onDirector)
         this.onDirector(director);
+    if (this.leagueName && details.length === 1 && details[0]) {
+        this.container.empty().append(this.leaguePanel(details[0]));
+        return;
+    }
     var root = $("<div></div>");
     root.append($("<h1></h1>").text("Leagues"));
     root.append($("<p></p>").text("Open a league. The list starts on you. Light stays on the left until you pick a player."));
@@ -436,8 +446,13 @@ LeagueGameUI.prototype.show = function (body) {
     }
     var table = $("<table class='league-seats'></table>");
     var row = $("<tr></tr>");
+    var focus = LeaguePages.param("player");
     $.each(seats, function (i, seat) {
         var cell = $("<td></td>").css("width", (100 / seats.length) + "%");
+        if (focus && seat.name === focus) {
+            cell.css({outline: "2px solid #8ecbff"});
+            cell.attr("data-focus", "1");
+        }
         cell.append($("<h2></h2>").text(seat.deckName || ""));
         if (seat.name)
             cell.append($("<p></p>").text(seat.name));
@@ -451,6 +466,11 @@ LeagueGameUI.prototype.show = function (body) {
     table.append(row);
     root.append(table);
     this.container.empty().append(root);
+    if (focus) {
+        var match = root.find("td[data-focus='1']");
+        if (match.length && match[0].scrollIntoView)
+            match[0].scrollIntoView();
+    }
 };
 
 var LeagueDirectorUI = function (server, container) {

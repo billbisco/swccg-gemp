@@ -26,6 +26,7 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ModifyManeuverUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -154,10 +155,16 @@ public class Card10_035 extends AbstractUsedInterrupt {
                                                                                             } else if (opponentsTotalDestiny == null) {
                                                                                                 gameState.sendMessage(opponent + "'s total failed due to failed destiny draw");
                                                                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(opponentsFinalTarget) + " to be lost");
+                                                                                                AchievementListener tallonListener = game.getAchievementListener();
+                                                                                                if (tallonListener != null)
+                                                                                                    tallonListener.onFact(game, playerId, "tallon-roll");
                                                                                                 action.appendEffect(
                                                                                                         new LoseCardFromTableEffect(action, opponentsFinalTarget));
                                                                                             } else if (playersTotal > opponentsTotal) {
                                                                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(opponentsFinalTarget) + " to be lost");
+                                                                                                AchievementListener tallonListener = game.getAchievementListener();
+                                                                                                if (tallonListener != null)
+                                                                                                    tallonListener.onFact(game, playerId, "tallon-roll");
                                                                                                 action.appendEffect(
                                                                                                         new LoseCardFromTableEffect(action, opponentsFinalTarget));
                                                                                             }

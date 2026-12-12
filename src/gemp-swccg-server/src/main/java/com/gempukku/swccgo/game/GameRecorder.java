@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.achievements.AchievementAward;
 import com.gempukku.swccgo.achievements.AchievementAwardDAO;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.AchievementGrants;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
+import com.gempukku.swccgo.lrevent.SeasonGames;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.PlayerDAO;
@@ -180,6 +182,13 @@ public class GameRecorder {
                     _leagueEvents.recordFinishedGame(mediator.getLeaguePairingId(), winnerId, loserId, String.valueOf(gameId));
                 } catch (RuntimeException ex) {
                     LOG.warn("League result was not saved for game {}", gameId, ex);
+                    return;
+                }
+                try {
+                    awardTenGames(mediator.getLeaguePairingId(), gameId, winnerId);
+                    awardTenGames(mediator.getLeaguePairingId(), gameId, loserId);
+                } catch (RuntimeException ex) {
+                    LOG.warn("Ten Games was not saved for game {}", gameId, ex);
                 }
             }
 
@@ -210,6 +219,17 @@ public class GameRecorder {
 
     public interface GameRecordingInProgress {
         public void finishRecording(String winner, String winReason, String loser, String loseReason);
+    }
+
+    /** The game that makes 10 finished games in the season awards Ten Games. A later game does not award it again. */
+    private void awardTenGames(int pairingId, int gameId, int accountId) {
+        if (_awardDAO == null || _leagueEvents == null || !AchievementCatalog.ids().contains(SeasonGames.TEN_GAMES))
+            return;
+        if (_leagueEvents.playedGames(pairingId, accountId) != SeasonGames.TEN)
+            return;
+        _awardDAO.insertIgnore(java.util.List.of(new AchievementAward(
+                accountId, SeasonGames.TEN_GAMES, gameId, _leagueEvents.eventName(pairingId),
+                AchievementGrants.GOLD, null, System.currentTimeMillis())));
     }
 
     private File getRecordingFile(String playerId, String gameId) {

@@ -98,7 +98,7 @@ public class Card3_138 extends AbstractUsedInterrupt {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new TriggeringResultEffect(action,
-                                                                                    new TrampleDestinySuccessfulResult(playerId)));
+                                                                                    new TrampleDestinySuccessfulResult(playerId, finalTarget)));
                                                                     action.appendEffect(
                                                                             new LoseCardFromTableEffect(action, finalTarget));
                                                                 }
@@ -111,7 +111,7 @@ public class Card3_138 extends AbstractUsedInterrupt {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new TriggeringResultEffect(action,
-                                                                                    new TrampleDestinySuccessfulResult(playerId)));
+                                                                                    new TrampleDestinySuccessfulResult(playerId, finalTarget)));
                                                                     action.appendEffect(
                                                                             new LoseCardFromTableEffect(action, finalTarget));
                                                                 }

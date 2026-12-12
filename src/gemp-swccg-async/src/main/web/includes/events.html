@@ -4,9 +4,11 @@
 			$("#eventsMain").tabs().addClass("ui-tabs-vertical ui-helper-clearfix");
 			$("#event-tabs > ol > li").removeClass("ui-corner-top").addClass("ui-corner-left");
 
-			// Sub-tab indexes: 0 = calendar, 1 = leagues, 2 = tournaments, 3 = championship.
+			// Sub-tab indexes: 0 calendar, 1 leagues, 2 tournaments, 3 Players Championship, 4 Challenger League, 5 Achievements.
 			// Championship has Schedule for everyone and Director for a named director.
-			var championshipSchedule = new LeagueUI(GEMP_SERVER, $("#championshipSchedule"));
+			var championshipSchedule = new LeagueUI(GEMP_SERVER, $("#championshipSchedule"), "Players Championship");
+			var challengerSchedule = new LeagueUI(GEMP_SERVER, $("#challengerSchedule"), "Challenger League");
+			var tournamentAchievements = new TournamentAchievementsUI(GEMP_SERVER, $("#tournamentAchievements"));
 			var championshipDirector = null;
 			championshipSchedule.onDirector = function (isDirector) {
 				if (isDirector)
@@ -89,6 +91,8 @@
 				GempHallTabs.onReturn($("#eventLeagueList"), function () { leagueUI.refreshList(); });
 				GempHallTabs.onReturn($("#eventTournamentList"), function () { tourneyUI.refreshList(); });
 				GempHallTabs.onReturn($("#championshipSchedule"), function () { championshipSchedule.showIndex(); });
+				GempHallTabs.onReturn($("#challengerSchedule"), function () { challengerSchedule.showIndex(); });
+				GempHallTabs.onReturn($("#tournamentAchievements"), function () { tournamentAchievements.load(); });
 			}
 		});
 </script>
@@ -99,7 +103,9 @@
 			<li><a href="#events-calendar">Calendar</a></li>
 			<li><a href="#events-leagues">Current Leagues</a></li>
 			<li><a href="#events-tournaments">Current Tournaments</a></li>
-			<li><a href="#events-championship">Championship</a></li>
+			<li><a href="#events-championship">Players Championship</a></li>
+			<li><a href="#events-challenger">Challenger League</a></li>
+			<li><a href="#events-achievements"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:middle;margin-right:4px"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor"/></svg>Achievements</a></li>
 		</ol>
 	</div>
 	<div id="events-calendar">
@@ -140,6 +146,16 @@
 			</p>
 			<div id="championshipSchedule"></div>
 			<div id="championshipDirector" style="display:none"></div>
+		</div>
+	</div>
+	<div id="events-challenger">
+		<div class="article events-article">
+			<div id="challengerSchedule"></div>
+		</div>
+	</div>
+	<div id="events-achievements">
+		<div class="article events-article">
+			<div id="tournamentAchievements"></div>
 		</div>
 	</div>
 </div>

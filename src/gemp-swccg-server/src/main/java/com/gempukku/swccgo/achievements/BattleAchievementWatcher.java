@@ -48,6 +48,7 @@ import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
 import com.gempukku.swccgo.logic.timing.results.SquadronReplacementResult;
 import com.gempukku.swccgo.logic.timing.results.StackedCardResult;
 import com.gempukku.swccgo.logic.timing.results.StolenResult;
+import com.gempukku.swccgo.logic.timing.results.TrampleDestinySuccessfulResult;
 import com.gempukku.swccgo.logic.timing.results.CrossedOverResult;
 import com.gempukku.swccgo.logic.timing.results.FrozenResult;
 import com.gempukku.swccgo.logic.timing.results.JediTestCompletedResult;
@@ -89,6 +90,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private final Set<String> _sabaccLando = new HashSet<String>();
     /** Grabs this game, per player. */
     private final Map<String, Integer> _grabs = new HashMap<String, Integer>();
+    /** Force drains canceled this game, per player. */
+    private final Map<String, Integer> _drainsCanceled = new HashMap<String, Integer>();
+    /** player + turn + card -> systems that character has been at during the turn. */
+    private final Map<String, Set<String>> _systems = new HashMap<String, Set<String>>();
+    /** Reach awards already given this game, so a later result does not record them again. */
+    private final Set<String> _reachGiven = new HashSet<String>();
 
     public BattleAchievementWatcher(com.gempukku.swccgo.game.SwccgGameMediator mediator) {
         this(mediator::earnAchievement);
@@ -187,11 +194,26 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onDarkDealCanceled(game, format, canceledCard);
         else if (result instanceof StackedCardResult stacked)
             onStacked(game, format, stacked);
+        if (result instanceof MovedResult visited && visited.isMoveComplete())
+            onTourist(game, visited);
+        if (result instanceof TrampleDestinySuccessfulResult trample)
+            onTrample(game, trample);
+        noteReach(game);
     }
 
     @Override
     public void onFact(SwccgGame game, String playerId, String factId) {
         String format = formatCode(game);
+        if ("drain-canceled".equals(factId)) {
+            int count = _drainsCanceled.merge(playerId, 1, Integer::sum);
+            if (count == 9)
+                give(ReachAwards.drainsCanceled(playerId, count));
+            return;
+        }
+        else if ("tallon-roll".equals(factId)) {
+            give(ReachAwards.tallon(playerId, opponentOf(game, playerId)));
+            return;
+        }
         if ("hidden-weapons".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
             give(RecordedFactAwards.hiddenWeapons(playerId));
         else if ("hide-from-battle".equals(factId))
@@ -555,6 +577,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
                     winner == null ? null : winner.getTitle(),
                     loser == null ? null : loser.getTitle(),
                     false));
+        if (winner != null && duel.getWinner() != null && winner.getOwner() != null
+                && winner.getOwner().equals(duel.getWinner()) && Filters.ObiWan.accepts(game, winner))
+            give(ReachAwards.obiWan(duel.getWinner()));
     }
 
     private void onTrench(SwccgGame game, String format, PhysicalCard card) {
@@ -870,6 +895,82 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (!deathStar && !deathStarII)
             return;
         give(DeathStarAwards.from(blown.getPerformingPlayerId(), card.getOwner(), deathStar, deathStarII, sourceTitle));
+    }
+
+    private void onTrample(SwccgGame game, TrampleDestinySuccessfulResult trample) {
+        PhysicalCard target = trample.getTarget();
+        if (target != null && Filters.Jedi.accepts(game, target))
+            give(ReachAwards.trample(trample.getPerformingPlayerId()));
+    }
+
+    private void onTourist(SwccgGame game, MovedResult moved) {
+        if (game.getGameState() == null || moved.getMovedCards() == null)
+            return;
+        String turnPlayer = game.getGameState().getCurrentPlayerId();
+        int turn = turnPlayer == null ? 0 : game.getGameState().getPlayersLatestTurnNumber(turnPlayer);
+        List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
+        for (PhysicalCard card : moved.getMovedCards()) {
+            if (card == null)
+                continue;
+            cards.add(card);
+            if (card.getCardsAttached() != null)
+                cards.addAll(card.getCardsAttached());
+        }
+        for (PhysicalCard card : cards) {
+            if (card == null || card.getOwner() == null || !Filters.character.accepts(game, card))
+                continue;
+            String key = card.getOwner() + "#" + turnPlayer + "#" + turn + "#" + card.getCardId();
+            Set<String> systems = _systems.computeIfAbsent(key, id -> new HashSet<String>());
+            String from = systemName(game, moved.getMovedFrom());
+            String to = systemName(game, moved.getMovedTo());
+            if (to == null)
+                to = systemName(game, card.getAtLocation());
+            if (from != null)
+                systems.add(from);
+            if (to != null)
+                systems.add(to);
+            if (systems.size() >= 4 && _reachGiven.add(key))
+                give(ReachAwards.tourist(card.getOwner()));
+        }
+    }
+
+    /** Power and landspeed can change without a card moving, so each result looks again until the award is given. */
+    private void noteReach(SwccgGame game) {
+        if (game.getGameState() == null || game.getModifiersQuerying() == null)
+            return;
+        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
+            if (card == null || card.getOwner() == null || !Filters.character.accepts(game, card))
+                continue;
+            String owner = card.getOwner();
+            boolean needPower = !_reachGiven.contains(owner + "#power");
+            boolean needLand = !_reachGiven.contains(owner + "#land");
+            if (!needPower && !needLand)
+                continue;
+            try {
+                if (needPower && game.getModifiersQuerying().getPower(game.getGameState(), card) >= 20f) {
+                    _reachGiven.add(owner + "#power");
+                    give(ReachAwards.twentyPower(owner));
+                }
+                if (needLand && Math.abs(game.getModifiersQuerying().getLandspeed(game.getGameState(), card) - 3f) < 0.01f) {
+                    _reachGiven.add(owner + "#land");
+                    give(ReachAwards.landspeed(owner));
+                }
+            } catch (RuntimeException ex) {
+                // A stat check must not stop the action that produced the result.
+            }
+        }
+    }
+
+    private static String systemName(SwccgGame game, PhysicalCard location) {
+        if (location == null)
+            return null;
+        if (Filters.system.accepts(game, location))
+            return location.getTitle();
+        if (location.getPartOfSystem() != null && !location.getPartOfSystem().isBlank())
+            return location.getPartOfSystem();
+        if (location.getSystemOrbited() != null && !location.getSystemOrbited().isBlank())
+            return location.getSystemOrbited();
+        return null;
     }
 
     private void give(List<EarnedAchievement> awards) {

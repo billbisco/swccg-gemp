@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.achievements;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +38,20 @@ public final class MemoryAchievementAwardDAO implements AchievementAwardDAO {
         for (AchievementAward award : _rows.values()) {
             if (eventKey.equals(award.eventKey()))
                 earns.add(new EventEarn(award.playerId(), award.achievementId(), award.metal(), award.earnedAt()));
+        }
+        return earns;
+    }
+
+    @Override
+    public List<TournamentEarn> listForEvents(Collection<String> eventKeys) {
+        List<TournamentEarn> earns = new ArrayList<>();
+        if (eventKeys == null || eventKeys.isEmpty())
+            return earns;
+        Set<String> wanted = new HashSet<>(eventKeys);
+        for (AchievementAward award : _rows.values()) {
+            if (award.eventKey() != null && wanted.contains(award.eventKey()))
+                earns.add(new TournamentEarn(award.playerId(), award.achievementId(), award.metal(), award.earnedAt(),
+                        award.gameId(), null, award.eventKey()));
         }
         return earns;
     }

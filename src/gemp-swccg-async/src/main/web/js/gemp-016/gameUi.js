@@ -163,6 +163,7 @@ var GempSwccgGameUI = Class.extend({
 
     init: function (url, replayMode) {
         this.replayMode = replayMode;
+        this.replaySeekAchievement = replayMode && typeof getUrlParam === "function" ? getUrlParam("achievement") : null;
         this.watchMode = !replayMode && getUrlParam("watch") == "1";
         this.watchStarted = false;
         this.playNowMode = !replayMode && getUrlParam("playNow") == "1";
@@ -2451,6 +2452,23 @@ var GempSwccgGameUI = Class.extend({
     },
 
     playNextReplayEvent: function () {
+        if (this.shouldPlay() && this.replaySeekAchievement) {
+            var target = this.replaySeekAchievement;
+            while (this.replayGameEventNextIndex < this.replayGameEvents.length) {
+                var skipped = this.replayGameEvents[this.replayGameEventNextIndex];
+                this.replayGameEventNextIndex++;
+                var type = skipped.getAttribute("type");
+                if (type == "ACH" && skipped.getAttribute("achievementId") == target) {
+                    this.replaySeekAchievement = null;
+                    this.processGameEvent(skipped, true);
+                    break;
+                }
+                if (type != "ACH")
+                    this.processGameEvent(skipped, false);
+            }
+            if (this.replaySeekAchievement)
+                this.replaySeekAchievement = null;
+        }
         if (this.shouldPlay()) {
             var that = this;
             if (this.replayGameEventNextIndex < this.replayGameEvents.length) {

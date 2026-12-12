@@ -8,18 +8,27 @@ import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.EventAchievementPage;
 import com.gempukku.swccgo.achievements.EventEarn;
 import com.gempukku.swccgo.achievements.PlayerEarn;
+import com.gempukku.swccgo.achievements.TournamentAchievementWall;
+import com.gempukku.swccgo.achievements.TournamentEarn;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.lrevent.EventPairing;
+import com.gempukku.swccgo.lrevent.EventParticipant;
+import com.gempukku.swccgo.lrevent.EventStatus;
+import com.gempukku.swccgo.lrevent.LongRunningEvent;
+import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * GET /achievements[?player=Name]
@@ -29,10 +38,12 @@ import java.util.Map;
  */
 public class AchievementsRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final AchievementAwardDAO _awards;
+    private final LongRunningEventService _events;
 
     public AchievementsRequestHandler(Map<Type, Object> context) {
         super(context);
         _awards = extractObject(context, AchievementAwardDAO.class);
+        _events = extractObject(context, LongRunningEventService.class);
     }
 
     @Override
@@ -41,6 +52,8 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             getBoard(request, responseWriter);
         else if ("/event".equals(uri) && request.method() == HttpMethod.GET)
             getEvent(request, responseWriter);
+        else if ("/tournament".equals(uri) && request.method() == HttpMethod.GET)
+            getTournament(responseWriter);
         else
             responseWriter.writeError(404);
     }
@@ -78,6 +91,81 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         body.put("event", eventKey);
         body.put("rows", rowsJson(EventAchievementPage.rows(AchievementCatalog.entries(), earns, namesFor(earns))));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    /** Icons earned in the running Players Championship and Challenger League, plus the Challenger prize. */
+    private void getTournament(ResponseWriter responseWriter) {
+        List<String> keys = new ArrayList<>();
+        Set<String> challenger = new HashSet<>();
+        Map<Integer, Integer> gameToPairing = new LinkedHashMap<>();
+        Map<Integer, String> names = new LinkedHashMap<>();
+        for (LongRunningEvent event : _events.events()) {
+            if (event.status() != EventStatus.RUNNING || event.name() == null || event.name().isBlank())
+                continue;
+            keys.add(event.name());
+            if (event.scoringConfig() != null && event.scoringConfig().contains("CHALLENGER"))
+                challenger.add(event.name());
+            for (EventParticipant participant : _events.participants(event.id())) {
+                if (participant.playerId() == null || names.containsKey(participant.playerId()))
+                    continue;
+                Player player = _playerDao.getPlayer(participant.playerId());
+                names.put(participant.playerId(), player == null ? null : player.getName());
+            }
+            for (EventPairing pairing : _events.pairings(event.id())) {
+                if (pairing.gameId() == null)
+                    continue;
+                try {
+                    gameToPairing.put(Integer.valueOf(pairing.gameId()), pairing.id());
+                } catch (NumberFormatException ex) {
+                    // A claimed table stores "open" until the finished game id replaces it.
+                }
+            }
+        }
+        List<TournamentEarn> earns = _awards.listForEvents(keys);
+        for (TournamentEarn earn : earns) {
+            if (names.containsKey(earn.playerId()))
+                continue;
+            Player player = _playerDao.getPlayer(earn.playerId());
+            names.put(earn.playerId(), player == null ? null : player.getName());
+        }
+        TournamentAchievementWall.Page page = TournamentAchievementWall.page(
+                AchievementCatalog.entries(), earns, names, challenger, gameToPairing);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("rows", wallRows(page.rows()));
+        body.put("prize", wallPrize(page.prize()));
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+    }
+
+    private static List<Map<String, Object>> wallRows(List<TournamentAchievementWall.Row> rows) {
+        List<Map<String, Object>> json = new ArrayList<>();
+        for (TournamentAchievementWall.Row row : rows) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("id", row.id());
+            one.put("name", row.name());
+            one.put("points", row.points());
+            List<Map<String, Object>> earners = new ArrayList<>();
+            for (TournamentAchievementWall.Earner earner : row.earners()) {
+                Map<String, Object> player = new LinkedHashMap<>();
+                player.put("player", earner.player());
+                player.put("replay", earner.replay());
+                player.put("pairing", earner.pairingId());
+                earners.add(player);
+            }
+            one.put("earners", earners);
+            json.add(one);
+        }
+        return json;
+    }
+
+    private static List<Map<String, Object>> wallPrize(List<TournamentAchievementWall.Prize> prize) {
+        List<Map<String, Object>> json = new ArrayList<>();
+        for (TournamentAchievementWall.Prize row : prize) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("player", row.player());
+            one.put("points", row.points());
+            json.add(one);
+        }
+        return json;
     }
 
     private Map<Integer, String> namesFor(List<EventEarn> earns) {

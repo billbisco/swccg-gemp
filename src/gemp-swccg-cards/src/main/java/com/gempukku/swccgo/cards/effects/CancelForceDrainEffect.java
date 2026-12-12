@@ -4,6 +4,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.ForceDrainState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.timing.AbstractStandardEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 /**
@@ -35,6 +36,13 @@ public class CancelForceDrainEffect extends AbstractStandardEffect {
             game.getGameState().sendMessage(_action.getPerformingPlayer() + " cancels Force drain at " + GameUtils.getCardLink(forceDrainState.getLocation()) + " using " + GameUtils.getCardLink(_action.getActionSource()));
         else
             game.getGameState().sendMessage(GameUtils.getCardLink(_action.getActionSource()) + " cancels Force drain at " + GameUtils.getCardLink(forceDrainState.getLocation()));
+
+        String playerCanceling = _action.getPerformingPlayer();
+        if (playerCanceling == null && _action.getActionSource() != null)
+            playerCanceling = _action.getActionSource().getOwner();
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && playerCanceling != null)
+            listener.onFact(game, playerCanceling, "drain-canceled");
 
         return new FullEffectResult(true);
     }
