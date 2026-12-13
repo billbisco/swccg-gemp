@@ -148,6 +148,33 @@ public enum SabaccVariant {
         return new PlaySabaccEffect(action, playersCharacter, opponentsCharacter, wildCards(), range[0], range[1], cloneCards(), stakes);
     }
 
+    /** The house rules in plain words, as on the Interrupt: what is wild (and from what to what), what clones. */
+    public String describeRules() {
+        int[] range = wildRange();
+        String wild;
+        String clone;
+        switch (this) {
+            case CLOUD_CITY:
+                wild = "Lando and Weather Vane";
+                clone = "locations and Ugnaughts. A gambler may clone 0";
+                break;
+            case DUNE_SEA:
+                wild = "sandcrawler sites, Magnetic Suction Tube, Jawa Siesta and Jawa Pack";
+                clone = "Tatooine locations, sandcrawlers, Jawa weapons and Utinni!";
+                break;
+            case JABBAS_PALACE:
+                wild = "Passenger Deck and deserts";
+                clone = "aliens and Jabba's Palace sites. A gambler or Jabba may clone 4";
+                break;
+            case TROOPER:
+            default:
+                wild = "Imperial and Rebel leaders, and weapons for troopers (both players at a table)";
+                clone = "locations and droids";
+                break;
+        }
+        return "Wild, any value " + range[0] + "\u2013" + range[1] + ": " + wild + ". Clone, copies a card in your hand: " + clone + ".";
+    }
+
     /** The values a wild card may take in this variant, as {lowest, highest}. */
     public int[] wildRange() {
         switch (this) {

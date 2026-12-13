@@ -78,7 +78,7 @@ public final class SabaccHand {
     }
 
     /** Reads a player's sabacc hand (or the hand plus extra cards, for looking ahead at a draw). */
-    static SabaccHand read(SwccgGame game, String playerId, SabaccVariant variant, boolean wildAndClone,
+    public static SabaccHand read(SwccgGame game, String playerId, SabaccVariant variant, boolean wildAndClone,
                            Collection<PhysicalCard> hand) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiers = game.getModifiersQuerying();
@@ -208,6 +208,55 @@ public final class SabaccHand {
             assignClones(clones, index + 1, total + v, values, wilds, nonCloneValues, bestPlan);
         }
         values.remove(slot.card);
+    }
+
+    /** "fixed", "wild", "optionalWild" or "clone", for the card at this place in the hand. */
+    public String kindOf(int index) {
+        switch (slots.get(index).kind) {
+            case WILD: return "wild";
+            case OPTIONAL_WILD: return "optionalWild";
+            case CLONE: return "clone";
+            default: return "fixed";
+        }
+    }
+
+    /** The lowest total this hand can be valued at. */
+    public int lowest() {
+        return extreme(false);
+    }
+
+    /** The highest total this hand can be valued at. */
+    public int highest() {
+        return extreme(true);
+    }
+
+    private int extreme(boolean high) {
+        int total = 0;
+        List<Integer> values = new ArrayList<>();
+        for (Slot slot : slots) {
+            int v;
+            if (slot.kind == Kind.FIXED)
+                v = slot.value;
+            else if (slot.kind == Kind.WILD)
+                v = high ? wildHigh : wildLow;
+            else if (slot.kind == Kind.OPTIONAL_WILD)
+                v = high ? Math.max(slot.value, wildHigh) : Math.min(slot.value, wildLow);
+            else
+                continue;
+            values.add(v);
+            total += v;
+        }
+        for (Slot slot : slots) {
+            if (slot.kind != Kind.CLONE)
+                continue;
+            Integer v = null;
+            for (int other : values)
+                v = v == null ? other : high ? Math.max(v, other) : Math.min(v, other);
+            if (slot.cloneValue != null)
+                v = v == null ? slot.cloneValue : high ? Math.max(v, slot.cloneValue) : Math.min(v, slot.cloneValue);
+            total += v == null ? 0 : v;
+        }
+        return total;
     }
 
     public int size() {

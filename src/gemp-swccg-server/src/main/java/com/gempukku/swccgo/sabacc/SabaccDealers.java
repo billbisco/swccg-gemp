@@ -25,15 +25,17 @@ public final class SabaccDealers {
         private final SabaccVariant _variant;
         private final String _art;
         private final String _lair;
+        private final String _lairTitle;
         private final List<String> _cards;
 
-        Dealer(String id, String name, String side, SabaccVariant variant, String art, String lair, List<String> cards) {
+        Dealer(String id, String name, String side, SabaccVariant variant, String art, String lair, String lairTitle, List<String> cards) {
             _id = id;
             _name = name;
             _side = side;
             _variant = variant;
             _art = art;
             _lair = lair;
+            _lairTitle = lairTitle;
             _cards = Collections.unmodifiableList(cards);
         }
 
@@ -69,6 +71,11 @@ public final class SabaccDealers {
         /** The blueprint ID of the dealer's lair, the site laid on the table. */
         public String getLair() {
             return _lair;
+        }
+
+        /** The lair's card title: "Tatooine: Dune Sea". */
+        public String getLairTitle() {
+            return _lairTitle;
         }
 
         public List<String> getCards() {
@@ -117,7 +124,7 @@ public final class SabaccDealers {
                 for (Object card : deck.getJSONArray("cards"))
                     cards.add((String) card);
                 Dealer dealer = new Dealer(deck.getString("id"), deck.getString("dealer"), deck.getString("side"),
-                        SabaccVariant.forName(deck.getString("variant")), deck.getString("art"), deck.getString("lair"), cards);
+                        SabaccVariant.forName(deck.getString("variant")), deck.getString("art"), deck.getString("lair"), deck.getString("lairTitle"), cards);
                 dealers.put(dealer.getId(), dealer);
             }
         } catch (IOException e) {

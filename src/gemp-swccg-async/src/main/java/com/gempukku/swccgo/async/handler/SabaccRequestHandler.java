@@ -10,6 +10,10 @@ import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import com.gempukku.swccgo.sabacc.SabaccBank;
 import com.gempukku.swccgo.sabacc.SabaccDealers;
+import com.gempukku.swccgo.sabacc.SabaccTableView;
+import com.gempukku.swccgo.ai.sabacc.SabaccAi;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgoServer;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
@@ -26,16 +30,20 @@ import java.util.*;
  *   <li>GET /sabacc/setup: the dealers, the player's decks and their credits</li>
  *   <li>POST /sabacc/table: dealer, deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate;
  *   answers {gameId}</li>
+ *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
+ *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
  * </ul>
  */
 public class SabaccRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final CollectionsManager _collections;
     private final HallServer _hallServer;
+    private final SwccgoServer _swccgoServer;
 
     public SabaccRequestHandler(Map<Type, Object> context) {
         super(context);
         _collections = extractObject(context, CollectionsManager.class);
         _hallServer = extractObject(context, HallServer.class);
+        _swccgoServer = extractObject(context, SwccgoServer.class);
     }
 
     @Override
@@ -44,6 +52,10 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
             setup(getResourceOwnerSafely(request, null), responseWriter);
         else if ("/table".equals(uri) && request.method() == HttpMethod.POST)
             openTable(request, responseWriter);
+        else if (uri.startsWith("/view/") && uri.endsWith("/best") && request.method() == HttpMethod.POST)
+            bestValues(request, uri.substring("/view/".length(), uri.length() - "/best".length()), responseWriter);
+        else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
+            view(request, uri.substring("/view/".length()), responseWriter);
         else
             throw new HttpProcessingException(404);
     }
@@ -70,6 +82,49 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
         Collections.sort(decks, String.CASE_INSENSITIVE_ORDER);
         body.put("decks", decks);
         responseWriter.writeJsonResponse(JSON.toJSONString(body));
+    }
+
+    private SwccgGameMediator mediator(String gameId) throws HttpProcessingException {
+        SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
+        if (mediator == null || mediator.getSabaccTable() == null)
+            throw new HttpProcessingException(404);
+        return mediator;
+    }
+
+    private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, null);
+        SwccgGameMediator mediator = mediator(gameId);
+        boolean playing = mediator.isPlayerPlaying(player.getName());
+        // The same rule as watching a game: private tables only for their players, others if spectators may watch
+        if (!playing && (mediator.isPrivate() || (!mediator.isAllowSpectators()
+                && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR))))
+            throw new HttpProcessingException(403);
+        responseWriter.writeJsonResponse(JSON.toJSONString(SabaccTableView.build(mediator, player.getName()),
+                com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect,
+                com.alibaba.fastjson.serializer.SerializerFeature.WriteMapNullValue));
+    }
+
+    private static final String[] VALUE_PROMPTS = {"Choose card to set sabacc value", "Choose wild card value",
+            "Choose card to clone value", "Do you want use"};
+
+    private void bestValues(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            SwccgGameMediator mediator = mediator(gameId);
+            if (!mediator.isPlayerPlaying(player.getName()))
+                throw new HttpProcessingException(403);
+            int answered = mediator.answerWithAi(player, new SabaccAi(), decision -> {
+                String text = decision.getText() == null ? "" : decision.getText();
+                for (String prompt : VALUE_PROMPTS)
+                    if (text.startsWith(prompt))
+                        return true;
+                return false;
+            });
+            responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("answered", answered)));
+        } finally {
+            post.destroy();
+        }
     }
 
     private void openTable(HttpRequest request, ResponseWriter responseWriter) throws Exception {

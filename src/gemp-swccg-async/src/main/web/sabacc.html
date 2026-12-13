@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sabacc</title>
+    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/sabacc.css?v=20261213-table">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js?v=20261111-pid"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js?v=20261112-invite"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261115-518"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261109-243"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/sabaccTable.js?v=20261213-table"></script>
+</head>
+<body>
+<div id="sabacc-viewport">
+    <div id="sabacc-stage">
+        <div class="sb-scene"></div>
+        <div class="sb-vignette"></div>
+
+        <div class="sb-opponent">
+            <img class="sb-portrait" alt="">
+            <div class="sb-portrait-fade"></div>
+        </div>
+        <div class="sb-opponent-name"><div class="sb-name"></div><div class="sb-status"></div></div>
+        <div class="sb-bubble" role="status" aria-live="polite"><div class="sb-bubble-text"></div><div class="sb-bubble-means"></div><div class="sb-bubble-tail"></div></div>
+
+        <div class="sb-hud">
+            <h1 class="sb-game"></h1>
+            <div class="sb-place"></div>
+        </div>
+        <div class="sb-top-buttons">
+            <button type="button" class="sb-pill sb-music">Music: on</button>
+            <button type="button" class="sb-pill sb-leave">Leave table</button>
+        </div>
+
+        <div class="sb-table"></div>
+        <div class="sb-opponent-cards"></div>
+        <div class="sb-centre"></div>
+        <div class="sb-my-cards"></div>
+        <div class="sb-medallion"><div class="sb-medallion-label">YOUR HAND</div><div class="sb-medallion-total">–</div></div>
+        <div class="sb-medallion-note"></div>
+
+        <div class="sb-controls"></div>
+
+        <div class="sb-chat">
+            <div class="sb-chat-tabs">
+                <button type="button" class="sb-tab sb-tab-on" data-tab="chat">Chat</button>
+                <button type="button" class="sb-tab" data-tab="players">Players</button>
+                <button type="button" class="sb-tab" data-tab="options">Options</button>
+                <span class="sb-tab-gap"></span>
+                <button type="button" class="sb-tab sb-chat-min" aria-label="Hide chat">–</button>
+            </div>
+            <div class="sb-chat-body">
+                <div id="chatBox" class="sb-pane sb-pane-chat"></div>
+                <div class="sb-pane sb-pane-players" style="display:none"><div id="playersInRoomBox"></div></div>
+                <div class="sb-pane sb-pane-options" style="display:none"></div>
+            </div>
+        </div>
+        <div class="sb-overlay" style="display:none"></div>
+    </div>
+</div>
+</body>
+</html>

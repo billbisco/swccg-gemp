@@ -27,6 +27,17 @@ public class SabaccTable {
     private String _lairBlueprintId;
     private boolean _punterSeatsCharacter;
 
+    // What the table looks like now, for the sabacc table page (written by the table's game process)
+    private volatile String _phase = "opening";
+    private volatile int _handNumber;
+    private volatile int _bet;
+    private volatile int _punterBalance;
+    private volatile int _punterStartingBalance;
+    private volatile SabaccHandResult _lastResult;
+    private volatile int _lastChange;
+    private volatile String _closedReason;
+    private final java.util.List<SabaccSay> _says = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     /**
      * @param dealerPlayerId    the player who deals (the AI dealer, or the table's host)
      * @param variant           the kind of sabacc, or null to take it from the sabacc Interrupt in the dealer's deck
@@ -93,6 +104,81 @@ public class SabaccTable {
     public SabaccTable withPunterSeatingCharacter(boolean punterSeatsCharacter) {
         _punterSeatsCharacter = punterSeatsCharacter;
         return this;
+    }
+
+    /** "opening", "bet", "hand" (a hand is being played), "closed". */
+    public String getPhase() {
+        return _phase;
+    }
+
+    public int getHandNumber() {
+        return _handNumber;
+    }
+
+    /** The bet on the hand being played, or the last bet. */
+    public int getBet() {
+        return _bet;
+    }
+
+    public int getPunterBalance() {
+        return _punterBalance;
+    }
+
+    public int getPunterStartingBalance() {
+        return _punterStartingBalance;
+    }
+
+    /** The last hand's result, or null before the first hand ends. */
+    public SabaccHandResult getLastResult() {
+        return _lastResult;
+    }
+
+    /** How much the punter's balance changed on the last hand. */
+    public int getLastChange() {
+        return _lastChange;
+    }
+
+    /** Why the table closed, or null while it is open. */
+    public String getClosedReason() {
+        return _closedReason;
+    }
+
+    /** Called by the table's game process as the table moves on. */
+    public void update(String phase, int handNumber, int bet, int punterBalance) {
+        _phase = phase;
+        _handNumber = handNumber;
+        _bet = bet;
+        _punterBalance = punterBalance;
+    }
+
+    public void opened(int punterBalance) {
+        _punterStartingBalance = punterBalance;
+        _punterBalance = punterBalance;
+    }
+
+    public void settled(SabaccHandResult result, int change, int punterBalance) {
+        _lastResult = result;
+        _lastChange = change;
+        _punterBalance = punterBalance;
+    }
+
+    public void closed(String reason) {
+        _closedReason = reason;
+        _phase = "closed";
+    }
+
+    /** The dealer's last few lines, oldest first. */
+    public java.util.List<SabaccSay> getSays() {
+        return new java.util.ArrayList<>(_says);
+    }
+
+    /** The dealer says something. Keeps the last ten lines. */
+    public SabaccSay say(String text, String translation, String mood) {
+        SabaccSay say = new SabaccSay(_says.isEmpty() ? 1 : _says.get(_says.size() - 1).id() + 1, text, translation, mood, System.currentTimeMillis());
+        _says.add(say);
+        while (_says.size() > 10)
+            _says.remove(0);
+        return say;
     }
 
     public boolean isWildAndCloneCards() {

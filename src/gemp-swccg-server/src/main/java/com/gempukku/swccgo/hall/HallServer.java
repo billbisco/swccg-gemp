@@ -683,8 +683,10 @@ public class HallServer extends AbstractServer {
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
+            final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks, 1, bank, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
+                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
+            host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
@@ -713,6 +715,9 @@ public class HallServer extends AbstractServer {
         Map<String, Object> info = new LinkedHashMap<String, Object>();
         info.put("dealerId", dealer.getSeatId());
         info.put("dealer", dealer.getName());
+        info.put("dealerKey", dealer.getId());
+        info.put("lair", dealer.getLairTitle());
+        info.put("rules", dealer.getVariant().describeRules());
         info.put("dealerSide", dealer.getSide());
         info.put("variant", dealer.getVariant().getName());
         info.put("portrait", "images/sabacc/" + dealer.getArt());

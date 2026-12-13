@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.timing.results.SabaccTotalCalculatedResult;
 import com.gempukku.swccgo.logic.timing.results.SabaccWinnerDeterminedResult;
 
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -566,7 +567,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             Float playersTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_playerId) : null;
                                             Float opponentsTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_opponent) : null;
                                             result = new SabaccHandResult(_sabaccInitiated, _handWinner, _handPerfect, _handWinsDouble, _handClone,
-                                                    _playerId, playersTotal, _opponent, opponentsTotal);
+                                                    _playerId, playersTotal, _opponent, opponentsTotal, shown(game, _playerId), shown(game, _opponent));
                                         }
                                         gameState.endSabacc();
                                         if (result != null)
@@ -871,6 +872,19 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     /**
      * A private effect that performs the steps for a sabacc victory.
      */
+    /** A player's sabacc hand as it stands at the end of the hand, for a sabacc table to show the showdown. */
+    private List<SabaccShownCard> shown(SwccgGame game, String playerId) {
+        List<SabaccShownCard> cards = new ArrayList<SabaccShownCard>();
+        for (PhysicalCard card : game.getGameState().getSabaccHand(playerId)) {
+            PhysicalCard cloned = card.getSabaccCardCloned();
+            float value = cloned != null ? cloned.getSabaccValue() : card.getSabaccValue();
+            String kind = cloned != null || Filters.and(_cloneCards).accepts(game.getGameState(), game.getModifiersQuerying(), card) ? "clone"
+                    : Filters.and(Filters.or(_wildCardsForPlayer, _wildCardsForOpponent, getWildCardsFilterAsPerk(game, playerId))).accepts(game.getGameState(), game.getModifiersQuerying(), card) ? "wild" : "fixed";
+            cards.add(new SabaccShownCard(card.getBlueprintId(true), card.getBlueprint().getTitle(), Math.round(value), kind));
+        }
+        return cards;
+    }
+
     private void noteSabacc(SwccgGame game, String winner, boolean perfect, boolean clone) {
         if (winner == null)
             return;

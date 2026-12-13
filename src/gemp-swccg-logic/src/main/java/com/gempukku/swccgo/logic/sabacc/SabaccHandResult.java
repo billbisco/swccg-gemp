@@ -12,9 +12,12 @@ package com.gempukku.swccgo.logic.sabacc;
  * @param dealersTotal    the dealer's final total, or null if not reached; -1 means "no perfect sabacc"
  * @param punter          the other player
  * @param puntersTotal    the punter's final total, or null if not reached
+ * @param dealersCards    the dealer's hand as revealed (empty if the hand was not played)
+ * @param puntersCards    the punter's hand as revealed
  */
 public record SabaccHandResult(boolean played, String winner, boolean perfect, boolean winsDouble, boolean usedClone,
-                               String dealer, Float dealersTotal, String punter, Float puntersTotal) {
+                               String dealer, Float dealersTotal, String punter, Float puntersTotal,
+                               java.util.List<SabaccShownCard> dealersCards, java.util.List<SabaccShownCard> puntersCards) {
 
     /** True if neither player won the hand. */
     public boolean isDraw() {

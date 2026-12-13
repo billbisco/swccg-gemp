@@ -199,9 +199,11 @@ public class SabaccTableGameProcess implements GameProcess {
         SabaccTableListener listener = _table.getListener();
         _punterStartingBalance = listener.balance(_punter);
         _punterBalance = _punterStartingBalance;
+        _table.opened(_punterBalance);
         gameState.sendMessage(_punter + " plays" + (_puntersCharacter != null ? " as " + GameUtils.getCardLink(_puntersCharacter) : "")
                 + " with " + _punterBalance + " " + listener.currency() + ".");
         _step = Step.BET;
+        listener.onTableEvent(game, "open", null);
     }
 
     private void askForBet(SwccgGame game) {
@@ -215,6 +217,7 @@ public class SabaccTableGameProcess implements GameProcess {
             return;
         }
         _step = Step.PLAY_HAND;
+        _table.update("bet", _handNumber, _bet, _punterBalance);
         game.getUserFeedback().sendAwaitingDecision(_punter,
                 new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + _punterBalance
                         + " " + _table.getListener().currency() + "), or 0 to leave the table", 0, _punterBalance, Math.min(minimum, _punterBalance)) {
@@ -236,6 +239,8 @@ public class SabaccTableGameProcess implements GameProcess {
         _lastResult = null;
         final GameState gameState = game.getGameState();
         gameState.sendMessage("Hand " + _handNumber + ": " + _punter + " bets " + _bet + " " + _table.getListener().currency());
+        _table.update("hand", _handNumber, _bet, _punterBalance);
+        _table.getListener().onTableEvent(game, "bet", null);
 
         TopLevelGameTextAction action = new TopLevelGameTextAction(_sabaccInterrupt, _dealer, _sabaccInterrupt.getCardId());
         action.setText("Play a hand of " + _variant.getName() + " Sabacc");
@@ -268,6 +273,8 @@ public class SabaccTableGameProcess implements GameProcess {
                 : change >= 0 ? _punter + " wins " + change + " " + currency + (result.winsDouble() ? " (wins double)" : "")
                 : _punter + " loses " + (-change) + " " + currency + (result.winsDouble() ? " (" + _dealer + " wins double)" : "");
         game.getGameState().sendMessage(outcome + ". " + _punter + " now has " + _punterBalance + " " + currency + ".");
+        _table.settled(result, change, _punterBalance);
+        listener.onTableEvent(game, result.isDraw() ? "draw" : _dealer.equals(result.winner()) ? "dealerWins" : "punterWins", result);
         _step = Step.BET;
     }
 
@@ -277,6 +284,8 @@ public class SabaccTableGameProcess implements GameProcess {
         String currency = _table.getListener().currency();
         String summary = "Sabacc table closes after " + _handNumber + " hand" + GameUtils.s(_handNumber) + " (" + reason + "). "
                 + _punter + (net > 0 ? " is up " + net + " " + currency : net < 0 ? " is down " + (-net) + " " + currency : " breaks even") + ".";
+        _table.closed(summary);
+        _table.getListener().onTableEvent(game, "close", null);
         // Whoever is ahead is recorded as the game's winner
         game.endSabaccTable(net > 0 ? _punter : _dealer, summary);
     }

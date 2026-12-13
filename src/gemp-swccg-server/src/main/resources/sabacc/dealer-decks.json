@@ -7,6 +7,7 @@
    "side": "LIGHT",
    "variant": "Dune Sea",
    "lair": "1_130",
+   "lairTitle": "Tatooine: Dune Sea",
    "art": "rkik.png",
    "cards": [
     "1_130",
@@ -77,6 +78,7 @@
    "side": "DARK",
    "variant": "Dune Sea",
    "lair": "7_293",
+   "lairTitle": "Tatooine: Jawa Canyon",
    "art": "iasa.png",
    "cards": [
     "1_292",
@@ -147,6 +149,7 @@
    "side": "LIGHT",
    "variant": "Jabba's Palace",
    "lair": "6_81",
+   "lairTitle": "Jabba's Palace: Audience Chamber",
    "art": "doallyn.png",
    "cards": [
     "7_131",
@@ -217,6 +220,7 @@
    "side": "DARK",
    "variant": "Jabba's Palace",
    "lair": "6_166",
+   "lairTitle": "Jabba's Palace: Rancor Pit",
    "art": "vedain.png",
    "cards": [
     "6_171",
@@ -287,6 +291,7 @@
    "side": "LIGHT",
    "variant": "Trooper",
    "lair": "3_58",
+   "lairTitle": "Hoth: Echo Corridor",
    "art": "hollis.png",
    "cards": [
     "3_58",
@@ -357,6 +362,7 @@
    "side": "DARK",
    "variant": "Trooper",
    "lair": "2_144",
+   "lairTitle": "Death Star: Conference Room",
    "art": "felth.png",
    "cards": [
     "1_286",
@@ -427,6 +433,7 @@
    "side": "LIGHT",
    "variant": "Cloud City",
    "lair": "7_111",
+   "lairTitle": "Cloud City: Casino",
    "art": "lando-light.png",
    "cards": [
     "7_111",
@@ -497,6 +504,7 @@
    "side": "DARK",
    "variant": "Cloud City",
    "lair": "7_269",
+   "lairTitle": "Cloud City: Casino",
    "art": "lando-dark.png",
    "cards": [
     "7_269",

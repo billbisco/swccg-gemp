@@ -2416,6 +2416,14 @@ var GempSwccgGameUI = Class.extend({
         var value = root.getAttribute("sabacc");
         if (!value || this.sabaccTable)
             return;
+        // A sabacc table has its own page; send live tables there (replays stay here)
+        if (!this.replayMode && getUrlParam("gameId")) {
+            var participant = getUrlParam("participantId");
+            window.location.replace("sabacc.html?gameId=" + encodeURIComponent(getUrlParam("gameId"))
+                + (participant ? "&participantId=" + encodeURIComponent(participant) : ""));
+            this.sabaccTable = {};
+            return;
+        }
         try {
             this.sabaccTable = JSON.parse(value);
         } catch (e) {

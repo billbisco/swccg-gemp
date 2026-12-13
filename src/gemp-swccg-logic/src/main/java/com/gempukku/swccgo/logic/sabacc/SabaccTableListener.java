@@ -19,7 +19,16 @@ public interface SabaccTableListener {
      */
     int settle(int handNumber, int bet, SabaccHandResult result);
 
-    /** The name of the table's currency, for messages: "points", "silver" ... */
+    /**
+     * Something happened at the table that the house may react to (the dealer's lines, swccg-guild/work#89).
+     * @param game   the game
+     * @param event  "open", "bet", "dealerWins", "punterWins", "draw", "close"
+     * @param result the hand's result for the win, lose and draw events, otherwise null
+     */
+    default void onTableEvent(com.gempukku.swccgo.game.SwccgGame game, String event, SabaccHandResult result) {
+    }
+
+    /** The name of the table's currency, for messages: "points", "credits" ... */
     default String currency() {
         return "points";
     }
