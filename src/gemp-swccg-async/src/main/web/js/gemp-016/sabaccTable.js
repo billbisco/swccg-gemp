@@ -320,19 +320,24 @@ var SabaccTablePage = (function () {
     };
 
     SabaccTablePage.prototype.resultBanner = function (v) {
+        var that = this;
         var r = v.lastResult, t = v.table || {};
         var you = v.role === "punter" ? "You" : (v.punter || "The player");
         var title, line;
         var change = r.change || 0;
+        var tie = r.winner !== "draw" && r.dealerTotal != null && r.punterTotal != null && Math.round(r.dealerTotal) === Math.round(r.punterTotal);
+        var why = function (winnerTotal, loserTotal) {
+            return tie ? "Both " + that.totalText(Math.round(winnerTotal)) + ": fewer cards wins" : that.totalText(Math.round(winnerTotal)) + " beats " + that.totalText(Math.round(loserTotal));
+        };
         if (r.winner === "draw") {
             title = "A draw";
             line = "The bet is returned";
         } else if (r.winner === "punter") {
             title = (v.role === "punter" ? "You win " : you + " wins ") + Math.abs(change) + " " + v.currency;
-            line = r.perfect ? "A perfect sabacc pays double" : (this.totalText(r.punterTotal) + " beats " + this.totalText(r.dealerTotal));
+            line = r.perfect ? "A perfect sabacc pays double" : why(r.punterTotal, r.dealerTotal) + (r.winsDouble ? " \u00b7 wins double" : "");
         } else {
             title = (t.dealer || "The dealer") + " wins" + (change ? " " + Math.abs(change) + " " + v.currency : "");
-            line = r.perfect ? "A perfect sabacc: wins double" : (r.winsDouble ? "Wins double" : (this.totalText(r.dealerTotal) + " beats " + this.totalText(r.punterTotal)));
+            line = r.perfect ? "A perfect sabacc: wins double" : why(r.dealerTotal, r.punterTotal) + (r.winsDouble ? " \u00b7 wins double" : "");
         }
         return $("<div class='sb-result'></div>").addClass(r.winner === "punter" ? "sb-result-win" : r.winner === "dealer" ? "sb-result-lose" : "")
             .append($("<div class='sb-result-title'></div>").text(title))
