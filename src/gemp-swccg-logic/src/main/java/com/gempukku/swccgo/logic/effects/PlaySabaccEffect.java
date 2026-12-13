@@ -1000,6 +1000,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
      */
     private Filterable getWildCardsFilterAsPerk(SwccgGame game, String playerId) {
         if (!game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_USE_WILD_CARDS_IN_SABACC, playerId)) {
+            // At a sabacc table both players play by the Interrupt's rules, perks included, whoever is seated
+            if (_tableHandListener != null && _wildCardPerks != null && !_wildCardPerks.isEmpty())
+                return _wildCardPerks.values().iterator().next();
             PhysicalCard cardPlayingSabacc = playerId.equals(_action.getPerformingPlayer()) ? _sabaccPlayer : _opponentSabaccPlayer;
             if (cardPlayingSabacc != null && _wildCardPerks != null) {
                 for (Filterable key : _wildCardPerks.keySet()) {
@@ -1018,6 +1021,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
      * @return optional clone card value, or null
      */
     private Integer getCloneCardValueAsPerk(SwccgGame game, String playerId) {
+        // At a sabacc table both players play by the Interrupt's rules, perks included, whoever is seated
+        if (_tableHandListener != null && _cloneCardPerks != null && !_cloneCardPerks.isEmpty())
+            return _cloneCardPerks.values().iterator().next();
         PhysicalCard cardPlayingSabacc = playerId.equals(_action.getPerformingPlayer()) ? _sabaccPlayer : _opponentSabaccPlayer;
         if (cardPlayingSabacc != null && _cloneCardPerks != null) {
             for (Filterable key : _cloneCardPerks.keySet()) {

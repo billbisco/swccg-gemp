@@ -131,7 +131,7 @@ public enum SabaccVariant {
      * @param playersCharacter   the character playing sabacc for the player performing the action, or null
      * @param opponentsCharacter the opponent's character playing sabacc, or null (an "unseen adversary")
      * @param stakes             the cards the winner may take, as the Interrupt says; Filters.none at a sabacc table
-     * @param wildAndCloneCards  false for "fair decks": no wild cards, clone cards or their perks
+     * @param wildAndCloneCards  false for no wild cards, clone cards or their perks
      */
     public PlaySabaccEffect playSabacc(Action action, PhysicalCard playersCharacter, PhysicalCard opponentsCharacter,
                                        Filterable stakes, boolean wildAndCloneCards) {

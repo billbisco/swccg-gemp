@@ -30,7 +30,7 @@ public class SabaccTable {
     /**
      * @param dealerPlayerId    the player who deals (the AI dealer, or the table's host)
      * @param variant           the kind of sabacc, or null to take it from the sabacc Interrupt in the dealer's deck
-     * @param wildAndCloneCards false for "fair decks": no wild or clone cards, every card is its destiny number
+     * @param wildAndCloneCards false for no wild or clone cards, every card is its destiny number
      * @param minimumBet        the smallest bet (at least 1)
      * @param listener          balances and settlement
      * @param maxHands          stop after this many hands (0 = until the punter leaves); used by tests and simulations

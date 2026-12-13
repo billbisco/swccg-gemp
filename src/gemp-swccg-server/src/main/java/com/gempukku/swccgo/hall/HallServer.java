@@ -630,13 +630,13 @@ public class HallServer extends AbstractServer {
 
     /**
      * Opens a sabacc table (swccg-guild/work#89): a GEMP game in which the AI dealer deals hands of sabacc on the game
-     * engine, others may watch and chat unless the table is private, and each hand is bet in silver or for-fun points.
+     * engine, others may watch and chat unless the table is private, and each hand is bet in credits or for-fun points.
      *
      * @param player    the punter
      * @param dealerId  which dealer deals: "rkik", "iasa", "doallyn", "vedain", "hollis", "felth", "lando-light", "lando-dark"
      * @param deckName  the punter's own deck, or null to borrow a dealer's deck (see libraryDeck)
      * @param libraryDeck the dealer deck the punter borrows when deckName is null; null for the dealer's opposite number
-     * @param forFun    true to play for 100 for-fun points instead of silver
+     * @param forFun    true to play for 100 for-fun points instead of credits
      * @param fairDecks true for no wild or clone cards
      * @param isPrivate true for no spectators ("Private Mode")
      * @return the game id
@@ -668,7 +668,7 @@ public class HallServer extends AbstractServer {
         }
         com.gempukku.swccgo.sabacc.SabaccBank bank = new com.gempukku.swccgo.sabacc.SabaccBank(_collectionsManager, player, forFun);
         if (bank.balance(player.getName()) < 1)
-            throw new HallException("You have no silver to bet. Play for fun instead.");
+            throw new HallException("You have no credits to bet. Play for fun instead.");
 
         final String dealerSeat = dealer.getSeatId();
         _hallDataAccessLock.writeLock().lock();
@@ -682,7 +682,7 @@ public class HallServer extends AbstractServer {
                 format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
-                    + (forFun ? " (for fun)" : " (silver)") + (fairDecks ? ", fair decks" : "");
+                    + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
                     dealerSeat, dealer.getVariant(), !fairDecks, 1, bank, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
@@ -717,7 +717,7 @@ public class HallServer extends AbstractServer {
         info.put("variant", dealer.getVariant().getName());
         info.put("portrait", "images/sabacc/" + dealer.getArt());
         info.put("background", "images/sabacc/bg-" + room + "-" + ("DARK".equals(dealer.getSide()) ? "ds" : "ls") + ".png");
-        info.put("stakes", forFun ? "points" : "silver");
+        info.put("stakes", forFun ? "points" : "credits");
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
         return com.alibaba.fastjson.JSON.toJSONString(info);

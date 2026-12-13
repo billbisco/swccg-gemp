@@ -11,7 +11,8 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
  * The punter's money at a sabacc table (swccg-guild/work#89).
  *
  * <ul>
- *   <li><b>Credits:</b> the player's silver (100 silver = 1 gold), the same currency as the card store. Each hand is
+ *   <li><b>Credits:</b> the player's credits, the same money as the card store (stored as silver: 1 credit = 1 silver,
+ *   100 credits = 1 gold). Each hand is
  *   paid or taken right away, as "Sabacc win" / "Sabacc loss".</li>
  *   <li><b>For fun:</b> 100 points for the sitting, kept only at the table; nothing is spent.</li>
  * </ul>
@@ -28,7 +29,7 @@ public class SabaccBank implements SabaccTableListener {
     /**
      * @param collections the collections (null only when playing for fun)
      * @param player      the punter
-     * @param forFun      true to play for 100 for-fun points instead of silver
+     * @param forFun      true to play for 100 for-fun points instead of credits
      */
     public SabaccBank(CollectionsManager collections, Player player, boolean forFun) {
         _collections = collections;
@@ -67,6 +68,6 @@ public class SabaccBank implements SabaccTableListener {
 
     @Override
     public String currency() {
-        return _forFun ? "points" : "silver";
+        return _forFun ? "points" : "credits";
     }
 }

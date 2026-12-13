@@ -183,7 +183,7 @@ public class SabaccTableGameProcess implements GameProcess {
             _dealersCharacter = first(dealersCharacters);
         seat(gameState, _dealersCharacter, lair);
         gameState.sendMessage("Sabacc table: " + _variant.getName() + " Sabacc"
-                + (_table.isWildAndCloneCards() ? "" : " with fair decks (no wild or clone cards)")
+                + (_table.isWildAndCloneCards() ? "" : " with no wild or clone cards")
                 + ". " + _dealer + " deals" + (_dealersCharacter != null ? " as " + GameUtils.getCardLink(_dealersCharacter) : "")
                 + (lair != null ? " at " + GameUtils.getCardLink(lair) : "") + ".");
         _step = Step.CHOOSE_PUNTERS_CHARACTER;

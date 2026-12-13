@@ -23,7 +23,7 @@ import java.util.*;
  * table is private. This handler only lists what a table can be set up with and opens one.
  *
  * <ul>
- *   <li>GET /sabacc/setup: the dealers, the player's decks and their silver</li>
+ *   <li>GET /sabacc/setup: the dealers, the player's decks and their credits</li>
  *   <li>POST /sabacc/table: dealer, deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate;
  *   answers {gameId}</li>
  * </ul>
@@ -49,11 +49,9 @@ public class SabaccRequestHandler extends SwccgoServerRequestHandler implements 
     }
 
     private void setup(Player player, ResponseWriter responseWriter) {
-        int silver = new SabaccBank(_collections, player, false).balance(player.getName());
+        int credits = new SabaccBank(_collections, player, false).balance(player.getName());
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("silver", silver);
-        body.put("gold", silver / 100);
-        body.put("change", silver % 100);
+        body.put("credits", credits);
         body.put("forFunPoints", SabaccBank.FOR_FUN_POINTS);
         List<Map<String, Object>> dealers = new ArrayList<>();
         for (SabaccDealers.Dealer dealer : SabaccDealers.get().all()) {

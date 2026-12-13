@@ -846,7 +846,7 @@ var GempSwccgHallUI = Class.extend({
         sabaccLibraryRow.append(this.sabaccLibrarySelect);
         this.playSabaccPanel.append(sabaccYourRow);
         this.playSabaccPanel.append(sabaccLibraryRow);
-        this.sabaccFairCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccFairDecks'> Fair decks (no wild or clone cards)</label>");
+        this.sabaccFairCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccFairDecks'> No wild or clone cards (every card counts its destiny)</label>");
         this.sabaccPrivateCheckbox = $("<label class='play-private-label'><input type='checkbox' id='sabaccPrivate'> Private Mode (no one may watch)</label>");
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccFairCheckbox));
         this.playSabaccPanel.append($("<div class='play-form-row'></div>").append(this.sabaccPrivateCheckbox));
@@ -2017,7 +2017,7 @@ var GempSwccgHallUI = Class.extend({
                 if (token !== that.sabaccLoadToken)
                     return;
                 that.sabaccInfo = body || {};
-                that.sabaccMoney.text((body.gold || 0) + " gold, " + (body.change || 0) + " silver");
+                that.sabaccMoney.text((body.credits || 0).toLocaleString() + " credits");
                 that.fillSabaccDealers();
             },
             error: function () {
@@ -2083,12 +2083,12 @@ var GempSwccgHallUI = Class.extend({
 
     sabaccSilver:function() {
         var info = this.sabaccInfo || {};
-        return info.silver || 0;
+        return info.credits || 0;
     },
 
     sabaccRefreshStakeNote:function() {
         if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccSilver() <= 0)
-            this.sabaccShowResult("You have no silver left. For fun does not spend silver.", true);
+            this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
         else
             this.sabaccShowResult("");
     },
@@ -2118,7 +2118,7 @@ var GempSwccgHallUI = Class.extend({
         }
         var stakes = this.sabaccStakesSelect.val();
         if (stakes === "credits" && this.sabaccSilver() <= 0) {
-            this.sabaccShowResult("You have no silver left. For fun does not spend silver.", true);
+            this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
             return;
         }
         // Open the window now, while the click still counts, so the browser does not block it

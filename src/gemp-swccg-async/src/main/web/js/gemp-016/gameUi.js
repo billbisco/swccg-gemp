@@ -2431,7 +2431,7 @@ var GempSwccgGameUI = Class.extend({
         var text = $("<div class='sabacc-dealer-text'></div>");
         text.append($("<div class='sabacc-dealer-name'></div>").text(table.dealer || "The dealer"));
         text.append($("<div class='sabacc-dealer-variant'></div>").text((table.variant || "") + " Sabacc"
-            + (table.fairDecks ? ", fair decks" : "") + (table.stakes === "silver" ? " \u00b7 silver" : " \u00b7 for fun")
+            + (table.fairDecks ? ", no wild or clone cards" : "") + (table.stakes === "credits" ? " \u00b7 credits" : " \u00b7 for fun")
             + (table["private"] ? " \u00b7 private" : "")));
         // Music plays unless the player turned it off; that choice is kept in this browser for every table.
         // Browsers may refuse sound before the first click on the page: then it starts on that click.
