@@ -1,5 +1,11 @@
 /* The sabacc table page (swccg-guild/work#89): you sit across from the dealer in their lair. */
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap");
+/* Cinzel and Inter, self-hosted (SIL Open Font License, fonts/sabacc/*-OFL.txt): no Google-hosted assets */
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-600-normal.woff") format("woff"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/cinzel-latin-700-normal.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../fonts/sabacc/inter-latin-400-normal.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../fonts/sabacc/inter-latin-500-normal.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fonts/sabacc/inter-latin-600-normal.woff") format("woff"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fonts/sabacc/inter-latin-700-normal.woff") format("woff"); }
 
 html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 #sabacc-viewport { position: fixed; inset: 0; background: #0a0705; }
