@@ -13,6 +13,7 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     private final List<FormatEntry> entries = new ArrayList<>();
     private final List<EventPairing> pairings = new ArrayList<>();
     private final List<EventAudit> audits = new ArrayList<>();
+    private final List<ExtensionToken> tokens = new ArrayList<>();
 
     @Override
     public synchronized int insertEvent(LongRunningEvent event) {
@@ -137,6 +138,22 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
         for (EventAudit audit : audits)
             if (audit.eventId() == eventId)
                 found.add(audit);
+        return found;
+    }
+
+    @Override
+    public synchronized int insertToken(ExtensionToken token) {
+        int id = ids.getAndIncrement();
+        tokens.add(new ExtensionToken(id, token.eventId(), token.seatId(), token.pairingId(), token.at(), token.actor()));
+        return id;
+    }
+
+    @Override
+    public synchronized List<ExtensionToken> listTokens(int eventId) {
+        List<ExtensionToken> found = new ArrayList<>();
+        for (ExtensionToken token : tokens)
+            if (token.eventId() == eventId)
+                found.add(token);
         return found;
     }
 

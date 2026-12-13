@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * JDBC store for a long-running event. Tables are created on first use.
- * Rollback is DROP TABLE lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
+ * Rollback is DROP TABLE lr_token, lr_audit, lr_pairing, lr_format_entry, lr_participant, lr_leg, lr_event.
  * swccg-guild/work#1428.
  */
 public class DbLongRunningEventRepository implements LongRunningEventRepository {
@@ -92,6 +92,16 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     + "after_json TEXT CHARACTER SET utf8 COLLATE utf8_bin NULL,"
                     + "PRIMARY KEY (id),"
                     + "INDEX lr_audit_event (event_id)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin",
+            "CREATE TABLE IF NOT EXISTS lr_token ("
+                    + "id INT(11) NOT NULL AUTO_INCREMENT,"
+                    + "event_id INT(11) NOT NULL,"
+                    + "seat_id INT(11) NOT NULL,"
+                    + "pairing_id INT(11) NOT NULL,"
+                    + "at_time DECIMAL(20,0) NOT NULL,"
+                    + "actor VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,"
+                    + "PRIMARY KEY (id),"
+                    + "INDEX lr_token_event (event_id)"
                     + ") ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin"
     };
 
@@ -291,6 +301,27 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                         results.getInt("id"), results.getInt("event_id"), results.getString("actor"),
                         results.getLong("at_time"), results.getString("action"),
                         results.getString("before_json"), results.getString("after_json")));
+    }
+
+    @Override
+    public int insertToken(ExtensionToken token) {
+        return insert("INSERT INTO lr_token (event_id, seat_id, pairing_id, at_time, actor) VALUES (?,?,?,?,?)",
+                statement -> {
+                    statement.setInt(1, token.eventId());
+                    statement.setInt(2, token.seatId());
+                    statement.setInt(3, token.pairingId());
+                    statement.setLong(4, token.at());
+                    statement.setString(5, token.actor());
+                });
+    }
+
+    @Override
+    public List<ExtensionToken> listTokens(int eventId) {
+        return query("SELECT id, event_id, seat_id, pairing_id, at_time, actor FROM lr_token WHERE event_id=? ORDER BY id",
+                statement -> statement.setInt(1, eventId),
+                results -> new ExtensionToken(
+                        results.getInt("id"), results.getInt("event_id"), results.getInt("seat_id"),
+                        results.getInt("pairing_id"), results.getLong("at_time"), results.getString("actor")));
     }
 
     private EventPairing readPairing(ResultSet results) throws SQLException {

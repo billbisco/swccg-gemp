@@ -13,6 +13,11 @@ import java.util.Set;
 /**
  * The in-memory copy of every long-running event. A new instance loads the
  * repository again, which is what a server restart does.
+ * <p>
+ * Every public method holds the service lock, so hall requests and game-end callbacks never
+ * see a half-reloaded copy (swccg-guild/work#1428). Pairings, results and tokens always hold
+ * seat IDs ({@code lr_participant.id}); an account is turned into its seat once, by
+ * {@link #seatOf(int, int)}, and no method accepts "a seat or an account".
  */
 public class LongRunningEventService {
     static final long WEEK_MS = 7L * 24 * 60 * 60 * 1000;
@@ -28,6 +33,7 @@ public class LongRunningEventService {
     private final Map<Integer, List<FormatEntry>> entries = new LinkedHashMap<>();
     private final Map<Integer, List<EventPairing>> pairings = new LinkedHashMap<>();
     private final Map<Integer, List<EventAudit>> audits = new LinkedHashMap<>();
+    private final Map<Integer, List<ExtensionToken>> tokens = new LinkedHashMap<>();
     private final Map<Integer, EventPairing> pairingById = new LinkedHashMap<>();
 
     public LongRunningEventService(LongRunningEventRepository repository) {
@@ -35,13 +41,14 @@ public class LongRunningEventService {
         reload();
     }
 
-    public void reload() {
+    public synchronized void reload() {
         events.clear();
         legs.clear();
         participants.clear();
         entries.clear();
         pairings.clear();
         audits.clear();
+        tokens.clear();
         pairingById.clear();
         for (LongRunningEvent event : repository.listEvents()) {
             events.put(event.id(), event);
@@ -53,30 +60,31 @@ public class LongRunningEventService {
             for (EventPairing pairing : stored)
                 pairingById.put(pairing.id(), pairing);
             audits.put(event.id(), new ArrayList<>(repository.listAudit(event.id())));
+            tokens.put(event.id(), new ArrayList<>(repository.listTokens(event.id())));
         }
     }
 
-    public int createEvent(String name, String description, String tdList, LeagueKind league) {
+    public synchronized int createEvent(String name, String description, String tdList, LeagueKind league) {
         int id = repository.insertEvent(new LongRunningEvent(
-                0, name, description, EventStatus.DRAFT, league.scoringConfig(), tdList));
+                0, name, description, EventStatus.DRAFT, league.scoringConfig(new java.security.SecureRandom().nextLong()), tdList));
         reload();
         return id;
     }
 
-    public int addLeg(int eventId, int order, String formatCode, String gameSetup, long windowStart, long windowEnd) {
+    public synchronized int addLeg(int eventId, int order, String formatCode, String gameSetup, long windowStart, long windowEnd) {
         int id = repository.insertLeg(new EventLeg(0, eventId, order, formatCode, gameSetup, windowStart, windowEnd));
         reload();
         return id;
     }
 
-    public int addParticipant(int eventId, int playerId, String tier) {
+    public synchronized int addParticipant(int eventId, int playerId, String tier) {
         int id = repository.insertParticipant(new EventParticipant(
                 0, eventId, playerId, null, ParticipantStatus.ACTIVE, tier, System.currentTimeMillis(), null, null));
         reload();
         return id;
     }
 
-    public int addPublishedPairing(int eventId, int legId, int playerA, int playerB, long windowStart, long windowEnd) {
+    public synchronized int addPublishedPairing(int eventId, int legId, int playerA, int playerB, long windowStart, long windowEnd) {
         int id = repository.insertPairing(new EventPairing(
                 0, eventId, legId, playerA, playerB, windowStart, windowEnd,
                 PairingState.PUBLISHED, null, null, null, null, null));
@@ -88,7 +96,7 @@ public class LongRunningEventService {
      * Publishes the Championship round robin and creates the five format legs.
      * Twenty players leave the last week of Reflections Gold empty.
      */
-    public void publishChampionship(int eventId, long seasonStart) {
+    public synchronized void publishChampionship(int eventId, long seasonStart) {
         LongRunningEvent event = requireEvent(eventId, LeagueKind.CHAMPIONSHIP);
         if (!legs(eventId).isEmpty() || !pairings(eventId).isEmpty())
             throw new IllegalArgumentException("Championship schedule already exists");
@@ -121,12 +129,27 @@ public class LongRunningEventService {
         reload();
     }
 
-    /** The blank week. Refuses when that week already has a game. */
-    public void publishWeek20(int eventId) {
+    /**
+     * The final week, paired from the standings. Refused until every earlier game is played,
+     * forfeited or voided, and refused when the final week already has games.
+     */
+    public synchronized void publishWeek20(int eventId) {
         requireEvent(eventId, LeagueKind.CHAMPIONSHIP);
+        for (EventPairing pairing : pairings(eventId)) {
+            if (SeasonStandings.isFinalWeek(pairing) && pairing.state() != PairingState.VOID)
+                throw new IllegalArgumentException("The final week is already published");
+        }
+        int unplayed = 0;
+        for (EventPairing pairing : pairings(eventId)) {
+            if (pairing.state() == PairingState.PUBLISHED)
+                unplayed++;
+        }
+        if (unplayed > 0)
+            throw new IllegalArgumentException("The final week is paired from the standings. "
+                    + unplayed + " earlier game" + (unplayed == 1 ? " is" : "s are") + " not played yet.");
         EventLeg last = lastLeg(eventId);
         long[] window = openWindow(eventId, last);
-        List<Week20Pairing.Seed> seeds = SeasonStandings.rank(activeSeatIds(eventId), pairings(eventId));
+        List<Week20Pairing.Seed> seeds = SeasonStandings.rank(activeSeatIds(eventId), pairings(eventId), seed(eventId), false);
         if (seeds.size() % 2 != 0)
             throw new IllegalArgumentException("Week 20 needs an even field. Fill the open seat first.");
         for (Week20Pairing.Paired paired : Week20Pairing.pair(seeds)) {
@@ -156,7 +179,7 @@ public class LongRunningEventService {
      * Challenger players are on the roster and join the formats they want.
      * Returns the Championship id, then the Challenger id.
      */
-    public int[] openSeason(String championshipName, String challengerName, String tdList,
+    public synchronized int[] openSeason(String championshipName, String challengerName, String tdList,
                             long championshipStart, long challengerStart,
                             List<RosterName> championshipPlayers, List<RosterName> challengerPlayers) {
         if (championshipPlayers == null || championshipPlayers.isEmpty())
@@ -179,7 +202,7 @@ public class LongRunningEventService {
     }
 
     /** Puts an account on a placeholder seat. The schedule and the wins stay on the seat. */
-    public void bindAccount(int eventId, int seatId, int accountId, String actor) {
+    public synchronized void bindAccount(int eventId, int seatId, int accountId, String actor) {
         EventParticipant seat = seat(eventId, seatId);
         if (seat == null || seat.status() != ParticipantStatus.ACTIVE)
             throw new IllegalArgumentException("No seat " + seatId);
@@ -192,7 +215,7 @@ public class LongRunningEventService {
     }
 
     /** A late Challenger name. It can be a placeholder. */
-    public void addRosterLine(int eventId, RosterName name) {
+    public synchronized void addRosterLine(int eventId, RosterName name) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
         if (name.accountId() != null)
             addChallengerPlayer(eventId, name.accountId());
@@ -201,7 +224,7 @@ public class LongRunningEventService {
     }
 
     /** A late arrival joins the Challenger League, not the published Championship schedule. */
-    public void addChallengerPlayer(int eventId, int playerId) {
+    public synchronized void addChallengerPlayer(int eventId, int playerId) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
         for (LongRunningEvent other : events()) {
             if (other.id() == eventId)
@@ -226,7 +249,7 @@ public class LongRunningEventService {
     }
 
     /** Creates the five Challenger formats, four weeks each. */
-    public int openChallenger(String name, String description, String tdList, long seasonStart) {
+    public synchronized int openChallenger(String name, String description, String tdList, long seasonStart) {
         int eventId = createEvent(name, description, tdList, LeagueKind.CHALLENGER);
         for (int format = 0; format < ChampionshipSchedule.FORMATS.size(); format++) {
             long start = seasonStart + format * ChallengerSchedule.WEEKS * WEEK_MS;
@@ -238,7 +261,7 @@ public class LongRunningEventService {
         return eventId;
     }
 
-    public void enterFormat(int eventId, int legId, int playerId) {
+    public synchronized void enterFormat(int eventId, int legId, int playerId) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
         EventParticipant seat = requireAccount(eventId, playerId);
         requireLeg(eventId, legId);
@@ -254,7 +277,7 @@ public class LongRunningEventService {
         reload();
     }
 
-    public void leaveFormat(int eventId, int legId, int playerId) {
+    public synchronized void leaveFormat(int eventId, int legId, int playerId) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
         EventParticipant seat = requireAccount(eventId, playerId);
         for (FormatEntry entry : entries(eventId)) {
@@ -268,7 +291,7 @@ public class LongRunningEventService {
     }
 
     /** One game a week for the players who entered this format. */
-    public void publishChallengerFormat(int eventId, int legId) {
+    public synchronized void publishChallengerFormat(int eventId, int legId) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
         EventLeg leg = requireLeg(eventId, legId);
         for (EventPairing pairing : pairings(eventId)) {
@@ -297,14 +320,15 @@ public class LongRunningEventService {
      * The incoming player takes the outgoing player's record and remaining games.
      * A Challenger who takes the seat is withdrawn from that league.
      */
-    public void takeChampionshipSeat(int championshipId, int challengerId, int outgoingId, int incomingId, String actor) {
+    public synchronized void takeChampionshipSeat(int championshipId, int challengerId, int outgoingSeatId, int incomingId, String actor) {
         requireEvent(championshipId, LeagueKind.CHAMPIONSHIP);
         requireEvent(challengerId, LeagueKind.CHALLENGER);
-        if (outgoingId == incomingId)
-            throw new IllegalArgumentException("A player cannot replace themselves");
-        EventParticipant outgoing = findSeat(championshipId, outgoingId);
+        EventParticipant outgoing = seat(championshipId, outgoingSeatId);
         if (outgoing == null || outgoing.status() != ParticipantStatus.ACTIVE)
-            throw new IllegalArgumentException("Player " + outgoingId + " is not in event " + championshipId);
+            throw new IllegalArgumentException("Seat " + outgoingSeatId + " is not active in event " + championshipId);
+        int outgoingId = outgoing.id();
+        if (outgoing.playerId() != null && outgoing.playerId() == incomingId)
+            throw new IllegalArgumentException("A player cannot replace themselves");
         EventParticipant already = seatByAccount(championshipId, incomingId);
         if (already != null && already.id() != outgoing.id() && already.status() == ParticipantStatus.ACTIVE)
             throw new IllegalArgumentException("Player " + incomingId + " is already in the Championship");
@@ -323,12 +347,13 @@ public class LongRunningEventService {
      * A finished league game. The same game id and winner a second time changes nothing.
      * A cancelled game never calls this.
      */
-    public void recordFinishedGame(int pairingId, int winnerId, int loserId, String gameId) {
+    public synchronized void recordFinishedGame(int pairingId, int winnerAccountId, int loserAccountId, String gameId) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
-        int winnerSeat = side(current, winnerId);
-        int loserSeat = side(current, loserId);
+        int winnerId = winnerAccountId;
+        int winnerSeat = accountSeatIn(current, winnerAccountId);
+        int loserSeat = accountSeatIn(current, loserAccountId);
         if (current.state() == PairingState.PLAYED
                 && current.winnerId() != null && current.winnerId() == winnerSeat
                 && gameId != null && gameId.equals(current.gameId()))
@@ -346,24 +371,27 @@ public class LongRunningEventService {
         reload();
     }
 
-    public void recordResult(int pairingId, int winnerId, PairingState state, RecordedBy recordedBy, String actor) {
+    public synchronized void recordResult(int pairingId, int winnerSeatId, PairingState state, RecordedBy recordedBy, String actor) {
         if (state != PairingState.PLAYED && state != PairingState.FORFEIT)
             throw new IllegalArgumentException("Result must be played or forfeit");
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
-        int winnerSeat = side(current, winnerId);
+        int winnerSeat = requireSeatIn(current, winnerSeatId);
+        int winnerId = winnerSeatId;
         EventPairing updated = new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
                 current.windowStart(), current.windowEnd(), state, current.gameId(), winnerSeat,
                 recordedBy, current.reason(), current.lightPlayerId());
         repository.updatePairing(updated);
-        audit(current.eventId(), actor, "result", current.state().name() + " -> " + state.name() + " " + winnerId);
+        repository.insertAudit(new EventAudit(0, current.eventId(), actor, System.currentTimeMillis(), "result",
+                current.state().name() + (current.winnerId() == null ? "" : " seat " + current.winnerId()),
+                state.name() + " seat " + winnerId));
         reload();
     }
 
     /** Refuses a league table outside the early window and the scheduled week. */
-    public void assertPlayable(int pairingId, long now) {
+    public synchronized void assertPlayable(int pairingId, long now) {
         EventPairing pairing = pairingById.get(pairingId);
         if (pairing == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
@@ -388,7 +416,7 @@ public class LongRunningEventService {
         reload();
     }
 
-    public void releaseTable(int pairingId, String actor) {
+    public synchronized void releaseTable(int pairingId, String actor) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
@@ -400,43 +428,45 @@ public class LongRunningEventService {
     }
 
     /** Moves one published game forward a week and spends one of that player's three tokens. */
-    public void grantExtension(int pairingId, int playerId, String actor) {
+    public synchronized void grantExtension(int pairingId, int seatId, String actor) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
         if (current.state() != PairingState.PUBLISHED)
             throw new IllegalArgumentException("Pairing is " + current.state());
-        if (!onSide(current, playerId))
-            throw new IllegalArgumentException("That player is not in this game");
+        requireSeatIn(current, seatId);
         if (TABLE_OPEN.equals(current.gameId()))
             throw new IllegalArgumentException("Release the open table before moving the week");
         EventLeg leg = requireLeg(current.eventId(), current.legId());
         if (current.windowStart() + WEEK_MS > leg.windowEnd())
             throw new IllegalArgumentException("No extension in the last week of a format");
-        if (extensionsLeft(current.eventId(), playerId) <= 0)
+        if (extensionsLeft(current.eventId(), seatId) <= 0)
             throw new IllegalArgumentException("No extension tokens left");
         repository.updatePairing(new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
                 current.windowStart(), current.windowEnd() + WEEK_MS, current.state(),
                 current.gameId(), current.winnerId(), RecordedBy.TD, current.reason(), current.lightPlayerId()));
-        audit(current.eventId(), actor, "extension", playerId + " pairing " + pairingId);
+        repository.insertToken(new ExtensionToken(0, current.eventId(), seatId, pairingId, System.currentTimeMillis(), actor));
+        audit(current.eventId(), actor, "extension", "seat " + seatId + " pairing " + pairingId);
         reload();
     }
 
-    public int extensionsLeft(int eventId, int playerId) {
+    /** Tokens this seat has left, counted from the token ledger. */
+    public synchronized int extensionsLeft(int eventId, int seatId) {
         int used = 0;
-        for (EventAudit row : audit(eventId)) {
-            if ("extension".equals(row.action()) && row.afterJson() != null && row.afterJson().startsWith(playerId + " "))
+        for (ExtensionToken token : tokens.getOrDefault(eventId, List.of())) {
+            if (token.seatId() == seatId)
                 used++;
         }
         return Math.max(0, EXTENSIONS - used);
     }
 
     /** The seat stays empty and the remaining games stay published for a replacement. */
-    public void withdraw(int eventId, int playerId, String actor, String reason) {
-        EventParticipant current = findSeat(eventId, playerId);
+    public synchronized void withdraw(int eventId, int seatId, String actor, String reason) {
+        EventParticipant current = seat(eventId, seatId);
         if (current == null || current.status() != ParticipantStatus.ACTIVE)
-            throw new IllegalArgumentException("Player " + playerId + " is not active");
+            throw new IllegalArgumentException("Seat " + seatId + " is not active");
+        int playerId = seatId;
         repository.updateParticipant(copySeat(current, current.playerId(), ParticipantStatus.WITHDRAWN,
                 System.currentTimeMillis(), reason));
         audit(eventId, actor, "withdraw", playerId + " " + reason);
@@ -444,7 +474,7 @@ public class LongRunningEventService {
     }
 
     /** Light and Dark trade places. Only before the game is played. */
-    public void swapSides(int pairingId, String actor) {
+    public synchronized void swapSides(int pairingId, String actor) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
@@ -460,11 +490,11 @@ public class LongRunningEventService {
     }
 
     /** A director-assigned game. It does not have to be part of the generated schedule. */
-    public int assignPairing(int eventId, int legId, int playerA, int playerB, int lightPlayerId, String actor) {
+    public synchronized int assignPairing(int eventId, int legId, int playerA, int playerB, int lightPlayerId, String actor) {
         if (playerA == playerB)
             throw new IllegalArgumentException("A player cannot face themselves");
-        requireActive(eventId, playerA);
-        requireActive(eventId, playerB);
+        requireActiveSeat(eventId, playerA);
+        requireActiveSeat(eventId, playerB);
         EventLeg leg = requireLeg(eventId, legId);
         if (lightPlayerId != playerA && lightPlayerId != playerB)
             throw new IllegalArgumentException("Light must be one of the two players");
@@ -479,7 +509,7 @@ public class LongRunningEventService {
         return id;
     }
 
-    public boolean isDirector(int eventId, String name) {
+    public synchronized boolean isDirector(int eventId, String name) {
         LongRunningEvent event = events.get(eventId);
         if (event == null || name == null || event.tdList() == null)
             return false;
@@ -492,7 +522,7 @@ public class LongRunningEventService {
     }
 
     /** Keeps the pairing row and records who voided it. */
-    public void voidPairing(int pairingId, String actor, String reason) {
+    public synchronized void voidPairing(int pairingId, String actor, String reason) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
@@ -507,40 +537,62 @@ public class LongRunningEventService {
         reload();
     }
 
-    public List<Week20Pairing.Seed> standings(int eventId) {
-        return SeasonStandings.rank(activeSeatIds(eventId), pairings(eventId));
+    /** Every seat, withdrawn ones included, with every week counted (#1434). */
+    public synchronized List<Week20Pairing.Seed> standings(int eventId) {
+        return SeasonStandings.rank(allSeatIds(eventId), pairings(eventId), seed(eventId));
     }
 
-    public LongRunningEvent event(int eventId) {
+    /** The seat this account holds in the event, or null. */
+    public synchronized Integer seatOf(int eventId, int accountId) {
+        EventParticipant seat = seatByAccount(eventId, accountId);
+        return seat == null ? null : seat.id();
+    }
+
+    public synchronized EventParticipant seatById(int eventId, int seatId) {
+        return seat(eventId, seatId);
+    }
+
+    /** The event's stored tie-break seed. Events made before the seed existed use their ID. */
+    long seed(int eventId) {
+        LongRunningEvent event = events.get(eventId);
+        if (event != null && event.scoringConfig() != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"seed\":(-?\\d+)").matcher(event.scoringConfig());
+            if (m.find())
+                return Long.parseLong(m.group(1));
+        }
+        return eventId;
+    }
+
+    public synchronized LongRunningEvent event(int eventId) {
         return events.get(eventId);
     }
 
-    public List<LongRunningEvent> events() {
+    public synchronized List<LongRunningEvent> events() {
         return List.copyOf(events.values());
     }
 
-    public List<EventLeg> legs(int eventId) {
+    public synchronized List<EventLeg> legs(int eventId) {
         return List.copyOf(legs.getOrDefault(eventId, List.of()));
     }
 
-    public List<EventParticipant> participants(int eventId) {
+    public synchronized List<EventParticipant> participants(int eventId) {
         return List.copyOf(participants.getOrDefault(eventId, List.of()));
     }
 
-    public List<FormatEntry> entries(int eventId) {
+    public synchronized List<FormatEntry> entries(int eventId) {
         return List.copyOf(entries.getOrDefault(eventId, List.of()));
     }
 
-    public List<EventPairing> pairings(int eventId) {
+    public synchronized List<EventPairing> pairings(int eventId) {
         return List.copyOf(pairings.getOrDefault(eventId, List.of()));
     }
 
-    public EventPairing pairing(int pairingId) {
+    public synchronized EventPairing pairing(int pairingId) {
         return pairingById.get(pairingId);
     }
 
     /** Finished games this account's seat has in the pairing's season. A forfeit does not count. */
-    public int playedGames(int pairingId, int accountId) {
+    public synchronized int playedGames(int pairingId, int accountId) {
         EventPairing pairing = pairingById.get(pairingId);
         if (pairing == null)
             return 0;
@@ -550,7 +602,7 @@ public class LongRunningEventService {
         return SeasonGames.played(seat.id(), pairings.getOrDefault(pairing.eventId(), List.of()));
     }
 
-    public String eventName(int pairingId) {
+    public synchronized String eventName(int pairingId) {
         EventPairing pairing = pairingById.get(pairingId);
         if (pairing == null)
             return null;
@@ -558,7 +610,7 @@ public class LongRunningEventService {
         return event == null ? null : event.name();
     }
 
-    public List<EventAudit> audit(int eventId) {
+    public synchronized List<EventAudit> audit(int eventId) {
         return List.copyOf(audits.getOrDefault(eventId, List.of()));
     }
 
@@ -571,17 +623,12 @@ public class LongRunningEventService {
         return event;
     }
 
-    private EventParticipant requireActive(int eventId, int playerId) {
-        EventParticipant participant = requireParticipant(eventId, playerId);
-        if (participant.status() != ParticipantStatus.ACTIVE)
-            throw new IllegalArgumentException("Player " + playerId + " is not active");
-        return participant;
-    }
-
-    private EventParticipant requireParticipant(int eventId, int playerId) {
-        EventParticipant participant = participant(eventId, playerId);
+    private EventParticipant requireActiveSeat(int eventId, int seatId) {
+        EventParticipant participant = seat(eventId, seatId);
         if (participant == null)
-            throw new IllegalArgumentException("Player " + playerId + " is not in event " + eventId);
+            throw new IllegalArgumentException("Seat " + seatId + " is not in event " + eventId);
+        if (participant.status() != ParticipantStatus.ACTIVE)
+            throw new IllegalArgumentException("Seat " + seatId + " is not active");
         return participant;
     }
 
@@ -605,11 +652,6 @@ public class LongRunningEventService {
         return null;
     }
 
-    private EventParticipant findSeat(int eventId, int seatOrAccount) {
-        EventParticipant byId = seat(eventId, seatOrAccount);
-        return byId != null ? byId : seatByAccount(eventId, seatOrAccount);
-    }
-
     private EventParticipant requireAccount(int eventId, int accountId) {
         EventParticipant seat = seatByAccount(eventId, accountId);
         if (seat == null || seat.status() != ParticipantStatus.ACTIVE)
@@ -617,22 +659,19 @@ public class LongRunningEventService {
         return seat;
     }
 
-    private boolean onSide(EventPairing pairing, int seatOrAccount) {
-        try {
-            side(pairing, seatOrAccount);
-            return true;
-        } catch (IllegalArgumentException ex) {
-            return false;
-        }
+    /** The seat, which must be one of the two in this pairing. */
+    private static int requireSeatIn(EventPairing pairing, int seatId) {
+        if (seatId != pairing.playerA() && seatId != pairing.playerB())
+            throw new IllegalArgumentException("Seat " + seatId + " is not in this game");
+        return seatId;
     }
 
-    private int side(EventPairing pairing, int seatOrAccount) {
-        if (seatOrAccount == pairing.playerA() || seatOrAccount == pairing.playerB())
-            return seatOrAccount;
-        EventParticipant seat = seatByAccount(pairing.eventId(), seatOrAccount);
-        if (seat != null && (seat.id() == pairing.playerA() || seat.id() == pairing.playerB()))
-            return seat.id();
-        throw new IllegalArgumentException("Winner is not in this game");
+    /** The seat this account holds in the pairing. Never matches a seat ID by accident. */
+    private int accountSeatIn(EventPairing pairing, int accountId) {
+        EventParticipant seat = seatByAccount(pairing.eventId(), accountId);
+        if (seat == null || (seat.id() != pairing.playerA() && seat.id() != pairing.playerB()))
+            throw new IllegalArgumentException("Account " + accountId + " is not in this game");
+        return seat.id();
     }
 
     private void addSeat(int eventId, RosterName name) {
@@ -701,6 +740,13 @@ public class LongRunningEventService {
         throw new IllegalArgumentException("No open week");
     }
 
+    private List<Integer> allSeatIds(int eventId) {
+        List<Integer> ids = new ArrayList<>();
+        for (EventParticipant participant : participants.getOrDefault(eventId, List.of()))
+            ids.add(participant.id());
+        return ids;
+    }
+
     private List<Integer> activeSeatIds(int eventId) {
         List<Integer> ids = new ArrayList<>();
         for (EventParticipant participant : participants.getOrDefault(eventId, List.of())) {
@@ -725,20 +771,5 @@ public class LongRunningEventService {
                                            long windowStart, long windowEnd, int lightPlayerId, String reason) {
         return new EventPairing(0, eventId, legId, playerA, playerB, windowStart, windowEnd,
                 PairingState.PUBLISHED, null, null, null, reason, lightPlayerId);
-    }
-
-    private static EventPairing rewrite(EventPairing pairing, int outgoingId, int incomingId) {
-        int playerA = pairing.playerA() == outgoingId ? incomingId : pairing.playerA();
-        int playerB = pairing.playerB() == outgoingId ? incomingId : pairing.playerB();
-        Integer winner = pairing.winnerId();
-        if (winner != null && winner == outgoingId)
-            winner = incomingId;
-        Integer light = pairing.lightPlayerId();
-        if (light != null && light == outgoingId)
-            light = incomingId;
-        return new EventPairing(
-                pairing.id(), pairing.eventId(), pairing.legId(), playerA, playerB,
-                pairing.windowStart(), pairing.windowEnd(), pairing.state(), pairing.gameId(),
-                winner, pairing.recordedBy(), pairing.reason(), light);
     }
 }

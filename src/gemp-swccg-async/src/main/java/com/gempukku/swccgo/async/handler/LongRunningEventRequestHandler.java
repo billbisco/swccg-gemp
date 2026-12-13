@@ -108,8 +108,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("player", seatName(eventId, seed.playerId(), names));
             row.put("wins", seed.wins());
             row.put("losses", seed.losses());
-            row.put("extensions", standing != null && standing.playerId() != null
-                    ? _events.extensionsLeft(eventId, standing.playerId()) : LongRunningEventService.EXTENSIONS);
+            row.put("extensions", _events.extensionsLeft(eventId, seed.playerId()));
+            row.put("withdrawn", standing != null && standing.status() == com.gempukku.swccgo.lrevent.ParticipantStatus.WITHDRAWN);
             standings.add(row);
         }
         body.put("standings", standings);
@@ -197,6 +197,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             Player actor = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
             String action = getFormParameterSafely(post, "action");
             if ("season".equals(action)) {
+                if (!actor.hasType(Player.Type.ADMIN))
+                    throw new HttpProcessingException(403);
                 openSeason(actor, post, responseWriter);
                 return;
             }
@@ -290,26 +292,23 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         else if ("release".equals(action))
             _events.releaseTable(pairingId, actor.getName());
         else if ("extend".equals(action))
-            _events.grantExtension(pairingId, playerId(text(post, "player")), actor.getName());
+            _events.grantExtension(pairingId, seatId(eventId, text(post, "player")), actor.getName());
         else if ("result".equals(action) || "forfeit".equals(action)) {
             com.gempukku.swccgo.lrevent.PairingState state = "forfeit".equals(action)
                     ? com.gempukku.swccgo.lrevent.PairingState.FORFEIT
                     : com.gempukku.swccgo.lrevent.PairingState.PLAYED;
-            _events.recordResult(pairingId, playerId(text(post, "winner")), state,
+            _events.recordResult(pairingId, seatId(eventId, text(post, "winner")), state,
                     com.gempukku.swccgo.lrevent.RecordedBy.TD, actor.getName());
         } else if ("withdraw".equals(action)) {
-            String who = text(post, "player");
-            Player existing = _playerDao.getPlayer(who);
-            int id = existing == null ? seatByName(eventId, who).id() : existing.getId();
-            _events.withdraw(eventId, id, actor.getName(), text(post, "reason"));
+            _events.withdraw(eventId, seatId(eventId, text(post, "player")), actor.getName(), text(post, "reason"));
         }
         else if ("seat".equals(action))
             _events.takeChampionshipSeat(eventId, integer(getFormParameterSafely(post, "challengerId")),
-                    playerId(text(post, "outgoing")), playerId(text(post, "incoming")), actor.getName());
+                    seatId(eventId, text(post, "outgoing")), playerId(text(post, "incoming")), actor.getName());
         else if ("assign".equals(action)) {
-            int playerA = playerId(text(post, "playerA"));
-            int playerB = playerId(text(post, "playerB"));
-            int light = playerId(text(post, "light"));
+            int playerA = seatId(eventId, text(post, "playerA"));
+            int playerB = seatId(eventId, text(post, "playerB"));
+            int light = seatId(eventId, text(post, "light"));
             _events.assignPairing(eventId, integer(getFormParameterSafely(post, "legId")), playerA, playerB, light, actor.getName());
         } else if ("publish-format".equals(action))
             _events.publishChallengerFormat(eventId, integer(getFormParameterSafely(post, "legId")));
@@ -329,6 +328,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             _events.leaveFormat(eventId, integer(getFormParameterSafely(post, "legId")), actor.getId());
         else
             throw new IllegalArgumentException("Unknown action");
+    }
+
+    /** The seat in this event for a name: a placeholder label or the name of the account sitting there. */
+    private int seatId(int eventId, String name) {
+        if (name == null || name.isBlank())
+            throw new IllegalArgumentException("Name the player");
+        EventParticipant seat = seatByName(eventId, name.trim());
+        if (seat == null)
+            throw new IllegalArgumentException(name.trim() + " has no seat in this league");
+        return seat.id();
     }
 
     private int playerId(String name) {

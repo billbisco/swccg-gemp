@@ -33,4 +33,8 @@ public interface LongRunningEventRepository {
     int insertAudit(EventAudit audit);
 
     List<EventAudit> listAudit(int eventId);
+
+    int insertToken(ExtensionToken token);
+
+    List<ExtensionToken> listTokens(int eventId);
 }

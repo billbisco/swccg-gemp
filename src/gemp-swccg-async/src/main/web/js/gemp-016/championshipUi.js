@@ -102,7 +102,7 @@ var ChampionshipUI = Class.extend({
         var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Extensions left</th></tr></table>");
         $.each(body.standings || [], function (i, row) {
             standings.append($("<tr></tr>")
-                .append($("<td></td>").text(row.player))
+                .append($("<td></td>").text(row.player + (row.withdrawn ? " (withdrawn)" : "")))
                 .append($("<td></td>").text(row.wins))
                 .append($("<td></td>").text(row.losses))
                 .append($("<td></td>").text(row.extensions)));
