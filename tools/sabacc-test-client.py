@@ -33,7 +33,7 @@ except Exception as e:
 req("/login", {"login": login, "password": password})
 import json
 setup = json.loads(req("/sabacc/setup"))
-print("setup: silver=%s dealers=%s decks=%d" % (setup["silver"], [d["id"] for d in setup["dealers"]], len(setup["decks"])))
+print("setup: credits=%s dealers=%s decks=%d" % (setup.get("credits"), [d["id"] for d in setup["dealers"]], len(setup["decks"])))
 opened = json.loads(req("/sabacc/table", {"dealer": dealer, "libraryDeck": library, "stakes": stakes,
                                           "fairDecks": "false", "isPrivate": "true" if private else "false"}))
 print("table:", opened)
