@@ -142,6 +142,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("id", row.id());
             one.put("name", row.name());
+            one.put("description", row.description());
             one.put("points", row.points());
             List<Map<String, Object>> earners = new ArrayList<>();
             for (TournamentAchievementWall.Earner earner : row.earners()) {
@@ -163,6 +164,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("player", row.player());
             one.put("points", row.points());
+            one.put("achievements", row.achievementIds());
             json.add(one);
         }
         return json;

@@ -27,6 +27,8 @@ TournamentAchievementsUI.prototype.show = function (page) {
     var root = $("<div></div>");
     var rows = (page && page.rows) || [];
     var prize = (page && page.prize) || [];
+    var byId = {};
+    $.each(rows, function (i, row) { byId[row.id] = row; });
     if (!rows.length)
         root.append("<p>No achievements have been earned in this tournament yet.</p>");
     $.each(rows, function (i, row) {
@@ -35,7 +37,13 @@ TournamentAchievementsUI.prototype.show = function (page) {
             .attr("src", AchievementsUI.fileUrl(row.name, "gold"));
         block.append(img);
         var text = $("<div></div>");
-        text.append($("<h2></h2>").css({margin: "0 0 6px", fontWeight: "normal"}).text(row.name || ""));
+        var points = row.points || 0;
+        var title = $("<h2></h2>").css({margin: "0 0 4px", fontWeight: "normal"}).text(row.name || "");
+        title.append($("<span></span>").css({color: "#fcd34d", fontSize: "70%", marginLeft: "10px"})
+            .text(points + (points === 1 ? " point" : " points")));
+        text.append(title);
+        if (row.description)
+            text.append($("<p></p>").css({margin: "0 0 8px", color: "#bbb"}).text(row.description));
         $.each(row.earners || [], function (j, earner) {
             var line = $("<div></div>").css({margin: "2px 0"});
             if (earner.pairing != null) {
@@ -64,7 +72,14 @@ TournamentAchievementsUI.prototype.show = function (page) {
         var list = $("<ul></ul>");
         $.each(prize, function (i, row) {
             var points = row.points || 0;
-            list.append($("<li></li>").text((row.player || "") + " — " + points + (points === 1 ? " point" : " points")));
+            var parts = [];
+            $.each(row.achievements || [], function (j, id) {
+                var achievement = byId[id];
+                if (achievement)
+                    parts.push(achievement.name + " " + (achievement.points || 0));
+            });
+            list.append($("<li></li>").text((row.player || "") + " — " + points + (points === 1 ? " point" : " points")
+                + (parts.length ? ": " + parts.join(" + ") : "")));
         });
         score.append(list);
         root.append(score);
