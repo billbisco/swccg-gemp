@@ -268,10 +268,12 @@ LeagueUI.prototype.leaguePanel = function (body) {
     var games = body.games || [];
     var who = $("<select></select>");
     var me = body.you || "";
+    that.placeholders = LeagueRoster.placeholderNames(body);
     who.append($("<option></option>").attr("value", "all").text("Everyone"));
     $.each(body.players || [], function (i, player) {
         var name = player.name || player;
-        var option = $("<option></option>").attr("value", name).text(name + (name === me ? " (you)" : ""));
+        var option = $("<option></option>").attr("value", name)
+            .text(name + (name === me ? " (you)" : "") + (that.placeholders[name] ? " (no GEMP account yet)" : ""));
         if (name === me)
             option.attr("selected", "selected");
         who.append(option);
@@ -305,6 +307,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
 
 LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summary) {
     var personal = who && who !== "all";
+    var placeholders = this.placeholders || {};
     var filtered = [];
     var i;
     for (i = 0; i < games.length; i++) {
@@ -337,7 +340,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         head.append($("<th></th>").text("Dark")).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
     }
     table.append(head);
-    function person(name, side, won, played, replay, pairingId, waiting) {
+    function person(name, side, won, played, replay, pairingId) {
         var nameCell = $("<td></td>");
         if (played) {
             nameCell.append($("<a></a>")
@@ -346,11 +349,11 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         } else {
             nameCell.text(name);
         }
+        if (placeholders[name])
+            nameCell.append($("<br>")).append($("<span></span>").css({color: "#fcd34d", fontSize: "85%"}).text("no GEMP account yet"));
         var sideCell = $("<td></td>").text(side);
         var resultCell = $("<td></td>");
-        if (!played && waiting) {
-            resultCell.text("Waiting: no GEMP account linked yet").css("color", "#fcd34d");
-        } else if (!played) {
+        if (!played) {
             resultCell.text("Not yet played").css("color", "#8d8d96");
         } else if (replay) {
             resultCell.append($("<a></a>")
@@ -380,9 +383,8 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         if (personal && played) {
             if (leftWon) wins++; else losses++;
         }
-        var waiting = game.ready === false;
-        var cells = person(leftName, leftSide, leftWon, played, leftReplay, game.id, waiting);
-        var other = person(rightName, rightSide, rightWon, played, rightReplay, game.id, waiting);
+        var cells = person(leftName, leftSide, leftWon, played, leftReplay, game.id);
+        var other = person(rightName, rightSide, rightWon, played, rightReplay, game.id);
         var c;
         for (c = 0; c < cells.length; c++) row.append(cells[c]);
         for (c = 0; c < other.length; c++) row.append(other[c]);
@@ -686,6 +688,16 @@ LeagueDirectorUI.prototype.direct = function (fields, note) {
  */
 var LeagueRoster = {
     amber: {background: "#3a2e0a", color: "#fcd34d"},
+
+    /** Names of seats that are placeholders, for marking them in schedules. */
+    placeholderNames: function (body) {
+        var names = {};
+        $.each((body && body.roster) || [], function (i, seat) {
+            if (seat.placeholder && !seat.withdrawn)
+                names[seat.name] = true;
+        });
+        return names;
+    },
 
     panel: function (server, eventId, body, reload) {
         var roster = body.roster || [];

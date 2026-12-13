@@ -120,20 +120,21 @@ var ChampionshipUI = Class.extend({
         var note = $("<p class='championship-note'></p>");
         box.append(note);
 
+        var placeholders = LeagueRoster.placeholderNames(body);
         var games = $("<table class='standings'><tr><th>Week</th><th>Format</th><th>Light</th><th>Dark</th><th>Result</th><th></th></tr></table>");
         $.each(body.games || [], function (i, game) {
             if (game.state === "VOID")
                 return;
             var light = game.light || game.playerA;
             var dark = light === game.playerA ? game.playerB : game.playerA;
-            var result = game.winner ? game.winner + " won" : game.state;
+            var result = game.winner ? game.winner + " won" : (game.state === "PUBLISHED" ? "Not yet played" : game.state);
             if (game.week20)
                 result = "Week 20. " + result;
             var row = $("<tr></tr>")
                 .append($("<td></td>").text(that.weekLabel(game.windowStart)))
                 .append($("<td></td>").text(that.formatName(game.format)))
-                .append($("<td></td>").text(light))
-                .append($("<td></td>").text(dark))
+                .append(that.nameCell(light, placeholders))
+                .append(that.nameCell(dark, placeholders))
                 .append($("<td></td>").text(result));
             var yours = body.you && (body.you === game.playerA || body.you === game.playerB);
             var cell = $("<td></td>");
@@ -145,8 +146,6 @@ var ChampionshipUI = Class.extend({
                 });
                 cell.append(play).append(" ");
             }
-            if (game.ready === false)
-                cell.append("Waiting for a GEMP account ");
             if (game.tableOpen)
                 cell.append("Table open ");
             if (body.director && game.state !== "VOID")
@@ -156,6 +155,14 @@ var ChampionshipUI = Class.extend({
         });
         box.append($("<h3></h3>").text("Schedule")).append(games);
         this.detail().empty().append(box);
+    },
+
+    /** A player's name; a placeholder gets a small note that it has no GEMP account yet. */
+    nameCell: function (name, placeholders) {
+        var cell = $("<td></td>").text(name);
+        if (placeholders[name])
+            cell.append($("<br>")).append($("<span></span>").css({color: "#fcd34d", fontSize: "85%"}).text("no GEMP account yet"));
+        return cell;
     },
 
     directorPanel: function (body) {
