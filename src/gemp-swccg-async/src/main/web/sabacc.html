@@ -118,7 +118,7 @@ function showHand(hand) {
   if (hand.error) { document.getElementById("error").textContent = hand.error; return; }
   document.getElementById("error").textContent = "";
   document.getElementById("setup").style.display = "none";
-  document.getElementById("table").style.display = "";
+  document.getElementById("table").style.display = "block";
   document.getElementById("title").textContent = chosen("types") + " Sabacc · " + chosen("sides");
   showCards("playerCards", hand.player, false);
   showCards("dealerCards", hand.dealer, !hand.settled);

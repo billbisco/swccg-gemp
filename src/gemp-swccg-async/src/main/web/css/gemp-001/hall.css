@@ -1470,6 +1470,17 @@ body.play-flow-open {
     gap: 8px;
 }
 
+.sabacc-cards { display: flex; gap: 8px; flex-wrap: wrap; min-height: 72px; }
+.sabacc-card { width: 96px; min-height: 72px; background: #f3ecdc; color: #111; border-radius: 6px; padding: 6px; position: relative; }
+.sabacc-card b { position: absolute; top: 4px; right: 6px; }
+.sabacc-card span { display: block; margin-top: 18px; font-size: 11px; }
+.sabacc-card.down { background: #241536; color: transparent; }
+.sabacc-banner { color: #e2b15a; min-height: 1.2em; }
+.sabacc-foot { display: grid; grid-template-columns: 1fr 140px 220px; gap: 12px; align-items: end; }
+.sabacc-foot label { display: block; font-weight: bold; margin-bottom: 4px; }
+.sabacc-bet .play-form-number-wrap { flex: none; width: 100%; max-width: 100%; }
+.sabacc-acts { width: 220px; min-height: 36px; display: flex; gap: 8px; align-items: center; }
+
 .play-form-row--selected {
     outline: 3px solid #d4af37;
     outline-offset: 2px;

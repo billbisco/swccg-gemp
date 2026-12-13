@@ -761,6 +761,10 @@ var GempSwccgHallUI = Class.extend({
         this.playBackButton.click(function () {
             if (that.playTournamentPanel != null && that.playTournamentPanel.is(":visible")) {
                 that.showTournamentInfo();
+            } else if (that.playSabaccHand != null && that.playSabaccHand.is(":visible")) {
+                that.showSabaccPanel();
+            } else if (that.playSabaccPanel != null && that.playSabaccPanel.is(":visible")) {
+                that.showPlaySelection();
             } else if (that.playFormPanel.is(":visible")
                     || (that.playBotPanel != null && that.playBotPanel.is(":visible"))
                     || (that.playTournamentSelectionPanel != null && that.playTournamentSelectionPanel.is(":visible"))
@@ -794,7 +798,7 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playCasualChoice);
         this.playSelectionPanel.append(this.playLeagueChoice);
         this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
-        this.playSabaccChoice.button().click(function () { window.location = "sabacc.html"; });
+        this.playSabaccChoice.button().click(function () { that.showSabaccPanel(); });
         this.playSelectionPanel.append(this.playTournamentChoice);
         this.playSelectionPanel.append(this.playSabaccChoice);
         panel.append(this.playSelectionPanel);
@@ -813,6 +817,97 @@ var GempSwccgHallUI = Class.extend({
         this.playTournamentSelectionPanel.append(this.playDraftChoice);
         this.playTournamentSelectionPanel.append(this.playCubeChoice);
         panel.append(this.playTournamentSelectionPanel);
+
+        this.sabaccYourSelect = $("<select class='play-form-select'></select>");
+        this.sabaccLibrarySelect = $("<select class='play-form-select'></select>");
+        this.bindExclusiveDeckPair(this.sabaccYourSelect, this.sabaccLibrarySelect, null);
+        this.playSabaccPanel = $("<div id='create-sabacc-table' class='table-form inner-table-form' style='display:none'></div>");
+        this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc</h1>");
+        this.sabaccMoney = $("<p class='play-subtitle'></p>");
+        this.playSabaccPanel.append(this.sabaccMoney);
+        this.sabaccTypeRow = $("<div class='play-form-row'></div>");
+        this.sabaccTypeRow.append("<span class='play-form-label'>Sabacc</span>");
+        this.sabaccTypeSelect = $("<select class='play-form-select'></select>");
+        this.sabaccTypeSelect.append("<option>Dune Sea</option><option>Jabba's Palace</option><option>Trooper</option><option>Cloud City</option>");
+        this.sabaccTypeRow.append(this.sabaccTypeSelect);
+        this.playSabaccPanel.append(this.sabaccTypeRow);
+        this.sabaccSideRow = $("<div class='play-form-row'></div>");
+        this.sabaccSideRow.append("<span class='play-form-label'>Side</span>");
+        this.sabaccSideSelect = $("<select class='play-form-select'></select>");
+        this.sabaccSideSelect.append("<option>Light</option><option>Dark</option>");
+        this.sabaccSideRow.append(this.sabaccSideSelect);
+        this.playSabaccPanel.append(this.sabaccSideRow);
+        this.sabaccStakesRow = $("<div class='play-form-row'></div>");
+        this.sabaccStakesRow.append("<span class='play-form-label'>Stakes</span>");
+        this.sabaccStakesSelect = $("<select class='play-form-select'></select>");
+        this.sabaccStakesSelect.append("<option>Credits</option><option>For fun</option>");
+        this.sabaccStakesRow.append(this.sabaccStakesSelect);
+        this.playSabaccPanel.append(this.sabaccStakesRow);
+        var sabaccYourRow = $("<div class='play-form-row play-form-deck-row'></div>");
+        sabaccYourRow.append("<span class='play-form-label'>Your Deck</span>");
+        sabaccYourRow.append(this.sabaccYourSelect);
+        var sabaccLibraryRow = $("<div class='play-form-row play-form-deck-row'></div>");
+        sabaccLibraryRow.append("<span class='play-form-label'>Library Deck</span>");
+        sabaccLibraryRow.append(this.sabaccLibrarySelect);
+        this.playSabaccPanel.append(sabaccYourRow);
+        this.playSabaccPanel.append(sabaccLibraryRow);
+        this.sabaccResult = $("<div class='play-form-result' role='status'></div>");
+        this.playSabaccPanel.append(this.sabaccResult);
+        var sabaccDealRow = $("<div class='play-form-row play-form-actions'></div>");
+        this.sabaccDealButton = $("<button type='button'>Deal</button>");
+        this.sabaccDealButton.button().click(function () { that.sabaccDeal(); });
+        sabaccDealRow.append(this.sabaccDealButton);
+        this.playSabaccPanel.append(sabaccDealRow);
+        panel.append(this.playSabaccPanel);
+
+        this.playSabaccHand = $("<div id='sabacc-hand' class='table-form inner-table-form' style='display:none'></div>");
+        this.playSabaccHand.append("<h1 class='play-form-heading' id='sabacc-hand-title'>Sabacc</h1>");
+        this.sabaccDealerLine = $("<p class='play-subtitle'></p>");
+        this.sabaccDealerCards = $("<div class='sabacc-cards'></div>");
+        this.sabaccDealerTotal = $("<p></p>");
+        this.sabaccPlayerCards = $("<div class='sabacc-cards'></div>");
+        this.sabaccPlayerTotal = $("<p></p>");
+        this.sabaccBanner = $("<p class='sabacc-banner'></p>");
+        this.playSabaccHand.append(this.sabaccDealerLine);
+        this.playSabaccHand.append(this.sabaccDealerCards);
+        this.playSabaccHand.append(this.sabaccDealerTotal);
+        this.playSabaccHand.append("<p class='play-subtitle'>You</p>");
+        this.playSabaccHand.append(this.sabaccPlayerCards);
+        this.playSabaccHand.append(this.sabaccPlayerTotal);
+        this.playSabaccHand.append(this.sabaccBanner);
+        var sabaccFoot = $("<div class='sabacc-foot'></div>");
+        this.sabaccBalance = $("<div></div>");
+        this.sabaccBet = $("<input type='number' min='1' step='1' value='2' class='play-form-number' aria-label='Bet in silver'>");
+        var betWrap = $("<div class='play-form-number-wrap'></div>");
+        betWrap.append(this.sabaccBet);
+        var betSpinners = $("<span class='play-form-number-spinners'></span>");
+        this.sabaccBetUp = $("<button type='button' class='play-form-number-up' aria-label='Increase bet'>▲</button>");
+        this.sabaccBetDown = $("<button type='button' class='play-form-number-down' aria-label='Decrease bet'>▼</button>");
+        betSpinners.append(this.sabaccBetUp);
+        betSpinners.append(this.sabaccBetDown);
+        betWrap.append(betSpinners);
+        var betBox = $("<div class='sabacc-bet'></div>");
+        this.sabaccBetLabel = $("<label>Bet (silver)</label>");
+        betBox.append(this.sabaccBetLabel);
+        betBox.append(betWrap);
+        var thatBet = this;
+        this.sabaccBetUp.click(function () { thatBet.nudgeSabaccBet(1); });
+        this.sabaccBetDown.click(function () { thatBet.nudgeSabaccBet(-1); });
+        this.sabaccActs = $("<div class='sabacc-acts'></div>");
+        sabaccFoot.append($("<div></div>").append("<label>Balance</label>").append(this.sabaccBalance));
+        sabaccFoot.append(betBox);
+        sabaccFoot.append(this.sabaccActs);
+        this.playSabaccHand.append(sabaccFoot);
+        var leaveRow = $("<div class='play-form-row'></div>");
+        this.sabaccLeaveButton = $("<button type='button'>Leave table</button>");
+        this.sabaccLeaveButton.button().click(function () { that.showSabaccPanel(); });
+        leaveRow.append(this.sabaccLeaveButton);
+        this.playSabaccHand.append(leaveRow);
+        panel.append(this.playSabaccHand);
+        var thatSabacc = this;
+        this.sabaccTypeSelect.change(function () { thatSabacc.fillSabaccDecks(); });
+        this.sabaccSideSelect.change(function () { thatSabacc.fillSabaccDecks(); });
+        this.sabaccStakesSelect.change(function () { thatSabacc.sabaccRefreshStakeNote(); });
 
         this.playFormPanel = $("<div id='create-unranked-table' class='table-form' style='display:none'></div>");
         this.playFormTitle = $("<h1 class='play-form-heading'>Open Casual Table</h1>");
@@ -1868,6 +1963,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playLeaguePanel != null) {
             this.playLeaguePanel.hide();
         }
+        this.hideSabaccPanels();
         this.playOverlay.removeClass("play-flow-league");
     },
 
@@ -1930,6 +2026,265 @@ var GempSwccgHallUI = Class.extend({
         });
     },
 
+    hideSabaccPanels:function() {
+        if (this.playSabaccPanel != null)
+            this.playSabaccPanel.hide();
+        if (this.playSabaccHand != null)
+            this.playSabaccHand.hide();
+    },
+
+    showSabaccPanel:function() {
+        if (this.gameOptionsPanel) this.gameOptionsPanel.activate(false);
+        this.playMode = "sabacc";
+        this.playSelectionPanel.hide();
+        this.playFormPanel.hide();
+        if (this.playBotPanel != null)
+            this.playBotPanel.hide();
+        if (this.playTournamentPanel != null)
+            this.playTournamentPanel.hide();
+        if (this.playTournamentSelectionPanel != null)
+            this.playTournamentSelectionPanel.hide();
+        if (this.playLeaguePanel != null)
+            this.playLeaguePanel.hide();
+        if (this.playSabaccHand != null)
+            this.playSabaccHand.hide();
+        this.playOverlay.removeClass("play-flow-league");
+        this.parkPlayFormFields();
+        this.setPlayFlowTitle("Sabacc");
+        this.sabaccShowResult("");
+        this.playSabaccPanel.show();
+        this.loadSabaccInfo();
+    },
+
+    loadSabaccInfo:function() {
+        var that = this;
+        var token = (this.sabaccLoadToken || 0) + 1;
+        this.sabaccLoadToken = token;
+        $.ajax({
+            url: GEMP_SERVER + "/sabacc",
+            dataType: "json",
+            timeout: 20000,
+            success: function (body) {
+                if (token !== that.sabaccLoadToken)
+                    return;
+                that.sabaccInfo = body || {};
+                that.sabaccMoney.text((body.gold || 0) + " gold, " + (body.change || 0) + " silver");
+                if (that.sabaccLibrarySelect.find("option").length <= 1)
+                    that.fillSabaccDecks();
+                else
+                    that.sabaccRefreshStakeNote();
+            },
+            error: function () {
+                if (token !== that.sabaccLoadToken)
+                    return;
+                that.sabaccShowResult("The table could not be reached.", true);
+            }
+        });
+    },
+
+    fillSabaccSelect:function(select, names, placeholder) {
+        select.empty();
+        select.append($("<option></option>").attr("value", "").text(placeholder));
+        var i;
+        for (i = 0; i < (names || []).length; i++)
+            select.append($("<option></option>").attr("value", names[i]).text(names[i]));
+    },
+
+    fillSabaccDecks:function() {
+        var info = this.sabaccInfo || {};
+        var light = this.sabaccSideSelect.val() === "Light";
+        this.fillSabaccSelect(this.sabaccYourSelect, light ? info.lightDecks : info.darkDecks, "Choose one of your decks");
+        var library = light ? info.lightLibrary : info.darkLibrary;
+        this.fillSabaccSelect(this.sabaccLibrarySelect, library, "Select a Library Deck");
+        var sabacc = this.sabaccTypeSelect.val();
+        var start = sabacc === "Jabba's Palace" ? 1 : sabacc === "Trooper" ? 2 : sabacc === "Cloud City" ? 3 : 0;
+        this.sabaccYourSelect.val("");
+        if (library && library.length)
+            this.sabaccLibrarySelect.val(library[Math.min(start, library.length - 1)]);
+        this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        this.sabaccRefreshStakeNote();
+    },
+
+    sabaccSilver:function() {
+        var info = this.sabaccInfo || {};
+        return (info.gold || 0) * 100 + (info.change || 0);
+    },
+
+    sabaccRefreshStakeNote:function() {
+        if (this.sabaccStakesSelect.val() !== "For fun" && this.sabaccInfo != null && this.sabaccSilver() <= 0)
+            this.sabaccShowResult("You have no silver left. For fun does not spend silver.", true);
+        else
+            this.sabaccShowResult("");
+    },
+
+    sabaccShowResult:function(message, isError) {
+        if (this.sabaccResult == null)
+            return;
+        this.sabaccResult.removeClass("result-error result-success");
+        if (message)
+            this.sabaccResult.addClass(isError ? "result-error" : "result-success").text(message);
+        else
+            this.sabaccResult.text("");
+    },
+
+    sabaccBetValue:function() {
+        var n = parseInt(this.sabaccBet.val(), 10);
+        if (isNaN(n) || n < 1)
+            return 1;
+        return n;
+    },
+
+    nudgeSabaccBet:function(delta) {
+        if (this.sabaccBet.prop("disabled"))
+            return;
+        var next = this.sabaccBetValue() + delta;
+        if (next < 1)
+            next = 1;
+        var max = parseInt(this.sabaccBet.attr("max"), 10);
+        if (!isNaN(max) && max > 0 && next > max)
+            next = max;
+        this.sabaccBet.val(String(next));
+    },
+
+    sabaccDeal:function() {
+        if (this.sabaccInfo == null) {
+            this.sabaccShowResult("The table could not be reached.", true);
+            this.loadSabaccInfo();
+            return;
+        }
+        var picked = this.selectedDeckFromPair(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        if (picked == null || !picked.name) {
+            this.sabaccShowResult("You must select a deck.", true);
+            return;
+        }
+        var stakes = this.sabaccStakesSelect.val();
+        var bet = this.sabaccBetValue();
+        if (stakes !== "For fun") {
+            var silver = this.sabaccSilver();
+            if (silver <= 0) {
+                this.sabaccShowResult("You have no silver left. For fun does not spend silver.", true);
+                return;
+            }
+            if (bet > silver)
+                bet = silver;
+        }
+        this.sabaccBet.val(String(bet));
+        this.sabaccShowResult("Dealing...");
+        this.sabaccDealButton.button("disable");
+        var query = "/deal?sabacc=" + encodeURIComponent(this.sabaccTypeSelect.val())
+            + "&side=" + encodeURIComponent(this.sabaccSideSelect.val())
+            + "&stakes=" + encodeURIComponent(stakes)
+            + "&bet=" + bet
+            + "&library=" + (picked.sample === "true" ? "1" : "0")
+            + "&deck=" + encodeURIComponent(picked.name);
+        this.sabaccPost(query, true);
+    },
+
+    sabaccPost:function(path, fromDeal) {
+        var that = this;
+        $.ajax({
+            type: "POST",
+            url: GEMP_SERVER + "/sabacc" + path,
+            dataType: "json",
+            timeout: 20000,
+            success: function (hand) {
+                if (fromDeal)
+                    that.sabaccDealButton.button("enable");
+                if (hand && hand.error) {
+                    that.sabaccShowResult(hand.error, true);
+                    if (that.playSabaccHand.is(":visible"))
+                        that.sabaccBanner.text(hand.error);
+                    return;
+                }
+                that.sabaccRender(hand || {});
+            },
+            error: function () {
+                if (fromDeal)
+                    that.sabaccDealButton.button("enable");
+                that.sabaccShowResult("The table could not be reached.", true);
+                if (that.playSabaccHand != null && that.playSabaccHand.is(":visible"))
+                    that.sabaccBanner.text("The table could not be reached.");
+            }
+        });
+    },
+
+    sabaccDealerName:function() {
+        var light = this.sabaccSideSelect.val() === "Light";
+        var sabacc = this.sabaccTypeSelect.val();
+        if (sabacc === "Dune Sea")
+            return light ? "Iasa, The Traitor Of Jawa Canyon" : "R'kik D'nec, Hero Of The Dune Sea";
+        if (sabacc === "Jabba's Palace")
+            return light ? "Vedain" : "Sergeant Doallyn";
+        if (sabacc === "Trooper")
+            return light ? "Trooper Davin Felth" : "Sergeant Hollis";
+        return "Lando Calrissian";
+    },
+
+    sabaccCardEl:function(card, down) {
+        var el = $("<div class='sabacc-card'></div>");
+        if (down)
+            el.addClass("down");
+        el.append($("<b></b>").text(down ? "" : card.destiny));
+        el.append($("<span></span>").text(down ? "" : card.name));
+        return el;
+    },
+
+    sabaccPaintCards:function(box, cards, holeDown) {
+        box.empty();
+        var list = cards || [];
+        var i;
+        for (i = 0; i < list.length; i++)
+            box.append(this.sabaccCardEl(list[i], false));
+        if (holeDown)
+            box.append(this.sabaccCardEl(null, true));
+    },
+
+    sabaccAction:function(label, click) {
+        return $("<button type='button'></button>").text(label).button().click(click);
+    },
+
+    sabaccRender:function(hand) {
+        var that = this;
+        this.sabaccShowResult("");
+        this.playSabaccPanel.hide();
+        this.playSabaccHand.show();
+        $("#sabacc-hand-title").text(this.sabaccTypeSelect.val() + " Sabacc");
+        this.sabaccDealerLine.text(this.sabaccDealerName());
+        this.sabaccPaintCards(this.sabaccPlayerCards, hand.player, false);
+        this.sabaccPaintCards(this.sabaccDealerCards, hand.dealer, !hand.settled);
+        var playerCount = (hand.player || []).length;
+        this.sabaccPlayerTotal.text(hand.playerTotal + " · " + playerCount + " cards" + (hand.perfect ? " · perfect sabacc" : ""));
+        if (hand.settled) {
+            this.sabaccDealerTotal.text(hand.dealerTotal + " · " + (hand.dealer || []).length + " cards");
+        } else {
+            var showing = (hand.dealer && hand.dealer[0]) ? hand.dealer[0].destiny : "";
+            this.sabaccDealerTotal.text("Showing " + showing);
+        }
+        if (hand.stakes === "For fun")
+            this.sabaccBalance.text((hand.balance || 0) + " practice");
+        else
+            this.sabaccBalance.text((hand.gold || 0) + " gold, " + (hand.silver || 0) + " silver");
+        this.sabaccBetLabel.text(hand.stakes === "For fun" ? "Bet" : "Bet (silver)");
+        if (hand.balance != null)
+            this.sabaccBet.attr("max", hand.balance);
+        var locked = !hand.settled;
+        this.sabaccBet.prop("disabled", locked);
+        if (this.sabaccBetUp != null)
+            this.sabaccBetUp.prop("disabled", locked);
+        if (this.sabaccBetDown != null)
+            this.sabaccBetDown.prop("disabled", locked);
+        this.sabaccBanner.text(hand.result || "");
+        this.sabaccActs.empty();
+        if (!hand.settled) {
+            this.sabaccActs.append(this.sabaccAction("Hit", function () { that.sabaccPost("/hit", false); }));
+            this.sabaccActs.append(this.sabaccAction("Stand", function () { that.sabaccPost("/stand", false); }));
+        } else if ((hand.balance || 0) > 0) {
+            this.sabaccActs.append(this.sabaccAction("Play again", function () {
+                that.sabaccPost("/again?bet=" + that.sabaccBetValue(), false);
+            }));
+        }
+    },
+
     showPlaySelection:function() {
         if (this.gameOptionsPanel) this.gameOptionsPanel.activate(false);
         this.playMode = null;
@@ -1946,6 +2301,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playLeaguePanel != null) {
             this.playLeaguePanel.hide();
         }
+        this.hideSabaccPanels();
         this.playOverlay.removeClass("play-flow-league");
         this.parkPlayFormFields();
         this.playSelectionPanel.show();
@@ -1976,6 +2332,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playLeaguePanel != null) {
             this.playLeaguePanel.hide();
         }
+        this.hideSabaccPanels();
         this.playOverlay.removeClass("play-flow-league");
         this.parkPlayFormFields();
         this.setPlayFlowTitle("Tournament");
@@ -1997,6 +2354,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playLeaguePanel != null) {
             this.playLeaguePanel.hide();
         }
+        this.hideSabaccPanels();
         this.playOverlay.removeClass("play-flow-league");
         this.parkPlayFormFields();
         if (this.tournamentTypeSelect != null)
@@ -2518,6 +2876,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playLeaguePanel != null) {
             this.playLeaguePanel.hide();
         }
+        this.hideSabaccPanels();
         this.playOverlay.removeClass("play-flow-league");
 
         if (this.playLeagueEmpty != null) {
@@ -3000,6 +3359,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playTournamentSelectionPanel != null) {
             this.playTournamentSelectionPanel.hide();
         }
+        this.hideSabaccPanels();
         this.parkPlayFormFields();
         this.playOverlay.addClass("play-flow-league");
         this.setPlayFlowTitle("League");
