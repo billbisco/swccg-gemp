@@ -242,6 +242,9 @@ public class SabaccTableTests {
             bot.decisionTexts.forEach((k, v) -> allDecisions.merge(k, v, Integer::sum));
         }
         allDecisions.forEach((k, v) -> System.out.println("DECISION " + v + " x " + k));
+        // At a table nobody is asked the order cards go back to the Used Pile
+        for (String text : allDecisions.keySet())
+            assertFalse(text, text.contains("Used Pile"));
     }
 
     @Test

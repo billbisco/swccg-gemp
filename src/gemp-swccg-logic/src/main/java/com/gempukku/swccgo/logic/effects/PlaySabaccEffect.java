@@ -544,9 +544,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         if (_tableHandListener != null) {
                             // At a sabacc table the order does not matter (the shoe is reshuffled), so nobody is asked
                             for (String handOwner : new String[]{_opponent, _playerId}) {
-                                Collection<PhysicalCard> hand = new ArrayList<PhysicalCard>(gameState.getSabaccHand(handOwner));
-                                if (!hand.isEmpty())
-                                    endSabaccAction.appendEffect(new PlaceCardsInCardPileFromOffTableSimultaneouslyEffect(endSabaccAction, hand, Zone.USED_PILE, handOwner, false));
+                                // one card at a time, so no one is asked what order they go in
+                                for (PhysicalCard card : new ArrayList<PhysicalCard>(gameState.getSabaccHand(handOwner)))
+                                    endSabaccAction.appendEffect(new PlaceCardsInCardPileFromOffTableSimultaneouslyEffect(endSabaccAction, Collections.singletonList(card), Zone.USED_PILE, handOwner, false));
                             }
                         }
                         else {
