@@ -113,6 +113,14 @@ public class RootUriRequestHandler implements UriRequestHandler {
         return value != null && Boolean.parseBoolean(value.trim());
     }
 
+    /**
+     * Sabacc tables are Test only while #89 rebuilds them on the GEMP game engine (Bill, 13 Dec 2026): they
+     * can bet real silver and gold. Uses the Test switch, TEST_ACCOUNTS_ENABLED, which Play never sets.
+     */
+    static boolean sabaccEnabled() {
+        return testAccountsEnabled();
+    }
+
     /** Test-only watch scenarios. Off unless GEMP_WATCH_SCENARIOS=true; Play never sets it. */
     static boolean watchScenariosEnabled() {
         String value = ApplicationConfiguration.getProperty("watchScenarios.enabled");
@@ -240,6 +248,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "sabacc")) {
+                // Sabacc is being rebuilt on the game engine (swccg-guild/work#89): Test only until then.
+                if (!sabaccEnabled())
+                    throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
