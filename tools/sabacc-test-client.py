@@ -4,19 +4,25 @@
 Usage: sabacc_client.py BASE_URL LOGIN PASSWORD DEALER LIBRARY_DECK STAKES HANDS [private]
 Registers LOGIN if needed (Test only), opens a table, plays HANDS hands (bets 5, draws below 8), then leaves.
 """
-import http.cookiejar, random, re, sys, time, urllib.parse, urllib.request
+import random, re, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 base, login, password, dealer, library, stakes, hands = sys.argv[1:8]
 private = len(sys.argv) > 8 and sys.argv[8] == "private"
 hands = int(hands)
-jar = http.cookiejar.CookieJar()
-opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+cookies = {}
 
 
 def req(path, data=None):
+    # The session cookie is Secure; against the server's local port it is carried by hand
     body = urllib.parse.urlencode(data).encode() if data is not None else None
-    r = opener.open(urllib.request.Request(base + path, data=body), timeout=30)
+    request = urllib.request.Request(base + path, data=body)
+    if cookies:
+        request.add_header("Cookie", "; ".join(k + "=" + v for k, v in cookies.items()))
+    r = urllib.request.urlopen(request, timeout=30)
+    for header in r.headers.get_all("Set-Cookie") or []:
+        name, _, rest = header.partition("=")
+        cookies[name.strip()] = rest.split(";", 1)[0]
     return r.read().decode("utf-8", "replace")
 
 
