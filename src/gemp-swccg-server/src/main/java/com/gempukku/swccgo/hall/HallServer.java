@@ -628,6 +628,110 @@ public class HallServer extends AbstractServer {
         }
     }
 
+    /** The player id of the sabacc dealer at every sabacc table (an AI seat, not an account). */
+    public static final String SABACC_DEALER_ID = "SabaccDealer";
+
+    /**
+     * Opens a sabacc table (swccg-guild/work#89): a GEMP game in which the AI dealer deals hands of sabacc on the game
+     * engine, others may watch and chat unless the table is private, and each hand is bet in silver or for-fun points.
+     *
+     * @param player    the punter
+     * @param dealerId  which dealer deals: "rkik", "iasa", "doallyn", "vedain", "hollis", "felth", "lando-light", "lando-dark"
+     * @param deckName  the punter's own deck, or null to borrow a dealer's deck (see libraryDeck)
+     * @param libraryDeck the dealer deck the punter borrows when deckName is null; null for the dealer's opposite number
+     * @param forFun    true to play for 100 for-fun points instead of silver
+     * @param fairDecks true for no wild or clone cards
+     * @param isPrivate true for no spectators ("Private Mode")
+     * @return the game id
+     */
+    public String createSabaccTable(Player player, String dealerId, String deckName, String libraryDeck, boolean forFun,
+                                    boolean fairDecks, boolean isPrivate) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        com.gempukku.swccgo.sabacc.SabaccDealers dealers = com.gempukku.swccgo.sabacc.SabaccDealers.get();
+        com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer = dealers.byId(dealerId);
+        if (dealer == null)
+            throw new HallException("Choose a dealer for the sabacc table");
+
+        SwccgDeck puntersDeck;
+        if (deckName != null && !deckName.trim().isEmpty()) {
+            puntersDeck = _swccgoServer.getParticipantDeck(player, deckName.trim());
+            if (puntersDeck == null)
+                throw new HallException("You have no deck named '" + deckName.trim() + "'");
+            if (puntersDeck.getCards().size() < 20)
+                throw new HallException("A sabacc deck needs at least 20 cards in it");
+        } else {
+            com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = dealers.byId(libraryDeck);
+            if (borrowed == null)
+                borrowed = oppositeNumber(dealers, dealer);
+            puntersDeck = borrowed.deck(borrowed.getName() + "'s sabacc deck");
+        }
+        com.gempukku.swccgo.sabacc.SabaccBank bank = new com.gempukku.swccgo.sabacc.SabaccBank(_collectionsManager, player, forFun);
+        if (bank.balance(player.getName()) < 1)
+            throw new HallException("You have no silver to bet. Play for fun instead.");
+
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            verifyNotExceedingMaxTables(player, true);
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), puntersDeck),
+                    new SwccgGameParticipant(SABACC_DEALER_ID, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
+                    + (forFun ? " (for fun)" : " (silver)") + (fairDecks ? ", fair decks" : "");
+            final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
+                    SABACC_DEALER_ID, dealer.getVariant(), !fairDecks, 1, bank, 0).withDealerCharacter(dealer.getName());
+            String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, SABACC_DEALER_ID, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate));
+                        AiRegistry.register(mediator.getGameId(), SABACC_DEALER_ID, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                    });
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** What the game page shows at a sabacc table: the dealer, the variant, the dealer's lair art. */
+    private static String sabaccTableInfo(com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer, boolean forFun,
+                                          boolean fairDecks, boolean isPrivate) {
+        String room;
+        switch (dealer.getVariant()) {
+            case DUNE_SEA: room = "dune"; break;
+            case JABBAS_PALACE: room = "palace"; break;
+            case TROOPER: room = "trooper"; break;
+            case CLOUD_CITY:
+            default: room = "cloud"; break;
+        }
+        Map<String, Object> info = new LinkedHashMap<String, Object>();
+        info.put("dealerId", SABACC_DEALER_ID);
+        info.put("dealer", dealer.getName());
+        info.put("dealerSide", dealer.getSide());
+        info.put("variant", dealer.getVariant().getName());
+        info.put("portrait", "images/sabacc/" + dealer.getArt());
+        info.put("background", "images/sabacc/bg-" + room + "-" + ("DARK".equals(dealer.getSide()) ? "ds" : "ls") + ".png");
+        info.put("stakes", forFun ? "points" : "silver");
+        info.put("fairDecks", fairDecks);
+        info.put("private", isPrivate);
+        return com.alibaba.fastjson.JSON.toJSONString(info);
+    }
+
+    /** The dealer of the same variant on the other side of the Force (R'kik for Iasa ...). */
+    private static com.gempukku.swccgo.sabacc.SabaccDealers.Dealer oppositeNumber(
+            com.gempukku.swccgo.sabacc.SabaccDealers dealers, com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer) {
+        for (com.gempukku.swccgo.sabacc.SabaccDealers.Dealer other : dealers.all())
+            if (other != dealer && other.getVariant() == dealer.getVariant())
+                return other;
+        return dealer;
+    }
+
     /** This Play now game is from an older version of the server and can't be continued. */
     public static class PlayNowIncompatibleException extends HallException {
         public PlayNowIncompatibleException() {

@@ -175,6 +175,27 @@ public class SwccgGameMediator {
         _saveHooks = saveHooks;
     }
 
+    /** Makes this game a sabacc table (swccg-guild/work#89). Call before {@link #startGame()}. */
+    public void setSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSabaccTable(sabaccTable);
+    }
+
+    private String _sabaccTableInfo;
+
+    /** What the game page needs to dress a sabacc table (dealer, variant, art), as JSON; null for a normal game. */
+    public String getSabaccTableInfo() {
+        return _sabaccTableInfo;
+    }
+
+    public void setSabaccTableInfo(String sabaccTableInfo) {
+        _sabaccTableInfo = sabaccTableInfo;
+    }
+
+    /** The sabacc table this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.sabacc.SabaccTable getSabaccTable() {
+        return _swccgoGame != null ? _swccgoGame.getSabaccTable() : null;
+    }
+
     /** Sets the game's random seed. Call before {@link #startGame()}. */
     public void setRandomSeed(long seed) {
         _swccgoGame.getGameState().setRandomSeed(seed);

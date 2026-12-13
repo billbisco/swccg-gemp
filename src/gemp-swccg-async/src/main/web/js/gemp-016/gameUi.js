@@ -2410,11 +2410,57 @@ var GempSwccgGameUI = Class.extend({
         $("<br/>").insertAfter(box.find(".gameRulesButton"));
     },
 
+    // swccg-guild/work#89: a sabacc table is dressed as the dealer's lair, with the dealer at the table and the
+    // table's song (off until the player turns it on; browsers do not let pages start sound by themselves).
+    readSabaccTable: function (root) {
+        var value = root.getAttribute("sabacc");
+        if (!value || this.sabaccTable)
+            return;
+        try {
+            this.sabaccTable = JSON.parse(value);
+        } catch (e) {
+            return;
+        }
+        var table = this.sabaccTable;
+        $("body").addClass("sabacc-table");
+        if (table.background)
+            $("#main").css("background", "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), #000 url('" + table.background + "') center/cover no-repeat");
+        var card = $("<div class='sabacc-dealer-card'></div>");
+        if (table.portrait)
+            card.append($("<img class='sabacc-dealer-portrait' alt=''/>").attr("src", table.portrait));
+        var text = $("<div class='sabacc-dealer-text'></div>");
+        text.append($("<div class='sabacc-dealer-name'></div>").text(table.dealer || "The dealer"));
+        text.append($("<div class='sabacc-dealer-variant'></div>").text((table.variant || "") + " Sabacc"
+            + (table.fairDecks ? ", fair decks" : "") + (table.stakes === "silver" ? " \u00b7 silver" : " \u00b7 for fun")
+            + (table["private"] ? " \u00b7 private" : "")));
+        var music = $("<button type='button' class='sabacc-music-button'>Music: off</button>");
+        var audio = null;
+        music.click(function () {
+            if (audio == null) {
+                audio = new Audio("audio/sabacc-song.m4a");
+                audio.loop = true;
+            }
+            if (audio.paused) {
+                var played = audio.play();
+                music.text("Music: on");
+                if (played && played["catch"])
+                    played["catch"](function () { music.text("Music: unavailable"); });
+            } else {
+                audio.pause();
+                music.text("Music: off");
+            }
+        });
+        text.append(music);
+        card.append(text);
+        $("#main").append(card);
+    },
+
     processXml: function (xml, animate) {
         log(xml);
         var root = xml.documentElement;
         if (root.tagName == 'gameState' || root.tagName == 'update') {
             this.readGameRules(root);
+            this.readSabaccTable(root);
             this.processGameEventsXml(root, animate);
         }
     },
