@@ -1,0 +1,106 @@
+# Achievement tests — the standard
+
+Achievements get tested the same way cards do: **one test file per achievement, real cards, a real game.**
+Rule-level tests (calling `XAwards.from(...)` with typed-in names) are fine for speed, but they do not count as
+proof that an achievement is granted. Only a real-game test does.
+
+Worked examples to copy:
+
+- [`achievements/battle/Achievement_got_him_Tests.java`](../src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/battle/Achievement_got_him_Tests.java): a battle threshold (Got Him!, 10+ battle damage)
+- [`achievements/force/Achievement_your_powers_are_weak_old_man_Tests.java`](../src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/force/Achievement_your_powers_are_weak_old_man_Tests.java): a non-battle moment with a mirror award (Force drain of 3+)
+- Helper: [`framework/AchievementRecorder.java`](../src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/framework/AchievementRecorder.java)
+
+## 1. Where the rule comes from
+
+The catalog description in
+[`catalog.json`](../src/gemp-swccg-server/src/main/resources/achievements/catalog.json) is the rule, like a card's game
+text. A test checks exactly what the description says: no more, no less.
+
+If the description is unclear, or the code does something the description doesn't say (a format gate, a card
+that does or doesn't count), **stop and raise it**. Don't pick an answer yourself. Write the question in the
+batch file (for example [`batch-1.md`](batch-1.md)) with links to the cards involved. Bill decides, and then
+either the wording, the code, or both get fixed. After that the test follows the new wording.
+
+## 2. File and name
+
+- One file per achievement: `Achievement_<id with - as _>_Tests.java`, for example `Achievement_got_him_Tests`.
+- Package by catalog group: `achievements/battle`, `achievements/force`, `achievements/people`,
+  `achievements/ships`, `achievements/plays`, `achievements/objectives`, `achievements/duels`,
+  `achievements/reach`, `achievements/game`.
+- A mirror award (the opponent's side of the same moment, e.g. Curse My Metal Body) may be asserted in the main
+  achievement's file, but it still gets its own file with its own near-miss test.
+- Test names say what happens, the card-test way: `TenBattleDamageByDarkSideEarnsGotHimForDarkSideOnly`.
+
+## 3. The tests every file has
+
+| # | Test | Required | What it proves |
+|---|------|----------|----------------|
+| 1 | **Catalog row** | always | id, name, description, points, group and side match the catalog. Catches silent edits. |
+| 2 | **Earned, real cards** | always | The moment happens through normal game actions, and the right player earns it. |
+| 3 | **Near miss** | always | The closest case that must *not* earn it: one under a threshold, the wrong card, a similar title, the wrong player. |
+| 4 | **Who gets it** | always | `AssertEarned` for the right seat **and** `AssertNotEarned` for the other seat. Test both Dark and Light earning it when the achievement is Generic. |
+| 5 | **Counts and repeats** | when the wording says "in one battle", "in a turn", "in a game" or "N times" | Repeat the moment and check how many times it's reported (`Count`). Show where the window resets. |
+| 6 | **Format boundary** | when the achievement is format-gated | The last format that must not earn it, and the first that must. Formats live in [`FormatLadder`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/FormatLadder.java). |
+| 7 | **Modifiers** | when card text can change the number | A total raised or lowered by game text (e.g. Obi-Wan's Hut "Force drain +1 here") counts as the total after modifiers. |
+
+## 4. What "real cards" means
+
+Set up with `VirtualTableScenario` and the same `scn.*` helpers card tests use: `MoveCardsToLocation`,
+`SkipToPhase`, `DSInitiateBattle`, `DSForceDrainAt`, the payment helpers, `PassAllResponses`.
+
+**Always pass a ladder format** (`FormatLadder.CLOUD_CITY` or later). The scenario's default `Open` format earns
+nothing, so a test written on it will pass its near-miss tests for the wrong reason.
+
+Attach the recorder after `scn.StartGame()`:
+
+```java
+scn.StartGame();
+var awards = AchievementRecorder.attach(scn);
+// ... play the moment with real cards ...
+awards.AssertEarned(scn.DS, ID);
+awards.AssertNotEarned(scn.LS, ID);
+```
+
+Comment the arithmetic that makes the moment happen (`// 8 + 3 = 11 against 1: Light owes exactly 10.`), and
+assert it during the test (`assertEquals(10, scn.GetUnpaidLSBattleDamage())`). If the setup is wrong, the test
+should fail on the setup line, not on the award.
+
+### Not allowed in an achievement test
+
+The checker flags all of these:
+
+- calling an award class directly (`BattleDamageAwards.from(...)`, `IconicAwards.blownAwayIconic(...)`, …)
+- faking engine state: `setBaseBattleDamage`, `beginBattle`, `emitEffectResult`, `new XxxResult(...)`, calling `onFact`/`onCardFact` yourself
+- adding modifiers by hand instead of using the real card
+- `if (scn.XDecisionAvailable(...))` / `if (scn.XHasCardChoiceAvailable(...))`: a test that can pass whether or
+  not the step happened. Use `XChooseCard` (it asserts) or `XExpectDecision`. Same as card-test rule 12.
+- `try`/`catch`, `Thread.sleep`, issue numbers in comments
+
+## 5. Batches
+
+Work goes in batches, and a batch is done only when every achievement in it has all its required tests passing
+and its open questions are answered. The batch file lists each achievement, the cards the test will use, and
+any wording questions for Bill. Batch 1 is [`batch-1.md`](batch-1.md).
+
+## 6. Checker
+
+```bash
+python3 achievement-tests/tools/achaudit.py
+```
+
+It writes [`audit/coverage.md`](audit/coverage.md): for every catalog id, whether its test file exists, which of
+the required tests it has (catalog row, recorder attached, a ladder format, a not-earned assertion), and any
+shortcut from the list above, with line numbers. It always exits 0.
+
+## 7. Speed and the on/off switch
+
+The watcher runs once per engine *result* (a battle ending, a card lost, a drain completing). It does **not** run
+on every decision, and it does not loop over the 263 achievements: it dispatches on the result type. Measured
+on 7 full bot-vs-bot games each way (10,437 decisions, identical games): **640.9 µs per decision with achievements
+off, 641.4 µs with them on**. That is under 0.1%, within noise.
+
+- `achievements.enabled` in `gemp-swccg.properties` (environment variable `GEMP_ACHIEVEMENTS`, default `true`) turns
+  the watcher off server-wide. New games get no watcher, so no checks, no popups and nothing is stored.
+- Headless bot-vs-bot games (AI training) never attach a watcher, whatever the switch says.
+- New detectors must keep this shape. Hook an existing engine result, or add a result or fact where the engine
+  already does the work. Never add a check that runs on every decision or scans the table on every result.
