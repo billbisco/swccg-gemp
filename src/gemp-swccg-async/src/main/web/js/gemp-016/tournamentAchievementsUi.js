@@ -59,7 +59,8 @@ TournamentAchievementsUI.prototype.show = function (page) {
     if (prize.length) {
         var score = $("<div></div>").css({marginTop: "18px"});
         score.append($("<h2></h2>").css("fontWeight", "normal").text("Challenger prize"));
-        score.append($("<p></p>").text("Each achievement counts once. Championship games are on the wall and add no points."));
+        score.append($("<p></p>").text("Points for achievements earned in Challenger League games. A player scores each achievement's points once, however many times they earn it."));
+        score.append($("<p></p>").text("Achievements earned in Players Championship games are listed above, but they don't score points for this prize."));
         var list = $("<ul></ul>");
         $.each(prize, function (i, row) {
             var points = row.points || 0;
