@@ -268,7 +268,21 @@ var SabaccTablePage = (function () {
         else
             status = "Holding " + (hand.count || 0) + " card" + (hand.count === 1 ? "" : "s");
         this.$(".sb-status").text(status);
-        if (!v.handInProgress || !hand.count || hand.revealed)
+        // Revealed (now, or the last hand's showdown): face up on the dealer's side of the table
+        var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
+        var revealCards = hand.revealed ? hand.cards : (showLast ? v.lastResult.dealerCards : null);
+        if (revealCards && revealCards.length) {
+            var shown = [];
+            for (var r = 0; r < revealCards.length; r++)
+                shown.push(this.cardBox(revealCards[r], 70, { rotate: (r - (revealCards.length - 1) / 2) * 5 }));
+            var reveal = $("<div class='sb-reveal'></div>").append(this.fan(shown, -8));
+            var dt = showLast ? v.lastResult.dealerTotal : null;
+            if (dt != null)
+                reveal.append($("<div class='sb-reveal-total'></div>").text(this.totalText(Math.round(dt))));
+            area.append(reveal);
+            return;
+        }
+        if (!v.handInProgress || !hand.count)
             return;
         var boxes = [];
         for (var i = 0; i < hand.count; i++)
@@ -280,23 +294,10 @@ var SabaccTablePage = (function () {
         var t = v.table || {};
         var centre = this.$(".sb-centre").empty();
         var dealerHand = v.dealerHand || {};
-        // The reveal: during the hand once revealed, or the last hand's showdown while the next bet is open
         var showLast = !v.handInProgress && v.lastResult && v.lastResult.hand === v.hand;
-        var revealCards = dealerHand.revealed ? dealerHand.cards : (showLast ? v.lastResult.dealerCards : null);
         if (decision && this.isValuePrompt(decision)) {
             centre.append(this.valuePanel(v, decision));
             return;
-        }
-        if (revealCards && revealCards.length) {
-            var reveal = $("<div class='sb-reveal'></div>");
-            var boxes = [];
-            for (var i = 0; i < revealCards.length; i++)
-                boxes.push(this.cardBox(revealCards[i], 78, { rotate: (i - (revealCards.length - 1) / 2) * 4 }));
-            reveal.append(this.fan(boxes, -10));
-            var dt = showLast ? v.lastResult.dealerTotal : null;
-            if (dt != null)
-                reveal.append($("<div class='sb-reveal-total'></div>").text((t.dealer || "Dealer") + ": " + this.totalText(dt)));
-            centre.append(reveal);
         }
         if (showLast)
             centre.append(this.resultBanner(v));

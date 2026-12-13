@@ -76,8 +76,8 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-shoe { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .sb-shoe-stack { position: relative; width: 70px; height: 100px; }
 .sb-shoe-label { font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
-.sb-reveal { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.sb-reveal-total { font: 700 20px Cinzel, serif; color: #ffcf8a; text-shadow: 0 2px 8px #000; }
+.sb-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sb-reveal-total { font: 700 18px Cinzel, serif; color: #ffcf8a; text-shadow: 0 2px 8px #000; }
 .sb-result { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 26px; border-radius: 14px; background: rgba(12,9,5,0.88); border: 2px solid #8a7550; }
 .sb-result-win { border-color: #e2b15a; } .sb-result-lose { border-color: #c0624a; }
 .sb-result-title { font: 700 30px Cinzel, serif; color: #e2b15a; }

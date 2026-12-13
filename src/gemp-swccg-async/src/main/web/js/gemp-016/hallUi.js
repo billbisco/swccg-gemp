@@ -2081,13 +2081,13 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccRefreshStakeNote();
     },
 
-    sabaccSilver:function() {
+    sabaccCredits:function() {
         var info = this.sabaccInfo || {};
         return info.credits || 0;
     },
 
     sabaccRefreshStakeNote:function() {
-        if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccSilver() <= 0)
+        if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccCredits() <= 0)
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
         else
             this.sabaccShowResult("");
@@ -2117,7 +2117,7 @@ var GempSwccgHallUI = Class.extend({
             return;
         }
         var stakes = this.sabaccStakesSelect.val();
-        if (stakes === "credits" && this.sabaccSilver() <= 0) {
+        if (stakes === "credits" && this.sabaccCredits() <= 0) {
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
             return;
         }
