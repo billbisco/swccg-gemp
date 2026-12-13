@@ -1,0 +1,294 @@
+package com.gempukku.swccgo.logic.timing.processes.sabacc;
+
+import com.gempukku.swccgo.common.Filterable;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.layout.LocationPlacement;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
+import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
+import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.PlaceUsedPileOnReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.ShuffleReserveDeckEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
+import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
+import com.gempukku.swccgo.logic.timing.processes.GameProcess;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * The whole of a sabacc table game (swccg-guild/work#89), in place of the starting effects, starting locations and
+ * turns of a normal game. See {@link SabaccTable}.
+ *
+ * <p>Each call to {@link #process} does one step and returns; the game then plays out any actions the step stacked
+ * (a sabacc hand is a stacked action) and any decisions it asked for before calling the next step.</p>
+ */
+public class SabaccTableGameProcess implements GameProcess {
+    private enum Step {SET_TABLE, CHOOSE_PUNTERS_CHARACTER, SEAT_PUNTER, BET, PLAY_HAND, SETTLE, DONE}
+
+    private final SabaccTable _table;
+    private final String _dealer;
+    private final String _punter;
+    private Step _step = Step.SET_TABLE;
+    private PhysicalCard _lair;
+
+    private SabaccVariant _variant;
+    private PhysicalCard _sabaccInterrupt;
+    private PhysicalCard _dealersCharacter;
+    private PhysicalCard _puntersCharacter;
+
+    private int _handNumber;
+    private int _bet;
+    private SabaccHandResult _lastResult;
+    private int _punterStartingBalance;
+    private int _punterBalance;
+
+    public SabaccTableGameProcess(SwccgGame game, SabaccTable table) {
+        _table = table;
+        _dealer = table.getDealerPlayerId();
+        _punter = game.getOpponent(_dealer);
+    }
+
+    /** The hands played so far. */
+    public int getHandNumber() {
+        return _handNumber;
+    }
+
+    public SabaccVariant getVariant() {
+        return _variant;
+    }
+
+    @Override
+    public void process(final SwccgGame game) {
+        switch (_step) {
+            case SET_TABLE:
+                setTable(game);
+                break;
+            case CHOOSE_PUNTERS_CHARACTER:
+                chooseOrSkipPuntersCharacter(game);
+                break;
+            case SEAT_PUNTER:
+                seatPunterAndOpen(game);
+                break;
+            case BET:
+                askForBet(game);
+                break;
+            case PLAY_HAND:
+                playHand(game);
+                break;
+            case SETTLE:
+                settle(game);
+                break;
+            case DONE:
+            default:
+                break;
+        }
+    }
+
+    @Override
+    public GameProcess getNextProcess() {
+        return this;
+    }
+
+    private void chooseOrSkipPuntersCharacter(SwccgGame game) {
+        _step = Step.SEAT_PUNTER;
+        GameState gameState = game.getGameState();
+        List<PhysicalCard> characters = new ArrayList<>(Filters.filter(gameState.getReserveDeck(_punter), game, Filters.character));
+        if (characters.isEmpty())
+            return;
+        game.getUserFeedback().sendAwaitingDecision(_punter,
+                new ArbitraryCardsSelectionDecision("Choose a character of yours to sit at the sabacc table (or none)", characters, 0, 1) {
+                    @Override
+                    public void decisionMade(String result) throws DecisionResultInvalidException {
+                        List<PhysicalCard> chosen = getSelectedCardsByResponse(result);
+                        _puntersCharacter = chosen.isEmpty() ? null : chosen.get(0);
+                    }
+                });
+    }
+
+    private void setTable(SwccgGame game) {
+        GameState gameState = game.getGameState();
+
+        // The rule card: the dealer's sabacc Interrupt (or the punter's, if the dealer's deck has none)
+        _sabaccInterrupt = findSabaccInterrupt(game, _dealer);
+        if (_sabaccInterrupt == null)
+            _sabaccInterrupt = findSabaccInterrupt(game, _punter);
+        if (_sabaccInterrupt == null) {
+            gameState.sendMessage("Neither deck has a sabacc Interrupt (Cloud City, Dune Sea, Jabba's Palace or Trooper Sabacc), so no sabacc can be played");
+            endTable(game, "no sabacc Interrupt in either deck");
+            return;
+        }
+        _variant = _table.getVariant() != null ? _table.getVariant() : SabaccVariant.forBlueprint(_sabaccInterrupt.getBlueprintId(true));
+        _table.setPlayedVariant(_variant);
+        moveCard(gameState, _sabaccInterrupt, Zone.SIDE_OF_TABLE_NOT_IN_PLAY);
+
+        // The dealer's lair: the first site in the dealer's deck
+        PhysicalCard lair = _lair = first(Filters.filter(gameState.getReserveDeck(_dealer), game, Filters.site));
+        if (lair != null) {
+            gameState.removeCardsFromZone(List.of(lair));
+            List<LocationPlacement> placements = gameState.getLocationPlacement(game, lair, null, null);
+            if (placements != null && !placements.isEmpty())
+                gameState.addLocationToTable(game, lair, placements.get(0));
+            else
+                gameState.addCardToZone(lair, Zone.SIDE_OF_TABLE_NOT_IN_PLAY, lair.getOwner());
+        }
+
+        // The dealer: the named dealer character; otherwise whoever gets this variant's perk, a gambler, or the first
+        Collection<PhysicalCard> dealersCharacters = Filters.filter(gameState.getReserveDeck(_dealer), game, Filters.character);
+        _dealersCharacter = null;
+        String title = _table.getDealerCharacterTitle();
+        if (title != null)
+            for (PhysicalCard character : dealersCharacters)
+                if (character.getBlueprint().getTitle().toLowerCase().startsWith(title.toLowerCase())) {
+                    _dealersCharacter = character;
+                    break;
+                }
+        if (_dealersCharacter == null && _table.isWildAndCloneCards()) {
+            List<Filterable> perks = new ArrayList<>();
+            if (_variant.wildCardPerks() != null)
+                perks.addAll(_variant.wildCardPerks().keySet());
+            if (_variant.cloneCardPerks() != null)
+                perks.addAll(_variant.cloneCardPerks().keySet());
+            for (Filterable perk : perks)
+                if (_dealersCharacter == null)
+                    _dealersCharacter = first(Filters.filter(dealersCharacters, game, perk));
+        }
+        if (_dealersCharacter == null)
+            _dealersCharacter = first(Filters.filter(dealersCharacters, game, Filters.gambler));
+        if (_dealersCharacter == null)
+            _dealersCharacter = first(dealersCharacters);
+        seat(gameState, _dealersCharacter, lair);
+        gameState.sendMessage("Sabacc table: " + _variant.getName() + " Sabacc"
+                + (_table.isWildAndCloneCards() ? "" : " with fair decks (no wild or clone cards)")
+                + ". " + _dealer + " deals" + (_dealersCharacter != null ? " as " + GameUtils.getCardLink(_dealersCharacter) : "")
+                + (lair != null ? " at " + GameUtils.getCardLink(lair) : "") + ".");
+        _step = Step.CHOOSE_PUNTERS_CHARACTER;
+    }
+
+    private void seatPunterAndOpen(SwccgGame game) {
+        GameState gameState = game.getGameState();
+        seat(gameState, _puntersCharacter, _lair);
+
+        gameState.shuffleReserveDeck(_dealer);
+        gameState.shuffleReserveDeck(_punter);
+
+        SabaccTableListener listener = _table.getListener();
+        _punterStartingBalance = listener.balance(_punter);
+        _punterBalance = _punterStartingBalance;
+        gameState.sendMessage(_punter + " plays" + (_puntersCharacter != null ? " as " + GameUtils.getCardLink(_puntersCharacter) : "")
+                + " with " + _punterBalance + " " + listener.currency() + ".");
+        _step = Step.BET;
+    }
+
+    private void askForBet(SwccgGame game) {
+        int minimum = _table.getMinimumBet();
+        if (_table.getMaxHands() > 0 && _handNumber >= _table.getMaxHands()) {
+            endTable(game, "the table's last hand has been played");
+            return;
+        }
+        if (_punterBalance < minimum) {
+            endTable(game, _punter + " cannot cover the smallest bet (" + minimum + " " + _table.getListener().currency() + ")");
+            return;
+        }
+        _step = Step.PLAY_HAND;
+        game.getUserFeedback().sendAwaitingDecision(_punter,
+                new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + _punterBalance
+                        + " " + _table.getListener().currency() + "), or 0 to leave the table", 0, _punterBalance, Math.min(minimum, _punterBalance)) {
+                    @Override
+                    public void decisionMade(int result) throws DecisionResultInvalidException {
+                        if (result != 0 && result < minimum)
+                            throw new DecisionResultInvalidException();
+                        _bet = result;
+                    }
+                });
+    }
+
+    private void playHand(final SwccgGame game) {
+        if (_bet == 0) {
+            endTable(game, _punter + " leaves the table");
+            return;
+        }
+        _handNumber++;
+        _lastResult = null;
+        final GameState gameState = game.getGameState();
+        gameState.sendMessage("Hand " + _handNumber + ": " + _punter + " bets " + _bet + " " + _table.getListener().currency());
+
+        TopLevelGameTextAction action = new TopLevelGameTextAction(_sabaccInterrupt, _dealer, _sabaccInterrupt.getCardId());
+        action.setText("Play a hand of " + _variant.getName() + " Sabacc");
+        // The shoe: a Reserve Deck that could run out during the hand gets its Used Pile shuffled back in first
+        for (String playerId : new String[]{_dealer, _punter}) {
+            if (gameState.getReserveDeckSize(playerId) < SabaccTable.SHOE_REFILL_BELOW && !gameState.getUsedPile(playerId).isEmpty()) {
+                action.appendEffect(new PlaceUsedPileOnReserveDeckEffect(action, playerId));
+                action.appendEffect(new ShuffleReserveDeckEffect(action, playerId));
+            }
+        }
+        action.appendEffect(_variant.playSabacc(action, _dealersCharacter, _puntersCharacter, Filters.none, _table.isWildAndCloneCards())
+                .atSabaccTable(result -> _lastResult = result));
+        game.getActionsEnvironment().addActionToStack(action);
+        _step = Step.SETTLE;
+    }
+
+    private void settle(SwccgGame game) {
+        SabaccHandResult result = _lastResult;
+        if (result == null || !result.played()) {
+            game.getGameState().sendMessage("The hand could not be played, so the bet is returned");
+            endTable(game, "a hand could not be dealt");
+            return;
+        }
+        SabaccTableListener listener = _table.getListener();
+        int before = _punterBalance;
+        _punterBalance = listener.settle(_handNumber, _bet, result);
+        int change = _punterBalance - before;
+        String currency = listener.currency();
+        String outcome = result.isDraw() ? "The hand is a draw; " + _punter + "'s bet is returned"
+                : change >= 0 ? _punter + " wins " + change + " " + currency + (result.winsDouble() ? " (wins double)" : "")
+                : _punter + " loses " + (-change) + " " + currency + (result.winsDouble() ? " (" + _dealer + " wins double)" : "");
+        game.getGameState().sendMessage(outcome + ". " + _punter + " now has " + _punterBalance + " " + currency + ".");
+        _step = Step.BET;
+    }
+
+    private void endTable(SwccgGame game, String reason) {
+        _step = Step.DONE;
+        int net = _punterBalance - _punterStartingBalance;
+        String currency = _table.getListener().currency();
+        String summary = "Sabacc table closes after " + _handNumber + " hand" + GameUtils.s(_handNumber) + " (" + reason + "). "
+                + _punter + (net >= 0 ? " is up " + net : " is down " + (-net)) + " " + currency + ".";
+        // Whoever is ahead is recorded as the game's winner
+        game.endSabaccTable(net > 0 ? _punter : _dealer, summary);
+    }
+
+    private PhysicalCard findSabaccInterrupt(SwccgGame game, String playerId) {
+        for (PhysicalCard card : game.getGameState().getReserveDeck(playerId)) {
+            if (SabaccVariant.forBlueprint(card.getBlueprintId(true)) != null)
+                return card;
+        }
+        return null;
+    }
+
+    private static void moveCard(GameState gameState, PhysicalCard card, Zone zone) {
+        gameState.removeCardsFromZone(List.of(card));
+        gameState.addCardToZone(card, zone, card.getOwner());
+    }
+
+    private static void seat(GameState gameState, PhysicalCard character, PhysicalCard lair) {
+        if (character == null)
+            return;
+        gameState.removeCardsFromZone(List.of(character));
+        if (lair != null)
+            gameState.playCardToLocation(character, lair, character.getOwner());
+        else
+            gameState.addCardToZone(character, Zone.SIDE_OF_TABLE_NOT_IN_PLAY, character.getOwner());
+    }
+
+    private static PhysicalCard first(Collection<PhysicalCard> cards) {
+        return cards.isEmpty() ? null : cards.iterator().next();
+    }
+}

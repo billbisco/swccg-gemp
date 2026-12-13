@@ -21,7 +21,10 @@ import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.SabaccTotalCalculatedResult;
 import com.gempukku.swccgo.logic.timing.results.SabaccWinnerDeterminedResult;
 
+import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+
 import java.util.*;
+import java.util.function.Consumer;
 
 
 /**
@@ -42,6 +45,12 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     private Map<Filterable, Integer> _cloneCardPerks;
     private Filterable _stakes;
     private boolean _sabaccInitiated;
+    // Sabacc table mode (swccg-guild/work#89): no stakes cards change hands; the table settles the bet instead.
+    private Consumer<SabaccHandResult> _tableHandListener;
+    private String _handWinner;
+    private boolean _handPerfect;
+    private boolean _handWinsDouble;
+    private boolean _handClone;
 
     /**
      * Creates an effect that causes a game of sabacc to be played.
@@ -118,6 +127,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
         if (cloneCardPerks != null)
             _cloneCardPerks = Collections.unmodifiableMap(cloneCardPerks);
         _stakes = stakes;
+    }
+
+    /**
+     * Plays this sabacc game as a hand at a sabacc table: the winner takes no cards from the loser's hand, and when the
+     * hand is over (both hands back in the Used Piles) the result goes to the listener.
+     * @param handListener told how the hand ended
+     * @return this effect
+     */
+    public PlaySabaccEffect atSabaccTable(Consumer<SabaccHandResult> handListener) {
+        _tableHandListener = handListener;
+        return this;
     }
 
     @Override
@@ -282,6 +302,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                 PhysicalCard winningCharacter = playerHasPerfectSabacc ? _sabaccPlayer : _opponentSabaccPlayer;
                                                 gameState.sendMessage(winner + " 'wins double' with a perfect sabacc!");
                                                 noteSabacc(game, winner, true, false);
+                                                _handWinner = winner;
+                                                _handPerfect = true;
+                                                _handWinsDouble = true;
 
                                                 checkForPerfectAction.appendEffect(
                                                         new SabaccVictoryEffect(checkForPerfectAction, winner, winningCharacter, true));
@@ -494,6 +517,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                 }
                             }
                             noteSabacc(game, winningPlayer, false, clone);
+                            _handWinner = winningPlayer;
+                            _handWinsDouble = winsDouble;
+                            _handClone = clone;
 
                             final SubAction determineWinnerAction = new SubAction(subAction);
                             determineWinnerAction.appendEffect(
@@ -515,8 +541,18 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
 
                         // Place sabacc hands in Used Piles
                         final SubAction endSabaccAction = new SubAction(subAction);
-                        endSabaccAction.appendEffect(new PlaceSabaccHandInUsedPileEffect(endSabaccAction, _opponent, game));
-                        endSabaccAction.appendEffect(new PlaceSabaccHandInUsedPileEffect(endSabaccAction, _playerId, game));
+                        if (_tableHandListener != null) {
+                            // At a sabacc table the order does not matter (the shoe is reshuffled), so nobody is asked
+                            for (String handOwner : new String[]{_opponent, _playerId}) {
+                                Collection<PhysicalCard> hand = new ArrayList<PhysicalCard>(gameState.getSabaccHand(handOwner));
+                                if (!hand.isEmpty())
+                                    endSabaccAction.appendEffect(new PlaceCardsInCardPileFromOffTableSimultaneouslyEffect(endSabaccAction, hand, Zone.USED_PILE, handOwner, false));
+                            }
+                        }
+                        else {
+                            endSabaccAction.appendEffect(new PlaceSabaccHandInUsedPileEffect(endSabaccAction, _opponent, game));
+                            endSabaccAction.appendEffect(new PlaceSabaccHandInUsedPileEffect(endSabaccAction, _playerId, game));
+                        }
 
                         // Finish game
                         endSabaccAction.appendEffect(
@@ -524,7 +560,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                     @Override
                                     protected void doPlayEffect(SwccgGame game) {
                                         gameState.sendMessage(GameUtils.getFullName(_sabaccInterrupt) + " game ends");
+                                        SabaccHandResult result = null;
+                                        if (_tableHandListener != null) {
+                                            SabaccState sabaccState = gameState.getSabaccState();
+                                            Float playersTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_playerId) : null;
+                                            Float opponentsTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_opponent) : null;
+                                            result = new SabaccHandResult(_sabaccInitiated, _handWinner, _handPerfect, _handWinsDouble, _handClone,
+                                                    _playerId, playersTotal, _opponent, opponentsTotal);
+                                        }
                                         gameState.endSabacc();
+                                        if (result != null)
+                                            _tableHandListener.accept(result);
                                     }
                                 }
                         );
@@ -873,6 +919,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                     new PassthruEffect(subAction) {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
+                            // At a sabacc table the bet is the stake: no cards are taken or lost
+                            if (_tableHandListener != null)
+                                return;
                             final String losingPlayerId = game.getOpponent(_winningPlayerId);
                             Collection<PhysicalCard> losersSabaccHand = game.getGameState().getSabaccHand(losingPlayerId);
                             int numberOfCardsAffected = _winsDouble ? 2 : 1;

@@ -14,7 +14,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.PlaySabaccEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsOnTableEffect;
@@ -76,14 +76,9 @@ public class Card6_067 extends AbstractLostInterrupt {
                                                     new RespondablePlayCardEffect(action) {
                                                         @Override
                                                         protected void performActionResults(Action targetingAction) {
-                                                            Filter wildCards = Filters.or(Filters.Passenger_Deck, Filters.desert);
-                                                            Filter cloneCards = Filters.or(Filters.alien, Filters.Jabbas_Palace_site);
-                                                            Map<Filterable, Integer> cloneCardPerks = new HashMap<Filterable, Integer>();
-                                                            cloneCardPerks.put(Filters.or(Filters.gambler, Filters.Jabba), 4);
                                                             Filter stakes = Filters.or(Filters.character_weapon, Filters.and(Filters.non_unique, Filters.alien));
-                                                            // Perform result(s)
                                                             action.appendEffect(
-                                                                    new PlaySabaccEffect(action, playersCharacter, opponentsCharacter, wildCards, 1, 6, cloneCards, cloneCardPerks, stakes));
+                                                                    SabaccVariant.JABBAS_PALACE.playSabacc(action, playersCharacter, opponentsCharacter, stakes, true));
                                                         }
                                                     }
                                             );

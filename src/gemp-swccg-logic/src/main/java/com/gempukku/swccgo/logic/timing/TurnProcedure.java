@@ -15,6 +15,7 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.effects.RespondablePlayingCardEffect;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.pregame.PlayStartingEffectsGameProcess;
+import com.gempukku.swccgo.logic.timing.processes.sabacc.SabaccTableGameProcess;
 
 import java.util.*;
 
@@ -81,7 +82,10 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             // Take game snapshot for start of game
             _game.takeSnapshot("Start of game");
             // Create the first game process of the game, which is "Playing Starting Effects"
-            _gameProcess = new PlayStartingEffectsGameProcess(_game);
+            // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
+            _gameProcess = _game.getSabaccTable() != null
+                    ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
+                    : new PlayStartingEffectsGameProcess(_game);
         }
 
         // Continue processing until response from a player is needed, or until the game has a winner, or a snapshot is to be restored.
