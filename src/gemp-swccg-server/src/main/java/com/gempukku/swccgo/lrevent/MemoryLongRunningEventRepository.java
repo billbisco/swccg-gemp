@@ -128,7 +128,7 @@ public class MemoryLongRunningEventRepository implements LongRunningEventReposit
     @Override
     public synchronized int insertAudit(EventAudit audit) {
         int id = ids.getAndIncrement();
-        audits.add(new EventAudit(id, audit.eventId(), audit.actor(), audit.at(), audit.action(), audit.beforeJson(), audit.afterJson()));
+        audits.add(new EventAudit(id, audit.eventId(), audit.actor(), audit.at(), audit.action(), audit.beforeJson(), audit.afterJson(), audit.seatId(), audit.note()));
         return id;
     }
 

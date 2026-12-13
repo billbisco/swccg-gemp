@@ -214,6 +214,56 @@ public class LongRunningEventService {
         reload();
     }
 
+    /**
+     * The director puts someone in a seat: a GEMP account, or a placeholder name for a player who has no
+     * account yet. The seat keeps its games and record. Only directors do this (Bill, 12 Dec 2026, #1431).
+     *
+     * @param accountId   the GEMP account, or null for a placeholder
+     * @param placeholder the placeholder name; ignored when an account is given
+     * @param fromName    the name shown before the change, for the seat's history
+     * @param toName      the name shown after it
+     */
+    public synchronized void changeSeat(int eventId, int seatId, Integer accountId, String placeholder,
+                                        String actor, String fromName, String toName, String note) {
+        EventParticipant seat = seat(eventId, seatId);
+        if (seat == null || seat.status() != ParticipantStatus.ACTIVE)
+            throw new IllegalArgumentException("Seat " + seatId + " is not active in this league");
+        String label = seat.label();
+        if (accountId != null) {
+            EventParticipant taken = seatByAccount(eventId, accountId);
+            if (taken != null && taken.id() != seatId && taken.status() == ParticipantStatus.ACTIVE)
+                throw new IllegalArgumentException(toName + " already has a seat in this league");
+        } else {
+            label = placeholder == null ? "" : placeholder.trim();
+            if (label.isEmpty())
+                throw new IllegalArgumentException("Type a GEMP name or a placeholder name");
+            if (label.length() > 64)
+                throw new IllegalArgumentException("A placeholder name can be at most 64 characters");
+            for (EventParticipant other : participants.getOrDefault(eventId, List.of())) {
+                if (other.id() != seatId && other.status() == ParticipantStatus.ACTIVE
+                        && other.playerId() == null && label.equalsIgnoreCase(other.label()))
+                    throw new IllegalArgumentException("Another seat is already called " + label);
+            }
+        }
+        if (java.util.Objects.equals(accountId, seat.playerId()) && java.util.Objects.equals(label, seat.label()))
+            throw new IllegalArgumentException("That is who is in the seat already");
+        repository.updateParticipant(new EventParticipant(seat.id(), eventId, accountId, label, seat.status(),
+                seat.tier(), seat.joinedAt(), seat.withdrawnAt(), seat.notes()));
+        repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "seat-change",
+                fromName, toName, seatId, note == null || note.isBlank() ? null : note.trim()));
+        reload();
+    }
+
+    /** Who has sat in this seat, oldest first. */
+    public synchronized List<EventAudit> seatHistory(int eventId, int seatId) {
+        List<EventAudit> rows = new ArrayList<>();
+        for (EventAudit row : audits.getOrDefault(eventId, List.of())) {
+            if (row.seatId() != null && row.seatId() == seatId)
+                rows.add(row);
+        }
+        return rows;
+    }
+
     /** A late Challenger name. It can be a placeholder. */
     public synchronized void addRosterLine(int eventId, RosterName name) {
         requireEvent(eventId, LeagueKind.CHALLENGER);
@@ -675,9 +725,11 @@ public class LongRunningEventService {
     }
 
     private void addSeat(int eventId, RosterName name) {
-        repository.insertParticipant(new EventParticipant(
+        int seatId = repository.insertParticipant(new EventParticipant(
                 0, eventId, name.accountId(), name.label(), ParticipantStatus.ACTIVE, null,
                 System.currentTimeMillis(), null, null));
+        repository.insertAudit(new EventAudit(0, eventId, "roster", System.currentTimeMillis(), "seat-added",
+                null, name.label(), seatId, name.accountId() == null ? "placeholder" : null));
         reload();
     }
 

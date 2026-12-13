@@ -53,6 +53,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             openTable(uri, request, responseWriter);
         else if (barePairing(uri) != null && request.method() == HttpMethod.GET)
             gameRecord(barePairing(uri), responseWriter);
+        else if (accountSearchEvent(uri) != null && request.method() == HttpMethod.GET)
+            accountSearch(accountSearchEvent(uri), request, responseWriter);
         else if (eventId(uri) != null && request.method() == HttpMethod.GET)
             detail(eventId(uri), request, responseWriter);
         else
@@ -151,6 +153,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             players.add(row);
         }
         body.put("players", players);
+        body.put("roster", roster(eventId, names, viewer != null && _events.isDirector(eventId, viewer.getName())));
         String requested = query(request, "player");
         Integer filterSeat = null;
         String filter = "all";
@@ -312,6 +315,22 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             _events.assignPairing(eventId, integer(getFormParameterSafely(post, "legId")), playerA, playerB, light, actor.getName());
         } else if ("publish-format".equals(action))
             _events.publishChallengerFormat(eventId, integer(getFormParameterSafely(post, "legId")));
+        else if ("change-seat".equals(action)) {
+            int seatId = integer(getFormParameterSafely(post, "seatId"));
+            String accountName = text(post, "account");
+            String placeholder = text(post, "placeholder");
+            Map<Integer, String> names = names(eventId);
+            String fromName = seatName(eventId, seatId, names);
+            if (accountName != null && !accountName.isBlank()) {
+                Player account = _playerDao.getPlayer(accountName.trim());
+                if (account == null)
+                    throw new IllegalArgumentException("No GEMP account is called " + accountName.trim());
+                _events.changeSeat(eventId, seatId, account.getId(), null, actor.getName(), fromName, account.getName(), text(post, "note"));
+            } else {
+                _events.changeSeat(eventId, seatId, null, placeholder, actor.getName(), fromName,
+                        placeholder == null ? "" : placeholder.trim(), text(post, "note"));
+            }
+        }
         else if ("bind".equals(action))
             _events.bindAccount(eventId, seatByName(eventId, text(post, "seat")).id(), playerId(text(post, "player")), actor.getName());
         else if ("add-player".equals(action)) {
@@ -532,7 +551,9 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private Map<Integer, String> names(int eventId) {
         Map<Integer, String> names = new LinkedHashMap<>();
         for (EventParticipant participant : _events.participants(eventId)) {
-            Player player = _playerDao.getPlayer(participant.playerId());
+            if (participant.playerId() == null)
+                continue; // a placeholder seat has no account yet
+            Player player = _playerDao.getPlayer(participant.playerId().intValue());
             names.put(participant.playerId(), player == null ? String.valueOf(participant.playerId()) : player.getName());
         }
         return names;
@@ -556,6 +577,119 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             return Integer.parseInt(value == null ? "" : value.trim());
         } catch (NumberFormatException ex) {
             return 0;
+        }
+    }
+
+    /** The roster: every seat with who is in it, its record and, for directors, its history (#1431). */
+    private List<Map<String, Object>> roster(int eventId, Map<Integer, String> names, boolean director) {
+        Map<Integer, int[]> records = new LinkedHashMap<>();
+        for (Week20Pairing.Seed seed : _events.standings(eventId))
+            records.put(seed.playerId(), new int[]{seed.wins(), seed.losses()});
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int number = 0;
+        for (EventParticipant participant : _events.participants(eventId)) {
+            number++;
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("seatId", participant.id());
+            row.put("number", number);
+            row.put("name", seatName(eventId, participant.id(), names));
+            row.put("account", participant.playerId() == null ? null : names.get(participant.playerId()));
+            row.put("placeholder", participant.playerId() == null);
+            row.put("withdrawn", participant.status() == com.gempukku.swccgo.lrevent.ParticipantStatus.WITHDRAWN);
+            int[] record = records.getOrDefault(participant.id(), new int[2]);
+            row.put("wins", record[0]);
+            row.put("losses", record[1]);
+            int left = 0;
+            for (EventPairing pairing : _events.pairings(eventId)) {
+                if (pairing.state() == com.gempukku.swccgo.lrevent.PairingState.PUBLISHED
+                        && (pairing.playerA() == participant.id() || pairing.playerB() == participant.id()))
+                    left++;
+            }
+            row.put("gamesLeft", left);
+            if (director) {
+                List<Map<String, Object>> history = new ArrayList<>();
+                for (com.gempukku.swccgo.lrevent.EventAudit audit : _events.seatHistory(eventId, participant.id())) {
+                    Map<String, Object> line = new LinkedHashMap<>();
+                    line.put("at", audit.at());
+                    line.put("actor", audit.actor());
+                    line.put("action", audit.action());
+                    line.put("from", audit.beforeJson());
+                    line.put("to", audit.afterJson() != null ? audit.afterJson()
+                            : participant.playerId() != null ? names.get(participant.playerId()) : "");
+                    line.put("note", audit.note());
+                    history.add(line);
+                }
+                row.put("history", history);
+            }
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /** GET /lr-event/{id}/accounts?q=name: the exact GEMP account, if any, and close matches. Directors only. */
+    private void accountSearch(int eventId, HttpRequest request, ResponseWriter responseWriter) throws HttpProcessingException {
+        Player viewer = viewerOrNull(request);
+        if (viewer == null || !_events.isDirector(eventId, viewer.getName()))
+            throw new HttpProcessingException(403);
+        String q = query(request, "q");
+        Map<String, Object> body = new LinkedHashMap<>();
+        if (q == null || q.trim().length() < 2) {
+            body.put("exact", null);
+            body.put("matches", new ArrayList<>());
+            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+            return;
+        }
+        q = q.trim();
+        Player exact = _playerDao.getPlayer(q);
+        body.put("exact", exact == null ? null : accountRow(exact.getName(), exact.getId()));
+        List<Map<String, Object>> matches = new ArrayList<>();
+        for (String candidate : com.gempukku.swccgo.lrevent.NameMatch.close(q, prefixCandidates(q), 5)) {
+            if (exact != null && candidate.equals(exact.getName()))
+                continue;
+            Player player = _playerDao.getPlayer(candidate);
+            if (player != null)
+                matches.add(accountRow(player.getName(), player.getId()));
+        }
+        body.put("matches", matches);
+        responseWriter.writeJsonResponse(JSON.toJSONString(body));
+    }
+
+    private java.util.Set<String> prefixCandidates(String q) {
+        java.util.Set<String> found = new java.util.LinkedHashSet<>();
+        java.util.Set<String> prefixes = new java.util.LinkedHashSet<>();
+        for (String word : q.split("[\\s_.-]+")) {
+            if (word.length() >= 2)
+                prefixes.add(word.substring(0, Math.min(3, word.length())));
+        }
+        String squashed = q.replaceAll("[^A-Za-z0-9]", "");
+        if (squashed.length() >= 2)
+            prefixes.add(squashed.substring(0, Math.min(3, squashed.length())));
+        for (String prefix : prefixes)
+            found.addAll(_playerDao.findPlayerNamesByPrefix(prefix, 300));
+        return found;
+    }
+
+    /** One account in a search result, and the league it already plays in, if any. */
+    private Map<String, Object> accountRow(String name, int accountId) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("name", name);
+        String league = null;
+        for (LongRunningEvent event : _events.events()) {
+            Integer seat = _events.seatOf(event.id(), accountId);
+            if (seat != null && _events.seatById(event.id(), seat).status() == com.gempukku.swccgo.lrevent.ParticipantStatus.ACTIVE)
+                league = event.name();
+        }
+        row.put("league", league);
+        return row;
+    }
+
+    private static Integer accountSearchEvent(String uri) {
+        if (uri == null || !uri.startsWith("/") || !uri.endsWith("/accounts"))
+            return null;
+        try {
+            return Integer.valueOf(uri.substring(1, uri.length() - "/accounts".length()));
+        } catch (NumberFormatException ex) {
+            return null;
         }
     }
 

@@ -19,7 +19,9 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
     /** Existing Play and Test tables were created before seats could be placeholders. */
     private static final String[] ALTER = {
             "ALTER TABLE lr_participant MODIFY player_id INT(11) NULL",
-            "ALTER TABLE lr_participant ADD COLUMN label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL"
+            "ALTER TABLE lr_participant ADD COLUMN label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL",
+            "ALTER TABLE lr_audit ADD COLUMN seat_id INT(11) NULL",
+            "ALTER TABLE lr_audit ADD COLUMN note VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL"
     };
 
     private static final String[] CREATE = {
@@ -282,7 +284,7 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
 
     @Override
     public int insertAudit(EventAudit audit) {
-        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json) VALUES (?,?,?,?,?,?)",
+        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json, seat_id, note) VALUES (?,?,?,?,?,?,?,?)",
                 statement -> {
                     statement.setInt(1, audit.eventId());
                     statement.setString(2, audit.actor());
@@ -290,17 +292,27 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     statement.setString(4, audit.action());
                     statement.setString(5, audit.beforeJson());
                     statement.setString(6, audit.afterJson());
+                    if (audit.seatId() == null)
+                        statement.setNull(7, java.sql.Types.INTEGER);
+                    else
+                        statement.setInt(7, audit.seatId());
+                    statement.setString(8, audit.note());
                 });
     }
 
     @Override
     public List<EventAudit> listAudit(int eventId) {
-        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json FROM lr_audit WHERE event_id=? ORDER BY id",
+        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json, seat_id, note FROM lr_audit WHERE event_id=? ORDER BY id",
                 statement -> statement.setInt(1, eventId),
-                results -> new EventAudit(
-                        results.getInt("id"), results.getInt("event_id"), results.getString("actor"),
-                        results.getLong("at_time"), results.getString("action"),
-                        results.getString("before_json"), results.getString("after_json")));
+                results -> {
+                    int seat = results.getInt("seat_id");
+                    Integer seatId = results.wasNull() ? null : seat;
+                    return new EventAudit(
+                            results.getInt("id"), results.getInt("event_id"), results.getString("actor"),
+                            results.getLong("at_time"), results.getString("action"),
+                            results.getString("before_json"), results.getString("after_json"),
+                            seatId, results.getString("note"));
+                });
     }
 
     @Override

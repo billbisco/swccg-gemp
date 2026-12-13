@@ -108,8 +108,10 @@ var ChampionshipUI = Class.extend({
                 .append($("<td></td>").text(row.extensions)));
         });
         box.append($("<h3></h3>").text("Standings")).append(standings);
-        if (body.director)
+        if (body.director) {
+            box.append(LeagueRoster.panel(this.server, this.eventId, body, function () { that.open(that.eventId); }));
             box.append(this.directorPanel(body));
+        }
         if (body.league === "Challenger League")
             box.append(this.formatPanel(body));
 
@@ -144,7 +146,7 @@ var ChampionshipUI = Class.extend({
                 cell.append(play).append(" ");
             }
             if (game.ready === false)
-                cell.append("No account yet ");
+                cell.append("Waiting for a GEMP account ");
             if (game.tableOpen)
                 cell.append("Table open ");
             if (body.director && game.state !== "VOID")
@@ -176,13 +178,6 @@ var ChampionshipUI = Class.extend({
         var drop = $("<button type='button'>Drop</button>");
         drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
         panel.append(dropName).append(drop);
-        var seatInput = $("<input type='text' size='12' placeholder='Seat'>");
-        var accountInput = $("<input type='text' size='16' placeholder='Account'>");
-        var attach = $("<button type='button'>Attach account</button>");
-        attach.bind("click", function () {
-            that.direct({action: "bind", seat: seatInput.val(), player: accountInput.val()}, note);
-        });
-        panel.append($("<p></p>").append(seatInput).append(accountInput).append(attach));
         if (body.league === "Challenger League") {
             var addName = $("<input type='text' size='16' placeholder='Add a player'>");
             var add = $("<button type='button'>Add to Challenger</button>");
