@@ -100,6 +100,8 @@ public class SabaccTableGameProcess implements GameProcess {
 
     private void chooseOrSkipPuntersCharacter(SwccgGame game) {
         _step = Step.SEAT_PUNTER;
+        if (!_table.isPunterSeatsCharacter())
+            return;
         GameState gameState = game.getGameState();
         // One of each character (three Jawas are offered once)
         List<PhysicalCard> characters = new ArrayList<>();

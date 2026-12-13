@@ -4,8 +4,8 @@ package com.gempukku.swccgo.logic.sabacc;
  * Settings for a game played as a sabacc table (swccg-guild/work#89) rather than a normal game of the card game.
  *
  * <p>Each player brings a deck. The dealer's deck sets the table: its sabacc Interrupt is the rule card (which kind of
- * sabacc is played), its first site is laid on the table, and its dealer character sits there. The punter may seat
- * one character of their own. Then hands are played one after another with the game engine's own sabacc
+ * sabacc is played), its first site is laid on the table, and its dealer character sits there. The punter plays as
+ * themselves (seating a character of their own is optional, off by default). Then hands are played one after another with the game engine's own sabacc
  * ({@link com.gempukku.swccgo.logic.effects.PlaySabaccEffect}): the punter bets before each hand, the punter draws
  * first and the dealer draws last, wild and clone cards follow the Interrupt, and the bet is settled by the
  * {@link SabaccTableListener}. Each player's Used Pile is shuffled back into their Reserve Deck (the shoe) when the
@@ -25,6 +25,7 @@ public class SabaccTable {
     private SabaccVariant _playedVariant;
     private String _dealerCharacterTitle;
     private String _lairBlueprintId;
+    private boolean _punterSeatsCharacter;
 
     /**
      * @param dealerPlayerId    the player who deals (the AI dealer, or the table's host)
@@ -80,6 +81,17 @@ public class SabaccTable {
 
     public SabaccTable withLair(String blueprintId) {
         _lairBlueprintId = blueprintId;
+        return this;
+    }
+
+    /** True to let the punter seat a character of their own at the table. Off: the punter plays as themselves,
+     *  facing the dealer (swccg-guild/work#89). */
+    public boolean isPunterSeatsCharacter() {
+        return _punterSeatsCharacter;
+    }
+
+    public SabaccTable withPunterSeatingCharacter(boolean punterSeatsCharacter) {
+        _punterSeatsCharacter = punterSeatsCharacter;
         return this;
     }
 
