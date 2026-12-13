@@ -49,6 +49,8 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     // Sabacc table mode (swccg-guild/work#89): no stakes cards change hands; the table settles the bet instead.
     private Consumer<SabaccHandResult> _tableHandListener;
     private String _handWinner;
+    private List<SabaccShownCard> _shownPlayers;
+    private List<SabaccShownCard> _shownOpponents;
     private boolean _handPerfect;
     private boolean _handWinsDouble;
     private boolean _handClone;
@@ -304,6 +306,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                                 gameState.sendMessage(winner + " 'wins double' with a perfect sabacc!");
                                                 noteSabacc(game, winner, true, false);
                                                 _handWinner = winner;
+                                                if (_tableHandListener != null) {
+                                                    _shownPlayers = shown(game, _playerId);
+                                                    _shownOpponents = shown(game, _opponent);
+                                                }
                                                 _handPerfect = true;
                                                 _handWinsDouble = true;
 
@@ -491,6 +497,12 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         }
                         // Otherwise sabacc game ends in tie
 
+                        // A sabacc table shows the revealed hands after they go back to the Used Piles
+                        if (_tableHandListener != null) {
+                            _shownPlayers = shown(game, _playerId);
+                            _shownOpponents = shown(game, _opponent);
+                        }
+
                         if (winningPlayer != null) {
                             if (winningPlayer.equals(_playerId)) {
 
@@ -567,7 +579,8 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             Float playersTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_playerId) : null;
                                             Float opponentsTotal = sabaccState != null ? sabaccState.getFinalSabaccTotal(_opponent) : null;
                                             result = new SabaccHandResult(_sabaccInitiated, _handWinner, _handPerfect, _handWinsDouble, _handClone,
-                                                    _playerId, playersTotal, _opponent, opponentsTotal, shown(game, _playerId), shown(game, _opponent));
+                                                    _playerId, playersTotal, _opponent, opponentsTotal, _shownPlayers != null ? _shownPlayers : shown(game, _playerId),
+                                                    _shownOpponents != null ? _shownOpponents : shown(game, _opponent));
                                         }
                                         gameState.endSabacc();
                                         if (result != null)

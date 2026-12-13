@@ -95,11 +95,11 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-panel-actions { display: flex; gap: 10px; }
 
 /* your hand medallion */
-.sb-medallion { position: absolute; left: 318px; top: 742px; width: 120px; height: 120px; border-radius: 60px; background: radial-gradient(circle, #2b1d0e, #120b05);
+.sb-medallion { position: absolute; left: 382px; top: 742px; width: 120px; height: 120px; border-radius: 60px; background: radial-gradient(circle, #2b1d0e, #120b05);
     border: 3px solid #e2b15a; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
 .sb-medallion-label { font: 600 10px Inter, sans-serif; color: #d6cbb3; letter-spacing: 1px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-medallion-total { font: 700 30px Cinzel, serif; color: #e2b15a; line-height: 1.1; }
-.sb-medallion-note { position: absolute; left: 268px; top: 868px; width: 220px; text-align: center; font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
+.sb-medallion-note { position: absolute; left: 332px; top: 868px; width: 220px; text-align: center; font: 500 12px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 4px #000; }
 
 /* controls */
 .sb-controls { position: absolute; right: 28px; bottom: 26px; width: 420px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
@@ -118,7 +118,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-generic { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 
 /* chat */
-.sb-chat { position: absolute; left: 24px; top: 600px; width: 340px; height: 276px; display: flex; flex-direction: column; border-radius: 12px;
+.sb-chat { position: absolute; left: 24px; top: 600px; width: 330px; height: 276px; display: flex; flex-direction: column; border-radius: 12px;
     background: rgba(8,6,4,0.76); border: 1px solid rgba(226,177,90,0.35); overflow: hidden; z-index: 4; }
 .sb-chat-hidden { height: 44px; }
 .sb-chat-hidden .sb-chat-body { display: none; }
@@ -142,3 +142,4 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-closed-title { font: 700 30px Cinzel, serif; color: #e2b15a; }
 .sb-closed-line { font: 500 16px Inter, sans-serif; color: #f3ecdc; }
 .sb-toast { position: absolute; right: 30px; bottom: 170px; padding: 10px 16px; border-radius: 8px; background: rgba(12,9,5,0.92); border: 1px solid #c0624a; color: #ffcfc4; font: 600 14px Inter, sans-serif; z-index: 10; }
+.sbTableMessage .sb-table-line, .sb-table-line { color: #f3d28f; }

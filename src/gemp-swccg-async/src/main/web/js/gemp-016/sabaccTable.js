@@ -50,6 +50,33 @@ var SabaccTablePage = (function () {
         var root = xml && xml.documentElement;
         if (root && root.getAttribute("cn"))
             this.channelNumber = root.getAttribute("cn");
+        if (root)
+            this.tableLines(root);
+    };
+
+    // The table's own lines (hands, results, what the dealer says) come with the game, not the chat: put the
+    // ones that matter into the chat box, so everyone at the table and watching reads them there
+    SabaccTablePage.prototype.tableLines = function (root) {
+        var events = root.getElementsByTagName("ge");
+        var pending = this.pendingLines || [];
+        for (var i = 0; i < events.length; i++) {
+            if (events[i].getAttribute("type") !== "M")
+                continue;
+            var text = $("<div></div>").html(events[i].getAttribute("message") || "").text();
+            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table/.test(text)
+                    && !/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
+                pending.push(text);
+        }
+        this.pendingLines = pending;
+        this.flushLines();
+    };
+
+    SabaccTablePage.prototype.flushLines = function () {
+        if (!this.chatBox || !this.pendingLines)
+            return;
+        for (var i = 0; i < this.pendingLines.length; i++)
+            this.chatBox.appendMessage($("<span class='sb-table-line'></span>").text(this.pendingLines[i]).wrap("<div></div>").parent().html(), "sbTableMessage");
+        this.pendingLines = [];
     };
 
     SabaccTablePage.prototype.poll = function () {
@@ -276,9 +303,9 @@ var SabaccTablePage = (function () {
         else {
             centre.append(this.rulesCard(v));
             if (v.bet && v.handInProgress)
-                centre.append(this.pot(v.bet + " " + v.currency));
+                centre.append(this.pot(this.money(v.bet, v.currency)));
             else if (v.role === "punter" && decision && decision.text.indexOf(BET_TEXT) >= 0)
-                centre.append(this.pot("Your bet: " + (this.betDraft || this.defaultBet(decision)) + " " + v.currency));
+                centre.append(this.pot("Your bet: " + this.money(this.betDraft || this.defaultBet(decision), v.currency)));
             centre.append(this.shoe(v));
         }
     };
@@ -616,7 +643,10 @@ var SabaccTablePage = (function () {
 
     SabaccTablePage.prototype.money = function (amount, currency) {
         var n = Number(amount || 0);
-        return n.toLocaleString() + " " + (currency || "credits");
+        var unit = currency || "credits";
+        if (Math.abs(n) === 1)
+            unit = unit.replace(/s$/, "");
+        return n.toLocaleString() + " " + unit;
     };
 
     // ---- the dealer's lines
@@ -680,6 +710,7 @@ var SabaccTablePage = (function () {
         this.chatBox = new ChatBoxUI("Game" + this.gameId, $("#chatBox"), GEMP_SERVER, false, playerListener, false, false, [], false);
         this.chatBox.chatUpdateInterval = 3000;
         this.chatBox.beginGameChat();
+        this.flushLines();
     };
 
     SabaccTablePage.prototype.drawOptions = function () {
