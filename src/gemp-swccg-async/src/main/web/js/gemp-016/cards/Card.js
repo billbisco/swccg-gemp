@@ -151,6 +151,16 @@ class Card {
         }
     }
 
+    // LOTR GEMP shows "Go to Wiki Page" from CardInfoDialog. SWCCG pages are titled
+    // by the card name, so the link uses the blueprint title sent with the card.
+    getWikiLink() {
+        return "https://swccg.com/wiki/index.php?title=" + encodeURIComponent(this.cardTitle);
+    }
+
+    hasWikiInfo() {
+        return this.cardTitle != null && this.cardTitle.length > 0;
+    }
+
     flipOverCard() {
         this.bareBlueprint = Card.getBackSideBlueprintId(this.bareBlueprint);
         var tempText = this.testingText;
