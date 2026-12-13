@@ -2834,6 +2834,11 @@ var GempSwccgGameUI = Class.extend({
             val = parseInt(defaultValue);
 
         var that = this;
+        // swccg-guild/work#89: a sabacc bet gets a box to type in and quick bets
+        if (this.sabaccTable && !this.replayMode && text && text.indexOf("choose your bet") >= 0) {
+            this.sabaccBetDecision(id, text, parseInt(min), parseInt(max), val);
+            return;
+        }
         this.smallDialog
             .html(text + "<br /><input id='integerDecision' type='text' value='0'>");
 
@@ -2861,6 +2866,54 @@ var GempSwccgGameUI = Class.extend({
             backColor: "#000000"
         });
 
+        this.smallDialog.dialog("open");
+        $('.ui-dialog :button').blur();
+    },
+
+    sabaccBetDecision: function (id, text, min, max, val) {
+        var that = this;
+        var balance = max;
+        var least = 1;
+        var m = /\((\d+) to (\d+)/.exec(text);
+        if (m) {
+            least = parseInt(m[1]);
+            balance = parseInt(m[2]);
+        }
+        var last = this.sabaccLastBet || least;
+        var box = $("<input type='number' class='sabacc-bet-box'/>").attr({min: least, max: balance}).val(Math.min(Math.max(last, least), balance));
+        var quick = $("<div class='sabacc-quick-bets'></div>");
+        var amounts = [[least, "Min"], [5, "5"], [10, "10"], [25, "25"], [Math.floor(balance / 2), "Half"], [balance, "All"]];
+        var seen = {};
+        for (var i = 0; i < amounts.length; i++) {
+            var amount = amounts[i][0];
+            if (amount < least || amount > balance || seen[amount])
+                continue;
+            seen[amount] = true;
+            (function (amount, label) {
+                quick.append($("<button type='button'></button>").text(label === String(amount) ? label : label + " (" + amount + ")")
+                    .bind("click", function () { box.val(amount); }));
+            })(amount, amounts[i][1]);
+        }
+        this.smallDialog.html("").append($("<div></div>").text(text.replace(/, or 0 to leave the table/, ""))).append(quick).append(box);
+        var error = $("<div class='sabacc-bet-error'></div>");
+        this.smallDialog.append(error);
+        this.smallDialog.dialog("option", "buttons", {
+            "Leave table": function () {
+                $(this).dialog("close");
+                that.decisionFunction(id, "0");
+            },
+            "Bet": function () {
+                var bet = parseInt(box.val(), 10);
+                if (isNaN(bet) || bet < least || bet > balance) {
+                    error.text("Bet from " + least + " to " + balance + ".");
+                    return;
+                }
+                that.sabaccLastBet = bet;
+                $(this).dialog("close");
+                that.decisionFunction(id, String(bet));
+            }
+        });
+        this.playSound(this.awaitActionSound);
         this.smallDialog.dialog("open");
         $('.ui-dialog :button').blur();
     },
