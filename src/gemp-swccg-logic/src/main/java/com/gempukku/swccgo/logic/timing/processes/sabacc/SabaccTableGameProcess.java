@@ -130,8 +130,17 @@ public class SabaccTableGameProcess implements GameProcess {
         _table.setPlayedVariant(_variant);
         moveCard(gameState, _sabaccInterrupt, Zone.SIDE_OF_TABLE_NOT_IN_PLAY);
 
-        // The dealer's lair: the first site in the dealer's deck
-        PhysicalCard lair = _lair = first(Filters.filter(gameState.getReserveDeck(_dealer), game, Filters.site));
+        // The dealer's lair: the table's lair site, otherwise the first site in the dealer's deck
+        PhysicalCard lair = null;
+        if (_table.getLairBlueprintId() != null)
+            for (PhysicalCard card : gameState.getReserveDeck(_dealer))
+                if (_table.getLairBlueprintId().equals(card.getBlueprintId(true))) {
+                    lair = card;
+                    break;
+                }
+        if (lair == null)
+            lair = first(Filters.filter(gameState.getReserveDeck(_dealer), game, Filters.site));
+        _lair = lair;
         if (lair != null) {
             gameState.removeCardsFromZone(List.of(lair));
             List<LocationPlacement> placements = gameState.getLocationPlacement(game, lair, null, null);

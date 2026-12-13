@@ -628,9 +628,6 @@ public class HallServer extends AbstractServer {
         }
     }
 
-    /** The player id of the sabacc dealer at every sabacc table (an AI seat, not an account). */
-    public static final String SABACC_DEALER_ID = "SabaccDealer";
-
     /**
      * Opens a sabacc table (swccg-guild/work#89): a GEMP game in which the AI dealer deals hands of sabacc on the game
      * engine, others may watch and chat unless the table is private, and each hand is bet in silver or for-fun points.
@@ -673,24 +670,25 @@ public class HallServer extends AbstractServer {
         if (bank.balance(player.getName()) < 1)
             throw new HallException("You have no silver to bet. Play for fun instead.");
 
+        final String dealerSeat = dealer.getSeatId();
         _hallDataAccessLock.writeLock().lock();
         try {
             verifyNotExceedingMaxTables(player, true);
             SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
                     new SwccgGameParticipant(player.getName(), puntersDeck),
-                    new SwccgGameParticipant(SABACC_DEALER_ID, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+                    new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
             SwccgFormat format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
                     + (forFun ? " (for fun)" : " (silver)") + (fairDecks ? ", fair decks" : "");
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    SABACC_DEALER_ID, dealer.getVariant(), !fairDecks, 1, bank, 0).withDealerCharacter(dealer.getName());
+                    dealerSeat, dealer.getVariant(), !fairDecks, 1, bank, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
-                    !isPrivate, true, true, true, false, 600, 60, isPrivate, SABACC_DEALER_ID, null, null, false,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
                         mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate));
-                        AiRegistry.register(mediator.getGameId(), SABACC_DEALER_ID, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
                     });
             hallChanged();
             return gameId;
@@ -711,7 +709,7 @@ public class HallServer extends AbstractServer {
             default: room = "cloud"; break;
         }
         Map<String, Object> info = new LinkedHashMap<String, Object>();
-        info.put("dealerId", SABACC_DEALER_ID);
+        info.put("dealerId", dealer.getSeatId());
         info.put("dealer", dealer.getName());
         info.put("dealerSide", dealer.getSide());
         info.put("variant", dealer.getVariant().getName());

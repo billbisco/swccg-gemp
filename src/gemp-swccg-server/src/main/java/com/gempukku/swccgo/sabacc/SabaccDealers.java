@@ -24,14 +24,16 @@ public final class SabaccDealers {
         private final String _side;
         private final SabaccVariant _variant;
         private final String _art;
+        private final String _lair;
         private final List<String> _cards;
 
-        Dealer(String id, String name, String side, SabaccVariant variant, String art, List<String> cards) {
+        Dealer(String id, String name, String side, SabaccVariant variant, String art, String lair, List<String> cards) {
             _id = id;
             _name = name;
             _side = side;
             _variant = variant;
             _art = art;
+            _lair = lair;
             _cards = Collections.unmodifiableList(cards);
         }
 
@@ -57,6 +59,16 @@ public final class SabaccDealers {
         /** The dealer's picture in /gemp-swccg/images/sabacc/ (also the lair background's key). */
         public String getArt() {
             return _art;
+        }
+
+        /** The dealer's seat at a table, a bot name like the Hall's bots: "~Rkik_Dnec", "~Lando_Calrissian". */
+        public String getSeatId() {
+            return "~" + _name.replaceAll("[^A-Za-z0-9 ]", "").trim().replaceAll("\\s+", "_");
+        }
+
+        /** The blueprint ID of the dealer's lair, the site laid on the table. */
+        public String getLair() {
+            return _lair;
         }
 
         public List<String> getCards() {
@@ -105,7 +117,7 @@ public final class SabaccDealers {
                 for (Object card : deck.getJSONArray("cards"))
                     cards.add((String) card);
                 Dealer dealer = new Dealer(deck.getString("id"), deck.getString("dealer"), deck.getString("side"),
-                        SabaccVariant.forName(deck.getString("variant")), deck.getString("art"), cards);
+                        SabaccVariant.forName(deck.getString("variant")), deck.getString("art"), deck.getString("lair"), cards);
                 dealers.put(dealer.getId(), dealer);
             }
         } catch (IOException e) {

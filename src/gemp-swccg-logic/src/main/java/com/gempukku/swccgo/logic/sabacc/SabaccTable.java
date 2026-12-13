@@ -24,6 +24,7 @@ public class SabaccTable {
     private final int _maxHands;
     private SabaccVariant _playedVariant;
     private String _dealerCharacterTitle;
+    private String _lairBlueprintId;
 
     /**
      * @param dealerPlayerId    the player who deals (the AI dealer, or the table's host)
@@ -69,6 +70,16 @@ public class SabaccTable {
 
     public SabaccTable withDealerCharacter(String title) {
         _dealerCharacterTitle = title;
+        return this;
+    }
+
+    /** The blueprint of the dealer's lair (the site laid on the table), or null for the first site in the deck. */
+    public String getLairBlueprintId() {
+        return _lairBlueprintId;
+    }
+
+    public SabaccTable withLair(String blueprintId) {
+        _lairBlueprintId = blueprintId;
         return this;
     }
 

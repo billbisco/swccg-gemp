@@ -6,6 +6,7 @@
    "dealer": "R'kik D'nec",
    "side": "LIGHT",
    "variant": "Dune Sea",
+   "lair": "1_130",
    "art": "rkik.png",
    "cards": [
     "1_130",
@@ -75,6 +76,7 @@
    "dealer": "Iasa",
    "side": "DARK",
    "variant": "Dune Sea",
+   "lair": "7_293",
    "art": "iasa.png",
    "cards": [
     "1_292",
@@ -144,6 +146,7 @@
    "dealer": "Sergeant Doallyn",
    "side": "LIGHT",
    "variant": "Jabba's Palace",
+   "lair": "6_81",
    "art": "doallyn.png",
    "cards": [
     "7_131",
@@ -213,6 +216,7 @@
    "dealer": "Vedain",
    "side": "DARK",
    "variant": "Jabba's Palace",
+   "lair": "6_166",
    "art": "vedain.png",
    "cards": [
     "6_171",
@@ -282,6 +286,7 @@
    "dealer": "Sergeant Hollis",
    "side": "LIGHT",
    "variant": "Trooper",
+   "lair": "3_58",
    "art": "hollis.png",
    "cards": [
     "3_58",
@@ -351,6 +356,7 @@
    "dealer": "Trooper Davin Felth",
    "side": "DARK",
    "variant": "Trooper",
+   "lair": "1_286",
    "art": "felth.png",
    "cards": [
     "1_286",
@@ -420,6 +426,7 @@
    "dealer": "Lando Calrissian",
    "side": "LIGHT",
    "variant": "Cloud City",
+   "lair": "7_111",
    "art": "lando-light.png",
    "cards": [
     "7_111",
@@ -489,6 +496,7 @@
    "dealer": "Lando Calrissian",
    "side": "DARK",
    "variant": "Cloud City",
+   "lair": "7_269",
    "art": "lando-dark.png",
    "cards": [
     "7_269",

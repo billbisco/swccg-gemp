@@ -152,7 +152,7 @@ public class SabaccTableTests {
             clocks.put(PUNTER, 0);
             game = new DefaultSwccgGame(FORMATS.getFormat("open"), decks, feedback, LIBRARY, clocks, false);
             feedback.setGame(game);
-            game.setSabaccTable(new SabaccTable(DEALER, null, wildAndClone, 1, bank, maxHands).withDealerCharacter(dealersDeck.getString("dealer")));
+            game.setSabaccTable(new SabaccTable(DEALER, null, wildAndClone, 1, bank, maxHands).withDealerCharacter(dealersDeck.getString("dealer")).withLair(dealersDeck.getString("lair")));
             if (!deferStart)
                 game.startGame();
         }
@@ -239,6 +239,8 @@ public class SabaccTableTests {
             assertEquals(id + ": dealer's shoe keeps its cards", 60 - setAside(table, DEALER), table.cardsInPlayAndPiles(DEALER));
             assertEquals(id + ": punter's shoe keeps its cards", 60 - setAside(table, PUNTER), table.cardsInPlayAndPiles(PUNTER));
             assertNotNull(table.game.getWinner());
+            assertTrue(id + ": the dealer's lair is on the table", table.game.getGameState().getAllPermanentCards().stream()
+                    .anyMatch(c -> c.getZone() == Zone.LOCATIONS && c.getBlueprintId(true).equals(dealersDeck.getString("lair"))));
             bot.decisionTexts.forEach((k, v) -> allDecisions.merge(k, v, Integer::sum));
         }
         allDecisions.forEach((k, v) -> System.out.println("DECISION " + v + " x " + k));
