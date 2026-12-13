@@ -37,6 +37,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final ReplayRequestHandler _replayRequestHandler;
     private final GameHistoryRequestHandler _gameHistoryRequestHandler;
     private final AchievementsRequestHandler _achievementsRequestHandler;
+    private final SabaccRequestHandler _sabaccRequestHandler;
     private final LongRunningEventRequestHandler _lrEventRequestHandler;
     private final CalendarRequestHandler _calendarRequestHandler;
     private final EventHistoryRequestHandler _eventHistoryRequestHandler;
@@ -85,6 +86,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _replayRequestHandler = new ReplayRequestHandler(context);
         _gameHistoryRequestHandler = new GameHistoryRequestHandler(context);
         _achievementsRequestHandler = new AchievementsRequestHandler(context);
+        _sabaccRequestHandler = new SabaccRequestHandler(context);
         _lrEventRequestHandler = new LongRunningEventRequestHandler(context);
         _calendarRequestHandler = new CalendarRequestHandler(context);
         _eventHistoryRequestHandler = new EventHistoryRequestHandler(context);
@@ -236,6 +238,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "lr-event")) {
                 _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "sabacc")) {
+                _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "achievements")) {
                 _achievementsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "achievements".length()), request,
