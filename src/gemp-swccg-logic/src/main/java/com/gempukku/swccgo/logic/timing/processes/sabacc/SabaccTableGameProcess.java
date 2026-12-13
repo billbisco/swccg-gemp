@@ -101,7 +101,12 @@ public class SabaccTableGameProcess implements GameProcess {
     private void chooseOrSkipPuntersCharacter(SwccgGame game) {
         _step = Step.SEAT_PUNTER;
         GameState gameState = game.getGameState();
-        List<PhysicalCard> characters = new ArrayList<>(Filters.filter(gameState.getReserveDeck(_punter), game, Filters.character));
+        // One of each character (three Jawas are offered once)
+        List<PhysicalCard> characters = new ArrayList<>();
+        java.util.Set<String> titles = new java.util.HashSet<>();
+        for (PhysicalCard card : Filters.filter(gameState.getReserveDeck(_punter), game, Filters.character))
+            if (titles.add(card.getBlueprint().getTitle()))
+                characters.add(card);
         if (characters.isEmpty())
             return;
         game.getUserFeedback().sendAwaitingDecision(_punter,
@@ -269,7 +274,7 @@ public class SabaccTableGameProcess implements GameProcess {
         int net = _punterBalance - _punterStartingBalance;
         String currency = _table.getListener().currency();
         String summary = "Sabacc table closes after " + _handNumber + " hand" + GameUtils.s(_handNumber) + " (" + reason + "). "
-                + _punter + (net >= 0 ? " is up " + net : " is down " + (-net)) + " " + currency + ".";
+                + _punter + (net > 0 ? " is up " + net + " " + currency : net < 0 ? " is down " + (-net) + " " + currency : " breaks even") + ".";
         // Whoever is ahead is recorded as the game's winner
         game.endSabaccTable(net > 0 ? _punter : _dealer, summary);
     }
