@@ -268,10 +268,12 @@ LeagueUI.prototype.leaguePanel = function (body) {
     var games = body.games || [];
     var who = $("<select></select>");
     var me = body.you || "";
+    that.placeholders = LeagueRoster.placeholderNames(body);
     who.append($("<option></option>").attr("value", "all").text("Everyone"));
     $.each(body.players || [], function (i, player) {
         var name = player.name || player;
-        var option = $("<option></option>").attr("value", name).text(name + (name === me ? " (you)" : ""));
+        var option = $("<option></option>").attr("value", name)
+            .text(name + (name === me ? " (you)" : "") + (that.placeholders[name] ? " (no GEMP account yet)" : ""));
         if (name === me)
             option.attr("selected", "selected");
         who.append(option);
@@ -305,6 +307,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
 
 LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summary) {
     var personal = who && who !== "all";
+    var placeholders = this.placeholders || {};
     var filtered = [];
     var i;
     for (i = 0; i < games.length; i++) {
@@ -346,6 +349,8 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         } else {
             nameCell.text(name);
         }
+        if (placeholders[name])
+            nameCell.append($("<br>")).append($("<span></span>").css({color: "#fcd34d", fontSize: "85%"}).text("no GEMP account yet"));
         var sideCell = $("<td></td>").text(side);
         var resultCell = $("<td></td>");
         if (!played) {
@@ -512,6 +517,8 @@ LeagueDirectorUI.prototype.show = function (body) {
     var note = $("<p class='league-note'></p>");
     root.append(note);
     if (body.director) {
+        var director = this;
+        root.append(LeagueRoster.panel(this.server, this.eventId, body, function () { director.load(); }));
         root.append(this.directorPanel(body, note));
         root.append(this.formatPanel(body, note));
     } else {
@@ -541,13 +548,6 @@ LeagueDirectorUI.prototype.directorPanel = function (body, note) {
     var drop = $("<button type='button'>Drop</button>");
     drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
     panel.append(dropName).append(drop);
-    var seatInput = $("<input type='text' size='12' placeholder='Seat'>");
-    var accountInput = $("<input type='text' size='16' placeholder='Account'>");
-    var attach = $("<button type='button'>Attach account</button>");
-    attach.bind("click", function () {
-        that.direct({action: "bind", seat: seatInput.val(), player: accountInput.val()}, note);
-    });
-    panel.append($("<p></p>").append(seatInput).append(accountInput).append(attach));
     if (body.league === "Challenger League") {
         var addName = $("<input type='text' size='16' placeholder='Add a player'>");
         var add = $("<button type='button'>Add to Challenger</button>");
@@ -678,4 +678,228 @@ LeagueDirectorUI.prototype.direct = function (fields, note) {
                 note.text("That could not be saved.");
         }
     });
+};
+
+/**
+ * The director's roster (swccg-guild/work#1431, Bill 12 Dec 2026): every seat, who is in it, and a Change
+ * button. A seat is a place in the schedule; its games and record stay with it whoever sits there. A name
+ * with no GEMP account is a placeholder, whose games wait until the director links an account.
+ * Used by the Events tab director view (championshipUi.js) and league-director.html. jQuery 1.6 safe.
+ */
+var LeagueRoster = {
+    amber: {background: "#3a2e0a", color: "#fcd34d"},
+
+    /** Names of seats that are placeholders, for marking them in schedules. */
+    placeholderNames: function (body) {
+        var names = {};
+        $.each((body && body.roster) || [], function (i, seat) {
+            if (seat.placeholder && !seat.withdrawn)
+                names[seat.name] = true;
+        });
+        return names;
+    },
+
+    panel: function (server, eventId, body, reload) {
+        var roster = body.roster || [];
+        var box = $("<div class='league-roster'></div>");
+        box.append($("<h3></h3>").text("Roster"));
+        var linked = 0, waiting = 0, i;
+        for (i = 0; i < roster.length; i++) {
+            if (roster[i].withdrawn)
+                continue;
+            if (roster[i].placeholder) waiting++; else linked++;
+        }
+        var summary = $("<p></p>").text(linked + " with a GEMP account");
+        if (waiting)
+            summary.append(" · ").append($("<span></span>").css(LeagueRoster.amber).css("padding", "0 6px")
+                .text(waiting + (waiting === 1 ? " placeholder" : " placeholders") + ": their games wait for an account"));
+        box.append(summary);
+        var table = $("<table class='standings'></table>");
+        var head = $("<tr></tr>")
+            .append($("<th></th>").text("Seat"))
+            .append($("<th></th>").text("Name in the league"))
+            .append($("<th></th>").text("GEMP account"))
+            .append($("<th></th>").text("Record"))
+            .append($("<th></th>").text("Games left"));
+        if (body.director)
+            head.append($("<th></th>"));
+        table.append(head);
+        var editor = $("<div class='league-roster-editor'></div>");
+        $.each(roster, function (index, seat) {
+            var row = $("<tr></tr>");
+            if (seat.placeholder && !seat.withdrawn)
+                row.css(LeagueRoster.amber);
+            row.append($("<td></td>").text(seat.number));
+            row.append($("<td></td>").text(seat.name + (seat.withdrawn ? " (withdrawn)" : "")));
+            var account = $("<td></td>");
+            if (seat.placeholder)
+                account.text("Placeholder · no account");
+            else
+                account.text("✓ " + seat.account);
+            row.append(account);
+            row.append($("<td></td>").text(seat.wins + "–" + seat.losses));
+            row.append($("<td></td>").text(seat.gamesLeft));
+            if (body.director) {
+                var cell = $("<td></td>");
+                if (!seat.withdrawn) {
+                    var change = $("<button type='button'></button>").text(seat.placeholder ? "Link account" : "Change…");
+                    change.bind("click", function () {
+                        LeagueRoster.edit(server, eventId, seat, editor, reload);
+                    });
+                    cell.append(change);
+                }
+                row.append(cell);
+            }
+            table.append(row);
+        });
+        if (!roster.length)
+            table.append($("<tr></tr>").append($("<td></td>").attr("colspan", 6).text("No seats yet.")));
+        box.append(table).append(editor);
+        return box;
+    },
+
+    edit: function (server, eventId, seat, editor, reload) {
+        var choice = null;
+        editor.empty().css({border: "1px solid #666", padding: "10px 14px", margin: "10px 0"});
+        editor.append($("<h3></h3>").text("Who plays in seat " + seat.number + "?"));
+        var now = $("<p></p>").text("Now: " + seat.name + (seat.placeholder ? " (placeholder, no GEMP account)" : " (GEMP account " + seat.account + ")"));
+        editor.append(now);
+        var inputId = "roster-name-" + seat.seatId;
+        editor.append($("<label></label>").attr("for", inputId).text("GEMP account, or a placeholder name"));
+        var input = $("<input type='text' size='28'>").attr("id", inputId).val(seat.placeholder ? seat.name : "");
+        editor.append($("<p></p>").append(input));
+        var results = $("<div></div>");
+        var preview = $("<p></p>").css("color", "#9fd49f");
+        var noteInput = $("<input type='text' size='40' placeholder='Note for the seat history (optional)'>");
+        var message = $("<p class='league-note championship-note'></p>");
+        var confirm = $("<button type='button'></button>").text("Save").attr("disabled", "disabled");
+        var cancel = $("<button type='button'>Cancel</button>");
+        editor.append(results).append(preview).append($("<p></p>").append(noteInput))
+            .append($("<p></p>").append(confirm).append(" ").append(cancel)).append(message);
+
+        function choose(next) {
+            choice = next;
+            if (!choice) {
+                preview.text("");
+                confirm.attr("disabled", "disabled").text("Save");
+                return;
+            }
+            var games = seat.gamesLeft + (seat.gamesLeft === 1 ? " game" : " games");
+            if (choice.account) {
+                var text = "Seat " + seat.number + " will be played by GEMP account " + choice.account
+                    + ". Its record (" + seat.wins + "–" + seat.losses + ") and its " + games
+                    + " left stay as they are, and the schedule and standings will show “" + choice.account
+                    + "”. “" + seat.name + "” stays in this seat's history.";
+                if (choice.league)
+                    text += " Note: " + choice.account + " is also in " + choice.league + ".";
+                preview.text(text);
+                confirm.removeAttr("disabled").text("Put " + choice.account + " in seat " + seat.number);
+            } else {
+                preview.text("Seat " + seat.number + " will be held by the placeholder “" + choice.placeholder
+                    + "”. Its record and " + games + " stay with the seat; its games wait until you link a GEMP account.");
+                confirm.removeAttr("disabled").text("Use placeholder “" + choice.placeholder + "”");
+            }
+        }
+
+        function option(label, detail, next) {
+            var button = $("<button type='button'></button>").css({display: "block", margin: "4px 0", textAlign: "left"});
+            button.text(label + (detail ? " · " + detail : ""));
+            button.bind("click", function () {
+                results.find("button").css("font-weight", "normal");
+                button.css("font-weight", "bold");
+                choose(next);
+            });
+            return button;
+        }
+
+        var timer = null;
+        function search() {
+            var typed = $.trim(input.val());
+            choose(null);
+            results.empty();
+            if (typed.length < 2)
+                return;
+            results.text("Looking up “" + typed + "”…");
+            $.ajax({
+                type: "GET",
+                url: server + "/lr-event/" + eventId + "/accounts",
+                data: {q: typed, participantId: getUrlParam("participantId")},
+                cache: false,
+                dataType: "json",
+                success: function (found) {
+                    if ($.trim(input.val()) !== typed)
+                        return;
+                    results.empty();
+                    var first = null;
+                    if (found.exact) {
+                        results.append($("<p></p>").text("GEMP account found:"));
+                        first = option(found.exact.name, found.exact.league ? "in " + found.exact.league : "",
+                            {account: found.exact.name, league: found.exact.league});
+                        results.append(first);
+                    } else {
+                        results.append($("<p></p>").text("No GEMP account is called “" + typed + "”."
+                            + ((found.matches || []).length ? " Close matches:" : "")));
+                    }
+                    if (found.exact && (found.matches || []).length)
+                        results.append($("<p></p>").text("Other close names:"));
+                    $.each(found.matches || [], function (i, match) {
+                        results.append(option(match.name, match.league ? "in " + match.league : "",
+                            {account: match.name, league: match.league}));
+                    });
+                    results.append(option("Use “" + typed + "” as a placeholder", "no GEMP account yet",
+                        {placeholder: typed}));
+                    if (first)
+                        first.click();
+                },
+                error: function () { results.text("The account lookup failed."); }
+            });
+        }
+        input.bind("keyup", function () {
+            if (timer)
+                clearTimeout(timer);
+            timer = setTimeout(search, 300);
+        });
+        confirm.bind("click", function () {
+            if (!choice)
+                return;
+            message.text("Saving…");
+            var fields = {action: "change-seat", eventId: eventId, seatId: seat.seatId, note: noteInput.val(),
+                participantId: getUrlParam("participantId")};
+            if (choice.account) fields.account = choice.account; else fields.placeholder = choice.placeholder;
+            $.ajax({
+                type: "POST",
+                url: server + "/lr-event/direct",
+                data: fields,
+                dataType: "json",
+                success: function (answer) {
+                    if (answer && answer.error)
+                        message.text(answer.error);
+                    else
+                        reload();
+                },
+                error: function () { message.text("That could not be saved."); }
+            });
+        });
+        cancel.bind("click", function () { editor.empty().css({border: "0", padding: "0"}); });
+
+        var history = seat.history || [];
+        if (history.length) {
+            editor.append($("<h4></h4>").text("Seat history"));
+            var list = $("<ul></ul>");
+            $.each(history, function (i, line) {
+                var when = new Date(line.at);
+                var date = when.toLocaleDateString ? when.toLocaleDateString() : String(when);
+                var what = line.action === "seat-added"
+                    ? "Added as " + (line.to || seat.name) + (line.note === "placeholder" ? " (placeholder)" : "")
+                    : (line.from || "?") + " → " + (line.to || "?");
+                var by = line.actor && line.actor !== "roster" ? " · by " + line.actor : "";
+                var note = line.note && line.note !== "placeholder" ? " · " + line.note : "";
+                list.append($("<li></li>").text(date + " · " + what + by + note));
+            });
+            editor.append(list);
+        }
+        if (seat.placeholder)
+            search();
+        input.focus();
+    }
 };

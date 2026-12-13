@@ -6,24 +6,41 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Wins, then losses, then player id. Week-20 games are not counted here. */
+/**
+ * The one win-loss table of a league (swccg-guild/work#1434). Every seat is listed, withdrawn
+ * seats included, and every week counts, the final week included. Seats with the same record
+ * are ordered by the event's stored random seed, as the rules call for a randomizer.
+ */
 public final class SeasonStandings {
     public static final String WEEK_20 = "week-20";
 
     private SeasonStandings() {
     }
 
-    public static List<Week20Pairing.Seed> rank(List<Integer> players, List<EventPairing> pairings) {
+    /** The table shown to players: all weeks. */
+    public static List<Week20Pairing.Seed> rank(List<Integer> seats, List<EventPairing> pairings, long seed) {
+        return rank(seats, pairings, seed, true);
+    }
+
+    /**
+     * @param countFinalWeek false only when seeding the final week itself, whose games are not
+     *                       played yet.
+     */
+    public static List<Week20Pairing.Seed> rank(List<Integer> seats, List<EventPairing> pairings, long seed,
+                                                boolean countFinalWeek) {
         Map<Integer, int[]> table = new LinkedHashMap<>();
-        if (players != null) {
-            for (Integer playerId : players) {
-                if (playerId != null)
-                    table.put(playerId, new int[4]);
+        if (seats != null) {
+            for (Integer seatId : seats) {
+                if (seatId != null)
+                    table.put(seatId, new int[4]);
             }
         }
         if (pairings != null) {
-            for (EventPairing pairing : pairings)
+            for (EventPairing pairing : pairings) {
+                if (!countFinalWeek && isFinalWeek(pairing))
+                    continue;
                 count(table, pairing);
+            }
         }
         List<Week20Pairing.Seed> seeds = new ArrayList<>();
         for (Map.Entry<Integer, int[]> entry : table.entrySet()) {
@@ -32,12 +49,24 @@ public final class SeasonStandings {
         }
         seeds.sort(Comparator.comparingInt(Week20Pairing.Seed::wins).reversed()
                 .thenComparingInt(Week20Pairing.Seed::losses)
-                .thenComparingInt(Week20Pairing.Seed::playerId));
+                .thenComparingLong(s -> tieKey(seed, s.playerId())));
         return seeds;
     }
 
+    public static boolean isFinalWeek(EventPairing pairing) {
+        return pairing != null && WEEK_20.equals(pairing.reason());
+    }
+
+    /** A fixed pseudo-random order for one event: the same seed always gives the same order. */
+    static long tieKey(long seed, int seatId) {
+        long z = seed + 0x9E3779B97F4A7C15L * (seatId + 1L);
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
     private static void count(Map<Integer, int[]> table, EventPairing pairing) {
-        if (pairing == null || pairing.state() == PairingState.VOID || WEEK_20.equals(pairing.reason()))
+        if (pairing == null || pairing.state() == PairingState.VOID)
             return;
         if (pairing.lightPlayerId() != null) {
             int light = pairing.lightPlayerId();
@@ -55,8 +84,8 @@ public final class SeasonStandings {
         add(table, loser, 1);
     }
 
-    private static void add(Map<Integer, int[]> table, int playerId, int column) {
-        int[] count = table.get(playerId);
+    private static void add(Map<Integer, int[]> table, int seatId, int column) {
+        int[] count = table.get(seatId);
         if (count != null)
             count[column]++;
     }

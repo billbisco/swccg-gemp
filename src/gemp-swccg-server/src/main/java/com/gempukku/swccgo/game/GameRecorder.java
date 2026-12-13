@@ -171,9 +171,17 @@ public class GameRecorder {
             }
 
             private void saveLeagueResult(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String winReason) {
-                if (_leagueEvents == null || mediator.getLeaguePairingId() == null || gameId <= 0
-                        || "Game cancelled due to error".equals(winReason))
+                if (_leagueEvents == null || mediator.getLeaguePairingId() == null)
                     return;
+                if (gameId <= 0 || "Game cancelled due to error".equals(winReason)) {
+                    // No result: free the pairing so the players can start it again (#1432).
+                    try {
+                        _leagueEvents.releaseTable(mediator.getLeaguePairingId(), "GEMP");
+                    } catch (RuntimeException ignored) {
+                        // Already released or no longer open.
+                    }
+                    return;
+                }
                 Integer winnerId = accountId(winnerName);
                 Integer loserId = accountId(loserName);
                 if (winnerId == null || loserId == null)

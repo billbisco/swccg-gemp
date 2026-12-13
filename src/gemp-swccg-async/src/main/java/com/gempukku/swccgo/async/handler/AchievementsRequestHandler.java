@@ -133,7 +133,9 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("rows", wallRows(page.rows()));
         body.put("prize", wallPrize(page.prize()));
-        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
+        // The same achievement id appears in several prize lists; without this, fastjson writes {"$ref": ...} for repeats.
+        responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue,
+                SerializerFeature.DisableCircularReferenceDetect));
     }
 
     private static List<Map<String, Object>> wallRows(List<TournamentAchievementWall.Row> rows) {
@@ -142,6 +144,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("id", row.id());
             one.put("name", row.name());
+            one.put("description", row.description());
             one.put("points", row.points());
             List<Map<String, Object>> earners = new ArrayList<>();
             for (TournamentAchievementWall.Earner earner : row.earners()) {
@@ -163,6 +166,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("player", row.player());
             one.put("points", row.points());
+            one.put("achievements", row.achievementIds());
             json.add(one);
         }
         return json;

@@ -16,10 +16,11 @@ public final class TournamentAchievementWall {
     public record Earner(String player, String replay, Integer pairingId, long earnedAt) {
     }
 
-    public record Row(String id, String name, int points, List<Earner> earners) {
+    public record Row(String id, String name, String description, int points, List<Earner> earners) {
     }
 
-    public record Prize(String player, int points) {
+    /** {@code achievementIds}: the achievements that scored, in catalog order. */
+    public record Prize(String player, int points, List<String> achievementIds) {
     }
 
     public record Page(List<Row> rows, List<Prize> prize) {
@@ -56,7 +57,7 @@ public final class TournamentAchievementWall {
                     earners.add(new Earner(name, replay(name, earn.recordingId()), pairing, earn.earnedAt()));
                 }
                 earners.sort(Comparator.comparingLong(Earner::earnedAt).thenComparing(earner -> earner.player() == null ? "" : earner.player()));
-                rows.add(new Row(entry.id(), entry.name(), entry.points(), List.copyOf(earners)));
+                rows.add(new Row(entry.id(), entry.name(), entry.description(), entry.points(), List.copyOf(earners)));
             }
         }
         return new Page(List.copyOf(rows), prize(entries, earns, names, challengerEvents));
@@ -84,9 +85,14 @@ public final class TournamentAchievementWall {
         List<Prize> prize = new ArrayList<>();
         for (Map.Entry<Integer, Map<String, Boolean>> player : seen.entrySet()) {
             int total = 0;
-            for (String id : player.getValue().keySet())
-                total += pointsById.getOrDefault(id, 0);
-            prize.add(new Prize(playerName(player.getKey(), names), total));
+            List<String> scored = new ArrayList<>();
+            for (String id : pointsById.keySet()) {
+                if (player.getValue().containsKey(id)) {
+                    total += pointsById.get(id);
+                    scored.add(id);
+                }
+            }
+            prize.add(new Prize(playerName(player.getKey(), names), total, List.copyOf(scored)));
         }
         prize.sort(Comparator.comparingInt(Prize::points).reversed().thenComparing(row -> row.player() == null ? "" : row.player()));
         return List.copyOf(prize);

@@ -141,13 +141,15 @@ public class LeagueScheduleTests {
         MemoryLongRunningEventRepository repository = new MemoryLongRunningEventRepository();
         LongRunningEventService service = new LongRunningEventService(repository);
         int eventId = service.createEvent("Players Championship", "", "[]", LeagueKind.CHAMPIONSHIP);
-        for (int player = 1; player <= 4; player++)
+        for (int player = 101; player <= 104; player++)
             service.addParticipant(eventId, player, null);
         service.publishChampionship(eventId, 0L);
         EventPairing pairing = service.pairings(eventId).get(0);
+        int accountA = service.seatById(eventId, pairing.playerA()).playerId();
+        int accountB = service.seatById(eventId, pairing.playerB()).playerId();
 
-        service.recordFinishedGame(pairing.id(), pairing.playerA(), pairing.playerB(), "88");
-        service.recordFinishedGame(pairing.id(), pairing.playerA(), pairing.playerB(), "88");
+        service.recordFinishedGame(pairing.id(), accountA, accountB, "88");
+        service.recordFinishedGame(pairing.id(), accountA, accountB, "88");
 
         LongRunningEventService restarted = new LongRunningEventService(repository);
         assertEquals(PairingState.PLAYED, restarted.pairing(pairing.id()).state());
@@ -161,7 +163,7 @@ public class LeagueScheduleTests {
         }
         assertEquals(1, results);
         try {
-            service.recordFinishedGame(pairing.id(), pairing.playerB(), pairing.playerA(), "89");
+            service.recordFinishedGame(pairing.id(), accountB, accountA, "89");
             fail("second result");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("PLAYED"));
@@ -176,6 +178,14 @@ public class LeagueScheduleTests {
         for (int player = 1; player <= 20; player++)
             service.addParticipant(eventId, player, null);
         service.publishChampionship(eventId, 0L);
+        try {
+            service.publishWeek20(eventId);
+            fail("week 20 before the round robin is played");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("190 earlier games"));
+        }
+        for (EventPairing game : service.pairings(eventId))
+            service.recordResult(game.id(), game.playerA(), PairingState.PLAYED, RecordedBy.TD, "WormTime");
         service.publishWeek20(eventId);
 
         int week20 = 0;
@@ -189,7 +199,7 @@ public class LeagueScheduleTests {
             service.publishWeek20(eventId);
             fail("second week 20");
         } catch (IllegalArgumentException expected) {
-            assertTrue(expected.getMessage().contains("open"));
+            assertTrue(expected.getMessage().contains("already published"));
         }
     }
 
@@ -285,28 +295,29 @@ public class LeagueScheduleTests {
         LongRunningEventService service = new LongRunningEventService(repository);
         int eventId = service.createEvent("Players Championship", "", "[\"WormTime\"]", LeagueKind.CHAMPIONSHIP);
         int legId = service.addLeg(eventId, 1, "premiere_cc_m", "{}", 0L, 20 * LongRunningEventService.WEEK_MS - 1);
-        service.addParticipant(eventId, 1, null);
-        service.addParticipant(eventId, 2, null);
-        int pairingId = service.addPublishedPairing(eventId, legId, 1, 2, 0L, LongRunningEventService.WEEK_MS - 1);
+        int seat1 = service.addParticipant(eventId, 201, null);
+        int seat2 = service.addParticipant(eventId, 202, null);
+        int pairingId = service.addPublishedPairing(eventId, legId, seat1, seat2, 0L, LongRunningEventService.WEEK_MS - 1);
 
         assertTrue(service.isDirector(eventId, "WormTime"));
         assertFalse(service.isDirector(eventId, "Bill"));
         for (int token = 0; token < 3; token++)
-            service.grantExtension(pairingId, 1, "WormTime");
-        assertEquals(0, service.extensionsLeft(eventId, 1));
+            service.grantExtension(pairingId, seat1, "WormTime");
+        assertEquals(0, service.extensionsLeft(eventId, seat1));
+        assertEquals(3, service.extensionsLeft(eventId, seat2));
         assertEquals(0L, service.pairing(pairingId).windowStart());
         assertEquals(4 * LongRunningEventService.WEEK_MS - 1, service.pairing(pairingId).windowEnd());
         try {
-            service.grantExtension(pairingId, 1, "WormTime");
+            service.grantExtension(pairingId, seat1, "WormTime");
             fail("fourth token");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("tokens"));
         }
 
         int lastWeek = service.addLeg(eventId, 2, "premiere_ds2", "{}", 0L, LongRunningEventService.WEEK_MS - 1);
-        int late = service.addPublishedPairing(eventId, lastWeek, 1, 2, 0L, LongRunningEventService.WEEK_MS - 1);
+        int late = service.addPublishedPairing(eventId, lastWeek, seat1, seat2, 0L, LongRunningEventService.WEEK_MS - 1);
         try {
-            service.grantExtension(late, 2, "WormTime");
+            service.grantExtension(late, seat2, "WormTime");
             fail("last week");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("last week"));
@@ -321,12 +332,13 @@ public class LeagueScheduleTests {
         }
         service.releaseTable(pairingId, "WormTime");
         service.claimTable(pairingId);
-        service.recordFinishedGame(pairingId, 1, 2, "50");
+        service.recordFinishedGame(pairingId, 201, 202, "50");
         assertEquals(PairingState.PLAYED, service.pairing(pairingId).state());
+        assertEquals(Integer.valueOf(seat1), service.pairing(pairingId).winnerId());
 
-        service.withdraw(eventId, 2, "WormTime", "dropped");
-        assertEquals(1, service.standings(eventId).size());
-        assertEquals(ParticipantStatus.WITHDRAWN, status(service, eventId, 2));
+        service.withdraw(eventId, seat2, "WormTime", "dropped");
+        assertEquals("a withdrawn player stays in the table", 2, service.standings(eventId).size());
+        assertEquals(ParticipantStatus.WITHDRAWN, status(service, eventId, 202));
     }
 
     private static void assertLightSplit(int players, int low, int high) {
