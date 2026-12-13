@@ -677,7 +677,9 @@ public class HallServer extends AbstractServer {
             SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
                     new SwccgGameParticipant(player.getName(), puntersDeck),
                     new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
-            SwccgFormat format = _formatLibrary.getFormat("open");
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
             String tableId = new SwccgUuid().generateNewTableId();
             String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName()
                     + (forFun ? " (for fun)" : " (silver)") + (fairDecks ? ", fair decks" : "");

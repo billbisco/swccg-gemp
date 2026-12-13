@@ -2433,23 +2433,50 @@ var GempSwccgGameUI = Class.extend({
         text.append($("<div class='sabacc-dealer-variant'></div>").text((table.variant || "") + " Sabacc"
             + (table.fairDecks ? ", fair decks" : "") + (table.stakes === "silver" ? " \u00b7 silver" : " \u00b7 for fun")
             + (table["private"] ? " \u00b7 private" : "")));
-        var music = $("<button type='button' class='sabacc-music-button'>Music: off</button>");
-        var audio = null;
-        music.click(function () {
-            if (audio == null) {
-                audio = new Audio("audio/sabacc-song.m4a");
-                audio.loop = true;
-            }
+        // Music plays unless the player turned it off; that choice is kept in this browser for every table.
+        // Browsers may refuse sound before the first click on the page: then it starts on that click.
+        var music = $("<button type='button' class='sabacc-music-button'></button>");
+        var audio = new Audio("audio/sabacc-song.m4a");
+        audio.loop = true;
+        var wantsMusic = true;
+        try {
+            wantsMusic = window.localStorage.getItem("sabaccMusic") !== "off";
+        } catch (e) {
+        }
+        var label = function () {
+            music.text(audio.paused ? (wantsMusic ? "Music: on (click to start)" : "Music: off") : "Music: on");
+        };
+        var start = function () {
+            var played = audio.play();
+            if (played && played["then"])
+                played.then(label, function () {
+                    label();
+                    $(document).one("click keydown", function () {
+                        if (wantsMusic && audio.paused)
+                            audio.play().then(label, label);
+                    });
+                });
+            label();
+        };
+        music.click(function (event) {
+            event.stopPropagation();
             if (audio.paused) {
-                var played = audio.play();
-                music.text("Music: on");
-                if (played && played["catch"])
-                    played["catch"](function () { music.text("Music: unavailable"); });
+                wantsMusic = true;
+                start();
             } else {
+                wantsMusic = false;
                 audio.pause();
-                music.text("Music: off");
+                label();
+            }
+            try {
+                window.localStorage.setItem("sabaccMusic", wantsMusic ? "on" : "off");
+            } catch (e) {
             }
         });
+        if (wantsMusic)
+            start();
+        else
+            label();
         text.append(music);
         card.append(text);
         $("#main").append(card);
