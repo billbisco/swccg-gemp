@@ -234,7 +234,7 @@
   {
     "id": "maul-strikes",
     "name": "Maul Strikes",
-    "description": "Your Maul wins a duel.",
+    "description": "Your Maul wins a duel or lightsaber combat.",
     "points": 5,
     "group": "Duels and Lightsaber Combat",
     "side": "Generic"
@@ -242,7 +242,7 @@
   {
     "id": "no-match-for-a-sith",
     "name": "No Match For A Sith",
-    "description": "Your character loses a duel to Maul.",
+    "description": "Your character loses a duel or lightsaber combat to Maul.",
     "points": 1,
     "group": "Duels and Lightsaber Combat",
     "side": "Generic"
@@ -506,7 +506,7 @@
   {
     "id": "eight-drains",
     "name": "Eight Drains",
-    "description": "You cancel more than 8 Force drains in one game.",
+    "description": "You cancel 8 or more Force drains in one game.",
     "points": 5,
     "group": "Force",
     "side": "Generic"
@@ -833,8 +833,8 @@
   },
   {
     "id": "full-power-of-the-dark-side",
-    "name": "Full Power Of The Dark Side",
-    "description": "Your Force Lightning targets one of your characters.",
+    "name": "Unlimited Power!",
+    "description": "Your Force Lightning targets one of your own characters.",
     "points": 1,
     "group": "People",
     "side": "Generic"
@@ -1426,7 +1426,7 @@
   {
     "id": "he-made-a-fair-move",
     "name": "He Made A Fair Move",
-    "description": "Your Monnok or your Grimtaash makes an opponent lose cards from hand.",
+    "description": "Your card makes an opponent lose 2 or more cards from hand at once.",
     "points": 3,
     "group": "Plays",
     "side": "Generic"
@@ -1434,7 +1434,7 @@
   {
     "id": "hhhhrrrrr-ghh",
     "name": "Hhhhrrrrr-ghh!",
-    "description": "You lose the cards you have two or more of from your hand.",
+    "description": "An opponent's card makes you lose 2 or more cards from hand at once.",
     "points": 1,
     "group": "Plays",
     "side": "Generic"
@@ -1594,7 +1594,7 @@
   {
     "id": "vul-tazaene-superstar",
     "name": "Vul Tazaene: Superstar",
-    "description": "You add 2 to a destiny of 2 with Vul Tazaene while Kiffex is on table.",
+    "description": "You add 4 to a destiny of 4 with Vul Tazaene while Kiffex is on table.",
     "points": 5,
     "group": "Plays",
     "side": "Generic"
@@ -1705,8 +1705,8 @@
   },
   {
     "id": "this-deal-is-getting-worse-all-the-time",
-    "name": "This Deal Is Getting Worse All the Time",
-    "description": "Dark Deal is deployed on Bespin: Cloud City.",
+    "name": "We Had No Choice",
+    "description": "An opponent deploys Dark Deal on Bespin: Cloud City.",
     "points": 1,
     "group": "Plays",
     "side": "Light Side"

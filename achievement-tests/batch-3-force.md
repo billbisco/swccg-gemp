@@ -8,7 +8,7 @@ Already decided by Bill (don't re-ask): any game of any format earns; counts are
 and 4 rows too); numbers are totals **after modifiers**. Award code: [`ForceGroupAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/ForceGroupAwards.java), wired in
 [`BattleAchievementWatcher`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java).
 
-**Status: waiting on Q1 for `eight-drains` only; the other 26 rows can start now**
+**Status: ready. All 27 rows can start (Bill answered Q1 on 14 Dec 2026).**
 
 27 achievements. Each row gets its own `Achievement_<id>_Tests.java` in `achievements/force`.
 
@@ -40,10 +40,9 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ForceGrou
 | 24 | `it-never-fired` (1) **It Never Fired** | Your insert card is canceled. |  |  |
 | 25 | `atrocity` (3) **Atrocity** | An opponent loses Force to your Imperial Atrocity or your Imperial Propaganda. | [Imperial Atrocity](https://swccg.com/wiki/Imperial_Atrocity), [Imperial Propaganda](https://swccg.com/wiki/Imperial_Propaganda) |  |
 | 26 | `the-broadcast` (1) **The Broadcast** | You lose Force to an opponent's Imperial Atrocity or Imperial Propaganda. | [Imperial Atrocity](https://swccg.com/wiki/Imperial_Atrocity), [Imperial Propaganda](https://swccg.com/wiki/Imperial_Propaganda) |  |
-| 27 | `eight-drains` (5) **Eight Drains** | You cancel more than 8 Force drains in one game. |  | Real Force-drain cancels in one game; see Q1 for 8 vs 9. |
+| 27 | `eight-drains` (5) **Eight Drains** | You cancel 8 or more Force drains in one game. |  | **8 or more** (Bill). Code and wording changed 14 Dec. Real Force-drain cancels in one game: 8 earns, 7 doesn't. |
 
-## Questions for Bill
+## Bill's answers (14 Dec 2026)
 
-1. **Eight Drains: 8, or more than 8?** The wording says "You cancel *more than* 8 Force drains in one game", and the code
-   matches (9 or more, [`ReachAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/ReachAwards.java)), but the name is *Eight* Drains. Should 8 cancels earn it?
-
+1. **Eight Drains: 8 counts.** Wording is now "You cancel 8 or more Force drains in one game." The code awards on the
+   8th cancel (it was the 9th). Catalog, code and wiki all updated.

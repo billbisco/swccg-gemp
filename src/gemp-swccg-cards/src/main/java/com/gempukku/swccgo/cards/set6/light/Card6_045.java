@@ -102,17 +102,21 @@ public class Card6_045 extends AbstractAlien {
                             Float before = (draw != null && !draw.isDestinyCanceled() && draw.getDrawnDestinyCard() != null)
                                     ? draw.getDestinyDrawValue() : null;
                             super.doPlayEffect(game);
-                            if (numberOnCard != 2 || before == null || Math.abs(before - 2f) > 0.001f || draw.isDestinyCanceled())
+                            // Achievements: 2 added to a destiny of 2, or (doubled by Kiffex) 4 added to a destiny of 4.
+                            if (before == null || Math.abs(before - numberOnCard) > 0.001f || draw.isDestinyCanceled())
                                 return;
                             Float after = draw.getDestinyDrawValue();
-                            if (after == null || Math.abs(after - (before + 2f)) > 0.001f)
+                            if (after == null || Math.abs(after - (before + numberOnCard)) > 0.001f)
                                 return;
                             String owner = self.getOwner();
                             AchievementListener listener = game.getAchievementListener();
                             if (listener == null || owner == null)
                                 return;
                             boolean kiffexOnTable = GameConditions.canSpotLocation(game, Filters.title(Title.Kiffex));
-                            listener.onFact(game, owner, kiffexOnTable ? "vul-kiffex" : "vul");
+                            if (numberOnCard == 2)
+                                listener.onFact(game, owner, "vul");
+                            else if (kiffexOnTable)
+                                listener.onFact(game, owner, "vul-kiffex");
                         }
                     });
             return Collections.singletonList(action);

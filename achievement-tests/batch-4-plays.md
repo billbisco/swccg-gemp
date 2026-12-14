@@ -8,7 +8,7 @@ Already decided by Bill (don't re-ask): any game of any format earns; counts are
 and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGroupAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/PlaysGroupAwards.java), wired in
 [`BattleAchievementWatcher`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java).
 
-**Status: waiting on Q4–Q6 for 9 rows (sabacc, the Dark Deal row, Hhhhrrrrr-ghh!, Full Power Of The Dark Side); the other 40 can start now**
+**Status: ready. All 49 rows can start (Bill answered Q4–Q6 on 14 Dec 2026).**
 
 49 achievements. Each row gets its own `Achievement_<id>_Tests.java` in `achievements/plays`.
 
@@ -24,14 +24,14 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 8 | `spared` (1) **Spared** | Opponent's Houjix or Ghhhk cancels 10 or more battle damage. | [Houjix](https://swccg.com/wiki/Houjix), [Ghhhk](https://swccg.com/wiki/Ghhhk) |  |
 | 9 | `i-have-a-bad-feeling-about-this` (3) **I Have A Bad Feeling About This** | You retarget a card. |  |  |
 | 10 | `deflected` (1) **Deflected** | An opponent retargets your card. |  |  |
-| 11 | `he-made-a-fair-move` (3) **He Made A Fair Move** | Your Monnok or your Grimtaash makes an opponent lose cards from hand. | [Monnok](https://swccg.com/wiki/Monnok), [Grimtaash](https://swccg.com/wiki/Grimtaash) |  |
-| 12 | `hhhhrrrrr-ghh` (1) **Hhhhrrrrr-ghh!** | You lose the cards you have two or more of from your hand. | [Monnok](https://swccg.com/wiki/Monnok), [Grimtaash](https://swccg.com/wiki/Grimtaash) | See Q6 (wording). |
-| 13 | `lucky` (3) **Lucky** | You win a hand of sabacc. |  | See Q4 (sabacc tables). |
-| 14 | `gamblers-luck` (5) **Gambler's Luck** | You win with perfect sabacc. |  | See Q4. |
-| 15 | `wild-card` (3) **Wild Card** | You win sabacc with a clone card in your hand. |  | See Q4. |
-| 16 | `cheater` (3) **Cheater** | You win sabacc after your Lando adds 1 to or subtracts 1 from your total. | [Lando Calrissian](https://swccg.com/wiki/Lando_Calrissian) | See Q4. Lando adds or subtracts 1, then you win. |
-| 17 | `bad-luck` (1) **Bad Luck** | You lose a hand of sabacc. |  | See Q4. |
-| 18 | `gamblers-folly` (1) **Gambler's Folly** | You lose to perfect sabacc. |  | See Q4. |
+| 11 | `he-made-a-fair-move` (3) **He Made A Fair Move** | Your card makes an opponent lose 2 or more cards from hand at once. | [Monnok](https://swccg.com/wiki/Monnok), [Grimtaash](https://swccg.com/wiki/Grimtaash) | **Reworded, code needs to change** (Bill): any of your cards that makes an opponent lose 2 or more cards from hand at once (Monnok, Grimtaash, M'iiyoom Onith, Radar Scanner…). Mirror of Hhhhrrrrr-ghh!; same tests from the other seat. |
+| 12 | `hhhhrrrrr-ghh` (1) **Hhhhrrrrr-ghh!** | An opponent's card makes you lose 2 or more cards from hand at once. | [Monnok](https://swccg.com/wiki/Monnok), [Grimtaash](https://swccg.com/wiki/Grimtaash) | **Reworded, and the code needs to change** (Bill): any opponent's card that makes you lose **2 or more cards from hand at once**, not only Monnok/Grimtaash. Examples: Monnok, Grimtaash, M'iiyoom Onith (1_187), Radar Scanner. Count the cards a single opponent action makes lost from your hand. Tests: Monnok losing 2 (earns), Monnok losing 1 (doesn't), M'iiyoom Onith losing 2+ (earns). |
+| 13 | `lucky` (3) **Lucky** | You win a hand of sabacc. |  | Counts in a Star Wars CCG game **and** at the Sabacc game-mode tables (Bill). Test one of each. |
+| 14 | `gamblers-luck` (5) **Gambler's Luck** | You win with perfect sabacc. |  | Counts in both places (Bill). |
+| 15 | `wild-card` (3) **Wild Card** | You win sabacc with a clone card in your hand. |  | Counts in both places (Bill). |
+| 16 | `cheater` (3) **Cheater** | You win sabacc after your Lando adds 1 to or subtracts 1 from your total. | [Lando Calrissian](https://swccg.com/wiki/Lando_Calrissian) | Counts in both places (Bill). Lando adds or subtracts 1, then you win. |
+| 17 | `bad-luck` (1) **Bad Luck** | You lose a hand of sabacc. |  | Counts in both places (Bill). |
+| 18 | `gamblers-folly` (1) **Gambler's Folly** | You lose to perfect sabacc. |  | Counts in both places (Bill). |
 | 19 | `the-wager` (3) **The Wager** | You win a wager. |  |  |
 | 20 | `the-house` (1) **The House** | You lose a wager. |  |  |
 | 21 | `incoming` (3) **Incoming** | You react to a battle, or away from a battle. |  |  |
@@ -45,7 +45,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 29 | `three-down` (3) **Three Down** | You have 3 face-down cards on characters and sites at the same time. |  | At least 3 face-down cards on characters and sites at once. Near miss: 2. |
 | 30 | `no-one-on-board` (3) **No One On Board** | Your Scanning Crew moves a Rebel from an opponent's hand to that player's Used Pile. | [Scanning Crew](https://swccg.com/wiki/Scanning_Crew) |  |
 | 31 | `vul-tazaene` (3) **Vul Tazaene** | You add 2 to a destiny of 2 with Vul Tazaene. | [Vul Tazaene](https://swccg.com/wiki/Vul_Tazaene) |  |
-| 32 | `vul-tazaene-superstar` (5) **Vul Tazaene: Superstar** | You add 2 to a destiny of 2 with Vul Tazaene while Kiffex is on table. | [Vul Tazaene](https://swccg.com/wiki/Vul_Tazaene), [Kiffex](https://swccg.com/wiki/Kiffex) |  |
+| 32 | `vul-tazaene-superstar` (5) **Vul Tazaene: Superstar** | You add 4 to a destiny of 4 with Vul Tazaene while Kiffex is on table. | [Vul Tazaene](https://swccg.com/wiki/Vul_Tazaene), [Kiffex](https://swccg.com/wiki/Kiffex) |  |
 | 33 | `rennek` (3) **Rennek** | Your Rennek's power is 6 or more. | [Rennek](https://swccg.com/wiki/Rennek) |  |
 | 34 | `that-power` (1) **That Power** | An opponent's Rennek's power is 6 or more. | [Rennek](https://swccg.com/wiki/Rennek) |  |
 | 35 | `celebration` (3) **Celebration** | You deploy a celebration. |  |  |
@@ -59,26 +59,19 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 43 | `their-majority` (1) **Their Majority** | An opponent is in a senate majority. |  |  |
 | 44 | `the-council` (5) **The Council** | You have 6 Jedi Knights and Jedi Masters on table. |  | At least 6 Jedi Knights and Jedi Masters on table at once. Near miss: 5. |
 | 45 | `their-council` (1) **Their Council** | An opponent has 6 Jedi Knights and Jedi Masters on table. |  |  |
-| 46 | `this-deal-is-getting-worse-all-the-time` (1) **This Deal Is Getting Worse All the Time** | Dark Deal is deployed on Bespin: Cloud City. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) | See Q5 (duplicate name, missing "who"). |
+| 46 | `this-deal-is-getting-worse-all-the-time` (1) **We Had No Choice** | An opponent deploys Dark Deal on Bespin: Cloud City. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) | **Renamed "We Had No Choice"** (Bill): "An opponent deploys Dark Deal on Bespin: Cloud City." The id stays `this-deal-is-getting-worse-all-the-time`. |
 | 47 | `here-goes-nothing` (5) **Here Goes Nothing** | You occupy four Bespin locations and Dark Deal is canceled. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) |  |
 | 48 | `pray-i-dont-alter-it-any-further` (5) **Pray I Don't Alter It Any Further** | You deploy Dark Deal on Bespin: Cloud City. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) |  |
 | 49 | `bring-my-shuttle` (1) **Bring My Shuttle** | Your Dark Deal is canceled. | [Dark Deal](https://swccg.com/wiki/Dark_Deal) |  |
 
-## Questions for Bill
+## Bill's answers (14 Dec 2026)
 
-4. **Sabacc achievements and the new Sabacc tables.** Lucky, Gambler's Luck, Wild Card, Cheater, Bad Luck and Gambler's
-   Folly are earned by sabacc played inside a Star Wars CCG game. The new Sabacc tables (#89, against the AI dealer) use
-   the same engine, so today a hand won at a Sabacc table earns them too. Should Sabacc-table hands count, or only
-   sabacc inside a Star Wars CCG game?
-5. **Two achievements are both named "This Deal Is Getting Worse All The Time".** One is in Plays (1 point: "Dark Deal is
-   deployed on Bespin: Cloud City.", with no "who"; it's the opponent's side of Pray I Don't Alter It Any Further). The
-   other is in Objectives (5 points: "Your This Deal Is Getting Worse All The Time flips."). Suggestion: keep the
-   Objectives name (it's the card's), and rename the Plays one to **"We Had No Choice"** with the wording "An opponent
-   deploys [Dark Deal](https://swccg.com/wiki/Dark_Deal) on Bespin: Cloud City." OK, or another name?
-6. **Two unclear descriptions.**
-   - **Hhhhrrrrr-ghh!**: "You lose the cards you have two or more of from your hand." Suggested: "An opponent's
-     [Monnok](https://swccg.com/wiki/Monnok) or [Grimtaash](https://swccg.com/wiki/Grimtaash) makes you lose cards from
-     hand." (It's the other side of He Made A Fair Move.) OK?
-   - **Full Power Of The Dark Side**: "Your [Force Lightning](https://swccg.com/wiki/Force_Lightning) targets one of your
-     characters." Is targeting your *own* character intended?
-
+4. **Sabacc:** the six rows were meant to be harder inside a regular Star Wars CCG game, but since the Sabacc game mode
+   uses the same terms, "it probably has to count for Sabacc Game mode in all fairness." **Both count**, as the code
+   already does. Campaign achievements are a separate story.
+5. **Agreed:** the Plays row is now **We Had No Choice**: "An opponent deploys Dark Deal on Bespin: Cloud City." The
+   objective row keeps This Deal Is Getting Worse All The Time.
+6. **Hhhhrrrrr-ghh! / He Made A Fair Move are opened up** to any card that makes 2 or more cards lost from hand at
+   once: Monnok and Grimtaash, Episode I cards that need 3+ copies, M'iiyoom Onith, Radar Scanner, and similar cards.
+   Wording: "An opponent's card makes you lose 2 or more cards from hand at once." / "Your card makes an opponent lose
+   2 or more cards from hand at once." **Code change needed** (rows 11–12).

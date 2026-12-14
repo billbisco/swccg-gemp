@@ -54,7 +54,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PeopleGro
 | 38 | `amidala-captured` (1) **Amidala Captured** | Your Amidala is captured by Maul. | [Darth Maul](https://swccg.com/wiki/Darth_Maul), [Queen Amidala](https://swccg.com/wiki/Queen_Amidala) |  |
 | 39 | `gone` (5) **Gone** | You place an opponent's character out of play. |  |  |
 | 40 | `no-longer-on-the-table` (1) **No Longer On The Table** | Your character is placed out of play. |  |  |
-| 41 | `full-power-of-the-dark-side` (1) **Full Power Of The Dark Side** | Your Force Lightning targets one of your characters. | [Force Lightning](https://swccg.com/wiki/Force_Lightning) | See Q6 (confirm self-target is intended). |
+| 41 | `full-power-of-the-dark-side` (1) **Unlimited Power!** | Your Force Lightning targets one of your own characters. | [Force Lightning](https://swccg.com/wiki/Force_Lightning) | Renamed **Unlimited Power!** (Bill): the joke is the Emperor zapping his own Janus Greejatus or Sim Aloo with Force Lightning. Self-target is intended. The id stays `full-power-of-the-dark-side`. Near miss: Force Lightning on an opponent's character. |
 | 42 | `you-will-be-destroyed` (5) **You Will Be Destroyed** | Your Force Lightning makes an opponent's character lost. | [Force Lightning](https://swccg.com/wiki/Force_Lightning) |  |
 | 43 | `i-know` (1) **I Know** | One of your characters is frozen in carbonite. | [Carbon-Freezing](https://swccg.com/wiki/Carbon-Freezing) |  |
 | 44 | `there-will-be-no-bargain` (1) **There Will Be No Bargain** | Your character is eaten by Opponent's Rancor. | [Rancor](https://swccg.com/wiki/Rancor) |  |
