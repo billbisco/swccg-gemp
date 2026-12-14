@@ -102,8 +102,31 @@ Worked examples of this style: the batch 1 harnesses in `achievements/people` an
 ## 6. Batches
 
 Work goes in batches, and a batch is done only when every achievement in it has all its required tests passing
-and its open questions are answered. The batch file lists each achievement, the cards the test will use, and
-any wording questions for Bill. Batch 1 is [`batch-1.md`](batch-1.md).
+and its open questions are answered. Each plan file lists the achievements, the cards to use, and any wording
+questions for Bill.
+
+| Batch | Plan files | Achievements |
+|---|---|---|
+| 1 | [batch-1.md](batch-1.md) | 14 (done) |
+| 2 | [batch-2.md](batch-2.md) | 23 Battle |
+| 3 | [batch-3-force.md](batch-3-force.md), [batch-3-duels.md](batch-3-duels.md), [batch-3-reach-game.md](batch-3-reach-game.md) | 27 + 10 + 10 |
+| 4 | [batch-4-ships.md](batch-4-ships.md), [batch-4-people.md](batch-4-people.md), [batch-4-plays.md](batch-4-plays.md) | 37 + 54 + 49 |
+| 5 | [batch-5-objectives.md](batch-5-objectives.md) | 36 |
+
+### Working in parallel
+
+Several Grok Build sessions can work at once, **one plan file per session**:
+
+- **One session = one plan file = one ticket = one branch** (`feat/<ticket>-<group>`). Don't touch another session's
+  plan file or test package.
+- **Your own package.** Test files and new harnesses go only in the package your plan file names
+  (`achievements/force`, `achievements/people`, …).
+- **Shared files: smallest possible change.** `BattleAchievementWatcher.java`, the `*Awards.java` classes,
+  `catalog.json` and `framework/*` are shared. Change them only to fix a bug a test exposed, keep the change small,
+  and say in the PR what you changed and why. Before opening the PR, rebase on the latest `master`. If there's a
+  conflict, keep both sides' changes.
+- **Don't commit `audit/coverage.md`.** Run the checker locally. Claude regenerates the report after each merge.
+- **Rows waiting on Bill:** skip them. Open the PR for the rest, and say which rows are left.
 
 ## 7. Checker
 
