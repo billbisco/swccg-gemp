@@ -89,7 +89,13 @@ python3 achievement-tests/tools/achaudit.py
 
 It writes [`audit/coverage.md`](audit/coverage.md): for every catalog id, whether its test file exists, which of
 the required tests it has (catalog row, recorder attached, an earned and a not-earned assertion), and any
-shortcut from the list above, with line numbers. It always exits 0.
+shortcut from the list above, with line numbers. It also scans the shared harness files next to the tests
+(`AttackRunHarness`, `EpicDuelHarness`, …), because a shortcut in a harness is a shortcut in every test that uses
+it. It always exits 0.
+
+Harnesses may put the table in place (`MoveCardsToLocation`, `setSystemOrbited`, stacking the Reserve Deck for a
+known destiny). The moment itself (the battle, the drain, the duel, the blow-away) must still be played through
+the cards' own actions.
 
 ## 7. Speed and the on/off switch
 
