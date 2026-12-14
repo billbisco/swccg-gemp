@@ -46,6 +46,30 @@ def find_files():
     return found
 
 
+def find_helpers():
+    """Shared setup files next to the per-achievement tests (e.g. AttackRunHarness.java)."""
+    found = []
+    for dirpath, _, names in os.walk(TESTS):
+        if os.path.normpath(dirpath) == os.path.normpath(TESTS):
+            continue  # top-level files are the older rule-level tests
+        for name in names:
+            if name.endswith('.java') and not name.startswith('Achievement_'):
+                found.append(os.path.join(dirpath, name))
+    return sorted(found)
+
+
+def helper_smells(path):
+    lines = open(path, encoding='utf-8').read().splitlines()
+    smells = {}
+    for rule, rx, _ in BANNED:
+        if rule == 'issue-ref':
+            continue
+        hits = [i + 1 for i, line in enumerate(lines) if rx.search(line)]
+        if hits:
+            smells[rule] = hits
+    return smells
+
+
 def check(path, achievement_id):
     text = open(path, encoding='utf-8').read()
     lines = text.splitlines()
@@ -108,6 +132,15 @@ def main():
     out += ['| ' + ' | '.join(r) + ' |' for r in rows if r[3] != 'no test file']
     out += ['', '## No test file yet', '', '| Group | Id | Name |', '|---|---|---|']
     out += ['| %s | %s | %s |' % (r[0], r[1], r[2]) for r in rows if r[3] == 'no test file']
+    helpers = find_helpers()
+    out += ['', '## Shared helpers', '',
+            'Setup files the tests call. A shortcut here is a shortcut in every test that uses it.', '',
+            '| File | Shortcuts |', '|---|---|']
+    for path in helpers:
+        smells = helper_smells(path)
+        rel = os.path.relpath(path, os.path.dirname(OUT))
+        out.append('| [%s](%s) | %s |' % (os.path.basename(path), rel,
+                   '; '.join('%s L%s' % (k, ','.join(map(str, v))) for k, v in smells.items()) or 'none'))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
     if '--print' in sys.argv:
