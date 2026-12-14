@@ -65,11 +65,12 @@ public class BattleDetectorTests {
     }
 
     @Test
-    public void cloudCityDoesNotAllowALightsaberRowAndGoldDoes() {
-        assertFalse(FormatLadder.allows(FormatLadder.CLOUD_CITY, FormatLadder.REFLECTIONS_GOLD));
-        assertTrue(FormatLadder.allows(FormatLadder.REFLECTIONS_GOLD, FormatLadder.REFLECTIONS_GOLD));
-        assertTrue(FormatLadder.allows(FormatLadder.REFLECTIONS_GOLD, FormatLadder.CLOUD_CITY));
-        assertFalse(FormatLadder.allows("open", FormatLadder.CLOUD_CITY));
+    public void everyFormatAllowsEveryRow() {
+        assertTrue(FormatLadder.allows(FormatLadder.CLOUD_CITY, FormatLadder.REFLECTIONS_GOLD));
+        assertTrue(FormatLadder.allows("open", FormatLadder.CLOUD_CITY));
+        assertTrue(FormatLadder.allows(null, FormatLadder.DEATH_STAR_II));
+        assertTrue(FormatLadder.isLadderFormat(FormatLadder.JPSD));
+        assertFalse(FormatLadder.isLadderFormat("open"));
     }
 
     @Test

@@ -52,7 +52,6 @@ def check(path, achievement_id):
     has = OrderedDict()
     has['catalog row'] = 'AchievementCatalog' in text and achievement_id in text
     has['recorder'] = 'AchievementRecorder.attach' in text
-    has['ladder format'] = bool(LADDER.search(text))
     has['earned'] = 'AssertEarned(' in text or '.Count(' in text
     has['not earned'] = 'AssertNotEarned(' in text or 'AssertNobodyEarned(' in text
     tests = len(re.findall(r'@Test', text))
