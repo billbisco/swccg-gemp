@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Attack Run (2_42) with Luke in an X-wing carrying Proton Torpedoes.
@@ -52,13 +54,29 @@ final class AttackRunHarness {
         return scn;
     }
 
-    static void run(VirtualTableScenario scn, boolean hit) {
+    /** Destinies 7 and 6 with Luke's ability: the Death Star is blown away. */
+    static void runAndBlowAway(VirtualTableScenario scn) {
         var deathStar = scn.GetDSCard("deathStar");
-        if (hit) {
-            scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSDestiny(6), scn.GetLSDestiny(7));
-        } else {
-            scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSDestiny(1), scn.GetLSDestiny(0));
-        }
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSDestiny(6), scn.GetLSDestiny(7));
+        attackRun(scn);
+        // Blown away: Dark loses 8 Force.
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        // The trench and Attack Run are lost together, so Light orders its Lost Pile before the system flips.
+        orderLostPileCard(scn, scn.LS);
+        assertTrue(deathStar.isBlownAway());
+    }
+
+    /** Destinies 0 and 1: the run totals 15 or less and misses. */
+    static void runAndMiss(VirtualTableScenario scn) {
+        var deathStar = scn.GetDSCard("deathStar");
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSDestiny(1), scn.GetLSDestiny(0));
+        attackRun(scn);
+        assertFalse(scn.AwaitingDSForceLossPayment());
+        assertFalse(deathStar.isBlownAway());
+    }
+
+    private static void attackRun(VirtualTableScenario scn) {
         scn.LSUseCardAction(scn.GetLSCard("attack"), "Attempt to 'blow away' Death Star");
         // One legal starfighter is taken into the trench without a prompt. Pass that move.
         scn.PassResponses("MOVING_AT_START_OF_ATTACK_RUN");
@@ -72,10 +90,6 @@ final class AttackRunHarness {
         scn.PassDestinyDrawResponses();
         scn.PassDestinyDrawResponses();
         scn.PassAllResponses();
-        payForceLoss(scn);
-        // The trench and Attack Run are lost together, so their owner orders the Lost Pile before the system flips.
-        orderLostPile(scn);
-        assertEquals(hit, deathStar.isBlownAway());
     }
 
     static VirtualTableScenario deathStarIITable() {
@@ -130,30 +144,20 @@ final class AttackRunHarness {
         scn.LSExpectDecision("Choose starship to move");
         scn.LSPass();
         scn.PassAllResponses();
-        payForceLoss(scn);
-        orderLostPile(scn);
+        // Blown away: Dark loses 12 Force. Then each player orders the cards it lost together.
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        orderLostPileCard(scn, scn.LS);
+        orderLostPileCard(scn, scn.DS);
+        assertTrue(deathStarII.isBlownAway());
         return deathStarII;
     }
 
     /** When several cards are lost together, their owner picks the Lost Pile order one card at a time. */
-    private static void orderLostPile(VirtualTableScenario scn) {
-        for (int i = 0; i < 8; i++) {
-            var decision = scn.GetCurrentDecision();
-            if (decision == null || !decision.getText().contains("Lost Pile"))
-                return;
-            String player = scn.GetDecidingPlayer();
-            scn.PlayerDecided(player, scn.GetADParam(player, "cardId")[0]);
-            scn.PassAllResponses();
-        }
-    }
-
-    private static void payForceLoss(VirtualTableScenario scn) {
-        for (int i = 0; i < 12 && (scn.AwaitingLSForceLossPayment() || scn.AwaitingDSForceLossPayment()); i++) {
-            if (scn.AwaitingLSForceLossPayment())
-                scn.LSPayForceLossFromReserveDeck();
-            else
-                scn.DSPayForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
+    private static void orderLostPileCard(VirtualTableScenario scn, String player) {
+        assertEquals(player, scn.GetDecidingPlayer());
+        assertTrue(scn.GetCurrentDecision().getText(), scn.GetCurrentDecision().getText().contains("Lost Pile"));
+        scn.PlayerDecided(player, scn.GetADParam(player, "cardId")[0]);
+        scn.PassAllResponses();
     }
 }

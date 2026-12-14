@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Target The Main Generator (3_115) fired from an AT-AT Cannon at Hoth: Main Power Generators (1st Marker).
@@ -57,10 +59,12 @@ final class MainPowerGeneratorsHarness {
         scn.DSExpectDecision("Choose AT-AT pilot");
         scn.DSChooseCard(scn.GetDSCard("blizzard2"));
         scn.PassAllResponses();
-        while (scn.AwaitingLSForceLossPayment()) {
-            scn.LSPayForceLossFromReserveDeck();
+        // A hit makes Light lose 8 Force. A miss costs nothing.
+        if (blowsAway) {
+            scn.LSPayRemainingForceLossFromReserveDeck();
             scn.PassAllResponses();
         }
+        assertFalse(scn.AwaitingLSForceLossPayment());
         assertEquals(blowsAway, mpg.isBlownAway());
     }
 }

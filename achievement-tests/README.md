@@ -74,14 +74,38 @@ The checker flags all of these:
 - `if (scn.XDecisionAvailable(...))` / `if (scn.XHasCardChoiceAvailable(...))`: a test that can pass whether or
   not the step happened. Use `XChooseCard` (it asserts) or `XExpectDecision`. Same as card-test rule 12.
 - `try`/`catch`, `Thread.sleep`, issue numbers in comments
+- any `if` / `while` / counted `for` that reacts to what the game happens to ask (`GetCurrentDecision`,
+  `Awaiting…`, `GetDecidingPlayer`, decision text). See section 5.
 
-## 5. Batches
+## 5. Style: write the game out, step by step
+
+A test is a script of one game. Every step is written out, and the test says what the game must ask next. If the
+game asks something else, the test fails at that line, so a broken setup can't slip through and still pass.
+
+| Instead of | Write |
+|---|---|
+| a loop that passes "optional" decisions until something else comes up | `scn.PassAllResponses()`, or for long chains (an Epic Duel asks 44) `scn.PassAllResponsesUntil("Choose result")`, which then asserts that decision is there |
+| `while (scn.AwaitingLSForceLossPayment()) { pay one }` | `scn.LSPayRemainingForceLossFromReserveDeck(); scn.PassAllResponses();` plus a comment with the amount ("Light loses 8") |
+| `if (scn.AwaitingDSForceLossPayment()) …` / `if (decision text contains …)` | the step the game always asks here, unconditionally. If you don't know the order, trace it once, then write it down |
+| a loop that pays whichever side is asked | the side that pays, by name. Two sides pay? Two lines |
+| `if (reserve > 0) activate …` / refilling piles "just in case" | the exact setup the game needs. If the step isn't needed, leave it out |
+| one helper with `boolean hit` that runs different game steps | two helpers, `runAndBlowAway` / `runAndMiss`, each ending with assertions. A `boolean` that only picks setup (which destiny is on top) is fine |
+
+Allowed: loops that only arrange the table (`for (String name : List.of(...)) MoveLocationToTable(...)`), and
+repeating a whole moment a fixed number of times (`for (int i = 0; i < stacks; i++)`).
+
+Assert the numbers the moment depends on: the damage owed, the Force lost, the cards stacked. For example,
+`assertEquals(cross ? 4 : 12, scn.GetLSLostPileCount() - lostBefore)`. Use exact values, not `>=`.
+
+Worked examples of this style: the batch 1 harnesses in `achievements/people` and `achievements/ships`.
+
+## 6. Batches
 
 Work goes in batches, and a batch is done only when every achievement in it has all its required tests passing
 and its open questions are answered. The batch file lists each achievement, the cards the test will use, and
 any wording questions for Bill. Batch 1 is [`batch-1.md`](batch-1.md).
 
-## 6. Checker
+## 7. Checker
 
 ```bash
 python3 achievement-tests/tools/achaudit.py
@@ -97,7 +121,7 @@ Harnesses may put the table in place (`MoveCardsToLocation`, `setSystemOrbited`,
 known destiny). The moment itself (the battle, the drain, the duel, the blow-away) must still be played through
 the cards' own actions.
 
-## 7. Speed and the on/off switch
+## 8. Speed and the on/off switch
 
 The watcher runs once per engine *result* (a battle ending, a card lost, a drain completing). It does **not** run
 on every decision, and it does not loop over the 263 achievements: it dispatches on the result type. Measured
