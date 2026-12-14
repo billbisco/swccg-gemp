@@ -8,7 +8,7 @@ import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
-import com.gempukku.swccgo.game.state.EpicEventState;
+import com.gempukku.swccgo.game.state.DuelState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -857,11 +857,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
         give(PeopleMoreAwards.captives(holder, victim, held, ofTheirs));
     }
 
+    /** Epic Duel is a duel, not an epic-event state. Attack Run and Commence Primary Ignition use that other state. */
     private static boolean isEpicDuel(SwccgGame game) {
         if (game.getGameState() == null)
             return false;
-        EpicEventState epic = game.getGameState().getEpicEventState();
-        return epic != null && epic.getEpicEvent() != null && Title.Epic_Duel.equals(epic.getEpicEvent().getTitle());
+        DuelState duel = game.getGameState().getDuelState();
+        return duel != null && duel.isEpicDuel();
     }
 
     private static List<AttritionAbilityAwards.ParticipatingCard> participating(BattleState state, String player) {
@@ -885,11 +886,14 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (card == null)
             return;
         String sourceTitle = blown.getSourceCard() == null ? null : blown.getSourceCard().getTitle();
-        give(IconicAwards.blownAwayIconic(format, blown.getPerformingPlayerId(), card.getOwner(), card.getTitle(), sourceTitle));
-        if (Filters.planet_system.accepts(game, card))
-            give(IconicAwards.planetBlownAway(format, blown.getPerformingPlayerId()));
         boolean deathStar = Filters.Death_Star_system.accepts(game, card);
         boolean deathStarII = Filters.Death_Star_II_system.accepts(game, card);
+        // DeathStarAwards is the only source for a Death Star system. IconicAwards.blownAwayIconic
+        // also gives Great Shot, Kid and Our Moment of Triumph, so calling both reported them twice.
+        if (!deathStar && !deathStarII)
+            give(IconicAwards.blownAwayIconic(format, blown.getPerformingPlayerId(), card.getOwner(), card.getTitle(), sourceTitle));
+        if (Filters.planet_system.accepts(game, card))
+            give(IconicAwards.planetBlownAway(format, blown.getPerformingPlayerId()));
         if (deathStar && !FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             deathStar = false;
         if (deathStarII && !FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))

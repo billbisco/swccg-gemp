@@ -1,0 +1,47 @@
+package com.gempukku.swccgo.achievements.people;
+
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.framework.AchievementRecorder;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * It Is Your Destiny (it-is-your-destiny), People, 10 points, Dark Side.
+ * Catalog wording: "Luke loses an Epic Duel and is crossed to your side."
+ */
+public class Achievement_it_is_your_destiny_Tests {
+    private static final String ID = "it-is-your-destiny";
+
+    @Test
+    public void ItIsYourDestinyCatalogRowIsCorrect() {
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("It Is Your Destiny", row.name());
+        assertEquals("Luke loses an Epic Duel and is crossed to your side.", row.description());
+        assertEquals(10, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
+    }
+
+    @Test
+    public void LukeCrossedInAnEpicDuelEarnsItForDarkSideOnly() {
+        var scn = EpicDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        EpicDuelHarness.lukeLoses(scn, true);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void LukeLostInsteadOfCrossedDoesNotEarnIt() {
+        var scn = EpicDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        EpicDuelHarness.lukeLoses(scn, false);
+
+        awards.AssertNobodyEarned(ID);
+    }
+}
