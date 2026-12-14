@@ -7,18 +7,18 @@ import java.util.List;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** Iconic format rows. A later pool counts earlier rows. */
+/** Iconic rows. Every format earns every row (Bill, 14 Dec 2026). */
 public class IconicAwardsTests {
     @Test
-    public void openFormatAwardsNothingForADantooineFlip() {
-        assertTrue(IconicAwards.objectiveFlipped("Open", "Luke", "Dantooine Base Operations").isEmpty());
-        assertTrue(IconicAwards.objectiveFlipped(null, "Luke", "Dantooine Base Operations").isEmpty());
+    public void openFormatAwardsADantooineFlipButNobodyGetsItWithoutAPlayer() {
+        assertTrue(ids(IconicAwards.objectiveFlipped("Open", "Luke", "Dantooine Base Operations"), "Luke").contains(IconicAwards.MORE_DANGEROUS));
         assertTrue(IconicAwards.objectiveFlipped(FormatLadder.ENHANCED_JABBAS_PALACE, null, "Dantooine Base Operations").isEmpty());
     }
 
     @Test
-    public void rescueThePrincessStartsAtEnhancedJabbasPalace() {
-        assertTrue(IconicAwards.objectiveFlipped(FormatLadder.CLOUD_CITY, "Luke", "Rescue The Princess").isEmpty());
+    public void rescueThePrincessCountsInEveryFormat() {
+        assertTrue(ids(IconicAwards.objectiveFlipped(FormatLadder.CLOUD_CITY, "Luke", "Rescue The Princess"), "Luke")
+                .contains(IconicAwards.SOMETIMES_I_AMAZE));
         List<EarnedAchievement> awards = IconicAwards.objectiveFlipped(FormatLadder.ENHANCED_JABBAS_PALACE, "Luke", "Rescue The Princess");
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.SOMETIMES_I_AMAZE));
@@ -59,7 +59,7 @@ public class IconicAwardsTests {
         assertTrue(ids(awards, "Luke").contains(IconicAwards.FULL_OF_SURPRISES));
         assertTrue(ids(awards, "Vader").contains(IconicAwards.OBI_WAN_HAS_TAUGHT_YOU_WELL));
         assertFalse(ids(awards, "Luke").contains(IconicAwards.NOW_I_AM_THE_MASTER));
-        assertTrue(IconicAwards.epicDuel("Open", "Luke", "Vader", "Luke", "Vader", false).isEmpty());
+        assertTrue(ids(IconicAwards.epicDuel("Open", "Luke", "Vader", "Luke", "Vader", false), "Luke").contains(IconicAwards.FULL_OF_SURPRISES));
     }
 
     @Test
@@ -73,8 +73,9 @@ public class IconicAwardsTests {
     }
 
     @Test
-    public void wellHandleThisStartsAtReflectionsGold() {
-        assertTrue(IconicAwards.objectiveFlipped(FormatLadder.DEATH_STAR_II, "Luke", "We'll Handle This").isEmpty());
+    public void wellHandleThisCountsInEveryFormat() {
+        assertTrue(ids(IconicAwards.objectiveFlipped(FormatLadder.DEATH_STAR_II, "Luke", "We'll Handle This"), "Luke")
+                .contains(IconicAwards.DUEL_OF_THE_FATES));
         List<EarnedAchievement> awards = IconicAwards.objectiveFlipped(FormatLadder.REFLECTIONS_GOLD, "Luke", "We'll Handle This");
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.DUEL_OF_THE_FATES));
@@ -87,7 +88,7 @@ public class IconicAwardsTests {
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.NO_ESCAPE_THIS_TIME));
         assertFalse(ids(awards, "Vader").contains(IconicAwards.THE_REBELS_ARE_THERE));
-        assertTrue(IconicAwards.blownAwayIconic("Open", "Luke", "Vader", "Death Star", null).isEmpty());
+        assertTrue(ids(IconicAwards.blownAwayIconic("Open", "Luke", "Vader", "Death Star", null), "Luke").contains(IconicAwards.GREAT_SHOT));
         assertTrue(IconicAwards.blownAwayIconic(FormatLadder.CLOUD_CITY, "Luke", "Vader", "Death Star II", "That Thing's Operational").isEmpty());
     }
 
@@ -115,7 +116,7 @@ public class IconicAwardsTests {
 
         assertTrue(ids(eaten, "Vader").contains(IconicAwards.BOSCKA));
         assertTrue(ids(eaten, "Luke").contains(IconicAwards.THERE_WILL_BE_NO_BARGAIN));
-        assertTrue(IconicAwards.rancorOrSarlacc(FormatLadder.CLOUD_CITY, "Vader", "Luke", "Rancor", false).isEmpty());
+        assertTrue(ids(IconicAwards.rancorOrSarlacc(FormatLadder.CLOUD_CITY, "Vader", "Luke", "Rancor", false), "Vader").contains(IconicAwards.BOSCKA));
 
         List<EarnedAchievement> lost = IconicAwards.rancorOrSarlacc(
                 FormatLadder.ENHANCED_JABBAS_PALACE, "Vader", "Luke", "Rancor", true);
@@ -145,13 +146,13 @@ public class IconicAwardsTests {
     }
 
     @Test
-    public void vaderCrossingStartsAtDeathStarII() {
-        assertTrue(IconicAwards.vaderCrossesToLight(FormatLadder.CLOUD_CITY, "Luke", "Vader").isEmpty());
+    public void vaderCrossingCountsInEveryFormat() {
+        assertTrue(ids(IconicAwards.vaderCrossesToLight(FormatLadder.CLOUD_CITY, "Luke", "Vader"), "Luke").contains(IconicAwards.YOU_WERE_RIGHT));
         List<EarnedAchievement> awards = IconicAwards.vaderCrossesToLight(FormatLadder.DEATH_STAR_II, "Luke", "Vader");
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.YOU_WERE_RIGHT));
         assertTrue(ids(awards, "Vader").contains(IconicAwards.TELL_YOUR_SISTER));
-        assertTrue(IconicAwards.frozen(null, "Vader", "Luke").isEmpty());
+        assertTrue(ids(IconicAwards.frozen(null, "Vader", "Luke"), "Luke").contains(IconicAwards.I_KNOW));
         assertTrue(ids(IconicAwards.frozen(FormatLadder.CLOUD_CITY, "Vader", "Luke"), "Luke").contains(IconicAwards.I_KNOW));
         assertTrue(ids(IconicAwards.frozen(FormatLadder.CLOUD_CITY, "Vader", "Luke"), "Vader").contains(IconicAwards.HES_NO_GOOD_TO_ME_DEAD));
     }
@@ -162,7 +163,7 @@ public class IconicAwardsTests {
 
         assertTrue(ids(awards, "Luke").contains(IconicAwards.I_AM_A_JEDI));
         assertTrue(ids(awards, "Vader").contains(IconicAwards.YOUNG_FOOL));
-        assertTrue(IconicAwards.confrontVader(FormatLadder.CLOUD_CITY, "Luke", "Vader").isEmpty());
+        assertTrue(ids(IconicAwards.confrontVader(FormatLadder.CLOUD_CITY, "Luke", "Vader"), "Luke").contains(IconicAwards.I_AM_A_JEDI));
     }
 
     private static List<String> ids(List<EarnedAchievement> awards, String player) {

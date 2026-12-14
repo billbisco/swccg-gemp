@@ -886,6 +886,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         String sourceTitle = blown.getSourceCard() == null ? null : blown.getSourceCard().getTitle();
         give(IconicAwards.blownAwayIconic(format, blown.getPerformingPlayerId(), card.getOwner(), card.getTitle(), sourceTitle));
+        if (Filters.planet_system.accepts(game, card))
+            give(IconicAwards.planetBlownAway(format, blown.getPerformingPlayerId()));
         boolean deathStar = Filters.Death_Star_system.accepts(game, card);
         boolean deathStarII = Filters.Death_Star_II_system.accepts(game, card);
         if (deathStar && !FormatLadder.allows(format, FormatLadder.CLOUD_CITY))

@@ -130,6 +130,16 @@ public final class IconicAwards {
      * Deactivate The Shield Generator awards Move! Move! Move! to the performer and
      * The Shield Is Down to the bunker owner when that owner is someone else.
      */
+    /** Fear Will Keep the Local Systems in Line: any planet system blown away, by any card. */
+    public static final String FEAR_WILL_KEEP = "fear-will-keep-the-local-systems-in-line";
+
+    /** The player whose action blew away a planet system. Death Star systems are not planets. */
+    public static List<EarnedAchievement> planetBlownAway(String format, String performer) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        earn(awards, format, FormatLadder.CLOUD_CITY, performer, FEAR_WILL_KEEP);
+        return awards;
+    }
+
     public static List<EarnedAchievement> blownAwayIconic(String format, String performer, String cardOwner, String cardTitle, String sourceTitle) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (cardTitle == null)
@@ -326,9 +336,9 @@ public final class IconicAwards {
             awards.add(new EarnedAchievement(player, id, null));
     }
 
-    /** {@link FormatLadder#allows} rejects a null format with an exception. Null awards nothing. */
+    /** Every format earns, a game with no format code included. */
     private static boolean allows(String format, String from) {
-        return format != null && FormatLadder.allows(format, from);
+        return FormatLadder.allows(format, from);
     }
 
     private static void add(List<EarnedAchievement> awards, String player, String id) {

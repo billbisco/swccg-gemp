@@ -172,7 +172,7 @@ public class Achievement_got_him_Tests {
     }
 
     @Test
-    public void OpenFormatEarnsNothing() {
+    public void OpenFormatEarnsItToo() {
         var scn = GetScenario(VirtualTableScenario.Open);
         var site = scn.GetDSStartingLocation();
 
@@ -183,7 +183,8 @@ public class Achievement_got_him_Tests {
 
         darkBattlesAndLightPays(scn, site, 10);
 
-        awards.AssertNobodyEarned(ID);
+        // Every format earns every achievement; Open is the scenario default.
+        awards.AssertEarned(scn.DS, ID);
     }
 
     /** Dark initiates at {@code site} in its battle phase, nobody draws destiny, Light pays from Reserve Deck. */

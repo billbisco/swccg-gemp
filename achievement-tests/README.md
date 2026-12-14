@@ -40,16 +40,15 @@ either the wording, the code, or both get fixed. After that the test follows the
 | 3 | **Near miss** | always | The closest case that must *not* earn it: one under a threshold, the wrong card, a similar title, the wrong player. |
 | 4 | **Who gets it** | always | `AssertEarned` for the right seat **and** `AssertNotEarned` for the other seat. Test both Dark and Light earning it when the achievement is Generic. |
 | 5 | **Counts and repeats** | when the wording says "in one battle", "in a turn", "in a game" or "N times" | Repeat the moment and check how many times it's reported (`Count`). Show where the window resets. |
-| 6 | **Format boundary** | when the achievement is format-gated | The last format that must not earn it, and the first that must. Formats live in [`FormatLadder`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/FormatLadder.java). |
-| 7 | **Modifiers** | when card text can change the number | A total raised or lowered by game text (e.g. Obi-Wan's Hut "Force drain +1 here") counts as the total after modifiers. |
+| 6 | **Modifiers** | when card text can change the number | A total raised or lowered by game text (e.g. Obi-Wan's Hut "Force drain +1 here") counts as the total after modifiers. |
 
 ## 4. What "real cards" means
 
 Set up with `VirtualTableScenario` and the same `scn.*` helpers card tests use: `MoveCardsToLocation`,
 `SkipToPhase`, `DSInitiateBattle`, `DSForceDrainAt`, the payment helpers, `PassAllResponses`.
 
-**Always pass a ladder format** (`FormatLadder.CLOUD_CITY` or later). The scenario's default `Open` format earns
-nothing, so a test written on it will pass its near-miss tests for the wrong reason.
+**Any format works.** Achievements are earned in every game of every format (Bill, 14 Dec 2026). A format
+only matters through the cards it makes legal, so `VirtualTableScenario.Open` (the default) is fine.
 
 Attach the recorder after `scn.StartGame()`:
 
@@ -89,7 +88,7 @@ python3 achievement-tests/tools/achaudit.py
 ```
 
 It writes [`audit/coverage.md`](audit/coverage.md): for every catalog id, whether its test file exists, which of
-the required tests it has (catalog row, recorder attached, a ladder format, a not-earned assertion), and any
+the required tests it has (catalog row, recorder attached, an earned and a not-earned assertion), and any
 shortcut from the list above, with line numbers. It always exits 0.
 
 ## 7. Speed and the on/off switch

@@ -1296,6 +1296,14 @@
     "side": "Dark Side"
   },
   {
+    "id": "fear-will-keep-the-local-systems-in-line",
+    "name": "Fear Will Keep the Local Systems in Line",
+    "description": "You blow away a planet system.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
     "id": "the-rebels-are-there",
     "name": "The Rebels Are There",
     "description": "You blow away the Hoth system with Commence Primary Ignition.",

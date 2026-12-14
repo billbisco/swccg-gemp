@@ -3,8 +3,11 @@ package com.gempukku.swccgo.achievements;
 import java.util.List;
 
 /**
- * Mega-tournament formats, earliest first. A later format counts every earlier row.
- * swccg-guild/work#1578.
+ * Mega-tournament formats, earliest first.
+ * <p>
+ * Achievements are earned in any game of any format (Bill, 14 Dec 2026). A format only matters through the cards
+ * it makes legal: an achievement that needs a Death Star II card can only happen where that card can be played.
+ * The constants stay as names for those formats; {@link #allows} no longer gates anything.
  */
 public final class FormatLadder {
     public static final String CLOUD_CITY = "premiere_cc_m";
@@ -26,9 +29,13 @@ public final class FormatLadder {
     }
 
     /** True when {@code formatCode} is {@code fromCode} or a later pool in {@link #ORDER}. */
+    /** Always true: every format earns every achievement. Kept so existing detectors need no change. */
     public static boolean allows(String formatCode, String fromCode) {
-        int game = ORDER.indexOf(formatCode);
-        int from = ORDER.indexOf(fromCode);
-        return game >= 0 && from >= 0 && game >= from;
+        return true;
+    }
+
+    /** True when {@code formatCode} is one of the mega-tournament formats, in ladder order. Not a gate. */
+    public static boolean isLadderFormat(String formatCode) {
+        return ORDER.contains(formatCode);
     }
 }
