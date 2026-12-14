@@ -31,7 +31,7 @@ public class Achievement_great_shot_kid_Tests {
         var scn = AttackRunHarness.ready();
         var awards = AchievementRecorder.attach(scn);
 
-        AttackRunHarness.run(scn, true);
+        AttackRunHarness.runAndBlowAway(scn);
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
@@ -43,7 +43,7 @@ public class Achievement_great_shot_kid_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         // 0 + 1 + ability 4 = 5, not more than 15.
-        AttackRunHarness.run(scn, false);
+        AttackRunHarness.runAndMiss(scn);
 
         awards.AssertNobodyEarned(ID);
     }

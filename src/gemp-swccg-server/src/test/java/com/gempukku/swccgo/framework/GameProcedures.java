@@ -326,6 +326,24 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
     }
 
     /**
+     * Passes every optional response, for as long a chain as the game asks (an Epic Duel can ask 40+), and then
+     * asserts that the game is waiting on a decision containing {@code expectedText}. Use it instead of a hand-written
+     * pass loop: the test still states where the game must end up, so it fails if a step didn't happen.
+     */
+    default void PassAllResponsesUntil(String expectedText) {
+        for (int i = 0; i < 500; ++i) {
+            var decision = GetCurrentDecision();
+            if (decision == null || !decision.getText().toLowerCase().contains("optional response"))
+                break;
+            PassResponses("optional");
+        }
+        var decision = GetCurrentDecision();
+        assertTrue("Expected a decision containing '" + expectedText + "' after passing responses, but it was: "
+                        + (decision == null ? "none" : decision.getText()),
+                decision != null && decision.getText().contains(expectedText));
+    }
+
+    /**
      * Causes both players to pass, first the player with a current decision and then the other.
      */
     default void PassResponses() {

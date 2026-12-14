@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Plays Commence Primary Ignition (2_130) at a planet the Death Star is orbiting.
@@ -63,20 +65,14 @@ final class CommencePrimaryIgnitionHarness {
         // destiny + Y 2 - Z 0. 7 + 2 = 9 > 8. 6 + 2 = 8, which is not more than 8.
         scn.DSPlayCard(scn.GetDSCard("ignition"));
         scn.PassAllResponses();
-        // The system is marked blown away only after the Force loss from the shot is paid.
-        payForceLoss(scn);
-        assertEquals(blowsAway, planet.isBlownAway());
-        return planet;
-    }
-
-    private static void payForceLoss(VirtualTableScenario scn) {
-        for (int i = 0; i < 12 && (scn.AwaitingLSForceLossPayment() || scn.AwaitingDSForceLossPayment()); i++) {
-            if (scn.AwaitingLSForceLossPayment())
-                scn.LSPayForceLossFromReserveDeck();
-            else
-                scn.DSPayForceLossFromReserveDeck();
+        // A hit: the system is marked blown away only after Light pays the 4 Force loss. A miss costs nothing.
+        if (blowsAway) {
+            scn.LSPayRemainingForceLossFromReserveDeck();
             scn.PassAllResponses();
         }
+        assertFalse(scn.AwaitingLSForceLossPayment());
+        assertEquals(blowsAway, planet.isBlownAway());
+        return planet;
     }
 
     static VirtualTableScenario hoth(int destiny, boolean blowsAway) {

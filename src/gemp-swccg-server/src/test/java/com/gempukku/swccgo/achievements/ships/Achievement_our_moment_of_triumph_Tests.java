@@ -31,7 +31,7 @@ public class Achievement_our_moment_of_triumph_Tests {
         var scn = AttackRunHarness.ready();
         var awards = AchievementRecorder.attach(scn);
 
-        AttackRunHarness.run(scn, true);
+        AttackRunHarness.runAndBlowAway(scn);
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
@@ -42,7 +42,7 @@ public class Achievement_our_moment_of_triumph_Tests {
         var scn = AttackRunHarness.ready();
         var awards = AchievementRecorder.attach(scn);
 
-        AttackRunHarness.run(scn, false);
+        AttackRunHarness.runAndMiss(scn);
 
         awards.AssertNobodyEarned(ID);
     }

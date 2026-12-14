@@ -26,6 +26,9 @@ BANNED = [
     ('rig-modifier', re.compile(r'addModifier|getModifiersEnvironment\(\)\.add'), 'adds a modifier by hand'),
     ('cond-decision', re.compile(r'if\s*\(\s*!?\s*scn\.\w*(DecisionAvailable|HasCardChoiceAvailable|HasCardChoicesAvailable)\('),
      'branches on whether a decision appears'),
+    ('game-branch', re.compile(r'^\s*(?:\}\s*else\s+)?(?:if|while)\s*\(.*(?:scn\.|GetCurrentDecision|getText\(\)|Awaiting|GetDecidingPlayer)'
+                               r'|^\s*for\s*\([^:]*;[^;]*(?:scn\.|Awaiting|GetCurrentDecision)'),
+     'branches or loops on what the game happens to ask (write the steps out; use PassAllResponsesUntil)'),
     ('try-catch', re.compile(r'\btry\s*\{'), 'try/catch'),
     ('sleep', re.compile(r'Thread\.sleep'), 'Thread.sleep'),
     ('issue-ref', re.compile(r'(swccg-guild/work)?#\d{3,}|github\.com/'), 'issue number in a comment'),

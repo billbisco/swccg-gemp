@@ -59,23 +59,12 @@ final class VaderConversionHarness {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(site);
         scn.SkipToDamageSegment(false);
-        // Obi-Wan 5 against Labria 1: Dark owes 4. I Feel The Conflict also makes Dark lose 1, and that card is stacked.
-        for (int i = 0; i < 8; i++) {
-            var step = scn.GetCurrentDecision();
-            if (step == null || !step.getText().toLowerCase().contains("optional"))
-                break;
-            if (scn.DSGetDecision() != null)
-                scn.DSPass();
-            else
-                scn.LSPass();
-        }
+        // Obi-Wan 5 against Labria 1: Dark owes 4. I Feel The Conflict first makes Dark lose 1, and that card is stacked.
+        scn.PassAllResponsesUntil("Choose Force to lose");
         assertEquals(4, scn.GetUnpaidDSBattleDamage());
-        if (scn.AwaitingDSForceLossPayment() && !scn.AwaitingDSBattleDamagePayment()) {
-            scn.DSPayForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
-        var damageDecision = scn.GetCurrentDecision();
-        org.junit.Assert.assertTrue(damageDecision == null ? "none" : damageDecision.getText(), scn.AwaitingDSBattleDamagePayment());
+        scn.DSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSBattleDamagePayment());
         scn.DSPayRemainingBattleDamageFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(1, scn.gameState().getStackedCards(conflict).size());
@@ -144,33 +133,13 @@ final class VaderConversionHarness {
             scn.SkipToDSTurn(Phase.BATTLE);
             scn.DSInitiateBattle(site);
             scn.SkipToDamageSegment(false);
-            for (int step = 0; step < 8; step++) {
-                var decision = scn.GetCurrentDecision();
-                if (decision == null || !decision.getText().toLowerCase().contains("optional"))
-                    break;
-                if (scn.DSGetDecision() != null)
-                    scn.DSPass();
-                else
-                    scn.LSPass();
-            }
-            // Obi-Wan 5 against Labria 1. The Force Pile may already have been spent, so refill it from Used.
-            var used = new java.util.ArrayList<PhysicalCardImpl>();
-            for (var card : scn.GetDSUsedPile())
-                used.add((PhysicalCardImpl) card);
-            if (!used.isEmpty())
-                scn.MoveCardsToTopOfDSReserveDeck(used.toArray(PhysicalCardImpl[]::new));
-            int reserve = scn.GetDSReserveDeckCount();
-            if (reserve > 0)
-                scn.DSActivateForceCheat(Math.min(6, reserve));
+            // Obi-Wan 5 against Labria 1: Dark owes 4, after losing 1 to I Feel The Conflict (that card is stacked).
+            scn.PassAllResponsesUntil("Choose Force to lose");
             assertEquals(4, scn.GetUnpaidDSBattleDamage());
-            if (scn.AwaitingDSForceLossPayment() && !scn.AwaitingDSBattleDamagePayment()) {
-                scn.PlayerDecided(scn.DS, scn.DSGetADParam("cardId")[0]);
-                scn.PassAllResponses();
-            }
-            for (int paid = 0; paid < 8 && scn.AwaitingDSBattleDamagePayment(); paid++) {
-                scn.PlayerDecided(scn.DS, scn.DSGetADParam("cardId")[0]);
-                scn.PassCardLeavingTable();
-            }
+            scn.DSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+            assertTrue(scn.AwaitingDSBattleDamagePayment());
+            scn.DSPayRemainingBattleDamageFromReserveDeck();
             scn.PassAllResponses();
         }
         assertEquals(stacks, scn.gameState().getStackedCards(conflict).size());

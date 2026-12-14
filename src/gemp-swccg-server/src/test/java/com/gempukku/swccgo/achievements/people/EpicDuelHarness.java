@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /**
  * Cloud City Epic Duel (5_129) started by Vader's Obsession, with Luke and Vader present.
@@ -57,26 +58,17 @@ final class EpicDuelHarness {
         scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.DSExpectDecision("Choose Light Side character");
         scn.DSChooseCard(luke);
-        // Each duel destiny has a run of optional responses. Pass them until the result choice.
-        for (int i = 0; i < 80; i++) {
-            var step = scn.GetCurrentDecision();
-            if (step == null || !step.getText().toLowerCase().contains("optional"))
-                break;
-            if (scn.DSGetDecision() != null)
-                scn.DSPass();
-            else
-                scn.LSPass();
-        }
+        // Each duel destiny has a run of optional responses (44 in all). Pass them; the result choice must follow.
+        scn.PassAllResponsesUntil("Choose result");
         scn.LSExpectDecision("Choose result");
         scn.LSChooseOption(cross ? "Cross Luke" : "Lose Luke");
         scn.PassAllResponses();
-        while (scn.AwaitingLSForceLossPayment() || scn.AwaitingDSForceLossPayment()) {
-            if (scn.AwaitingLSForceLossPayment())
-                scn.LSPayForceLossFromReserveDeck();
-            else
-                scn.DSPayForceLossFromReserveDeck();
-            scn.PassAllResponses();
-        }
+        // Light loses Force either way: 4 when Luke crosses, 12 when he is lost.
+        int lostBefore = scn.GetLSLostPileCount();
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertFalse(scn.AwaitingDSForceLossPayment());
         assertEquals(cross, luke.isCrossedOver());
+        assertEquals(cross ? 4 : 12, scn.GetLSLostPileCount() - lostBefore);
     }
 }
