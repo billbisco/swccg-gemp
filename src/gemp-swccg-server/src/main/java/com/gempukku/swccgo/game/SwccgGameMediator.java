@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game;
 import com.gempukku.swccgo.achievements.AchievementAnnounce;
 import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.AchievementGrants;
+import com.gempukku.swccgo.achievements.AchievementSwitch;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.PrivateInformationException;
@@ -166,8 +167,9 @@ public class SwccgGameMediator {
         attachBattleAwards();
     }
 
+    /** One watcher per game, only while achievements are switched on (achievements.enabled). */
     private void attachBattleAwards() {
-        if (_swccgoGame != null)
+        if (_swccgoGame != null && AchievementSwitch.enabled())
             _swccgoGame.setAchievementListener(new BattleAchievementWatcher(this));
     }
 
