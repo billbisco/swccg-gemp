@@ -74,7 +74,7 @@
   {
     "id": "seven",
     "name": "Seven",
-    "description": "You draw a battle destiny of 7.",
+    "description": "You draw a battle destiny totaling 7, modifiers included.",
     "points": 5,
     "group": "Battle",
     "side": "Generic"
@@ -82,7 +82,7 @@
   {
     "id": "their-seven",
     "name": "Their Seven",
-    "description": "An opponent draws a battle destiny of 7 against you.",
+    "description": "An opponent draws a battle destiny totaling 7 against you, modifiers included.",
     "points": 1,
     "group": "Battle",
     "side": "Generic"
@@ -170,7 +170,7 @@
   {
     "id": "operate",
     "name": "Operate",
-    "description": "A character that was just hit is lost.",
+    "description": "You make a character that was just hit or just Disarmed be lost.",
     "points": 3,
     "group": "Battle",
     "side": "Generic"

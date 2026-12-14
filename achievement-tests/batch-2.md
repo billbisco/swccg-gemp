@@ -4,7 +4,8 @@ Standard: [README](README.md), especially section 5 (write the game out step by 
 `shared/gemp-achievement-tests` in billbisco/ai-team-skills. A batch is done when every row has a test file that
 meets the standard and every question below has Bill's answer written next to it.
 
-23 achievements. **14 can be built now.** 9 wait on the four wording questions at the bottom.
+23 achievements, **all 23 can be built now.** Bill answered the four wording questions on 14 Dec 2026; his answers
+are at the bottom, and rows 15–23 below say what each one means for the tests and the code.
 
 ## Ready now (14)
 
@@ -25,31 +26,30 @@ meets the standard and every question below has Bill's answer written next to it
 | 13 | `missed-me` (1): an opponent's Sniper or Sorry About The Mess misses your character | the target's owner | `bad-aim` | Same games as row 12, from the other seat |
 | 14 | `hidden-weapons` (3): you resolve Hidden Weapons | the card's player | none | [Hidden Weapons](https://swccg.com/wiki/Hidden_Weapons) played and resolved. Near miss: played and canceled (if a real cancel card is easy to set up) or not played |
 
-## Waiting on Bill (9)
+## Unblocked by Bill's answers (9)
 
-| Rows | Achievement ids | Question |
-|---|---|---|
-| 15–17 | `dont-get-cocky` (3 battle destiny), `the-force-is-strong-with-this-one` (4), `most-impressive` (5) | Q1 |
-| 18–19 | `three-battles`, `four-battles` | Q1 |
-| 20–21 | `seven`, `their-seven` | Q2 |
-| 22 | `there-is-no-luck` | Q3 |
-| 23 | `operate` | Q4 |
+| # | Achievement id | Rule (Bill, 14 Dec 2026) | Code today | How to make the moment, with real cards |
+|---|---|---|---|---|
+| 15 | `dont-get-cocky` (1): draw 3 battle destiny in one battle | **at least** 3; a draw later canceled still counts | matches | A battle where one side draws exactly 3 battle destiny from real cards (characters/cards that add battle destiny). Near miss: 2 |
+| 16 | `the-force-is-strong-with-this-one` (3): 4 | at least 4 | matches | Same, 4 draws. Assert Don't Get Cocky is also earned in that battle. Near miss: 3 |
+| 17 | `most-impressive` (5): 5 | at least 5 | matches | Same, 5 draws. Assert all three are earned. Near miss: 4 |
+| 18 | `three-battles` (3): start 3 battles in one turn | at least 3 | matches | Three real battles at three sites in one battle phase. Near miss: 2 |
+| 19 | `four-battles` (5): 4 | at least 4 (also earns Three Battles) | matches | Four battles. Near miss: 3 |
+| 20 | `seven` (5): a battle destiny **totaling 7, modifiers included** | the draw's value after modifiers: [Darth Vader](https://swccg.com/wiki/Darth_Vader) (1_168, "adds 1 to each of your battle destiny draws") drawing a 6 counts | **matches**: checked on 14 Dec, Vader's drawn 6 is recorded as 7 | Two earned tests: a plain destiny-7 card, and Vader in battle drawing a 6. Near miss: Vader drawing a 5 (total 6) |
+| 21 | `their-seven` (1) | mirror of `seven` | matches | Same games, from the other seat |
+| 22 | `there-is-no-luck` (3): use a card or ability number instead of drawing a destiny | any destiny that a card or an ability number replaces. Usually battle destiny: [Watch Your Back!](https://swccg.com/wiki/Watch_Your_Back!) (7_268), [Smoke Screen](https://swccg.com/wiki/Smoke_Screen) (5_069), more rarely [Artoo, I Have A Bad Feeling About This](https://swccg.com/wiki/Artoo,_I_Have_A_Bad_Feeling_About_This) (6_060). Some Virtual cards give a fixed weapon destiny instead of a draw; those count too. A Force drain isn't a destiny | matches (counts any substituted destiny) | One test each for Watch Your Back! and Smoke Screen. Near miss: the same battle with the destiny drawn normally |
+| 23 | `operate` (3): **you make a character that was just hit or just Disarmed be lost** | named after [Dr. Evazan](https://swccg.com/wiki/Dr._Evazan) (1_172: "may 'operate' on any other character present that was just 'hit' or just Disarmed; 'patient' is lost"). Also [Dark Strike](https://swccg.com/wiki/Dark_Strike) (5_135) and [Blaster Proficiency](https://swccg.com/wiki/Blaster_Proficiency) (5_035) on a just-hit character | **needs a code change.** Today [`onLeftTable`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java) gives it to the player whose *weapon* made the hit, whenever the character later leaves the table, and never for a Disarmed character. Change: give it to the player whose card makes the just-hit or just-Disarmed character lost (Evazan's, Dark Strike's or Blaster Proficiency's player), only when that loss is the response to the hit or disarm | Tests: Evazan on a just-hit character, Evazan on a just-Disarmed character, Dark Strike, Blaster Proficiency. Near misses: a hit character that is not lost; a hit character lost later in another way |
 
-## Questions for Bill (wording)
+## Bill's answers (14 Dec 2026)
 
-1. **"Draw 3 / 4 / 5 battle destiny" and "start 3 / 4 battles": exactly, or at least?** Today the code counts
-   *at least* ([`BattleDestinyAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleDestinyAwards.java),
-   [`BattlesStartedAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattlesStartedAwards.java)).
-   Drawing 5 battle destiny earns Don't Get Cocky, The Force Is Strong With This One *and* Most Impressive in the
-   same battle, and starting 4 battles earns Three Battles too. It also counts a battle destiny the opponent
-   later cancels. Keep both?
-2. **Seven: printed 7, or a 7 after modifiers?** "You draw a battle destiny of 7." Does it mean the card drawn has
-   destiny 7 printed on it, or that the draw's value comes out 7 (a 6 raised to 7 by another card also counts, and
-   a printed 7 lowered to 6 doesn't)?
-3. **There Is No Luck: battle destiny only, or any destiny?** "You use a card or an ability number instead of
-   drawing a destiny." The code counts *any* destiny (battle, weapon, Force drain, epic events), whenever a card or
-   an ability number is used instead of a draw. It sits in the Battle group, which suggests battle destiny only.
-4. **Operate: who earns it, and how soon is "just"?** "A character that was just hit is lost." The wording doesn't
-   say who earns it. The code gives it to the player whose weapon hit the character, whenever that character later
-   leaves the table: the same battle, a later turn, any reason. Suggested wording: *"A character your weapon hit is
-   lost in the same battle."* Is that right, or should a later loss count too?
+1. **At least.** Drawing 5 battle destiny earns all three destiny rows; starting 4 battles earns Three Battles too.
+2. **Seven is a battle destiny draw whose total is 7.** If something adds 1 to the draw (Darth Vader), a drawn 6
+   counts. "We are trying to be inclusive of multiple ways to get a 7 on the draw." Catalog wording is now "totaling
+   7, modifiers included".
+3. **There Is No Luck:** cards like Watch Your Back! and Smoke Screen (more rarely Artoo, I Have A Bad Feeling
+   About This) substitute battle destiny; some Virtual cards give a fixed number for weapon destiny instead of a
+   draw. A Force drain is not a kind of destiny.
+4. **Operate supports Dr. Evazan**: his original card lets a just-hit character be lost, and also a just-Disarmed
+   one. Dark Strike and Blaster Proficiency also make just-hit characters lost. The achievement must work through
+   Evazan's Disarmed route too. Catalog wording is now "You make a character that was just hit or just Disarmed be
+   lost."
