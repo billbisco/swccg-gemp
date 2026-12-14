@@ -191,7 +191,7 @@
 				function () {
 					let amount = $("#currencyAmount").val();
 					
-					let execute = confirm("Are you sure you would like to add " + (Math.floor(amount / 100) + " gold, " + (amount % 100) + " silver to the listed players?"));
+					let execute = confirm("Are you sure you would like to add " + Number(amount).toLocaleString("en-US") + " credits to the listed players?");
 					
 					if(!execute)
 						return;
@@ -575,9 +575,9 @@
 					Amount: <br><input type="number" min="0" max="10000" id="currencyAmount">
 				</td>
 				<td>
-					How much currency to add.  Must be greater than 0 and less than 10,000.
+					How many credits to add.  Must be greater than 0 and less than 10,000.
 					<br>
-					Adding 145 will add 1 gold, 45 silver.
+					Adding 145 adds 145 credits.
 				</td>
 			</tr>
 			

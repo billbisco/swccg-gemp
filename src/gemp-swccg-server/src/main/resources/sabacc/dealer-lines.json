@@ -1,0 +1,77 @@
+{
+ "about": "What each sabacc dealer says (swccg-guild/work#89). Events: open (you sit down), bet (a hand starts), dealerWins, dealerPerfect (dealer wins with a perfect sabacc), punterWins, draw, close (you leave). Each line: say (as spoken), means (in Basic, or omit if already Basic), mood (happy, angry, neutral). One line is picked at random. Edit freely.",
+ "dealers": {
+  "rkik": {
+   "open": [{"say": "Utinni! Kee-cha, sit, sit!", "means": "Welcome! Sit down, sit down!", "mood": "happy"}],
+   "bet": [{"say": "Oo-tah! M'nee, m'nee!", "means": "Ooh! Credits, credits!", "mood": "happy"}, {"say": "Kee-ba. Deal!", "means": "Good. Let's play!", "mood": "neutral"}],
+   "dealerWins": [{"say": "Utinni! Ee-chee-wa!", "means": "Ha! Mine!", "mood": "happy"}, {"say": "Hee-hee! Jawa luck!", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Koo-mah! Utinni-ti!", "means": "Perfect! Pay me double!", "mood": "happy"}],
+   "punterWins": [{"say": "Ma-chee! Kee-ba-tah!", "means": "Bah! Beginner's luck!", "mood": "angry"}, {"say": "Eee! M'nee gone!", "means": "Eee! My credits!", "mood": "angry"}],
+   "draw": [{"say": "Teek. Again!", "means": "Nobody wins. Again!", "mood": "neutral"}],
+   "close": [{"say": "Ee-toh, m'bah!", "means": "Come back with more credits!", "mood": "neutral"}]
+  },
+  "iasa": {
+   "open": [{"say": "Mmm. Utinni. Sit.", "means": "A new face. Sit.", "mood": "neutral"}],
+   "bet": [{"say": "Tee-ka m'nee.", "means": "Show me the credits.", "mood": "neutral"}],
+   "dealerWins": [{"say": "Hee-hee-hee. Mine.", "mood": "happy"}, {"say": "Koo-tah! Iasa always wins.", "means": "Ha! Iasa always wins.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Ootee-ka! Double!", "means": "Perfect! Pay double!", "mood": "happy"}],
+   "punterWins": [{"say": "Gee-ra! Cheat-ka!", "means": "Grr! You cheat!", "mood": "angry"}, {"say": "Ma-chee…", "means": "Bah…", "mood": "angry"}],
+   "draw": [{"say": "Hmm. Again.", "mood": "neutral"}],
+   "close": [{"say": "Go, go. Iasa remembers you.", "mood": "neutral"}]
+  },
+  "doallyn": {
+   "open": [{"say": "(through his breath mask) Sit. Play.", "mood": "neutral"}],
+   "bet": [{"say": "Deal them.", "mood": "neutral"}],
+   "dealerWins": [{"say": "As expected.", "mood": "happy"}, {"say": "The house thanks you.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Sabacc. Pay double.", "mood": "happy"}],
+   "punterWins": [{"say": "…Hm. Well played.", "mood": "angry"}, {"say": "Do not get used to that.", "mood": "angry"}],
+   "draw": [{"say": "Even. Again.", "mood": "neutral"}],
+   "close": [{"say": "Mind the guards on your way out.", "mood": "neutral"}]
+  },
+  "vedain": {
+   "open": [{"say": "Kee-bah! Chuba, sit!", "means": "Hey! You, sit!", "mood": "neutral"}],
+   "bet": [{"say": "Wanga wanga. Deal.", "means": "Credits, credits. Deal.", "mood": "neutral"}],
+   "dealerWins": [{"say": "Ho ho! Ee-chuta!", "means": "Ha ha! Too bad for you!", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Ho ho ho! Sabacc!", "mood": "happy"}],
+   "punterWins": [{"say": "Ee chuta! Koochoo!", "means": "Curse you! Lucky!", "mood": "angry"}, {"say": "Grrr. The Rancor is hungry, you know.", "mood": "angry"}],
+   "draw": [{"say": "Bah. Again.", "mood": "neutral"}],
+   "close": [{"say": "Mee jah. Come back, lose more.", "means": "Bye. Come back and lose more.", "mood": "neutral"}]
+  },
+  "hollis": {
+   "open": [{"say": "Pull up a crate. We've got a few minutes before the next patrol.", "mood": "happy"}],
+   "bet": [{"say": "All right, cards in.", "mood": "neutral"}],
+   "dealerWins": [{"say": "Sorry, friend. Echo Base takes this one.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Sabacc! Don't tell the officers.", "mood": "happy"}],
+   "punterWins": [{"say": "Huh. You've done this before.", "mood": "angry"}, {"say": "Lucky shot.", "mood": "angry"}],
+   "draw": [{"say": "Dead even. Again?", "mood": "neutral"}],
+   "close": [{"say": "Stay warm out there.", "mood": "neutral"}]
+  },
+  "felth": {
+   "open": [{"say": "Credits on the table. Make it quick, before the shift change.", "mood": "neutral"}],
+   "bet": [{"say": "Deal.", "mood": "neutral"}],
+   "dealerWins": [{"say": "The Empire thanks you for your contribution.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Sabacc. Pay up, rebel.", "mood": "happy"}],
+   "punterWins": [{"say": "This table is under review.", "mood": "angry"}, {"say": "…Let's see your identification.", "mood": "angry"}],
+   "draw": [{"say": "Even. Again.", "mood": "neutral"}],
+   "close": [{"say": "Move along.", "mood": "neutral"}]
+  },
+  "lando-light": {
+   "open": [{"say": "Welcome to Cloud City. Have a seat, the cards are friendly here.", "mood": "happy"}],
+   "bet": [{"say": "Now we're talking.", "mood": "happy"}],
+   "dealerWins": [{"say": "What can I say? The house is kind to me.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Pure sabacc. Sorry, old buddy.", "mood": "happy"}],
+   "punterWins": [{"say": "Well, well. You're full of surprises.", "mood": "angry"}, {"say": "Enjoy it. I'm just warming up.", "mood": "angry"}],
+   "draw": [{"say": "A tie. Let's go again.", "mood": "neutral"}],
+   "close": [{"say": "Come back any time. I mean it.", "mood": "neutral"}]
+  },
+  "lando-dark": {
+   "open": [{"say": "Sit down. Nobody leaves my casino richer than they came in.", "mood": "neutral"}],
+   "bet": [{"say": "Let's make this interesting.", "mood": "happy"}],
+   "dealerWins": [{"say": "Funny how that works out.", "mood": "happy"}],
+   "dealerPerfect": [{"say": "Sabacc. Don't look at me like that.", "mood": "happy"}],
+   "punterWins": [{"say": "Huh. That card wasn't supposed to be there.", "mood": "angry"}, {"say": "Lucky. Very lucky.", "mood": "angry"}],
+   "draw": [{"say": "Even. For now.", "mood": "neutral"}],
+   "close": [{"say": "Leaving so soon? The tables miss you already.", "mood": "neutral"}]
+  }
+ }
+}

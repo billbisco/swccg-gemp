@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing;
 
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardCounts;
 import com.gempukku.swccgo.common.GameEndReason;
@@ -56,6 +57,7 @@ public class DefaultSwccgGame implements SwccgGame {
     private Map<String, Integer> _requestedExtendGameTimer = new HashMap<String, Integer>();
     private Set<String> _requestedDisableActionTimer = new HashSet<String>();
     private boolean _finished;
+    private SabaccTable _sabaccTable;
     private Map<String, Integer> _playerClocks;
 
     private Map<String, Set<Phase>> _autoPassConfiguration = new HashMap<String, Set<Phase>>();
@@ -408,8 +410,36 @@ public class DefaultSwccgGame implements SwccgGame {
         return _userFeedback;
     }
 
+    /**
+     * Makes this game a sabacc table (swccg-guild/work#89). Call before {@link #startGame()}.
+     * @param sabaccTable the table's settings
+     */
+    public void setSabaccTable(SabaccTable sabaccTable) {
+        _sabaccTable = sabaccTable;
+    }
+
+    @Override
+    public SabaccTable getSabaccTable() {
+        return _sabaccTable;
+    }
+
+    @Override
+    public void endSabaccTable(String winner, String reason) {
+        if (_finished)
+            return;
+        if (_gameState != null)
+            _gameState.sendMessage(reason);
+        String loser = getOpponent(winner);
+        if (_losers.get(loser) == null)
+            _losers.put(loser, "Sabacc table closed");
+        gameWon(winner, reason);
+    }
+
     @Override
     public void checkLifeForceDepleted() {
+        // A sabacc table has no Life Force to lose: cards only move between the Reserve Deck, sabacc hand and Used Pile
+        if (_sabaccTable != null)
+            return;
         GameState gameState = getGameState();
         if (gameState != null) {
             // No remaining life force

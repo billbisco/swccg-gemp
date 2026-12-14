@@ -14,7 +14,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.PlaySabaccEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsOnTableEffect;
@@ -74,12 +74,9 @@ public class Card6_153 extends AbstractUsedInterrupt {
                                                     new RespondablePlayCardEffect(action) {
                                                         @Override
                                                         protected void performActionResults(Action targetingAction) {
-                                                            Filter wildCards = Filters.or(Filters.sandcrawler_site, Filters.Magnetic_Suction_Tube, Filters.Jawa_Siesta, Filters.Jawa_Pack);
-                                                            Filter cloneCards = Filters.or(Filters.Tatooine_location, Filters.sandcrawler, Filters.Jawa_weapon, Filters.Utinni);
                                                             Filter stakes = Filters.or(Filters.device, Filters.and(Filters.droid, Filters.hasNoArmor));
-                                                            // Perform result(s)
                                                             action.appendEffect(
-                                                                    new PlaySabaccEffect(action, playersCharacter, opponentsCharacter, wildCards, 0, 7, cloneCards, stakes));
+                                                                    SabaccVariant.DUNE_SEA.playSabacc(action, playersCharacter, opponentsCharacter, stakes, true));
                                                         }
                                                     }
                                             );

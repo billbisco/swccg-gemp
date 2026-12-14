@@ -1,3 +1,6 @@
+// The merchant's price for trading 4 copies of a card for a foil (MerchantService.TRADE_FOIL_COST), in credits
+var TRADE_FOIL_COST_CREDITS = 500;
+
 var GempSwccgMerchantUI = Class.extend({
     comm:null,
 
@@ -271,7 +274,7 @@ var GempSwccgMerchantUI = Class.extend({
                     var tradeFoilBut = $("<div class='tradeFoil'>Trade 4 for foil</div>").button();
                     tradeFoilBut.click(
                             function () {
-                                that.displayMerchantAction(card, "Do you want to trade 4 of this card and 5<img src='https://swccg.com/gemp/gold.png'/> in currency for a foil version of the card?",
+                                that.displayMerchantAction(card, "Do you want to trade 4 of this card and " + formatPrice(TRADE_FOIL_COST_CREDITS) + " for a foil version of the card?",
                                         function () {
                                             that.comm.tradeInFoil(blueprintId, function () {
                                                 that.cardFilter.getCollection();

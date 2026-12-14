@@ -21,7 +21,7 @@ $(function () {
 	var resultdiv = $("#league-result");
 
 	var TYPE_LABELS = {SEALED: "Sealed", SOLODRAFT: "Draft", CONSTRUCTED: "Constructed"};
-	var DEFAULT_COST = 500;          // silver
+	var DEFAULT_COST = 500;          // credits
 	var DEFAULT_DURATION = 7;        // days per serie
 	var DEFAULT_MATCHES = 10;        // ranked matches per serie
 
@@ -1382,10 +1382,10 @@ function leagueErrorMap(outputControl, callback) {
 				</div>
 
 				<div class="flex-horiz field-row">
-					<div class="label-column">Cost (silver) <span class="info-toggle" data-for="help-cost">i</span></div>
+					<div class="label-column">Cost (credits) <span class="info-toggle" data-for="help-cost">i</span></div>
 					<input type="number" min="0" id="league-cost" value="500" class="flex-fill">
 				</div>
-				<div id="help-cost" class="info-text" hidden>What a player pays to join, in silver (100 silver = 1 gold). 0 makes the league free.</div>
+				<div id="help-cost" class="info-text" hidden>What a player pays to join, in credits. 0 makes the league free.</div>
 
 				<div class="flex-horiz field-row">
 					<div class="label-column"><span id="league-start-label">Start date</span> <span class="info-toggle" data-for="help-start">i</span></div>

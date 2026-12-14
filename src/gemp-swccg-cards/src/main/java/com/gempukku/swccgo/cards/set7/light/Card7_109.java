@@ -14,7 +14,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.PlaySabaccEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsOnTableEffect;
@@ -76,14 +76,9 @@ public class Card7_109 extends AbstractUsedInterrupt {
                                                     new RespondablePlayCardEffect(action) {
                                                         @Override
                                                         protected void performActionResults(Action targetingAction) {
-                                                            Filter wildCards = Filters.and(Filters.or(Filters.Imperial, Filters.Rebel), Filters.leader);
-                                                            Map<Filterable, Filterable> wildCardPerks = new HashMap<Filterable, Filterable>();
-                                                            wildCardPerks.put(Filters.trooper, Filters.weapon);
-                                                            Filter cloneCards = Filters.or(Filters.location, Filters.droid);
                                                             Filter stakes = Filters.or(Filters.and(Filters.transport_vehicle, Filters.hasNoArmor), Filters.character_weapon);
-                                                            // Perform result(s)
                                                             action.appendEffect(
-                                                                    new PlaySabaccEffect(action, playersCharacter, opponentsCharacter, wildCards, 2, 7, wildCardPerks, cloneCards, stakes));
+                                                                    SabaccVariant.TROOPER.playSabacc(action, playersCharacter, opponentsCharacter, stakes, true));
                                                         }
                                                     }
                                             );

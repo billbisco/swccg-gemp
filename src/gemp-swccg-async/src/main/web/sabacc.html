@@ -1,193 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Sabacc</title>
-<script src="js/jquery/jquery-1.6.2.js"></script>
-<script src="js/gemp-016/playPaths.js?v=20261115"></script>
-<style>
-  html, body { margin: 0; background: #111; color: #fff; font: 14px Verdana, Arial, sans-serif; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
-  h1, h2 { font-weight: normal; }
-  button, select, input { font: inherit; color: #fff; background: #222; border: 1px solid #666; border-radius: 6px; padding: 8px 12px; }
-  .pills, .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  button.on { border-color: #b388ff; }
-  .deck-row { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
-  .deck-row span { width: 120px; }
-  select { flex: 1; }
-  .cards { display: flex; gap: 8px; justify-content: center; min-height: 140px; }
-  .card { width: 104px; height: 136px; background: #f3ecdc; color: #111; border-radius: 6px; position: relative; }
-  .card b { position: absolute; top: 6px; right: 8px; font-size: 22px; }
-  .card span { position: absolute; left: 6px; right: 6px; bottom: 8px; font-size: 11px; }
-  .card.down { background: #241536; color: transparent; }
-  .foot { display: grid; grid-template-columns: 1fr 140px 220px; gap: 16px; align-items: end; }
-  .acts { width: 220px; min-height: 36px; display: flex; gap: 8px; }
-  .banner { color: #e2b15a; text-align: center; min-height: 1.4em; }
-  #table { display: none; }
-  .err { color: #f88; }
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sabacc</title>
+    <link rel="stylesheet" type="text/css" href="css/dark-hive/jquery-ui-1.8.16.custom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/sabacc.css?v=20261213-table4">
+    <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
+    <script type="text/javascript" src="js/jquery/jquery.cookie.js"></script>
+    <script type="text/javascript" src="js/gemp-016/playPaths.js?v=20261115"></script>
+    <script type="text/javascript" src="js/gemp-016/inheritance.js"></script>
+    <script type="text/javascript" src="js/gemp-016/common.js?v=20261213-credits"></script>
+    <script type="text/javascript" src="js/gemp-016/logging.js"></script>
+    <script type="text/javascript" src="js/swccg-names.js?v=20261111-u15"></script>
+    <script type="text/javascript" src="js/gemp-016/hall-muted-users/muted-user.functions.js?v=20261111-pid"></script>
+    <script type="text/javascript" src="js/gemp-016/playerMenu.js?v=20261112-invite"></script>
+    <script type="text/javascript" src="js/gemp-016/chat.js?v=20261112-invite"></script>
+    <script type="text/javascript" src="js/gemp-016/communication.js?v=20261115-518"></script>
+    <script type="text/javascript" src="/js/swccg-auth.js?v=20261115-510"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261109-243"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
+    <script type="text/javascript" src="js/gemp-016/sabaccTable.js?v=20261213-table4"></script>
 </head>
 <body>
-<div class="wrap">
-  <div id="setup">
-    <h1>Sabacc</h1>
-    <p id="money"></p>
-    <h2>Sabacc</h2>
-    <div class="pills" id="types"></div>
-    <div class="row">
-      <div><h2>Side</h2><div class="pills" id="sides"></div></div>
-      <div><h2>Stakes</h2><div class="pills" id="stakes"></div></div>
+<div id="sabacc-viewport">
+    <div id="sabacc-stage">
+        <div class="sb-scene"></div>
+        <div class="sb-vignette"></div>
+
+        <div class="sb-opponent">
+            <img class="sb-portrait" alt="">
+            <div class="sb-portrait-fade"></div>
+        </div>
+        <div class="sb-opponent-name"><div class="sb-name"></div><div class="sb-status"></div></div>
+        <div class="sb-bubble" role="status" aria-live="polite"><div class="sb-bubble-text"></div><div class="sb-bubble-means"></div><div class="sb-bubble-tail"></div></div>
+
+        <div class="sb-hud">
+            <h1 class="sb-game"></h1>
+            <div class="sb-place"></div>
+        </div>
+        <div class="sb-top-buttons">
+            <button type="button" class="sb-pill sb-music">Music: on</button>
+            <button type="button" class="sb-pill sb-leave">Leave table</button>
+        </div>
+
+        <div class="sb-table"></div>
+        <div class="sb-opponent-cards"></div>
+        <div class="sb-centre"></div>
+        <div class="sb-my-cards"></div>
+        <div class="sb-medallion"><div class="sb-medallion-label">YOUR HAND</div><div class="sb-medallion-total">–</div></div>
+        <div class="sb-medallion-note"></div>
+
+        <div class="sb-controls"></div>
+
+        <div class="sb-chat">
+            <div class="sb-chat-tabs">
+                <button type="button" class="sb-tab sb-tab-on" data-tab="chat">Chat</button>
+                <button type="button" class="sb-tab" data-tab="players">Players</button>
+                <button type="button" class="sb-tab" data-tab="options">Options</button>
+                <span class="sb-tab-gap"></span>
+                <button type="button" class="sb-tab sb-chat-min" aria-label="Hide chat">–</button>
+            </div>
+            <div class="sb-chat-body">
+                <div id="chatBox" class="sb-pane sb-pane-chat"></div>
+                <div class="sb-pane sb-pane-players" style="display:none"><div id="playersInRoomBox"></div></div>
+                <div class="sb-pane sb-pane-options" style="display:none"></div>
+            </div>
+        </div>
+        <div class="sb-overlay" style="display:none"></div>
     </div>
-    <h2>Your Deck</h2>
-    <div class="deck-row"><span>Your Deck</span><select id="yourDeck"></select></div>
-    <div class="deck-row"><span>Library Deck</span><select id="libraryDeck"></select></div>
-    <p><button type="button" id="deal">Deal</button></p>
-    <p class="err" id="error"></p>
-  </div>
-  <div id="table">
-    <p><button type="button" id="leave">Leave table</button> <span id="title"></span></p>
-    <p id="dealerName"></p>
-    <div class="cards" id="dealerCards"></div>
-    <p id="dealerTotal"></p>
-    <p>You</p>
-    <div class="cards" id="playerCards"></div>
-    <p id="playerTotal"></p>
-    <p class="banner" id="banner"></p>
-    <div class="foot">
-      <div><label>Balance</label><div id="balance"></div></div>
-      <div><label>Bet (silver)</label><input id="wager" type="number" min="1" value="2"></div>
-      <div class="acts" id="acts"></div>
-    </div>
-  </div>
 </div>
-<script>
-var useLibrary = true;
-var info = null;
-function pills(id, names, first) {
-  var box = document.getElementById(id);
-  box.innerHTML = "";
-  for (var i = 0; i < names.length; i++) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = names[i] === first ? "on" : "";
-    b.textContent = names[i];
-    b.onclick = function () {
-      var mates = this.parentNode.getElementsByTagName("button");
-      for (var k = 0; k < mates.length; k++) mates[k].className = "";
-      this.className = "on";
-      if (id === "types" || id === "sides") fillDecksBody();
-    };
-    box.appendChild(b);
-  }
-}
-function chosen(id) {
-  var on = document.getElementById(id).querySelector(".on");
-  return on ? on.textContent : "";
-}
-function fillDecks() {
-  if (!info) return;
-  var light = chosen("sides") === "Light";
-  fill("yourDeck", light ? info.lightDecks : info.darkDecks);
-  var library = light ? info.lightLibrary : info.darkLibrary;
-  fill("libraryDeck", library);
-  var sabacc = chosen("types");
-  var start = sabacc === "Jabba's Palace" ? 1 : sabacc === "Trooper" ? 2 : sabacc === "Cloud City" ? 3 : 0;
-  if (library && library.length) document.getElementById("libraryDeck").selectedIndex = Math.min(start, library.length - 1);
-  useLibrary = true;
-}
-function fill(id, names) {
-  var select = document.getElementById(id);
-  select.innerHTML = "";
-  (names || []).forEach(function (name) {
-    var option = document.createElement("option");
-    option.textContent = name;
-    select.appendChild(option);
-  });
-}
-function showCards(id, cards, hide) {
-  var box = document.getElementById(id);
-  box.innerHTML = "";
-  (cards || []).forEach(function (card, i) {
-    var el = document.createElement("div");
-    el.className = "card" + (hide && i > 0 ? " down" : "");
-    el.innerHTML = "<b>" + card.destiny + "</b><span>" + card.name + "</span>";
-    box.appendChild(el);
-  });
-}
-function showHand(hand) {
-  if (hand.error) { document.getElementById("error").textContent = hand.error; return; }
-  document.getElementById("error").textContent = "";
-  document.getElementById("setup").style.display = "none";
-  document.getElementById("table").style.display = "block";
-  document.getElementById("title").textContent = chosen("types") + " Sabacc · " + chosen("sides");
-  showCards("playerCards", hand.player, false);
-  showCards("dealerCards", hand.dealer, !hand.settled);
-  document.getElementById("playerTotal").textContent = hand.playerTotal + " · " + (hand.player || []).length + " cards" + (hand.perfect ? " · perfect sabacc" : "");
-  document.getElementById("dealerTotal").textContent = hand.settled ? (hand.dealerTotal + " · " + (hand.dealer || []).length + " cards") : ("Showing " + ((hand.dealer && hand.dealer[0]) ? hand.dealer[0].destiny : ""));
-  var unit = hand.stakes === "For fun" ? (hand.balance + " practice") : (hand.gold + " gold, " + hand.silver + " silver");
-  document.getElementById("balance").textContent = unit;
-  document.getElementById("wager").max = hand.balance;
-  document.getElementById("wager").disabled = !hand.settled;
-  document.getElementById("banner").textContent = hand.result || "";
-  var acts = document.getElementById("acts");
-  acts.innerHTML = "";
-  if (!hand.settled) {
-    acts.appendChild(action("Hit", function () { post("/hit"); }));
-    acts.appendChild(action("Stand", function () { post("/stand"); }));
-  } else if (hand.balance > 0) {
-    acts.appendChild(action("Play again", function () { post("/again?bet=" + bet()); }));
-  }
-}
-function action(label, click) {
-  var b = document.createElement("button");
-  b.type = "button";
-  b.textContent = label;
-  b.onclick = click;
-  return b;
-}
-function bet() {
-  return Math.max(1, parseInt(document.getElementById("wager").value, 10) || 1);
-}
-function post(path) {
-  var query = path.indexOf("?") >= 0 ? path : path + "?" + params();
-  $.ajax({ type: "POST", url: GEMP_SERVER + "/sabacc" + query, dataType: "json",
-    success: showHand, error: function () { document.getElementById("error").textContent = "The table could not be reached."; } });
-}
-function params() {
-  return "sabacc=" + encodeURIComponent(chosen("types"))
-    + "&side=" + encodeURIComponent(chosen("sides"))
-    + "&stakes=" + encodeURIComponent(chosen("stakes"))
-    + "&bet=" + bet()
-    + "&library=" + (useLibrary ? "1" : "0")
-    + "&deck=" + encodeURIComponent(useLibrary ? document.getElementById("libraryDeck").value : document.getElementById("yourDeck").value);
-}
-function fillDecks() { fillDecksBody(); }
-function fillDecksBody() {
-  if (!info) return;
-  var light = chosen("sides") === "Light";
-  fill("yourDeck", light ? info.lightDecks : info.darkDecks);
-  var library = light ? info.lightLibrary : info.darkLibrary;
-  fill("libraryDeck", library);
-  var sabacc = chosen("types");
-  var start = sabacc === "Jabba's Palace" ? 1 : sabacc === "Trooper" ? 2 : sabacc === "Cloud City" ? 3 : 0;
-  if (library && library.length) document.getElementById("libraryDeck").selectedIndex = Math.min(start, library.length - 1);
-  useLibrary = true;
-}
-document.getElementById("yourDeck").onchange = function () { useLibrary = false; };
-document.getElementById("libraryDeck").onchange = function () { useLibrary = true; };
-document.getElementById("deal").onclick = function () { post("/deal"); };
-document.getElementById("leave").onclick = function () {
-  document.getElementById("table").style.display = "none";
-  document.getElementById("setup").style.display = "";
-};
-pills("types", ["Dune Sea", "Jabba's Palace", "Trooper", "Cloud City"], "Dune Sea");
-pills("sides", ["Light", "Dark"], "Light");
-pills("stakes", ["Credits", "For fun"], "Credits");
-$.ajax({ url: GEMP_SERVER + "/sabacc", dataType: "json", success: function (body) {
-  info = body;
-  document.getElementById("money").textContent = body.gold + " gold, " + body.change + " silver";
-  fillDecksBody();
-}});
-</script>
 </body>
 </html>

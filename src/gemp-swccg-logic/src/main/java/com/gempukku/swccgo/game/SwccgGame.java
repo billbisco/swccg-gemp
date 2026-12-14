@@ -82,6 +82,23 @@ public interface SwccgGame {
     void checkLifeForceDepleted();
 
     /**
+     * The sabacc table this game is played as (swccg-guild/work#89), or null for a normal game of the card game.
+     * @return the sabacc table, or null
+     */
+    default com.gempukku.swccgo.logic.sabacc.SabaccTable getSabaccTable() {
+        return null;
+    }
+
+    /**
+     * Ends a sabacc table game: the player who is ahead is recorded as the winner.
+     * @param winner the player recorded as the winner
+     * @param reason why the table closed, shown to the players
+     */
+    default void endSabaccTable(String winner, String reason) {
+        throw new UnsupportedOperationException("Not a sabacc table");
+    }
+
+    /**
      * Ends the game, by specifying the losing player and reason for losing.
      * @param playerId the player
      * @param reason the reason

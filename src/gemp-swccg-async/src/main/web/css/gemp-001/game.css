@@ -777,3 +777,20 @@ ul.ui-tabs-nav {
         animation: none;
     }
 }
+
+/* swccg-guild/work#89: a sabacc table, dressed as the dealer's lair */
+.sabacc-dealer-card { position: absolute; top: 8px; right: 12px; z-index: 5;
+    display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px;
+    background: rgba(0, 0, 0, 0.7); border: 1px solid #e2b15a; color: #f3ecdc; font-size: 12px; }
+.sabacc-dealer-portrait { width: 96px; height: 54px; object-fit: cover; border: 1px solid #888; border-radius: 3px; }
+.sabacc-dealer-name { font-weight: bold; color: #e2b15a; font-size: 13px; }
+.sabacc-dealer-variant { margin: 2px 0 4px; }
+.sabacc-music-button { font-size: 11px; padding: 1px 8px; background: #241536; color: #f3ecdc;
+    border: 1px solid #b388ff; border-radius: 3px; cursor: pointer; }
+/* the table's panels let the lair show through; the phase line means nothing at a sabacc table */
+.sabacc-table #main .ui-widget-content:not(.ui-dialog):not(.ui-dialog-content) { background: rgba(0, 0, 0, 0.18) !important; }
+.sabacc-table .phase { visibility: hidden; }
+.sabacc-quick-bets { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sabacc-quick-bets button { background: #241536; color: #f3ecdc; border: 1px solid #b388ff; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+.sabacc-bet-box { width: 90px; font-size: 14px; padding: 2px 4px; }
+.sabacc-bet-error { color: #ff8a80; min-height: 1.2em; margin-top: 4px; }

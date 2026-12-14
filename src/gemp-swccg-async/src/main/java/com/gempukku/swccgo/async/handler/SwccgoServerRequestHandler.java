@@ -38,7 +38,7 @@ import java.util.*;
 
 public class SwccgoServerRequestHandler {
     public static final int WEEKLY_GOLD = 1500;
-    /** New-player starting currency: 10 gold + 10 silver (amount = gold*100 + silver). */
+    /** New-player starting money: 1,010 credits (swccg-guild/work#1646: money is shown as credits, 1 unit = 1 credit). */
     public static final int SIGNUP_CURRENCY = 1010;
     protected PlayerDAO _playerDao;
     protected LoggedUserHolder _loggedUserHolder;
@@ -75,7 +75,7 @@ public class SwccgoServerRequestHandler {
                 if (lastReward == null) {
                     if (_playerDao.updateLastReward(player, null, latestMonday)) {
 
-                        // Add initial signup reward: 10 gold + 10 silver, plus Jedi Pack and Rebel Leader pack.
+                        // Add initial signup reward: 1,010 credits, plus Jedi Pack and Rebel Leader pack.
                         // Only runs when lastLoginReward is null (brand-new players), not on every login.
                         _collectionManager.addCurrencyToPlayerCollection(true, "Signup reward", player, CollectionType.MY_CARDS, SIGNUP_CURRENCY);
                         _collectionManager.addItemsToPlayerCollection(true, "Free Jedi Pack and Rebel Leader Pack", player, CollectionType.MY_CARDS,

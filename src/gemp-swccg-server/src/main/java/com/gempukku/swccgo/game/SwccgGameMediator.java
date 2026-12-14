@@ -177,6 +177,84 @@ public class SwccgGameMediator {
         _saveHooks = saveHooks;
     }
 
+    /** Makes this game a sabacc table (swccg-guild/work#89). Call before {@link #startGame()}. */
+    public void setSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable) {
+        ((com.gempukku.swccgo.logic.timing.DefaultSwccgGame) _swccgoGame).setSabaccTable(sabaccTable);
+    }
+
+    private String _sabaccTableInfo;
+
+    /** What the game page needs to dress a sabacc table (dealer, variant, art), as JSON; null for a normal game. */
+    public String getSabaccTableInfo() {
+        return _sabaccTableInfo;
+    }
+
+    public void setSabaccTableInfo(String sabaccTableInfo) {
+        _sabaccTableInfo = sabaccTableInfo;
+    }
+
+    /** The game itself (for the sabacc table page, swccg-guild/work#89). Read it under {@link #readSabaccTable}. */
+    public SwccgGame getSwccgGame() {
+        return _swccgoGame;
+    }
+
+    /** Runs a read of the game under the game's read lock, so the game does not change while it is read. */
+    public <T> T readSabaccTable(java.util.function.Supplier<T> reader) {
+        _readLock.lock();
+        try {
+            return reader.get();
+        } finally {
+            _readLock.unlock();
+        }
+    }
+
+    /** The decision a player is being asked, or null. Call under {@link #readSabaccTable}. */
+    public AwaitingDecision getAwaitingDecision(String playerName) {
+        return _userFeedback.getAwaitingDecision(playerName);
+    }
+
+    /**
+     * Lets an AI answer a player's decisions for as long as they pass the test, as the player ("Best values" at a
+     * sabacc table: the sabacc AI sets the player's wild and clone cards). Stops at the first decision that fails
+     * the test, or after 30 answers.
+     * @return how many decisions were answered
+     */
+    public int answerWithAi(Player player, com.gempukku.swccgo.ai.SwccgAiController ai,
+                            java.util.function.Predicate<AwaitingDecision> which) {
+        String playerName = player.getName();
+        int answered = 0;
+        _writeLock.lock();
+        try {
+            ai.setGame(_swccgoGame);
+            while (answered < 30 && !_swccgoGame.isFinished()) {
+                AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerName);
+                if (decision == null || !which.test(decision))
+                    break;
+                String answer = ai.decide(playerName, decision, _swccgoGame.getGameState());
+                try {
+                    _userFeedback.participantDecided(playerName);
+                    decision.decisionMade(answer);
+                    addTimeSpentOnDecisionToUserClock(playerName);
+                    _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+                    answered(playerName, answer);
+                    startClocksForUsersPendingDecision();
+                    answered++;
+                } catch (DecisionResultInvalidException e) {
+                    _userFeedback.sendAwaitingDecision(playerName, decision);
+                    break;
+                }
+            }
+        } finally {
+            _writeLock.unlock();
+        }
+        return answered;
+    }
+
+    /** The sabacc table this game is played as, or null for a normal game. */
+    public com.gempukku.swccgo.logic.sabacc.SabaccTable getSabaccTable() {
+        return _swccgoGame != null ? _swccgoGame.getSabaccTable() : null;
+    }
+
     /** Sets the game's random seed. Call before {@link #startGame()}. */
     public void setRandomSeed(long seed) {
         _swccgoGame.getGameState().setRandomSeed(seed);

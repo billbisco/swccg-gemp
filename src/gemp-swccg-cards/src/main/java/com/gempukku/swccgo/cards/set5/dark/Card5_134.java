@@ -15,7 +15,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.PlaySabaccEffect;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardsOnTableEffect;
@@ -77,14 +77,9 @@ public class Card5_134 extends AbstractUsedInterrupt {
                                                     new RespondablePlayCardEffect(action) {
                                                         @Override
                                                         protected void performActionResults(Action targetingAction) {
-                                                            Filter wildCards = Filters.or(Filters.Lando, Filters.Weather_Vane);
-                                                            Filter cloneCards = Filters.or(Filters.location, Filters.Ugnaught);
-                                                            Map<Filterable, Integer> cloneCardPerks = new HashMap<Filterable, Integer>();
-                                                            cloneCardPerks.put(Filters.gambler, 0);
                                                             Filter stakes = Filters.or(Filters.starfighter, Filters.weapon, Filters.device);
-                                                            // Perform result(s)
                                                             action.appendEffect(
-                                                                    new PlaySabaccEffect(action, playersCharacter, opponentsCharacter, wildCards, 1, 6, cloneCards, cloneCardPerks, stakes));
+                                                                    SabaccVariant.CLOUD_CITY.playSabacc(action, playersCharacter, opponentsCharacter, stakes, true));
                                                         }
                                                     }
                                             );

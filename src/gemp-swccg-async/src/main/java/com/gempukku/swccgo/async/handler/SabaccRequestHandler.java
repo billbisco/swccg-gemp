@@ -1,265 +1,151 @@
 package com.gempukku.swccgo.async.handler;
 
 import com.alibaba.fastjson.JSON;
+import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.collection.CollectionsManager;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.db.vo.CollectionType;
 import com.gempukku.swccgo.game.Player;
-import com.gempukku.swccgo.game.SwccgCardBlueprint;
-import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.hall.HallException;
+import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
-import com.gempukku.swccgo.sabacc.SabaccCard;
-import com.gempukku.swccgo.sabacc.SabaccDecks;
-import com.gempukku.swccgo.sabacc.SabaccTable;
+import com.gempukku.swccgo.sabacc.SabaccBank;
+import com.gempukku.swccgo.sabacc.SabaccDealers;
+import com.gempukku.swccgo.sabacc.SabaccTableView;
+import com.gempukku.swccgo.ai.sabacc.SabaccAi;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgoServer;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
-import io.netty.handler.codec.http.QueryStringDecoder;
+import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.*;
 
-/** A sabacc hand against the dealer. Credits spend silver and gold. For fun does not. */
+/**
+ * Sabacc tables (swccg-guild/work#89). A table is a GEMP game: the AI dealer deals hands of sabacc on the game engine
+ * (the cards are shown being drawn and revealed), the punter bets each hand, and others may watch and chat unless the
+ * table is private. This handler only lists what a table can be set up with and opens one.
+ *
+ * <ul>
+ *   <li>GET /sabacc/setup: the dealers, the player's decks and their credits</li>
+ *   <li>POST /sabacc/table: dealer, deckName or libraryDeck, stakes ("credits" or "fun"), fairDecks, isPrivate;
+ *   answers {gameId}</li>
+ *   <li>GET /sabacc/view/{gameId}: the table as this viewer sees it, for the sabacc table page</li>
+ *   <li>POST /sabacc/view/{gameId}/best: the sabacc AI sets the player's wild and clone values ("Best values")</li>
+ * </ul>
+ */
 public class SabaccRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
     private final CollectionsManager _collections;
-    private final SwccgCardBlueprintLibrary _library;
-    private final Map<String, Sitting> _sittings = new ConcurrentHashMap<>();
+    private final HallServer _hallServer;
+    private final SwccgoServer _swccgoServer;
 
     public SabaccRequestHandler(Map<Type, Object> context) {
         super(context);
         _collections = extractObject(context, CollectionsManager.class);
-        _library = extractObject(context, SwccgCardBlueprintLibrary.class);
+        _hallServer = extractObject(context, HallServer.class);
+        _swccgoServer = extractObject(context, SwccgoServer.class);
     }
 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
-        Player player = getResourceOwnerSafely(request, null);
-        if ("".equals(uri) && request.method() == HttpMethod.GET)
-            setup(player, responseWriter);
-        else if ("/deal".equals(uri) && request.method() == HttpMethod.POST)
-            deal(player, new QueryStringDecoder(request.uri()), responseWriter);
-        else if ("/hit".equals(uri) && request.method() == HttpMethod.POST)
-            act(player, true, responseWriter);
-        else if ("/stand".equals(uri) && request.method() == HttpMethod.POST)
-            act(player, false, responseWriter);
-        else if ("/again".equals(uri) && request.method() == HttpMethod.POST)
-            again(player, new QueryStringDecoder(request.uri()), responseWriter);
+        if (("/setup".equals(uri) || "".equals(uri)) && request.method() == HttpMethod.GET)
+            setup(getResourceOwnerSafely(request, null), responseWriter);
+        else if ("/table".equals(uri) && request.method() == HttpMethod.POST)
+            openTable(request, responseWriter);
+        else if (uri.startsWith("/view/") && uri.endsWith("/best") && request.method() == HttpMethod.POST)
+            bestValues(request, uri.substring("/view/".length(), uri.length() - "/best".length()), responseWriter);
+        else if (uri.startsWith("/view/") && request.method() == HttpMethod.GET)
+            view(request, uri.substring("/view/".length()), responseWriter);
         else
-            responseWriter.writeError(404);
+            throw new HttpProcessingException(404);
     }
 
     private void setup(Player player, ResponseWriter responseWriter) {
-        int currency = currency(player);
+        int credits = new SabaccBank(_collections, player, false).balance(player.getName());
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("silver", currency);
-        body.put("gold", currency / 100);
-        body.put("change", currency % 100);
-        body.put("lightDecks", deckNames(player, Side.LIGHT));
-        body.put("darkDecks", deckNames(player, Side.DARK));
-        body.put("lightLibrary", SabaccDecks.libraryNames("Light"));
-        body.put("darkLibrary", SabaccDecks.libraryNames("Dark"));
+        body.put("credits", credits);
+        body.put("forFunPoints", SabaccBank.FOR_FUN_POINTS);
+        List<Map<String, Object>> dealers = new ArrayList<>();
+        for (SabaccDealers.Dealer dealer : SabaccDealers.get().all()) {
+            Map<String, Object> d = new LinkedHashMap<>();
+            d.put("id", dealer.getId());
+            d.put("name", dealer.getName());
+            d.put("side", dealer.getSide());
+            d.put("variant", dealer.getVariant().getName());
+            d.put("art", dealer.getArt());
+            dealers.add(d);
+        }
+        body.put("dealers", dealers);
+        List<String> decks = new ArrayList<>();
+        for (SwccgDeck deck : _deckDao.getAllDecksForPlayer(player))
+            decks.add(deck.getDeckName());
+        Collections.sort(decks, String.CASE_INSENSITIVE_ORDER);
+        body.put("decks", decks);
         responseWriter.writeJsonResponse(JSON.toJSONString(body));
     }
 
-    private void deal(Player player, QueryStringDecoder query, ResponseWriter responseWriter) {
-        String sabacc = queryParam(query, "sabacc");
-        String side = queryParam(query, "side");
-        String stakes = queryParam(query, "stakes");
-        boolean library = "1".equals(queryParam(query, "library"));
-        String deckName = queryParam(query, "deck");
-        int bet = parseBet(queryParam(query, "bet"));
-        List<SabaccCard> yours = library
-                ? SabaccDecks.copy(SabaccDecks.libraryLookup(deckName, side))
-                : fromPlayerDeck(player, deckName);
-        List<SabaccCard> dealer = SabaccDecks.copy(SabaccDecks.dealerKey(sabacc, side));
-        if (yours.isEmpty() || dealer.isEmpty()) {
-            responseWriter.writeJsonResponse("{\"error\":\"Choose a deck.\"}");
-            return;
-        }
-        int balance = "For fun".equals(stakes) ? 100 : currency(player);
-        String problem = SabaccTable.betProblem(balance, bet);
-        if (problem != null) {
-            responseWriter.writeJsonResponse("{\"error\":\"" + problem + "\"}");
-            return;
-        }
-        Sitting sitting = new Sitting(stakes, yours, dealer, balance);
-        sitting.table = new SabaccTable(yours, dealer, new Random());
-        sitting.table.deal();
-        sitting.bet = bet;
-        _sittings.put(player.getName(), sitting);
-        pay(player, sitting);
-        responseWriter.writeJsonResponse(JSON.toJSONString(view(player, sitting)));
+    private SwccgGameMediator mediator(String gameId) throws HttpProcessingException {
+        SwccgGameMediator mediator = _swccgoServer.getGameById(gameId);
+        if (mediator == null || mediator.getSabaccTable() == null)
+            throw new HttpProcessingException(404);
+        return mediator;
     }
 
-    private void again(Player player, QueryStringDecoder query, ResponseWriter responseWriter) {
-        Sitting sitting = _sittings.get(player.getName());
-        if (sitting == null) {
-            responseWriter.writeJsonResponse("{\"error\":\"Sit down first.\"}");
-            return;
-        }
-        int bet = parseBet(queryParam(query, "bet"));
-        int balance = balanceOf(player, sitting);
-        String problem = SabaccTable.betProblem(balance, bet);
-        if (problem != null) {
-            responseWriter.writeJsonResponse("{\"error\":\"" + problem + "\"}");
-            return;
-        }
-        sitting.table = new SabaccTable(sitting.playerDeck, sitting.dealerDeck, new Random());
-        sitting.table.deal();
-        sitting.bet = bet;
-        sitting.paid = false;
-        pay(player, sitting);
-        responseWriter.writeJsonResponse(JSON.toJSONString(view(player, sitting)));
+    private void view(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        Player player = getResourceOwnerSafely(request, null);
+        SwccgGameMediator mediator = mediator(gameId);
+        boolean playing = mediator.isPlayerPlaying(player.getName());
+        // The same rule as watching a game: private tables only for their players, others if spectators may watch
+        if (!playing && (mediator.isPrivate() || (!mediator.isAllowSpectators()
+                && !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.COMMENTATOR))))
+            throw new HttpProcessingException(403);
+        responseWriter.writeJsonResponse(JSON.toJSONString(SabaccTableView.build(mediator, player.getName()),
+                com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect,
+                com.alibaba.fastjson.serializer.SerializerFeature.WriteMapNullValue));
     }
 
-    private void act(Player player, boolean hit, ResponseWriter responseWriter) {
-        Sitting sitting = _sittings.get(player.getName());
-        if (sitting == null || sitting.table == null) {
-            responseWriter.writeJsonResponse("{\"error\":\"Sit down first.\"}");
-            return;
-        }
-        if (hit)
-            sitting.table.hit();
-        else
-            sitting.table.stand();
-        pay(player, sitting);
-        responseWriter.writeJsonResponse(JSON.toJSONString(view(player, sitting)));
-    }
+    private static final String[] VALUE_PROMPTS = {"Choose card to set sabacc value", "Choose wild card value",
+            "Choose card to clone value", "Do you want use"};
 
-    private void pay(Player player, Sitting sitting) {
-        if (!sitting.table.settled() || sitting.paid)
-            return;
-        int delta = SabaccTable.payout(sitting.table.outcome(), sitting.table.perfect(), sitting.bet);
-        if ("For fun".equals(sitting.stakes))
-            sitting.fun = Math.max(0, sitting.fun + delta);
-        else if (delta > 0)
-            _collections.addCurrencyToPlayerCollection(true, "Sabacc win", player, CollectionType.MY_CARDS, delta);
-        else if (delta < 0)
-            _collections.removeCurrencyFromPlayerCollection("Sabacc loss", player, CollectionType.MY_CARDS, -delta);
-        sitting.paid = true;
-    }
-
-    private Map<String, Object> view(Player player, Sitting sitting) {
-        SabaccTable table = sitting.table;
-        boolean reveal = table.settled();
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("player", cards(table.playerCards()));
-        body.put("dealer", cards(table.dealerCards(reveal)));
-        body.put("playerTotal", table.playerTotal());
-        body.put("dealerTotal", table.dealerTotal(reveal));
-        body.put("settled", reveal);
-        body.put("perfect", table.perfect());
-        body.put("outcome", table.outcome().name());
-        int balance = balanceOf(player, sitting);
-        body.put("balance", balance);
-        body.put("gold", balance / 100);
-        body.put("silver", balance % 100);
-        body.put("stakes", sitting.stakes);
-        body.put("bet", sitting.bet);
-        if (reveal)
-            body.put("result", resultText(table, sitting.bet));
-        return body;
-    }
-
-    private static String resultText(SabaccTable table, int bet) {
-        int delta = SabaccTable.payout(table.outcome(), table.perfect(), bet);
-        if (table.perfect())
-            return "Perfect sabacc. You win " + delta + " silver.";
-        if (table.outcome() == SabaccTable.Outcome.PLAYER)
-            return "You win " + delta + " silver.";
-        if (table.outcome() == SabaccTable.Outcome.DRAW)
-            return "Draw. Your bet stays.";
-        return "Dealer wins. You lose " + bet + " silver.";
-    }
-
-    private int balanceOf(Player player, Sitting sitting) {
-        return "For fun".equals(sitting.stakes) ? sitting.fun : currency(player);
-    }
-
-    private int currency(Player player) {
-        var collection = _collections.getPlayerCollection(player, CollectionType.MY_CARDS.getCode());
-        return collection == null ? 0 : collection.getCurrency();
-    }
-
-    private List<String> deckNames(Player player, Side side) {
-        List<String> names = new ArrayList<>();
-        for (SwccgDeck deck : _deckDao.getAllDecksForPlayer(player)) {
-            if (matches(deck, side))
-                names.add(deck.getDeckName());
-        }
-        return names;
-    }
-
-    private boolean matches(SwccgDeck deck, Side side) {
-        boolean any = false;
-        for (String id : deck.getCards()) {
-            SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(id);
-            if (blueprint == null || blueprint.getSide() == null)
-                continue;
-            any = true;
-            if (blueprint.getSide() != side)
-                return false;
-        }
-        return any;
-    }
-
-    private List<SabaccCard> fromPlayerDeck(Player player, String name) {
-        SwccgDeck deck = _deckDao.getDeckForPlayer(player, name);
-        if (deck == null)
-            return List.of();
-        List<SabaccCard> cards = new ArrayList<>();
-        for (String id : deck.getCards()) {
-            SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(id);
-            if (blueprint == null || blueprint.getDestiny() == null || blueprint.getTitle() == null)
-                continue;
-            cards.add(new SabaccCard(blueprint.getTitle(), Math.round(blueprint.getDestiny())));
-        }
-        return cards;
-    }
-
-    private static List<Map<String, Object>> cards(List<SabaccCard> cards) {
-        List<Map<String, Object>> json = new ArrayList<>();
-        for (SabaccCard card : cards) {
-            Map<String, Object> one = new LinkedHashMap<>();
-            one.put("name", card.name());
-            one.put("destiny", card.destiny());
-            json.add(one);
-        }
-        return json;
-    }
-
-    private static int parseBet(String text) {
+    private void bestValues(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
         try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException ex) {
-            return 0;
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            SwccgGameMediator mediator = mediator(gameId);
+            if (!mediator.isPlayerPlaying(player.getName()))
+                throw new HttpProcessingException(403);
+            int answered = mediator.answerWithAi(player, new SabaccAi(), decision -> {
+                String text = decision.getText() == null ? "" : decision.getText();
+                for (String prompt : VALUE_PROMPTS)
+                    if (text.startsWith(prompt))
+                        return true;
+                return false;
+            });
+            responseWriter.writeJsonResponse(JSON.toJSONString(Map.of("answered", answered)));
+        } finally {
+            post.destroy();
         }
     }
 
-    private static String queryParam(QueryStringDecoder query, String name) {
-        List<String> values = query.parameters().get(name);
-        return values == null || values.isEmpty() ? "" : values.get(0);
-    }
-
-    private static final class Sitting {
-        private final String stakes;
-        private final List<SabaccCard> playerDeck;
-        private final List<SabaccCard> dealerDeck;
-        private int fun;
-        private int bet;
-        private boolean paid;
-        private SabaccTable table;
-
-        private Sitting(String stakes, List<SabaccCard> playerDeck, List<SabaccCard> dealerDeck, int fun) {
-            this.stakes = stakes;
-            this.playerDeck = playerDeck;
-            this.dealerDeck = dealerDeck;
-            this.fun = fun;
+    private void openTable(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder post = new HttpPostRequestDecoder(request);
+        try {
+            Player player = getResourceOwnerSafely(request, getFormParameterSafely(post, "participantId"));
+            String dealer = getFormParameterSafely(post, "dealer");
+            String deckName = getFormParameterSafely(post, "deckName");
+            String libraryDeck = getFormParameterSafely(post, "libraryDeck");
+            boolean forFun = !"credits".equalsIgnoreCase(getFormParameterSafely(post, "stakes"));
+            boolean fairDecks = Boolean.parseBoolean(getFormParameterSafely(post, "fairDecks"));
+            boolean isPrivate = Boolean.parseBoolean(getFormParameterSafely(post, "isPrivate"));
+            Map<String, Object> body = new LinkedHashMap<>();
+            try {
+                body.put("gameId", _hallServer.createSabaccTable(player, dealer, deckName, libraryDeck, forFun, fairDecks, isPrivate));
+            } catch (HallException e) {
+                body.put("error", e.getMessage());
+            }
+            responseWriter.writeJsonResponse(JSON.toJSONString(body));
+        } finally {
+            post.destroy();
         }
     }
 }

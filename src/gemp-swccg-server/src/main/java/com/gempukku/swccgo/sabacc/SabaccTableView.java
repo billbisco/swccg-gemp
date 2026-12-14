@@ -1,0 +1,182 @@
+package com.gempukku.swccgo.sabacc;
+
+import com.alibaba.fastjson.JSON;
+import com.gempukku.swccgo.ai.sabacc.SabaccHand;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
+import com.gempukku.swccgo.logic.sabacc.SabaccSay;
+import com.gempukku.swccgo.logic.sabacc.SabaccShownCard;
+import com.gempukku.swccgo.logic.sabacc.SabaccTable;
+import com.gempukku.swccgo.logic.sabacc.SabaccVariant;
+
+import java.util.*;
+
+/**
+ * What one viewer sees at a sabacc table (swccg-guild/work#89), as plain data for the sabacc table page.
+ *
+ * <p>The punter sees their own hand face up and the dealer's face down until it is revealed. A spectator sees both
+ * hands face down until they are revealed. Nobody is shown a card they could not see at a real table.</p>
+ */
+public final class SabaccTableView {
+    private SabaccTableView() {
+    }
+
+    /** The view for a viewer, or null if the game is not a sabacc table. */
+    public static Map<String, Object> build(SwccgGameMediator mediator, String viewer) {
+        SabaccTable table = mediator.getSabaccTable();
+        if (table == null)
+            return null;
+        return mediator.readSabaccTable(() -> {
+            SwccgGame game = mediator.getSwccgGame();
+            GameState gameState = game.getGameState();
+            String dealer = table.getDealerPlayerId();
+            String punter = game.getOpponent(dealer);
+            String role = viewer.equals(punter) ? "punter" : viewer.equals(dealer) ? "dealer" : "spectator";
+            SabaccVariant variant = table.getPlayedVariant();
+
+            Map<String, Object> view = new LinkedHashMap<>();
+            view.put("table", mediator.getSabaccTableInfo() != null ? JSON.parseObject(mediator.getSabaccTableInfo()) : Map.of());
+            view.put("role", role);
+            view.put("punter", punter);
+            view.put("dealerSeat", dealer);
+            view.put("phase", game.isFinished() ? "closed" : table.getPhase());
+            view.put("handInProgress", gameState != null && gameState.getSabaccState() != null);
+            view.put("hand", table.getHandNumber());
+            view.put("bet", table.getBet());
+            view.put("balance", table.getPunterBalance());
+            view.put("startingBalance", table.getPunterStartingBalance());
+            view.put("currency", table.getListener().currency());
+            view.put("closedReason", table.getClosedReason());
+            view.put("finished", game.isFinished());
+
+            if (gameState != null) {
+                Map<String, Object> shoe = new LinkedHashMap<>();
+                shoe.put("dealer", gameState.getReserveDeckSize(dealer));
+                shoe.put("punter", gameState.getReserveDeckSize(punter));
+                view.put("shoe", shoe);
+                view.put("dealerHand", hand(game, dealer, viewer, variant, table));
+                view.put("punterHand", hand(game, punter, viewer, variant, table));
+            }
+
+            SabaccHandResult last = table.getLastResult();
+            if (last != null) {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("hand", table.getHandNumber());
+                result.put("winner", last.isDraw() ? "draw" : last.winner().equals(dealer) ? "dealer" : "punter");
+                result.put("perfect", last.perfect());
+                result.put("winsDouble", last.winsDouble());
+                result.put("dealerTotal", last.dealersTotal());
+                result.put("punterTotal", last.puntersTotal());
+                result.put("dealerCards", shown(last.dealersCards()));
+                result.put("punterCards", shown(last.puntersCards()));
+                result.put("change", table.getLastChange());
+                view.put("lastResult", result);
+            }
+
+            List<Map<String, Object>> says = new ArrayList<>();
+            for (SabaccSay say : table.getSays()) {
+                Map<String, Object> s = new LinkedHashMap<>();
+                s.put("id", say.id());
+                s.put("text", say.text());
+                s.put("translation", say.translation());
+                s.put("mood", say.mood());
+                s.put("ageMs", System.currentTimeMillis() - say.atMillis());
+                says.add(s);
+            }
+            view.put("says", says);
+
+            if (!"spectator".equals(role)) {
+                AwaitingDecision decision = mediator.getAwaitingDecision(viewer);
+                if (decision != null) {
+                    Map<String, Object> d = new LinkedHashMap<>();
+                    d.put("id", decision.getAwaitingDecisionId());
+                    d.put("type", decision.getDecisionType().name());
+                    d.put("text", decision.getText());
+                    Map<String, Object> params = new LinkedHashMap<>();
+                    for (Map.Entry<String, String[]> e : decision.getDecisionParameters().entrySet())
+                        params.put(e.getKey(), e.getValue());
+                    d.put("params", params);
+                    // The cards a card choice offers, so the page can show them (a clone may copy a card on the table)
+                    String[] ids = decision.getDecisionParameters().get("cardId");
+                    if (ids != null && decision.getDecisionType() == com.gempukku.swccgo.logic.decisions.AwaitingDecisionType.CARD_SELECTION) {
+                        List<Map<String, Object>> choices = new ArrayList<>();
+                        for (String id : ids) {
+                            try {
+                                PhysicalCard card = gameState.findCardById(Integer.parseInt(id));
+                                if (card == null)
+                                    continue;
+                                Map<String, Object> c = new LinkedHashMap<>();
+                                c.put("cardId", card.getCardId());
+                                c.put("blueprintId", card.getBlueprintId(true));
+                                c.put("title", card.getBlueprint().getTitle());
+                                float value = card.getSabaccCardCloned() != null ? card.getSabaccCardCloned().getSabaccValue() : card.getSabaccValue();
+                                c.put("value", value >= 0 ? Math.round(value) : null);
+                                choices.add(c);
+                            } catch (NumberFormatException ignored) {
+                            }
+                        }
+                        d.put("choices", choices);
+                    }
+                    view.put("decision", d);
+                }
+            }
+            return view;
+        });
+    }
+
+    private static List<Map<String, Object>> shown(List<SabaccShownCard> cards) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (cards == null)
+            return out;
+        for (SabaccShownCard card : cards) {
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("blueprintId", card.blueprintId());
+            c.put("title", card.title());
+            c.put("value", card.value());
+            c.put("kind", card.kind());
+            out.add(c);
+        }
+        return out;
+    }
+
+    /** One player's sabacc hand as this viewer may see it. */
+    private static Map<String, Object> hand(SwccgGame game, String owner, String viewer, SabaccVariant variant, SabaccTable table) {
+        GameState gameState = game.getGameState();
+        List<PhysicalCard> cards = new ArrayList<>(gameState.getSabaccHand(owner));
+        Map<String, Object> hand = new LinkedHashMap<>();
+        hand.put("count", cards.size());
+        boolean revealed = !cards.isEmpty() && cards.get(0).getZone() == Zone.REVEALED_SABACC_HAND;
+        boolean visible = revealed || owner.equals(viewer);
+        hand.put("revealed", revealed);
+        if (!visible)
+            return hand;
+        SabaccHand read = SabaccHand.read(game, owner, variant, table.isWildAndCloneCards(), cards);
+        SabaccHand.Plan best = read.best();
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (int i = 0; i < cards.size(); i++) {
+            PhysicalCard card = cards.get(i);
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("cardId", card.getCardId());
+            c.put("blueprintId", card.getBlueprintId(true));
+            c.put("title", card.getBlueprint().getTitle());
+            float value = card.getSabaccCardCloned() != null ? card.getSabaccCardCloned().getSabaccValue() : card.getSabaccValue();
+            c.put("value", value >= 0 ? Math.round(value) : null);
+            c.put("kind", read.kindOf(i));
+            if (card.getSabaccCardCloned() != null)
+                c.put("clones", card.getSabaccCardCloned().getBlueprint().getTitle());
+            list.add(c);
+        }
+        hand.put("cards", list);
+        if (best != null) {
+            hand.put("best", best.total);
+            hand.put("low", read.lowest());
+            hand.put("high", read.highest());
+        }
+        return hand;
+    }
+}
