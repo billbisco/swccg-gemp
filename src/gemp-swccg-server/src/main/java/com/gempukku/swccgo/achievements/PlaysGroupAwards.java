@@ -194,10 +194,11 @@ public final class PlaysGroupAwards {
 
     public static List<EarnedAchievement> vulTazaene(String player, int added, int destinyWas, boolean kiffexOnTable) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (added != 2 || destinyWas != 2)
-            return awards;
-        add(awards, player, VUL_TAZAENE);
-        if (kiffexOnTable)
+        // Vul Tazaene: add 2 to a destiny of 2. Superstar: Kiffex doubles him, so he adds 4 to a destiny of 4
+        // while Kiffex is on table (Bill, 13 Dec 2026, swccg-guild/work#1637).
+        if (added == 2 && destinyWas == 2)
+            add(awards, player, VUL_TAZAENE);
+        else if (added == 4 && destinyWas == 4 && kiffexOnTable)
             add(awards, player, VUL_TAZAENE_SUPERSTAR);
         return awards;
     }

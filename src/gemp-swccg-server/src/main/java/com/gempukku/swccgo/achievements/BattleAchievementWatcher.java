@@ -206,7 +206,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         String format = formatCode(game);
         if ("drain-canceled".equals(factId)) {
             int count = _drainsCanceled.merge(playerId, 1, Integer::sum);
-            if (count == 9)
+            if (count == 8)
                 give(ReachAwards.drainsCanceled(playerId, count));
             return;
         }
@@ -251,7 +251,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         else if ("vul".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
             give(PlaysGroupAwards.vulTazaene(playerId, 2, 2, false));
         else if ("vul-kiffex".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
-            give(PlaysGroupAwards.vulTazaene(playerId, 2, 2, true));
+            give(PlaysGroupAwards.vulTazaene(playerId, 4, 4, true));
         else if (factId != null && factId.startsWith("rennek|") && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
             onRennek(game, playerId, factId);
     }
@@ -561,6 +561,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
         give(LightsaberAwards.from(state.getWinner(), state.getLoser(),
                 state.getFinalLightsaberCombatTotal(state.getWinner()),
                 state.getFinalLightsaberCombatTotal(state.getLoser())));
+        // Maul Strikes / No Match For A Sith count lightsaber combat as well as duels (Bill, 14 Dec 2026).
+        PhysicalCard winner = state.getWinningCharacter();
+        give(SpecialBattleAwards.fromDuel(winner == null ? null : winner.getTitle(), state.getWinner(), state.getLoser(), true));
     }
 
     private void onDuel(SwccgGame game, String format, DuelResultDeterminedResult duel) {

@@ -21,6 +21,18 @@ that does or doesn't count), **stop and raise it**. Don't pick an answer yoursel
 batch file (for example [`batch-1.md`](batch-1.md)) with links to the cards involved. Bill decides, and then
 either the wording, the code, or both get fixed. After that the test follows the new wording.
 
+### When an achievement changes, change it everywhere (Bill, 14 Dec 2026)
+
+Any change to what an achievement does, or to its name or wording, updates in the same piece of work:
+
+1. `catalog.json` (name, description) and the award code;
+2. its row on the wiki's [Achievements](https://wiki.swccg.com/wiki/Achievements) page, plus one bullet on
+   [Talk:Achievements](https://wiki.swccg.com/wiki/Talk:Achievements) saying what changed;
+3. on a rename, its pictures: `File:Achievement <Name> <black|silver|gold>.png` (the board loads them by name);
+4. the plan file row and the achievement's tests.
+
+A ruling that only changed the wiki (or only GEMP) is not done until the other side matches.
+
 ## 2. File and name
 
 - One file per achievement: `Achievement_<id with - as _>_Tests.java`, for example `Achievement_got_him_Tests`.

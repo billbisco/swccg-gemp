@@ -20,7 +20,7 @@ public final class ReachAwards {
     /** {@code count} is Force drains that player has canceled in this game. More than 8 earns it. */
     public static List<EarnedAchievement> drainsCanceled(String player, int count) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (player != null && count > 8)
+        if (player != null && count >= 8)
             awards.add(new EarnedAchievement(player, EIGHT_DRAINS, null));
         return awards;
     }

@@ -9,11 +9,11 @@ import static org.junit.Assert.assertTrue;
 
 public class ReachAwardsTests {
     @Test
-    public void theNinthCanceledDrainEarnsEightDrains() {
-        assertTrue(ReachAwards.drainsCanceled("Luke", 8).isEmpty());
-        List<EarnedAchievement> ninth = ReachAwards.drainsCanceled("Luke", 9);
-        assertEquals(1, ninth.size());
-        assertEquals(ReachAwards.EIGHT_DRAINS, ninth.get(0).achievementId());
+    public void theEighthCanceledDrainEarnsEightDrains() {
+        assertTrue(ReachAwards.drainsCanceled("Luke", 7).isEmpty());
+        List<EarnedAchievement> eighth = ReachAwards.drainsCanceled("Luke", 8);
+        assertEquals(1, eighth.size());
+        assertEquals(ReachAwards.EIGHT_DRAINS, eighth.get(0).achievementId());
     }
 
     @Test
