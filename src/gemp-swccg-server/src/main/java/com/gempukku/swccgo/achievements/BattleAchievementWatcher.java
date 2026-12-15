@@ -59,8 +59,10 @@ import com.gempukku.swccgo.logic.timing.results.VehicleCrashedResult;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,8 +78,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     private final Earn _earn;
-    /** Card id of a character hit this battle, and the player whose weapon hit them. */
-    private final Map<Integer, String> _hitBy = new HashMap<Integer, String>();
+    /** Identity set. A card is given a new card id when it leaves the table, before the loss result is emitted. */
+    private final Set<PhysicalCard> _justHit = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
+    /** Characters whose 'just Disarmed' response window is still open. */
+    private final Set<PhysicalCard> _justDisarmed = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
+    /** player + turn + achievement, so a later start in the same turn does not report three-battles again. */
+    private final Set<String> _battlesReported = new HashSet<String>();
     /** playerId#turn -> location card ids where that player completed a Force drain. */
     private final Map<String, Set<Integer>> _drainSites = new HashMap<String, Set<Integer>>();
     /** playerId#turn -> locations that player deployed this turn. */
@@ -106,6 +112,16 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     @Override
+    public void onResponsesFinished(SwccgGame game, Collection<? extends EffectResult> results) {
+        for (EffectResult result : results) {
+            if (result instanceof HitResult hit && hit.getCardHit() != null)
+                _justHit.remove(hit.getCardHit());
+            else if (result instanceof DisarmedResult disarmed && disarmed.getCardDisarmed() != null)
+                _justDisarmed.remove(disarmed.getCardDisarmed());
+        }
+    }
+
+    @Override
     public void onEffectResult(SwccgGame game, EffectResult result) {
         String format = formatCode(game);
         if (result instanceof BattleEndedResult ended)
@@ -117,7 +133,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         else if (result instanceof FiredWeaponResult fired)
             onFired(game, format, fired);
         else if (result instanceof LostCardFromTableResult lost) {
-            onLeftTable(game, format, lost.getCard(), lost.getPerformingPlayerId());
+            onLeftTable(game, format, lost.getCard(), lost.getSourceCard());
             onGravel(format, lost);
             onPeopleLoss(game, format, lost);
             onIconicLoss(game, format, lost);
@@ -125,9 +141,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onAsteroid(game, format, lost);
         }
         else if (result instanceof ForfeitedCardToLostPileFromTableResult forfeited)
-            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+            onForfeited(game, format, forfeited.getCard());
         else if (result instanceof ForfeitedCardToUsedPileFromTableResult forfeited)
-            onLeftTable(game, format, forfeited.getCard(), forfeited.getPerformingPlayerId());
+            onForfeited(game, format, forfeited.getCard());
         else if (result instanceof DestinyDrawnResult drawn) {
             onSubstitute(format, drawn);
             onRaceDestiny(format, drawn);
@@ -333,6 +349,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private void onDisarmed(String format, DisarmedResult disarmed) {
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || disarmed.getCardDisarmed() == null)
             return;
+        _justDisarmed.add(disarmed.getCardDisarmed());
         give(PeopleGroupAwards.disarm(disarmed.getPerformingPlayerId(), disarmed.getCardDisarmed().getOwner()));
     }
 
@@ -376,7 +393,11 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private void onBattleStarted(SwccgGame game, String format, String player) {
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || player == null)
             return;
-        give(BattlesStartedAwards.from(player, game.getModifiersQuerying().getNumBattlesInitiatedThisTurn(player)));
+        int turn = game.getGameState().getPlayersLatestTurnNumber(player);
+        for (EarnedAchievement award : BattlesStartedAwards.from(player, game.getModifiersQuerying().getNumBattlesInitiatedThisTurn(player))) {
+            if (_battlesReported.add(player + "#" + turn + "\0" + award.achievementId()))
+                _earn.earn(award.playerId(), award.achievementId(), award.detail());
+        }
     }
 
     private void onHit(SwccgGame game, String format, HitResult hit) {
@@ -384,12 +405,14 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         PhysicalCard target = hit.getCardHit();
         PhysicalCard by = hit.getHitByCard();
-        if (target == null || by == null || !Filters.character.accepts(game, target))
+        if (target == null || !Filters.character.accepts(game, target))
+            return;
+        _justHit.add(target);
+        if (by == null)
             return;
         if (hit.getHitByPermanentWeapon() == null && !Filters.weapon.accepts(game, by))
             return;
         give(WeaponHitAwards.from(by.getOwner(), target.getOwner()));
-        _hitBy.put(target.getCardId(), by.getOwner());
         if (hit.getCauseCard() != null)
             give(SpecialBattleAwards.fromHit(hit.getCauseCard().getTitle(), hit.getCauseCard().getOwner(), by.getOwner(), target.getOwner()));
     }
@@ -407,12 +430,23 @@ public final class BattleAchievementWatcher implements AchievementListener {
         }
     }
 
-    private void onLeftTable(SwccgGame game, String format, PhysicalCard card, String performingPlayer) {
+    /** A card made this character lost. Operate only while the hit or Disarm it answers is still open. */
+    private void onLeftTable(SwccgGame game, String format, PhysicalCard card, PhysicalCard source) {
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || card == null || !Filters.character.accepts(game, card))
             return;
-        String hitter = _hitBy.remove(card.getCardId());
-        if (card.wasPreviouslyHit() || card.isHit())
-            give(RecordedFactAwards.operate(hitter != null ? hitter : performingPlayer));
+        if (source != null && (_justHit.contains(card) || _justDisarmed.contains(card)))
+            give(RecordedFactAwards.operate(source.getOwner()));
+        noteAttrition(game, card);
+    }
+
+    /** Forfeit and battle damage are a later way to lose a character that was hit. They are not Operate. */
+    private void onForfeited(SwccgGame game, String format, PhysicalCard card) {
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || card == null || !Filters.character.accepts(game, card))
+            return;
+        noteAttrition(game, card);
+    }
+
+    private void noteAttrition(SwccgGame game, PhysicalCard card) {
         BattleState battle = game.getGameState().getBattleState();
         if (battle != null && battle.wasForfeitedToAttrition(card))
             give(RecordedFactAwards.attrition(card.getOwner(), game.getOpponent(card.getOwner())));

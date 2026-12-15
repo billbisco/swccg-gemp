@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -47,8 +48,8 @@ public class BattleState implements Snapshotable<BattleState> {
     private String _loser;
     /** Total ability of each player's participating characters when the winner was set. swccg-guild/work#1578. */
     private Map<String, Float> _abilityWhenResultDetermined = new HashMap<String, Float>();
-    /** Card ids forfeited while that player still had attrition remaining. */
-    private Set<Integer> _forfeitedToAttrition = new HashSet<Integer>();
+    /** Identity set. Leaving the table assigns a new card id before the forfeit result is emitted. */
+    private Set<PhysicalCard> _forfeitedToAttrition = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
     private Map<String, Float> _totalDestinyToPowerOnly = new HashMap<String, Float>();
     private boolean _battleDestinyFromDrawsSwitched;
     private boolean _preBattleDestinyTotalPowerSwitched;
@@ -156,7 +157,8 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._winner = _winner;
         snapshot._loser = _loser;
         snapshot._abilityWhenResultDetermined.putAll(_abilityWhenResultDetermined);
-        snapshot._forfeitedToAttrition.addAll(_forfeitedToAttrition);
+        for (PhysicalCard card : _forfeitedToAttrition)
+            snapshot._forfeitedToAttrition.add(snapshotData.getDataForSnapshot(card));
         snapshot._totalDestinyToPowerOnly.putAll(_totalDestinyToPowerOnly);
         snapshot._battleDestinyFromDrawsSwitched = _battleDestinyFromDrawsSwitched;
         snapshot._preBattleDestinyTotalPowerSwitched = _preBattleDestinyTotalPowerSwitched;
@@ -531,11 +533,11 @@ public class BattleState implements Snapshotable<BattleState> {
 
     public void noteForfeitedToAttrition(PhysicalCard card) {
         if (card != null)
-            _forfeitedToAttrition.add(card.getCardId());
+            _forfeitedToAttrition.add(card);
     }
 
     public boolean wasForfeitedToAttrition(PhysicalCard card) {
-        return card != null && _forfeitedToAttrition.contains(card.getCardId());
+        return card != null && _forfeitedToAttrition.contains(card);
     }
 
     public boolean isWinner(String playerId) {

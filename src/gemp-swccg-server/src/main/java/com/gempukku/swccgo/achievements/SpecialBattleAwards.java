@@ -14,8 +14,7 @@ import java.util.List;
  * name the card, and destiny 0-1 emits nothing. Hit, capture, and loss are only some bands.
  * the-chosen-one: PlacedCardOutOfPlayFromTableResult does not name the causing card.
  * AboutToPlaceCardOutOfPlayFromTableResult names Darth Maul's Demise and can still be prevented.
- * operate: LostCardFromTableResult does not record that the card was just hit, so a loss cannot be
- * tied to a HitResult.
+ * operate is awarded from the loss, while the hit or Disarm response window is still open.
  */
 public final class SpecialBattleAwards {
     public static final String BAD_AIM = "bad-aim";
