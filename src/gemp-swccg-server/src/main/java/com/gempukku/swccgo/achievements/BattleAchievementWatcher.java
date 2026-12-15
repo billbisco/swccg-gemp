@@ -144,6 +144,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onIconicLoss(game, format, lost);
             onTrench(game, format, lost.getCard());
             onAsteroid(game, format, lost);
+            onKesselLoss(game, lost);
         }
         else if (result instanceof ForfeitedCardToLostPileFromTableResult forfeited)
             onForfeited(game, format, forfeited.getCard());
@@ -521,9 +522,10 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         String title = retrieved.getSourceCard().getTitle();
         String hunter = retrieved.getSourceCard().getOwner();
-        // One result per card retrieved: a bounty resolves once, on its first card.
-        if (retrieved.getAmountOfForceRetrieved() == 1)
-            give(PeopleMoreAwards.bounty(hunter, null, title));
+        // One result per card retrieved: a bounty, a Kessel Run or Rycar's Run counts once, on its first card.
+        if (retrieved.getAmountOfForceRetrieved() != 1)
+            return;
+        give(PeopleMoreAwards.bounty(hunter, null, title));
         give(ShipsGroupAwards.kesselRetrieve(hunter, title));
         give(ShipsGroupAwards.rycar(hunter, opponentOf(game, hunter), title));
     }
@@ -640,6 +642,13 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (!game.getGameState().isDuringAttackRun() || !Filters.starfighter.accepts(game, card))
             return;
         give(ShipsGroupAwards.trenchLoss(card.getOwner()));
+    }
+
+    /** Kessel Run's destiny of 0 makes the smuggler's starship lost. */
+    private void onKesselLoss(SwccgGame game, LostCardFromTableResult lost) {
+        if (lost.getSourceCard() == null || lost.getCard() == null || !Filters.starship.accepts(game, lost.getCard()))
+            return;
+        give(ShipsGroupAwards.kesselLost(lost.getCard().getOwner(), lost.getSourceCard().getTitle()));
     }
 
     private void onRaceDestiny(String format, DestinyDrawnResult drawn) {
