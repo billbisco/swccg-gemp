@@ -157,7 +157,8 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._winner = _winner;
         snapshot._loser = _loser;
         snapshot._abilityWhenResultDetermined.putAll(_abilityWhenResultDetermined);
-        snapshot._forfeitedToAttrition.addAll(_forfeitedToAttrition);
+        for (PhysicalCard card : _forfeitedToAttrition)
+            snapshot._forfeitedToAttrition.add(snapshotData.getDataForSnapshot(card));
         snapshot._totalDestinyToPowerOnly.putAll(_totalDestinyToPowerOnly);
         snapshot._battleDestinyFromDrawsSwitched = _battleDestinyFromDrawsSwitched;
         snapshot._preBattleDestinyTotalPowerSwitched = _preBattleDestinyTotalPowerSwitched;
