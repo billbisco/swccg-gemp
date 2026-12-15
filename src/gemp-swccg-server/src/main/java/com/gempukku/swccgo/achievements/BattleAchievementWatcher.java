@@ -234,7 +234,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if ("drain-canceled".equals(factId)) {
             int count = _drainsCanceled.merge(playerId, 1, Integer::sum);
             if (count == 8)
-                give(ReachAwards.drainsCanceled(playerId, count));
+                give(ReachAwards.drainsCanceled(playerId, opponentOf(game, playerId), count));
             return;
         }
         else if ("tallon-roll".equals(factId)) {
@@ -254,7 +254,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         else if ("human-shield-redirect".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             give(PeopleMoreAwards.humanShield(playerId, opponentOf(game, playerId), true));
         else if ("greedo-threat".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
-            give(PeopleMoreAwards.greedo(playerId, "Greedo"));
+            give(PeopleMoreAwards.greedo(playerId, opponentOf(game, playerId), "Greedo"));
         else if ("lightning-own".equals(factId) && FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
             give(PeopleMoreAwards.lightningTarget(playerId));
         else if ("new-order".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
@@ -900,7 +900,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         if (!Filters.hasAttached(Filters.Bombing_Run).accepts(game, determined.getLocation()))
             return;
-        give(ShipsGroupAwards.bombingRun(determined.getWinner()));
+        give(ShipsGroupAwards.bombingRun(determined.getWinner(), determined.getLoser()));
     }
 
     private void onDarkDealCanceled(SwccgGame game, String format, CancelCardOnTableResult canceled) {
@@ -1004,7 +1004,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (!deathStar && !deathStarII)
             give(IconicAwards.blownAwayIconic(format, blown.getPerformingPlayerId(), card.getOwner(), card.getTitle(), sourceTitle));
         if (Filters.planet_system.accepts(game, card))
-            give(IconicAwards.planetBlownAway(format, blown.getPerformingPlayerId()));
+            give(IconicAwards.planetBlownAway(format, blown.getPerformingPlayerId(), opponentOf(game, blown.getPerformingPlayerId())));
         if (deathStar && !FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             deathStar = false;
         if (deathStarII && !FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
@@ -1017,7 +1017,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private void onTrample(SwccgGame game, TrampleDestinySuccessfulResult trample) {
         PhysicalCard target = trample.getTarget();
         if (target != null && Filters.Jedi.accepts(game, target))
-            give(ReachAwards.trample(trample.getPerformingPlayerId()));
+            give(ReachAwards.trample(trample.getPerformingPlayerId(), target.getOwner()));
     }
 
     private void onTourist(SwccgGame game, MovedResult moved) {

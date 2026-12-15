@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Only A Master Of Evil (only-a-master-of-evil), Reach group, 3 points.
- * Catalog wording: "Your Obi-Wan wins a Duel."
+ * Catalog wording: "Your Obi-Wan wins a duel."
  * <p>
  * The Circle Is Now Complete compares power, and adds 2 when that character is armed with a lightsaber.
  * Obi-Wan's power stays 5. Vader's power is 6. The lightsaber adds 2 inside the duel, so Obi-Wan's total is 7.
@@ -29,7 +29,7 @@ public class Achievement_only_a_master_of_evil_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Only A Master Of Evil", row.name());
-        assertEquals("Your Obi-Wan wins a Duel.", row.description());
+        assertEquals("Your Obi-Wan wins a duel.", row.description());
         assertEquals(3, row.points());
         assertEquals("Reach", row.group());
         assertEquals("Generic", row.side());

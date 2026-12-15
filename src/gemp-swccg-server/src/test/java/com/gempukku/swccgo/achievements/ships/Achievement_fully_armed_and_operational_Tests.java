@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Fully Armed and Operational (fully-armed-and-operational), Ships and places, 1 point, Dark Side.
- * Catalog wording: "Opponent blows away your Death Star II."
+ * Catalog wording: "An opponent blows away your Death Star II."
  * The mirror of Yee-haaa!: the Death Star II's owner earns it when That Thing's Operational blows it away.
  */
 public class Achievement_fully_armed_and_operational_Tests {
@@ -20,7 +20,7 @@ public class Achievement_fully_armed_and_operational_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Fully Armed and Operational", row.name());
-        assertEquals("Opponent blows away your Death Star II.", row.description());
+        assertEquals("An opponent blows away your Death Star II.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Dark Side", row.side());

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * The Dark Side Are They (the-dark-side-are-they), Force group, 5 points.
+ * The Dark Side Are They (the-dark-side-are-they), Force group, 3 points.
  * Catalog wording: "Your Anger, Fear, Aggression resolves."
  */
 public class Achievement_the_dark_side_are_they_Tests {
@@ -33,7 +33,7 @@ public class Achievement_the_dark_side_are_they_Tests {
 
         assertEquals("The Dark Side Are They", row.name());
         assertEquals("Your Anger, Fear, Aggression resolves.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(3, row.points());
         assertEquals("Force", row.group());
     }
 

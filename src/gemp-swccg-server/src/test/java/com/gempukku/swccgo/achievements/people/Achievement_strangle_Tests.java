@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Strangle (strangle), People, 3 points, Light Side.
- * Catalog wording: "Your Strangle causes Opponent's escort to be lost."
+ * Catalog wording: "Your Strangle causes an opponent's escort to be lost."
  * <p>
  * Strangle (6_076, Light): "Target an escort alone and its captive. Draw destiny. Escort lost if destiny + captive's power &gt; escort's ability + power." See {@link CaptiveHarness}.
  */
@@ -20,7 +20,7 @@ public class Achievement_strangle_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Strangle", row.name());
-        assertEquals("Your Strangle causes Opponent's escort to be lost.", row.description());
+        assertEquals("Your Strangle causes an opponent's escort to be lost.", row.description());
         assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());

@@ -14,7 +14,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * Waiting For You (waiting-for-you), People, 3 points, Generic.
- * Catalog wording: "Your Greedo threatens a smuggler."
+ * Catalog wording: "Your Greedo threatens an opponent's smuggler."
  * <p>
  * Greedo (2_089, Dark): "During opponent's control phase, may 'threaten' one smuggler at same site. Opponent may use
  * all Force Pile cards to cancel threat, allowing you to activate same amount. Otherwise, draw destiny. If destiny +
@@ -28,7 +28,7 @@ public class Achievement_waiting_for_you_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Waiting For You", row.name());
-        assertEquals("Your Greedo threatens a smuggler.", row.description());
+        assertEquals("Your Greedo threatens an opponent's smuggler.", row.description());
         assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());

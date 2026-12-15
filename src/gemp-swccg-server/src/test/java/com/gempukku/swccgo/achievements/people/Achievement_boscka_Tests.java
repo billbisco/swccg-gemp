@@ -10,7 +10,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * Boscka! (boscka), People, 5 points, Dark Side.
- * Catalog wording: "Your Rancor eats Opponent's character."
+ * Catalog wording: "Your Rancor eats an opponent's character."
  * <p>
  * Rancor (6_139, Dark) attacks the Rebel Trooper (power 1): ferocity 8 + destiny. See {@link CreatureHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_boscka_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Boscka!", row.name());
-        assertEquals("Your Rancor eats Opponent's character.", row.description());
+        assertEquals("Your Rancor eats an opponent's character.", row.description());
         assertEquals(5, row.points());
         assertEquals("People", row.group());
         assertEquals("Dark Side", row.side());

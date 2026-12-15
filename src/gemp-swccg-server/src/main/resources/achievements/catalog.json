@@ -99,7 +99,7 @@
     "id": "expendable",
     "name": "Expendable",
     "description": "An opponent's character is lost to attrition in a battle with you.",
-    "points": 3,
+    "points": 1,
     "group": "Battle",
     "side": "Generic"
   },
@@ -235,7 +235,7 @@
     "id": "maul-strikes",
     "name": "Maul Strikes",
     "description": "Your Maul wins a duel or lightsaber combat.",
-    "points": 5,
+    "points": 3,
     "group": "Duels and Lightsaber Combat",
     "side": "Generic"
   },
@@ -403,7 +403,7 @@
     "id": "it-could-be-worse",
     "name": "It Could Be Worse",
     "description": "You reduce a Force loss with It Could Be Worse.",
-    "points": 3,
+    "points": 1,
     "group": "Force",
     "side": "Generic"
   },
@@ -418,7 +418,7 @@
   {
     "id": "it-soon-was",
     "name": "It Soon Was",
-    "description": "Opponent's It's Worse cancels your It Could Be Worse, or raises Force you lose.",
+    "description": "An opponent's It's Worse cancels your It Could Be Worse or raises the Force you lose from a battle.",
     "points": 1,
     "group": "Force",
     "side": "Generic"
@@ -427,7 +427,7 @@
     "id": "millions-of-voices",
     "name": "Millions Of Voices",
     "description": "Your A Disturbance In The Force or your A Tremor In The Force resolves.",
-    "points": 5,
+    "points": 3,
     "group": "Force",
     "side": "Generic"
   },
@@ -435,7 +435,7 @@
     "id": "never-for-attack",
     "name": "Never For Attack",
     "description": "Your Knowledge And Defense resolves.",
-    "points": 5,
+    "points": 3,
     "group": "Force",
     "side": "Generic"
   },
@@ -443,14 +443,14 @@
     "id": "the-dark-side-are-they",
     "name": "The Dark Side Are They",
     "description": "Your Anger, Fear, Aggression resolves.",
-    "points": 5,
+    "points": 3,
     "group": "Force",
     "side": "Generic"
   },
   {
     "id": "consume-you-it-will",
     "name": "Consume You It Will",
-    "description": "Opponent's Anger, Fear, Aggression resolves against you.",
+    "description": "An opponent's Anger, Fear, Aggression resolves against you.",
     "points": 1,
     "group": "Force",
     "side": "Generic"
@@ -458,8 +458,8 @@
   {
     "id": "numbers",
     "name": "Numbers",
-    "description": "Opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1.",
-    "points": 5,
+    "description": "An opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1.",
+    "points": 3,
     "group": "Force",
     "side": "Generic"
   },
@@ -508,6 +508,14 @@
     "name": "Eight Drains",
     "description": "You cancel 8 or more Force drains in one game.",
     "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "its-not-my-fault",
+    "name": "It's Not My Fault!",
+    "description": "An opponent cancels 8 or more of your Force drains in one game.",
+    "points": 1,
     "group": "Force",
     "side": "Generic"
   },
@@ -626,7 +634,7 @@
   {
     "id": "i-find-your-lack-of-faith-disturbing",
     "name": "I Find Your Lack Of Faith Disturbing",
-    "description": "Your Vader chokes a character.",
+    "description": "Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.",
     "points": 5,
     "group": "People",
     "side": "Generic"
@@ -634,7 +642,7 @@
   {
     "id": "hkk",
     "name": "—Hkk!",
-    "description": "Your character is choked by an opponent's Vader.",
+    "description": "Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith.",
     "points": 1,
     "group": "People",
     "side": "Generic"
@@ -698,7 +706,7 @@
   {
     "id": "break-cover",
     "name": "Break Cover",
-    "description": "You break cover.",
+    "description": "Your spy breaks cover.",
     "points": 3,
     "group": "People",
     "side": "Generic"
@@ -706,7 +714,7 @@
   {
     "id": "blown-cover",
     "name": "Blown Cover",
-    "description": "Your spy's cover is broken.",
+    "description": "Your spy's cover is broken by an opponent.",
     "points": 1,
     "group": "People",
     "side": "Generic"
@@ -715,7 +723,15 @@
     "id": "wookiee-strangle",
     "name": "Wookiee Strangle",
     "description": "Your Wookiee Strangle loses an opponent's character.",
-    "points": 5,
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "let-the-wookiee-win",
+    "name": "Let The Wookiee Win",
+    "description": "Your character is lost to an opponent's Wookiee Strangle.",
+    "points": 1,
     "group": "People",
     "side": "Generic"
   },
@@ -794,8 +810,16 @@
   {
     "id": "waiting-for-you",
     "name": "Waiting For You",
-    "description": "Your Greedo threatens a smuggler.",
+    "description": "Your Greedo threatens an opponent's smuggler.",
     "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "going-somewhere-solo",
+    "name": "Going Somewhere, Solo?",
+    "description": "Your smuggler is threatened by an opponent's Greedo.",
+    "points": 1,
     "group": "People",
     "side": "Generic"
   },
@@ -848,6 +872,14 @@
     "side": "Generic"
   },
   {
+    "id": "father-please",
+    "name": "Father, Please!",
+    "description": "Your character is lost to an opponent's Force Lightning.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
     "id": "noooooooooooo",
     "name": "NOOOOOOOOOOOO!",
     "description": "Your Luke is crossed to the Dark Side in an Epic Duel.",
@@ -866,7 +898,7 @@
   {
     "id": "there-will-be-no-bargain",
     "name": "There Will Be No Bargain",
-    "description": "Your character is eaten by Opponent's Rancor.",
+    "description": "Your character is eaten by an opponent's Rancor.",
     "points": 1,
     "group": "People",
     "side": "Light Side"
@@ -874,7 +906,7 @@
   {
     "id": "oona-ah",
     "name": "Oona, ah! Oooh la toova!",
-    "description": "Opponent's Rancor is lost.",
+    "description": "An opponent's Rancor is lost.",
     "points": 5,
     "group": "People",
     "side": "Light Side"
@@ -882,7 +914,7 @@
   {
     "id": "thousand-year-lunch",
     "name": "Thousand-Year Lunch",
-    "description": "Your character is eaten by Opponent's Sarlacc.",
+    "description": "Your character is eaten by an opponent's Sarlacc.",
     "points": 1,
     "group": "People",
     "side": "Light Side"
@@ -890,7 +922,7 @@
   {
     "id": "strangle",
     "name": "Strangle",
-    "description": "Your Strangle causes Opponent's escort to be lost.",
+    "description": "Your Strangle causes an opponent's escort to be lost.",
     "points": 3,
     "group": "People",
     "side": "Light Side"
@@ -906,7 +938,7 @@
   {
     "id": "you-were-right",
     "name": "You Were Right",
-    "description": "Opponent's Vader crosses to the Light Side.",
+    "description": "An opponent's Vader crosses to the Light Side.",
     "points": 10,
     "group": "People",
     "side": "Light Side"
@@ -914,7 +946,7 @@
   {
     "id": "it-is-your-destiny",
     "name": "It Is Your Destiny",
-    "description": "Luke loses an Epic Duel and is crossed to your side.",
+    "description": "An opponent's Luke loses an Epic Duel and is crossed to the Dark Side.",
     "points": 10,
     "group": "People",
     "side": "Dark Side"
@@ -930,7 +962,7 @@
   {
     "id": "boscka",
     "name": "Boscka!",
-    "description": "Your Rancor eats Opponent's character.",
+    "description": "Your Rancor eats an opponent's character.",
     "points": 5,
     "group": "People",
     "side": "Dark Side"
@@ -946,7 +978,7 @@
   {
     "id": "all-powerful-sarlacc",
     "name": "All-Powerful Sarlacc",
-    "description": "Your Sarlacc eats Opponent's character.",
+    "description": "Your Sarlacc eats an opponent's character.",
     "points": 5,
     "group": "People",
     "side": "Dark Side"
@@ -954,7 +986,7 @@
   {
     "id": "aacccck",
     "name": "Aacccck!",
-    "description": "Your escort is lost to Opponent's Strangle.",
+    "description": "Your escort is lost to an opponent's Strangle.",
     "points": 1,
     "group": "People",
     "side": "Dark Side"
@@ -1084,6 +1116,14 @@
     "name": "Bombing Run",
     "description": "You win a battle at a Bombing Run.",
     "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "here-they-come",
+    "name": "Here They Come!",
+    "description": "An opponent wins a battle against you at a Bombing Run.",
+    "points": 1,
     "group": "Ships and places",
     "side": "Generic"
   },
@@ -1234,7 +1274,7 @@
   {
     "id": "base-one-is-gone",
     "name": "Base One Is Gone",
-    "description": "Yavin 4 is blown away.",
+    "description": "Your Yavin 4 is blown away.",
     "points": 1,
     "group": "Ships and places",
     "side": "Light Side"
@@ -1242,7 +1282,7 @@
   {
     "id": "no-escape-this-time",
     "name": "No Escape This Time",
-    "description": "The Hoth system is blown away.",
+    "description": "Your Hoth system is blown away.",
     "points": 1,
     "group": "Ships and places",
     "side": "Light Side"
@@ -1250,7 +1290,7 @@
   {
     "id": "imperial-troops-have-entered-the-base",
     "name": "Imperial Troops Have Entered the Base",
-    "description": "Your Main Power Generators are blown away.",
+    "description": "Your Hoth: Main Power Generators (1st Marker) is blown away.",
     "points": 1,
     "group": "Ships and places",
     "side": "Light Side"
@@ -1258,7 +1298,7 @@
   {
     "id": "move-move-move",
     "name": "Move! Move! Move!",
-    "description": "Your Deactivate The Shield Generator blows away the Bunker.",
+    "description": "Your Deactivate The Shield Generator blows away Endor: Bunker.",
     "points": 5,
     "group": "Ships and places",
     "side": "Light Side"
@@ -1304,6 +1344,14 @@
     "side": "Generic"
   },
   {
+    "id": "we-have-no-weapons",
+    "name": "We Have No Weapons",
+    "description": "An opponent blows away a planet system.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
     "id": "the-rebels-are-there",
     "name": "The Rebels Are There",
     "description": "You blow away the Hoth system with Commence Primary Ignition.",
@@ -1314,7 +1362,7 @@
   {
     "id": "the-shield-will-be-down-in-moments",
     "name": "The Shield Will Be Down in Moments",
-    "description": "You blow away Hoth: Main Power Generators (1st Marker). (Blowing away the Hoth system does not count.)",
+    "description": "You blow away Hoth: Main Power Generators (1st Marker); blowing away the Hoth system does not count.",
     "points": 5,
     "group": "Ships and places",
     "side": "Dark Side"
@@ -1322,7 +1370,7 @@
   {
     "id": "the-shield-is-down",
     "name": "The Shield Is Down",
-    "description": "Opponent blows away the Bunker.",
+    "description": "An opponent's Deactivate The Shield Generator blows away your Endor: Bunker.",
     "points": 1,
     "group": "Ships and places",
     "side": "Dark Side"
@@ -1330,7 +1378,7 @@
   {
     "id": "fully-armed-and-operational",
     "name": "Fully Armed and Operational",
-    "description": "Opponent blows away your Death Star II.",
+    "description": "An opponent blows away your Death Star II.",
     "points": 1,
     "group": "Ships and places",
     "side": "Dark Side"
@@ -1338,7 +1386,7 @@
   {
     "id": "they-all-broke-ed",
     "name": "They All Broke-ed",
-    "description": "Opponent blows away your Blockade Flagship.",
+    "description": "An opponent blows away your Blockade Flagship.",
     "points": 1,
     "group": "Ships and places",
     "side": "Dark Side"
@@ -1370,7 +1418,7 @@
   {
     "id": "the-weak-minded",
     "name": "The Weak-Minded",
-    "description": "Opponent's Sense or Alter cancels your Interrupt or your Effect.",
+    "description": "An opponent's Sense or Alter cancels your Interrupt or your Effect.",
     "points": 1,
     "group": "Plays",
     "side": "Generic"
@@ -1402,7 +1450,7 @@
   {
     "id": "spared",
     "name": "Spared",
-    "description": "Opponent's Houjix or Ghhhk cancels 10 or more battle damage.",
+    "description": "An opponent's Houjix or Ghhhk cancels 10 or more of your battle damage.",
     "points": 1,
     "group": "Plays",
     "side": "Generic"
@@ -1650,7 +1698,7 @@
   {
     "id": "im-with-you-too",
     "name": "I'm With You Too",
-    "description": "That's One, Count Me In, and I'm With You Too are all on table for you.",
+    "description": "You have That's One, Count Me In, and I'm With You Too all on table.",
     "points": 5,
     "group": "Plays",
     "side": "Generic"
@@ -1714,7 +1762,7 @@
   {
     "id": "here-goes-nothing",
     "name": "Here Goes Nothing",
-    "description": "You occupy four Bespin locations and Dark Deal is canceled.",
+    "description": "You occupy 4 Bespin locations and Dark Deal is canceled.",
     "points": 5,
     "group": "Plays",
     "side": "Light Side"
@@ -1811,7 +1859,7 @@
     "id": "i-am-a-jedi",
     "name": "I Am A Jedi",
     "description": "You complete You Must Confront Vader.",
-    "points": 5,
+    "points": 10,
     "group": "Objectives",
     "side": "Light Side"
   },
@@ -1882,7 +1930,7 @@
   {
     "id": "must-not-become-a-jedi",
     "name": "Must Not Become a Jedi",
-    "description": "Your opponent completes Jedi Test #5.",
+    "description": "An opponent completes Jedi Test #5.",
     "points": 1,
     "group": "Objectives",
     "side": "Dark Side"
@@ -1954,8 +2002,8 @@
   {
     "id": "young-fool",
     "name": "Young Fool",
-    "description": "Opponent completes You Must Confront Vader.",
-    "points": 1,
+    "description": "An opponent completes You Must Confront Vader.",
+    "points": 3,
     "group": "Objectives",
     "side": "Dark Side"
   },
@@ -2058,7 +2106,7 @@
   {
     "id": "right-behind-you",
     "name": "Right Behind You",
-    "description": "Opponent's Tallon Roll is successful against you.",
+    "description": "An opponent's Tallon Roll is successful against you.",
     "points": 1,
     "group": "Reach",
     "side": "Generic"
@@ -2067,14 +2115,22 @@
     "id": "super-trample",
     "name": "Super Trample",
     "description": "You Trample a Jedi.",
-    "points": 3,
+    "points": 5,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "imperial-walkers-on-the-north-ridge",
+    "name": "Imperial Walkers On The North Ridge",
+    "description": "Your Jedi is Trampled by an opponent.",
+    "points": 1,
     "group": "Reach",
     "side": "Generic"
   },
   {
     "id": "only-a-master-of-evil",
     "name": "Only A Master Of Evil",
-    "description": "Your Obi-Wan wins a Duel.",
+    "description": "Your Obi-Wan wins a duel.",
     "points": 3,
     "group": "Reach",
     "side": "Generic"

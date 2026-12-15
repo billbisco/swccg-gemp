@@ -13,7 +13,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Super Trample (super-trample), Reach group, 3 points.
+ * Super Trample (super-trample), Reach group, 5 points.
  * Catalog wording: "You Trample a Jedi."
  * <p>
  * A Jedi here is a Light Side character of ability 6 or more. Obi-Wan Kenobi is ability 6.
@@ -28,7 +28,7 @@ public class Achievement_super_trample_Tests {
 
         assertEquals("Super Trample", row.name());
         assertEquals("You Trample a Jedi.", row.description());
-        assertEquals(3, row.points());
+        assertEquals(5, row.points());
         assertEquals("Reach", row.group());
         assertEquals("Generic", row.side());
     }

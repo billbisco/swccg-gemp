@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * I Am A Jedi (i-am-a-jedi), Objectives group, 5 points, Light Side.
+ * I Am A Jedi (i-am-a-jedi), Objectives group, 10 points, Light Side.
  * Catalog wording: "You complete You Must Confront Vader."
  * <p>
  * Light completes Jedi Test #6 (You Must Confront Vader) by winning its duel with Luke.
@@ -22,7 +22,7 @@ public class Achievement_i_am_a_jedi_Tests {
 
         assertEquals("I Am A Jedi", row.name());
         assertEquals("You complete You Must Confront Vader.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(10, row.points());
         assertEquals("Objectives", row.group());
         assertEquals("Light Side", row.side());
     }

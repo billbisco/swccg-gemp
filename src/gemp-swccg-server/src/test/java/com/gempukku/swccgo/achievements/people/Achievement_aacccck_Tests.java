@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Aacccck! (aacccck), People, 1 point, Dark Side.
- * Catalog wording: "Your escort is lost to Opponent's Strangle."
+ * Catalog wording: "Your escort is lost to an opponent's Strangle."
  * <p>
  * Strangle (6_076, Light) against Dark's escort, a Stormtrooper (ability 1, power 1) holding Princess Leia Organa (power 3). See {@link CaptiveHarness}.
  */
@@ -20,7 +20,7 @@ public class Achievement_aacccck_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Aacccck!", row.name());
-        assertEquals("Your escort is lost to Opponent's Strangle.", row.description());
+        assertEquals("Your escort is lost to an opponent's Strangle.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Dark Side", row.side());

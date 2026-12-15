@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Base One Is Gone (base-one-is-gone), Ships and places, 1 point, Light Side.
- * Catalog wording: "Yavin 4 is blown away."
+ * Catalog wording: "Your Yavin 4 is blown away."
  * The Yavin 4 system card belongs to Light, so Light earns it.
  */
 public class Achievement_base_one_is_gone_Tests {
@@ -20,7 +20,7 @@ public class Achievement_base_one_is_gone_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Base One Is Gone", row.name());
-        assertEquals("Yavin 4 is blown away.", row.description());
+        assertEquals("Your Yavin 4 is blown away.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Light Side", row.side());

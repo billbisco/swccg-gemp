@@ -11,7 +11,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Never For Attack (never-for-attack), Force group, 5 points.
+ * Never For Attack (never-for-attack), Force group, 3 points.
  * Catalog wording: "Your Knowledge And Defense resolves."
  */
 public class Achievement_never_for_attack_Tests {
@@ -32,7 +32,7 @@ public class Achievement_never_for_attack_Tests {
 
         assertEquals("Never For Attack", row.name());
         assertEquals("Your Knowledge And Defense resolves.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(3, row.points());
         assertEquals("Force", row.group());
     }
 

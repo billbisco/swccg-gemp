@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * No Escape This Time (no-escape-this-time), Ships and places, 1 point, Light Side.
- * Catalog wording: "The Hoth system is blown away."
+ * Catalog wording: "Your Hoth system is blown away."
  * The Hoth system card belongs to Light, so Light earns it.
  */
 public class Achievement_no_escape_this_time_Tests {
@@ -20,7 +20,7 @@ public class Achievement_no_escape_this_time_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("No Escape This Time", row.name());
-        assertEquals("The Hoth system is blown away.", row.description());
+        assertEquals("Your Hoth system is blown away.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Light Side", row.side());

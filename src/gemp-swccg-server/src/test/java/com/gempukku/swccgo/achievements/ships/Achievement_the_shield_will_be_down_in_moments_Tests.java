@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * The Shield Will Be Down in Moments (the-shield-will-be-down-in-moments), Ships and places, 5 points, Dark Side.
- * Catalog wording: "You blow away Hoth: Main Power Generators (1st Marker). (Blowing away the Hoth system does not count.)"
+ * Catalog wording: "You blow away Hoth: Main Power Generators (1st Marker); blowing away the Hoth system does not count."
  */
 public class Achievement_the_shield_will_be_down_in_moments_Tests {
     private static final String ID = "the-shield-will-be-down-in-moments";
@@ -19,7 +19,7 @@ public class Achievement_the_shield_will_be_down_in_moments_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Shield Will Be Down in Moments", row.name());
-        assertEquals("You blow away Hoth: Main Power Generators (1st Marker). (Blowing away the Hoth system does not count.)", row.description());
+        assertEquals("You blow away Hoth: Main Power Generators (1st Marker); blowing away the Hoth system does not count.", row.description());
         assertEquals(5, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Dark Side", row.side());

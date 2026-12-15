@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Right Behind You (right-behind-you), Reach group, 1 point.
- * Catalog wording: "Opponent's Tallon Roll is successful against you."
+ * Catalog wording: "An opponent's Tallon Roll is successful against you."
  */
 public class Achievement_right_behind_you_Tests {
     private static final String ID = "right-behind-you";
@@ -20,7 +20,7 @@ public class Achievement_right_behind_you_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Right Behind You", row.name());
-        assertEquals("Opponent's Tallon Roll is successful against you.", row.description());
+        assertEquals("An opponent's Tallon Roll is successful against you.", row.description());
         assertEquals(1, row.points());
         assertEquals("Reach", row.group());
         assertEquals("Generic", row.side());

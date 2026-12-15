@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Imperial Troops Have Entered the Base (imperial-troops-have-entered-the-base), Ships and places, 1 point, Light Side.
- * Catalog wording: "Your Main Power Generators are blown away."
+ * Catalog wording: "Your Hoth: Main Power Generators (1st Marker) is blown away."
  * The 1st Marker site belongs to Light.
  */
 public class Achievement_imperial_troops_have_entered_the_base_Tests {
@@ -20,7 +20,7 @@ public class Achievement_imperial_troops_have_entered_the_base_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Imperial Troops Have Entered the Base", row.name());
-        assertEquals("Your Main Power Generators are blown away.", row.description());
+        assertEquals("Your Hoth: Main Power Generators (1st Marker) is blown away.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Light Side", row.side());

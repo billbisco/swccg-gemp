@@ -12,7 +12,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Consume You It Will (consume-you-it-will), Force group, 1 point.
- * Catalog wording: "Opponent's Anger, Fear, Aggression resolves against you."
+ * Catalog wording: "An opponent's Anger, Fear, Aggression resolves against you."
  */
 public class Achievement_consume_you_it_will_Tests {
     private static final String ID = "consume-you-it-will";
@@ -32,7 +32,7 @@ public class Achievement_consume_you_it_will_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Consume You It Will", row.name());
-        assertEquals("Opponent's Anger, Fear, Aggression resolves against you.", row.description());
+        assertEquals("An opponent's Anger, Fear, Aggression resolves against you.", row.description());
         assertEquals(1, row.points());
         assertEquals("Force", row.group());
     }

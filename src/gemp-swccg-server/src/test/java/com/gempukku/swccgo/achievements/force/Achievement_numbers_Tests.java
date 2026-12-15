@@ -10,8 +10,8 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Numbers (numbers), Force group, 5 points.
- * Catalog wording: "Opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1."
+ * Numbers (numbers), Force group, 3 points.
+ * Catalog wording: "An opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1."
  * <p>
  * The revealing trooper has destiny 1. With no opposing character, the opponent's total is 0 and that opponent
  * loses 1 Force. A matching destiny 1 character on the other side is a tie, so nobody loses Force.
@@ -36,8 +36,8 @@ public class Achievement_numbers_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Numbers", row.name());
-        assertEquals("Opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1.", row.description());
-        assertEquals(5, row.points());
+        assertEquals("An opponent loses Force to your Never Tell Me The Odds or your 3,720 To 1.", row.description());
+        assertEquals(3, row.points());
         assertEquals("Force", row.group());
     }
 

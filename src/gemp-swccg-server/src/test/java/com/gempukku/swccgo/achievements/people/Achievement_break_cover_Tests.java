@@ -9,7 +9,7 @@ import static org.junit.Assert.assertFalse;
 
 /**
  * Break Cover (break-cover), People, 3 points, Generic.
- * Catalog wording: "You break cover."
+ * Catalog wording: "Your spy breaks cover."
  * <p>
  * Undercover (2_129 / 2_040): "During your deploy phase, may voluntarily 'break cover' (lose Effect) if at a site." See {@link SpyHarness}.
  */
@@ -21,7 +21,7 @@ public class Achievement_break_cover_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Break Cover", row.name());
-        assertEquals("You break cover.", row.description());
+        assertEquals("Your spy breaks cover.", row.description());
         assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());

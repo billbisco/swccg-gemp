@@ -12,7 +12,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * It Could Be Worse (it-could-be-worse), Force group, 3 points.
+ * It Could Be Worse (it-could-be-worse), Force group, 1 points.
  * Catalog wording: "You reduce a Force loss with It Could Be Worse."
  * <p>
  * Lars' Moisture Farm has 2 Light Side icons. Using 1 Force reduces that drain to 1.
@@ -48,7 +48,7 @@ public class Achievement_it_could_be_worse_Tests {
 
         assertEquals("It Could Be Worse", row.name());
         assertEquals("You reduce a Force loss with It Could Be Worse.", row.description());
-        assertEquals(3, row.points());
+        assertEquals(1, row.points());
         assertEquals("Force", row.group());
     }
 

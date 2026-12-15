@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * The Shield Is Down (the-shield-is-down), Ships and places, 1 point, Dark Side.
- * Catalog wording: "Opponent blows away the Bunker."
+ * Catalog wording: "An opponent's Deactivate The Shield Generator blows away your Endor: Bunker."
  * The mirror of Move! Move! Move!: the Bunker's owner earns it when the opponent's Deactivate The Shield Generator
  * blows it away. When the Bunker is Light's own, there is no opponent's Bunker and nobody earns it.
  */
@@ -20,7 +20,7 @@ public class Achievement_the_shield_is_down_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Shield Is Down", row.name());
-        assertEquals("Opponent blows away the Bunker.", row.description());
+        assertEquals("An opponent's Deactivate The Shield Generator blows away your Endor: Bunker.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Dark Side", row.side());

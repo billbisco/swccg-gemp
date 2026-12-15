@@ -10,7 +10,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Blown Cover (blown-cover), People, 1 point, Generic.
- * Catalog wording: "Your spy's cover is broken."
+ * Catalog wording: "Your spy's cover is broken by an opponent."
  * <p>
  * Lt. Pol Treidum (2_095) breaks an undercover spy's cover if destiny = spy's ability; Hutt Smooch (6_155) captures an undercover spy ("'cover is broken'"). Both are Dark, so the spy who loses its cover is Light's Leia Organa (ability 3). See {@link SpyHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_blown_cover_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Blown Cover", row.name());
-        assertEquals("Your spy's cover is broken.", row.description());
+        assertEquals("Your spy's cover is broken by an opponent.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());

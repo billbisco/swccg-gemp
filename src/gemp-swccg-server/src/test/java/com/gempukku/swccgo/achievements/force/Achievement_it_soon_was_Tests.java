@@ -13,7 +13,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * It Soon Was (it-soon-was), Force group, 1 point.
- * Catalog wording: "Opponent's It's Worse cancels your It Could Be Worse, or raises Force you lose."
+ * Catalog wording: "An opponent's It's Worse cancels your It Could Be Worse or raises the Force you lose from a battle."
  */
 public class Achievement_it_soon_was_Tests {
     private static final String ID = "it-soon-was";
@@ -45,7 +45,7 @@ public class Achievement_it_soon_was_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("It Soon Was", row.name());
-        assertEquals("Opponent's It's Worse cancels your It Could Be Worse, or raises Force you lose.", row.description());
+        assertEquals("An opponent's It's Worse cancels your It Could Be Worse or raises the Force you lose from a battle.", row.description());
         assertEquals(1, row.points());
         assertEquals("Force", row.group());
     }

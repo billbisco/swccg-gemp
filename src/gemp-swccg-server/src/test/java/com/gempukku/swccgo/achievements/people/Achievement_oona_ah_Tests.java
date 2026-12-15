@@ -10,7 +10,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * Oona, ah! Oooh la toova! (oona-ah), People, 5 points, Light Side.
- * Catalog wording: "Opponent's Rancor is lost."
+ * Catalog wording: "An opponent's Rancor is lost."
  * <p>
  * Light attacks Dark's Rancor (6_139) with the location's "Initiate attack on creature" action. See {@link CreatureHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_oona_ah_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Oona, ah! Oooh la toova!", row.name());
-        assertEquals("Opponent's Rancor is lost.", row.description());
+        assertEquals("An opponent's Rancor is lost.", row.description());
         assertEquals(5, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());
