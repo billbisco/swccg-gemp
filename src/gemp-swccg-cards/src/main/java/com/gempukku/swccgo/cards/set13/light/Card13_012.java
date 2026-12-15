@@ -50,7 +50,8 @@ public class Card13_012 extends AbstractUsedInterrupt {
 
         if (TriggerConditions.wonLightsaberCombatAgainst(game, effectResult, Filters.and(Filters.your(self), Icon.EPISODE_I, Filters.Jedi), Filters.Maul)
                 && GameConditions.canTarget(game, self, TargetingReason.TO_BE_PLACED_OUT_OF_PLAY, Filters.Maul)
-                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId)) {
+                // The Lost Pile search is optional and only follows a successful destiny, so an empty Lost Pile must not block the attempt.
+                && GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId, true)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Attempt to place Maul out of play");

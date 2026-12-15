@@ -558,9 +558,14 @@ public final class BattleAchievementWatcher implements AchievementListener {
         LightsaberCombatState state = game.getGameState().getLightsaberCombatState();
         if (state == null || state.getWinner() == null || state.getLoser() == null)
             return;
+        PhysicalCard losingCharacter = state.getLosingCharacter();
+        Zone lostZone = losingCharacter == null ? null : losingCharacter.getZone();
+        // The card just lost is on top of the Lost Pile, which is its own zone.
+        boolean losingCharacterLost = lostZone == Zone.LOST_PILE || lostZone == Zone.TOP_OF_LOST_PILE;
         give(LightsaberAwards.from(state.getWinner(), state.getLoser(),
                 state.getFinalLightsaberCombatTotal(state.getWinner()),
-                state.getFinalLightsaberCombatTotal(state.getLoser())));
+                state.getFinalLightsaberCombatTotal(state.getLoser()),
+                losingCharacterLost));
         // Maul Strikes / No Match For A Sith count lightsaber combat as well as duels (Bill, 14 Dec 2026).
         PhysicalCard winner = state.getWinningCharacter();
         give(SpecialBattleAwards.fromDuel(winner == null ? null : winner.getTitle(), state.getWinner(), state.getLoser(), true));
