@@ -898,7 +898,7 @@
   {
     "id": "first-chance-to-escape",
     "name": "First Chance to Escape",
-    "description": "Your Princess Leia Organa is released.",
+    "description": "Your Leia is released.",
     "points": 5,
     "group": "People",
     "side": "Light Side"
@@ -962,7 +962,7 @@
   {
     "id": "off-the-chain",
     "name": "Off the Chain",
-    "description": "Your captive Princess Leia Organa is released.",
+    "description": "Your captive Leia is released.",
     "points": 1,
     "group": "People",
     "side": "Dark Side"
