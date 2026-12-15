@@ -11,7 +11,8 @@ import static org.junit.Assert.assertEquals;
  * Catalog wording: "Your Houjix or your Ghhhk cancels 10 or more battle damage."
  * <p>
  * Light's Houjix cancels the battle damage left after Light forfeits its only character (see {@link Houjix}).
- * Houjix's owner earns it.
+ * Houjix's owner earns it. Dark's Ghhhk (and the Reflections II combo Ghhhk &amp; Those Rebels Won't Escape Us) does the
+ * same for Dark (see {@link Ghhhk}): 10 earns it, 9 does not.
  */
 public class Achievement_loyal_beast_Tests {
     private static final String ID = "loyal-beast";
@@ -47,6 +48,43 @@ public class Achievement_loyal_beast_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         Houjix.cancelsNine(scn);
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void GhhhkCancelingTenBattleDamageEarnsItForDarkOnly() {
+        var scn = Ghhhk.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        Ghhhk.cancelsTen(scn);
+
+        awards.AssertEarned(scn.DS, ID);
+        assertEquals("10", awards.Detail(scn.DS, ID));
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void GhhhkComboCardCancelingTenBattleDamageEarnsItForDarkOnly() {
+        var scn = Ghhhk.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        Ghhhk.comboCancelsTen(scn);
+
+        awards.AssertEarned(scn.DS, ID);
+        assertEquals("10", awards.Detail(scn.DS, ID));
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void GhhhkCancelingNineBattleDamageDoesNotEarnIt() {
+        var scn = Ghhhk.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        Ghhhk.cancelsNine(scn);
 
         awards.AssertNobodyEarned(ID);
     }
