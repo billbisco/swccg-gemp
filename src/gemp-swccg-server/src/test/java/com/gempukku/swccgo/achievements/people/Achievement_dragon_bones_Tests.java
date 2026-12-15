@@ -33,8 +33,8 @@ public class Achievement_dragon_bones_Tests {
         var scn = CreatureHarness.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        // Obi-Wan 5 + Chewbacca 6 + Luke 3 + destiny 5 = 19 against Krayt Dragon 6 + destinies 1 + 1 = 8: defeated.
-        CreatureHarness.lightAttacks(scn, "dragon", 5, new int[]{1, 1}, scn.GetLSCard("obiwan"), scn.GetLSCard("chewie"), scn.GetLSCard("luke"));
+        // Obi-Wan 5 + Chewbacca 6 + Luke 3 + destiny 5 = 19 against Krayt Dragon 6 + destinies 1 + 2 = 9: defeated.
+        CreatureHarness.lightAttacks(scn, "dragon", 5, new int[]{2, 1}, scn.GetLSCard("obiwan"), scn.GetLSCard("chewie"), scn.GetLSCard("luke"));
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("dragon"));
 
         awards.AssertEarned(scn.DS, ID);
@@ -46,8 +46,8 @@ public class Achievement_dragon_bones_Tests {
         var scn = CreatureHarness.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        // Luke 3 + destiny 0 = 3 against Krayt Dragon 6 + 1 + 1 = 8: not defeated.
-        CreatureHarness.lightAttacks(scn, "dragon", 0, new int[]{1, 1}, scn.GetLSCard("luke"));
+        // Luke 3 + destiny 0 = 3 against Krayt Dragon 6 + 1 + 2 = 9: not defeated.
+        CreatureHarness.lightAttacks(scn, "dragon", 0, new int[]{2, 1}, scn.GetLSCard("luke"));
         assertEquals(Zone.AT_LOCATION, scn.GetDSCard("dragon").getZone());
 
         awards.AssertNobodyEarned(ID);

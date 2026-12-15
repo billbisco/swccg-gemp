@@ -58,8 +58,8 @@ public class Achievement_malakili_weeps_Tests {
         var scn = CreatureHarness.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        // Obi-Wan 5 + Chewbacca 6 + Luke 3 + destiny 5 = 19 against Krayt Dragon 6 + destinies 1 + 1 = 8: defeated.
-        CreatureHarness.lightAttacks(scn, "dragon", 5, new int[]{1, 1}, scn.GetLSCard("obiwan"), scn.GetLSCard("chewie"), scn.GetLSCard("luke"));
+        // Obi-Wan 5 + Chewbacca 6 + Luke 3 + destiny 5 = 19 against Krayt Dragon 6 + destinies 1 + 2 = 9: defeated.
+        CreatureHarness.lightAttacks(scn, "dragon", 5, new int[]{2, 1}, scn.GetLSCard("obiwan"), scn.GetLSCard("chewie"), scn.GetLSCard("luke"));
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("dragon"));
 
         awards.AssertNobodyEarned(ID);

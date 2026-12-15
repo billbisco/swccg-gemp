@@ -159,11 +159,22 @@ public class Card5_145 extends AbstractUsedOrLostInterrupt {
     /** Records the fact only after this hit lands. Both USED paths turn an opponent's weapon hit onto the captive. */
     private static void appendCaptiveHit(final PlayInterruptAction action, final PhysicalCard self, final PhysicalCard captive, final String factId) {
         final HitCardEffect hit = new HitCardEffect(action, captive, self);
+        final boolean[] onTableBefore = new boolean[1];
+        action.appendEffect(new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                onTableBefore[0] = captive != null && Filters.onTable.accepts(game, captive);
+            }
+        });
         action.appendEffect(hit);
         action.appendEffect(new PassthruEffect(action) {
             @Override
             protected void doPlayEffect(SwccgGame game) {
-                if (captive == null || hit.isEffectOnCardPrevented(captive) || !captive.isHit())
+                if (captive == null || hit.isEffectOnCardPrevented(captive))
+                    return;
+                // A captive that is 'hit' is lost at once, so by now it may have left the table instead of being 'hit'.
+                boolean lostToTheHit = onTableBefore[0] && !Filters.onTable.accepts(game, captive);
+                if (!captive.isHit() && !lostToTheHit)
                     return;
                 String owner = self.getOwner();
                 AchievementListener listener = game.getAchievementListener();
