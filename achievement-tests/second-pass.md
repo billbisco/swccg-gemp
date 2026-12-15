@@ -181,3 +181,11 @@ Since, I Am Altering The Deal, Unlimited Power!
 8. **Keeping inverse rows only for players who stay** (DESIGN §3 proposal) still needs your OK.
 9. Three rows now say "Your" where the old text didn't (Base One Is Gone, No Escape This Time, The Shield Is Down): the
    code already gave them only to the card's owner, so what counts is unchanged.
+
+
+## 5. Bill's answers (15 Dec 2026)
+
+1. One-Life-Force rows: unchanged. Any win counts, a concession included (his 14 Dec rule stands). The held change is dropped.
+2. No penalty for conceding: inverse rows are kept. Recorded in DESIGN.md §3 "Concessions".
+3. The 29 inverse rows that fail §3: to be discussed one by one.
+4. `size-matters-not` renamed **It Is The Future You See** (the Jedi Test #5 card it is earned for); id kept. Size Matters Not is free for a Jedi Test #4 row.

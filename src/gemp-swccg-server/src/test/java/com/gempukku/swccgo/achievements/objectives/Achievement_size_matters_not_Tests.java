@@ -8,7 +8,7 @@ import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Size Matters Not (size-matters-not), Objectives group, 5 points, Light Side.
+ * It Is The Future You See (size-matters-not; renamed from Size Matters Not, Bill 15 Dec 2026), Objectives group, 5 points, Light Side.
  * Catalog wording: "You complete Jedi Test #5."
  * <p>
  * Light completes Jedi Test #5 (It Is The Future You See) with Luke as the apprentice.
@@ -21,7 +21,7 @@ public class Achievement_size_matters_not_Tests {
     public void SizeMattersNotCatalogRowIsCorrect() {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
-        assertEquals("Size Matters Not", row.name());
+        assertEquals("It Is The Future You See", row.name());
         assertEquals("You complete Jedi Test #5.", row.description());
         assertEquals(5, row.points());
         assertEquals("Objectives", row.group());

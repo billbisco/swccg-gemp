@@ -47,9 +47,10 @@ row (one "Your character is captured" covers every way of capturing; no inverse 
 **Wording.** The inverse row names what happened to you, in the same family words: "Your X is ...",
 "An opponent ... against you".
 
-**Keeping it for players who stay (proposal, needs Bill's OK).** A player who concedes a game keeps the
-achievements they earned in it, but not the inverse rows from that game. Staying to the end then always pays.
-The game record already stores who conceded (`loseReason`), so this is a small change in `GameRecorder`.
+**Concessions (Bill, 15 Dec 2026).** No penalty for conceding: a player keeps every achievement and inverse row
+earned before conceding, and a win counts the same however it came (Life Force, concession or time). "No game
+mechanic is completely immune to being gamed. ... We're targeting the margins to try to tighten up and reward
+good behavior." Design rows that reward playing on; don't add rules that punish leaving.
 
 ## 4. Wording
 
