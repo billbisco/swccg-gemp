@@ -62,8 +62,8 @@ Old → **new**. "(unchanged)" means only the points changed.
 | `blown-cover` Blown Cover | 1 | Your spy's cover is broken. → **Your spy's cover is broken by an opponent.** | says who: earned when an opponent breaks your spy's cover (code unchanged) | [Undercover](https://wiki.swccg.com/wiki/Undercover) |
 | `waiting-for-you` Waiting For You | 3 | Your Greedo threatens a smuggler. → **Your Greedo threatens an opponent's smuggler.** | says whose smuggler, as Greedo's text does | [Greedo](https://wiki.swccg.com/wiki/Greedo) |
 | `i-am-a-jedi` I Am A Jedi | 5 → **10** | (unchanged) | needs Jedi Tests #1-#5 completed first, then You Must Confront Vader: a whole game of setup, legendary (§2) | [You Must Confront Vader](https://wiki.swccg.com/wiki/You_Must_Confront_Vader) |
-| `shell-hold-together` She'll Hold Together | 5 | You win the game with only 1 Life Force. → **You win the game by depleting an opponent's Life Force while you have only 1 Life Force.** | **meaning changed** (coordinator request): only a win by depleting Life Force counts; a concession or timeout while you sit at 1 no longer earns it. Reverses Bill's 14 Dec answer 3 in batch-3-reach-game.md; code in GameAwards.oneLifeForce | — |
-| `that-is-why-you-fail` That Is Why You Fail | 1 | You lose the game to an opponent with only 1 Life Force. → **An opponent with only 1 Life Force wins the game by depleting your Life Force.** | **meaning changed** with She'll Hold Together: conceding to an opponent at 1 no longer earns it | — |
+| `shell-hold-together` She'll Hold Together | 5 | You win the game with only 1 Life Force. → **You win the game by depleting an opponent's Life Force while you have only 1 Life Force.** | **NOT applied, waiting for Bill** — proposed: meaning changed (coordinator request): only a win by depleting Life Force counts; a concession or timeout while you sit at 1 no longer earns it. Reverses Bill's 14 Dec answer 3 in batch-3-reach-game.md; code in GameAwards.oneLifeForce | — |
+| `that-is-why-you-fail` That Is Why You Fail | 1 | You lose the game to an opponent with only 1 Life Force. → **An opponent with only 1 Life Force wins the game by depleting your Life Force.** | **NOT applied, waiting for Bill** — proposed: meaning changed with She'll Hold Together: conceding to an opponent at 1 no longer earns it | — |
 
 Rows looked at closely and left as they are:
 
@@ -157,11 +157,10 @@ Since, I Am Altering The Deal, Unlimited Power!
 
 ## 4. Left for Bill
 
-1. **She'll Hold Together / That Is Why You Fail now need a Life Force win.** In
+1. **Proposed, NOT applied: should She'll Hold Together / That Is Why You Fail need a Life Force win?** In
    [batch-3-reach-game.md](batch-3-reach-game.md) "Bill's answers (14 Dec)" item 3 you ruled that any win counts. This
    pass (on the coordinator's request, to stop a concession from handing out these rows) changed both to count only a
-   win by depleting Life Force; a concession or timeout at 1 earns nothing. It is its own commit, easy to drop if you
-   want the 14 Dec rule back. New wording: "You win the game by depleting an opponent's Life Force while you have only
+   win by depleting Life Force; a concession or timeout at 1 earns nothing. The change is held back (the 14 Dec rule is still live) until Bill decides. New wording: "You win the game by depleting an opponent's Life Force while you have only
    1 Life Force." / "An opponent with only 1 Life Force wins the game by depleting your Life Force."
 2. **Objective flips.** All 36 are worth 5 (I Am A Jedi now 10) and the opponent usually sees them coming, but they are
    the player's own objective, so §3 rule 1 says no inverse row. If you want one, a single family row ("An opponent's
