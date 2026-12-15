@@ -316,7 +316,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         else if (factId != null && factId.startsWith("hand-lost|") && card != null)
             give(PlaysGroupAwards.fairMove(card.getOwner(), playerId, amount(factId)));
         else if (factId != null && factId.startsWith("battle-damage-canceled|") && card != null)
-            give(PlaysGroupAwards.beast(card.getOwner(), opponentOf(game, card.getOwner()), card.getTitle(), amount(factId)));
+            give(PlaysGroupAwards.beast(card.getOwner(), opponentOf(game, card.getOwner()), PlaysGroupAwards.beastTitle(card.getTitle(), card.getTitles()), amount(factId)));
     }
 
     /** The number after the '|' in a fact id such as "hand-lost|2". */

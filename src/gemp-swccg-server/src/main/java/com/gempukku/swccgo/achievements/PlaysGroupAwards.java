@@ -96,6 +96,21 @@ public final class PlaysGroupAwards {
         return awards;
     }
 
+    /**
+     * The creature a battle-damage-canceling card is named for: Houjix or Ghhhk when the card carries that title,
+     * including the Reflections II combo cards "Houjix & Out Of Nowhere" and "Ghhhk & Those Rebels Won't Escape Us",
+     * whose own title is the combined name; otherwise the card's title.
+     */
+    public static String beastTitle(String title, List<String> titles) {
+        if (titles != null) {
+            if (titles.contains(HOUJIX))
+                return HOUJIX;
+            if (titles.contains(GHHHK))
+                return GHHHK;
+        }
+        return title;
+    }
+
     public static List<EarnedAchievement> beast(String actor, String opponent, String creatureTitle, int damageCanceled) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (!HOUJIX.equals(creatureTitle) && !GHHHK.equals(creatureTitle))
