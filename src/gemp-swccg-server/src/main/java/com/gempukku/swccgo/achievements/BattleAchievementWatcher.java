@@ -488,6 +488,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (capturer == null && captured.getSourceCard() != null)
             capturer = captured.getSourceCard().getOwner();
         give(PeopleMoreAwards.captured(capturer, owner));
+        // Capturing an undercover spy breaks its cover (Hutt Smooch: "'cover is broken'") without a cover result.
+        if (captured.cardWasUndercover())
+            give(PeopleMoreAwards.coverBroken(capturer, owner));
         noteCaptives(game, capturer);
         if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
             return;
@@ -518,7 +521,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         String title = retrieved.getSourceCard().getTitle();
         String hunter = retrieved.getSourceCard().getOwner();
-        give(PeopleMoreAwards.bounty(hunter, null, title));
+        // One result per card retrieved: a bounty resolves once, on its first card.
+        if (retrieved.getAmountOfForceRetrieved() == 1)
+            give(PeopleMoreAwards.bounty(hunter, null, title));
         give(ShipsGroupAwards.kesselRetrieve(hunter, title));
         give(ShipsGroupAwards.rycar(hunter, opponentOf(game, hunter), title));
     }
@@ -792,7 +797,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     private void onReleased(SwccgGame game, String format, ReleaseCaptiveResult released) {
         PhysicalCard captive = released.getCaptiveReleased();
-        if (captive == null || captive.getTitle() == null || !captive.getTitle().contains("Leia"))
+        // The rows name Princess Leia Organa; another Leia (e.g. Leia Organa) does not count.
+        if (captive == null || !Title.Princess_Leia_Organa.equals(captive.getTitle()))
             return;
         String owner = captive.getOwner();
         give(IconicAwards.leiaReleased(format, owner, opponentOf(game, owner)));

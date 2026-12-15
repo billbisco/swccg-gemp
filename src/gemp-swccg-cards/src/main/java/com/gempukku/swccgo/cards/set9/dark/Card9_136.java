@@ -141,6 +141,12 @@ public class Card9_136 extends AbstractUsedOrLostInterrupt {
                                                             // This needs to be done in case the target(s) were changed during the responses.
                                                             final PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
 
+                                                            // The LOST half targets too: your own character here is "Unlimited Power!".
+                                                            String owner = self.getOwner();
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null && owner != null && finalTarget != null && owner.equals(finalTarget.getOwner()))
+                                                                listener.onFact(game, owner, "lightning-own");
+
                                                             // Perform result(s)
                                                             action.appendEffect(
                                                                     new DrawDestinyEffect(action, playerId) {
