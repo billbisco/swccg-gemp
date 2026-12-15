@@ -4,6 +4,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 /**
@@ -28,6 +29,10 @@ public class SatisfyAllBattleDamageEffect extends AbstractSuccessfulEffect {
         BattleState battleState = gameState.getBattleState();
 
         gameState.sendMessage(_playerId + "'s remaining battle damage is satisfied");
+        // Achievements: how much battle damage the card canceled (Houjix, Ghhhk).
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && _action.getActionSource() != null)
+            listener.onCardFact(game, _playerId, "battle-damage-canceled|" + Math.round(battleState.getBattleDamageRemaining(game, _playerId)), _action.getActionSource());
         battleState.satisfyAllBattleDamage(_playerId);
     }
 }

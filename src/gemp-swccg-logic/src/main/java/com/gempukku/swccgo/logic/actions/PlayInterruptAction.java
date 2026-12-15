@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.*;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
 import com.gempukku.swccgo.logic.timing.UsageEffect;
@@ -379,6 +380,11 @@ public class PlayInterruptAction extends AbstractPlayCardAction implements GameT
 
                 // Show the interrupt being played
                 gameState.interruptPlayed(_cardToPlay);
+
+                // Achievements: an Interrupt was played (whether or not it is later canceled).
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null)
+                    listener.onCardFact(game, getPerformingPlayer(), "interrupt-played", _cardToPlay);
 
                 // Animate the card groups in order
                 for (Collection<PhysicalCard> cardsToAnimate : _animationGroupList) {

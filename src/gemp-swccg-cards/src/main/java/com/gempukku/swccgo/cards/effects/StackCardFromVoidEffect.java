@@ -58,6 +58,6 @@ public class StackCardFromVoidEffect extends AbstractSuccessfulEffect {
             playerId = source.getOwner();
         AchievementListener listener = game.getAchievementListener();
         if (listener != null && playerId != null)
-            listener.onFact(game, playerId, "grab");
+            listener.onCardFact(game, playerId, "grab", _card);
     }
 }

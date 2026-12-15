@@ -57,8 +57,6 @@ public final class PlaysGroupAwards {
     public static final String EFFECT = "Effect";
     public static final String HOUJIX = "Houjix";
     public static final String GHHHK = "Ghhhk";
-    public static final String MONNOK = "Monnok";
-    public static final String GRIMTAASH = "Grimtaash";
     public static final String SCANNING_CREW = "Scanning Crew";
     public static final String RENNEK_NAME = "Rennek";
 
@@ -118,14 +116,16 @@ public final class PlaysGroupAwards {
         return awards;
     }
 
-    public static List<EarnedAchievement> fairMove(String actor, String victim, String sourceTitle) {
+    /**
+     * One card's action made {@code victim} lose {@code cardsLost} cards from hand at once: cards lost from hand
+     * (Monnok, Grimtaash, M'iiyoom Onith, ...) or Force lost from hand (Fear). {@code actor} owns that card.
+     */
+    public static List<EarnedAchievement> fairMove(String actor, String victim, int cardsLost) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (!MONNOK.equals(sourceTitle) && !GRIMTAASH.equals(sourceTitle))
+        if (cardsLost < 2 || actor == null || victim == null || victim.equals(actor))
             return awards;
-        if (victim == null || victim.equals(actor))
-            return awards;
-        add(awards, actor, FAIR_MOVE);
-        add(awards, victim, HHHHRRRRR_GHH);
+        awards.add(new EarnedAchievement(actor, FAIR_MOVE, Integer.toString(cardsLost)));
+        awards.add(new EarnedAchievement(victim, HHHHRRRRR_GHH, Integer.toString(cardsLost)));
         return awards;
     }
 

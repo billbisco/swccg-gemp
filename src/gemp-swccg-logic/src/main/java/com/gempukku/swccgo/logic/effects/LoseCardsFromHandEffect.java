@@ -9,6 +9,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractStandardEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
@@ -77,6 +78,11 @@ public class LoseCardsFromHandEffect extends AbstractStandardEffect {
         }
 
         game.getGameState().sendMessage(_performingPlayer + " causes " + GameUtils.getAppendedNames(cardsToLose) + " be lost from " + _zoneOwner + "'s hand");
+
+        // Achievements: one card's action makes a player lose 2 or more cards from hand at once.
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && cardsToLose.size() >= 2)
+            listener.onCardFact(game, _zoneOwner, "hand-lost|" + cardsToLose.size(), _action.getActionSource());
 
         // Choose order that cards are placed in Lost Pile
         SubAction subAction = new SubAction(_action);

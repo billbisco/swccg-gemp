@@ -14,7 +14,9 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.modifiers.ForceLossFromCardMayNotBeReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -39,6 +41,8 @@ public class LoseForceEffect extends AbstractSubActionEffect {
     private boolean _fromForcePileOnly;
     private boolean _fromLifeForceOnly;
     private int _amountLostSoFar;
+    /** Cards lost from hand by this Force loss, for achievements. */
+    private int _cardsLostFromHand;
     private float _currentAmountLeft;
     private float _maxForceLossAllowed;
     private boolean _forceLossComplete;
@@ -313,6 +317,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
                             gameState.endForceLoss();
+                            // Achievements: Force lost from hand only (e.g. Fear), 2 or more cards at once.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && _fromHandOnly && _cardsLostFromHand >= 2)
+                                listener.onCardFact(game, _playerToLoseForce, "hand-lost|" + _cardsLostFromHand, _action.getActionSource());
                         }
                     }
             );
@@ -540,6 +548,8 @@ public class LoseForceEffect extends AbstractSubActionEffect {
                                         @Override
                                         public void decisionMade(String result) throws DecisionResultInvalidException {
                                             List<PhysicalCard> cards = getSelectedCardsByResponse(result);
+                                            if (cards.getFirst().getZone() == Zone.HAND)
+                                                _cardsLostFromHand++;
                                             if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.DROIDS_SATISFY_FORCE_LOSS_UP_TO_THEIR_FORFEIT_VALUE, _playerToLoseForce)
                                                     && cards.getFirst().getBlueprint().hasIcon(Icon.DROID) && (_fromHand || _fromUsedPile || _fromForcePile || _fromReserveDeck)) {
                                                 //get modifiers to droid forfeit (especially modifiers that set the forfeit value like Septoid droid)
