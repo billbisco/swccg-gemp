@@ -4,8 +4,20 @@ Standard: [README](README.md), especially section 5 (write the game out step by 
 `shared/gemp-achievement-tests` in billbisco/ai-team-skills. A batch is done when every row has a test file that
 meets the standard and every question below has Bill's answer written next to it.
 
-23 achievements, **all 23 can be built now.** Bill answered the four wording questions on 14 Dec 2026; his answers
-are at the bottom, and rows 15–23 below say what each one means for the tests and the code.
+23 achievements, **all 23 are done** (15 Dec 2026). Bill answered the four wording questions on 14 Dec 2026; his answers
+are at the bottom, and rows 15–23 below say what each one means for the tests and the code. achaudit: every Battle
+row meets the standard, no shortcuts. The achievement suite is 286 tests, 0 failures. The Battle package is 113 of those.
+
+Code fixes the tests required:
+
+- **Operate.** A just-hit or just-Disarmed character is remembered by card identity, not card id. Leaving the table
+  assigns a new id before the loss result, so an id set never matched. The award goes to the owner of the card that
+  makes that character lost (Dr. Evazan, Dark Strike, or Blaster Proficiency), and only while that response window
+  is still open. A later forfeit does not earn it.
+- **Expendable / Eject.** The same id change hid a forfeit that had paid attrition. The battle records those cards by
+  identity too.
+- **Three Battles / Four Battles.** Each battle started in a turn is reported once. Starting the fourth still earns
+  Three Battles once, not again.
 
 ## Ready now (14)
 
@@ -38,7 +50,7 @@ are at the bottom, and rows 15–23 below say what each one means for the tests 
 | 20 | `seven` (5): a battle destiny **totaling 7, modifiers included** | the draw's value after modifiers: [Darth Vader](https://swccg.com/wiki/Darth_Vader) (1_168, "adds 1 to each of your battle destiny draws") drawing a 6 counts | **matches**: checked on 14 Dec, Vader's drawn 6 is recorded as 7 | Two earned tests: a plain destiny-7 card, and Vader in battle drawing a 6. Near miss: Vader drawing a 5 (total 6) |
 | 21 | `their-seven` (1) | mirror of `seven` | matches | Same games, from the other seat |
 | 22 | `there-is-no-luck` (3): use a card or ability number instead of drawing a destiny | any destiny that a card or an ability number replaces. Usually battle destiny: [Watch Your Back!](https://swccg.com/wiki/Watch_Your_Back!) (7_268), [Smoke Screen](https://swccg.com/wiki/Smoke_Screen) (5_069), more rarely [Artoo, I Have A Bad Feeling About This](https://swccg.com/wiki/Artoo,_I_Have_A_Bad_Feeling_About_This) (6_060). Some Virtual cards give a fixed weapon destiny instead of a draw; those count too. A Force drain isn't a destiny | matches (counts any substituted destiny) | One test each for Watch Your Back! and Smoke Screen. Near miss: the same battle with the destiny drawn normally |
-| 23 | `operate` (3): **you make a character that was just hit or just Disarmed be lost** | named after [Dr. Evazan](https://swccg.com/wiki/Dr._Evazan) (1_172: "may 'operate' on any other character present that was just 'hit' or just Disarmed; 'patient' is lost"). Also [Dark Strike](https://swccg.com/wiki/Dark_Strike) (5_135) and [Blaster Proficiency](https://swccg.com/wiki/Blaster_Proficiency) (5_035) on a just-hit character | **needs a code change.** Today [`onLeftTable`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java) gives it to the player whose *weapon* made the hit, whenever the character later leaves the table, and never for a Disarmed character. Change: give it to the player whose card makes the just-hit or just-Disarmed character lost (Evazan's, Dark Strike's or Blaster Proficiency's player), only when that loss is the response to the hit or disarm | Tests: Evazan on a just-hit character, Evazan on a just-Disarmed character, Dark Strike, Blaster Proficiency. Near misses: a hit character that is not lost; a hit character lost later in another way |
+| 23 | `operate` (3): **you make a character that was just hit or just Disarmed be lost** | named after [Dr. Evazan](https://swccg.com/wiki/Dr._Evazan) (1_172: "may 'operate' on any other character present that was just 'hit' or just Disarmed; 'patient' is lost"). Also [Dark Strike](https://swccg.com/wiki/Dark_Strike) (5_135) and [Blaster Proficiency](https://swccg.com/wiki/Blaster_Proficiency) (5_035) on a just-hit character | **done.** The just-hit or just-Disarmed character is matched by card identity. The owner of the card that makes that character lost earns it, only while that window is open | Tests: Evazan on a just-hit character, Evazan on a just-Disarmed character, Dark Strike, Blaster Proficiency. Near misses: a hit character that is not lost; a hit character lost later in another way |
 
 ## Bill's answers (14 Dec 2026)
 

@@ -66,6 +66,9 @@ public class PlayOutEffectResults extends SystemQueueAction {
                      for (EffectResult curEffectResult : _effectResults) {
                          game.getModifiersEnvironment().removeEndOfEffectResult(curEffectResult);
                      }
+                     AchievementListener listener = game.getAchievementListener();
+                     if (listener != null)
+                         listener.onResponsesFinished(game, _effectResults);
                 }
             });
         }

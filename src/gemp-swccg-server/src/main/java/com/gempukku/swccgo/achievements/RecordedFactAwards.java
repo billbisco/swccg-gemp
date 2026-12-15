@@ -52,10 +52,11 @@ public final class RecordedFactAwards {
         return awards;
     }
 
-    public static List<EarnedAchievement> operate(String hitter) {
+    /** The player whose card made a just-hit or just-Disarmed character lost. */
+    public static List<EarnedAchievement> operate(String player) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (hitter != null)
-            awards.add(new EarnedAchievement(hitter, OPERATE, null));
+        if (player != null)
+            awards.add(new EarnedAchievement(player, OPERATE, null));
         return awards;
     }
 
