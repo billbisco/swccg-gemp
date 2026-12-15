@@ -488,6 +488,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (capturer == null && captured.getSourceCard() != null)
             capturer = captured.getSourceCard().getOwner();
         give(PeopleMoreAwards.captured(capturer, owner));
+        // Capturing an undercover spy breaks its cover (Hutt Smooch: "'cover is broken'") without a cover result.
+        if (captured.cardWasUndercover())
+            give(PeopleMoreAwards.coverBroken(capturer, owner));
         noteCaptives(game, capturer);
         if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
             return;
