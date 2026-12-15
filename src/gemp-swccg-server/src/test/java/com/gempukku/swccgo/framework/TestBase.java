@@ -137,6 +137,21 @@ public interface TestBase {
         return GetLSCard("ls-destiny-" + amount);
     }
 
+    /**
+     * Picks the destiny card that {@link ZoneManipulation#PrepareDSDestiny(int)} /
+     * {@link ZoneManipulation#PrepareLSDestiny(int)} stacks (swccg-guild/work#1669). Normally that is the destiny pack
+     * card ({@link #GetDSDestiny(int)} / {@link #GetLSDestiny(int)}), wherever it is (out of play, or back in a pile
+     * after being drawn). Only when it is still waiting in the player's Reserve Deck, because the same value was
+     * prepared earlier and not drawn yet, is another copy used: an earlier extra copy that has left the Reserve Deck,
+     * or else a new copy ("ds-destiny-N-copy2", "-copy3", ...) created on the spot. Moving the same card again would
+     * only reorder it, so two identical values in a row could never be stacked. Copies are created only when needed so
+     * that the decks of every test (and so their shuffles and card ids) stay exactly as before.
+     * @param player DS or LS
+     * @param amount The destiny value, 0-7.
+     * @return The card to move to the top of the player's Reserve Deck.
+     */
+    PhysicalCardImpl GetDestinyCardToPrepare(String player, int amount);
+
 
     /*
      * If other formats come in handy, those can also be listed here.
