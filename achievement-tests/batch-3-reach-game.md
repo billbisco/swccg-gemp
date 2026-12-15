@@ -24,6 +24,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ReachAwar
 | 8 | `shell-hold-together` (5) **She'll Hold Together** | You win the game with only 1 Life Force. |  | **Done.** Win at exactly 1 earns it. Win at 2 does not. A concession at 1 earns it. |
 | 9 | `that-is-why-you-fail` (1) **That Is Why You Fail** | You lose the game to an opponent with only 1 Life Force. |  | **Done.** The loser earns it when the winner has exactly 1, including a concession. A winner at 2 earns nothing. |
 | 10 | `ten-games` (3) **Ten Games** | You finish 10 or more games in a season. |  | **Done.** 10 PLAYED pairings earn it. 9 do not. 9 played and 1 forfeit do not. |
+| 11 | `imperial-walkers-on-the-north-ridge` (1) **Imperial Walkers On The North Ridge** | Your Jedi is Trampled by an opponent. | [Trample](https://wiki.swccg.com/wiki/Trample), [Obi-Wan Kenobi](https://wiki.swccg.com/wiki/Obi-Wan_Kenobi) | **Done.** Inverse row of `super-trample` (second pass). Near miss: a Rebel Trooper (not a Jedi) Trampled. |
 
 ## What the tests found
 

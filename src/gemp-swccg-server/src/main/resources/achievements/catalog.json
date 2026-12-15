@@ -512,6 +512,14 @@
     "side": "Generic"
   },
   {
+    "id": "its-not-my-fault",
+    "name": "It's Not My Fault!",
+    "description": "An opponent cancels 8 or more of your Force drains in one game.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
     "id": "survival-training",
     "name": "Survival Training",
     "description": "You make an opponent's character missing.",
@@ -720,6 +728,14 @@
     "side": "Generic"
   },
   {
+    "id": "let-the-wookiee-win",
+    "name": "Let The Wookiee Win",
+    "description": "Your character is lost to an opponent's Wookiee Strangle.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
     "id": "three-captives",
     "name": "Three Captives",
     "description": "You have 3 captives at once.",
@@ -800,6 +816,14 @@
     "side": "Generic"
   },
   {
+    "id": "going-somewhere-solo",
+    "name": "Going Somewhere, Solo?",
+    "description": "Your smuggler is threatened by an opponent's Greedo.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
     "id": "taken-by-maul",
     "name": "Taken By Maul",
     "description": "Your Maul captures Amidala.",
@@ -844,6 +868,14 @@
     "name": "You Will Be Destroyed",
     "description": "Your Force Lightning makes an opponent's character lost.",
     "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "father-please",
+    "name": "Father, Please!",
+    "description": "Your character is lost to an opponent's Force Lightning.",
+    "points": 1,
     "group": "People",
     "side": "Generic"
   },
@@ -1088,6 +1120,14 @@
     "side": "Generic"
   },
   {
+    "id": "here-they-come",
+    "name": "Here They Come!",
+    "description": "An opponent wins a battle against you at a Bombing Run.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
     "id": "revolution",
     "name": "Revolution",
     "description": "You rotate a location with Revolution.",
@@ -1300,6 +1340,14 @@
     "name": "Fear Will Keep the Local Systems in Line",
     "description": "You blow away a planet system.",
     "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "we-have-no-weapons",
+    "name": "We Have No Weapons",
+    "description": "An opponent blows away a planet system.",
+    "points": 1,
     "group": "Ships and places",
     "side": "Generic"
   },
@@ -2068,6 +2116,14 @@
     "name": "Super Trample",
     "description": "You Trample a Jedi.",
     "points": 5,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "imperial-walkers-on-the-north-ridge",
+    "name": "Imperial Walkers On The North Ridge",
+    "description": "Your Jedi is Trampled by an opponent.",
+    "points": 1,
     "group": "Reach",
     "side": "Generic"
   },

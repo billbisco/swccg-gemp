@@ -20,6 +20,7 @@ public final class PeopleMoreAwards {
     public static final String BREAK_COVER = "break-cover";
     public static final String BLOWN_COVER = "blown-cover";
     public static final String STRANGLE = "wookiee-strangle";
+    public static final String STRANGLED = "let-the-wookiee-win";
     public static final String THREE_CAPTIVES = "three-captives";
     public static final String FIVE_CAPTIVES = "five-captives";
     public static final String THREE_YOURS = "three-of-yours";
@@ -30,12 +31,14 @@ public final class PeopleMoreAwards {
     public static final String IN_FRONT = "in-front";
     public static final String MINDSCAN = "mindscan";
     public static final String WAITING = "waiting-for-you";
+    public static final String THREATENED = "going-somewhere-solo";
     public static final String TAKEN_BY_MAUL = "taken-by-maul";
     public static final String AMIDALA_CAPTURED = "amidala-captured";
     public static final String GONE = "gone";
     public static final String NO_LONGER = "no-longer-on-the-table";
     public static final String FULL_POWER = "full-power-of-the-dark-side";
     public static final String DESTROYED = "you-will-be-destroyed";
+    public static final String FATHER_PLEASE = "father-please";
 
     public static final String KRAYT = "Krayt Dragon";
     public static final String VADER_CHOKE = "Darth Vader, Dark Lord Of The Sith";
@@ -128,8 +131,10 @@ public final class PeopleMoreAwards {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (!WOOKIEE_STRANGLE.equals(sourceTitle))
             return awards;
-        if (player != null && victimOwner != null && !player.equals(victimOwner))
+        if (player != null && victimOwner != null && !player.equals(victimOwner)) {
             awards.add(new EarnedAchievement(player, STRANGLE, null));
+            awards.add(new EarnedAchievement(victimOwner, STRANGLED, null));
+        }
         return awards;
     }
 
@@ -171,9 +176,17 @@ public final class PeopleMoreAwards {
     }
 
     public static List<EarnedAchievement> greedo(String player, String sourceTitle) {
+        return greedo(player, null, sourceTitle);
+    }
+
+    /** {@code player}'s Greedo threatened a smuggler owned by {@code victim}. */
+    public static List<EarnedAchievement> greedo(String player, String victim, String sourceTitle) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (player != null && sourceTitle != null && sourceTitle.contains(GREEDO))
-            awards.add(new EarnedAchievement(player, WAITING, null));
+        if (player == null || sourceTitle == null || !sourceTitle.contains(GREEDO))
+            return awards;
+        awards.add(new EarnedAchievement(player, WAITING, null));
+        if (victim != null && !victim.equals(player))
+            awards.add(new EarnedAchievement(victim, THREATENED, null));
         return awards;
     }
 
@@ -197,8 +210,10 @@ public final class PeopleMoreAwards {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (!FORCE_LIGHTNING.equals(sourceTitle))
             return awards;
-        if (player != null && victimOwner != null && !player.equals(victimOwner))
+        if (player != null && victimOwner != null && !player.equals(victimOwner)) {
             awards.add(new EarnedAchievement(player, DESTROYED, null));
+            awards.add(new EarnedAchievement(victimOwner, FATHER_PLEASE, null));
+        }
         return awards;
     }
 

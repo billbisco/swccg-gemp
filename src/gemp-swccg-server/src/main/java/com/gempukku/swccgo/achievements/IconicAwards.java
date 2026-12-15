@@ -132,11 +132,20 @@ public final class IconicAwards {
      */
     /** Fear Will Keep the Local Systems in Line: any planet system blown away, by any card. */
     public static final String FEAR_WILL_KEEP = "fear-will-keep-the-local-systems-in-line";
+    /** We Have No Weapons: the performer's opponent, when a planet system is blown away. */
+    public static final String NO_WEAPONS = "we-have-no-weapons";
 
     /** The player whose action blew away a planet system. Death Star systems are not planets. */
     public static List<EarnedAchievement> planetBlownAway(String format, String performer) {
+        return planetBlownAway(format, performer, null);
+    }
+
+    /** {@code opponent} is the performer's opponent: they earn We Have No Weapons. */
+    public static List<EarnedAchievement> planetBlownAway(String format, String performer, String opponent) {
         List<EarnedAchievement> awards = new ArrayList<>();
         earn(awards, format, FormatLadder.CLOUD_CITY, performer, FEAR_WILL_KEEP);
+        if (opponent != null && !opponent.equals(performer))
+            earn(awards, format, FormatLadder.CLOUD_CITY, opponent, NO_WEAPONS);
         return awards;
     }
 

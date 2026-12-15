@@ -41,6 +41,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ForceGrou
 | 25 | `atrocity` (3) **Atrocity** | An opponent loses Force to your Imperial Atrocity or your Imperial Propaganda. | [Imperial Atrocity](https://swccg.com/wiki/Imperial_Atrocity), [Imperial Propaganda](https://swccg.com/wiki/Imperial_Propaganda) | **Done.** |
 | 26 | `the-broadcast` (1) **The Broadcast** | You lose Force to an opponent's Imperial Atrocity or Imperial Propaganda. | [Imperial Atrocity](https://swccg.com/wiki/Imperial_Atrocity), [Imperial Propaganda](https://swccg.com/wiki/Imperial_Propaganda) | **Done.** |
 | 27 | `eight-drains` (5) **Eight Drains** | You cancel 8 or more Force drains in one game. |  | **Done.** **8 or more** (Bill). Code and wording changed 14 Dec. Real Force-drain cancels in one game: 8 earns, 7 doesn't. |
+| 28 | `its-not-my-fault` (1) **It's Not My Fault!** | An opponent cancels 8 or more of your Force drains in one game. | [Entrenchment](https://wiki.swccg.com/wiki/Entrenchment), [Den Of Thieves](https://wiki.swccg.com/wiki/Den_Of_Thieves) | **Done.** Inverse row of `eight-drains`, added in the second pass (DESIGN §3). The opponent of the player who cancels earns it at the 8th cancel. Near miss: 7 cancels. |
 
 ## Bill's answers (14 Dec 2026)
 

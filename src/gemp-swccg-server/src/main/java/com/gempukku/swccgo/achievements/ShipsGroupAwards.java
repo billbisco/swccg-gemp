@@ -22,6 +22,7 @@ public final class ShipsGroupAwards {
     public static final String DOWNED = "downed";
     public static final String COLLAPSED = "collapsed";
     public static final String BOMBING_RUN = "bombing-run";
+    public static final String HERE_THEY_COME = "here-they-come";
     public static final String REVOLUTION = "revolution";
     public static final String TURNED_AROUND = "turned-around";
     public static final String LOCATION_LOCATION_LOCATION = "location-location-location";
@@ -140,9 +141,16 @@ public final class ShipsGroupAwards {
 
     /** The winner won a battle at a Bombing Run. */
     public static List<EarnedAchievement> bombingRun(String winner) {
+        return bombingRun(winner, null);
+    }
+
+    /** The winner won a battle at a Bombing Run; the loser earns Here They Come!. */
+    public static List<EarnedAchievement> bombingRun(String winner, String loser) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (winner != null)
             awards.add(new EarnedAchievement(winner, BOMBING_RUN, null));
+        if (loser != null && !loser.equals(winner))
+            awards.add(new EarnedAchievement(loser, HERE_THEY_COME, null));
         return awards;
     }
 
