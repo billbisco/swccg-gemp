@@ -8,9 +8,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Off the Chain (off-the-chain), People, 1 point, Dark Side.
- * Catalog wording: "Your captive Princess Leia Organa is released."
+ * Catalog wording: "Your captive Leia is released."
  * <p>
- * Princess Leia Organa (6_032), Dark's captive escorted by a Stormtrooper, is released when Strangle (6_076) makes her escort lost. See {@link CaptiveHarness}.
+ * Princess Leia Organa (6_032), Dark's captive escorted by a Stormtrooper, is released when Strangle (6_076) makes her escort lost. Any Leia counts (every card with the Leia persona), so Leia Organa (1_017) earns it too; a non-Leia captive (Han Solo, 1_011) does not. See {@link CaptiveHarness}.
  */
 public class Achievement_off_the_chain_Tests {
     private static final String ID = "off-the-chain";
@@ -20,7 +20,7 @@ public class Achievement_off_the_chain_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Off the Chain", row.name());
-        assertEquals("Your captive Princess Leia Organa is released.", row.description());
+        assertEquals("Your captive Leia is released.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Dark Side", row.side());
@@ -39,12 +39,26 @@ public class Achievement_off_the_chain_Tests {
     }
 
     @Test
-    public void LeiaOrganaReleasedIsNotPrincessLeiaOrgana() {
+    public void LeiaOrganaReleasedAlsoEarnsItForDarkOnly() {
         var scn = CaptiveHarness.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-
+        // Same Strangle, but the captive is Leia Organa (1_017), another Leia persona card.
+        // Destiny 1 + Leia Organa's power 3 = 4 > Stormtrooper 1 + 1 = 2: the escort is lost, she is released.
         CaptiveHarness.strangleAndRally(scn, "leia", 1);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void HanSoloReleasedIsNotLeia() {
+        var scn = CaptiveHarness.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        // Same Strangle, but the captive is Han Solo (1_011), not a Leia.
+        // Destiny 1 + Han's power 4 = 5 > Stormtrooper 1 + 1 = 2: the escort is lost, he is released.
+        CaptiveHarness.strangleAndRally(scn, "han", 1);
 
         awards.AssertNobodyEarned(ID);
     }

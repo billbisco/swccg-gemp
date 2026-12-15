@@ -272,7 +272,7 @@ public final class IconicAwards {
         return awards;
     }
 
-    /** Princess Leia Organa is released. */
+    /** A Leia (any card with the Leia persona) is released: her owner earns First Chance to Escape, her captor Off the Chain. */
     public static List<EarnedAchievement> leiaReleased(String format, String leiaOwner, String captor) {
         List<EarnedAchievement> awards = new ArrayList<>();
         earn(awards, format, FormatLadder.ENHANCED_JABBAS_PALACE, leiaOwner, FIRST_CHANCE);

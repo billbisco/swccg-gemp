@@ -830,8 +830,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     private void onReleased(SwccgGame game, String format, ReleaseCaptiveResult released) {
         PhysicalCard captive = released.getCaptiveReleased();
-        // The rows name Princess Leia Organa; another Leia (e.g. Leia Organa) does not count.
-        if (captive == null || !Title.Princess_Leia_Organa.equals(captive.getTitle()))
+        // Any Leia counts: every card with the Leia persona (Princess Leia Organa, Leia Organa, Boushh, ...).
+        if (captive == null || !Filters.Leia.accepts(game, captive))
             return;
         String owner = captive.getOwner();
         give(IconicAwards.leiaReleased(format, owner, opponentOf(game, owner)));
