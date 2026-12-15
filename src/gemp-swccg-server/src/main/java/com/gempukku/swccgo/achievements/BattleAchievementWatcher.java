@@ -83,6 +83,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private final Set<PhysicalCard> _justHit = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
     /** Characters whose 'just Disarmed' response window is still open. */
     private final Set<PhysicalCard> _justDisarmed = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
+    /** Characters just eaten by a creature whose eaten cards are placed out of play (Sarlacc) -> that creature's owner. */
+    private final Map<PhysicalCard, String> _eatenOutOfPlay = new IdentityHashMap<PhysicalCard, String>();
     /** player + turn + achievement, so a later start in the same turn does not report three-battles again. */
     private final Set<String> _battlesReported = new HashSet<String>();
     /** playerId#turn -> location card ids where that player completed a Force drain. */
@@ -367,6 +369,10 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         if (!Filters.creature.accepts(game, eaten.getEatenByCard()) || !Filters.character.accepts(game, eaten.getCardEaten()))
             return;
+        // Sarlacc: "Anything eaten by Sarlacc is placed out of play." The attack has no performing player, so the
+        // placed-out-of-play result that follows is credited to the creature's owner (Gone).
+        if (Filters.placedOutOfPlayWhenEatenBy(eaten.getEatenByCard()).accepts(game, eaten.getCardEaten()))
+            _eatenOutOfPlay.put(eaten.getCardEaten(), eaten.getEatenByCard().getOwner());
         give(PeopleGroupAwards.eaten(eaten.getEatenByCard().getOwner(), eaten.getCardEaten().getOwner(), eaten.getEatenByCard().getTitle()));
         give(IconicAwards.rancorOrSarlacc(format, eaten.getEatenByCard().getOwner(), eaten.getCardEaten().getOwner(), eaten.getEatenByCard().getTitle(), false));
     }
@@ -485,8 +491,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     private void onPlacedOutOfPlay(SwccgGame game, String format, PlacedCardOutOfPlayFromTableResult placed) {
         PhysicalCard card = placed.getCard();
+        String performer = placed.getPerformingPlayerId();
+        String eater = card == null ? null : _eatenOutOfPlay.remove(card);
+        if (performer == null)
+            performer = eater;
         if (card != null && FormatLadder.allows(format, FormatLadder.CLOUD_CITY) && Filters.character.accepts(game, card))
-            give(PeopleMoreAwards.placedOut(placed.getPerformingPlayerId(), card.getOwner()));
+            give(PeopleMoreAwards.placedOut(performer, card.getOwner()));
         if (!FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
             return;
         String cause = placed.getCauseCard() == null ? null : placed.getCauseCard().getTitle();

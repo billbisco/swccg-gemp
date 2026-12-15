@@ -102,6 +102,14 @@ final class CreatureHarness {
         creatureAttacks(scn, scn.GetDSCard("sarlacc"), destiny);
     }
 
+    /** Dark's Sarlacc attacks Dark's own Stormtrooper at the Great Pit Of Carkoon in Dark's battle phase. */
+    static void sarlaccAttacksStormtrooper(VirtualTableScenario scn, int destiny) {
+        var pit = scn.GetDSCard("pit");
+        scn.MoveLocationToTable(pit);
+        scn.MoveCardsToLocation(pit, scn.GetDSCard("sarlacc"), scn.GetDSCard("stormtrooper"));
+        creatureAttacks(scn, scn.GetDSCard("sarlacc"), destiny);
+    }
+
     private static void creatureAttacks(VirtualTableScenario scn, PhysicalCardImpl creature, int destiny) {
         scn.SkipToPhase(Phase.BATTLE);
         scn.PrepareDSDestiny(destiny);
