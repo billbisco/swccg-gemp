@@ -680,6 +680,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
             give(PlaysGroupAwards.defensiveShield(player));
         if (played.isAsReact())
             onReact(game, format, player);
+        // Squadron: "or you deploy a squadron". Replacing starfighters is its own result (onSquadron).
+        if (played.isDeployed() && Filters.squadron.accepts(game, card))
+            give(ShipsGroupAwards.squadron(player));
         if (played.isDeployed() && Filters.droid.accepts(game, card) && played.getAttachedTo() != null
                 && Filters.starship.accepts(game, played.getAttachedTo()))
             give(ShipsGroupAwards.aboard(player));
