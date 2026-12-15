@@ -184,6 +184,30 @@ public class VirtualTableScenario implements TestBase, Actions, AdHocEffects, Ba
         }
     }
 
+    @Override
+    public PhysicalCardImpl GetDestinyCardToPrepare(String player, int amount) {
+        var canonical = player.equals(DS) ? GetDSDestiny(amount) : GetLSDestiny(amount);
+        var reserveDeck = _gameState.getReserveDeck(player, false);
+        if(!reserveDeck.contains(canonical))
+            return canonical;
+
+        String prefix = (player.equals(DS) ? "ds-destiny-" : "ls-destiny-") + amount + "-copy";
+        var cards = Cards.get(player);
+        for(int copy = 2; ; ++copy) {
+            String name = prefix + copy;
+            var card = cards.get(name);
+            if(card == null) {
+                card = (PhysicalCardImpl) _gameState.createPhysicalCard(player, _cardLibrary, canonical.getBlueprintId(true));
+                _game.getModifiersEnvironment().addCardSpecificAlwaysOnModifiers(_game, card);
+                MoveOutOfPlay(card);
+                cards.put(name, card);
+                return card;
+            }
+            if(!reserveDeck.contains(card))
+                return card;
+        }
+    }
+
     /**
      * Returns a Dark Side card by its human-readable test alias.
      * @param cardName The human-readable name assigned at the top of each test class.

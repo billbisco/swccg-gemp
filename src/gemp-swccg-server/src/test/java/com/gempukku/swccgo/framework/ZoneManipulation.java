@@ -186,9 +186,11 @@ public interface ZoneManipulation extends TestBase{
      * Stacks the Dark Side deck with a destiny card of the given amount.  This function will take a card with that
      * destiny and place it on top of the Reserve deck, but be warned: it will then be in play ever after, so if
      * you have long complicated multi-turn chains of actions you might want to handle the stacking yourself.
+     * Each call stacks on top of the previous ones, so the last value prepared is drawn first; the same value may be
+     * prepared several times in a row (see {@link TestBase#GetDestinyCardToPrepare(String, int)}).
      * @param amount The destiny you would like to be shortly drawing.  Limited to values from 0-7.
      */
-    default void PrepareDSDestiny(int amount) { MoveCardsToTopOfDSReserveDeck(GetDSDestiny(amount)); }
+    default void PrepareDSDestiny(int amount) { MoveCardsToTopOfDSReserveDeck(GetDestinyCardToPrepare(DS, amount)); }
 
     /**
      * Moves one or more cards to the top of the Light Side player's reserve deck.
@@ -199,9 +201,11 @@ public interface ZoneManipulation extends TestBase{
      * Stacks the Light Side deck with a destiny card of the given amount.  This function will take that card from
      * out of play and place it on top of the Reserve deck, but be warned: it will then be in play ever after, so if
      * you have long complicated chains of actions you might want to handle the stacking yourself.
+     * Each call stacks on top of the previous ones, so the last value prepared is drawn first; the same value may be
+     * prepared several times in a row (see {@link TestBase#GetDestinyCardToPrepare(String, int)}).
      * @param amount The destiny you would like to be shortly drawing.  Limited to values from 0-7.
      */
-    default void PrepareLSDestiny(int amount) { MoveCardsToTopOfLSReserveDeck(GetLSDestiny(amount)); }
+    default void PrepareLSDestiny(int amount) { MoveCardsToTopOfLSReserveDeck(GetDestinyCardToPrepare(LS, amount)); }
 
     /**
      * Moves one or more cards to the top of the given player's reserve deck.
