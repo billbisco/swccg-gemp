@@ -2138,7 +2138,7 @@
   {
     "id": "shell-hold-together",
     "name": "She'll Hold Together",
-    "description": "You win the game by depleting an opponent's Life Force while you have only 1 Life Force.",
+    "description": "You win the game with only 1 Life Force.",
     "points": 5,
     "group": "Game",
     "side": "Generic"
@@ -2146,7 +2146,7 @@
   {
     "id": "that-is-why-you-fail",
     "name": "That Is Why You Fail",
-    "description": "An opponent with only 1 Life Force wins the game by depleting your Life Force.",
+    "description": "You lose the game to an opponent with only 1 Life Force.",
     "points": 1,
     "group": "Game",
     "side": "Generic"

@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * That Is Why You Fail (that-is-why-you-fail), Game group, 1 point.
- * Catalog wording: "An opponent with only 1 Life Force wins the game by depleting your Life Force."
+ * Catalog wording: "You lose the game to an opponent with only 1 Life Force."
  */
 public class Achievement_that_is_why_you_fail_Tests {
     private static final String ID = "that-is-why-you-fail";
@@ -21,7 +21,7 @@ public class Achievement_that_is_why_you_fail_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("That Is Why You Fail", row.name());
-        assertEquals("An opponent with only 1 Life Force wins the game by depleting your Life Force.", row.description());
+        assertEquals("You lose the game to an opponent with only 1 Life Force.", row.description());
         assertEquals(1, row.points());
         assertEquals("Game", row.group());
         assertEquals("Generic", row.side());
@@ -56,7 +56,7 @@ public class Achievement_that_is_why_you_fail_Tests {
     }
 
     @Test
-    public void ConcedingToOneLifeForceEarnsNothing() {
+    public void AConcessionAgainstOneLifeForceEarnsIt() {
         VirtualTableScenario scn = OneLifeHarness.start();
         var awards = AchievementRecorder.attach(scn);
         OneLifeHarness.leave(scn, scn.LS, 1);
@@ -64,7 +64,8 @@ public class Achievement_that_is_why_you_fail_Tests {
 
         scn.game().playerLost(scn.DS, GameEndReason.LOSS__CONCEDED);
 
-        awards.AssertNobodyEarned(ID);
-        awards.AssertNobodyEarned(MIRROR);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertEarned(scn.LS, MIRROR);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }
