@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
@@ -46,6 +47,11 @@ public class RetargetCardBeingPlayedEffect extends AbstractSuccessfulEffect {
         gameState.sendMessage(performingPlayerId + " re-targets " + GameUtils.getCardLink(cardBeingPlayed) + " from " + GameUtils.getAppendedNames(prevTargets) + " to " + GameUtils.getAppendedNames(_cardsToTarget));
         gameState.cardAffectsCards(performingPlayerId, cardBeingPlayed, _cardsToTarget);
         playingCardAction.updatePrimaryTargetCards(game, _targetGroupId, _cardsToTarget);
+
+        // Achievements: a card was retargeted.
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, performingPlayerId, "retarget", cardBeingPlayed);
 
         // Also re-target Effect to target cards stored in the Effect itself
         if (Filters.Effect_of_any_Kind.accepts(game, cardBeingPlayed) && _cardsToTarget.size() == 1) {

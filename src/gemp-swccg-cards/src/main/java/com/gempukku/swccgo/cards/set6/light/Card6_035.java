@@ -67,7 +67,7 @@ public class Card6_035 extends AbstractAlien {
                     new UseForceEffect(action, playerId, 1));
             // Perform result(s)
             action.appendEffect(
-                    new ModifyPowerUntilEndOfTurnEffect(action, self, 1) {
+                    new ModifyPowerUntilEndOfTurnEffect(action, self, 1, true) {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
                             float before = game.getModifiersQuerying().getPower(game.getGameState(), self);

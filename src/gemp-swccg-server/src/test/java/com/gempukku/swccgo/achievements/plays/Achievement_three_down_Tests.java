@@ -1,0 +1,61 @@
+package com.gempukku.swccgo.achievements.plays;
+
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.framework.AchievementRecorder;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * Three Down (three-down), Plays group, 3 points.
+ * Catalog wording: "You have 3 face-down cards on characters and sites at the same time."
+ * <p>
+ * Hem Dazon takes one card face down in each of Dark's deploy phases (see {@link ThreeDown}). Counts are at least:
+ * the third card reports it.
+ */
+public class Achievement_three_down_Tests {
+    private static final String ID = "three-down";
+
+    @Test
+    public void ThreeDownCatalogRowIsCorrect() {
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Three Down", row.name());
+        assertEquals("You have 3 face-down cards on characters and sites at the same time.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("Plays", row.group());
+        assertEquals("Generic", row.side());
+    }
+
+    @Test
+    public void ThreeCardsUnderHemEarnItForDarkOnly() {
+        var scn = ThreeDown.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ThreeDown.setUp(scn);
+        ThreeDown.salt(scn, scn.GetDSFiller(1));
+        ThreeDown.nextDarkDeployPhase(scn);
+        ThreeDown.salt(scn, scn.GetDSFiller(2));
+        ThreeDown.nextDarkDeployPhase(scn);
+        ThreeDown.salt(scn, scn.GetDSFiller(3));
+
+        awards.AssertEarned(scn.DS, ID);
+        assertEquals("3", awards.Detail(scn.DS, ID));
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void TwoCardsUnderHemDoNotEarnIt() {
+        var scn = ThreeDown.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ThreeDown.setUp(scn);
+        ThreeDown.salt(scn, scn.GetDSFiller(1));
+        ThreeDown.nextDarkDeployPhase(scn);
+        ThreeDown.salt(scn, scn.GetDSFiller(2));
+
+        awards.AssertNobodyEarned(ID);
+    }
+}

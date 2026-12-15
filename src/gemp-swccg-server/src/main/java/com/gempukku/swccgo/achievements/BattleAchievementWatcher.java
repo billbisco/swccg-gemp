@@ -55,6 +55,7 @@ import com.gempukku.swccgo.logic.timing.results.JediTestCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.ReleaseCaptiveResult;
+import com.gempukku.swccgo.logic.timing.results.RetargetedEffectResult;
 import com.gempukku.swccgo.logic.timing.results.VehicleCrashedResult;
 
 import java.util.ArrayList;
@@ -215,6 +216,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onDarkDealCanceled(game, format, canceledCard);
         else if (result instanceof StackedCardResult stacked)
             onStacked(game, format, stacked);
+        else if (result instanceof RetargetedEffectResult retargeted && retargeted.getEffectRetargeted() != null)
+            give(PlaysGroupAwards.retarget(retargeted.getPerformingPlayerId(), retargeted.getEffectRetargeted().getOwner()));
         if (result instanceof MovedResult visited && visited.isMoveComplete())
             onTourist(game, visited);
         if (result instanceof TrampleDestinySuccessfulResult trample)
@@ -261,14 +264,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
             _sabaccLando.add(playerId);
         else if (factId != null && factId.startsWith("sabacc-win|"))
             onSabacc(game, format, playerId, factId);
-        else if (factId != null && factId.startsWith("sense-alter:"))
-            onSenseAlter(game, format, playerId, factId);
         else if ("wager-win".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             give(PlaysGroupAwards.wager(playerId, opponentOf(game, playerId)));
-        else if ("grab".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY) && playerId != null) {
-            int count = _grabs.merge(playerId, 1, Integer::sum);
-            give(PlaysGroupAwards.grab(playerId, opponentOf(game, playerId), count));
-        }
         else if ("vul".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
             give(PlaysGroupAwards.vulTazaene(playerId, 2, 2, false));
         else if ("vul-kiffex".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
@@ -301,6 +298,28 @@ public final class BattleAchievementWatcher implements AchievementListener {
             give(PeopleMoreAwards.bounty(null, card.getOwner(), PeopleMoreAwards.BOUNTY_CARD));
         else if ("revolution".equals(factId) && card != null)
             give(ShipsGroupAwards.revolution(playerId, card.getOwner(), ShipsGroupAwards.REVOLUTION_CARD));
+        else if ("grab".equals(factId) && card != null && playerId != null) {
+            int count = _grabs.merge(playerId, 1, Integer::sum);
+            give(PlaysGroupAwards.grab(playerId, card.getOwner(), count));
+        }
+        else if (factId != null && factId.startsWith("sense-alter:"))
+            onSenseAlter(game, format, playerId, factId);
+        else if ("interrupt-played".equals(factId) && card != null)
+            noteInterrupt(game, playerId != null ? playerId : card.getOwner(), card.getTitle());
+        else if ("retarget".equals(factId) && card != null)
+            give(PlaysGroupAwards.retarget(playerId, card.getOwner()));
+        else if ("scanning-crew".equals(factId) && card != null)
+            give(PlaysGroupAwards.scanningCrew(playerId, card.getTitle()));
+        else if (factId != null && factId.startsWith("hand-lost|") && card != null)
+            give(PlaysGroupAwards.fairMove(card.getOwner(), playerId, amount(factId)));
+        else if (factId != null && factId.startsWith("battle-damage-canceled|") && card != null)
+            give(PlaysGroupAwards.beast(card.getOwner(), opponentOf(game, card.getOwner()), card.getTitle(), amount(factId)));
+    }
+
+    /** The number after the '|' in a fact id such as "hand-lost|2". */
+    private static int amount(String factId) {
+        String digits = factId.substring(factId.indexOf('|') + 1);
+        return digits.matches("\\d+") ? Integer.parseInt(digits) : 0;
     }
 
     private void onLostForce(SwccgGame game, String format, LostForceResult lost) {
@@ -660,8 +679,6 @@ public final class BattleAchievementWatcher implements AchievementListener {
         CardCategory category = card.getBlueprint() == null ? null : card.getBlueprint().getCardCategory();
         if (played.isDeployed() && category == CardCategory.LOCATION)
             noteLocations(game, player);
-        if (!played.isDeployed() && category == CardCategory.INTERRUPT)
-            noteInterrupt(game, player, card.getTitle());
         if (category == CardCategory.DEFENSIVE_SHIELD && FormatLadder.allows(format, FormatLadder.REFLECTIONS_GOLD))
             give(PlaysGroupAwards.defensiveShield(player));
         if (played.isAsReact())
@@ -677,7 +694,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
                 give(PlaysGroupAwards.occupation(player, opponentOf(game, player)));
         }
         if (Title.Dark_Deal.equals(card.getTitle())) {
-            PhysicalCard where = played.getAtLocation() != null ? played.getAtLocation() : played.getToLocation();
+            // Dark Deal deploys attached to Bespin: Cloud City, so that card is where it went.
+            PhysicalCard where = played.getAttachedTo() != null ? played.getAttachedTo()
+                    : played.getAtLocation() != null ? played.getAtLocation() : played.getToLocation();
             boolean onCloudCity = where != null && Title.Bespin_Cloud_City.equals(where.getTitle());
             give(IconicAwards.darkDeal(format, player, game.getLightPlayer(), game.getDarkPlayer(), onCloudCity, false, false));
         }
@@ -734,13 +753,15 @@ public final class BattleAchievementWatcher implements AchievementListener {
         String player = stacked.getPerformingPlayerId();
         if (player == null)
             player = stacked.getCard().getOwner();
+        // Stacked cards are not in the in-play list: count the face-down cards under each character and location.
         int count = 0;
-        for (PhysicalCard card : game.getGameState().getCardsInPlay()) {
-            if (card == null || card.getZone() != Zone.STACKED_FACE_DOWN || !player.equals(card.getOwner()))
+        for (PhysicalCard on : game.getGameState().getCardsInPlay()) {
+            if (on == null || !(Filters.character.accepts(game, on) || Filters.location.accepts(game, on)))
                 continue;
-            PhysicalCard on = card.getStackedOn();
-            if (on != null && (Filters.character.accepts(game, on) || Filters.location.accepts(game, on)))
-                count++;
+            for (PhysicalCard card : game.getGameState().getStackedCards(on)) {
+                if (card != null && card.getZone() == Zone.STACKED_FACE_DOWN && player.equals(card.getOwner()))
+                    count++;
+            }
         }
         give(PlaysGroupAwards.faceDown(player, count));
     }
@@ -816,6 +837,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
         boolean perfect = parts.length > 1 && "1".equals(parts[1]);
         boolean clone = parts.length > 2 && "1".equals(parts[2]);
         boolean lando = _sabaccLando.contains(winner);
+        // Lando's adjustment belongs to this hand only.
+        _sabaccLando.clear();
         if (lando)
             perfect = false;
         give(PlaysGroupAwards.sabacc(winner, opponentOf(game, winner), perfect, clone, lando));
@@ -853,9 +876,22 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     private void onDarkDealCanceled(SwccgGame game, String format, CancelCardOnTableResult canceled) {
+        onAlterCanceled(game, format, canceled);
         if (canceled.getCard() == null || !Title.Dark_Deal.equals(canceled.getCard().getTitle()))
             return;
         give(IconicAwards.darkDeal(format, null, game.getLightPlayer(), canceled.getCard().getOwner(), false, true, bespinOccupiedByLight(game) >= 4));
+    }
+
+    /** Alter cancels an Effect already on table (canceling one being deployed is the sense-alter card fact). */
+    private void onAlterCanceled(SwccgGame game, String format, CancelCardOnTableResult canceled) {
+        PhysicalCard source = canceled.getSourceCard();
+        PhysicalCard card = canceled.getCard();
+        if (source == null || card == null || card.getBlueprint() == null || !Title.Alter.equals(source.getTitle())
+                || card.getBlueprint().getCardCategory() != CardCategory.EFFECT)
+            return;
+        String actor = source.getOwner();
+        boolean same = actor != null && actor.equals(card.getOwner());
+        give(PlaysGroupAwards.senseAlter(actor, card.getOwner(), PlaysGroupAwards.ALTER, PlaysGroupAwards.EFFECT, same));
     }
 
     private static int bespinOccupiedByLight(SwccgGame game) {

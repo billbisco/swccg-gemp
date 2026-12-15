@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.effects.PutCardFromHandOnUsedPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -82,14 +83,24 @@ public class Card1_266 extends AbstractUsedInterrupt {
                                                                                     @Override
                                                                                     protected void yes() {
                                                                                         game.getGameState().sendMessage(playerId + " chooses to place a Rebel in Used Pile");
-                                                                                        action.appendEffect(
+                                                                                        final PutCardFromHandOnUsedPileEffect putRebel =
                                                                                                 new PutCardFromHandOnUsedPileEffect(action, playerId, opponent, rebelFilter, false) {
                                                                                                     @Override
                                                                                                     public String getChoiceText(int numCardsToChoose) {
                                                                                                         return "Choose Rebel to place in Used Pile";
                                                                                                     }
-                                                                                                }
-                                                                                        );
+                                                                                                };
+                                                                                        action.appendEffect(putRebel);
+                                                                                        // Achievements: No One On Board, once the Rebel is in the Used Pile.
+                                                                                        action.appendEffect(
+                                                                                                new PassthruEffect(action) {
+                                                                                                    @Override
+                                                                                                    protected void doPlayEffect(SwccgGame game) {
+                                                                                                        AchievementListener listener = game.getAchievementListener();
+                                                                                                        if (listener != null && putRebel.wasCarriedOut())
+                                                                                                            listener.onCardFact(game, playerId, "scanning-crew", self);
+                                                                                                    }
+                                                                                                });
                                                                                     }
                                                                                     @Override
                                                                                     protected void no() {
