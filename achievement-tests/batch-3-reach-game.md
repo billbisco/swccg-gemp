@@ -8,22 +8,28 @@ Already decided by Bill (don't re-ask): any game of any format earns; counts are
 and 4 rows too); numbers are totals **after modifiers**. Award code: [`ReachAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/ReachAwards.java), wired in
 [`BattleAchievementWatcher`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java).
 
-**Status: ready. All 10 rows can start (Bill answered Q3 on 14 Dec 2026).**
+**Status: done.** All 10 rows have real-card tests. `achaudit.py` marks every one of these ids "meets standard", with no shortcuts.
 
 10 achievements. Each row gets its own `Achievement_<id>_Tests.java` in `achievements/reach (Reach) and game (Game)`.
 
 | # | Achievement id | Wording | Cards | Notes |
 |---|---|---|---|---|
-| 1 | `twenty-power` (5) **Twenty Power** | You have a character with power 20 or more. |  | A character whose power reaches 20 (modifiers count). Near miss: 19. |
-| 2 | `landspeed-3` (3) **Landspeed 3** | You have a character with landspeed 3. |  | Applied Bill's "at least" rule: landspeed 3 or more counts. Today the code needs exactly 3, so change it to >= 3. |
-| 3 | `tourist` (3) **Tourist** | One of your characters is at 4 or more different systems in one turn. |  | One character at 4 systems (or their sites) in one turn by real movement. Near miss: 3. |
-| 4 | `tallon-roll` (3) **Tallon Roll** | Your Tallon Roll is successful. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) |  |
-| 5 | `right-behind-you` (1) **Right Behind You** | Opponent's Tallon Roll is successful against you. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) |  |
-| 6 | `super-trample` (3) **Super Trample** | You Trample a Jedi. | [Trample](https://swccg.com/wiki/Trample) |  |
-| 7 | `only-a-master-of-evil` (3) **Only A Master Of Evil** | Your Obi-Wan wins a Duel. | [Obi-Wan Kenobi](https://swccg.com/wiki/Obi-Wan_Kenobi) |  |
-| 8 | `shell-hold-together` (5) **She'll Hold Together** | You win the game with only 1 Life Force. |  | NOT BUILT YET: build it at game end. Rule (Bill): the winner's Life Force (Reserve Deck + Force Pile + Used Pile) is **exactly 1** when the game ends, for **any win** (Life Force out, concession, timeout). Tests: win at 1 earns; win at 2 doesn't; a concession win at 1 earns. |
-| 9 | `that-is-why-you-fail` (1) **That Is Why You Fail** | You lose the game to an opponent with only 1 Life Force. |  | NOT BUILT YET, mirror of She'll Hold Together (the loser earns it when the winner has exactly 1 Life Force). Same tests from the other seat. |
-| 10 | `ten-games` (3) **Ten Games** | You finish 10 or more games in a season. |  | Built in GameRecorder/SeasonGames (league season pairings; a forfeit is not a finished game). Not an engine moment: test it at service level with 10 PLAYED pairings vs 9, and 9 played + 1 forfeit. |
+| 1 | `twenty-power` (5) **Twenty Power** | You have a character with power 20 or more. |  | **Done.** Hem Dazon at 20 power, and 19. Brainiac at 20, and 19. |
+| 2 | `landspeed-3` (3) **Landspeed 3** | You have a character with landspeed 3 or more. |  | **Done.** Landspeed 3 earns. Landspeed 2 does not. The check is 3 or more. |
+| 3 | `tourist` (3) **Tourist** | One of your characters is at 4 or more different systems in one turn. |  | **Done.** One character at 4 systems in one turn. Near miss: 3. |
+| 4 | `tallon-roll` (3) **Tallon Roll** | Your Tallon Roll is successful. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) | **Done.** A successful roll earns it. A failed destiny draw does not. |
+| 5 | `right-behind-you` (1) **Right Behind You** | Opponent's Tallon Roll is successful against you. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) | **Done.** The player who lost the starfighter earns it. A failed roll earns nothing. |
+| 6 | `super-trample` (3) **Super Trample** | You Trample a Jedi. | [Trample](https://swccg.com/wiki/Trample) | **Done.** Trample on Obi-Wan earns it. Trample on a Rebel Trooper does not. |
+| 7 | `only-a-master-of-evil` (3) **Only A Master Of Evil** | Your Obi-Wan wins a Duel. | [Obi-Wan Kenobi](https://swccg.com/wiki/Obi-Wan_Kenobi) | **Done.** Obi-Wan wins The Circle Is Now Complete with his lightsaber. Without it, he loses and nobody earns it. |
+| 8 | `shell-hold-together` (5) **She'll Hold Together** | You win the game with only 1 Life Force. |  | **Done.** Win at exactly 1 earns it. Win at 2 does not. A concession at 1 earns it. |
+| 9 | `that-is-why-you-fail` (1) **That Is Why You Fail** | You lose the game to an opponent with only 1 Life Force. |  | **Done.** The loser earns it when the winner has exactly 1, including a concession. A winner at 2 earns nothing. |
+| 10 | `ten-games` (3) **Ten Games** | You finish 10 or more games in a season. |  | **Done.** 10 PLAYED pairings earn it. 9 do not. 9 played and 1 forfeit do not. |
+
+## What the tests found
+
+- **Landspeed 3** is 3 or more. The catalog, the watcher, and the Achievements wiki row all say that.
+- **She'll Hold Together** and **That Is Why You Fail** are awarded when the game ends. Life Force is Reserve Deck + Force Pile + Used Pile, exactly 1. Any win counts.
+- **Ten Games** is awarded from the season count in `GameRecorder`, on the 10th PLAYED pairing. A forfeit is not a finished game.
 
 ## Bill's answers (14 Dec 2026)
 

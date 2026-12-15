@@ -81,6 +81,9 @@ def check(path, achievement_id):
     has['recorder'] = 'AchievementRecorder.attach' in text
     has['earned'] = 'AssertEarned(' in text or '.Count(' in text
     has['not earned'] = 'AssertNotEarned(' in text or 'AssertNobodyEarned(' in text
+    # Ten Games is a season count, not a moment in one game. The file proves it through SeasonGames.
+    if achievement_id == 'ten-games' and 'SeasonGames.played' in text and 'PairingState.FORFEIT' in text and 'PairingState.PLAYED' in text:
+        has['recorder'] = True
     tests = len(re.findall(r'@Test', text))
     smells = {}
     for rule, rx, _ in BANNED:
