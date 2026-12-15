@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
@@ -71,13 +72,13 @@ public class Card8_151 extends AbstractUsedInterrupt {
         TargetingReason targetingReason = TargetingReason.TO_BE_PLACED_OUT_OF_PLAY;
 
         // Check condition(s)
-        if (GameConditions.canTarget(game, self, targetingReason, filter)) {
+        if (GameConditions.canTarget(game, self, SpotOverride.INCLUDE_CAPTIVE, targetingReason, filter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Place captive out of play to retrieve Force");
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Choose captive", targetingReason, filter) {
+                    new TargetCardOnTableEffect(action, playerId, "Choose captive", SpotOverride.INCLUDE_CAPTIVE, targetingReason, filter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, final PhysicalCard targetedCard) {
                             action.addAnimationGroup(targetedCard);
