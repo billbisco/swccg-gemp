@@ -75,11 +75,15 @@ public class BattleDetectorTests {
 
     @Test
     public void aMarginOfFiveEarnsTheBlowoutAndATieEarnsNothing() {
-        List<EarnedAchievement> blowout = LightsaberAwards.from("Luke", "Maul", 12f, 4f);
+        List<EarnedAchievement> blowout = LightsaberAwards.from("Luke", "Maul", 12f, 4f, true);
         assertTrue(ids(blowout, "Luke").contains(LightsaberAwards.HIGHER));
         assertTrue(ids(blowout, "Luke").contains(LightsaberAwards.DIFFERENCE_IS_5));
         assertTrue(ids(blowout, "Maul").contains(LightsaberAwards.LOWEST));
-        assertTrue(LightsaberAwards.from(null, null, 0f, 0f).isEmpty());
+        List<EarnedAchievement> survived = LightsaberAwards.from("Luke", "Maul", 12f, 4f, false);
+        assertTrue(ids(survived, "Luke").contains(LightsaberAwards.HIGHER));
+        assertFalse(ids(survived, "Luke").contains(LightsaberAwards.DIFFERENCE_IS_5));
+        assertTrue(ids(survived, "Maul").contains(LightsaberAwards.LOWEST));
+        assertTrue(LightsaberAwards.from(null, null, 0f, 0f, true).isEmpty());
     }
 
     @Test
