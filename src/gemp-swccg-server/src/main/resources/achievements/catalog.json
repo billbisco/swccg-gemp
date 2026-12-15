@@ -2034,7 +2034,7 @@
   {
     "id": "landspeed-3",
     "name": "Landspeed 3",
-    "description": "You have a character with landspeed 3.",
+    "description": "You have a character with landspeed 3 or more.",
     "points": 3,
     "group": "Reach",
     "side": "Generic"

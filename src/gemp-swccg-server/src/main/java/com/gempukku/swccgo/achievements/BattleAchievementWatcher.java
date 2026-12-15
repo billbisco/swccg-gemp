@@ -122,6 +122,11 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     @Override
+    public void onGameFinished(SwccgGame game, String winnerPlayerId, String winReason) {
+        give(GameAwards.oneLifeForce(game, winnerPlayerId));
+    }
+
+    @Override
     public void onEffectResult(SwccgGame game, EffectResult result) {
         String format = formatCode(game);
         if (result instanceof BattleEndedResult ended)
@@ -999,7 +1004,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
                     _reachGiven.add(owner + "#power");
                     give(ReachAwards.twentyPower(owner));
                 }
-                if (needLand && Math.abs(game.getModifiersQuerying().getLandspeed(game.getGameState(), card) - 3f) < 0.01f) {
+                if (needLand && game.getModifiersQuerying().getLandspeed(game.getGameState(), card) >= 3f) {
                     _reachGiven.add(owner + "#land");
                     give(ReachAwards.landspeed(owner));
                 }

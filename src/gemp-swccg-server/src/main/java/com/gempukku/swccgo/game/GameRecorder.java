@@ -230,7 +230,7 @@ public class GameRecorder {
     }
 
     /** The game that makes 10 finished games in the season awards Ten Games. A later game does not award it again. */
-    private void awardTenGames(int pairingId, int gameId, int accountId) {
+    public void awardTenGames(int pairingId, int gameId, int accountId) {
         if (_awardDAO == null || _leagueEvents == null || !AchievementCatalog.ids().contains(SeasonGames.TEN_GAMES))
             return;
         if (_leagueEvents.playedGames(pairingId, accountId) != SeasonGames.TEN)

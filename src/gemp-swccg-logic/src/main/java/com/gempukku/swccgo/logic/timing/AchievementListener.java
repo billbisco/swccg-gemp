@@ -23,4 +23,8 @@ public interface AchievementListener {
     /** Same as {@link #onFact}, plus the card the fact is about. Default does nothing. */
     default void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
     }
+
+    /** The game just got a winner. Piles are still the piles that decided it. Default does nothing. */
+    default void onGameFinished(SwccgGame game, String winnerPlayerId, String winReason) {
+    }
 }

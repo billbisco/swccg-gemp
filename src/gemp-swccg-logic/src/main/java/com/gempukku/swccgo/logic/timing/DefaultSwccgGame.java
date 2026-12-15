@@ -301,6 +301,9 @@ public class DefaultSwccgGame implements SwccgGame {
         if (_gameState != null)
             _gameState.sendMessage(_winnerPlayerId + " is the winner due to: " + reason);
 
+        if (_achievementListener != null)
+            _achievementListener.onGameFinished(this, winner, reason);
+
         String winnerSide = (getSide(winner)==Side.DARK) ? "Dark" : "Light";
         String loserSide = (getSide(winner)==Side.DARK) ? "Light" : "Dark";
 
