@@ -8,46 +8,46 @@ Already decided by Bill (don't re-ask): any game of any format earns; counts are
 and 4 rows too); numbers are totals **after modifiers**. Award code: [`ShipsGroupAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/ShipsGroupAwards.java), wired in
 [`BattleAchievementWatcher`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java).
 
-**Status: ready: no questions**
+**Status: done: all 37 rows have real-card tests (Claude, 15 Dec 2026)**
 
 37 achievements. Each row gets its own `Achievement_<id>_Tests.java` in `achievements/ships`.
 
 | # | Achievement id | Wording | Cards | Notes |
 |---|---|---|---|---|
-| 1 | `stay-on-target` (3) **Stay On Target** | You make an Attack Run. | [Attack Run](https://swccg.com/wiki/Attack_Run) |  |
-| 2 | `pull-up` (1) **Pull Up** | Your starfighter is lost in the trench during an Attack Run. | [Attack Run](https://swccg.com/wiki/Attack_Run) |  |
-| 3 | `fast-enough-for-you` (5) **Fast Enough For You** | You complete a Kessel Run and retrieve Force. | [Kessel Run](https://swccg.com/wiki/Kessel_Run) |  |
-| 4 | `the-spice-mines` (1) **The Spice Mines** | Your starship is lost on a Kessel Run. | [Kessel Run](https://swccg.com/wiki/Kessel_Run) |  |
-| 5 | `rycars-run` (5) **Rycar's Run** | You complete Rycar's Run and retrieve Force. | [Rycar's Run](https://swccg.com/wiki/Rycar's_Run) |  |
-| 6 | `they-made-the-run` (1) **They Made The Run** | An opponent completes Rycar's Run and retrieves Force. | [Rycar's Run](https://swccg.com/wiki/Rycar's_Run) |  |
-| 7 | `they-do-not-concern-me` (3) **They Do Not Concern Me** | An opponent's starship is lost to asteroid destiny. |  |  |
-| 8 | `lost-in-the-field` (1) **Lost In The Field** | Your starship is lost to asteroid destiny. |  |  |
-| 9 | `ion-control` (3) **Ion Control** | Your Ion Cannon hits a starship. |  | Any Ion Cannon hit on a starship (ionized). Near miss: the shot misses. |
-| 10 | `disabled` (1) **Disabled** | Your starship is hit by an Ion Cannon. |  |  |
-| 11 | `crashed` (3) **Crashed** | You crash an opponent's vehicle. |  |  |
-| 12 | `downed` (1) **Downed** | Your vehicle is crashed. |  |  |
-| 13 | `collapsed` (5) **Collapsed** | Your Proton Bombs collapse an interior site. | [Proton Bombs](https://swccg.com/wiki/Proton_Bombs) |  |
-| 14 | `bombing-run` (5) **Bombing Run** | You win a battle at a Bombing Run. | [Bombing Run](https://swccg.com/wiki/Bombing_Run) |  |
-| 15 | `revolution` (3) **Revolution** | You rotate a location with Revolution. | [Revolution](https://swccg.com/wiki/Revolution) |  |
-| 16 | `turned-around` (1) **Turned Around** | Your location is rotated by Revolution. | [Revolution](https://swccg.com/wiki/Revolution) |  |
-| 17 | `location-location-location` (3) **Location, Location, Location** | You deploy 3 locations in one turn. |  | At least 3 locations deployed by one player in one turn. Near miss: 2. |
-| 18 | `system-after-system` (5) **System After System** | You deploy 5 locations in one turn. |  | At least 5. Assert the 3+ row too. Near miss: 4. |
-| 19 | `they-built-it` (1) **They Built It** | An opponent deploys 3 or more locations in one turn. |  |  |
-| 20 | `picked-up` (3) **Picked Up** | Your mouse droid picks up an opponent's Utinni Effect. | [Mouse Droid](https://swccg.com/wiki/Mouse_Droid) |  |
-| 21 | `new-order` (3) **New Order** | You change the order of the sites on the table. |  |  |
-| 22 | `laser-cannon` (1) **Laser Cannon** | You fire a laser cannon. |  | Any weapon with the Laser Cannon keyword. Near miss: a non-laser starship weapon. |
-| 23 | `aboard` (1) **Aboard** | You deploy a droid to a starship. |  |  |
-| 24 | `tractor-beam` (5) **Tractor Beam** | Your tractor beam captures a starship. |  |  |
-| 25 | `caught-in-the-beam` (1) **Caught In The Beam** | Your starship is captured by a tractor beam. |  |  |
-| 26 | `squadron` (3) **Squadron** | You replace starfighters with a squadron, or you deploy a squadron. |  |  |
-| 27 | `docking-bay` (3) **Docking Bay** | Your Ketwol or Brangus Glee exchanges a docking bay with the top card of your Lost Pile. | [Ketwol](https://swccg.com/wiki/Ketwol), [Brangus Glee](https://swccg.com/wiki/Brangus_Glee) |  |
-| 28 | `forfeit-zero` (3) **Forfeit Zero** | Your Tarn Mison makes the characters aboard a starship forfeit = 0. | [Tarn Mison](https://swccg.com/wiki/Tarn_Mison) |  |
-| 29 | `i-did-it` (5) **I Did It!** | You win Boonta Eve Podrace. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) |  |
-| 30 | `youre-bantha-fodder` (1) **You're Bantha Fodder** | You lose Boonta Eve Podrace. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) |  |
-| 31 | `its-skywalker` (3) **It's Skywalker** | You draw 3 race destiny in one podrace draw. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) |  |
-| 32 | `move-move-move` (5) **Move! Move! Move!** | Your Deactivate The Shield Generator blows away the Bunker. | [Deactivate The Shield Generator](https://swccg.com/wiki/Deactivate_The_Shield_Generator) |  |
-| 33 | `yee-haaa` (5) **Yee-haaa!** | Your piloted starfighter blows away the Death Star II with That Thing's Operational. | [That Thing's Operational](https://swccg.com/wiki/That_Thing's_Operational) |  |
-| 34 | `now-this-is-podracing` (5) **Now This Is Podracing!** | Your Bravo Fighter blows away the Blockade Flagship. | [Bravo Fighter](https://swccg.com/wiki/Bravo_Fighter), [Blockade Flagship](https://swccg.com/wiki/Blockade_Flagship) |  |
-| 35 | `the-shield-is-down` (1) **The Shield Is Down** | Opponent blows away the Bunker. | [Deactivate The Shield Generator](https://swccg.com/wiki/Deactivate_The_Shield_Generator) |  |
-| 36 | `fully-armed-and-operational` (1) **Fully Armed and Operational** | Opponent blows away your Death Star II. | [That Thing's Operational](https://swccg.com/wiki/That_Thing's_Operational) |  |
-| 37 | `they-all-broke-ed` (1) **They All Broke-ed** | Opponent blows away your Blockade Flagship. | [Blockade Flagship](https://swccg.com/wiki/Blockade_Flagship) |  |
+| 1 | `stay-on-target` (3) **Stay On Target** | You make an Attack Run. | [Attack Run](https://swccg.com/wiki/Attack_Run) | Done. Earned on a hit, a miss and a shot-down lead; Light only (Attack Run is a Light Epic Event). Near miss: That Thing's Operational. |
+| 2 | `pull-up` (1) **Pull Up** | Your starfighter is lost in the trench during an Attack Run. | [Attack Run](https://swccg.com/wiki/Attack_Run) | Done. A TIE in the trench shoots down the lead X-wing during Provide Cover (TrenchHarness). Light only: only Dark weapons fire in a run. |
+| 3 | `fast-enough-for-you` (5) **Fast Enough For You** | You complete a Kessel Run and retrieve Force. | [Kessel Run](https://swccg.com/wiki/Kessel_Run) | Done. Light only (Kessel Run is Light). Code fix: one RetrieveForceResult per card retrieved reported it 3 times; now counted once per run. |
+| 4 | `the-spice-mines` (1) **The Spice Mines** | Your starship is lost on a Kessel Run. | [Kessel Run](https://swccg.com/wiki/Kessel_Run) | Done. Code fix: The Spice Mines was never wired; now earned when a starship is lost to Kessel Run's destiny 0. |
+| 5 | `rycars-run` (5) **Rycar's Run** | You complete Rycar's Run and retrieve Force. | [Rycar's Run](https://swccg.com/wiki/Rycar's_Run) | Done. Light only. Counted once per run (same fix as Fast Enough For You). |
+| 6 | `they-made-the-run` (1) **They Made The Run** | An opponent completes Rycar's Run and retrieves Force. | [Rycar's Run](https://swccg.com/wiki/Rycar's_Run) | Done. Dark earns it when Light completes Rycar's Run. |
+| 7 | `they-do-not-concern-me` (3) **They Do Not Concern Me** | An opponent's starship is lost to asteroid destiny. |  | Done. Both seats: Y-wing and TIE at the Big One, destiny > maneuver at the end of the owner's control phase. |
+| 8 | `lost-in-the-field` (1) **Lost In The Field** | Your starship is lost to asteroid destiny. |  | Done. Both seats (same AsteroidHarness). |
+| 9 | `ion-control` (3) **Ion Control** | Your Ion Cannon hits a starship. |  | Done. Both seats: Ion Cannon on Devastator, SW-4 Ion Cannon on a Y-wing. Near misses: a miss, and a laser cannon hit. (Plan: Any Ion Cannon hit on a starship (ionized). Near miss: the shot misses.) |
+| 10 | `disabled` (1) **Disabled** | Your starship is hit by an Ion Cannon. |  | Done. Both seats. |
+| 11 | `crashed` (3) **Crashed** | You crash an opponent's vehicle. |  | Done. Dark: Crash Landing. Light: Ewok Catapult. |
+| 12 | `downed` (1) **Downed** | Your vehicle is crashed. |  | Done. Both seats. |
+| 13 | `collapsed` (5) **Collapsed** | Your Proton Bombs collapse an interior site. | [Proton Bombs](https://swccg.com/wiki/Proton_Bombs) | Done. Dark only (Proton Bombs are Dark): bombs fired during a drain at Tatooine collapse the Cantina. |
+| 14 | `bombing-run` (5) **Bombing Run** | You win a battle at a Bombing Run. | [Bombing Run](https://swccg.com/wiki/Bombing_Run) | Done. Both seats win a battle at Tatooine: Dune Sea with Bombing Run; near miss: the same win at Jawa Camp. |
+| 15 | `revolution` (3) **Revolution** | You rotate a location with Revolution. | [Revolution](https://swccg.com/wiki/Revolution) | Done. Light only (Revolution is Light). Rotating its own location also counts. |
+| 16 | `turned-around` (1) **Turned Around** | Your location is rotated by Revolution. | [Revolution](https://swccg.com/wiki/Revolution) | Done. Both seats: the rotated location's owner earns it, whoever deployed Revolution. |
+| 17 | `location-location-location` (3) **Location, Location, Location** | You deploy 3 locations in one turn. |  | Done. Both seats; 5 locations report it on the 3rd, 4th and 5th; the count resets next turn. (Plan: At least 3 locations deployed by one player in one turn. Near miss: 2.) |
+| 18 | `system-after-system` (5) **System After System** | You deploy 5 locations in one turn. |  | Done. Both seats; also asserts the 3+ row. (Plan: At least 5. Assert the 3+ row too. Near miss: 4.) |
+| 19 | `they-built-it` (1) **They Built It** | An opponent deploys 3 or more locations in one turn. |  | Done. Both seats. |
+| 20 | `picked-up` (3) **Picked Up** | Your mouse droid picks up an opponent's Utinni Effect. | [Mouse Droid](https://swccg.com/wiki/Mouse_Droid) | Done. Dark only (MSE-6 is Dark): the mouse relocates Light's Yerka Mig onto itself. Near miss: declining. |
+| 21 | `new-order` (3) **New Order** | You change the order of the sites on the table. |  | Done. Dark: Retract The Bridge. Light: General Solomahal. Code fix: choosing the same order no longer earns it. |
+| 22 | `laser-cannon` (1) **Laser Cannon** | You fire a laser cannon. |  | Done. Both seats (Quad Laser Cannon, Enhanced TIE Laser Cannon), earned on a miss too. Near miss: Ion Cannon. (Plan: Any weapon with the Laser Cannon keyword. Near miss: a non-laser starship weapon.) |
+| 23 | `aboard` (1) **Aboard** | You deploy a droid to a starship. |  | Done. Both seats (R2-X2, R1-G4). Near miss: the droid deployed to a site. |
+| 24 | `tractor-beam` (5) **Tractor Beam** | Your tractor beam captures a starship. |  | Done. Dark only (tractor beams are Dark). A capture is a seize: the Corvette becomes Dark's. |
+| 25 | `caught-in-the-beam` (1) **Caught In The Beam** | Your starship is captured by a tractor beam. |  | Done. Light only, as above. |
+| 26 | `squadron` (3) **Squadron** | You replace starfighters with a squadron, or you deploy a squadron. |  | Done. Light replaces 3 Y-wings; Dark deploys The Emperor's Shield. Code fix: deploying a squadron (the catalog's second clause) was not wired. |
+| 27 | `docking-bay` (3) **Docking Bay** | Your Ketwol or Brangus Glee exchanges a docking bay with the top card of your Lost Pile. | [Ketwol](https://swccg.com/wiki/Ketwol), [Brangus Glee](https://swccg.com/wiki/Brangus_Glee) | Done. Both seats (Ketwol, Brangus Glee). Near miss: Brangus Glee (V)'s random-card exchange. |
+| 28 | `forfeit-zero` (3) **Forfeit Zero** | Your Tarn Mison makes the characters aboard a starship forfeit = 0. | [Tarn Mison](https://swccg.com/wiki/Tarn_Mison) | Done. Light only (Tarn Mison is Light). Near miss: Luke pilots instead. |
+| 29 | `i-did-it` (5) **I Did It!** | You win Boonta Eve Podrace. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) | Done. Both seats (Anakin's Podracer 25; Sebulba's Podracer 29). Near miss: 24. |
+| 30 | `youre-bantha-fodder` (1) **You're Bantha Fodder** | You lose Boonta Eve Podrace. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) | Done. Both seats. |
+| 31 | `its-skywalker` (3) **It's Skywalker** | You draw 3 race destiny in one podrace draw. | [Boonta Eve Podrace](https://swccg.com/wiki/Boonta_Eve_Podrace) | Done. Light only (Anakin's Podracer draws 3 after trailing). Near miss: the usual 2. |
+| 32 | `move-move-move` (5) **Move! Move! Move!** | Your Deactivate The Shield Generator blows away the Bunker. | [Deactivate The Shield Generator](https://swccg.com/wiki/Deactivate_The_Shield_Generator) | Done. Light only. Light's own Bunker also counts. |
+| 33 | `yee-haaa` (5) **Yee-haaa!** | Your piloted starfighter blows away the Death Star II with That Thing's Operational. | [That Thing's Operational](https://swccg.com/wiki/That_Thing's_Operational) | Done. Light only. Near miss: 3 + 4 + 1 (Reactor Core) = 8. |
+| 34 | `now-this-is-podracing` (5) **Now This Is Podracing!** | Your Bravo Fighter blows away the Blockade Flagship. | [Bravo Fighter](https://swccg.com/wiki/Bravo_Fighter), [Blockade Flagship](https://swccg.com/wiki/Blockade_Flagship) | Done. Light only. Near miss: destiny 6. |
+| 35 | `the-shield-is-down` (1) **The Shield Is Down** | Opponent blows away the Bunker. | [Deactivate The Shield Generator](https://swccg.com/wiki/Deactivate_The_Shield_Generator) | Done. Dark only; nobody earns it when Light blows away its own Bunker. |
+| 36 | `fully-armed-and-operational` (1) **Fully Armed and Operational** | Opponent blows away your Death Star II. | [That Thing's Operational](https://swccg.com/wiki/That_Thing's_Operational) | Done. Dark only. |
+| 37 | `they-all-broke-ed` (1) **They All Broke-ed** | Opponent blows away your Blockade Flagship. | [Blockade Flagship](https://swccg.com/wiki/Blockade_Flagship) | Done. Dark only. |

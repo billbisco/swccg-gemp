@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.achievements.ships;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 
@@ -41,25 +42,29 @@ final class AsteroidHarness {
 
     /** The Y-wing sits at the Big One through Light's control phase; Dark draws {@code destiny} at its end. */
     static void darkDrawsAgainstTheYwing(VirtualTableScenario scn, int destiny) {
-        scn.MoveCardsToLocation(scn.GetLSCard("bigOne"), scn.GetLSCard("ywing"));
+        // Put the ship there once the control phase has started, so no earlier control phase draws against it.
         scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(scn.GetLSCard("bigOne"), scn.GetLSCard("ywing"));
         assertEquals(3, scn.GetManeuver(scn.GetLSCard("ywing")), scn.epsilon);
         scn.PrepareDSDestiny(destiny);
         scn.LSPass();
         scn.DSPass();
         scn.PassAllResponses();
         scn.LSExpectDecision("Choose Deploy action");
+        assertEquals(Zone.TOP_OF_USED_PILE, scn.GetDSDestiny(destiny).getZone());
     }
 
     /** The TIE sits at the Big One through Dark's control phase; Light draws {@code destiny} at its end. */
     static void lightDrawsAgainstTheTie(VirtualTableScenario scn, int destiny) {
-        scn.MoveCardsToLocation(scn.GetLSCard("bigOne"), scn.GetDSCard("tie"));
+        // Put the ship there once the control phase has started, so no earlier control phase draws against it.
         scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(scn.GetLSCard("bigOne"), scn.GetDSCard("tie"));
         assertEquals(2, scn.GetManeuver(scn.GetDSCard("tie")), scn.epsilon);
         scn.PrepareLSDestiny(destiny);
         scn.DSPass();
         scn.LSPass();
         scn.PassAllResponses();
         scn.DSExpectDecision("Choose Deploy action");
+        assertEquals(Zone.TOP_OF_USED_PILE, scn.GetLSDestiny(destiny).getZone());
     }
 }
