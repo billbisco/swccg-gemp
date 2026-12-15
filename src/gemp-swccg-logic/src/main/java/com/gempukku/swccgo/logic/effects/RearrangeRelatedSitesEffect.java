@@ -64,6 +64,7 @@ public class RearrangeRelatedSitesEffect extends AbstractSuccessfulEffect {
 
     @Override
     protected void doPlayEffect(SwccgGame game) {
+        List<PhysicalCard> before = new ArrayList<PhysicalCard>(game.getGameState().getLocationsInOrder());
         boolean done;
         if (!_permutation.isEmpty()) {
             done = game.getGameState().reorderTopLocationsInGroupByPermutation(_systemName, _filter, _permutation);
@@ -76,8 +77,9 @@ public class RearrangeRelatedSitesEffect extends AbstractSuccessfulEffect {
         }
         if (done && _action.getPerformingPlayer() != null) {
             game.getGameState().sendMessage(_action.getPerformingPlayer() + " rearranges sites");
+            // New Order is for a changed order; putting the sites back as they were is not a change.
             AchievementListener listener = game.getAchievementListener();
-            if (listener != null)
+            if (listener != null && !before.equals(game.getGameState().getLocationsInOrder()))
                 listener.onFact(game, _action.getPerformingPlayer(), "new-order");
         }
     }
