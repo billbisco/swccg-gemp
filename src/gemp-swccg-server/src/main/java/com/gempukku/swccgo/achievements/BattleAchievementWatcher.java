@@ -126,7 +126,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     @Override
     public void onGameFinished(SwccgGame game, String winnerPlayerId, String winReason) {
-        give(GameAwards.oneLifeForce(game, winnerPlayerId));
+        give(GameAwards.oneLifeForce(game, winnerPlayerId, winReason));
     }
 
     @Override

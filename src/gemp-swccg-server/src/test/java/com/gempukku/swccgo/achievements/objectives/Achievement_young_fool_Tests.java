@@ -7,7 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Young Fool (young-fool), Objectives group, 1 point, Dark Side.
+ * Young Fool (young-fool), Objectives group, 3 points, Dark Side.
  * Catalog wording: "An opponent completes You Must Confront Vader."
  * <p>
  * Dark earns it when Light completes Jedi Test #6 (You Must Confront Vader) by winning its duel with Luke.
@@ -22,7 +22,7 @@ public class Achievement_young_fool_Tests {
 
         assertEquals("Young Fool", row.name());
         assertEquals("An opponent completes You Must Confront Vader.", row.description());
-        assertEquals(1, row.points());
+        assertEquals(3, row.points());
         assertEquals("Objectives", row.group());
         assertEquals("Dark Side", row.side());
     }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements;
 
+import com.gempukku.swccgo.common.GameEndReason;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 
@@ -19,8 +20,18 @@ public final class GameAwards {
      * The loser earns That Is Why You Fail. Any win reason counts.
      */
     public static List<EarnedAchievement> oneLifeForce(SwccgGame game, String winner) {
+        return oneLifeForce(game, winner, GameEndReason.WIN__OPPONENT_FORCE_DEPLETED.getHumanReadable());
+    }
+
+    /**
+     * As above, but only when {@code winReason} is the loser's Life Force running out. A concession or a timeout
+     * while the winner has 1 Life Force left earns nothing.
+     */
+    public static List<EarnedAchievement> oneLifeForce(SwccgGame game, String winner, String winReason) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (game == null || winner == null || game.getGameState() == null)
+            return awards;
+        if (!GameEndReason.WIN__OPPONENT_FORCE_DEPLETED.getHumanReadable().equals(winReason))
             return awards;
         if (lifeForce(game.getGameState(), winner) != 1)
             return awards;
