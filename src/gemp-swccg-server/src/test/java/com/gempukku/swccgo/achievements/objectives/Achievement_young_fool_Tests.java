@@ -1,12 +1,13 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
-import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
- * Young Fool (young-fool), Objectives group, 1 points, Dark Side.
+ * Young Fool (young-fool), Objectives group, 1 point, Dark Side.
  * Catalog wording: "Opponent completes You Must Confront Vader."
  * <p>
  * Dark earns it when Light completes Jedi Test #6 (You Must Confront Vader) by winning its duel with Luke.
@@ -17,7 +18,13 @@ public class Achievement_young_fool_Tests {
 
     @Test
     public void YoungFoolCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Young Fool", "Opponent completes You Must Confront Vader.", 1, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Young Fool", row.name());
+        assertEquals("Opponent completes You Must Confront Vader.", row.description());
+        assertEquals(1, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

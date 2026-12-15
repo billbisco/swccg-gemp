@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * I Will Make It Legal (i-will-make-it-legal), Objectives group, 5 points, Dark Side.
@@ -46,7 +48,13 @@ public class Achievement_i_will_make_it_legal_Tests {
 
     @Test
     public void IWillMakeItLegalCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "I Will Make It Legal", "Your My Lord, Is That Legal? flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("I Will Make It Legal", row.name());
+        assertEquals("Your My Lord, Is That Legal? flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

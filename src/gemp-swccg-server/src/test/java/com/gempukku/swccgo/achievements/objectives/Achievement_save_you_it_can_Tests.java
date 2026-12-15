@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Save You It Can (save-you-it-can), Objectives group, 5 points, Light Side.
@@ -18,7 +20,13 @@ public class Achievement_save_you_it_can_Tests {
 
     @Test
     public void SaveYouItCanCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Save You It Can", "Your Mind What You Have Learned flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Save You It Can", row.name());
+        assertEquals("Your Mind What You Have Learned flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

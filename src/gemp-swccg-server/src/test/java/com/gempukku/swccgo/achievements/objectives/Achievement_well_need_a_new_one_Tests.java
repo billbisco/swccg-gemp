@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -62,7 +63,13 @@ public class Achievement_well_need_a_new_one_Tests {
 
     @Test
     public void WellNeedANewOneCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "We'll Need A New One", "Your The Hyperdrive Generator's Gone flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("We'll Need A New One", row.name());
+        assertEquals("Your The Hyperdrive Generator's Gone flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

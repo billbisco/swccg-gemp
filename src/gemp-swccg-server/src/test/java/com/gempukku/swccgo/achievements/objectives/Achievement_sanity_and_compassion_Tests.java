@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Sanity And Compassion (sanity-and-compassion), Objectives group, 5 points, Light Side.
@@ -44,7 +46,13 @@ public class Achievement_sanity_and_compassion_Tests {
 
     @Test
     public void SanityAndCompassionCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Sanity And Compassion", "Your Plead My Case To The Senate flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Sanity And Compassion", row.name());
+        assertEquals("Your Plead My Case To The Senate flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

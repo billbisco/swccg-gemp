@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -9,6 +10,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -41,7 +43,13 @@ public class Achievement_or_be_destroyed_Tests {
 
     @Test
     public void OrBeDestroyedCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Or Be Destroyed", "Your You Can Either Profit By This flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Or Be Destroyed", row.name());
+        assertEquals("Your You Can Either Profit By This flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

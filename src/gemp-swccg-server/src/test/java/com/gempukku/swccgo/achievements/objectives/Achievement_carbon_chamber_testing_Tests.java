@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -64,7 +65,13 @@ public class Achievement_carbon_chamber_testing_Tests {
 
     @Test
     public void CarbonChamberTestingCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Carbon Chamber Testing", "Your Carbon Chamber Testing flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Carbon Chamber Testing", row.name());
+        assertEquals("Your Carbon Chamber Testing flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

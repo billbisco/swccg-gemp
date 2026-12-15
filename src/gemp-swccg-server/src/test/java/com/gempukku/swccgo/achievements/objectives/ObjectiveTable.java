@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.achievements.objectives;
 
-import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -58,6 +57,24 @@ final class ObjectiveTable {
         };
     }
 
+    /**
+     * The objective deployed by its own startup text: {@code cards} go in the deck (key "objective" is the objective),
+     * and {@code choices} answers the startup decisions, in order, exactly as the game asks them.
+     */
+    static StartingSetup startup(HashMap<String, String> cards, java.util.function.Consumer<VirtualTableScenario> choices) {
+        return new StartingSetup() {
+            @Override
+            public HashMap<String, String> Cards() {
+                return new HashMap<>(cards);
+            }
+
+            @Override
+            public void Setup(VirtualTableScenario scn) {
+                choices.accept(scn);
+            }
+        };
+    }
+
     /** Puts the objective front side up on its owner's side of the table, its deploy text already done. */
     static void placeObjective(VirtualTableScenario scn, PhysicalCardImpl objective) {
         // Startup done first, so its "while on table" modifiers start with it.
@@ -71,16 +88,6 @@ final class ObjectiveTable {
         var placements = scn.gameState().getLocationPlacement(scn.game(), site, system, null);
         scn.MoveLocationToTable(site, placements.getFirst());
         assertEquals(system, site.getPartOfSystem());
-    }
-
-    /** The catalog row: id, name, description, points, group and side. */
-    static void assertCatalogRow(String id, String name, String description, int points, String side) {
-        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow();
-        assertEquals(name, row.name());
-        assertEquals(description, row.description());
-        assertEquals(points, row.points());
-        assertEquals("Objectives", row.group());
-        assertEquals(side, row.side());
     }
 
     static void assertFlipped(PhysicalCardImpl objective) {

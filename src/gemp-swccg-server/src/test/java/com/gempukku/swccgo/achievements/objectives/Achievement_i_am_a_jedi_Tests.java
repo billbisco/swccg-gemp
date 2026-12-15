@@ -1,9 +1,10 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
-import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * I Am A Jedi (i-am-a-jedi), Objectives group, 5 points, Light Side.
@@ -17,7 +18,13 @@ public class Achievement_i_am_a_jedi_Tests {
 
     @Test
     public void IAmAJediCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "I Am A Jedi", "You complete You Must Confront Vader.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("I Am A Jedi", row.name());
+        assertEquals("You complete You Must Confront Vader.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * At Last We Will Have Revenge (at-last-we-will-have-revenge), Objectives group, 5 points, Dark Side.
@@ -44,7 +46,13 @@ public class Achievement_at_last_we_will_have_revenge_Tests {
 
     @Test
     public void AtLastWeWillHaveRevengeCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "At Last We Will Have Revenge", "Your Let Them Make The First Move flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("At Last We Will Have Revenge", row.name());
+        assertEquals("Your Let Them Make The First Move flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * You're A Slave? (youre-a-slave), Objectives group, 5 points, Dark Side.
@@ -45,7 +47,13 @@ public class Achievement_youre_a_slave_Tests {
 
     @Test
     public void YoureASlaveCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "You're A Slave?", "Your No Money, No Parts, No Deal! flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("You're A Slave?", row.name());
+        assertEquals("Your No Money, No Parts, No Deal! flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

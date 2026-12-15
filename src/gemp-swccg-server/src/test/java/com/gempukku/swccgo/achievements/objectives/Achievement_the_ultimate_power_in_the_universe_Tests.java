@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.framework.AchievementRecorder;
@@ -9,6 +10,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -56,7 +58,13 @@ public class Achievement_the_ultimate_power_in_the_universe_Tests {
 
     @Test
     public void TheUltimatePowerInTheUniverseCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "The Ultimate Power In The Universe", "Your Set Your Course For Alderaan flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("The Ultimate Power In The Universe", row.name());
+        assertEquals("Your Set Your Course For Alderaan flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

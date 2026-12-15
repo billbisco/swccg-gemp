@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -43,7 +44,13 @@ public class Achievement_sometimes_i_amaze_even_myself_Tests {
 
     @Test
     public void SometimesIAmazeEvenMyselfCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Sometimes I Amaze Even Myself", "Your Rescue The Princess flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Sometimes I Amaze Even Myself", row.name());
+        assertEquals("Your Rescue The Princess flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

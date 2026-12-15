@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -46,7 +47,13 @@ public class Achievement_take_your_fathers_place_Tests {
 
     @Test
     public void TakeYourFathersPlaceCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Take Your Father's Place", "Your Bring Him Before Me flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Take Your Father's Place", row.name());
+        assertEquals("Your Bring Him Before Me flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

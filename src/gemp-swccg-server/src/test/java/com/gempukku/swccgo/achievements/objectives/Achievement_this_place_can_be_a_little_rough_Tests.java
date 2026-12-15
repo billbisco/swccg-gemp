@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * This Place Can Be A Little Rough (this-place-can-be-a-little-rough), Objectives group, 5 points, Light Side.
@@ -41,7 +43,13 @@ public class Achievement_this_place_can_be_a_little_rough_Tests {
 
     @Test
     public void ThisPlaceCanBeALittleRoughCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "This Place Can Be A Little Rough", "Your Watch Your Step flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("This Place Can Be A Little Rough", row.name());
+        assertEquals("Your Watch Your Step flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

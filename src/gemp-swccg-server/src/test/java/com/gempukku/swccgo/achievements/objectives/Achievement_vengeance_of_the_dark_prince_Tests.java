@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Vengeance Of The Dark Prince (vengeance-of-the-dark-prince), Objectives group, 5 points, Dark Side.
@@ -43,7 +45,13 @@ public class Achievement_vengeance_of_the_dark_prince_Tests {
 
     @Test
     public void VengeanceOfTheDarkPrinceCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Vengeance Of The Dark Prince", "Your Agents Of Black Sun flips.", 5, "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Vengeance Of The Dark Prince", row.name());
+        assertEquals("Your Agents Of Black Sun flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

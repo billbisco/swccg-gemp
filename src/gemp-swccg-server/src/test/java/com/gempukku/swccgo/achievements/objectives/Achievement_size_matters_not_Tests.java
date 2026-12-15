@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Size Matters Not (size-matters-not), Objectives group, 5 points, Light Side.
@@ -17,7 +19,13 @@ public class Achievement_size_matters_not_Tests {
 
     @Test
     public void SizeMattersNotCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Size Matters Not", "You complete Jedi Test #5.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Size Matters Not", row.name());
+        assertEquals("You complete Jedi Test #5.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

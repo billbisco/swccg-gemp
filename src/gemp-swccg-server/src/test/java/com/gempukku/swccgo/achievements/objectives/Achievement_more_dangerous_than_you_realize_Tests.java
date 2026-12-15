@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * More Dangerous Than You Realize (more-dangerous-than-you-realize), Objectives group, 5 points, Light Side.
@@ -51,7 +53,13 @@ public class Achievement_more_dangerous_than_you_realize_Tests {
 
     @Test
     public void MoreDangerousThanYouRealizeCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "More Dangerous Than You Realize", "Your Dantooine Base Operations flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("More Dangerous Than You Realize", row.name());
+        assertEquals("Your Dantooine Base Operations flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

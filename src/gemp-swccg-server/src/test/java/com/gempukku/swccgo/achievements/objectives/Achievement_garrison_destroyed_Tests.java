@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.objectives;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.achievements.objectives.ObjectiveTable.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * Garrison Destroyed (garrison-destroyed), Objectives group, 5 points, Light Side.
@@ -54,7 +56,13 @@ public class Achievement_garrison_destroyed_Tests {
 
     @Test
     public void GarrisonDestroyedCatalogRowIsCorrect() {
-        assertCatalogRow(ID, "Garrison Destroyed", "Your Rebel Strike Team flips.", 5, "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Garrison Destroyed", row.name());
+        assertEquals("Your Rebel Strike Team flips.", row.description());
+        assertEquals(5, row.points());
+        assertEquals("Objectives", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test
