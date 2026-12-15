@@ -14,7 +14,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * —Hkk! (hkk), People, 1 point, Generic.
- * Catalog wording: "Your character is choked by an opponent's Vader."
+ * Catalog wording: "Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith."
  * <p>
  * Darth Vader, Dark Lord Of The Sith (7_175) chokes a Rebel Trooper (ability 1) in a battle: lost if destiny &gt; ability.
  * Vader only targets an opponent's character and only Dark has him, so the victim is Light.
@@ -27,7 +27,7 @@ public class Achievement_hkk_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("—Hkk!", row.name());
-        assertEquals("Your character is choked by an opponent's Vader.", row.description());
+        assertEquals("Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());

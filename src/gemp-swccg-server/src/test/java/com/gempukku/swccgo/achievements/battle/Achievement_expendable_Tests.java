@@ -14,7 +14,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Expendable (expendable), Battle group, 3 points.
+ * Expendable (expendable), Battle group, 1 points.
  * Catalog wording: "An opponent's character is lost to attrition in a battle with you."
  * The opponent of the forfeiting player earns it. A forfeit that pays battle damage only does not.
  */
@@ -46,7 +46,7 @@ public class Achievement_expendable_Tests {
 
         assertEquals("Expendable", row.name());
         assertEquals("An opponent's character is lost to attrition in a battle with you.", row.description());
-        assertEquals(3, row.points());
+        assertEquals(1, row.points());
         assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }

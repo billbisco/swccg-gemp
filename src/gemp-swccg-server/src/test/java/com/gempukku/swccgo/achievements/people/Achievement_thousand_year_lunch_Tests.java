@@ -10,7 +10,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * Thousand-Year Lunch (thousand-year-lunch), People, 1 point, Light Side.
- * Catalog wording: "Your character is eaten by Opponent's Sarlacc."
+ * Catalog wording: "Your character is eaten by an opponent's Sarlacc."
  * <p>
  * Sarlacc (7_214, Dark) attacks the Rebel Trooper (power 1) at the Great Pit Of Carkoon: ferocity 4 + destiny. See {@link CreatureHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_thousand_year_lunch_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Thousand-Year Lunch", row.name());
-        assertEquals("Your character is eaten by Opponent's Sarlacc.", row.description());
+        assertEquals("Your character is eaten by an opponent's Sarlacc.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());

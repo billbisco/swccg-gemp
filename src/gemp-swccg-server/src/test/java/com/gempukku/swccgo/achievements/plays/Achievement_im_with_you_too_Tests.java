@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * I'm With You Too (im-with-you-too), Plays group, 5 points.
- * Catalog wording: "That's One, Count Me In, and I'm With You Too are all on table for you."
+ * Catalog wording: "You have That's One, Count Me In, and I'm With You Too all on table."
  * <p>
  * That's One is on Chewie and Count Me In on Leia; Light deploys I'm With You Too on Luke.
  */
@@ -20,7 +20,7 @@ public class Achievement_im_with_you_too_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("I'm With You Too", row.name());
-        assertEquals("That's One, Count Me In, and I'm With You Too are all on table for you.", row.description());
+        assertEquals("You have That's One, Count Me In, and I'm With You Too all on table.", row.description());
         assertEquals(5, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());

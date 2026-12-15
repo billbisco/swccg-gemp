@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * They All Broke-ed (they-all-broke-ed), Ships and places, 1 point, Dark Side.
- * Catalog wording: "Opponent blows away your Blockade Flagship."
+ * Catalog wording: "An opponent blows away your Blockade Flagship."
  * The mirror of Now This Is Podracing!: Dark earns it when Light's Bravo Fighter blows away its Flagship.
  */
 public class Achievement_they_all_broke_ed_Tests {
@@ -19,7 +19,7 @@ public class Achievement_they_all_broke_ed_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("They All Broke-ed", row.name());
-        assertEquals("Opponent blows away your Blockade Flagship.", row.description());
+        assertEquals("An opponent blows away your Blockade Flagship.", row.description());
         assertEquals(1, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Dark Side", row.side());

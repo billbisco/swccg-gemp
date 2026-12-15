@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Move! Move! Move! (move-move-move), Ships and places, 5 points, Light Side.
- * Catalog wording: "Your Deactivate The Shield Generator blows away the Bunker."
+ * Catalog wording: "Your Deactivate The Shield Generator blows away Endor: Bunker."
  * Two destiny totaling more than 12 blow away Endor: Bunker.
  */
 public class Achievement_move_move_move_Tests {
@@ -19,7 +19,7 @@ public class Achievement_move_move_move_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Move! Move! Move!", row.name());
-        assertEquals("Your Deactivate The Shield Generator blows away the Bunker.", row.description());
+        assertEquals("Your Deactivate The Shield Generator blows away Endor: Bunker.", row.description());
         assertEquals(5, row.points());
         assertEquals("Ships and places", row.group());
         assertEquals("Light Side", row.side());

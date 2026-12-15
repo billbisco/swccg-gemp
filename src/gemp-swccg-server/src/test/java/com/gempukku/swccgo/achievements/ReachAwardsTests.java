@@ -33,7 +33,7 @@ public class ReachAwardsTests {
         assertEquals(3, AchievementCatalog.points(ReachAwards.TOURIST));
         assertEquals(3, AchievementCatalog.points(ReachAwards.TALLON));
         assertEquals(1, AchievementCatalog.points(ReachAwards.RIGHT_BEHIND));
-        assertEquals(3, AchievementCatalog.points(ReachAwards.TRAMPLE));
+        assertEquals(5, AchievementCatalog.points(ReachAwards.TRAMPLE));
         assertEquals(3, AchievementCatalog.points(ReachAwards.OBI_WAN));
         assertEquals("You finish 10 or more games in a season.", AchievementCatalog.entries().stream()
                 .filter(entry -> "ten-games".equals(entry.id()))

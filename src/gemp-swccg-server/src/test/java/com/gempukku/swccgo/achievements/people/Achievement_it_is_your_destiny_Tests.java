@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * It Is Your Destiny (it-is-your-destiny), People, 10 points, Dark Side.
- * Catalog wording: "Luke loses an Epic Duel and is crossed to your side."
+ * Catalog wording: "An opponent's Luke loses an Epic Duel and is crossed to the Dark Side."
  */
 public class Achievement_it_is_your_destiny_Tests {
     private static final String ID = "it-is-your-destiny";
@@ -18,7 +18,7 @@ public class Achievement_it_is_your_destiny_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("It Is Your Destiny", row.name());
-        assertEquals("Luke loses an Epic Duel and is crossed to your side.", row.description());
+        assertEquals("An opponent's Luke loses an Epic Duel and is crossed to the Dark Side.", row.description());
         assertEquals(10, row.points());
         assertEquals("People", row.group());
         assertEquals("Dark Side", row.side());

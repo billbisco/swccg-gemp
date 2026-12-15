@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * You Were Right (you-were-right), People, 10 points, Light Side.
- * Catalog wording: "Opponent's Vader crosses to the Light Side."
+ * Catalog wording: "An opponent's Vader crosses to the Light Side."
  */
 public class Achievement_you_were_right_Tests {
     private static final String ID = "you-were-right";
@@ -18,7 +18,7 @@ public class Achievement_you_were_right_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("You Were Right", row.name());
-        assertEquals("Opponent's Vader crosses to the Light Side.", row.description());
+        assertEquals("An opponent's Vader crosses to the Light Side.", row.description());
         assertEquals(10, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());

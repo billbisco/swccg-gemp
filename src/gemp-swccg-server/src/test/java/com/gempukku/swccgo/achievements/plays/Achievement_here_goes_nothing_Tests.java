@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Here Goes Nothing (here-goes-nothing), Plays group, 5 points.
- * Catalog wording: "You occupy four Bespin locations and Dark Deal is canceled."
+ * Catalog wording: "You occupy 4 Bespin locations and Dark Deal is canceled."
  * <p>
  * Dark Deal is on Bespin: Cloud City. Light's fourth Rebel Trooper deploys to a fourth Bespin location and Dark Deal
  * cancels itself ("Effect canceled if opponent occupies four Bespin locations").
@@ -21,7 +21,7 @@ public class Achievement_here_goes_nothing_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Here Goes Nothing", row.name());
-        assertEquals("You occupy four Bespin locations and Dark Deal is canceled.", row.description());
+        assertEquals("You occupy 4 Bespin locations and Dark Deal is canceled.", row.description());
         assertEquals(5, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Light Side", row.side());

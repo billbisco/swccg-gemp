@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * The Weak-Minded (the-weak-minded), Plays group, 1 point.
- * Catalog wording: "Opponent's Sense or Alter cancels your Interrupt or your Effect."
+ * Catalog wording: "An opponent's Sense or Alter cancels your Interrupt or your Effect."
  * <p>
  * Light's Sense cancels Dark's Scanning Crew, and Light's Alter cancels Dark's Presence Of The Force (see
  * {@link SenseAlter}); Dark earns it. Light altering its own Effect is the near miss.
@@ -21,7 +21,7 @@ public class Achievement_the_weak_minded_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Weak-Minded", row.name());
-        assertEquals("Opponent's Sense or Alter cancels your Interrupt or your Effect.", row.description());
+        assertEquals("An opponent's Sense or Alter cancels your Interrupt or your Effect.", row.description());
         assertEquals(1, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());

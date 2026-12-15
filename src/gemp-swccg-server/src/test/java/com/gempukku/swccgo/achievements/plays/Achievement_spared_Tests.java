@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Spared (spared), Plays group, 1 point.
- * Catalog wording: "Opponent's Houjix or Ghhhk cancels 10 or more battle damage."
+ * Catalog wording: "An opponent's Houjix or Ghhhk cancels 10 or more of your battle damage."
  * <p>
  * Light's Houjix cancels the battle damage left after Light forfeits its only character (see {@link Houjix}).
  * Dark, whose battle damage was canceled, earns it.
@@ -21,7 +21,7 @@ public class Achievement_spared_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Spared", row.name());
-        assertEquals("Opponent's Houjix or Ghhhk cancels 10 or more battle damage.", row.description());
+        assertEquals("An opponent's Houjix or Ghhhk cancels 10 or more of your battle damage.", row.description());
         assertEquals(1, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());

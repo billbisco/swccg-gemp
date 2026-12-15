@@ -10,7 +10,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * There Will Be No Bargain (there-will-be-no-bargain), People, 1 point, Light Side.
- * Catalog wording: "Your character is eaten by Opponent's Rancor."
+ * Catalog wording: "Your character is eaten by an opponent's Rancor."
  * <p>
  * Rancor (6_139, Dark) attacks the Rebel Trooper (power 1): ferocity 8 + destiny. See {@link CreatureHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_there_will_be_no_bargain_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("There Will Be No Bargain", row.name());
-        assertEquals("Your character is eaten by Opponent's Rancor.", row.description());
+        assertEquals("Your character is eaten by an opponent's Rancor.", row.description());
         assertEquals(1, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());

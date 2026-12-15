@@ -13,7 +13,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Wookiee Strangle (wookiee-strangle), People, 5 points, Generic.
+ * Wookiee Strangle (wookiee-strangle), People, 3 points, Generic.
  * Catalog wording: "Your Wookiee Strangle loses an opponent's character."
  * <p>
  * Wookiee Strangle (5_075): "Use 2 Force to target an opponent's non-droid character present with one of your
@@ -29,7 +29,7 @@ public class Achievement_wookiee_strangle_Tests {
 
         assertEquals("Wookiee Strangle", row.name());
         assertEquals("Your Wookiee Strangle loses an opponent's character.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());
     }

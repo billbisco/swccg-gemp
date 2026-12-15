@@ -10,7 +10,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 /**
  * All-Powerful Sarlacc (all-powerful-sarlacc), People, 5 points, Dark Side.
- * Catalog wording: "Your Sarlacc eats Opponent's character."
+ * Catalog wording: "Your Sarlacc eats an opponent's character."
  * <p>
  * Sarlacc (7_214, Dark) attacks the Rebel Trooper (power 1) at the Great Pit Of Carkoon: ferocity 4 + destiny. What it eats is placed out of play. See {@link CreatureHarness}.
  */
@@ -22,7 +22,7 @@ public class Achievement_all_powerful_sarlacc_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("All-Powerful Sarlacc", row.name());
-        assertEquals("Your Sarlacc eats Opponent's character.", row.description());
+        assertEquals("Your Sarlacc eats an opponent's character.", row.description());
         assertEquals(5, row.points());
         assertEquals("People", row.group());
         assertEquals("Dark Side", row.side());

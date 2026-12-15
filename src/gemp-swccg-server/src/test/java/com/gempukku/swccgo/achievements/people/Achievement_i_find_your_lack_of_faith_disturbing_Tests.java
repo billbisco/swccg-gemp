@@ -14,7 +14,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * I Find Your Lack Of Faith Disturbing (i-find-your-lack-of-faith-disturbing), People, 5 points, Generic.
- * Catalog wording: "Your Vader chokes a character."
+ * Catalog wording: "Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character."
  * <p>
  * Darth Vader, Dark Lord Of The Sith (7_175): "When in a battle, may target one opponent's character present. Draw
  * destiny. Target 'choked' (lost) if destiny &gt; ability." The target is a Rebel Trooper (ability 1). Only Dark has this
@@ -28,7 +28,7 @@ public class Achievement_i_find_your_lack_of_faith_disturbing_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("I Find Your Lack Of Faith Disturbing", row.name());
-        assertEquals("Your Vader chokes a character.", row.description());
+        assertEquals("Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.", row.description());
         assertEquals(5, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());

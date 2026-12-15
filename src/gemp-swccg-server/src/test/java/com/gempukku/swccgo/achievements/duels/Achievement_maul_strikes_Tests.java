@@ -9,7 +9,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Maul Strikes (maul-strikes), Duels and Lightsaber Combat, 5 points.
+ * Maul Strikes (maul-strikes), Duels and Lightsaber Combat, 3 points.
  * Catalog wording: "Your Maul wins a duel or lightsaber combat."
  */
 public class Achievement_maul_strikes_Tests {
@@ -21,7 +21,7 @@ public class Achievement_maul_strikes_Tests {
 
         assertEquals("Maul Strikes", row.name());
         assertEquals("Your Maul wins a duel or lightsaber combat.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(3, row.points());
         assertEquals("Duels and Lightsaber Combat", row.group());
         assertEquals("Generic", row.side());
     }

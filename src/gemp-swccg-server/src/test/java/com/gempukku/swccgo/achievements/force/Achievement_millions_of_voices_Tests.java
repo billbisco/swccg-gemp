@@ -12,7 +12,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Millions Of Voices (millions-of-voices), Force group, 5 points.
+ * Millions Of Voices (millions-of-voices), Force group, 3 points.
  * Catalog wording: "Your A Disturbance In The Force or your A Tremor In The Force resolves."
  */
 public class Achievement_millions_of_voices_Tests {
@@ -35,7 +35,7 @@ public class Achievement_millions_of_voices_Tests {
 
         assertEquals("Millions Of Voices", row.name());
         assertEquals("Your A Disturbance In The Force or your A Tremor In The Force resolves.", row.description());
-        assertEquals(5, row.points());
+        assertEquals(3, row.points());
         assertEquals("Force", row.group());
     }
 
