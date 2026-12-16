@@ -1,6 +1,6 @@
 # Proposed new achievements (Decipher era), swccg-guild/work#1673
 
-About 480 new achievements plus their "it happened to you" rows, proposed 15 Dec 2026 for Bill to rule on.
+About 450 new achievements plus their "it happened to you" rows, proposed 15 Dec 2026 for Bill to rule on.
 Each follows [../DESIGN.md](../DESIGN.md): the Decipher pool (Premiere - Reflections Gold, sets 1-15 and 101-112),
 1/3/5/10 points, inverse rows only where DESIGN §3 allows, and the wording rules.
 
@@ -8,7 +8,7 @@ Each follows [../DESIGN.md](../DESIGN.md): the Decipher pool (Premiere - Reflect
 |---|---|---|
 | [characters-and-factions.md](./characters-and-factions.md) | Musicians, Ewoks, Gungans, Jawas, Tuskens, Jabba's court and every Audience Chamber leader, Niktos, Snivvians, Ithorians, Corellians, Wookiees, Bothans, moisture farmers, many-groups (rainbow) decks, droids, trooper units, professions (count rows for gamblers, thieves, spies, information brokers, tax collectors, mercenaries, assassins) | 129 + 2 inverse (was 91; revised after Bill's review of 15 Dec) |
 | [ground-war.md](./ground-war.md) | AT-AT / AT-ST, snowspeeders, speeder bikes, Imperial Command and leaders, artillery and mines, Trade Federation army, transports and skiffs, matching pilots, vehicle ladders | 105 + 8 inverse |
-| [space-and-admirals-orders.md](./space-and-admirals-orders.md) | Snub fighters, TIE models, A-wing / Y-wing / B-wing / Z-95 / TIE Defender / TIE Scout, capital ships and fleets, starship weapons, all 16 Admiral's Orders | 121 + 9 inverse |
+| [space-and-admirals-orders.md](./space-and-admirals-orders.md) | Snub fighters, TIE models, A-wing / Y-wing / B-wing / Z-95 / TIE Defender / TIE Scout, capital ships and fleets, starship weapons, all 16 Admiral's Orders | 96 + 7 inverse (was 121; revised after Bill's review of 16 Dec) |
 | [strategy-and-card-types.md](./strategy-and-card-types.md) | Force retrieval 5+ / 10+, game results and play styles, Force generation, hand and deck play, Epic Events, Jedi Tests #1-#4, devices, weapons, creatures, locations, podracing and Senate extras | 122 + 31 inverse |
 
 Every card is linked to its wiki page (checked against the wiki's page list on 15 Dec). A card with no wiki page
@@ -39,6 +39,8 @@ Renamed after Bill's review of characters-and-factions (15 Dec): the Nizuc Bek /
 - Several rows can use engine results the achievement system doesn't watch yet (Hidden Base probes, Womp Rat
   bullseyes, completed Utinni Effects, activated Force, converted locations, damaged Podracers, Mynocks, Hypo,
   Program Traps).
+
+Revised after Bill's review of space-and-admirals-orders (16 Dec): 13 rows removed, mirrored Admiral's Orders combined into one Generic row per pair (24 order rows became 12), and renames: Red Group, Gold Group is now All Fighters Follow Me; Green Group, Stick Close is Green Squadron; Bravo Leader is Bravo Squadron; Bounty Hunters, We Don't Need That Scum is There Will Be A Substantial Reward; Droid Starfighter Swarm is Trade Federation Blockade; As Clumsy As He Is Stupid gained the inverse row You Have Failed Me For The Last Time. The Emperor's Shield and Uh-oh (named in the clash list above) are gone. The file now opens with the change list and a list of rows that may still be too opponent-dependent.
 
 Name clashes fixed 15 Dec (after the characters revision): ground-war's AT-AT row is now Imperial Walkers Are Coming In
 (Imperial Walkers On The North Ridge is a catalog row); the Magnetic Suction Tube idea was in two files, kept in ground-war;
