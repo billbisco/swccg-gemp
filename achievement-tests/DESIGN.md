@@ -25,6 +25,13 @@ Things that raise the points: several conditions at once; the opponent can easil
 setup; its cards are rarely played. Things that lower them: one common card does it; it happens without trying.
 A ladder (3/5/6 drains, 10/20/30 damage) steps up 1, 3, 5.
 
+## 2a. Practical first (Bill, 16 Dec 2026)
+
+An achievement should be something a player can set out to earn with their own deck. Avoid rows that depend heavily
+on what the opponent plays or does (a specific opposing card, the opponent walking into a trap). Prefer simple
+"your card does its thing" rows (the cannon hits, the card is played, the sale is completed) that several cards can
+earn, including both sides' mirror cards in one Generic row. Keep numbers modest: 2-4 of a kind, not 5-8.
+
 ## 3. "It happened to you" rows (inverse rows)
 
 **Why they exist.** A player can often see their opponent's big moment coming: the starfighter lining up on the
