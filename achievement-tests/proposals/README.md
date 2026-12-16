@@ -39,3 +39,8 @@ Renamed after Bill's review of characters-and-factions (15 Dec): the Nizuc Bek /
 - Several rows can use engine results the achievement system doesn't watch yet (Hidden Base probes, Womp Rat
   bullseyes, completed Utinni Effects, activated Force, converted locations, damaged Podracers, Mynocks, Hypo,
   Program Traps).
+
+Name clashes fixed 15 Dec (after the characters revision): ground-war's AT-AT row is now Imperial Walkers Are Coming In
+(Imperial Walkers On The North Ridge is a catalog row); the Magnetic Suction Tube idea was in two files, kept in ground-war;
+space's Star Destroyer inverse row is now Abandon Ship (strategy keeps Apology Accepted, Captain Needa for Report To Lord Vader);
+strategy's Greedo inverse row is now Maclunkey; You're Far Too Trusting has no inverse row (We Have No Weapons covers it).
