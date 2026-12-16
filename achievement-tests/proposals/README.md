@@ -7,7 +7,7 @@ Each follows [../DESIGN.md](../DESIGN.md): the Decipher pool (Premiere - Reflect
 | File | Theme | Proposals |
 |---|---|---|
 | [characters-and-factions.md](./characters-and-factions.md) | Musicians, Ewoks, Gungans, Jawas, Tuskens, Jabba's court and every Audience Chamber leader, Niktos, Snivvians, Ithorians, Corellians, Wookiees, Bothans, moisture farmers, many-groups (rainbow) decks, droids, trooper units, professions (count rows for gamblers, thieves, spies, information brokers, tax collectors, mercenaries, assassins) | 129 + 2 inverse (was 91; revised after Bill's review of 15 Dec) |
-| [ground-war.md](./ground-war.md) | AT-AT / AT-ST, snowspeeders, speeder bikes, Imperial Command and leaders, artillery and mines, Trade Federation army, transports and skiffs, matching pilots, vehicle ladders | 105 + 8 inverse |
+| [ground-war.md](./ground-war.md) | AT-AT / AT-ST, snowspeeders, speeder bikes, Imperial Command and leaders, artillery and mines, Trade Federation army, transports and skiffs, matching pilots, vehicle ladders | 67 + 3 inverse, plus 1 change to a catalog row (was 106 + 8; revised after Bill's review of 16 Dec) |
 | [space-and-admirals-orders.md](./space-and-admirals-orders.md) | Snub fighters, TIE models, A-wing / Y-wing / B-wing / Z-95 / TIE Defender / TIE Scout, capital ships and fleets, starship weapons, all 16 Admiral's Orders | 121 + 9 inverse |
 | [strategy-and-card-types.md](./strategy-and-card-types.md) | Force retrieval 5+ / 10+, game results and play styles, Force generation, hand and deck play, Epic Events, Jedi Tests #1-#4, devices, weapons, creatures, locations, podracing and Senate extras | 122 + 31 inverse |
 
@@ -30,6 +30,8 @@ I'm Getting Good At This, Send A Detachment Down, I Can See Them, Sharpshooter, 
 Full Arsenal, It's Operational!, Target That Gun, The Emperor's Shield, Full Deflector Shields.
 
 Renamed after Bill's review of characters-and-factions (15 Dec): the Nizuc Bek / Neb Dulo row is now Not On The Guest List (We Don't Serve Their Kind Here is now the Wuher row); Wicket W. Warrick became the exclusion family row You Can Go About Your Business; Scoundrel is Scoundrels. Two clashes found while checking names were fixed: the Rodian count row (Going Somewhere, Solo? is already in the catalog) is now Oota Goota, Solo?, and the Ewok trap row (It's A Trap! is an inverse row in strategy-and-card-types) is now Not Bad For A Little Furball. Still open in the other files: Imperial Walkers On The North Ridge (ground-war, also a catalog name), Into The Sandcrawler (ground-war and a strategy inverse row), Sucked Up (strategy and a ground-war inverse row), Apology Accepted, Captain Needa (strategy and a space inverse row), and two strategy inverse rows that reuse catalog names (Going Somewhere, Solo? and We Have No Weapons).
+
+Revised after Bill's review of ground-war (16 Dec): 40 rows removed (among them Freeze! and Just A Few Dents, named above) and 1 added (Sentry Duty); renamed Rogue Squadron, We've Found Them, The Invasion Is On Schedule and Combined Arms; the catalog's Collapsed is proposed to cover every collapsed site.
 
 ## Notes for building
 
