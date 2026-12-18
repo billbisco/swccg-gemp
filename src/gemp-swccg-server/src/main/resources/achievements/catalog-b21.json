@@ -138,10 +138,10 @@
   {
     "id": "good-as-new",
     "name": "Good As New",
-    "description": "You bring a card back to your hand from your Bacta Tank, Return To Base or Docking And Repair Facilities.",
+    "description": "You bring a character back to your hand from your Bacta Tank.",
     "points": 3,
     "group": "Plays",
-    "side": "Generic"
+    "side": "Light Side"
   },
   {
     "id": "single-file-to-hide-their-numbers",
