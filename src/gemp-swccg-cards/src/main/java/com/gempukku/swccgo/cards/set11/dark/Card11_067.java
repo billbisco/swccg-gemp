@@ -15,8 +15,6 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.timing.PassthruEffect;
-import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
@@ -94,17 +92,6 @@ public class Card11_067 extends AbstractCharacterDevice {
                                             }
                                     )
                             );
-                        }
-                    }
-            );
-            // Achievements (report only): the device was used to peek.
-            action.appendEffect(
-                    new PassthruEffect(action) {
-                        @Override
-                        protected void doPlayEffect(SwccgGame game) {
-                            AchievementListener listener = game.getAchievementListener();
-                            if (listener != null)
-                                listener.onCardFact(game, playerId, "peek-device-used", self);
                         }
                     }
             );

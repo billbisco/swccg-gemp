@@ -3,7 +3,6 @@ package com.gempukku.swccgo.achievements.modules;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -12,11 +11,11 @@ import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.ConvertLocationResult;
 import com.gempukku.swccgo.logic.timing.results.HypoQuestionAnsweredResult;
+import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardToHandFromOffTableResult;
-import com.gempukku.swccgo.logic.timing.results.RecirculateResult;
 import com.gempukku.swccgo.logic.timing.results.ReturnedCardToHandFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.ReturnedCardToHandFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.UtinniEffectCompletedResult;
@@ -52,6 +51,8 @@ public final class Batch19Module implements AchievementListener {
     static final String HOLD_THE_PLANET = "hold-the-planet";
 
     private static final String HYPO = "Hypo";
+    /** Always In Motion Is The Future: the three peeking devices. */
+    private static final Set<String> PEEK_DEVICES = Set.of("Electrobinoculars", "Maul's Electrobinoculars", "Droid Sensorscope");
     private static final String THIS_PLACE = "This Place Can Be A Little Rough";
 
     private final BattleAchievementWatcher.Earn _earn;
@@ -82,12 +83,12 @@ public final class Batch19Module implements AchievementListener {
             onHypo(game, answered.getPerformingPlayerId());
         else if (result instanceof LostForceResult lost)
             onLostForce(game, lost);
-        else if (result instanceof RecirculateResult recirculated)
-            onRecirculated(game, recirculated);
         else if (result instanceof UtinniEffectCompletedResult completed)
             onUtinniCompleted(completed.getUtinniEffect());
         else if (result instanceof ConvertLocationResult converted)
             onConverted(converted);
+        else if (result instanceof LookedAtCardsInCardPileResult looked)
+            onLooked(looked);
         else if (result instanceof MovedResult moved)
             onMoved(game, moved);
     }
@@ -98,20 +99,28 @@ public final class Batch19Module implements AchievementListener {
             return;
         switch (factId) {
             case "interrupt-played" -> addType(playerId, CardCategory.INTERRUPT);
-            case "peek-device-used" -> {
-                int uses = _peeks.merge(playerId, 1, Integer::sum);
-                if (uses >= 3)
-                    give(playerId, ALWAYS_IN_MOTION, String.valueOf(uses));
-            }
             case "took-into-hand-from-own-pile" -> give(playerId, DO_OR_DO_NOT, card == null ? null : card.getTitle());
             case "interrupt-played-from-lost-pile" -> {
                 if (hasOnTable(game, playerId, THIS_PLACE))
                     give(playerId, FUN_BEGINS, card == null ? null : card.getTitle());
             }
+            // A card's action made a player re-circulate; the end-of-turn re-circulation has no source card.
+            case "recirculated-by-card" -> give(playerId, BEWARE, card == null ? null : card.getTitle());
             case "savrip-forfeit" -> give(playerId, WOOKIEE, card == null ? null : card.getTitle());
             default -> {
             }
         }
+    }
+
+    /** Electrobinoculars, Maul's Electrobinoculars or Droid Sensorscope peeked at a card pile for its owner. */
+    private void onLooked(LookedAtCardsInCardPileResult looked) {
+        PhysicalCard source = looked.getSource();
+        String player = looked.getPerformingPlayerId();
+        if (source == null || player == null || !player.equals(source.getOwner()) || !PEEK_DEVICES.contains(source.getTitle()))
+            return;
+        int uses = _peeks.merge(player, 1, Integer::sum);
+        if (uses >= 3)
+            give(player, ALWAYS_IN_MOTION, String.valueOf(uses));
     }
 
     /** Patience You Must Have: a card just came into a hand; two hand sizes, no table scan. */
@@ -178,17 +187,6 @@ public final class Batch19Module implements AchievementListener {
         if (source == null || victim == null || !HYPO.equals(source.getTitle()) || victim.equals(source.getOwner()))
             return;
         onHypo(game, victim);
-    }
-
-    /**
-     * A card's action re-circulated a player. The end-of-turn re-circulation is a game process: no performing player,
-     * and the phase is the end of the turn.
-     */
-    private void onRecirculated(SwccgGame game, RecirculateResult recirculated) {
-        String player = recirculated.getPerformingPlayerId();
-        if (player == null || game.getGameState().getCurrentPhase() == Phase.END_OF_TURN)
-            return;
-        give(player, BEWARE, null);
     }
 
     private void onUtinniCompleted(PhysicalCard utinni) {
