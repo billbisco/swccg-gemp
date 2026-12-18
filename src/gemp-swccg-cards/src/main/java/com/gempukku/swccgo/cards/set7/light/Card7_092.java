@@ -15,8 +15,10 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.MoveCardsAwayEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -53,6 +55,16 @@ public class Card7_092 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new MoveCardsAwayEffect(action, playerId, filter, false));
+                            // Achievements only: report that Hit And Run moved the starships away (report only).
+                            action.appendEffect(
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "hit-and-run", self);
+                                        }
+                                    });
                         }
                     }
             );
