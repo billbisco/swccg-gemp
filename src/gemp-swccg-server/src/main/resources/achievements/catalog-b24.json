@@ -1,0 +1,210 @@
+[
+  {
+    "id": "yoto-yoto",
+    "name": "Yoto Yoto",
+    "description": "Your Thermal Detonator detonates and makes 1 or more of an opponent's cards lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "lost-in-the-blast",
+    "name": "Lost In The Blast",
+    "description": "An opponent's Thermal Detonator makes 1 or more of your cards lost.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "let-go-your-conscious-self",
+    "name": "Let Go Your Conscious Self",
+    "description": "Your Seeker makes an opponent's character lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "target-that-gun",
+    "name": "Target That Gun",
+    "description": "Your artillery weapon hits.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "fire-everything",
+    "name": "Fire Everything",
+    "description": "Your Aim High adds 5 to your total power.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "sharpshooter",
+    "name": "Sharpshooter",
+    "description": "Your weapon hits a target at an adjacent site.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "too-accurate-for-sand-people",
+    "name": "Too Accurate For Sand People",
+    "description": "Your Laser Projector hits an opponent's character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "no-disintegrations",
+    "name": "No Disintegrations",
+    "description": "Your weapon captures an opponent's character or returns it to their hand.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "fire-in-the-hole",
+    "name": "Fire In The Hole",
+    "description": "Your Concussion Grenade or Bossk's Mortar Gun makes 1 or more of an opponent's cards lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "big-game-hunter",
+    "name": "Big Game Hunter",
+    "description": "Your Luke's Hunting Rifle or URoRRuR'R'R's Hunting Rifle hits a character or creature.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "you-wont-walk-away-from-this-one-slave-scum",
+    "name": "You Won't Walk Away From This One, Slave Scum",
+    "description": "You damage an opponent's Podracer.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "bad-track",
+    "name": "Bad Track",
+    "description": "Your Podracer is damaged by an opponent's card.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "tuskens-on-the-dune-turn",
+    "name": "Tuskens On The Dune Turn",
+    "description": "You remove one of an opponent's race destinies.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "youve-never-won-a-race",
+    "name": "You've Never Won A Race?",
+    "description": "You win a Podrace as the light side.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "you-swindled-me",
+    "name": "You Swindled Me!",
+    "description": "You lose a Podrace to the light side.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "mind-tricks-dont-work-on-me-only-money",
+    "name": "Mind Tricks Don't Work On Me. Only Money.",
+    "description": "You win a Podrace as the dark side.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "a-close-race",
+    "name": "A Close Race",
+    "description": "You lose a Podrace to the dark side.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "who-needs-a-podracer",
+    "name": "Who Needs A Podracer?",
+    "description": "You win a Podrace without a Podracer of your own.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "the-true-rulers-of-the-republic",
+    "name": "The True Rulers Of The Republic",
+    "description": "You have 5 or more senators at Galactic Senate at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "a-vote-of-no-confidence",
+    "name": "A Vote Of No Confidence",
+    "description": "Your Vote Now! draws 4 cards.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "hero-of-a-thousand-devices",
+    "name": "Hero Of A Thousand Devices",
+    "description": "Your character carries 4 or more weapons and devices at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "all-troops-will-debark-for-ground-assault",
+    "name": "All Troops Will Debark For Ground Assault",
+    "description": "Your character carries a backpack and a utility belt at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "this-is-the-way",
+    "name": "This Is The Way",
+    "description": "Your character wears Mandalorian Armor and carries a Jet Pack at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ive-made-a-lot-of-special-modifications-myself",
+    "name": "I've Made A Lot Of Special Modifications Myself",
+    "description": "3 or more of your devices are on your starship at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "a-few-maneuvers",
+    "name": "A Few Maneuvers",
+    "description": "Your starship has maneuver 8 or more.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "you-hear-me-baby-hold-together",
+    "name": "You Hear Me, Baby? Hold Together!",
+    "description": "Your card cancels an opponent's Lateral Damage, or it is lost because your starship is immune to it.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  }
+]

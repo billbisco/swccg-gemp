@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set12.dark;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -92,6 +93,10 @@ public class Card12_124 extends AbstractAlien {
                                             new TakeOneCardIntoHandFromOffTableEffect(action, opponent, justStackedRaceDestiny, "Take " + GameUtils.getCardLink(justStackedRaceDestiny) + " into hand") {
                                                 @Override
                                                 protected void afterCardTakenIntoHand() {
+                                                    // Achievements (report only): a race destiny is removed from its Podracer.
+                                                    AchievementListener listener = game.getAchievementListener();
+                                                    if (listener != null)
+                                                        listener.onCardFact(game, playerId, "race-destiny-removed", justStackedRaceDestiny);
                                                 }
                                             }
                                     );
