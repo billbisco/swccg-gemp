@@ -1,0 +1,146 @@
+[
+  {
+    "id": "this-is-my-decoy",
+    "name": "This Is My Decoy",
+    "description": "You have Amidala at the same site as 2 or more of your handmaidens.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-queens-decoy",
+    "name": "The Queen's Decoy",
+    "description": "Your Sabé places herself out of play to deploy Amidala to her site.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "we-are-brave-your-highness",
+    "name": "We Are Brave, Your Highness",
+    "description": "You have 3 or more Royal Naboo Security characters on Naboo.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "weapon-training",
+    "name": "Weapon Training",
+    "description": "Your Captain Panaka 'hits' a character with a blaster and an opponent loses 2 Force.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "utinni",
+    "name": "Utinni!",
+    "description": "You win a battle in which all your characters are Jawas.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "scavengers",
+    "name": "Scavengers",
+    "description": "You have 4 or more Jawas on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "jawa-siesta",
+    "name": "Jawa Siesta",
+    "description": "Your Kalit's Jawa Siesta or your Wittin's Jawa Pack is on table doubled while you have 4 or more Jawas on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "hero-of-the-dune-sea",
+    "name": "Hero Of The Dune Sea",
+    "description": "Your Jawa weapon hits, steals or excludes from a battle an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "utinni-utinni",
+    "name": "Utinni! Utinni!",
+    "description": "Your Utinni! cancels a Force drain while you have 3 or more Jawas on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "sand-people",
+    "name": "Sand People",
+    "description": "You win a battle in which all your characters are Tusken Raiders (your banthas may take part too).",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "single-file",
+    "name": "Single File",
+    "description": "You have 4 or more non-unique Tusken Raiders present at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "bantha-rider",
+    "name": "Bantha Rider",
+    "description": "Your URoRRuR'R'R or RR'uruurrr adds a battle destiny while riding a bantha.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "knocked-away",
+    "name": "Knocked Away",
+    "description": "Your Gaderffii Stick knocks away an opponent's character's weapons.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "scavenged",
+    "name": "Scavenged",
+    "description": "Your Tusken Scavengers makes 2 or more of an opponent's cards lost or stolen from their Used Pile.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "those-units-on-the-south-ridge",
+    "name": "Those Units On The South Ridge",
+    "description": "You Force drain at an exterior Tatooine site where you have a Vaporator and a Hydroponics Station.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "power-converters",
+    "name": "Power Converters",
+    "description": "You have 3 or more Moisture Farmers on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "only-one-more-season",
+    "name": "Only One More Season",
+    "description": "Your Harvest retrieves 4 cards.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "vapor",
+    "name": "Vapor",
+    "description": "You have Ardon \"Vapor\" Crell at the Audience Chamber and 2 or more Moisture Farmers on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  }
+]

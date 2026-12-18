@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -64,7 +65,16 @@ public class Card7_235 extends AbstractNormalEffect {
                                     action.setActionMsg("Add " + result + " to weapon destiny");
                                     // Perform result(s)
                                     action.appendEffect(
-                                            new ModifyDestinyEffect(action, result));
+                                            new ModifyDestinyEffect(action, result) {
+                                                @Override
+                                                protected void doPlayEffect(SwccgGame game) {
+                                                    super.doPlayEffect(game);
+                                                    // Achievements (report only): how much Planetary Subjugation added to a TIE Bomber's destiny.
+                                                    AchievementListener listener = game.getAchievementListener();
+                                                    if (listener != null)
+                                                        listener.onCardFact(game, playerId, "planetary-subjugation|" + result, self);
+                                                }
+                                            });
                                 }
                             }
                     )

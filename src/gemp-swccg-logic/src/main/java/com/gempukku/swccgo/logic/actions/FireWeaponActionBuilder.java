@@ -85,6 +85,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeFiredModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.modifiers.PermanentWeaponForfeitReset;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -5602,6 +5603,16 @@ public class FireWeaponActionBuilder {
                                                                 gameState.sendMessage("Result: Succeeded");
                                                                 action.appendEffect(
                                                                         new StealCardToLocationEffect(action, cardFiredAt));
+                                                                // Report only (achievements): the Jawa weapon just stole the droid.
+                                                                action.appendEffect(
+                                                                        new PassthruEffect(action) {
+                                                                            @Override
+                                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                                AchievementListener listener = game.getAchievementListener();
+                                                                                if (listener != null && action.getPerformingPlayer().equals(cardFiredAt.getOwner()))
+                                                                                    listener.onCardFact(game, action.getPerformingPlayer(), "jawa-weapon-steal", cardFiredAt);
+                                                                            }
+                                                                        });
                                                             }
                                                             else {
                                                                 gameState.sendMessage("Result: Failed");
@@ -6351,6 +6362,16 @@ public class FireWeaponActionBuilder {
                                                                         new AddUntilEndOfBattleModifierEffect(action,
                                                                                 new MayNotBeFiredModifier(action.getWeaponToFire(), Filters.or(Filters.in(weaponsKnockedAway), Filters.permanentWeaponOf(Filters.in(weaponsKnockedAway)))),
                                                                                 GameUtils.getCardLink(cardFiredAt) + "'s weapons are 'knocked away'"));
+                                                                // Report only (achievements): the target's weapons were just 'knocked away'.
+                                                                action.appendEffect(
+                                                                        new PassthruEffect(action) {
+                                                                            @Override
+                                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                                AchievementListener listener = game.getAchievementListener();
+                                                                                if (listener != null)
+                                                                                    listener.onCardFact(game, action.getPerformingPlayer(), "knocked-away", cardFiredAt);
+                                                                            }
+                                                                        });
                                                             }
                                                         }
                                                         else {

@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.AboutToRetrieveForceResult;
@@ -89,6 +90,10 @@ public class Card7_240 extends AbstractNormalEffect {
                                         protected void yes() {
                                             action.appendEffect(
                                                     new UseForceEffect(action, opponent, amountOfForce));
+                                            // Achievements (report only): the opponent pays to go on with the retrieval.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, opponent, "retrieval-paid", self);
                                         }
 
                                         @Override
