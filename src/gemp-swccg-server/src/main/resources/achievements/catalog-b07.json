@@ -1,0 +1,114 @@
+[
+  {
+    "id": "a-substantial-reward",
+    "name": "A Substantial Reward",
+    "description": "You have 3 or more bounty hunters on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "scoundrels",
+    "name": "Scoundrels",
+    "description": "You have 3 or more smugglers at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "table-stakes",
+    "name": "Table Stakes",
+    "description": "You have 3 or more gamblers on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "con-artists",
+    "name": "Con Artists",
+    "description": "You have 3 or more thieves on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "double-agents",
+    "name": "Double Agents",
+    "description": "You have 3 or more spies on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "intelligence-network",
+    "name": "Intelligence Network",
+    "description": "You have 3 or more information brokers on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "shady-past",
+    "name": "Shady Past",
+    "description": "You have Labria at a Tatooine site and 3 or more of your other thieves, gamblers or information brokers at Tatooine sites.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "taxation",
+    "name": "Taxation",
+    "description": "You have 2 or more tax collectors on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "hired-guns",
+    "name": "Hired Guns",
+    "description": "You have 3 or more mercenaries on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "contract-killers",
+    "name": "Contract Killers",
+    "description": "You have 3 or more assassins on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "tibanna-gas",
+    "name": "Tibanna Gas",
+    "description": "You have 3 or more gas miners on Cloud City.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "prepare-the-chamber",
+    "name": "Prepare The Chamber",
+    "description": "You freeze a character in carbonite while 2 or more of your Ugnaughts are at the Carbonite Chamber.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "cheap-manual-labor",
+    "name": "Cheap Manual Labor",
+    "description": "You have 3 or more Ugnaughts on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "agents-in-the-field",
+    "name": "Agents In The Field",
+    "description": "You have 3 or more operatives, each at a site of the planet named in its title.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  }
+]

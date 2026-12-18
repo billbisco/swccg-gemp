@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromOffTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextPowerModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
@@ -85,6 +86,10 @@ public class Card2_084 extends AbstractAlien {
                                             @Override
                                             protected void cardPlacedOutOfPlay(PhysicalCard card) {
                                                 lostCard.setSoupEaten(ability);
+                                                // Report only (achievements): one more victim for this Dannik Jerriko.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "head-hunter-victim", self);
                                             }
                                         });
                             }

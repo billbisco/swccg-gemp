@@ -1,0 +1,74 @@
+package com.gempukku.swccgo.achievements.b04;
+
+import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.framework.AchievementRecorder;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import org.junit.Test;
+
+import java.util.HashMap;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * T'doshok (tdoshok), People, 3 points, Dark Side.
+ * Catalog wording: "You win a battle in which your Bossk or Trandoshan and an opponent's Wookiee take part."
+ * <p>
+ * Two Trandoshans battle a Wookiee at Tatooine: Marketplace. Nobody draws battle destiny, so power alone decides.
+ */
+public class Achievement_tdoshok_Tests {
+    private static final String ID = "tdoshok";
+
+    private static VirtualTableScenario table() {
+        return B04Table.open(
+                new HashMap<>() {{
+                    put("wookiee", "7_050");     // Wookiee (Special Edition), power 4
+                    put("rebel", "1_028");     // Rebel Trooper (Premiere), power 1: not a Wookiee
+                }},
+                new HashMap<>() {{
+                    put("trandoshan1", "6_126");     // Trandoshan (Jabba's Palace), power 3, +1 at same site as a Wookiee
+                    put("trandoshan2", "6_126");
+                }});
+    }
+
+    @Test
+    public void TdoshokCatalogRowIsCorrect() {
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("T'doshok", row.name());
+        assertEquals("You win a battle in which your Bossk or Trandoshan and an opponent's Wookiee take part.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
+    }
+
+    @Test
+    public void TrandoshansBeatingAWookieeEarnItForDarkOnly() {
+        var scn = table();
+        var site = B04Table.marketplace(scn);
+        var trandoshan1 = scn.GetDSCard("trandoshan1");
+        B04Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(site, trandoshan1, scn.GetDSCard("trandoshan2"), scn.GetLSCard("wookiee"));
+        assertEquals(4, scn.GetPower(trandoshan1));
+
+        // 4 + 4 = 8 against the Wookiee's 4: Light owes 4.
+        B04Table.darkBattlesAndWins(scn, site, 4);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void TrandoshansBeatingARebelTrooperDoNotEarnIt() {
+        var scn = table();
+        var site = B04Table.marketplace(scn);
+        B04Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trandoshan1"), scn.GetDSCard("trandoshan2"), scn.GetLSCard("rebel"));
+
+        // 3 + 3 = 6 against 1 (no Wookiee there): Light owes 5.
+        B04Table.darkBattlesAndWins(scn, site, 5);
+
+        awards.AssertNobodyEarned(ID);
+    }
+}
