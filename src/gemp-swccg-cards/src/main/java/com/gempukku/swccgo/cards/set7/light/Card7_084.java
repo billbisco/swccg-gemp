@@ -11,11 +11,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.AddToAttritionEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -71,7 +73,18 @@ public class Card7_084 extends AbstractUsedInterrupt {
                             protected void performActionResults(Action targetingAction) {
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new AddToAttritionEffect(action, opponent, amountToAdd));
+                                        new AddToAttritionEffect(action, opponent, amountToAdd) {
+                                            @Override
+                                            public void doPlayEffect(SwccgGame game) {
+                                                // Achievements: how much this Balanced Attack added to attrition (none if it could not apply).
+                                                BattleState battle = game.getGameState().getBattleState();
+                                                boolean applies = battle != null && battle.getNumUncanceledBattleDestinyDrawn(playerId) > 0;
+                                                super.doPlayEffect(game);
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (applies && listener != null)
+                                                    listener.onCardFact(game, playerId, "balanced-attack|" + amountToAdd, self);
+                                            }
+                                        });
                             }
                         }
                 );

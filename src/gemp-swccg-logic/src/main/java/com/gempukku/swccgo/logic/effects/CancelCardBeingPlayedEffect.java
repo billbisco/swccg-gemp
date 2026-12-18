@@ -77,6 +77,8 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
                                     boolean same = actor != null && actor.equals(canceledOwner);
                                     String kind = canceled == CardCategory.INTERRUPT ? "Interrupt" : "Effect";
                                     listener.onCardFact(game, actor, "sense-alter:" + sourceTitle + ":" + kind + ":" + (same ? "same" : "other"), actionSource);
+                                    // Same moment, about the card that was canceled (report only).
+                                    listener.onCardFact(game, actor, "sense-alter-canceled", cardToCancel);
                                 }
                             }
 
