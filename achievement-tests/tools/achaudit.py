@@ -110,6 +110,10 @@ def check_retired(path, achievement_id):
 
 def main():
     catalog = json.load(open(CATALOG, encoding='utf-8'))
+    for i in range(1, 100):  # batch files catalog-bNN.json (swccg-guild/work#1673), same order as AchievementCatalog
+        part = os.path.join(os.path.dirname(CATALOG), 'catalog-b%02d.json' % i)
+        if os.path.exists(part):
+            catalog += json.load(open(part, encoding='utf-8'))
     files = find_files()
     rows = []
     status = Counter()

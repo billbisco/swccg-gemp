@@ -79,6 +79,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     private final Earn _earn;
+    private final AchievementModules _modules;
     /** Identity set. A card is given a new card id when it leaves the table, before the loss result is emitted. */
     private final Set<PhysicalCard> _justHit = Collections.newSetFromMap(new IdentityHashMap<PhysicalCard, Boolean>());
     /** Characters whose 'just Disarmed' response window is still open. */
@@ -112,10 +113,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     public BattleAchievementWatcher(Earn earn) {
         _earn = earn;
+        _modules = AchievementModules.create(earn);
     }
 
     @Override
     public void onResponsesFinished(SwccgGame game, Collection<? extends EffectResult> results) {
+        _modules.onResponsesFinished(game, results);
         for (EffectResult result : results) {
             if (result instanceof HitResult hit && hit.getCardHit() != null)
                 _justHit.remove(hit.getCardHit());
@@ -126,11 +129,13 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     @Override
     public void onGameFinished(SwccgGame game, String winnerPlayerId, String winReason) {
+        _modules.onGameFinished(game, winnerPlayerId, winReason);
         give(GameAwards.oneLifeForce(game, winnerPlayerId));
     }
 
     @Override
     public void onEffectResult(SwccgGame game, EffectResult result) {
+        _modules.onEffectResult(game, result);
         String format = formatCode(game);
         if (result instanceof BattleEndedResult ended)
             onBattleEnded(game, format, ended);
@@ -230,6 +235,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     @Override
     public void onFact(SwccgGame game, String playerId, String factId) {
+        _modules.onFact(game, playerId, factId);
         String format = formatCode(game);
         if ("drain-canceled".equals(factId)) {
             int count = _drainsCanceled.merge(playerId, 1, Integer::sum);
@@ -279,6 +285,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     @Override
     public void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        _modules.onCardFact(game, playerId, factId, card);
         String format = formatCode(game);
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             return;
