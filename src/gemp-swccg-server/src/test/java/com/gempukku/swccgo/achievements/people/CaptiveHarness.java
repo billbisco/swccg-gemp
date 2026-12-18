@@ -40,6 +40,7 @@ final class CaptiveHarness {
                     put("blaster", "1_152");
                     put("fury", "5_036");
                     put("strangle", "6_076");
+                    put("strangleCombo", "15_154"); // You Will Take Me To Jabba Now & Strangle: its LOST half is Strangle
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -167,7 +168,12 @@ final class CaptiveHarness {
 
     /** Strangle kills the Stormtrooper escort (destiny + captive's power 3 &gt; 1 + 1); Light rallies the released captive. */
     static void strangleAndRally(VirtualTableScenario scn, String captiveKey, int destiny) {
-        strangle(scn, "stormtrooper", captiveKey, destiny);
+        strangleAndRally(scn, "strangle", captiveKey, destiny);
+    }
+
+    /** {@link #strangleAndRally(VirtualTableScenario, String, int)} played with {@code strangleKey} (Strangle or its combo card). */
+    static void strangleAndRally(VirtualTableScenario scn, String strangleKey, String captiveKey, int destiny) {
+        strangle(scn, strangleKey, "stormtrooper", captiveKey, destiny);
         scn.LSChooseOption("Rally");
         scn.PassAllResponses();
         assertEquals("Lost Pile", scn.GetDSCard("stormtrooper").getZone().getHumanReadable());
@@ -176,17 +182,17 @@ final class CaptiveHarness {
 
     /** Strangle against Kitik Keed'kak (ability 1 + power 8 = 9): the escort survives and keeps the captive. */
     static void strangleThatMisses(VirtualTableScenario scn, String captiveKey, int destiny) {
-        strangle(scn, "kitik", captiveKey, destiny);
+        strangle(scn, "strangle", "kitik", captiveKey, destiny);
         assertTrue(scn.GetLSCard(captiveKey).isCaptive());
     }
 
-    private static void strangle(VirtualTableScenario scn, String escortKey, String captiveKey, int destiny) {
+    private static void strangle(VirtualTableScenario scn, String strangleKey, String escortKey, String captiveKey, int destiny) {
         escorted(scn, escortKey, captiveKey);
-        scn.MoveCardsToLSHand(scn.GetLSCard("strangle"));
+        scn.MoveCardsToLSHand(scn.GetLSCard(strangleKey));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.PrepareLSDestiny(destiny);
 
-        scn.LSPlayCard(scn.GetLSCard("strangle"));
+        scn.LSPlayCard(scn.GetLSCard(strangleKey));
         scn.LSChooseCard(scn.GetDSCard(escortKey));
         scn.LSChooseCard(scn.GetLSCard(captiveKey));
         // Dark passes; destiny is drawn and compared.

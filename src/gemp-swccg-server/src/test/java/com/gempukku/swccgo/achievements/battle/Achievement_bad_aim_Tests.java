@@ -27,11 +27,13 @@ public class Achievement_bad_aim_Tests {
                     put("rebel", "1_028");
                     put("rifle", "1_153");
                     put("sorry", "2_057");
+                    put("sorrycombo", "10_23");   // Sorry About The Mess & Blaster Proficiency
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
                     put("drifle", "1_312");
                     put("sniper", "2_139");
+                    put("snipercombo", "10_47");  // Sniper & Dark Strike
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -82,14 +84,52 @@ public class Achievement_bad_aim_Tests {
         awards.AssertNotEarned(scn.DS, ID);
     }
 
+
+    @Test
+    public void SniperAndDarkStrikeMissingARebelEarnsItForDarkSideOnly() {
+        var scn = scenario();
+        var rebel = scn.GetLSCard("rebel");
+
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        // The combo card fires as Sniper. Destiny 0 + 1 = 1, which is not greater than defense 1.
+        fireSniper(scn, "snipercombo", rebel, 0);
+        assertFalse(rebel.isHit());
+        assertTrueInPlay(rebel);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void SorryAboutTheMessAndBlasterProficiencyMissingAStormtrooperEarnsItForLightSideOnly() {
+        var scn = scenario();
+        var trooper = scn.GetDSCard("trooper");
+
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        // The combo card fires as Sorry About The Mess. Destiny 0 + 1 = 1, not greater than defense 1.
+        fireSorry(scn, "sorrycombo", trooper, 0);
+        assertFalse(trooper.isHit());
+        assertTrueInPlay(trooper);
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
     private static void assertTrueInPlay(PhysicalCardImpl card) {
         assertEquals(true, card.getZone().isInPlay());
     }
 
     private static void fireSniper(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
+        fireSniper(scn, "sniper", target, destiny);
+    }
+
+    /** {@code sniperKey} is Sniper or the combo card Sniper &amp; Dark Strike, whose fire half is the same text. */
+    private static void fireSniper(VirtualTableScenario scn, String sniperKey, PhysicalCardImpl target, int destiny) {
         var site = scn.GetDSStartingLocation();
         var rifle = scn.GetDSCard("drifle");
-        var sniper = scn.GetDSCard("sniper");
+        var sniper = scn.GetDSCard(sniperKey);
         scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"), target);
         scn.AttachCardsTo(scn.GetDSCard("trooper"), rifle);
         scn.MoveCardsToHand(sniper);
@@ -104,9 +144,14 @@ public class Achievement_bad_aim_Tests {
     }
 
     private static void fireSorry(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
+        fireSorry(scn, "sorry", target, destiny);
+    }
+
+    /** {@code sorryKey} is Sorry About The Mess or the combo card Sorry About The Mess &amp; Blaster Proficiency (same fire text). */
+    private static void fireSorry(VirtualTableScenario scn, String sorryKey, PhysicalCardImpl target, int destiny) {
         var site = scn.GetDSStartingLocation();
         var rifle = scn.GetLSCard("rifle");
-        var sorry = scn.GetLSCard("sorry");
+        var sorry = scn.GetLSCard(sorryKey);
         scn.MoveCardsToLocation(site, scn.GetLSCard("rebel"), target);
         scn.AttachCardsTo(scn.GetLSCard("rebel"), rifle);
         scn.MoveCardsToHand(sorry);

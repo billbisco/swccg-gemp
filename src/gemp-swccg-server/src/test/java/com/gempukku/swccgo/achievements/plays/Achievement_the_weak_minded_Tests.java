@@ -64,4 +64,32 @@ public class Achievement_the_weak_minded_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void SenseAndRecoilInFearSensingDarksInterruptEarnsItForDarkOnly() {
+        // Sense & Recoil In Fear is a combo card: its USED half is Sense.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightSensesScanningCrew(scn, "sensecombo", 2);
+        SenseAlter.assertCanceled(scn.GetDSCard("crew"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void AlterAndFriendlyFireAlteringDarksEffectEarnsItForDarkOnly() {
+        // Alter & Friendly Fire is a combo card: its USED half is Alter.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightAltersPresence(scn, "altercombo", 2);
+        SenseAlter.assertCanceled(scn.GetDSCard("presence"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
 }

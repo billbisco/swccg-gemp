@@ -68,4 +68,31 @@ public class Achievement_the_stolen_data_tapes_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void SenseAndUncertainIsTheFutureCancelingLightsOnTheEdgeEarnsItForLightOnly() {
+        // Sense & Uncertain Is The Future is a combo card: its USED half is Sense.
+        var scn = RetrievalTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        RetrievalTable.setUp(scn);
+        scn.MoveCardsToDSHand(scn.GetDSCard("senseCombo"));
+        RetrievalTable.senseCancelsOnTheEdge(scn, "senseCombo");
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void AlterAndCollateralDamageVCancelingLightsKesselRunEarnsItForLightOnly() {
+        // Alter & Collateral Damage (V) is a combo card: its LOST half is Alter.
+        var scn = RetrievalTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        RetrievalTable.setUp(scn);
+        RetrievalTable.alterCancelsKesselRun(scn, "alterCombo");
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }

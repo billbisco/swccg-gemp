@@ -48,4 +48,17 @@ public class Achievement_strangle_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void YouWillTakeMeToJabbaNowAndStrangleStranglingTheEscortEarnsItForLightOnly() {
+        // The combo card's LOST half is Strangle, with the same text.
+        var scn = CaptiveHarness.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        // Destiny 1 + Princess Leia Organa's power 3 = 4 > Stormtrooper 1 + 1 = 2: the escort is lost, she is released.
+        CaptiveHarness.strangleAndRally(scn, "strangleCombo", "princess", 1);
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }

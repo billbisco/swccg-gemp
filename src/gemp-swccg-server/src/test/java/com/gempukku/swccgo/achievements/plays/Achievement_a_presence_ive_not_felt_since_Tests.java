@@ -51,4 +51,18 @@ public class Achievement_a_presence_ive_not_felt_since_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void SenseAndRecoilInFearSensingYourOwnBithShuffleEarnsItForLightOnly() {
+        // Sense & Recoil In Fear is a combo card: its USED half is Sense.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightSensesItsOwnBithShuffle(scn, "sensecombo", 2);
+        SenseAlter.assertCanceled(scn.GetLSCard("bith"));
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }

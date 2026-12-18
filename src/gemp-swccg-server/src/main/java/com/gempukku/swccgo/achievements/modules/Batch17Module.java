@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.modules;
 
+import com.gempukku.swccgo.achievements.AchievementTitles;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
@@ -231,7 +232,7 @@ public final class Batch17Module implements AchievementListener {
     private void onCanceledOnTable(CancelCardOnTableResult canceled) {
         PhysicalCard source = canceled.getSourceCard();
         PhysicalCard card = canceled.getCard();
-        if (source == null || card == null || !Title.Alter.equals(source.getTitle()))
+        if (source == null || card == null || !AchievementTitles.hasTitle(source, Title.Alter))
             return;
         if (isUtinniEffect(card) && retrieves(card))
             canceledRetrieval(source.getOwner(), card.getOwner());

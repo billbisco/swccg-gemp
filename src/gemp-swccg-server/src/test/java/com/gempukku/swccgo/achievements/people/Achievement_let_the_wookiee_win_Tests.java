@@ -40,6 +40,7 @@ public class Achievement_let_the_wookiee_win_Tests {
                 new HashMap<>() {{
                     put("chewie", "2_003");
                     put("strangle", "5_075");
+                    put("strangleCombo", "15_151"); // Wookiee Strangle & We'll Find Han
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -59,16 +60,21 @@ public class Achievement_let_the_wookiee_win_Tests {
 
     /** Light plays Wookiee Strangle (2 Force) with Chewbacca on {@code target} in its deploy phase. */
     private static void strangle(VirtualTableScenario scn, String target, int lightDestiny, int darkDestiny) {
+        strangle(scn, "strangle", target, lightDestiny, darkDestiny);
+    }
+
+    /** The same with {@code strangleKey}: Wookiee Strangle or the combo card Wookiee Strangle &amp; We'll Find Han. */
+    private static void strangle(VirtualTableScenario scn, String strangleKey, String target, int lightDestiny, int darkDestiny) {
         var victim = scn.GetDSCard(target);
         var chewie = scn.GetLSCard("chewie");
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), chewie, victim);
-        scn.MoveCardsToLSHand(scn.GetLSCard("strangle"));
+        scn.MoveCardsToLSHand(scn.GetLSCard(strangleKey));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.EnsureLSForcePile(4);
         scn.PrepareLSDestiny(lightDestiny);
         scn.PrepareDSDestiny(darkDestiny);
 
-        scn.LSPlayCard(scn.GetLSCard("strangle"));
+        scn.LSPlayCard(scn.GetLSCard(strangleKey));
         scn.LSChooseCard(victim);
         scn.LSChooseCard(chewie);
         // Dark passes the Force use and the play; both players draw destiny.
@@ -101,5 +107,20 @@ public class Achievement_let_the_wookiee_win_Tests {
         assertEquals(Zone.AT_LOCATION, scn.GetDSCard("kitik").getZone());
 
         awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void StormtrooperLostToWookieeStrangleAndWellFindHanEarnsItForDarkSideOnly() {
+        // The combo card's first half is Wookiee Strangle, with the same text.
+        var scn = table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        // Chewbacca 1 + 2 + 6 = 9 against the Stormtrooper 1 + 1 + 1 = 3: lost.
+        strangle(scn, "strangleCombo", "stormtrooper", 1, 1);
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("stormtrooper"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }

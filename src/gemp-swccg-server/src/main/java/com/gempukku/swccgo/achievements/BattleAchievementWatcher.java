@@ -458,7 +458,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         give(WeaponHitAwards.from(by.getOwner(), target.getOwner()));
         if (hit.getCauseCard() != null)
-            give(SpecialBattleAwards.fromHit(hit.getCauseCard().getTitle(), hit.getCauseCard().getOwner(), by.getOwner(), target.getOwner()));
+            give(SpecialBattleAwards.fromHit(AchievementTitles.titleFor(hit.getCauseCard(), SpecialBattleAwards.SNIPER, SpecialBattleAwards.SORRY_ABOUT_THE_MESS), hit.getCauseCard().getOwner(), by.getOwner(), target.getOwner()));
     }
 
     private void onFired(SwccgGame game, String format, FiredWeaponResult fired) {
@@ -466,7 +466,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             noteLaser(fired);
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || fired.getCauseCard() == null || fired.getTargetsNotHit() == null)
             return;
-        String title = fired.getCauseCard().getTitle();
+        String title = AchievementTitles.titleFor(fired.getCauseCard(), SpecialBattleAwards.SNIPER, SpecialBattleAwards.SORRY_ABOUT_THE_MESS);
         String owner = fired.getCauseCard().getOwner();
         for (PhysicalCard missed : fired.getTargetsNotHit()) {
             if (missed != null && Filters.character.accepts(game, missed))
@@ -623,14 +623,15 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         if (!Filters.character.accepts(game, lost.getCard()))
             return;
-        String title = lost.getSourceCard().getTitle();
-        String causer = lost.getSourceCard().getOwner();
+        PhysicalCard source = lost.getSourceCard();
+        String causer = source.getOwner();
         String owner = lost.getCard().getOwner();
-        give(PeopleMoreAwards.choke(causer, owner, title));
-        give(PeopleMoreAwards.strangle(causer, owner, title));
+        // A combo card counts as the half each award is about (e.g. Wookiee Strangle & We'll Find Han).
+        give(PeopleMoreAwards.choke(causer, owner, source.getTitle()));
+        give(PeopleMoreAwards.strangle(causer, owner, AchievementTitles.titleFor(source, PeopleMoreAwards.WOOKIEE_STRANGLE)));
         if (FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
-            give(PeopleMoreAwards.lightningLost(causer, owner, title));
-        give(IconicAwards.strangleEscort(format, causer, owner, title));
+            give(PeopleMoreAwards.lightningLost(causer, owner, AchievementTitles.titleFor(source, PeopleMoreAwards.FORCE_LIGHTNING)));
+        give(IconicAwards.strangleEscort(format, causer, owner, AchievementTitles.titleFor(source, IconicAwards.STRANGLE_CARD)));
     }
 
     private void onIconicLoss(SwccgGame game, String format, LostCardFromTableResult lost) {
@@ -927,7 +928,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private void onAlterCanceled(SwccgGame game, String format, CancelCardOnTableResult canceled) {
         PhysicalCard source = canceled.getSourceCard();
         PhysicalCard card = canceled.getCard();
-        if (source == null || card == null || card.getBlueprint() == null || !Title.Alter.equals(source.getTitle())
+        if (source == null || card == null || card.getBlueprint() == null || !AchievementTitles.hasTitle(source, Title.Alter)
                 || card.getBlueprint().getCardCategory() != CardCategory.EFFECT)
             return;
         String actor = source.getOwner();
