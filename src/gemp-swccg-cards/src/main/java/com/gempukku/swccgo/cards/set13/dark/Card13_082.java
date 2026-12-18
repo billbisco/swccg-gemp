@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -49,7 +50,7 @@ public class Card13_082 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.PREPARE_FOR_A_SURFACE_ATTACK__DOWNLOAD_ATAT_OR_STAR_DESTROYER;
 
         // Check condition(s)
@@ -66,7 +67,12 @@ public class Card13_082 extends AbstractNormalEffect {
                     new OncePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.Star_Destroyer, Filters.Hoth_system, -2, true));
+                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.Star_Destroyer, Filters.Hoth_system, -2, true) {
+                        @Override
+                        protected void cardDeployed(PhysicalCard card) {
+                            reportDeployed(game, playerId, card);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         // Check condition(s)
@@ -83,9 +89,21 @@ public class Card13_082 extends AbstractNormalEffect {
                     new OncePerTurnEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.AT_AT, Filters.Hoth_site, -2, true));
+                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.AT_AT, Filters.Hoth_site, -2, true) {
+                        @Override
+                        protected void cardDeployed(PhysicalCard card) {
+                            reportDeployed(game, playerId, card);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Achievements only: report the card this Effect just deployed (Prepare For A Surface Attack row). */
+    private static void reportDeployed(SwccgGame game, String playerId, PhysicalCard card) {
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && card != null)
+            listener.onCardFact(game, playerId, "surface-attack-deployed", card);
     }
 }
