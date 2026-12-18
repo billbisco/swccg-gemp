@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set9.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.ReportMatchingPairDeployedEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -75,6 +76,8 @@ public class Card9_121 extends AbstractNormalEffect {
                                     new ShowCardOnScreenEffect(action, selectedCard));
                             action.appendEffect(
                                     new DeployCardFromReserveDeckSimultaneouslyWithCardEffect(action, selectedCard, searchFilter, true));
+                            action.appendEffect(
+                                    new ReportMatchingPairDeployedEffect(action, playerId, selectedCard));
                         }
                     });
             return Collections.singletonList(action);
