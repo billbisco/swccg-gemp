@@ -23,5 +23,14 @@ public class AddUntilEndOfBattleModifierEffect extends AddModifierWithDurationEf
     public final void doPlayEffect(SwccgGame game) {
         sendMsg(game);
         game.getModifiersEnvironment().addUntilEndOfBattleModifier(_modifier);
+        afterModifierAdded(game);
+    }
+
+    /**
+     * Called once the modifier is in place. Subclasses use it only to report to the achievement listener; it must not
+     * change the game.
+     * @param game the game
+     */
+    protected void afterModifierAdded(SwccgGame game) {
     }
 }
