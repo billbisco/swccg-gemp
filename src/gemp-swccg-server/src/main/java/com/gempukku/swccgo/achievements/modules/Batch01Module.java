@@ -51,7 +51,6 @@ public final class Batch01Module implements AchievementListener {
     private static final Set<String> BOARD_ROWS = Set.of(LAPTI_NEK, JEDI_ROCKS, MAD_ABOUT_ME, PART_OF_THE_TRIBE, GRAND_ARMY, ENERGY_SHIELD);
     private static final Set<String> BAND_LEADERS = Set.of("Max Rebo", "Greeata");
     private static final Set<String> DRAIN_CANCEL_GRANTERS = Set.of("Max Rebo", "Sy Snootles");
-    private static final Set<String> WAGER_BITH = Set.of("Figrin D'an", "Barquin D'an");
     private static final Set<String> EWOK_VEHICLE_CARDS = Set.of("Ewok Log Jam", "Ewok And Roll", "Ewok Catapult");
     private static final String WUHER = "Wuher";
 
@@ -99,8 +98,9 @@ public final class Batch01Module implements AchievementListener {
                     give(playerId, GALACTIC_DANCE, card.getTitle());
                 break;
             case "wager-win-by":
-                if (WAGER_BITH.contains(card.getTitle()) && otherBithAtSameSite(game, card) >= 2)
-                    give(playerId, MODAL_NODES, card.getTitle());
+                // Double Or Nothing (Bill, 18 Dec 2026): any 'wager' won (Figrin D'an, Barquin D'an, Vedain, Jabba
+                // Desilijic Tiure), by either player; the card reports the winner.
+                give(playerId, MODAL_NODES, card.getTitle());
                 break;
             case "jam":
                 if (!playerId.equals(card.getOwner()))
@@ -249,19 +249,6 @@ public final class Batch01Module implements AchievementListener {
             }
         }
         return false;
-    }
-
-    /** Bith other than the wagering card at its site, whoever owns them. */
-    private static int otherBithAtSameSite(SwccgGame game, PhysicalCard bith) {
-        PhysicalCard site = siteOf(game, bith);
-        if (site == null)
-            return 0;
-        int count = 0;
-        for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.Bith, Filters.character, Filters.other(bith)))) {
-            if (siteOf(game, card) == site)
-                count++;
-        }
-        return count;
     }
 
     private static PhysicalCard siteOf(SwccgGame game, PhysicalCard card) {

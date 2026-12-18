@@ -86,8 +86,10 @@ public class Card6_127 extends AbstractAlien {
                                                 gameState.sendMessage("Result: " + loser + " loses the 'wager'");
                                                 String winner = playerId.equals(loser) ? opponent : playerId;
                                                 AchievementListener listener = game.getAchievementListener();
-                                                if (listener != null && winner != null)
+                                                if (listener != null && winner != null) {
                                                     listener.onFact(game, winner, "wager-win");
+                                                    listener.onCardFact(game, winner, "wager-win-by", self);
+                                                }
                                                 action.appendEffect(
                                                         new LoseForceEffect(action, loser, 1));
                                             }

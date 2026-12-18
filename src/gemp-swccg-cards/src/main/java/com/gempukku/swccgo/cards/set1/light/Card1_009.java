@@ -85,8 +85,7 @@ public class Card1_009 extends AbstractAlien {
                                                 AchievementListener listener = game.getAchievementListener();
                                                 if (listener != null) {
                                                     listener.onFact(game, winner, "wager-win");
-                                                    if (winner.equals(playerId))
-                                                        listener.onCardFact(game, winner, "wager-win-by", self);
+                                                    listener.onCardFact(game, winner, "wager-win-by", self);
                                                 }
                                                 if (!Filters.mayContributeToForceRetrieval.accepts(game, self)) {
                                                     action.appendEffect(

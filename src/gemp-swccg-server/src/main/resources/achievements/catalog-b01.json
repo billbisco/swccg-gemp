@@ -25,8 +25,8 @@
   },
   {
     "id": "the-modal-nodes",
-    "name": "The Modal Nodes",
-    "description": "Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.",
+    "name": "Double Or Nothing",
+    "description": "You win a 'wager'.",
     "points": 3,
     "group": "People",
     "side": "Generic"
