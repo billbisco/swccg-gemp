@@ -1,0 +1,154 @@
+[
+  {
+    "id": "apology-accepted-captain-needa",
+    "name": "Apology Accepted, Captain Needa",
+    "description": "An Imperial is lost to your Report To Lord Vader, to your Vader's 'choke' after a losing battle, or to your Apology Accepted.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "i-take-full-responsibility",
+    "name": "I Take Full Responsibility",
+    "description": "Your Imperial is lost to an opponent's Report To Lord Vader.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-emperors-prize",
+    "name": "The Emperor's Prize",
+    "description": "Your The Emperor's Prize targets an opponent's Luke.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "a-prize-for-the-emperor",
+    "name": "A Prize For The Emperor",
+    "description": "An opponent's The Emperor's Prize targets your Luke.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "now-young-skywalker-you-will-die",
+    "name": "Now, Young Skywalker, You Will Die",
+    "description": "You place an opponent's Luke out of play.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "spoils-of-yavin",
+    "name": "Spoils Of Yavin",
+    "description": "Your Imperial steals Organa's Ceremonial Necklace.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "coming-aunt-beru",
+    "name": "Coming, Aunt Beru",
+    "description": "Your Luke? Luuuuke! makes a Rebel lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "answering-the-call",
+    "name": "Answering The Call",
+    "description": "An opponent's Luke? Luuuuke! makes your Rebel lost.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "im-here-to-rescue-you",
+    "name": "I'm Here To Rescue You",
+    "description": "You release a captive from a Death Star site.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "prisoner-transfer-from-cell-block-1138",
+    "name": "Prisoner Transfer From Cell Block 1138",
+    "description": "An opponent releases a captive from your Death Star site.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "search-your-feelings",
+    "name": "Search Your Feelings",
+    "description": "Your I Am Your Father deploys on an opponent's Luke.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "thats-not-true-thats-impossible",
+    "name": "That's Not True! That's Impossible!",
+    "description": "An opponent's I Am Your Father deploys on your Luke.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "he-will-be-a-jedi-i-promise",
+    "name": "He Will Be A Jedi, I Promise",
+    "description": "Your character takes up the lightsaber of a lost character.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "failure-at-the-cave",
+    "name": "Failure At The Cave",
+    "description": "Your Failure At The Cave suspends an opponent's Jedi Test, or an opponent fails a Jedi Test while your Broken Concentration is on table.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "whats-in-there",
+    "name": "What's In There?",
+    "description": "An opponent's Failure At The Cave suspends your Jedi Test, or you fail a Jedi Test while an opponent's Broken Concentration is on table.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "rigged-to-blow",
+    "name": "Rigged To Blow",
+    "description": "Your Program Trap explodes and makes an opponent's character lost.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "booby-trapped",
+    "name": "Booby-Trapped",
+    "description": "Your character is lost when an opponent's Program Trap explodes.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "good-as-new",
+    "name": "Good As New",
+    "description": "You bring a card back to your hand from your Bacta Tank, Return To Base or Docking And Repair Facilities.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "single-file-to-hide-their-numbers",
+    "name": "Single File, To Hide Their Numbers",
+    "description": "Your Bantha Herd adds a battle destiny.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  }
+]
