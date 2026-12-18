@@ -137,9 +137,15 @@ public class Card1_270 extends AbstractUsedInterrupt {
                                                                                             if (playersTotalDestiny == null && opponentsTotalDestiny == null) {
                                                                                                 gameState.sendMessage("Both players failed due to failed destiny draws");
                                                                                                 gameState.sendMessage("Result: No result");
+                                                                                                AchievementListener failedListener = game.getAchievementListener();
+                                                                                                if (failedListener != null)
+                                                                                                    failedListener.onCardFact(game, opponent, "tallon-roll-failed", self);
                                                                                             } else if (playersTotalDestiny == null) {
                                                                                                 gameState.sendMessage(playerId + "'s total failed due to failed destiny draw");
                                                                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(yourFinalTarget) + " to be lost");
+                                                                                                AchievementListener failedListener = game.getAchievementListener();
+                                                                                                if (failedListener != null)
+                                                                                                    failedListener.onCardFact(game, opponent, "tallon-roll-failed", self);
                                                                                                 action.appendEffect(
                                                                                                         new LoseCardFromTableEffect(action, yourFinalTarget));
                                                                                             } else if (opponentsTotalDestiny == null) {
@@ -160,11 +166,17 @@ public class Card1_270 extends AbstractUsedInterrupt {
                                                                                             }
                                                                                             else if (opponentsTotal > playersTotal) {
                                                                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(yourFinalTarget) + " to be lost");
+                                                                                                AchievementListener failedListener = game.getAchievementListener();
+                                                                                                if (failedListener != null)
+                                                                                                    failedListener.onCardFact(game, opponent, "tallon-roll-failed", self);
                                                                                                 action.appendEffect(
                                                                                                         new LoseCardFromTableEffect(action, yourFinalTarget));
                                                                                             }
                                                                                             else {
                                                                                                 gameState.sendMessage("Result: No result");
+                                                                                                AchievementListener failedListener = game.getAchievementListener();
+                                                                                                if (failedListener != null)
+                                                                                                    failedListener.onCardFact(game, opponent, "tallon-roll-failed", self);
                                                                                             }
                                                                                         }
                                                                                     }
