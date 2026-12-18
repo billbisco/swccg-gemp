@@ -7,6 +7,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.timing.AbstractStandardEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.results.PutCardToHandFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.RemovedCoaxiumCardResult;
@@ -46,12 +47,21 @@ public abstract class TakeOneCardIntoHandFromOffTableEffect extends AbstractStan
             throw new UnsupportedOperationException("TakeOneCardIntoHandFromOffTableEffect should not be used on " + GameUtils.getFullName(_card) + " on table");
 
         GameState gameState = game.getGameState();
+        // Achievements (report only): where the card came from, so a card action taking it from the player's own Used
+        // Pile or Force Pile can be told from a normal draw (a card pile action).
+        Zone fromZone = _card.getZone() == null ? null : GameUtils.getZoneFromZoneTop(_card.getZone());
+        String fromZoneOwner = _card.getZoneOwner();
         gameState.removeCardsFromZone(Collections.singleton(_card));
         _card.setOwner(_playerId);
         gameState.addCardToZone(_card, Zone.HAND, _playerId);
         gameState.sendMessage(_msgText);
         game.getActionsEnvironment().emitEffectResult(
                 new PutCardToHandFromOffTableResult(_action, _playerId, _card));
+
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && (fromZone == Zone.USED_PILE || fromZone == Zone.FORCE_PILE) && _playerId.equals(fromZoneOwner)
+                && (_action.isFromGameText() || _action.isFromPlayingInterrupt()))
+            listener.onCardFact(game, _playerId, "took-into-hand-from-own-pile", _card);
 
         if (Filters.coaxiumCard.accepts(game, _card)) {
             game.getActionsEnvironment().emitEffectResult(

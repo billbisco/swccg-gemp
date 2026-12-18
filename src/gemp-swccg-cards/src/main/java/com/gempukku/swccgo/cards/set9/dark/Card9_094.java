@@ -21,6 +21,8 @@ import com.gempukku.swccgo.logic.modifiers.*;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -83,6 +85,16 @@ public class Card9_094 extends AbstractAdmiralsOrder {
                                                 // Perform result(s)
                                                 action.appendEffect(
                                                         new PlaceAtLocationFromLostPileEffect(action, playerId, justLostCard, selectedCard, false, true));
+                                                action.appendEffect(
+                                                        new PassthruEffect(action) {
+                                                            @Override
+                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                // Achievements (report only).
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null && justLostCard.getZone() != null && justLostCard.getZone().isInPlay())
+                                                                    listener.onCardFact(game, playerId, "starfighter-relocated-to-docking-bay", justLostCard);
+                                                            }
+                                                        });
                                             }
                                         }
                                 );

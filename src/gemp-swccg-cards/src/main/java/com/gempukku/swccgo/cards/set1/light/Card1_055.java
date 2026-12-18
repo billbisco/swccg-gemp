@@ -13,6 +13,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ForfeitCardFromHandEffect;
@@ -68,6 +70,16 @@ public class Card1_055 extends AbstractNormalEffect {
                                 // Perform result(s)
                                 action.appendEffect(
                                         new ForfeitCardFromHandEffect(action, selectedCard));
+                                // Achievements (report only): the card was forfeited from hand.
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null && !Filters.inHand(playerId).accepts(game, selectedCard))
+                                                    listener.onCardFact(game, playerId, "savrip-forfeit", selectedCard);
+                                            }
+                                        });
                             }
                         });
                 return Collections.singletonList(action);

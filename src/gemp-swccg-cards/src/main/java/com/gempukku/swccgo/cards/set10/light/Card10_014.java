@@ -17,6 +17,8 @@ import com.gempukku.swccgo.logic.modifiers.ForceGenerationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmunityToAttritionChangeModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.LinkedList;
@@ -77,8 +79,19 @@ public class Card10_014 extends AbstractAdmiralsOrder {
                                 action.addAnimationGroup(smuggler);
                                 action.setActionMsg("Move " + GameUtils.getCardLink(smuggler) + " using personal landspeed.");
                                 // Perform result(s)
+                                final PhysicalCard movedFrom = smuggler.getAtLocation();
                                 action.appendEffect(
                                         new MoveCardAsRegularMoveEffect(action, playerId, smuggler, false, false, Filters.any));
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                // Achievements (report only).
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null && smuggler.getAtLocation() != null && smuggler.getAtLocation() != movedFrom)
+                                                    listener.onCardFact(game, playerId, "no-questions-asked-move", smuggler);
+                                            }
+                                        });
                             }
                         }
                 );
@@ -99,6 +112,16 @@ public class Card10_014 extends AbstractAdmiralsOrder {
                             protected void cardSelected(final PhysicalCard weapon) {
                                 action.addAnimationGroup(weapon);
                                 action.setActionMsg("Fire " + GameUtils.getCardLink(weapon));
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                // Achievements (report only).
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "no-questions-asked-fire", weapon);
+                                            }
+                                        });
                                 action.appendEffect(
                                         new FireWeaponEffect(action, weapon, false, Filters.canBeTargetedBy(self))
                                 );
