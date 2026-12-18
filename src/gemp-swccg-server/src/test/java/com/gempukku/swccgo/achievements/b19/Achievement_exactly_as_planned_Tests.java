@@ -1,19 +1,18 @@
 package com.gempukku.swccgo.achievements.b19;
 
 import com.gempukku.swccgo.achievements.AchievementCatalog;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 /**
- * Exactly As Planned (exactly-as-planned), Plays group, 3 points, Generic.
- * Catalog wording: "One of your Utinni Effects is completed."
+ * Exactly As Planned (exactly-as-planned), Plays group, 1 point, Generic.
+ * Catalog wording: "You play an Utinni Effect."
  * <p>
- * Light completes Kessel Run; Dark completes Spice Mines Of Kessel (see UtinniTable). A Kessel Run deployed and
- * reached but not yet brought home is not completed.
+ * Bill, 18 Dec 2026: "completed" means resolved, so playing the Utinni Effect onto its target is enough. Light deploys
+ * Kessel Run (not yet brought home); Dark deploys Spice Mines Of Kessel (see UtinniTable). Near miss: Light's Grappling
+ * Hook (2_33), an Immediate Effect, not an Utinni Effect (see ImmediateTable).
  */
 public class Achievement_exactly_as_planned_Tests {
     private static final String ID = "exactly-as-planned";
@@ -23,20 +22,21 @@ public class Achievement_exactly_as_planned_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Exactly As Planned", row.name());
-        assertEquals("One of your Utinni Effects is completed.", row.description());
-        assertEquals(3, row.points());
+        assertEquals("You play an Utinni Effect.", row.description());
+        assertEquals(1, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());
     }
 
     @Test
-    public void ACompletedKesselRunEarnsItForLightOnly() {
+    public void KesselRunDeployedOnHanEarnsItForLightOnly() {
         var scn = UtinniTable.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
         UtinniTable.lightReady(scn);
 
-        UtinniTable.lightCompletesKesselRun(scn, "kesselRun1", true);
+        // Kessel Run lands on Kessel targeting Han; the run itself has not started.
+        UtinniTable.lightDeploysKesselRun(scn, "kesselRun1", true);
 
         awards.AssertEarned(scn.LS, ID);
         assertEquals("Kessel Run", awards.Detail(scn.LS, ID));
@@ -44,7 +44,7 @@ public class Achievement_exactly_as_planned_Tests {
     }
 
     @Test
-    public void ACompletedSpiceMinesOfKesselEarnsItForDarkOnly() {
+    public void SpiceMinesOfKesselPlayedEarnsItForDarkOnly() {
         var scn = UtinniTable.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
@@ -58,17 +58,15 @@ public class Achievement_exactly_as_planned_Tests {
     }
 
     @Test
-    public void AKesselRunOnlyReachedDoesNotEarnIt() {
-        var scn = UtinniTable.table();
+    public void AnImmediateEffectPlayedDoesNotEarnIt() {
+        var scn = ImmediateTable.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        UtinniTable.lightReady(scn);
+        ImmediateTable.darkDeployPhase(scn);
 
-        UtinniTable.lightDeploysKesselRun(scn, "kesselRun1", true);
-        UtinniTable.lightReachesKessel(scn);
-        scn.SkipToPhase(Phase.DRAW);
+        // Dark plays Ommni Box; Light deploys Grappling Hook, an Immediate Effect, and stacks it there.
+        ImmediateTable.darkOmmniBoxHooked(scn, "hook1");
 
-        assertTrue(scn.GetLSCard("kesselRun1").getZone().isInPlay());
         awards.AssertNobodyEarned(ID);
     }
 }

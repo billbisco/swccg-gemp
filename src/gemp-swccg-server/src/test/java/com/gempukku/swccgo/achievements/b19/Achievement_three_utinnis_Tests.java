@@ -7,11 +7,12 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Three Utinnis (three-utinnis), Plays group, 5 points, Generic.
- * Catalog wording: "You complete 3 Utinni Effects in one game."
+ * Three Utinnis (three-utinnis), Plays group, 3 points, Generic.
+ * Catalog wording: "You play 3 Utinni Effects in one game."
  * <p>
- * Light completes three Kessel Runs in turn over six of its turns; Dark completes three Spice Mines Of Kessel over three
- * of its turns (see UtinniTable). The count is per game.
+ * Bill, 18 Dec 2026: "completed" means resolved, so each Utinni Effect played counts. Kessel Run is unique, so Light
+ * plays the next copy only after the last one is done: three Kessel Runs over six of its turns. Dark plays three Spice
+ * Mines Of Kessel over three of its turns (see UtinniTable). The count is per game.
  */
 public class Achievement_three_utinnis_Tests {
     private static final String ID = "three-utinnis";
@@ -21,8 +22,8 @@ public class Achievement_three_utinnis_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Three Utinnis", row.name());
-        assertEquals("You complete 3 Utinni Effects in one game.", row.description());
-        assertEquals(5, row.points());
+        assertEquals("You play 3 Utinni Effects in one game.", row.description());
+        assertEquals(3, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());
     }
@@ -63,7 +64,7 @@ public class Achievement_three_utinnis_Tests {
     }
 
     @Test
-    public void TwoCompletedUtinniEffectsDoNotEarnIt() {
+    public void TwoUtinniEffectsPlayedDoNotEarnIt() {
         var scn = UtinniTable.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);

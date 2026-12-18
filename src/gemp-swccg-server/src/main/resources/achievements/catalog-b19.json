@@ -106,16 +106,16 @@
   {
     "id": "exactly-as-planned",
     "name": "Exactly As Planned",
-    "description": "One of your Utinni Effects is completed.",
-    "points": 3,
+    "description": "You play an Utinni Effect.",
+    "points": 1,
     "group": "Plays",
     "side": "Generic"
   },
   {
     "id": "three-utinnis",
     "name": "Three Utinnis",
-    "description": "You complete 3 Utinni Effects in one game.",
-    "points": 5,
+    "description": "You play 3 Utinni Effects in one game.",
+    "points": 3,
     "group": "Plays",
     "side": "Generic"
   },

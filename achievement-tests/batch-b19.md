@@ -24,8 +24,8 @@ sections 4 (Hand, Reserve Deck, Used Pile and Lost Pile play), 7 (Effects, Defen
 | angle-the-deflector-shield | Angle The Deflector Shield | 5 | Generic | on `PlayCardResult` of a Defensive Shield, the owner's shields in play are counted; 6 | 5 on table + 1 played from Fear Is My Ally / An Unusual Amount Of Fear (both sides), 4 + 1 |
 | full-deflector-shields | Full Deflector Shields | 10 | Generic | same count, 10 | 9 + 1 (both sides; Angle also earned), 8 + 1 |
 | such-quick-reflexes | Such Quick Reflexes | 3 | Generic | `PlayCardResult` (deployed) of an Effect with subtype IMMEDIATE; per-game count 3 | 3 Tentacles on Light's Interrupts (Dark), 3 Grappling Hooks on Dark's Interrupts (Light), 2 |
-| exactly-as-planned | Exactly As Planned | 3 | Generic | existing `UtinniEffectCompletedResult`, the Utinni Effect's owner | Kessel Run (Light), Spice Mines Of Kessel (Dark), Kessel Run reached but not brought home |
-| three-utinnis | Three Utinnis | 5 | Generic | same result, per-game count 3 | 3 Spice Mines over three Dark turns, 3 Kessel Runs over six Light turns, 2 |
+| exactly-as-planned | Exactly As Planned | 1 | Generic | `PlayCardResult` (deployed) of the player's card with subtype Utinni Effect (Bill, 18 Dec 2026: "completed" means resolved) | Kessel Run deployed on Han (Light), Spice Mines Of Kessel (Dark); near miss: Grappling Hook, an Immediate Effect |
+| three-utinnis | Three Utinnis | 3 | Generic | same result, per-game count 3 (each play counts, a copy played again counts again) | 3 Spice Mines over three Dark turns, 3 Kessel Runs over six Light turns, 2 |
 | crude-but-adequate | Crude, But Adequate | 3 | Generic | existing `ConvertLocationResult` whose new location's owner differs from the old location's owner | Dark's Chasm Walkway over Light's, Light's Marketplace over Dark's, a new location (Tatooine) |
 | hold-the-planet | Hold The Planet | 3 | Generic | on `PlayCardResult` of a non-location, non-Effect, non-shield card and on any `MovedResult`, the player's occupied top locations are grouped by system (`getPartOfSystem()`, or the title for the system itself); 5 in one group | 4 Tatooine sites + X-wing to Tatooine (Light), system + 3 sites + Stormtrooper to the 4th site (Dark), 4 Tatooine + Chasm Walkway |
 
@@ -50,11 +50,13 @@ sections 4 (Hand, Reserve Deck, Used Pile and Lost Pile play), 7 (Effects, Defen
   played from hand (GEMP allows it in your control phase), so 6 or 10 shields need no Virtual cards (Bill, 18 Dec 2026;
   an earlier note here wrongly said they did). The rows count shields on table however they got there. Tests play the last
   shield from the Starting Effect and, for Angle The Deflector Shield, from hand.
-- **Exactly As Planned / Three Utinnis**: GEMP records a Utinni Effect as completed for only 9 cards: Death Star Plans,
-  Kessel Run, Our Most Desperate Hour, The First Transport Is Away!, Rycar's Run (all Light), Spice Mines Of Kessel
-  (the only Dark one) and three Virtual cards. Other Utinni Effects (e.g. Organa's Ceremonial Necklace) never report
-  completion, so they cannot earn these rows until their card code records it. Spice Mines Of Kessel completes at once
-  when its targets are already at Kessel; GEMP then offers the next copy only from Dark's next turn.
+- **Exactly As Planned / Three Utinnis** (ruled 18 Dec 2026): Bill: "completed" simply means resolved, i.e. the
+  Utinni Effect is played and lands on its target. Old rows: "One of your Utinni Effects is completed." (3) and "You
+  complete 3 Utinni Effects in one game." (5); GEMP recorded completion for only 9 cards, so most Utinni Effects (e.g.
+  [Organa's Ceremonial Necklace](https://wiki.swccg.com/wiki/Organa's_Ceremonial_Necklace)) could never earn them. New
+  rows: "You play an Utinni Effect." (1) and "You play 3 Utinni Effects in one game." (3), earned when the Utinni
+  Effect is played to table, any of them. Kessel Run is unique, so Light's three need six turns in the test; Spice
+  Mines Of Kessel is offered again only from Dark's next turn.
 - **Here's Where The Fun Begins**: counts an Interrupt played from the player's Lost Pile while their This Place Can Be
   A Little Rough is on table (the fact does not say which card allowed the play).
 - **Beware Of The Dark Side**: General Tagge (221_20, Virtual) is the Dark Side card used in the test; Descent Into The
