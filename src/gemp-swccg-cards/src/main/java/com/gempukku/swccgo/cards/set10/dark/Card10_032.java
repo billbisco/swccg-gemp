@@ -12,6 +12,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.*;
 
@@ -68,8 +70,19 @@ public class Card10_032 extends AbstractAdmiralsOrder {
                                     action.addAnimationGroup(starship);
                                     action.setActionMsg("Have " + GameUtils.getCardLink(starship) + " make a regular move");
                                     // Perform result(s)
+                                    final PhysicalCard movedFrom = starship.getAtLocation();
                                     action.appendEffect(
                                             new MoveCardAsRegularMoveEffect(action, playerId, starship, false, false, Filters.any));
+                                    action.appendEffect(
+                                            new PassthruEffect(action) {
+                                                @Override
+                                                protected void doPlayEffect(SwccgGame game) {
+                                                    // Achievements (report only).
+                                                    AchievementListener listener = game.getAchievementListener();
+                                                    if (listener != null && starship.getAtLocation() != null && starship.getAtLocation() != movedFrom)
+                                                        listener.onCardFact(game, playerId, "black-sun-fleet-move", starship);
+                                                }
+                                            });
                                 }
                             }
                     );

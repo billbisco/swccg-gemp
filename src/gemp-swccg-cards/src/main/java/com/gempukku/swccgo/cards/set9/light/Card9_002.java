@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotDrawMoreThanBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -73,7 +74,15 @@ public class Card9_002 extends AbstractAdmiralsOrder {
                     new OncePerPhaseEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.combat_vehicle, true));
+                    new DeployCardFromReserveDeckEffect(action, Filters.combat_vehicle, true) {
+                        @Override
+                        protected void cardDeployed(PhysicalCard card) {
+                            // Achievements (report only): a combat vehicle deployed from Reserve Deck by this order.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "order-vehicle-deployed", card);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

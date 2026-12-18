@@ -1,0 +1,218 @@
+[
+  {
+    "id": "imperial-admiralty",
+    "name": "Imperial Admiralty",
+    "description": "You have 3 or more admirals on table at once.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "youre-in-command-now-admiral-piett",
+    "name": "You're In Command Now, Admiral Piett",
+    "description": "You win a battle in which your Piett pilots Executor.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ackbars-command",
+    "name": "Ackbar's Command",
+    "description": "You win a battle in which your Admiral Ackbar pilots Home One.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-chimaera",
+    "name": "The Chimaera",
+    "description": "You win a battle in which your Grand Admiral Thrawn pilots a Star Destroyer.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "admirals-command",
+    "name": "Admiral's Command",
+    "description": "Your admiral adds a battle destiny at a system with Imperial Command or Rebel Leadership.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "prepare-for-my-arrival",
+    "name": "Prepare For My Arrival",
+    "description": "You deploy Alert My Star Destroyer! on your admiral, moff or Dark Jedi who just shuttled aboard your Star Destroyer.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "as-clumsy-as-he-is-stupid",
+    "name": "As Clumsy As He Is Stupid",
+    "description": "An opponent's admiral is lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "you-have-failed-me-for-the-last-time",
+    "name": "You Have Failed Me For The Last Time",
+    "description": "Your admiral is lost.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "fleet-orders",
+    "name": "Fleet Orders",
+    "description": "You deploy an Admiral's Order.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "countermanded",
+    "name": "Countermanded",
+    "description": "Your Admiral's Order replaces an opponent's Admiral's Order.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "outflanked",
+    "name": "Outflanked",
+    "description": "An opponent's Admiral's Order makes you lose Force.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "spun-out",
+    "name": "Spun Out",
+    "description": "Your starfighter is lost to an opponent's I'll Try Spinning or The Deflector Shield Is Too Strong.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "nothing-gets-off-the-system",
+    "name": "Nothing Gets Off The System",
+    "description": "Your Capital Support or We're In Attack Position Now makes an opponent lose Force.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "admiral-on-the-bridge",
+    "name": "Admiral On The Bridge",
+    "description": "Your admiral deploys aboard your capital starship for 2 less with Capital Support or We're In Attack Position Now.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "fleet-and-fighters",
+    "name": "Fleet And Fighters",
+    "description": "You win a battle at a system in which you have both a starfighter and a capital starship, while your Combined Fleet Action or Battle Deployment is on table.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "rolling-out",
+    "name": "Rolling Out",
+    "description": "You deploy a combat vehicle from your Reserve Deck with Combined Fleet Action or Battle Deployment.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "concentrate-fire",
+    "name": "Concentrate Fire",
+    "description": "3 or more of your starfighters fire weapons in one battle while your Concentrate All Fire or Fighter Cover is on table.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "second-shot",
+    "name": "Second Shot",
+    "description": "You cancel and redraw your starship weapon destiny with Concentrate All Fire or Fighter Cover, and that weapon hits.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "back-to-the-hangar",
+    "name": "Back To The Hangar",
+    "description": "Your I'll Take The Leader or Fighters Coming In relocates your just-lost starfighter to a related docking bay.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "docking-bay-drain",
+    "name": "Docking Bay Drain",
+    "description": "You Force drain at a docking bay with the +1 from I'll Take The Leader or Fighters Coming In.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "point-blank-range",
+    "name": "Point Blank Range",
+    "description": "You reduce an opponent's capital starship's defense value by 4 with Taking Them With Us or Intensify The Forward Batteries, and your starship weapon hits it in the same battle.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "thats-a-good-trick",
+    "name": "That's A Good Trick",
+    "description": "Your I'll Try Spinning or The Deflector Shield Is Too Strong makes an opponent's starfighter lost.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "oops",
+    "name": "Oops!",
+    "description": "Your I'll Try Spinning or The Deflector Shield Is Too Strong makes your own starfighter lost.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "torpedoes-away",
+    "name": "Torpedoes Away",
+    "description": "Your Let's Go Left or Nothing Can Get Through Our Shield makes an opponent lose 2 Force when your Proton Torpedoes or Droid Starfighter Laser Cannons hit their starship.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "shoot-first",
+    "name": "Shoot First",
+    "description": "Your smuggler hits a character with a blaster fired during your control phase through No Questions Asked.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "smugglers-shortcut",
+    "name": "Smuggler's Shortcut",
+    "description": "Your smuggler makes a regular move with landspeed during your control phase through No Questions Asked.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "black-sun-rising",
+    "name": "Black Sun Rising",
+    "description": "Your [Independent] starship makes a regular move during your control phase through Black Sun Fleet, then wins a battle that turn.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  }
+]
