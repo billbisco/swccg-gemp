@@ -6,6 +6,7 @@ package com.gempukku.swccgo.common;
 public enum Species implements Filterable {
     ABEDNEDO("Abednedo", true),
     ABYSSIN("Abyssin", true),
+    ADVOSZE("Advosze", true),
     ALDERAANIAN("Alderaanian", true),
     AMANIN("Amanin", true),
     ANX("Anx", true),
@@ -71,6 +72,7 @@ public enum Species implements Filterable {
     LEPI("Lepi", true),
     LOBEL("Lobel", true),
     LUTRILLIAN("Lutrillian", true),
+    MAKURTH("Makurth", true),
     MANDALORIAN("Mandalorian", true),
     MIRIALAN("Mirialan", true),
     MON_CALAMARI("Mon Calamari", true),

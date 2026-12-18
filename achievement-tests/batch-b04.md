@@ -25,7 +25,7 @@ loser's participating characters.
 | avenge-the-invasion | Avenge The Invasion | 3 | Light Side | Battle won with an Elom among the winner's characters and an Imperial among the loser's. | 3: catalog; Elom beats a Stormtrooper; near miss: Elom and Rebel Troopers beat a Chevin |
 | efficient-organizers | Efficient Organizers | 3 | Light Side | New card fact `reorder-force-pile` (Shasa Tiel's action, after the examine-and-reorder). | 3: catalog; Shasa Tiel reorders Dark's Force Pile in Dark's control phase; near miss: action available but not used |
 | bo-shuda | His High Exaltedness (was Bo Shuda) | 5 | Dark Side | Board check: the player's Jabba persona at the Audience Chamber, and the player's aliens there (other than that Jabba) of 4 or more species other than Jabba's own (Hutt). | 4: catalog; 4th other species deployed to Jabba's court; near misses: 3 other species + Jabba; 3 other species + a second Hutt (Gardulla) |
-| wretched-hive | Wretched Hive | 3 | Generic | Board check at the site an alien arrives at, if it is titled Tatooine: Cantina or Tatooine: Mos Eisley: the player's aliens there of 4 or more different species. | 5: catalog; Dark earns it (4th species to Dark's Cantina); Light earns it; near misses: a 2nd Rodian (3 species), 4 species at the Marketplace |
+| wretched-hive | Wretched Hive | 3 | Generic | Board check at the site an alien arrives at, if it is titled Tatooine: Cantina or Tatooine: Mos Eisley: the player's aliens there of 4 or more different species. | 9: catalog; Dark earns it (4th species to Dark's Cantina); Light earns it; an Advosze is the 4th species; a Makurth is the 4th species; Advosze and Makurth carry their species; near misses: a 2nd Rodian (3 species), Rodian + Advosze + Makurth + a 2nd Rodian (3 species), 4 species at the Marketplace |
 | he-doesnt-like-you | He Doesn't Like You | 3 | Dark Side | Board check: Ponda Baba at the Audience Chamber, 2 or more other Aqualish of the player on table. | 3: catalog; 2nd Aqualish deployed; near miss: Ponda Baba at the Marketplace |
 | i-have-the-death-sentence-on-twelve-systems | I Have The Death Sentence On Twelve Systems | 3 | Dark Side | Battle won with Ponda Baba and Dr. Evazan (by title, so the combo card counts) among the winner's characters. | 3: catalog; Ponda Baba + Dr. Evazan win; near miss: Ponda Baba + Aqualish win |
 | oota-goota-solo | Oota Goota, Solo? | 3 | Dark Side | When a Rodian is deployed: 3 or more Rodian characters of the player on table. | 3: catalog; 3rd Rodian deployed; near miss: Chevin deployed |
@@ -63,7 +63,7 @@ None.
   C-3PO's title for Jabba in Return of the Jedi. Now: "You have Jabba at the Audience Chamber with your aliens of 4 or more other species there." Jabba's own species (Hutt) is not one of the 4,
   so another Hutt (Gardulla) there adds nothing.
 - **His High Exaltedness, Wretched Hive**: species are read from the printed species line; a character with no species line
-  (e.g. untagged aliens, see the proposal's data note) adds no species.
+  (e.g. untagged aliens, see the proposal's data note) adds no species. Advosze and Makurth have carried their own species (`ADVOSZE`, `MAKURTH`) since 18 Dec 2026.
 - **Head Hunter**: only the Decipher Amanaman and Dannik Jerriko (A New Hope) report victims. The Virtual Dannik
   Jerriko cards do not (not hooked in this batch).
 - **Marksman**: the test uses Weequay Marksman; IG-88 is detected the same way (his own 'assassinate' action) but has

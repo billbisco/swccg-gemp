@@ -332,7 +332,7 @@ Method: for each of the 137 Decipher combo cards, each half's title was searched
 | Scum And Villainy (moisture farmers are one of its groups) | [Owen Lars & Beru Lars](https://wiki.swccg.com/wiki/Owen_Lars_&_•Beru_Lars) (Reflections II) | `Batch05Module.MOISTURE_FARMER` uses persona Owen and title filter Beru. |
 | We'll Need A New One (The Hyperdrive Generator's Gone flips) | [Credits Will Do Fine & We're Leaving](https://wiki.swccg.com/wiki/Credits_Will_Do_Fine_&_We're_Leaving_%28Reflections_Gold%29) (Reflections Gold) | the objective counts cards under `Filters.Credits_Will_Do_Fine`, a title filter, so the combo counts. |
 
-Rows that are only **named** after a combo half but key on something else (no change needed): Charming To The Last, Scum And Villainy, Begin Landing Your Troops, I Have You Now, Your Powers Are Weak, Old Man, I've Got A Problem Here, The Force Is Strong With This One, A Few Maneuvers, It's A Trap!, You Swindled Me!, Maul Strikes, No Match For A Sith, I Know, Help Me, Obi-Wan Kenobi and **Credits Will Do Fine** (that catalog row is "20 or more cards in your Force Pile", nothing to do with the [Credits Will Do Fine](https://wiki.swccg.com/wiki/Credits_Will_Do_Fine) (Coruscant) card; Bill may want it renamed so the name is free for a row about the card).
+Rows that are only **named** after a combo half but key on something else (no change needed): Charming To The Last, Scum And Villainy, Begin Landing Your Troops, I Have You Now, Your Powers Are Weak, Old Man, I've Got A Problem Here, The Force Is Strong With This One, A Few Maneuvers, It's A Trap!, You Swindled Me!, Maul Strikes, No Match For A Sith, I Know, Help Me, Obi-Wan Kenobi. (The row that was named Credits Will Do Fine, "20 or more cards in your Force Pile", had nothing to do with the [Credits Will Do Fine](https://wiki.swccg.com/wiki/Credits_Will_Do_Fine) (Coruscant) card; Bill approved renaming it to **Saving Up** on 18 Dec 2026, keeping the id `credits-will-do-fine`.)
 
 ### B2. New rows that celebrate combo cards
 
@@ -360,7 +360,7 @@ Rows that are only **named** after a combo half but key on something else (no ch
 ## Bill's answers (18 Dec 2026)
 
 1. **Credits:** "I meant credits as the credits printed on Reflections Gold cards." B3 is the answer (Paid In Full, Money Well Spent, plus Big Spender). The B1 combo-card fix shipped anyway (billbisco/swccg-gemp#1027) under the "any card that does the thing counts" rule.
-2. **Credits Will Do Fine:** rename approved; it becomes **Saving Up** (same id), freeing the card title.
+2. **Credits Will Do Fine:** rename approved; it is now **Saving Up** (same id), freeing the card title (done 18 Dec).
 3. **Bluffs, the light side:** approved; new row **Calling Your Bluff**.
 
 ## Rejected ideas

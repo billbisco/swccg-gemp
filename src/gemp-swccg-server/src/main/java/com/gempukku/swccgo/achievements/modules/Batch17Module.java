@@ -48,7 +48,7 @@ public final class Batch17Module implements AchievementListener {
     static final String IMBALANCE = "imbalance";
     static final String FEEL_THE_FORCE = "feel-the-force";
     static final String ENERGY_SURROUNDS = "its-energy-surrounds-us";
-    static final String CREDITS = "credits-will-do-fine";
+    static final String SAVING_UP = "credits-will-do-fine";
     static final String FRESH_SUPPLIES = "fresh-supplies";
     static final String TIBANNA_GAS_MINING = "tibanna-gas-mining";
     static final String HEROES_OF_YAVIN = "the-heroes-of-yavin";
@@ -166,7 +166,7 @@ public final class Batch17Module implements AchievementListener {
             give(player, ENERGY_SURROUNDS, String.valueOf(count));
         int forcePile = game.getGameState().getForcePileSize(player);
         if (forcePile >= 20)
-            give(player, CREDITS, String.valueOf(forcePile));
+            give(player, SAVING_UP, String.valueOf(forcePile));
     }
 
     private void onPlayed(SwccgGame game, PlayCardResult played) {
