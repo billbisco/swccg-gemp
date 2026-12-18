@@ -270,6 +270,9 @@ public class Card4_075 extends AbstractJediTest {
                                 ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
                                 if (totalDestiny == null) {
                                     gameState.sendMessage("Result: Failed due to failed destiny draw");
+                                    // Report only (achievements): the Jedi Test attempt failed.
+                                    if (game.getAchievementListener() != null)
+                                        game.getAchievementListener().onCardFact(game, playerId, "jedi-test-failed", self);
                                     return;
                                 }
 
@@ -286,6 +289,9 @@ public class Card4_075 extends AbstractJediTest {
                                 }
                                 else {
                                     gameState.sendMessage("Result: Failed");
+                                    // Report only (achievements): the Jedi Test attempt failed.
+                                    if (game.getAchievementListener() != null)
+                                        game.getAchievementListener().onCardFact(game, playerId, "jedi-test-failed", self);
                                 }
                             }
                         }
