@@ -66,14 +66,14 @@ public final class Batch01Module implements AchievementListener {
     @Override
     public void onEffectResult(SwccgGame game, EffectResult result) {
         if (result instanceof PlayCardResult played) {
-            if (played.isDeployed() && played.getPlayedCard() != null)
+            if (played.isDeployed() && boardCard(game, played.getPlayedCard()))
                 checkBoard(game, played.getPlayedCard().getOwner());
         }
         else if (result instanceof MovedResult moved) {
             if (moved.isMoveComplete() && moved.getMovedCards() != null) {
                 Set<String> owners = new LinkedHashSet<String>();
                 for (PhysicalCard card : moved.getMovedCards()) {
-                    if (card != null && card.getOwner() != null)
+                    if (boardCard(game, card))
                         owners.add(card.getOwner());
                 }
                 for (String owner : owners)
@@ -228,6 +228,12 @@ public final class Batch01Module implements AchievementListener {
             give(player, GRAND_ARMY, null);
         if (!_given.contains(player + "#" + ENERGY_SHIELD) && fambaaCarriesTwoAtShield(game, player))
             give(player, ENERGY_SHIELD, null);
+    }
+
+    /** Only characters, vehicles (a Fambaa with riders) and Gungan Energy Shield change the board rows. */
+    private static boolean boardCard(SwccgGame game, PhysicalCard card) {
+        return card != null && card.getOwner() != null
+                && (Filters.character.accepts(game, card) || Filters.vehicle.accepts(game, card) || Filters.Gungan_Energy_Shield.accepts(game, card));
     }
 
     /** Your Fambaa with 2 or more characters aboard, at the site of your Gungan Energy Shield. */

@@ -83,7 +83,7 @@ public class Card7_023 extends AbstractAlien {
                             protected void doPlayEffect(SwccgGame game) {
                                 destinyToJam.setJamCard(true);
                                 AchievementListener listener = game.getAchievementListener();
-                                if (listener != null && destinyToJam.getZone() == Zone.STACKED)
+                                if (listener != null && (destinyToJam.getZone() == Zone.STACKED || destinyToJam.getZone() == Zone.STACKED_FACE_DOWN))
                                     listener.onCardFact(game, playerId, "jam", destinyToJam);
                             }
                         }
