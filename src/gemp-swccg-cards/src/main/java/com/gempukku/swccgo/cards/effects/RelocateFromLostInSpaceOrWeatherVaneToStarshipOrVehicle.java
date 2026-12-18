@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -40,6 +41,11 @@ public class RelocateFromLostInSpaceOrWeatherVaneToStarshipOrVehicle extends Abs
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
         PhysicalCard stackedOn = _card.getStackedOn();
         if (Filters.Effect_of_any_Kind.accepts(game, stackedOn)) {
+            // Achievements: a player rescues their own character from Weather Vane. Report only.
+            AchievementListener listener = game.getAchievementListener();
+            if (listener != null && Filters.Weather_Vane.accepts(game, stackedOn)
+                    && _card.getOwner() != null && _card.getOwner().equals(_action.getPerformingPlayer()))
+                listener.onCardFact(game, _action.getPerformingPlayer(), "weather-vane-rescue", _card);
             PhysicalCard location = modifiersQuerying.getLocationThatCardIsAt(gameState, _starshipOrVehicle);
             if (_asPilot) {
                 if (_starshipOrVehicle.getBlueprint().getCardSubtype()== CardSubtype.TRANSPORT)
