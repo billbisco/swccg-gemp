@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set12.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -85,6 +86,10 @@ public class Card12_071 extends AbstractUsedInterrupt {
                                                                                 // Perform result(s)
                                                                                 action.appendEffect(
                                                                                         new DrawCardsIntoHandFromReserveDeckEffect(action, playerId, result));
+                                                                                // Achievements (report only): the number of cards Vote Now! draws.
+                                                                                AchievementListener listener = game.getAchievementListener();
+                                                                                if (listener != null)
+                                                                                    listener.onCardFact(game, playerId, "vote-now-drew|" + result, self);
                                                                             }
                                                                         }
                                                                 )
