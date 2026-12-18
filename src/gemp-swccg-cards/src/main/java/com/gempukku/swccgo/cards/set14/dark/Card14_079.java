@@ -25,7 +25,9 @@ import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromOffTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 
 import java.util.Collections;
@@ -98,6 +100,16 @@ public class Card14_079 extends AbstractDarkJediMaster {
             // Perform result(s)
             action.appendEffect(
                     new AddBattleDestinyEffect(action, 1));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Darth Sidious added a battle destiny in a battle his Neimoidian is in.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "sidious-destiny", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

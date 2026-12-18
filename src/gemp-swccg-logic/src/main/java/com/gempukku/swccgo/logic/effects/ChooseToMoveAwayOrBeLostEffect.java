@@ -43,6 +43,11 @@ public class ChooseToMoveAwayOrBeLostEffect extends AbstractSubActionEffect {
 
         final SubAction subAction = new SubAction(_action);
 
+        // Achievements only: the performing player made this card move away or be lost.
+        com.gempukku.swccgo.logic.timing.AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, _action.getPerformingPlayer(), "taken-out-of-battle", _cardToMoveAway);
+
         // Check if there is a valid move away action
         final Action moveAwayAction = _cardToMoveAway.getBlueprint().getMoveAwayAction(_cardToMoveAway.getOwner(), game, _cardToMoveAway, _forFree, 0, false, Filters.any);
         if (moveAwayAction != null) {

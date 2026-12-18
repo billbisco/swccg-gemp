@@ -1,0 +1,170 @@
+[
+  {
+    "id": "prepare-your-troops",
+    "name": "Prepare Your Troops",
+    "description": "Your Imperial Command or Rebel Leadership helps your general in a battle at a site, and you win that battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "well-earned-command",
+    "name": "Well-earned Command",
+    "description": "You win a battle at a site with Well-earned Command on your participating general or commander.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-chain-of-command",
+    "name": "The Chain Of Command",
+    "description": "You have 3 or more admirals and generals on table at once.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "prepare-for-ground-assault",
+    "name": "Prepare For Ground Assault",
+    "description": "You have a general, a vehicle and a trooper at the same site at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "sentry-duty",
+    "name": "Sentry Duty",
+    "description": "You have a sentry Effect on table together with the character who doubles it: Hoth Sentry with General McQuarrie on Hoth, Death Star Sentry with Corporal Grenwick on Death Star, or Yavin Sentry with Grondorn Muse on Yavin 4.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "combined-operations",
+    "name": "Combined Operations",
+    "description": "You win a battle at a site related to a system you occupy while your Battle Deployment or Combined Fleet Action is on table.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "send-a-detachment-down",
+    "name": "Send A Detachment Down",
+    "description": "You win a battle at a site with 5 or more of your troopers.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "trooper-charge",
+    "name": "Trooper Charge",
+    "description": "Your trooper makes a charge with Trooper Charge, and you win that battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "weve-been-ambushed",
+    "name": "We've Been Ambushed",
+    "description": "You play Counter Surprise Assault or Surprise Counter Assault to cancel an opponent's Force drain.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "reinforcements",
+    "name": "Reinforcements",
+    "description": "You retrieve 2 or more cards with Imperial Reinforcements or Rebel Reinforcements.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "counterattack",
+    "name": "Counterattack",
+    "description": "You play Counterattack or Here We Go Again.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "close-the-blast-doors",
+    "name": "Close The Blast Doors!",
+    "description": "Your Full Scale Alert blocks an opponent's movement for the rest of the turn.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "concentrate-all-fire",
+    "name": "Concentrate All Fire",
+    "description": "Your artillery weapon hits or crashes a vehicle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "prepare-to-open-shield",
+    "name": "Prepare To Open Shield",
+    "description": "Your Planet Defender Ion Cannon hits a capital starship.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-first-transport-is-away",
+    "name": "The First Transport Is Away!",
+    "description": "Your Medium Transport reaches The First Transport Is Away! and you retrieve Force.",
+    "points": 5,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "repeating-fire",
+    "name": "Repeating Fire",
+    "description": "Your Medium Repeating Blaster Cannon hits 2 characters with one shot.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "minefield",
+    "name": "Minefield",
+    "description": "Your mine makes an opponent's character, vehicle or starship lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "booma",
+    "name": "Booma",
+    "description": "Your Booma makes an opponent's character or vehicle lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "fire-at-will",
+    "name": "Fire At Will",
+    "description": "You deploy a weapon during a battle.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "pinned-down",
+    "name": "Pinned Down",
+    "description": "Your Outflank or Firefight adds a battle destiny, and you win that battle.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "energy-shell",
+    "name": "Energy Shell",
+    "description": "Your Energy Shell Launchers hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  }
+]
