@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -141,6 +142,10 @@ public class UseForceEffect extends AbstractSubActionEffect {
                         if (opponentUsedCount > 0) {
                             String cardsUsedForMsg = game.getGameState().isUsedPilesTurnedOver() ? " - " + GameUtils.getAppendedNames(cardsUsedAsForceByOpponent) : "";
                             game.getGameState().sendMessage(_playerId + " uses " + opponentUsedCount + " of " + game.getOpponent(_playerId) + "'s Force" + cardsUsedForMsg);
+                            // Achievements: a player just used Force from the opponent's Force Pile (Beggar, If The Trace Was Correct...).
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onFact(game, _playerId, "used-opponents-force|" + opponentUsedCount);
                         }
                         if (playerUsedCount > 0) {
                             String cardsUsedForMsg = game.getGameState().isUsedPilesTurnedOver() ? " - " + GameUtils.getAppendedNames(cardsUsedAsForceByPlayer) : "";
