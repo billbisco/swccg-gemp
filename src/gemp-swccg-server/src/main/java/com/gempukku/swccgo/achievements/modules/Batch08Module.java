@@ -118,12 +118,25 @@ public final class Batch08Module implements AchievementListener {
         }
         if (played.isAsReact() && Filters.AT_ST.accepts(game, card) && reactsToBattleOrDrain(game, card.getAtLocation()))
             give(card.getOwner(), SCOUT_WALKERS, card.getTitle());
-        if (Filters.T_47.accepts(game, card))
+        if (Filters.T_47.accepts(game, card)) {
             noteKeepTight(game, card.getOwner());
-        if (Filters.T_47.accepts(game, card) || Filters.character.accepts(game, card))
             noteRogueSquadron(game, card.getOwner());
-        if (Filters.speeder_bike.accepts(game, card) || Filters.biker_scout.accepts(game, card))
+        }
+        else if (Filters.speeder_bike.accepts(game, card))
             noteBikerScouts(game, card.getOwner());
+        else
+            notePilotAboard(game, card);
+    }
+
+    /** A character deployed or moved aboard a T-47 or a speeder bike can complete a piloted group. */
+    private void notePilotAboard(SwccgGame game, PhysicalCard card) {
+        PhysicalCard vehicle = card.getAttachedTo();
+        if (vehicle == null || !Filters.character.accepts(game, card))
+            return;
+        if (Filters.T_47.accepts(game, vehicle))
+            noteRogueSquadron(game, vehicle.getOwner());
+        else if (Filters.speeder_bike.accepts(game, vehicle) && Filters.biker_scout.accepts(game, card))
+            noteBikerScouts(game, vehicle.getOwner());
     }
 
     private void onMoved(SwccgGame game, MovedResult moved) {
@@ -137,11 +150,7 @@ public final class Batch08Module implements AchievementListener {
                 noteWalkerGarrison(game, card.getOwner());
             if (moved.isReact() && Filters.AT_ST.accepts(game, card) && reactsToBattleOrDrain(game, moved.getMovedTo()))
                 give(card.getOwner(), SCOUT_WALKERS, card.getTitle());
-            if (Filters.character.accepts(game, card)) {
-                // A pilot boarding (embark, ship-to-vehicle transfer) can complete a piloted group.
-                noteRogueSquadron(game, card.getOwner());
-                noteBikerScouts(game, card.getOwner());
-            }
+            notePilotAboard(game, card);
         }
     }
 
