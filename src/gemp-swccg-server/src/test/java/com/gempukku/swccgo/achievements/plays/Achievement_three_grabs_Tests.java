@@ -7,8 +7,8 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Three Grabs (three-grabs), Plays group, 3 points.
- * Catalog wording: "You grab 3 cards in one game."
+ * Grabber (three-grabs; renamed from Three Grabs, Bill 17 Dec 2026), Plays group, 3 points.
+ * Catalog wording: "You grab 3 or more cards in one game."
  * <p>
  * Dark's There'll Be Hell To Pay grabs Light's first The Bith Shuffle, then stacks the next ones Light plays
  * (see {@link Grabs}). Counts are at least: the third grab reports it.
@@ -20,8 +20,8 @@ public class Achievement_three_grabs_Tests {
     public void ThreeGrabsCatalogRowIsCorrect() {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
-        assertEquals("Three Grabs", row.name());
-        assertEquals("You grab 3 cards in one game.", row.description());
+        assertEquals("Grabber", row.name());
+        assertEquals("You grab 3 or more cards in one game.", row.description());
         assertEquals(3, row.points());
         assertEquals("Plays", row.group());
         assertEquals("Generic", row.side());

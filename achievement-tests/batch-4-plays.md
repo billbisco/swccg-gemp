@@ -39,7 +39,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`PlaysGrou
 | 23 | `full-response` (5) **Full Response** | You react to one battle with 3 or more cards. |  | Done. Three Wolfmen react to one battle (near miss 2). |
 | 24 | `grabbed` (1) **Grabbed** | You grab a card. |  | Done. There'll Be Hell To Pay grabs The Bith Shuffle. |
 | 25 | `grabbed-from-you` (1) **Grabbed From You** | An opponent grabs one of your cards. |  | Done. Code fix: the grab fact now carries the grabbed card, so Grabbed From You goes to the card's owner (it went to the grabber's opponent even when Dark grabbed its own Interrupt). |
-| 26 | `three-grabs` (3) **Three Grabs** | You grab 3 cards in one game. |  | Done. First grab by deploying Hell To Pay, next two stacked by its required trigger. |
+| 26 | `three-grabs` (3) **Grabber** | You grab 3 or more cards in one game. (renamed from Three Grabs, Bill 17 Dec) |  | Done. First grab by deploying Hell To Pay, next two stacked by its required trigger. |
 | 27 | `stolen` (3) **Stolen** | You take a card from the other side of the Force. |  | Done. Weapon Levitation: Vader steals Han's Blaster. |
 | 28 | `taken` (1) **Taken** | An opponent takes one of your cards to their side. |  | Done. |
 | 29 | `three-down` (3) **Three Down** | You have 3 face-down cards on characters and sites at the same time. |  | Done. Hem Dazon, one card per Dark deploy phase. Code fix: stacked cards are not in the in-play list, so the face-down count was always 0; it now counts the cards stacked on each character and location. |
