@@ -21,8 +21,10 @@ import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -80,8 +82,22 @@ public class Card7_034 extends AbstractAlien {
                                                     final PhysicalCard character = targetingAction.getPrimaryTargetCard(targetGroupId);
 
                                                     // Perform result(s)
+                                                    final PhysicalCard siteBefore = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), character);
                                                     action.appendEffect(
                                                             new ChooseToMoveAwayOrBeLostEffect(action, game.getOpponent(playerId), character, true));
+                                                    action.appendEffect(
+                                                            new PassthruEffect(action) {
+                                                                @Override
+                                                                protected void doPlayEffect(SwccgGame game) {
+                                                                    // Achievements only: report the character moved away or was lost.
+                                                                    AchievementListener listener = game.getAchievementListener();
+                                                                    if (listener == null || character == null)
+                                                                        return;
+                                                                    PhysicalCard siteNow = character.getZone().isInPlay() ? game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), character) : null;
+                                                                    if (siteNow == null || siteNow != siteBefore)
+                                                                        listener.onCardFact(game, playerId, "bouncer", character);
+                                                                }
+                                                            });
                                                 }
                                             });
                                 }

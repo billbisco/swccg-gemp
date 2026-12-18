@@ -35,6 +35,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotPlayUnlessImmuneToSpecificTitle
 import com.gempukku.swccgo.logic.modifiers.LegacyMayPlayInterruptAsModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -341,6 +342,7 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
             PhysicalCard forceDrainLocation = game.getGameState().getForceDrainLocation();
             if (forceDrainLocation != null
                     && game.getModifiersQuerying().mayPlayInterruptToCancelForceDrain(game.getGameState(), self, forceDrainLocation)) {
+                final List<PhysicalCard> grantedBy = cardsGrantingDrainCancel(game, self, forceDrainLocation);
 
                 CardSubtype subtype = game.getModifiersQuerying().getInterruptType(game.getGameState(), self);
 
@@ -356,7 +358,7 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
                                 protected void performActionResults(Action targetingAction) {
                                     // Perform result(s)
                                     action.appendEffect(
-                                            new CancelForceDrainEffect(action));
+                                            cancelForceDrainReportingGrant(action, playerId, grantedBy));
                                 }
                             }
                     );
@@ -376,7 +378,7 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
                                 protected void performActionResults(Action targetingAction) {
                                     // Perform result(s)
                                     action.appendEffect(
-                                            new CancelForceDrainEffect(action));
+                                            cancelForceDrainReportingGrant(action, playerId, grantedBy));
                                 }
                             }
                     );
@@ -388,6 +390,41 @@ public abstract class AbstractInterrupt extends AbstractSwccgCardBlueprint {
         removeDueToMayNotBePlayedUnlessImmuneToSpecificTitleModifierPlayCardAction(game, self, actions);
 
         return actions;
+    }
+
+    /**
+     * The cards whose game text lets this Interrupt be played to cancel a Force drain at the location (Max Rebo's
+     * Bith Shuffle, Sy Snootles' Ommni Box). Read only for achievements.
+     */
+    private static List<PhysicalCard> cardsGrantingDrainCancel(SwccgGame game, PhysicalCard self, PhysicalCard location) {
+        List<PhysicalCard> sources = new LinkedList<PhysicalCard>();
+        if (game.getAchievementListener() == null)
+            return sources;
+        for (Modifier modifier : game.getModifiersQuerying().getModifiersAffectingCard(game.getGameState(), ModifierType.MAY_PLAY_TO_CANCEL_FORCE_DRAIN, self)) {
+            PhysicalCard source = modifier.getSource(game.getGameState());
+            if (source != null && modifier.isAffectedTarget(game.getGameState(), game.getModifiersQuerying(), location))
+                sources.add(source);
+        }
+        return sources;
+    }
+
+    /**
+     * Cancels the Force drain like {@link CancelForceDrainEffect}; once it is canceled, tells the achievement listener
+     * which cards' game text allowed it ("drain-canceled-by"). Report only: it does not change the game.
+     */
+    private static CancelForceDrainEffect cancelForceDrainReportingGrant(Action action, final String playerId, final List<PhysicalCard> grantedBy) {
+        return new CancelForceDrainEffect(action) {
+            @Override
+            protected FullEffectResult playEffectReturningResult(SwccgGame game) {
+                FullEffectResult result = super.playEffectReturningResult(game);
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null && result.isCarriedOut()) {
+                    for (PhysicalCard source : grantedBy)
+                        listener.onCardFact(game, playerId, "drain-canceled-by", source);
+                }
+                return result;
+            }
+        };
     }
 
     /**
