@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -21,8 +22,10 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardsIntoUsedPileFromUsedPileEffect;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -93,6 +96,8 @@ public class Card1_275 extends AbstractLostInterrupt {
                                                                                                 gameState.sendMessage(playerId + " chooses to steal vehicles, weapons, and devices found");
                                                                                                 action.appendEffect(
                                                                                                         new StealCardsIntoUsedPileFromUsedPileEffect(action, playerId, Filters.in(cardsFound)));
+                                                                                                action.appendEffect(
+                                                                                                        reportScavenged(action, playerId, opponent, cardsFound));
                                                                                             }
 
                                                                                             @Override
@@ -100,6 +105,8 @@ public class Card1_275 extends AbstractLostInterrupt {
                                                                                                 gameState.sendMessage(playerId + " chooses to not steal vehicles, weapons, and devices found");
                                                                                                 action.appendEffect(
                                                                                                         new PutCardsFromUsedPileInLostPileEffect(action, opponent, Filters.in(cardsFound)));
+                                                                                                action.appendEffect(
+                                                                                                        reportScavenged(action, playerId, opponent, cardsFound));
                                                                                             }
                                                                                         }
                                                                                 )
@@ -108,6 +115,8 @@ public class Card1_275 extends AbstractLostInterrupt {
                                                                     else {
                                                                         action.appendEffect(
                                                                                 new PutCardsFromUsedPileInLostPileEffect(action, opponent, Filters.in(cardsFound)));
+                                                                        action.appendEffect(
+                                                                                reportScavenged(action, playerId, opponent, cardsFound));
                                                                     }
                                                                 }
                                                             }
@@ -126,5 +135,28 @@ public class Card1_275 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Report only (achievements): after the cards found are made lost or stolen, tells the achievement listener how
+     * many of them ended up in the opponent's Lost Pile or the player's Used Pile ("scavenged|n").
+     */
+    private static PassthruEffect reportScavenged(Action action, final String playerId, final String opponent, final Collection<PhysicalCard> cardsFound) {
+        return new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener == null)
+                    return;
+                int count = 0;
+                for (PhysicalCard card : cardsFound) {
+                    Zone zone = card.getZone();
+                    if (((zone == Zone.LOST_PILE || zone == Zone.TOP_OF_LOST_PILE) && opponent.equals(card.getZoneOwner()))
+                            || ((zone == Zone.USED_PILE || zone == Zone.TOP_OF_USED_PILE) && playerId.equals(card.getZoneOwner())))
+                        count++;
+                }
+                listener.onCardFact(game, playerId, "scavenged|" + count, action.getActionSource());
+            }
+        };
     }
 }
