@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.dark;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -74,6 +75,10 @@ public class Card1_246 extends AbstractLostInterrupt {
                                                                 new MayNotMoveModifier(self, Filters.and(Filters.opponents(self),
                                                                         Filters.not(Filters.or(Filters.smuggler, Filters.and(Filters.starship, Filters.hasAboard(self, Filters.smuggler)))))),
                                                                 "Blocks opponent's movement (except for smugglers and the starships they are aboard)"));
+                                                // Achievements: Full Scale Alert succeeded. Report only.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "full-scale-alert", self);
                                             }
                                             else {
                                                 gameState.sendMessage("Result: Failed");
