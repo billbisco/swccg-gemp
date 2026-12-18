@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.achievements.b17;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -26,6 +27,12 @@ import static org.junit.Assert.assertEquals;
  *   may retrieve that amount from your Lost Pile if you now draw destiny &gt; chosen number." Sense (1_267, Dark Used
  *   Interrupt): "Cancel one Interrupt ... by drawing a destiny &lt; ability of your highest-ability character on
  *   table." Darth Vader (1_168) has ability 6.</li>
+ *   <li>The combo card Sense &amp; Uncertain Is The Future (10_46, Dark, Reflections II): its USED half is Sense.
+ *   Alter &amp; Collateral Damage (V) (214_1, Dark, Virtual Set 14), LOST: "Target an Effect, Political Effect, or Utinni
+ *   Effect, and one of your characters on table. Draw destiny. If destiny &lt; character's ability, target Effect is
+ *   canceled." (The Reflections II Alter &amp; Collateral Damage, 10_30, targets only a normal Effect in GEMP.) Kessel Run (1_52, Light Utinni
+ *   Effect: "Deploy on Kessel. Target one of your smugglers at another system. ... 'retrieve' X Lost Force") is deployed
+ *   on Kessel (1_126) targeting Han Solo (1_11, a smuggler) piloting Luminous (9_77) at Light's system.</li>
  * </ul>
  * Every retrieval destiny is prepared as 0, so "destiny &lt; X" always succeeds.
  */
@@ -46,6 +53,10 @@ final class RetrievalTable {
                     put("aimHigh", "13_4");
                     put("edge", "1_101");
                     put("luke", "1_19");
+                    put("kesselRun", "1_52");
+                    put("kessel", "1_126");
+                    put("luminous", "9_77");
+                    put("han", "1_11");
                     for (int i = 1; i <= 5; i++)
                         put("xwing" + i, "1_146");
                 }},
@@ -56,6 +67,8 @@ final class RetrievalTable {
                     put("imbalance", "4_144");
                     put("fear", "4_141");
                     put("sense", "1_267");
+                    put("senseCombo", "10_46");
+                    put("alterCombo", "214_1");
                     put("vader", "1_168");
                     for (int i = 1; i <= 5; i++)
                         put("tie" + i, "1_304");
@@ -231,6 +244,11 @@ final class RetrievalTable {
      * with Sense on Vader and draws 1 (&lt; 6): On The Edge is canceled before it retrieves. Skips to Light's control phase.
      */
     static void senseCancelsOnTheEdge(VirtualTableScenario scn) {
+        senseCancelsOnTheEdge(scn, "sense");
+    }
+
+    /** {@link #senseCancelsOnTheEdge(VirtualTableScenario)} with Dark's {@code senseKey} (Sense or Sense &amp; Uncertain Is The Future) in hand. */
+    static void senseCancelsOnTheEdge(VirtualTableScenario scn, String senseKey) {
         var luke = scn.GetLSCard("luke");
         var vader = scn.GetDSCard("vader");
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), luke, vader);
@@ -245,12 +263,48 @@ final class RetrievalTable {
         scn.LSDecided(1);
         scn.PassResponses("Use 1 Force");
         scn.DSExpectDecision("Playing");
-        scn.DSPlayCard(scn.GetDSCard("sense"));
+        scn.DSPlayCard(scn.GetDSCard(senseKey));
         scn.DSExpectDecision("Choose a highest-ability character");
         scn.DSChooseCard(vader);
         scn.PassAllResponsesUntil("Choose Control action");
         // Nothing retrieved; the canceled On The Edge is the one new card in Light's Lost Pile.
         assertEquals(lost + 1, scn.GetLSLostPileCount());
+    }
+
+    /**
+     * Light deploys Kessel Run on Kessel, targeting Han Solo aboard Luminous at Light's system. Dark answers in the same
+     * deploy phase with {@code alterKey} on Kessel Run and Vader (ability 6, at Dark's site), drawing 1 (&lt; 6): Kessel
+     * Run is canceled. Call after {@link #setUp}; it puts Kessel Run and {@code alterKey} in the players' hands itself.
+     */
+    static void alterCancelsKesselRun(VirtualTableScenario scn, String alterKey) {
+        var kesselRun = scn.GetLSCard("kesselRun");
+        var kessel = scn.GetLSCard("kessel");
+        var luminous = scn.GetLSCard("luminous");
+        var han = scn.GetLSCard("han");
+        var vader = scn.GetDSCard("vader");
+        scn.MoveLocationToTable(kessel);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luminous);
+        scn.BoardAsPilot(luminous, han);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
+        scn.MoveCardsToLSHand(kesselRun);
+        scn.MoveCardsToDSHand(scn.GetDSCard(alterKey));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSActivateForceCheat(2);
+
+        scn.LSDeployCard(kesselRun);
+        scn.LSChooseCard(kessel);
+        scn.LSChooseCard(han);
+        scn.PassAllResponses();
+        assertEquals(kessel, kesselRun.getAttachedTo());
+
+        scn.PrepareDSDestiny(1);
+        scn.DSPlayCard(scn.GetDSCard(alterKey));
+        scn.DSChooseCard(kesselRun);
+        scn.DSChooseCard(vader);
+        scn.PassAllResponses();
+        // Destiny 1 < Vader's ability 6.
+        // A canceled card goes to its owner's Lost Pile, on top.
+        assertEquals(Zone.TOP_OF_LOST_PILE, kesselRun.getZone());
     }
 
     private static void lightPlays(VirtualTableScenario scn, PhysicalCardImpl interrupt, PhysicalCardImpl target) {

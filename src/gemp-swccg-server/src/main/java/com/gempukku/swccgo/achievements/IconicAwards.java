@@ -98,7 +98,7 @@ public final class IconicAwards {
     private static final String BRAVO_FIGHTER = "Bravo Fighter";
     private static final String COMMENCE_PRIMARY_IGNITION = "Commence Primary Ignition";
     private static final String DEACTIVATE_THE_SHIELD_GENERATOR = "Deactivate The Shield Generator";
-    private static final String STRANGLE_CARD = "Strangle";
+    static final String STRANGLE_CARD = "Strangle";
     private static final String RANCOR = "Rancor";
     private static final String SARLACC = "Sarlacc";
     private static final String OBI_WAN = "Obi-Wan";

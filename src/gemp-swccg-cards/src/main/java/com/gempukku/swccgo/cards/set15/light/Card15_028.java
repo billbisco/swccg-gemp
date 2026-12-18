@@ -25,6 +25,8 @@ import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.TotalWeaponDestinyModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -65,6 +67,8 @@ public class Card15_028 extends AbstractNormalEffect {
                 // Perform result(s)
                 action.appendEffect(
                         new AddBattleDestinyEffect(action, 1));
+                action.appendEffect(
+                        achievementFact(action, playerId, self));
                 actions.add(action);
             }
             if (GameConditions.canAddDestinyDrawsToPower(game, playerId)) {
@@ -83,12 +87,27 @@ public class Card15_028 extends AbstractNormalEffect {
                             new AddBattleDestinyEffect(action, 1));
                     action.appendEffect(
                             new AddDestinyToTotalPowerEffect(action, 1));
+                    action.appendEffect(
+                            achievementFact(action, playerId, self));
                     actions.add(action);
                 }
             }
         }
         return actions;
     }
+
+    /** Achievements: your scout added a battle destiny with Close Air Support (this card's Close Air Support half). Reports only. */
+    private static PassthruEffect achievementFact(TopLevelGameTextAction action, final String playerId, final PhysicalCard self) {
+        return new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null)
+                    listener.onCardFact(game, playerId, "close-air-support", self);
+            }
+        };
+    }
+
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();

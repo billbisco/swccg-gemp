@@ -85,4 +85,33 @@ public class Achievement_your_sad_devotion_Tests {
         awards.AssertNobodyEarned(ID);
         awards.AssertNobodyEarned(INVERSE);
     }
+
+    @Test
+    public void SenseAndUncertainIsTheFutureCancelingOnTheEdgeEarnsItForDarkOnly() {
+        // Sense & Uncertain Is The Future is a combo card: its USED half is Sense.
+        var scn = RetrievalTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        RetrievalTable.setUp(scn);
+        scn.MoveCardsToDSHand(scn.GetDSCard("senseCombo"));
+        RetrievalTable.senseCancelsOnTheEdge(scn, "senseCombo");
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertEarned(scn.LS, INVERSE);
+    }
+
+    @Test
+    public void AlterAndCollateralDamageVCancelingKesselRunEarnsItForDarkOnly() {
+        // Alter & Collateral Damage (V) is a combo card: its LOST half is Alter. Kessel Run is a Utinni Effect that retrieves Force.
+        var scn = RetrievalTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        RetrievalTable.setUp(scn);
+        RetrievalTable.alterCancelsKesselRun(scn, "alterCombo");
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertEarned(scn.LS, INVERSE);
+    }
 }

@@ -44,6 +44,7 @@ public class Achievement_you_will_be_destroyed_Tests {
                     put("emperor", "9_109");
                     put("janus", "9_110");
                     put("lightning", "9_136");
+                    put("lightningCombo", "15_242"); // Force Lightning & Rise, My Friend
                 }},
                 10,
                 10,
@@ -59,8 +60,13 @@ public class Achievement_you_will_be_destroyed_Tests {
 
     /** The Emperor, Janus and the trooper at Dark's Marketplace, Force Lightning in hand, Dark's deploy phase. */
     private static void ready(VirtualTableScenario scn) {
+        ready(scn, "lightning");
+    }
+
+    /** The same with {@code lightningKey} in hand: Force Lightning or the combo card Force Lightning &amp; Rise, My Friend. */
+    private static void ready(VirtualTableScenario scn, String lightningKey) {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("emperor"), scn.GetDSCard("janus"), scn.GetLSCard("trooper"));
-        scn.MoveCardsToDSHand(scn.GetDSCard("lightning"));
+        scn.MoveCardsToDSHand(scn.GetDSCard(lightningKey));
         scn.SkipToPhase(Phase.DEPLOY);
     }
 
@@ -73,8 +79,13 @@ public class Achievement_you_will_be_destroyed_Tests {
 
     /** LOST: the Emperor loses immunity and is defense value -2; destiny + 1 &gt; target's defense value makes it lost. */
     private static void lostOn(VirtualTableScenario scn, PhysicalCardImpl target, int destiny) {
+        lostOn(scn, "lightning", target, destiny);
+    }
+
+    /** The same, played with {@code lightningKey}. */
+    private static void lostOn(VirtualTableScenario scn, String lightningKey, PhysicalCardImpl target, int destiny) {
         scn.PrepareDSDestiny(destiny);
-        scn.DSPlayCard(scn.GetDSCard("lightning"), "LOST");
+        scn.DSPlayCard(scn.GetDSCard(lightningKey), "LOST");
         scn.DSChooseCard(scn.GetDSCard("emperor"));
         scn.DSChooseCard(target);
         scn.PassAllResponses();
@@ -121,5 +132,21 @@ public class Achievement_you_will_be_destroyed_Tests {
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("janus"));
 
         awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void ForceLightningAndRiseMyFriendLosesTheTrooperAndEarnsItForDarkOnly() {
+        // The combo card's first half is Force Lightning, with the same text.
+        var scn = table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        ready(scn, "lightningCombo");
+
+        // Destiny 1 + 1 = 2 > defense value 1: lost.
+        lostOn(scn, "lightningCombo", scn.GetLSCard("trooper"), 1);
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }

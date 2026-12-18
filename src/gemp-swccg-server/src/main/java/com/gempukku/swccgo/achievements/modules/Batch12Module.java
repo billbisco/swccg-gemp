@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.modules;
 
+import com.gempukku.swccgo.achievements.AchievementTitles;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.filters.Filter;
@@ -261,7 +262,7 @@ public final class Batch12Module implements AchievementListener {
     private void onRetrieved(SwccgGame game, RetrieveForceResult retrieved) {
         PhysicalCard source = retrieved.getSourceCard();
         PhysicalCard card = retrieved.getMostRecentCardRetrieved();
-        if (source == null || card == null || !"Koensayr Manufacturing".equals(source.getTitle()) || !game.getLightPlayer().equals(source.getOwner()))
+        if (source == null || card == null || !AchievementTitles.hasTitle(source, "Koensayr Manufacturing") || !game.getLightPlayer().equals(source.getOwner()))
             return;
         if (Filters.Y_wing.accepts(game, card))
             give(source.getOwner(), KOENSAYR_LINE);

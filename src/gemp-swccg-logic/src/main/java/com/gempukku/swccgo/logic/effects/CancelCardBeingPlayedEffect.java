@@ -17,6 +17,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Creates an effect that cancels a card being played/deployed.
@@ -75,7 +76,8 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
                                 // Achievements only: a Lateral Damage being played was canceled (report only).
                                 if (listener != null && Title.Lateral_Damage.equals(cardToCancel.getTitle()))
                                     listener.onCardFact(game, actionSource.getOwner(), "lateral-damage-canceled", actionSource);
-                                String sourceTitle = actionSource.getTitle();
+                                // A combo card (e.g. Sense & Recoil In Fear) reports the half that canceled.
+                                String sourceTitle = senseOrAlterHalf(actionSource);
                                 CardCategory canceled = cardToCancel.getBlueprint() == null ? null : cardToCancel.getBlueprint().getCardCategory();
                                 if (listener != null && (Title.Sense.equals(sourceTitle) || Title.Alter.equals(sourceTitle))
                                         && (canceled == CardCategory.INTERRUPT || canceled == CardCategory.EFFECT)) {
@@ -120,6 +122,16 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
     @Override
     protected boolean wasActionCarriedOut() {
         return true;
+    }
+
+    /** "Sense" or "Alter" when the card carries that title (also as a combo half), else its own title. Achievements only. */
+    private static String senseOrAlterHalf(PhysicalCard card) {
+        List<String> titles = card.getTitles();
+        if (Title.Sense.equals(card.getTitle()) || (titles != null && titles.contains(Title.Sense)))
+            return Title.Sense;
+        if (Title.Alter.equals(card.getTitle()) || (titles != null && titles.contains(Title.Alter)))
+            return Title.Alter;
+        return card.getTitle();
     }
 }
 

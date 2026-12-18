@@ -51,4 +51,18 @@ public class Achievement_strong_influence_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void AlterAndFriendlyFireAlteringPresenceOfTheForceEarnsItForLightOnly() {
+        // Alter & Friendly Fire is a combo card: its USED half is Alter.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightAltersPresence(scn, "altercombo", 2);
+        SenseAlter.assertCanceled(scn.GetDSCard("presence"));
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }

@@ -53,4 +53,18 @@ public class Achievement_i_sense_something_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void SenseAndRecoilInFearSensingScanningCrewEarnsItForLightOnly() {
+        // Sense & Recoil In Fear is a combo card: its USED half is Sense.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightSensesScanningCrew(scn, "sensecombo", 2);
+        SenseAlter.assertCanceled(scn.GetDSCard("crew"));
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }

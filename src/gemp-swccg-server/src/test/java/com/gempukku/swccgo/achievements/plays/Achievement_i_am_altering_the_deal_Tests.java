@@ -51,4 +51,18 @@ public class Achievement_i_am_altering_the_deal_Tests {
 
         awards.AssertNobodyEarned(ID);
     }
+
+    @Test
+    public void AlterAndFriendlyFireAlteringYourOwnYarnaEarnsItForLightOnly() {
+        // Alter & Friendly Fire is a combo card: its USED half is Alter.
+        var scn = SenseAlter.scenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        SenseAlter.lightAltersYarna(scn, "altercombo", 2);
+        SenseAlter.assertCanceled(scn.GetLSCard("yarna"));
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
 }
