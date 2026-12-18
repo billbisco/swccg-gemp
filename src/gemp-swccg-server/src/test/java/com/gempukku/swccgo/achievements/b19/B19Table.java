@@ -4,7 +4,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import java.util.HashMap;
 
@@ -66,13 +65,5 @@ final class B19Table {
     static void darkDrawPhase(VirtualTableScenario scn, int force) {
         scn.DSActivateForceCheat(force);
         scn.SkipToPhase(Phase.DRAW);
-    }
-
-    static PhysicalCardImpl ls(VirtualTableScenario scn, String name) {
-        return scn.GetLSCard(name);
-    }
-
-    static PhysicalCardImpl ds(VirtualTableScenario scn, String name) {
-        return scn.GetDSCard(name);
     }
 }
