@@ -46,6 +46,7 @@ final class CreatureTable {
                 }},
                 new HashMap<>() {{
                     put("rat", "7_215");
+                    put("rat2", "7_215");
                     put("dianoga", "2_110");
                     put("dragonsnake", "4_109");
                     put("dinner", "3_102");

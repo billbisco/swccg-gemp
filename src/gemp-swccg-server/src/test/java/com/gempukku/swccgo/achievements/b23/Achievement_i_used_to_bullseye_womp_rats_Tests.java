@@ -44,9 +44,9 @@ public class Achievement_i_used_to_bullseye_womp_rats_Tests {
 
         scn.LSUseCardAction(t16, "'Bullseye' a Womp Rat");
         scn.LSChooseCard(rat);
-        // The bullseye is what the row rewards. (GEMP's Womp Rat looks for Luke's X-34 Landspeeder, not the T-16,
-        // so the rat is not made lost here; that is a card bug noted in batch-b23.md.)
+        // The bullseye is what the row rewards; the rat is then lost (swccg-guild/work#1705).
         scn.PassAllResponses();
+        org.junit.Assert.assertTrue(scn.GetDSLostPile().contains(rat));
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
@@ -79,20 +79,21 @@ public class Achievement_i_used_to_bullseye_womp_rats_Tests {
         var desert = scn.GetDSCard("desert");
         var t16 = scn.GetLSCard("t16");
         var rat = scn.GetDSCard("rat");
+        var rat2 = scn.GetDSCard("rat2");
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
         scn.MoveLocationToTable(desert);
-        scn.MoveCardsToLocation(desert, t16, rat);
+        scn.MoveCardsToLocation(desert, t16, rat, rat2);
         scn.BoardAsPilot(t16, scn.GetLSCard("luke"));
 
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSUseCardAction(t16, "'Bullseye' a Womp Rat");
         scn.LSChooseCard(rat);
         scn.PassAllResponses();
-        // The rat stays (see the first test), so it can be 'bullseyed' again next turn.
+        // The first rat is lost; the second is 'bullseyed' next turn.
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSUseCardAction(t16, "'Bullseye' a Womp Rat");
-        scn.LSChooseCard(rat);
+        scn.LSChooseCard(rat2);
         scn.PassAllResponses();
 
         assertEquals(1, awards.Count(scn.LS, ID));
