@@ -271,4 +271,4 @@ Most are covered by profession or family rows; a dedicated row is proposed above
 
 1. (Withdrawn by the coordinator: Bothawui and Agents In The Field are earnable with generic sites; no question for Bill.)
 2. (Resolved by the coordinator under Bill's 18 Dec preference for flexible rows: Klatooine is Generic, since the light Klatooinian Revolutionary is unrestricted.)
-3. **Advosze and Makurth** have no species in GEMP ([Advosze](https://wiki.swccg.com/wiki/Advosze), [Makurth](https://wiki.swccg.com/wiki/Makurth)), so they count for no group in Over Six Million Forms Of Communication, Scum And Villainy and Alliance Of Many Worlds. Add the two species to GEMP (a small card-data change)?
+3. **Advosze and Makurth:** answered 18 Dec ("Makurth is the name for the species itself. Same with Advosze"). Confirmed GEMP has neither species; both are being added to GEMP's species list and set on the two cards.
