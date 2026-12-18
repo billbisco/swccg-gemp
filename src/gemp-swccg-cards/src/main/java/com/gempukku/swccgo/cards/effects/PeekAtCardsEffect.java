@@ -11,6 +11,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
 import java.util.Collections;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at specified cards (face down on table or stacked).
@@ -40,6 +41,7 @@ public class PeekAtCardsEffect extends AbstractSuccessfulEffect {
                 gameState.sendMessage(_playerId + " peeks at a face-down card");
             else
                 gameState.sendMessage(_playerId + " peeks at " + _cards.size() + " face-down cards");
+            AchievementListener.reportPeek(game, _playerId);
 
             game.getUserFeedback().sendAwaitingDecision(_playerId,
                     new ArbitraryCardsSelectionDecision("Face-down card" + GameUtils.s(_cards), _cards, Collections.<PhysicalCard>emptyList(), 0, 0) {

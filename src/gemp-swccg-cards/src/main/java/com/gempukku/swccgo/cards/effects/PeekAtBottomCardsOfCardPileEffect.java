@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at the bottom cards of a specified card pile.
@@ -58,6 +59,7 @@ public class PeekAtBottomCardsOfCardPileEffect extends AbstractSuccessfulEffect 
                 gameState.sendMessage(_playerId + " peeks at the bottom card of " + cardPileText);
             else
                 gameState.sendMessage(_playerId + " peeks at the bottom " + bottomCards.size() + " cards of " + cardPileText);
+            AchievementListener.reportPeek(game, _playerId);
 
             game.getUserFeedback().sendAwaitingDecision(_playerId,
                     new ArbitraryCardsSelectionDecision("Bottom card" + GameUtils.s(bottomCards) + " of " + cardPileText, bottomCards, Collections.<PhysicalCard>emptyList(), 0, 0) {

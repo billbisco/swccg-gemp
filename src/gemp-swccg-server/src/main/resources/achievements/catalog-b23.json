@@ -154,7 +154,7 @@
   {
     "id": "i-can-see-them",
     "name": "I Can See Them",
-    "description": "You use Electrobinoculars or Droid Sensorscope to look at the top card of a Reserve Deck and move it.",
+    "description": "You peek at a card.",
     "points": 1,
     "group": "Plays",
     "side": "Generic"

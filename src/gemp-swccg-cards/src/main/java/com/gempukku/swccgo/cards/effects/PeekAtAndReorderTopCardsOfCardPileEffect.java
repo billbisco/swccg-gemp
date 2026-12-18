@@ -15,6 +15,7 @@ import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect that allows the player to peek at and reorder the top cards in the specified card pile.
@@ -64,6 +65,7 @@ abstract class PeekAtAndReorderTopCardsOfCardPileEffect extends AbstractSubActio
                         }
 
                         gameState.sendMessage(_playerId + " peeks at and reorders the top " + numCardsToPeekAt + " card" + GameUtils.s(numCardsToPeekAt) + " of " + _cardPileOwner + "'s " + _cardPile.getHumanReadable());
+                        AchievementListener.reportPeek(game, _playerId);
                         _cardsInOldOrder.addAll(gameState.getCardPile(_cardPileOwner, _cardPile, false));
 
                         for (PhysicalCard card : _cardsInOldOrder) {

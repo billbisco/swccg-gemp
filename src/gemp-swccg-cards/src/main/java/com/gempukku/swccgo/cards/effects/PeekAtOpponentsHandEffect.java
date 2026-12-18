@@ -10,6 +10,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect that peeks at opponent's hand.
@@ -67,6 +68,7 @@ public class PeekAtOpponentsHandEffect extends AbstractStandardEffect implements
         final List<PhysicalCard> cards = game.getGameState().getHand(opponent);
         if (!cards.isEmpty()) {
             game.getGameState().sendMessage(_playerId + " peeks at opponent's hand");
+            AchievementListener.reportPeek(game, _playerId);
         }
 
         game.getUserFeedback().sendAwaitingDecision(_playerId,

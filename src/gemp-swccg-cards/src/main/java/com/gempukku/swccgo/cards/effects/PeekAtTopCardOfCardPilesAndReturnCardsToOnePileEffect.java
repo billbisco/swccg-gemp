@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at the top card of card piles and choosing one pile to return them to.
@@ -93,6 +94,7 @@ class PeekAtTopCardOfCardPilesAndReturnCardsToOnePileEffect extends AbstractSubA
                         }
 
                         if (!topCards.isEmpty()) {
+                            AchievementListener.reportPeek(game, _playerId);
                             game.getUserFeedback().sendAwaitingDecision(_playerId,
                                     new ArbitraryCardsSelectionDecision(_playerId + " peeks at the top card of " + cardPileText, topCards, Collections.<PhysicalCard>emptyList(), 0, 0) {
                                         @Override

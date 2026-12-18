@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect that allows the player to peek at and reorder the cards in the specified card pile.
@@ -59,6 +60,7 @@ abstract class PeekAtAndReorderCardPileEffect extends AbstractSubActionEffect {
                         }
 
                         gameState.sendMessage(_playerId + " peeks at and reorders " + _cardPileOwner + "'s " + _cardPile.getHumanReadable());
+                        AchievementListener.reportPeek(game, _playerId);
                         _cardsInOldOrder.addAll(gameState.getCardPile(_cardPileOwner, _cardPile, false));
 
                         for (PhysicalCard card : _cardsInOldOrder) {

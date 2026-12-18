@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at the top cards of Reserve Deck and choosing to take a specified number of them into hand.
@@ -72,6 +73,7 @@ public class PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect exten
                                 gameState.sendMessage(_playerId + " peeks at the top card of " + cardPileText);
                             else
                                 gameState.sendMessage(_playerId + " peeks at the top " + topCards.size() + " cards of " + cardPileText);
+                            AchievementListener.reportPeek(game, _playerId);
 
                             int maxToTakeIntoHand = Math.min(_maxCountIntoHand, topCards.size());
                             int minToTakeIntoHand = Math.min(_minCountIntoHand, maxToTakeIntoHand);
