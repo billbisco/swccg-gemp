@@ -107,7 +107,7 @@ Achiever rows worth 3+ judged **not** to need one:
 |---|---|
 | Mindscan (3) | Nothing is taken: [Bane Malar](https://wiki.swccg.com/wiki/Bane_Malar) copies power and text for one battle. |
 | Picked Up (3), Forfeit Zero (3), New Order (3) | Small table effects, nothing to concede before. |
-| Collapsed (5) | [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs) collapse a site, not something of the opponent's. |
+| Collapsed (5) | Superseded 17 Dec 2026: Bill reworked it to "You collapse a site." and its inverse row Cave-In was added (§5, item 5). |
 | They're Lost (3), Hidden Weapons (3), Operate (3) | Covered by the family rows Blasted, A Traitor and Eject. |
 | The Chosen One (5) | Covered by No Longer On The Table. |
 | The Difference Is 5 (5), Maul Strikes (3) | Covered by Lowest Total and No Match For A Sith. |
@@ -197,3 +197,4 @@ Since, I Am Altering The Deal, Unlimited Power!
 6. **Bill 18 Dec: Blown Cover gets its achiever row.** New row `dont-act-so-surprised` **Don't Act So Surprised**
    (3 points, People, Generic): "You break the cover of an opponent's Undercover spy." Earned by the breaker at the
    same moment the spy's owner earns Blown Cover; Blown Cover (unchanged) is now its inverse.
+7. Bill, 17 Dec 2026 (swccg-guild/work#1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.

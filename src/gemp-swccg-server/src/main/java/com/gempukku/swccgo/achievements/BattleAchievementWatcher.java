@@ -572,9 +572,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     private void onCollapsed(String format, CollapsedSiteResult collapsed) {
-        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || collapsed.getCollapsedBy() == null)
+        if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY) || collapsed.getSiteCollapsed() == null)
             return;
-        give(ShipsGroupAwards.collapsed(collapsed.getPerformingPlayerId(), collapsed.getCollapsedBy().getTitle()));
+        give(ShipsGroupAwards.collapsed(collapsed.getPerformingPlayerId(), collapsed.getSiteCollapsed().getOwner()));
     }
 
     private void onStarshipCaptured(String format, CaptureStarshipResult captured) {
