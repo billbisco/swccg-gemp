@@ -12,7 +12,7 @@ import java.util.HashMap;
  *   <li>Light: Bacta Tank (3_32): "A non-droid character you just lost may be placed here." Light's Rebel Guard (1_26,
  *   forfeit 1, deploy cost 2) is made lost by Dark's Luke? Luuuuke! (1_223; forfeit -1 reaches zero) and placed on
  *   the Bacta Tank.</li>
- *   <li>Dark: Return To Base (7_239) holding a TIE Fighter (1_304, deploy cost 1), put in place by the scenario.</li>
+ *   <li>Near miss (Patch Her Up only): Dark's Return To Base (7_239) holding a TIE Fighter (1_304, deploy cost 1), put in place by the scenario.</li>
  *   <li>Near miss: Light's It's A Hit! (106_5, Lost Interrupt) takes an X-wing (1_146) from the Lost Pile into hand.</li>
  * </ul>
  */

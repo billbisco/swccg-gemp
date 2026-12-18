@@ -22,7 +22,7 @@ Scythe Squadron's inverse is the family row **Direct Hit**, which belongs to bat
 | stay-in-attack-formation | Stay In Attack Formation | 3 | Dark Side | `BattleEndedResult`, Dark won: a participating `Vaders_Custom_TIE` that passes `hasPiloting(Vader)` (permanent pilots count, so Death Star Assault Squadron counts) | Vader in his Custom TIE earns; Death Star Assault Squadron earns; DS-181-4 in the Custom TIE does not |
 | interceptor-strike | Interceptor Strike | 3 | Dark Side | `FiredWeaponResult` during a battle by a Dark `TIE_Interceptor`: fires per weapon per Interceptor, 2+; reset at battle start/end | TIE Cannon fired twice in one battle earns (not after the first shot); once does not; once in each of two battles does not |
 | bomber-destiny | Bomber Destiny | 3 | Dark Side | card fact `planetary-subjugation|n` (hook above) with n = 5, from Dark | +5 to a TIE Bomber battle destiny earns; +4 does not |
-| off-the-assembly-line | Off The Assembly Line | 3 | Dark Side | Reworded 18 Dec 2026 (Bill's ruling, below): "Your TIE squadron arrives (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table." `PlayCardResult` (deployed, any method) of your TIE squadron (`squadron` + `TIE`), or `SquadronReplacementResult` of one; then your Sienar Fleet Systems on table (one look over the cards in play, only on that event) | Death Star Assault Squadron deployed to Wakeelmui earns (Sienar retrieves 3); TIE Assault Squadron replaces 3 TIE Fighters and earns (Sienar retrieves nothing); Atmospheric Assault deploys TIE Assault Squadron without replacement and earns (Sienar retrieves 3); near misses: a TIE Fighter (retrieves 1), the replacement without Sienar Fleet Systems on table |
+| off-the-assembly-line | Off The Assembly Line | 3 | Generic | Reworded again 18 Dec 2026 (Bill's second ruling, below): "Your squadron arrives (deployed, or by replacing starfighters)." `PlayCardResult` (deployed, any method) of your squadron (`Filters.squadron`), or `SquadronReplacementResult` of your squadron; either side; only the arriving card is looked at | Dark: Death Star Assault Squadron deployed to Wakeelmui earns; TIE Assault Squadron replaces 3 TIE Fighters and earns; Atmospheric Assault deploys TIE Assault Squadron without replacement and earns. Light: Y-wing Assault Squadron replaces 3 Y-wings at Yavin 4 and earns. Near misses: a TIE Fighter deploy, an X-wing deploy |
 | obsidian-squadron | Obsidian Squadron | 3 | Dark Side | on a deploy of a starship with the Obsidian Squadron keyword: your such starships on table, 3+ | Obsidian 7 + Obsidian 8 + Obsidian Squadron TIE earn; a TIE Fighter as the third does not |
 | scythe-squadron | Scythe Squadron | 3 | Dark Side | `HitResult` in the firing player's own move phase where the card firing the weapon is Scythe 1 or Scythe 3 and the target is an opponent's starship; earned when that starship's `LostCardFromTableResult` follows in the same move phase | Scythe 3 (Hebsly) TIE Cannon destiny 5 hits and loses the X-wing; destiny 1 misses and does not |
 | ace-pilot | Ace Pilot | 3 | Generic | `PlayCardResult` (deployed) of Legendary Starfighter or Pride Of The Empire attached to your `starfighter` | Light: Legendary Starfighter on its X-wing; Dark: Pride Of The Empire (7_236) on its TIE Interceptor; near miss: the Virtual Pride Of The Empire (211_9) on a pilot |
@@ -44,10 +44,15 @@ None.
   count replacement too ("that makes it easier to use and achieve"); squadrons can also deploy directly with
   [Atmospheric Assault](https://wiki.swccg.com/wiki/Atmospheric_Assault) ("deploy one TIE Assault Squadron for free (no
   replacement is necessary)"), Virtual cards that let your TIE Assault Squadron deploy without replacement, and the
-  Legacy Dantooine card ("your squadrons may deploy without replacement"). The row is now "Your TIE squadron arrives
-  (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table." and no longer depends on the retrieval.
-  Sienar Fleet Systems' own behaviour is unchanged (it still retrieves nothing on a replacement; the test asserts that);
-  whether it should is a separate rules question.
+  Legacy Dantooine card ("your squadrons may deploy without replacement"). First rewording: "Your TIE squadron arrives
+  (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table."
+  Second ruling (Bill, 18 Dec 2026): replacing is not deploying (rulebook: "Replacement is not deployment"), so Sienar
+  Fleet Systems retrieving nothing on a replacement is correct GEMP behaviour and stays. But the achievement should be
+  easy to earn and encourage squadrons in decks, on both sides: the row is now Generic, "Your squadron arrives (deployed,
+  or by replacing starfighters).", with no Sienar Fleet Systems requirement. Light earns it with e.g.
+  [Y-wing Assault Squadron](https://wiki.swccg.com/wiki/Y-wing_Assault_Squadron),
+  [X-wing Assault Squadron](https://wiki.swccg.com/wiki/X-wing_Assault_Squadron) or
+  [B-wing Attack Squadron](https://wiki.swccg.com/wiki/B-wing_Attack_Squadron). No card behaviour changed.
 - **Kashyyyk (2_64) needs ability 6 for Dark.** Its Dark Side text ("Total ability of 6 or more required for you to draw
   battle destiny here") is why the 181st test at Kashyyyk draws two destinies with the TIE Interceptor (ability 6) and
   only Phennir's "if not able to otherwise" draw without it. The Bomber Destiny test battles at Tatooine instead.

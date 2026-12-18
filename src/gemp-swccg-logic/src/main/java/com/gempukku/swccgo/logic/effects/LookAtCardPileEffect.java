@@ -12,6 +12,7 @@ import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 
 import java.util.Collections;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect that causes the specified player to look at the cards in the specified card pile.
@@ -45,6 +46,9 @@ class LookAtCardPileEffect extends AbstractSuccessfulEffect {
 
         final List<PhysicalCard> cardsInZone = gameState.getCardPile(_cardPileOwner, _cardPile);
         gameState.sendMessage(_playerId + " looks at " + _cardPileOwner + "'s " + _cardPile.getHumanReadable());
+        // A face-down pile looked through counts as a peek for achievements (the Lost Pile is face up).
+        if (!cardsInZone.isEmpty() && _cardPile != Zone.LOST_PILE)
+            AchievementListener.reportPeek(game, _playerId);
 
         game.getUserFeedback().sendAwaitingDecision(_playerId,
                 new ArbitraryCardsSelectionDecision(getShownText(), cardsInZone, Collections.<PhysicalCard>emptyList(), 0, 0) {

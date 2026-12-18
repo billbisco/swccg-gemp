@@ -18,6 +18,7 @@ import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at the top cards of Reserve Deck and stacking them on a specified card.
@@ -69,6 +70,7 @@ public class PeekAtTopCardsOfReserveDeckAndStackEffect extends AbstractSubAction
                                 gameState.sendMessage(_playerId + " peeks at the top card of " + cardPileText);
                             else
                                 gameState.sendMessage(_playerId + " peeks at the top " + topCards.size() + " cards of " + cardPileText);
+                            AchievementListener.reportPeek(game, _playerId);
 
                             game.getUserFeedback().sendAwaitingDecision(_playerId,
                                     new ArbitraryCardsSelectionDecision("Top card" + GameUtils.s(topCards) + " of " + cardPileText, topCards, Collections.<PhysicalCard>emptyList(), 0, 0) {

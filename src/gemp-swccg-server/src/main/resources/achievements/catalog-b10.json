@@ -154,7 +154,7 @@
   {
     "id": "mounted-patrol",
     "name": "Mounted Patrol",
-    "description": "You win a battle in which your Dewback ridden by a Sandtrooper or your Ronto ridden by a Jawa draws a battle destiny.",
+    "description": "Your Dewback ridden by a Sandtrooper or your Ronto ridden by a Jawa is in a battle where you draw battle destiny.",
     "points": 3,
     "group": "Battle",
     "side": "Generic"

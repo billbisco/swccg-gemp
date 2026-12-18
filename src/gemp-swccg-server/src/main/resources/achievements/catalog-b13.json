@@ -82,10 +82,10 @@
   {
     "id": "off-the-assembly-line",
     "name": "Off The Assembly Line",
-    "description": "Your TIE squadron arrives (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table.",
+    "description": "Your squadron arrives (deployed, or by replacing starfighters).",
     "points": 3,
     "group": "Ships and places",
-    "side": "Dark Side"
+    "side": "Generic"
   },
   {
     "id": "obsidian-squadron",

@@ -57,8 +57,8 @@
   },
   {
     "id": "bo-shuda",
-    "name": "Bo Shuda",
-    "description": "You have Jabba at the Audience Chamber with your aliens of 5 or more different species there.",
+    "name": "His High Exaltedness",
+    "description": "You have Jabba at the Audience Chamber with your aliens of 4 or more other species there.",
     "points": 5,
     "group": "People",
     "side": "Dark Side"

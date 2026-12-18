@@ -29,7 +29,8 @@
     "description": "Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.",
     "points": 3,
     "group": "People",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "cantina-band",

@@ -24,6 +24,19 @@ public interface AchievementListener {
     default void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
     }
 
+    /** Fact id reported when a player is shown cards by a peek (see {@link #reportPeek}). */
+    String FACT_PEEKED = "peeked";
+
+    /**
+     * Report only: {@code playerId} is being shown cards by a peek (top or bottom of a card pile, a face-down card, the
+     * opponent's hand). Does nothing when the game has no achievement listener; it never changes the game.
+     */
+    static void reportPeek(SwccgGame game, String playerId) {
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && playerId != null)
+            listener.onFact(game, playerId, FACT_PEEKED);
+    }
+
     /** The game just got a winner. Piles are still the piles that decided it. Default does nothing. */
     default void onGameFinished(SwccgGame game, String winnerPlayerId, String winReason) {
     }

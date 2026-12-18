@@ -30,7 +30,7 @@ is earned at most once per player per game.
 | new-hand | New Hand | 3 | Light Side | `PlayCardResult` of a Bionic Hand whose character is still Disarmed when it deploys (it re-arms right after) | Bionic Hand on Luke after Disarmed, the Virtual Bionic Hand on an armed Luke |
 | fire-in-the-hold | Fire In The Hold | 3 | Light Side | Program Trap: `CancelCardOnTableResult` of a Program Trap whose source is a Fire Extinguisher. Battle: `CancelBattleResult` canceled by a Fire Extinguisher. Lateral Damage: the starship each Lateral Damage targets is noted when it deploys; when that Lateral Damage is lost (`LostCardFromTableResult`) with its target still on table and a Fire Extinguisher of the target's owner aboard it, the Extinguisher's immunity did it | trap 'explodes' on a Vine Snake destiny and is canceled, Extinguisher on R2-D2 cancels Dark's battle, Extinguisher deployed on R2-D2 aboard the X-wing makes Lateral Damage lost, Extinguisher on an astromech not aboard (Lateral Damage stays), R2-D2 lets the battle go on |
 | backseat-driver | Backseat Driver | 3 | Light Side | a character's `PlayCardResult` (or completed move) leaves it attached to its owner's Luke's Backpack | Kabe deploys into the Backpack, Kabe deploys to the site |
-| i-can-see-them | I Can See Them | 1 | Generic | `PutCardInCardPileFromOffTableResult` whose action source is the player's own Electrobinoculars (the peeked card moved onto the Force Pile) | peek and move (Light only), peek and leave it, Maul's Electrobinoculars moving a Force Pile card to the Reserve Deck |
+| i-can-see-them | I Can See Them | 1 | Generic | Report-only fact `peeked` (`AchievementListener.reportPeek`), sent by the shared peek effects (every `PeekAt*Effect` base class, and `LookAtCardPileEffect` for face-down piles) when the cards are shown | Electrobinoculars peek and move (Light only); peek and leave it (Light only); Maul's Electrobinoculars (Dark only); Scanning Crew peeks at Light's hand (Dark only); near miss: Electrobinoculars on table, never used |
 
 Groups: creatures in People (ground) and Ships and places (Space Slug, Mynock); devices in Plays, except Detention
 Block AA-23 (Force), He's No Longer On Our Scopes and I'm Taking An Awful Risk, Vader (Ships and places) and
@@ -54,13 +54,14 @@ None: every row of sections 10 and 11 is built.
   (`Filters.Lukes_X34_Landspeeder`), so a rat bullseyed by [Luke's T-16 Skyhopper](https://wiki.swccg.com/wiki/Luke's_T-16_Skyhopper)
   stays on table. The achievement still works (it rewards the bullseye itself). The card fix is a one-line game change,
   left out here because achievement batches must not change game behaviour.
-- **I Can See Them, by the cards' text.** The row names Electrobinoculars and Droid Sensorscope "to look at the top card
-  of a Reserve Deck and move it". Only [Electrobinoculars](https://wiki.swccg.com/wiki/Electrobinoculars) (Premiere)
-  does that. [Droid Sensorscope](https://wiki.swccg.com/wiki/Droid_Sensorscope) only peeks at the opponent's Reserve
-  Deck (no move), and [Maul's Electrobinoculars](https://wiki.swccg.com/wiki/Maul's_Electrobinoculars) peeks at the
-  Force Pile and may move that card onto the Reserve Deck. So the row is Light-only in practice although it is Generic.
-  If you want Maul's Electrobinoculars to count, the wording would need to change (for example "look at the top card of
-  your Reserve Deck or Force Pile and move it"); that is a one-line change to the detection.
+- **I Can See Them** (ruled 18 Dec 2026): Bill: any peek counts, which also opens the row to cards that peek at the
+  opponent's hand. Now "You peek at a card." Earned with e.g.
+  [Electrobinoculars](https://wiki.swccg.com/wiki/Electrobinoculars),
+  [Maul's Electrobinoculars](https://wiki.swccg.com/wiki/Maul's_Electrobinoculars),
+  [Droid Sensorscope](https://wiki.swccg.com/wiki/Droid_Sensorscope) and
+  [Scanning Crew](https://wiki.swccg.com/wiki/Scanning_Crew). GEMP reports it from the shared peek effects; a card that
+  shows cards with its own code instead of one of those effects does not report it. Looking through your own Lost Pile
+  (face up, e.g. while choosing a Force retrieval) is not a peek.
 - **Hanging In The Wampa Cave** counts only the Hoth [Frozen Dinner](https://wiki.swccg.com/wiki/Frozen_Dinner)
   (Immediate Effect on a character at Wampa Cave). The two Virtual cards named Frozen Dinner (an Effect deployed on
   table, and a Defensive Shield) have nothing to do with the Wampa Cave, so they do not count.

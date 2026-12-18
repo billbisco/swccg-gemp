@@ -18,7 +18,6 @@ import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardToHandFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.ReturnedCardToHandFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.ReturnedCardToHandFromTableResult;
-import com.gempukku.swccgo.logic.timing.results.UtinniEffectCompletedResult;
 
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -64,7 +63,7 @@ public final class Batch19Module implements AchievementListener {
     private final Map<String, Set<CardCategory>> _types = new HashMap<>();
     /** Immediate Effects deployed this game, per player. */
     private final Map<String, Integer> _immediates = new HashMap<>();
-    /** Utinni Effects completed this game, per owner. */
+    /** Utinni Effects played this game, per owner. */
     private final Map<String, Integer> _utinnis = new HashMap<>();
 
     public Batch19Module(BattleAchievementWatcher.Earn earn) {
@@ -83,8 +82,6 @@ public final class Batch19Module implements AchievementListener {
             onHypo(game, answered.getPerformingPlayerId());
         else if (result instanceof LostForceResult lost)
             onLostForce(game, lost);
-        else if (result instanceof UtinniEffectCompletedResult completed)
-            onUtinniCompleted(completed.getUtinniEffect());
         else if (result instanceof ConvertLocationResult converted)
             onConverted(converted);
         else if (result instanceof LookedAtCardsInCardPileResult looked)
@@ -147,6 +144,8 @@ public final class Batch19Module implements AchievementListener {
             int effects = countOnTable(game, player, CardCategory.EFFECT);
             if (effects >= 8)
                 give(player, PHANTOM_MENACE, String.valueOf(effects));
+            if (played.isDeployed() && card.getBlueprint().getCardSubtype() == CardSubtype.UTINNI)
+                onUtinniPlayed(player, card);
             if (played.isDeployed() && card.getBlueprint().getCardSubtype() == CardSubtype.IMMEDIATE) {
                 int immediates = _immediates.merge(player, 1, Integer::sum);
                 if (immediates >= 3)
@@ -189,14 +188,15 @@ public final class Batch19Module implements AchievementListener {
         onHypo(game, victim);
     }
 
-    private void onUtinniCompleted(PhysicalCard utinni) {
-        if (utinni == null || utinni.getOwner() == null)
-            return;
-        String owner = utinni.getOwner();
+    /**
+     * Exactly As Planned / Three Utinnis (Bill, 18 Dec 2026: "completed" means resolved): an Utinni Effect played to
+     * table. Every play counts toward the per-game count, so a copy played again counts again.
+     */
+    private void onUtinniPlayed(String owner, PhysicalCard utinni) {
         give(owner, AS_PLANNED, utinni.getTitle());
-        int completed = _utinnis.merge(owner, 1, Integer::sum);
-        if (completed >= 3)
-            give(owner, THREE_UTINNIS, String.valueOf(completed));
+        int played = _utinnis.merge(owner, 1, Integer::sum);
+        if (played >= 3)
+            give(owner, THREE_UTINNIS, String.valueOf(played));
     }
 
     private void onConverted(ConvertLocationResult converted) {

@@ -36,7 +36,7 @@ the kebab-case of a b20 row name, and none is used in `catalog.json` or another 
 | whats-in-there | What's In There? | 1 | Light Side | same two moments, earned by the Jedi Test's owner / the failer | same three |
 | rigged-to-blow | Rigged To Blow | 3 | Dark Side | `LostCardFromTableResult` of a character whose source card is Program Trap, character owned by the opponent of the trap's owner | Septoid's trap explodes on battle destiny 2 + 1 = 3 characters, Luke lost; destiny 3 + 1 = 4, no explosion, Luke forfeited instead |
 | booby-trapped | Booby-Trapped | 1 | Light Side | same, earned by the character's owner | same two |
-| good-as-new | Good As New | 3 | Generic | `PutCardToHandFromOffTableResult` whose action source is the player's Bacta Tank, Return To Base or Docking And Repair Facilities | Rebel Guard lost to Luke? Luuuuke!, placed on Bacta Tank, taken to hand (Light); TIE Fighter from Return To Base (Dark); X-wing from the Lost Pile with It's A Hit! (near miss) |
+| good-as-new | Good As New | 3 | Light Side | `PutCardToHandFromOffTableResult` whose action source is the player's Bacta Tank and whose card is a character (Bill, 18 Dec 2026) | Rebel Guard lost to Luke? Luuuuke!, placed on Bacta Tank, taken to hand (Light); near misses: TIE Fighter from Return To Base (earns Patch Her Up only), X-wing from the Lost Pile with It's A Hit! |
 | single-file-to-hide-their-numbers | Single File, To Hide Their Numbers | 3 | Dark Side | existing fact `battle-destiny-added` (from `AddBattleDestinyEffect`) whose card is the player's Bantha Herd | Herd adds a battle destiny with a Tusken Raider in the battle (0 -> 1 destiny); only a Stormtrooper there (action not offered) |
 
 ## Engine changes (report only; nothing changes game behaviour)
@@ -53,8 +53,9 @@ the kebab-case of a b20 row name, and none is used in `catalog.json` or another 
 
 - **Good As New overlaps Patch Her Up** (batch b14, `catalog-b14.json`: "You bring a starship back to hand from
   Docking And Repair Facilities or Return To Base."). Good As New's starship half is the same moment; its new part is
-  Bacta Tank. Built as written (both rows are earned by the same starship return). Bill may prefer to narrow Good As New
-  to Bacta Tank, or retire one of them.
+  Bacta Tank. Ruled 18 Dec 2026 (Bill agreed): Good As New is now "You bring a character back to your hand from your
+  Bacta Tank.", Light Side ([Bacta Tank](https://wiki.swccg.com/wiki/Bacta_Tank) is a Light card); starships from
+  Return To Base / Docking And Repair Facilities earn only Patch Her Up.
 - **Prisoner Transfer From Cell Block 1138**: "your Death Star site" is read as the site card's owner. A release at the
   Light Side's own Detention Block Corridor (Special Edition) earns I'm Here To Rescue You but not the inverse row.
 - **I'm Here To Rescue You**: Death Star II sites count too (the proposal's "How GEMP sees it" says so); the row's

@@ -65,7 +65,7 @@ public final class Batch21Module implements AchievementListener {
     private static final String FALLEN_MENTOR = "Weapon Of A Fallen Mentor";
     private static final String FAILURE_CARD = "Failure At The Cave";
     private static final String BANTHA_HERD = "Bantha Herd";
-    private static final Set<String> HOLDERS = Set.of("Bacta Tank", "Return To Base", "Docking And Repair Facilities");
+    private static final String BACTA_TANK = "Bacta Tank";
 
     private final BattleAchievementWatcher.Earn _earn;
     /** player + '\0' + achievement id: each row is earned once per player per game. */
@@ -102,7 +102,7 @@ public final class Batch21Module implements AchievementListener {
         else if (result instanceof StolenResult stolen)
             onStolen(game, stolen);
         else if (result instanceof PutCardToHandFromOffTableResult toHand)
-            onToHand(toHand);
+            onToHand(game, toHand);
     }
 
     @Override
@@ -243,14 +243,17 @@ public final class Batch21Module implements AchievementListener {
             give(player, HE_WILL_BE_A_JEDI, saber.getTitle());
     }
 
-    /** Good As New: a card taken into hand from your Bacta Tank, Return To Base or Docking And Repair Facilities. */
-    private void onToHand(PutCardToHandFromOffTableResult toHand) {
+    /**
+     * Good As New (Light Side, Bill 18 Dec 2026): a character taken into hand from your Bacta Tank. Starships from
+     * Return To Base / Docking And Repair Facilities belong to Patch Her Up (Batch14Module).
+     */
+    private void onToHand(SwccgGame game, PutCardToHandFromOffTableResult toHand) {
         Action action = toHand.getAction();
         PhysicalCard source = action != null ? action.getActionSource() : null;
         PhysicalCard card = toHand.getCard();
-        if (source == null || card == null || source.getOwner() == null || !HOLDERS.contains(source.getTitle()))
+        if (source == null || card == null || source.getOwner() == null || !BACTA_TANK.equals(source.getTitle()))
             return;
-        if (source.getOwner().equals(card.getOwner()))
+        if (source.getOwner().equals(card.getOwner()) && Filters.character.accepts(game, card))
             give(source.getOwner(), GOOD_AS_NEW, source.getTitle());
     }
 

@@ -24,7 +24,6 @@ import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.ParasiteAttachedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
-import com.gempukku.swccgo.logic.timing.results.PutCardInCardPileFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.RelocatedBetweenLocationsResult;
 import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
 import com.gempukku.swccgo.logic.timing.results.StackedFromHandResult;
@@ -84,7 +83,6 @@ public final class Batch23Module implements AchievementListener {
     private static final String FIRE_EXTINGUISHER = "Fire Extinguisher";
     private static final String PROGRAM_TRAP = "Program Trap";
     private static final String LATERAL_DAMAGE = "Lateral Damage";
-    private static final String ELECTROBINOCULARS = "Electrobinoculars";
     private static final Set<String> ANTI_DROID = Set.of("Droid Detector", "Wuher", "Restraining Bolt", "Dismantle On Sight");
     private static final Filter ANTI_DROID_CARDS = Filters.or(Filters.title("Droid Detector"), Filters.title("Wuher"),
             Filters.title("Restraining Bolt"), Filters.title("Dismantle On Sight"));
@@ -103,6 +101,13 @@ public final class Batch23Module implements AchievementListener {
 
     public Batch23Module(BattleAchievementWatcher.Earn earn) {
         _earn = earn;
+    }
+
+    /** I Can See Them (Bill, 18 Dec 2026): any peek. The shared peek effects report {@link AchievementListener#FACT_PEEKED}. */
+    @Override
+    public void onFact(SwccgGame game, String playerId, String factId) {
+        if (AchievementListener.FACT_PEEKED.equals(factId) && playerId != null)
+            give(playerId, I_CAN_SEE_THEM, null);
     }
 
     @Override
@@ -137,8 +142,6 @@ public final class Batch23Module implements AchievementListener {
             onBattleCanceled(canceledBattle);
         else if (result instanceof LostCardFromTableResult lost)
             onLostFromTable(game, lost);
-        else if (result instanceof PutCardInCardPileFromOffTableResult put)
-            onPutInPile(put);
         else if (result instanceof MovedResult moved)
             onMoved(game, result.getPerformingPlayerId(), moved);
     }
@@ -361,15 +364,6 @@ public final class Batch23Module implements AchievementListener {
         String owner = target.getOwner();
         if (Filters.canSpot(game, null, Filters.and(Filters.owner(owner), Filters.title(FIRE_EXTINGUISHER), Filters.aboard(target))))
             give(owner, FIRE_IN_THE_HOLD, LATERAL_DAMAGE);
-    }
-
-    private void onPutInPile(PutCardInCardPileFromOffTableResult put) {
-        if (put.getAction() == null || put.getAction().getActionSource() == null)
-            return;
-        PhysicalCard source = put.getAction().getActionSource();
-        String player = put.getPerformingPlayerId();
-        if (ELECTROBINOCULARS.equals(source.getTitle()) && player != null && player.equals(source.getOwner()))
-            give(player, I_CAN_SEE_THEM, put.getCard() == null ? null : put.getCard().getTitle());
     }
 
     private void give(String player, String achievementId, String detail) {

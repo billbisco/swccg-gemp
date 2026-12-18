@@ -192,11 +192,17 @@ public final class Batch04Module implements AchievementListener {
             give(owner, KLAATU_BARADA_NIKTO, site.getTitle());
     }
 
-    /** Bo Shuda: the owner's Jabba at the Audience Chamber with the owner's aliens of 5 or more species there. */
+    /**
+     * His High Exaltedness (bo-shuda; Bill, 18 Dec 2026): the owner's Jabba at the Audience Chamber with the owner's aliens
+     * of 4 or more other species there. Jabba's own species (Hutt) is not one of the 4.
+     */
     private void checkBoShuda(SwccgGame game, String owner, PhysicalCard chamber) {
         Collection<PhysicalCard> jabbas = Filters.filterActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.Jabba, Filters.at(chamber)));
         for (PhysicalCard jabba : jabbas) {
-            if (speciesAt(game, owner, chamber, jabba) >= 5) {
+            Set<Species> species = speciesSetAt(game, owner, chamber, jabba);
+            if (jabba.getBlueprint().hasSpeciesAttribute())
+                species.remove(jabba.getBlueprint().getSpecies());
+            if (species.size() >= 4) {
                 give(owner, BO_SHUDA, jabba.getTitle());
                 return;
             }
@@ -205,12 +211,16 @@ public final class Batch04Module implements AchievementListener {
 
     /** Distinct species among the owner's alien characters at {@code site}, leaving out {@code except}. */
     private static int speciesAt(SwccgGame game, String owner, PhysicalCard site, PhysicalCard except) {
+        return speciesSetAt(game, owner, site, except).size();
+    }
+
+    private static Set<Species> speciesSetAt(SwccgGame game, String owner, PhysicalCard site, PhysicalCard except) {
         Set<Species> species = new HashSet<Species>();
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.alien, Filters.at(site)))) {
             if (card != except && card.getBlueprint().hasSpeciesAttribute() && card.getBlueprint().getSpecies() != null)
                 species.add(card.getBlueprint().getSpecies());
         }
-        return species.size();
+        return species;
     }
 
     /** Soon You Will Learn To Appreciate Me: a Jabba at the Audience Chamber escorting a captive Leia. */

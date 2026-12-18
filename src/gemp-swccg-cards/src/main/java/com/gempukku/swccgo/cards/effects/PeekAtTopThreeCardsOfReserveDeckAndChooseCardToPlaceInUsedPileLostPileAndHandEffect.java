@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * An effect for peeking at the top three cards of Reserve Deck and choosing card to place in Used Pile, Lost Pile, and hand.
@@ -66,6 +67,7 @@ public class PeekAtTopThreeCardsOfReserveDeckAndChooseCardToPlaceInUsedPileLostP
                                 gameState.sendMessage(_playerId + " peeks at the top card of " + cardPileText);
                             else
                                 gameState.sendMessage(_playerId + " peeks at the top " + topCards.size() + " cards of " + cardPileText);
+                            AchievementListener.reportPeek(game, _playerId);
 
                             if (topCards.size() < _count) {
                                 game.getUserFeedback().sendAwaitingDecision(_playerId,

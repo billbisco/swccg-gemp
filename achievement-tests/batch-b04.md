@@ -24,7 +24,7 @@ loser's participating characters.
 | counter-espionage | Counter-Espionage | 3 | Light Side | New card fact `yarkora-broke-cover` (Yarkora's 'break cover' action, after the cover is broken), the spy an opponent's. | 3: catalog; Yarkora destiny 1 = Garindan's ability; near miss: destiny 2 |
 | avenge-the-invasion | Avenge The Invasion | 3 | Light Side | Battle won with an Elom among the winner's characters and an Imperial among the loser's. | 3: catalog; Elom beats a Stormtrooper; near miss: Elom and Rebel Troopers beat a Chevin |
 | efficient-organizers | Efficient Organizers | 3 | Light Side | New card fact `reorder-force-pile` (Shasa Tiel's action, after the examine-and-reorder). | 3: catalog; Shasa Tiel reorders Dark's Force Pile in Dark's control phase; near miss: action available but not used |
-| bo-shuda | Bo Shuda | 5 | Dark Side | Board check: the player's Jabba persona at the Audience Chamber, and the player's aliens there (other than that Jabba) of 5 or more different species. | 3: catalog; 5th species deployed to Jabba's court; near miss: 4 species + Jabba |
+| bo-shuda | His High Exaltedness (was Bo Shuda) | 5 | Dark Side | Board check: the player's Jabba persona at the Audience Chamber, and the player's aliens there (other than that Jabba) of 4 or more species other than Jabba's own (Hutt). | 4: catalog; 4th other species deployed to Jabba's court; near misses: 3 other species + Jabba; 3 other species + a second Hutt (Gardulla) |
 | wretched-hive | Wretched Hive | 3 | Generic | Board check at the site an alien arrives at, if it is titled Tatooine: Cantina or Tatooine: Mos Eisley: the player's aliens there of 4 or more different species. | 5: catalog; Dark earns it (4th species to Dark's Cantina); Light earns it; near misses: a 2nd Rodian (3 species), 4 species at the Marketplace |
 | he-doesnt-like-you | He Doesn't Like You | 3 | Dark Side | Board check: Ponda Baba at the Audience Chamber, 2 or more other Aqualish of the player on table. | 3: catalog; 2nd Aqualish deployed; near miss: Ponda Baba at the Marketplace |
 | i-have-the-death-sentence-on-twelve-systems | I Have The Death Sentence On Twelve Systems | 3 | Dark Side | Battle won with Ponda Baba and Dr. Evazan (by title, so the combo card counts) among the winner's characters. | 3: catalog; Ponda Baba + Dr. Evazan win; near miss: Ponda Baba + Aqualish win |
@@ -57,9 +57,12 @@ None.
 
 ## Notes for Bill
 
-- **Bo Shuda**: Jabba himself is not counted among the 5 species ("Jabba ... with your aliens of 5 or more different
-  species there"), so 5 other aliens of 5 species are needed. Counting Jabba (a Hutt) would make it 4 others.
-- **Bo Shuda, Wretched Hive**: species are read from the printed species line; a character with no species line
+- **His High Exaltedness** (was Bo Shuda; ruled 18 Dec 2026): Bill asked for 4 other species, and a new name, since
+  [Bo Shuda](https://wiki.swccg.com/wiki/Bo_Shuda) is a Light Side card and
+  [Jabba's Twerps](https://wiki.swccg.com/wiki/Jabba's_Twerps) is also a card title. "His High Exaltedness" is
+  C-3PO's title for Jabba in Return of the Jedi. Now: "You have Jabba at the Audience Chamber with your aliens of 4 or more other species there." Jabba's own species (Hutt) is not one of the 4,
+  so another Hutt (Gardulla) there adds nothing.
+- **His High Exaltedness, Wretched Hive**: species are read from the printed species line; a character with no species line
   (e.g. untagged aliens, see the proposal's data note) adds no species.
 - **Head Hunter**: only the Decipher Amanaman and Dannik Jerriko (A New Hope) report victims. The Virtual Dannik
   Jerriko cards do not (not hooked in this batch).
