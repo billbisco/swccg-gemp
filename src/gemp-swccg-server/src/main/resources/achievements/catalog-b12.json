@@ -1,0 +1,178 @@
+[
+  {
+    "id": "all-fighters-follow-me",
+    "name": "All Fighters Follow Me",
+    "description": "You win a battle at a system or sector in which your starships include 3 or more different snub fighter classes (A-wing, B-wing, X-wing, Y-wing, Z-95); a squadron counts as its class.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "balanced-attack",
+    "name": "Balanced Attack",
+    "description": "Your Balanced Attack adds 3 or more to attrition against an opponent.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "lock-s-foils-in-attack-position",
+    "name": "Lock S-foils In Attack Position",
+    "description": "You use S-foils, then win a battle that turn at a system or sector in which 2 or more of your X-wings and B-wings participate (any mix: 2 X-wings, 2 B-wings, or 1 of each).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "green-squadron",
+    "name": "Green Squadron",
+    "description": "You win a battle at a system or sector in which all your starships are A-wings.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "gold-squadron",
+    "name": "Gold Squadron",
+    "description": "You win a battle at a system or sector in which all your starships are Y-wings (Y-wing Assault Squadron counts).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "blue-squadron",
+    "name": "Blue Squadron",
+    "description": "You win a battle at a system or sector in which all your starships are B-wings (B-wing Attack Squadron counts).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "headhunters",
+    "name": "Headhunters",
+    "description": "You win a battle at a system or sector in which all your starships are Z-95s.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "b-wing-barrage",
+    "name": "B-wing Barrage",
+    "description": "Your B-wing fires 2 or more weapons in one battle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "green-leaders-shot",
+    "name": "Green Leader's Shot",
+    "description": "Your A-wing Cannon hits a starfighter or squadron.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "koensayr-line",
+    "name": "Koensayr Line",
+    "description": "You retrieve a Y-wing with Koensayr Manufacturing.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "headhunter-cover",
+    "name": "Headhunter Cover",
+    "description": "Your scout adds a battle destiny with Close Air Support.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "standing-by",
+    "name": "Standing By",
+    "description": "You win a battle in which 2 or more of your starfighters are each piloted by their matching pilot.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "man-your-ships",
+    "name": "Man Your Ships",
+    "description": "You deploy 3 starfighters with their matching pilots in one game using Squadron Assignments, Get To Your Ships! or Combat Response.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "red-five-standing-by",
+    "name": "Red Five Standing By",
+    "description": "You win a battle in which your Luke pilots Red 5 with R2-D2 aboard (Artoo-Detoo In Red 5 counts).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "wingmen",
+    "name": "Wingmen",
+    "description": "Your Antilles Maneuver excludes an opponent's starfighter or combat vehicle from a battle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "bravo-squadron",
+    "name": "Bravo Squadron",
+    "description": "You win a battle at a system in which all your participating starships are N-1 starfighters.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "shes-got-it-where-it-counts",
+    "name": "She's Got It Where It Counts",
+    "description": "You deploy Special Modifications on your Millennium Falcon.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "two-of-them-coming-right-at-us",
+    "name": "Two Of Them, Coming Right At Us",
+    "description": "Your lone starship wins a battle against 2 or more of an opponent's starships.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "there-will-be-a-substantial-reward",
+    "name": "There Will Be A Substantial Reward",
+    "description": "You win a battle at a system or sector in which 2 or more of your bounty hunter starships participate (Slave I, Hound's Tooth, IG-2000, Mist Hunter, Punishing One, any version).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-emperors-arrival",
+    "name": "The Emperor's Arrival",
+    "description": "You win a battle at a system in which your Emperor is aboard the Emperor's Personal Shuttle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "lord-vaders-shuttle",
+    "name": "Lord Vader's Shuttle",
+    "description": "You win a battle at a system in which your Vader is aboard Vader's Personal Shuttle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "it-checks-out",
+    "name": "It Checks Out",
+    "description": "You deploy Tydirium.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  }
+]
