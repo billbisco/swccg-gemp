@@ -104,6 +104,14 @@
     "side": "Light Side"
   },
   {
+    "id": "tibanna-gas-mining",
+    "name": "Tibanna Gas Mining",
+    "description": "You have 2 Floating Refineries on table at once.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
     "id": "the-heroes-of-yavin",
     "name": "The Heroes Of Yavin",
     "description": "Luke, Leia, Han, Chewbacca, C-3PO and R2-D2 are all on table for you at once.",

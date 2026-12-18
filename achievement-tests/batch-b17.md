@@ -2,7 +2,7 @@
 
 swccg-guild/work#1694 (part of #1673). Source: [proposals/strategy-and-card-types.md](proposals/strategy-and-card-types.md)
 sections 1, 3, 5 and 6. Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b17.json`.
-Detection: `com.gempukku.swccgo.achievements.modules.Batch17Module`. Tests: `achievements/b17/` (84 tests, all
+Detection: `com.gempukku.swccgo.achievements.modules.Batch17Module`. Tests: `achievements/b17/` (88 tests, all
 real-card games; `achaudit.py`: every row meets standard). Every row is earned at most once per player per game.
 
 ## Built
@@ -22,6 +22,7 @@ real-card games; `achaudit.py`: every row meets standard). Every row is earned a
 | its-energy-surrounds-us | Its Energy Surrounds Us | 5 | Generic | same count, 16 | 16 (both sides), 15, 8 + 8 |
 | credits-will-do-fine | Credits Will Do Fine | 3 | Generic | Force Pile size checked on each `ActivatedForceResult`, 20 | 8 + 12 (Light), 8 + 12 (Dark), 7 + 12 |
 | fresh-supplies | Fresh Supplies | 3 | Light Side | new fact `hydroponics-draw` in Hydroponics Station (1_37); 2 in one turn's activate phase | 2 draws with Vaporator, 1 without, 1 + 1 over two turns |
+| tibanna-gas-mining | Tibanna Gas Mining | 3 | Dark Side | on `PlayCardResult` of a card titled Floating Refinery (`Filters.Floating_Refinery`): one look over the cards in play for the owner's Floating Refineries, 2+ (Bill, 18 Dec 2026: 2, not 3; see below) | second Floating Refinery deployed onto Bespin: Cloud City earns (Dark only); one does not; Tibanna Floating Refinery (Virtual) + Floating Refinery does not |
 | the-heroes-of-yavin | The Heroes Of Yavin | 5 | Light Side | on `PlayCardResult` of a character of the group, one look over the cards in play for all six personas owned by the player | R2-D2 deployed last; Wedge instead of Han; Wedge deployed |
 | the-emperors-council | The Emperor's Council | 5 | Dark Side | same, Vader / Emperor (`Filters.Emperor`) / Janus Greejatus / Sim Aloo | Sim Aloo deployed last; Tarkin instead of Janus |
 | death-star-council | Death Star Council | 3 | Dark Side | same, Vader / Tarkin / Motti / General Tagge | Tagge deployed last; Jerjerrod instead of Motti |
@@ -40,14 +41,13 @@ real-card games; `achaudit.py`: every row meets standard). Every row is earned a
 - Hydroponics Station (1_37): `onCardFact(player, "hydroponics-draw", self)` in the draw effect's
   `cardDrawnIntoHand` callback.
 
-## Not built (for Bill)
+## Not built
 
-- **Tibanna Gas Mining** ("You have 3 Floating Refineries on table at once.", 3, Dark Side): cannot be earned.
-  [Floating Refinery](https://wiki.swccg.com/wiki/Floating_Refinery) (Special Edition) is restricted •• (at most 2 on
-  table; GEMP `Card7_216`, `Uniqueness.RESTRICTED_2`), and the only other refinery,
-  [Tibanna Floating Refinery](https://wiki.swccg.com/wiki/Tibanna_Floating_Refinery) (Virtual), is unique. Options:
-  "You have 2 Floating Refineries on table at once.", or count Tibanna Floating Refinery too (still at most 3 with
-  both titles), or drop the row. Its catalog row is left out until Bill decides.
+None. **Tibanna Gas Mining** was held back because the proposal said "You have 3 Floating Refineries on table at
+once." and [Floating Refinery](https://wiki.swccg.com/wiki/Floating_Refinery) (Special Edition, GEMP `Card7_216`) is
+restricted •• (at most 2 on table). Bill ruled on 18 Dec 2026 (swccg-guild/work#1702): "Let's change it to 2." Built
+as "You have 2 Floating Refineries on table at once." Only cards titled Floating Refinery count; the Virtual
+[Tibanna Floating Refinery](https://wiki.swccg.com/wiki/Tibanna_Floating_Refinery) does not.
 
 ## Notes for Bill
 

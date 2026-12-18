@@ -49,6 +49,7 @@ public final class Batch17Module implements AchievementListener {
     static final String ENERGY_SURROUNDS = "its-energy-surrounds-us";
     static final String CREDITS = "credits-will-do-fine";
     static final String FRESH_SUPPLIES = "fresh-supplies";
+    static final String TIBANNA_GAS_MINING = "tibanna-gas-mining";
     static final String HEROES_OF_YAVIN = "the-heroes-of-yavin";
     static final String EMPERORS_COUNCIL = "the-emperors-council";
     static final String DEATH_STAR_COUNCIL = "death-star-council";
@@ -172,6 +173,10 @@ public final class Batch17Module implements AchievementListener {
         if (card == null || card.getOwner() == null)
             return;
         String player = card.getOwner();
+        if (Filters.Floating_Refinery.accepts(game, card)) {
+            onFloatingRefinery(game, player);
+            return;
+        }
         if (!Filters.character.accepts(game, card))
             return;
         if (matchesAny(game, card, HEROES) && allOnTable(game, player, HEROES))
@@ -180,6 +185,23 @@ public final class Batch17Module implements AchievementListener {
             give(player, EMPERORS_COUNCIL, null);
         if (matchesAny(game, card, DEATH_STAR) && allOnTable(game, player, DEATH_STAR))
             give(player, DEATH_STAR_COUNCIL, null);
+    }
+
+    /**
+     * Tibanna Gas Mining (Bill, 18 Dec 2026: 2, since Floating Refinery is restricted to 2): one look over the cards in
+     * play, only when a Floating Refinery was just deployed. Only the title Floating Refinery counts, not the Virtual
+     * Tibanna Floating Refinery.
+     */
+    private void onFloatingRefinery(SwccgGame game, String player) {
+        if (_given.contains(player + "\0" + TIBANNA_GAS_MINING))
+            return;
+        int refineries = 0;
+        for (PhysicalCard onTable : game.getGameState().getCardsInPlay()) {
+            if (onTable != null && player.equals(onTable.getOwner()) && Filters.Floating_Refinery.accepts(game, onTable))
+                refineries++;
+        }
+        if (refineries >= 2)
+            give(player, TIBANNA_GAS_MINING, String.valueOf(refineries));
     }
 
     private void onLostForce(LostForceResult lost) {
