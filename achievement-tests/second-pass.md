@@ -107,7 +107,7 @@ Achiever rows worth 3+ judged **not** to need one:
 |---|---|
 | Mindscan (3) | Nothing is taken: [Bane Malar](https://wiki.swccg.com/wiki/Bane_Malar) copies power and text for one battle. |
 | Picked Up (3), Forfeit Zero (3), New Order (3) | Small table effects, nothing to concede before. |
-| Collapsed (5) | [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs) collapse a site, not something of the opponent's. |
+| Collapsed (5) | Superseded 17 Dec 2026: Bill reworked it to "You collapse a site." and its inverse row Cave-In was added (§5, item 5). |
 | They're Lost (3), Hidden Weapons (3), Operate (3) | Covered by the family rows Blasted, A Traitor and Eject. |
 | The Chosen One (5) | Covered by No Longer On The Table. |
 | The Difference Is 5 (5), Maul Strikes (3) | Covered by Lowest Total and No Match For A Sith. |
@@ -189,3 +189,4 @@ Since, I Am Altering The Deal, Unlimited Power!
 2. No penalty for conceding: inverse rows are kept. Recorded in DESIGN.md §3 "Concessions".
 3. The 29 inverse rows that fail §3: to be discussed one by one.
 4. `size-matters-not` renamed **It Is The Future You See** (the Jedi Test #5 card it is earned for); id kept. Size Matters Not is free for a Jedi Test #4 row.
+5. Bill, 17 Dec 2026 (swccg-guild/work#1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.

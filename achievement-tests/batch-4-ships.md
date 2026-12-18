@@ -8,7 +8,7 @@ Already decided by Bill (don't re-ask): any game of any format earns; counts are
 and 4 rows too); numbers are totals **after modifiers**. Award code: [`ShipsGroupAwards`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/ShipsGroupAwards.java), wired in
 [`BattleAchievementWatcher`](../src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/achievements/BattleAchievementWatcher.java).
 
-**Status: done: all 37 rows have real-card tests (Claude, 15 Dec 2026)**
+**Status: done: all 37 rows have real-card tests (Claude, 15 Dec 2026); rows 38–40 are later inverse rows, also done.**
 
 37 achievements. Each row gets its own `Achievement_<id>_Tests.java` in `achievements/ships`.
 
@@ -26,7 +26,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ShipsGrou
 | 10 | `disabled` (1) **Disabled** | Your starship is hit by an Ion Cannon. |  | Done. Both seats. |
 | 11 | `crashed` (3) **Crashed** | You crash an opponent's vehicle. |  | Done. Dark: Crash Landing. Light: Ewok Catapult. |
 | 12 | `downed` (1) **Downed** | Your vehicle is crashed. |  | Done. Both seats. |
-| 13 | `collapsed` (5) **Collapsed** | Your Proton Bombs collapse an interior site. | [Proton Bombs](https://swccg.com/wiki/Proton_Bombs) | Done. Dark only (Proton Bombs are Dark): bombs fired during a drain at Tatooine collapse the Cantina. |
+| 13 | `collapsed` (5) **Collapsed** | You collapse a site. | [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor) | Done. Reworked by Bill 17 Dec 2026 (swccg-guild/work#1673; was "Your Proton Bombs collapse an interior site."): any card that collapses a site, own site included. Dark only in practice (both cards are Dark). Tests: bombs collapse the Cantina; Collapsing Corridor collapses Light's Echo Corridor and Dark's own Echo Command Center; near misses destiny 4 (bombs) and 2 (Corridor). |
 | 14 | `bombing-run` (5) **Bombing Run** | You win a battle at a Bombing Run. | [Bombing Run](https://swccg.com/wiki/Bombing_Run) | Done. Both seats win a battle at Tatooine: Dune Sea with Bombing Run; near miss: the same win at Jawa Camp. |
 | 15 | `revolution` (3) **Revolution** | You rotate a location with Revolution. | [Revolution](https://swccg.com/wiki/Revolution) | Done. Light only (Revolution is Light). Rotating its own location also counts. |
 | 16 | `turned-around` (1) **Turned Around** | Your location is rotated by Revolution. | [Revolution](https://swccg.com/wiki/Revolution) | Done. Both seats: the rotated location's owner earns it, whoever deployed Revolution. |
@@ -53,3 +53,4 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ShipsGrou
 | 37 | `they-all-broke-ed` (1) **They All Broke-ed** | An opponent blows away your Blockade Flagship. | [Blockade Flagship](https://swccg.com/wiki/Blockade_Flagship) | Done. Dark only. |
 | 38 | `here-they-come` (1) **Here They Come!** | An opponent wins a battle against you at a Bombing Run. | [Bombing Run](https://wiki.swccg.com/wiki/Bombing_Run) | **Done.** Inverse row of `bombing-run` (second pass): the battle's loser earns it. Both sides tested. Near miss: the same loss at a site without Bombing Run. |
 | 39 | `we-have-no-weapons` (1) **We Have No Weapons** | An opponent blows away a planet system. | [Commence Primary Ignition](https://wiki.swccg.com/wiki/Commence_Primary_Ignition), [Alderaan](https://wiki.swccg.com/wiki/Alderaan), [Dantooine](https://wiki.swccg.com/wiki/Dantooine) | **Done.** Inverse row of `fear-will-keep-the-local-systems-in-line` (second pass): the opponent of the player who blew it away. Counts each planet. Near miss: a missed Superlaser shot. |
+| 40 | `cave-in` (1) **Cave-In** | Your site is collapsed. | [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor) | **Done.** Inverse row of `collapsed` (Bill 17 Dec 2026, swccg-guild/work#1673): the owner of a site an opponent collapses earns it. Light in practice. Near misses: Dark collapsing its own War Room, bombs drawing 4. |

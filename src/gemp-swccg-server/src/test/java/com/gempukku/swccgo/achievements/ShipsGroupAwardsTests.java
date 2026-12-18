@@ -95,9 +95,12 @@ public class ShipsGroupAwardsTests {
 
     @Test
     public void bombsRevolutionAndDockingBayUseTheTitle() {
-        assertTrue(ids(ShipsGroupAwards.collapsed("Vader", ShipsGroupAwards.PROTON_BOMBS), "Vader")
-                .contains(ShipsGroupAwards.COLLAPSED));
-        assertTrue(ShipsGroupAwards.collapsed("Vader", "Concussion Missiles").isEmpty());
+        List<EarnedAchievement> caveIn = ShipsGroupAwards.collapsed("Vader", "Luke");
+        assertTrue(ids(caveIn, "Vader").contains(ShipsGroupAwards.COLLAPSED));
+        assertTrue(ids(caveIn, "Luke").contains(ShipsGroupAwards.CAVE_IN));
+        List<EarnedAchievement> own = ShipsGroupAwards.collapsed("Vader", "Vader");
+        assertTrue(ids(own, "Vader").contains(ShipsGroupAwards.COLLAPSED));
+        assertTrue(!ids(own, "Vader").contains(ShipsGroupAwards.CAVE_IN));
 
         List<EarnedAchievement> turned = ShipsGroupAwards.revolution("Luke", "Vader", ShipsGroupAwards.REVOLUTION_CARD);
         assertTrue(ids(turned, "Luke").contains(ShipsGroupAwards.REVOLUTION));

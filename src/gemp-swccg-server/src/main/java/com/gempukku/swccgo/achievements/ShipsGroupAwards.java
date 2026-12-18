@@ -21,6 +21,7 @@ public final class ShipsGroupAwards {
     public static final String CRASHED = "crashed";
     public static final String DOWNED = "downed";
     public static final String COLLAPSED = "collapsed";
+    public static final String CAVE_IN = "cave-in";
     public static final String BOMBING_RUN = "bombing-run";
     public static final String HERE_THEY_COME = "here-they-come";
     public static final String REVOLUTION = "revolution";
@@ -129,13 +130,16 @@ public final class ShipsGroupAwards {
         return awards;
     }
 
-    /** Proton Bombs collapsed a site. */
-    public static List<EarnedAchievement> collapsed(String player, String bombsTitle) {
+    /**
+     * A site was 'collapsed', by any card (Proton Bombs, Collapsing Corridor). {@code collapser} performed the
+     * collapse and earns Collapsed; {@code siteOwner} earns Cave-In when it was an opponent who collapsed it.
+     */
+    public static List<EarnedAchievement> collapsed(String collapser, String siteOwner) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (!PROTON_BOMBS.equals(bombsTitle))
-            return awards;
-        if (player != null)
-            awards.add(new EarnedAchievement(player, COLLAPSED, null));
+        if (collapser != null)
+            awards.add(new EarnedAchievement(collapser, COLLAPSED, null));
+        if (siteOwner != null && !siteOwner.equals(collapser))
+            awards.add(new EarnedAchievement(siteOwner, CAVE_IN, null));
         return awards;
     }
 
