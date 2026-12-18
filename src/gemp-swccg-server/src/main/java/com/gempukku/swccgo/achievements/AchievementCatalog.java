@@ -86,23 +86,34 @@ public final class AchievementCatalog {
         return row.points;
     }
 
+    /**
+     * The main catalog, then the batch files {@code /achievements/catalog-bNN.json} (NN = 01..99) that exist,
+     * in that order (swccg-guild/work#1673: each build batch adds its rows in its own file). An id seen twice
+     * keeps its first row.
+     */
     static List<CatalogRow> load() {
-        InputStream in = AchievementCatalog.class.getResourceAsStream("/achievements/catalog.json");
+        List<CatalogRow> ordered = new ArrayList<>();
+        Map<String, CatalogRow> seen = new HashMap<>();
+        readInto("/achievements/catalog.json", ordered, seen);
+        for (int i = 1; i <= 99; i++)
+            readInto(String.format("/achievements/catalog-b%02d.json", i), ordered, seen);
+        return List.copyOf(ordered);
+    }
+
+    private static void readInto(String resource, List<CatalogRow> ordered, Map<String, CatalogRow> seen) {
+        InputStream in = AchievementCatalog.class.getResourceAsStream(resource);
         if (in == null)
-            return List.of();
+            return;
         try (InputStream stream = in) {
             CatalogRow[] rows = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), CatalogRow[].class);
             if (rows == null)
-                return List.of();
-            List<CatalogRow> ordered = new ArrayList<>();
-            Map<String, CatalogRow> seen = new HashMap<>();
+                return;
             for (CatalogRow row : rows) {
                 if (row != null && row.id != null && !row.id.isEmpty() && seen.putIfAbsent(row.id, row) == null)
                     ordered.add(row);
             }
-            return List.copyOf(ordered);
         } catch (Exception e) {
-            return List.of();
+            // a broken batch file must not take the whole catalog down; its rows are simply missing
         }
     }
 
