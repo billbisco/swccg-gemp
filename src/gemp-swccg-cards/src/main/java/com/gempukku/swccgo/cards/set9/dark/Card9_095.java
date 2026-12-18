@@ -15,6 +15,8 @@ import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -76,6 +78,16 @@ public class Card9_095 extends AbstractAdmiralsOrder {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ModifyDefenseValueUntilEndOfBattleEffect(action, targetedCard, -4));
+                                            action.appendEffect(
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            // Achievements (report only).
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "capital-defense-reduced", targetedCard);
+                                                        }
+                                                    });
                                         }
                                     }
                             );
@@ -115,6 +127,16 @@ public class Card9_095 extends AbstractAdmiralsOrder {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ModifyDefenseValueUntilEndOfBattleEffect(action, targetedCard, -4));
+                                            action.appendEffect(
+                                                    new PassthruEffect(action) {
+                                                        @Override
+                                                        protected void doPlayEffect(SwccgGame game) {
+                                                            // Achievements (report only).
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "capital-defense-reduced", targetedCard);
+                                                        }
+                                                    });
                                         }
                                     }
                             );
