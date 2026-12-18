@@ -23,6 +23,8 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -77,6 +79,16 @@ public class Card6_039 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new PeekAtAndReorderForcePileEffect(action, opponent));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Report only (achievements): Shasa Tiel examined and reordered the opponent's Force Pile.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "reorder-force-pile", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

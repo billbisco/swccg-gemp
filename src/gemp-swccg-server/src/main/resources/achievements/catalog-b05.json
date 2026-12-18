@@ -1,0 +1,138 @@
+[
+  {
+    "id": "snaggletooth",
+    "name": "Snaggletooth",
+    "description": "You have 3 or more Snivvians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "tortured-artist",
+    "name": "Tortured Artist",
+    "description": "You win a battle in which your Zutton reduces an opponent's total battle destiny.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "cantina-regular",
+    "name": "Cantina Regular",
+    "description": "Your Rachalt Hyst makes an Interrupt an opponent drew for destiny lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "hammerhead",
+    "name": "Hammerhead",
+    "description": "You have 3 or more Ithorians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "herd-ship",
+    "name": "Herd Ship",
+    "description": "You have Momaw Nadon at the Audience Chamber and 2 or more other Ithorians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "kitonak-chorus",
+    "name": "Kitonak Chorus",
+    "description": "You have 3 or more Kitonaks on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "corellian-brotherhood",
+    "name": "Corellian Brotherhood",
+    "description": "You have 3 or more Corellians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "laugh-it-up-fuzzball",
+    "name": "Laugh It Up, Fuzzball",
+    "description": "You have 3 or more Wookiees on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "bowcaster",
+    "name": "Bowcaster",
+    "description": "Your Bowcaster or your Chewbacca's Bowcaster hits a character.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "bothan-spynet",
+    "name": "Bothan SpyNet",
+    "description": "You have 3 or more Bothans on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "many-bothans-died",
+    "name": "Many Bothans Died",
+    "description": "Your Death Star Plans targets your Bothan Spy and you retrieve Force with it.",
+    "points": 5,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "over-six-million-forms-of-communication",
+    "name": "Over Six Million Forms Of Communication",
+    "description": "You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "scum-and-villainy",
+    "name": "Scum And Villainy",
+    "description": "You have 2 or more characters of each of 5 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "alliance-of-many-worlds",
+    "name": "Alliance Of Many Worlds",
+    "description": "You win a battle in which your characters come from 4 or more different groups (species or professions; each character counts for one group only).",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "imperial-purity",
+    "name": "Imperial Purity",
+    "description": "Your Empire's New Order retrieves Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "you-can-go-about-your-business",
+    "name": "You Can Go About Your Business",
+    "description": "You exclude an opponent's character from a battle, stop it from battling, or make it move away from a battle (or be lost instead).",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "he-can-go-about-his-business",
+    "name": "He Can Go About His Business",
+    "description": "An opponent excludes your character from a battle, stops it from battling, or makes it move away from a battle (or be lost instead).",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  }
+]
