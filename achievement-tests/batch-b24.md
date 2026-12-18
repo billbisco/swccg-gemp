@@ -70,9 +70,8 @@ still on table and immune to it. So b24 does not touch `AbstractUtinniEffect`, w
 
 ## Found while building (not changed)
 
-- **Sharpshooter** says "a target at an adjacent site"; the proposal's card list adds Electro-Rangefinder ("2 sites
-  away also counts"), so the module counts targets 1 or 2 sites away. If Bill wants adjacent only, drop the `== 2`
-  case in `Batch24Module.onHit`.
+- **Sharpshooter**: Bill, 18 Dec 2026, agreed to count Electro-Rangefinder shots; the wording is now "Your weapon hits a
+  target 1 or 2 sites away." and a test covers the AT-AT Cannon with Electro-Rangefinder firing from 2 sites away.
 - **Artillery** in GEMP fires only with a power source present (power droid or fusion generator): the tests use EG-6
   (Dark) and EG-4 (Light). Not a rule of the row, just a setup need.
 - **Dark Maneuvers** played twice on one starfighter does not add +4 in GEMP (same-title modifiers are not

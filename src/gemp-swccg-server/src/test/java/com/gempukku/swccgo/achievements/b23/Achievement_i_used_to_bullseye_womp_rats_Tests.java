@@ -44,7 +44,7 @@ public class Achievement_i_used_to_bullseye_womp_rats_Tests {
 
         scn.LSUseCardAction(t16, "'Bullseye' a Womp Rat");
         scn.LSChooseCard(rat);
-        // The bullseye is what the row rewards; the rat is then lost (swccg-guild/work#1705).
+        // The bullseye is what the row rewards; the rat is then lost, as the card says.
         scn.PassAllResponses();
         org.junit.Assert.assertTrue(scn.GetDSLostPile().contains(rat));
 

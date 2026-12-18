@@ -42,7 +42,7 @@
   {
     "id": "sharpshooter",
     "name": "Sharpshooter",
-    "description": "Your weapon hits a target at an adjacent site.",
+    "description": "Your weapon hits a target 1 or 2 sites away.",
     "points": 3,
     "group": "Battle",
     "side": "Generic"

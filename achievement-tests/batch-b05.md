@@ -7,8 +7,8 @@ Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b05
 `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b05/` (shared tables: `B05Table`,
 `ExclusionTable`). Every row is earned at most once per player per game.
 
-Board rows are checked only when one of the player's characters is deployed (and Herd Ship also when Momaw Nadon
-finishes a move), and only for that card's owner. The many-groups rows run a small matching (each character to one
+Board rows are checked only when one of the player's characters is deployed (and Herd Ship and Bothawui also when
+Momaw Nadon or a Bothan finishes a move), and only for that card's owner. The many-groups rows run a small matching (each character to one
 group) only on those deploys, and only until earned.
 
 | Id | Name | Points | Side | How it is detected | Tests |
@@ -23,6 +23,7 @@ group) only on those deploys, and only until earned.
 | laugh-it-up-fuzzball | Laugh It Up, Fuzzball | 3 | Light Side | Board check: 3 or more of your Wookiees. | 4: catalog; Yarua is the 3rd; near misses: Rebel Trooper, opponent's Snoova |
 | bowcaster | Bowcaster | 3 | Light Side | `HitResult`: the weapon has keyword BOWCASTER (or a permanent weapon with it, e.g. Chewie With Bowcaster), the target is an opponent's character. | 4: catalog; Bowcaster hits a Stormtrooper; Chewbacca's Bowcaster hits one; near miss: Bowcaster misses |
 | bothan-spynet | Bothan SpyNet | 3 | Light Side | Board check: 3 or more of your Bothans. | 3: catalog; 3rd Bothan Spy; near miss: Rebel Trooper as 3rd |
+| bothawui | Bothawui | 3 | Light Side | Board check: your Bothawui Operative anywhere on table (it is a Gran, not a Bothan) and 2 or more of your Bothans whose location passes `Filters.Bothawui_site` (any site of the Bothawui system). Also checked when a Bothan finishes a move. | 6: catalog; Swamp deployed to Bothawui, Operative deployed there, the Operative's own Reserve Deck action deploys Jungle to Bothawui, Bothan Spies at Swamp and Jungle (earned on the 2nd, Light only); Operative at Chasm Walkway still counts; near misses: 1 Bothan at Bothawui + 1 at Chasm Walkway, 2 Bothans at a Swamp of Kiffex, 2 Bothans at Bothawui without the Operative |
 | many-bothans-died | Many Bothans Died | 5 | Light Side | `RetrieveForceResult` from your Death Star Plans (more than 0 retrieved) while its Utinni target is your Bothan. | 3: catalog; Bothan Spy carries the plans to Yavin 4, 6 retrieved; near miss: R2-X2 carries them |
 | over-six-million-forms-of-communication | Over Six Million Forms Of Communication | 3 | Generic | Board check + matching: 3 groups each given 2 of your characters, each character in one group. | 5: catalog; Jawas, Corellians, smugglers (Light); Jawas, Tuskens, Rodians (Dark); near misses: Corellians who are also smugglers count once, Stormtrooper as 6th |
 | scum-and-villainy | Scum And Villainy | 5 | Generic | Same check, 5 groups of 2. | 5: catalog; 5 species (Light); 5 species (Dark); near misses: 4 groups + 2 singles each side |
@@ -31,7 +32,7 @@ group) only on those deploys, and only until earned.
 | you-can-go-about-your-business | You Can Go About Your Business | 3 | Generic | `ExcludedFromBattleResult` (performing player excludes an opponent's character), plus new card fact `taken-out-of-battle` from the move-away-or-be-lost and may-not-battle effects. | 8: catalog; Obi-Wan makes a Stormtrooper lost (Light); J'Quille excludes a Rebel Trooper (Dark); Clash Of Sabers on a Stormtrooper (Light); bribing Trooper Jerrol Blendin (Light); Obi-Wan then a bribe count once; near misses: Blast The Door, Kid! excludes only your own Luke, Clash Of Sabers on your own Rebel Trooper |
 | he-can-go-about-his-business | He Can Go About His Business | 1 | Generic | Inverse of the row above: the owner of the opponent's character. | 4: catalog; J'Quille excludes your Rebel Trooper (Light); Obi-Wan makes your Stormtrooper lost (Dark); near miss: your own Blast The Door excludes your Luke |
 
-Total: 17 rows (16 achiever rows, 1 inverse row), 70 tests.
+Total: 18 rows (17 achiever rows, 1 inverse row), 76 tests.
 
 ## Engine hooks (report only, each null-checks the achievement listener)
 
@@ -66,8 +67,13 @@ Total: 17 rows (16 achiever rows, 1 inverse row), 70 tests.
 
 ## Not built
 
-- **Bothawui** (3, Light Side): "You have your Bothawui Operative and 2 or more Bothans at Bothawui sites." No
-  Bothawui site exists in the card pool (GEMP has only the [Bothawui](https://wiki.swccg.com/wiki/Bothawui) system
-  and [Bothawui Operative](https://wiki.swccg.com/wiki/Bothawui_Operative); `Filters.Bothawui_site` matches nothing),
-  so the row can never be earned. Also, Bothawui Operative is a Gran, not a Bothan. Possible rewording for Bill: "You
-  have Bothawui on table and your Bothawui Operative and 2 or more Bothans on table", or cut the row.
+None. **Bothawui** was first left out because the b05 builder thought no Bothawui site exists. That was wrong:
+GEMP's `Filters.Bothawui_site` is any site that is part of the Bothawui system, and generic (◇) sites such as
+[Swamp](https://wiki.swccg.com/wiki/Swamp), [Jungle](https://wiki.swccg.com/wiki/Jungle), Forest, Desert, Farm and the
+Spaceport sites deploy to [Bothawui](https://wiki.swccg.com/wiki/Bothawui). [Bothawui Operative](https://wiki.swccg.com/wiki/Bothawui_Operative)
+itself, while at a Bothawui site, "may deploy one site to Bothawui from Reserve Deck" once in each of your deploy phases,
+and [Local Uprising](https://wiki.swccg.com/wiki/Local_Uprising_/_Liberation) deploys a planet system with one ◇ site.
+Built 18 Dec 2026 as originally approved (swccg-guild/work#1702): "You have your Bothawui Operative and 2 or more Bothans
+at Bothawui sites." The test plays the Operative's Reserve Deck action for real, so that path works in GEMP. Reading
+of the wording: the Operative counts anywhere on table; only the Bothans must be at Bothawui sites. In practice the
+Operative's own bonuses (and its site action) need it at a Bothawui site too, so most players will have it there.
