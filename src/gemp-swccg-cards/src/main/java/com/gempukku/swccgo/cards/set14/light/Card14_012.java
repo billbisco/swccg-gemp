@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -20,7 +21,9 @@ import com.gempukku.swccgo.logic.effects.choose.TakeDestinyCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
@@ -74,8 +77,19 @@ public class Card14_012 extends AbstractAlien {
             action.appendUsage(
                     new OncePerBattleEffect(action));
             // Perform result(s)
+            final PhysicalCard destinyCard = ((DestinyDrawnResult) effectResult).getCard();
             action.appendEffect(
                     new TakeDestinyCardIntoHandEffect(action));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: the Gungan destiny went into hand.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && destinyCard != null && destinyCard.getZone() == Zone.HAND)
+                                listener.onCardFact(game, playerId, "gungan-destiny", destinyCard);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

@@ -1,0 +1,154 @@
+[
+  {
+    "id": "lapti-nek",
+    "name": "Lapti Nek",
+    "description": "You have 3 or more musicians at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "jedi-rocks",
+    "name": "Jedi Rocks",
+    "description": "You have Max Rebo or Greeata and 4 or more other musicians at the Audience Chamber.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "mad-about-me",
+    "name": "Mad About Me",
+    "description": "You have 3 or more Bith at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "the-modal-nodes",
+    "name": "The Modal Nodes",
+    "description": "Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "cantina-band",
+    "name": "Cantina Band",
+    "description": "You win a battle in which all your characters are musicians.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "galactic-dance",
+    "name": "Galactic Dance",
+    "description": "Your Max Rebo's The Bith Shuffle or your Sy Snootles' Ommni Box cancels a Force drain.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "jam-session",
+    "name": "Jam Session",
+    "description": "Your Joh Yowza 'jams' a destiny an opponent just drew.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "charming-to-the-last",
+    "name": "Charming To The Last",
+    "description": "Your Jess or Rystall 'charms' an opponent's character.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "not-on-the-guest-list",
+    "name": "Not On The Guest List",
+    "description": "Your Nizuc Bek or Neb Dulo makes an opponent's character move away or be lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "we-dont-serve-their-kind-here",
+    "name": "We Don't Serve Their Kind Here",
+    "description": "Your Wuher makes 1 or more of an opponent's weapons or droids lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "last-call",
+    "name": "Last Call",
+    "description": "Your weapon or droid is lost to an opponent's Wuher.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "part-of-the-tribe",
+    "name": "Part Of The Tribe",
+    "description": "You have 4 or more Ewoks on Endor.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "yub-nub",
+    "name": "Yub Nub",
+    "description": "You win a battle in which all your characters are Ewoks.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "not-bad-for-a-little-furball",
+    "name": "Not Bad For A Little Furball",
+    "description": "Your Ewok Log Jam, Ewok And Roll or Ewok Catapult crashes or loses an opponent's vehicle.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "short-help-is-better-than-no-help",
+    "name": "Short Help Is Better Than No Help",
+    "description": "Your Ewok Rescue is successful: it releases a captive, or your Ewoks move as a 'react'.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "wesa-gotta-grand-army",
+    "name": "Wesa Gotta Grand Army",
+    "description": "You have 4 or more Gungans on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "gungans-no-dien-without-a-fight",
+    "name": "Gungans No Die'n Without A Fight",
+    "description": "You win a battle in which all your characters are Gungans.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "exsqueeze-me",
+    "name": "Exsqueeze Me",
+    "description": "You draw a Gungan for battle destiny and your Gungan General takes it into hand or your Captain Tarpals deploys it.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "energy-shield",
+    "name": "Energy Shield",
+    "description": "Your Fambaa carries 2 riders at the same site as your Gungan Energy Shield.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  }
+]

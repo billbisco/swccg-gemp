@@ -1,0 +1,146 @@
+[
+  {
+    "id": "imperial-walkers-are-coming-in",
+    "name": "Imperial Walkers Are Coming In",
+    "description": "You deploy an AT-AT to a Hoth site.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "walker-garrison",
+    "name": "Walker Garrison",
+    "description": "You have AT-ATs at 3 different Hoth sites at the same time.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "you-may-start-your-landing",
+    "name": "You May Start Your Landing",
+    "description": "Your You May Start Your Landing makes an opponent lose 3 or more Force in one turn.",
+    "points": 5,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "weve-spotted-imperial-walkers",
+    "name": "We've Spotted Imperial Walkers",
+    "description": "You lose 3 or more Force to an opponent's You May Start Your Landing in one turn.",
+    "points": 1,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "all-terrain-armored-transport",
+    "name": "All Terrain Armored Transport",
+    "description": "You win a battle at a site with at least 1 AT-AT and 1 AT-ST of yours.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "scout-walkers",
+    "name": "Scout Walkers",
+    "description": "Your AT-ST reacts to a battle or Force drain.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "trample",
+    "name": "Trample",
+    "description": "Your Trample makes an opponent's character lost.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "wall-of-fire",
+    "name": "Wall Of Fire",
+    "description": "Your Wall Of Fire makes an opponent's trooper lost.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "out-of-the-sky",
+    "name": "Out Of The Sky",
+    "description": "Your AT-AT Cannon hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "two-sites-away",
+    "name": "Two Sites Away",
+    "description": "Your AT-AT Cannon with Electro-Rangefinder hits a target 2 sites away.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "prepare-for-a-surface-attack",
+    "name": "Prepare For A Surface Attack",
+    "description": "Your Prepare For A Surface Attack deploys a Star Destroyer to the Hoth system or an AT-AT to a Hoth site.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "keep-tight-now",
+    "name": "Keep Tight Now",
+    "description": "You have 4 or more T-47s on table at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "rogue-squadron",
+    "name": "Rogue Squadron",
+    "description": "You have Rogue 1, Rogue 2, Rogue 3 and Rogue 4 on table at once, each of them piloted.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "good-shot-janson",
+    "name": "Good Shot, Janson!",
+    "description": "Your Power Harpoon crashes an opponent's vehicle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "speeder-chase",
+    "name": "Speeder Chase",
+    "description": "You play Get Alongside That One or High-speed Tactics.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "quick-jam-their-comlink",
+    "name": "Quick, Jam Their Comlink",
+    "description": "You win a battle with your speeder bike piloted by a character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "biker-scout-patrol",
+    "name": "Biker Scout Patrol",
+    "description": "You have 4 or more speeder bikes piloted by biker scouts on table at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "glider-attack",
+    "name": "Glider Attack",
+    "description": "Your Ewok Glider hits a character or creature.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  }
+]
