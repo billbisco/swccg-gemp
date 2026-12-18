@@ -76,7 +76,7 @@ public final class Batch24Module implements AchievementListener {
     private final Set<String> _given = new HashSet<>();
     /** Players who stacked a race destiny on a Podracer of their own during the Podrace. */
     private final Set<String> _racedOnPodracer = new HashSet<>();
-    /** Lateral Damage card id -> the starship it targets, remembered when it deploys. */
+    /** Lateral Damage permanent card id -> the starship it targets, remembered when it deploys. */
     private final Map<Integer, PhysicalCard> _lateralDamageTargets = new HashMap<>();
     /** Players who played a maneuver Interrupt this turn: their starships are checked until the turn ends. */
     private final Set<String> _maneuverWatch = new HashSet<>();
@@ -116,7 +116,7 @@ public final class Batch24Module implements AchievementListener {
         else if (result instanceof CancelCardOnTableResult canceled)
             onCanceled(canceled);
         else if (result instanceof BattleInitiatedResult)
-            checkAllManeuver(game, result.getPerformingPlayerId());
+            checkAllManeuver(game, null);
         else if (result instanceof EndOfTurnResult)
             _maneuverWatch.clear();
         if (result instanceof MovedResult moved && moved.isMoveComplete())
@@ -149,7 +149,8 @@ public final class Batch24Module implements AchievementListener {
         PhysicalCard source = lost.getSourceCard();
         if (card == null || card.getOwner() == null)
             return;
-        if (LATERAL_DAMAGE_TITLE.equals(card.getTitle()) && source == card)
+        // The Utinni rule's action (no source card, or Lateral Damage itself) makes it lost when its target is no longer valid.
+        if (LATERAL_DAMAGE_TITLE.equals(card.getTitle()) && (source == null || source == card))
             onLateralDamageLostByRule(game, card);
         PhysicalCard weapon = weaponOf(game, source);
         if (weapon == null || weapon.getOwner() == null || weapon.getOwner().equals(card.getOwner()))
@@ -311,7 +312,7 @@ public final class Batch24Module implements AchievementListener {
         if (LATERAL_DAMAGE_TITLE.equals(card.getTitle())) {
             PhysicalCard target = card.getTargetedCard(game.getGameState(), TargetId.UTINNI_EFFECT_TARGET_1);
             if (target != null)
-                _lateralDamageTargets.put(card.getCardId(), target);
+                _lateralDamageTargets.put(card.getPermanentCardId(), target);
         }
         PhysicalCard attachedTo = played.getAttachedTo();
         if (attachedTo != null && (Filters.weapon.accepts(game, card) || Filters.device.accepts(game, card)))
@@ -412,7 +413,7 @@ public final class Batch24Module implements AchievementListener {
 
     /** The Utinni rule makes Lateral Damage lost; it counts when its starship is still on table and immune to it. */
     private void onLateralDamageLostByRule(SwccgGame game, PhysicalCard lateralDamage) {
-        PhysicalCard target = _lateralDamageTargets.remove(lateralDamage.getCardId());
+        PhysicalCard target = _lateralDamageTargets.remove(lateralDamage.getPermanentCardId());
         if (target == null)
             target = lateralDamage.getTargetedCard(game.getGameState(), TargetId.UTINNI_EFFECT_TARGET_1);
         if (target == null || target.getOwner() == null || target.getOwner().equals(lateralDamage.getOwner()) || !target.getZone().isInPlay())
