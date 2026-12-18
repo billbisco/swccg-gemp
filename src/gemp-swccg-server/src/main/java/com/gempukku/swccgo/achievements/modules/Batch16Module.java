@@ -99,8 +99,6 @@ public final class Batch16Module implements AchievementListener {
     private final Map<String, WeaponFiringState> _redrawFiring = new HashMap<>();
     /** The blaster (or smuggler) about to fire through No Questions Asked, per player. */
     private final Map<String, PhysicalCard> _nqaPending = new HashMap<>();
-    /** The weapon firing started through No Questions Asked, per player. */
-    private final Map<String, WeaponFiringState> _nqaFiring = new HashMap<>();
     /** Starship moved through Black Sun Fleet -> the mover's turn number. */
     private final Map<PhysicalCard, Integer> _blackSunMoved = new HashMap<>();
 
@@ -162,7 +160,6 @@ public final class Batch16Module implements AchievementListener {
                 break;
             case FACT_NQA_FIRE:
                 _nqaPending.put(playerId, card);
-                _nqaFiring.remove(playerId);
                 break;
             case FACT_NQA_MOVE:
                 if (playerId.equals(card.getOwner()) && Filters.smuggler.accepts(game, card))
@@ -294,7 +291,7 @@ public final class Batch16Module implements AchievementListener {
             give(source.getOwner(), TORPEDOES_AWAY);
     }
 
-    /** Concentrate Fire; Shoot First (the No Questions Asked firing starts). */
+    /** Concentrate Fire; the No Questions Asked firing is over (its hits come before the fired result). */
     private void onFired(SwccgGame game, FiredWeaponResult fired) {
         PhysicalCard firing = fired.getCardFiringWeapon();
         PhysicalCard weapon = fired.getWeaponCardFired();
@@ -302,12 +299,8 @@ public final class Batch16Module implements AchievementListener {
             return;
         String owner = firing.getOwner();
         PhysicalCard pending = _nqaPending.get(owner);
-        if (pending != null && (pending == weapon || pending == firing)) {
+        if (pending != null && (pending == weapon || pending == firing))
             _nqaPending.remove(owner);
-            WeaponFiringState state = game.getGameState().getWeaponFiringState();
-            if (state != null)
-                _nqaFiring.put(owner, state);
-        }
         if (game.getGameState().getBattleState() == null || !Filters.starfighter.accepts(game, firing) || !hasOrder(game, owner, CONCENTRATE))
             return;
         Set<PhysicalCard> fighters = _fighterFired.computeIfAbsent(owner, ignored -> new HashSet<>());
@@ -329,7 +322,8 @@ public final class Batch16Module implements AchievementListener {
         Set<PhysicalCard> reduced = _reduced.get(owner);
         if (reduced != null && reduced.contains(target) && !owner.equals(target.getOwner()) && isStarshipWeapon(game, hit))
             give(owner, POINT_BLANK_RANGE);
-        if (current != null && current == _nqaFiring.get(owner) && Filters.character.accepts(game, target)
+        PhysicalCard pending = _nqaPending.get(owner);
+        if (pending != null && (pending == hit.getHitByCard() || pending == firing) && Filters.character.accepts(game, target)
                 && !owner.equals(target.getOwner()) && Filters.smuggler.accepts(game, firing))
             give(owner, SHOOT_FIRST);
     }
