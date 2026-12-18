@@ -28,6 +28,7 @@ import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.results.AboutToRetrieveForceResult;
@@ -100,6 +101,10 @@ public class Card12_044 extends AbstractNormalEffect {
                                     protected void yes() {
                                         action.appendEffect(
                                                 new UseForceEffect(action, opponent, amountOfForce));
+                                        // Achievements (report only): the opponent pays to go on with the retrieval.
+                                        AchievementListener listener = game.getAchievementListener();
+                                        if (listener != null)
+                                            listener.onCardFact(game, opponent, "retrieval-paid", self);
                                     }
 
                                     @Override
