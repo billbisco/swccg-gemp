@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set11.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -60,6 +61,12 @@ public class Card11_030 extends AbstractLostInterrupt {
                             if (!topRaceDestinies.isEmpty()) {
                                 action.appendEffect(
                                         new PutStackedCardsInUsedPileEffect(action, playerId, topRaceDestinies, false));
+                                // Achievements (report only): each race destiny removed from its Podracer.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null) {
+                                    for (PhysicalCard raceDestiny : topRaceDestinies)
+                                        listener.onCardFact(game, playerId, "race-destiny-removed", raceDestiny);
+                                }
                             }
                         }
                     });
