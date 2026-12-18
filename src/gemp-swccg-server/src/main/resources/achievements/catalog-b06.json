@@ -1,0 +1,170 @@
+[
+  {
+    "id": "spare-parts",
+    "name": "Spare Parts",
+    "description": "You have droids of 4 or more different model types on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "we-seem-to-be-made-to-suffer",
+    "name": "We Seem To Be Made To Suffer",
+    "description": "You win a battle in which your R2-D2 and C-3PO both take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "human-cyborg-relations",
+    "name": "Human-Cyborg Relations",
+    "description": "You win a battle in which 2 or more of your droids and 2 or more of your other characters take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "droid-bounty-hunters",
+    "name": "Droid Bounty Hunters",
+    "description": "You win a battle in which your 4-LOM and your IG-88 both take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "roger-roger",
+    "name": "Roger, Roger",
+    "description": "You have 4 or more battle droids on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "destroyers",
+    "name": "Destroyers!",
+    "description": "You have 3 or more destroyer droids in one battle.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "new-acquisitions",
+    "name": "New Acquisitions",
+    "description": "Your EV-9D9 Force drains for 3 or more at the Droid Workshop, Droid Junkheap or Incinerator.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "into-the-trenches",
+    "name": "Into The Trenches",
+    "description": "You win a battle on Hoth in which 3 or more of your Echo Base troopers take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "blizzard-force",
+    "name": "Blizzard Force",
+    "description": "You win a battle on Hoth in which 3 or more of your snowtroopers take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "why-arent-you-at-your-post",
+    "name": "Why Aren't You At Your Post?",
+    "description": "You win a battle on the Death Star in which 3 or more of your Death Star troopers take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "move-along",
+    "name": "Move Along",
+    "description": "You have 3 or more sandtroopers on Tatooine.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "wing-guard",
+    "name": "Wing Guard",
+    "description": "You win a battle on Cloud City in which 3 or more of your Cloud City troopers take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "emperors-royal-guard",
+    "name": "Emperor's Royal Guard",
+    "description": "You have the Emperor at the same site as 2 or more of your Royal Guards.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "scout-patrol",
+    "name": "Scout Patrol",
+    "description": "You win a battle in which all your ability is provided by scouts.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "an-entire-legion",
+    "name": "An Entire Legion",
+    "description": "You have 6 or more troopers on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "commando-training",
+    "name": "Commando Training",
+    "description": "You have Commando Training on table and 4 or more non-unique Rebels armed with non-unique blasters.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-negotiations-were-short",
+    "name": "The Negotiations Were Short",
+    "description": "You win a battle in which your Qui-Gon and your Obi-Wan both take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "always-two-there-are",
+    "name": "Always Two There Are",
+    "description": "Your Maul and your Darth Sidious or Emperor take part in the same battle.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "this-bickering-is-pointless",
+    "name": "This Bickering Is Pointless",
+    "description": "You have Grand Moff Tarkin, Admiral Motti and General Tagge at the same site.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "trade-federation",
+    "name": "Trade Federation",
+    "description": "You have 3 or more Neimoidians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "wipe-them-out-all-of-them",
+    "name": "Wipe Them Out, All Of Them",
+    "description": "Your Darth Sidious adds a battle destiny in a battle your Neimoidian is in.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  }
+]

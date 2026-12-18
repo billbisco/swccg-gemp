@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromOffTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.AttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 
@@ -68,6 +69,10 @@ public class Card6_092 extends AbstractAlien {
                             @Override
                             protected void cardPlacedOutOfPlay(PhysicalCard card) {
                                 lostCard.setBeheaded();
+                                // Report only (achievements): one more victim for this Amanaman.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "head-hunter-victim", self);
                             }
                         });
                 return Collections.singletonList(action);

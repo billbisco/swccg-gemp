@@ -15,7 +15,9 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
@@ -59,6 +61,7 @@ public class Card11_061 extends AbstractAlien {
                 && GameConditions.isDestinyCardMatchTo(game, Filters.Interrupt)
                 && GameConditions.canUseForce(game, playerId, 2)) {
 
+            final PhysicalCard destinyCard = ((DestinyDrawnResult) effectResult).getCard();
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make destiny card lost");
             action.setActionMsg("Make just drawn destiny card, " + GameUtils.getCardLink(((DestinyDrawnResult) effectResult).getCard()) + ", lost");
@@ -68,6 +71,17 @@ public class Card11_061 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new LoseDestinyCardEffect(action));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Rachalt Hyst made the opponent's Interrupt destiny card lost.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && destinyCard != null
+                                    && (destinyCard.getZone() == Zone.LOST_PILE || destinyCard.getZone() == Zone.TOP_OF_LOST_PILE))
+                                listener.onCardFact(game, playerId, "rachalt", destinyCard);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;
