@@ -5,7 +5,6 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -66,8 +65,6 @@ public final class Batch13Module implements AchievementListener {
     private static final Set<String> SCYTHES = Set.of("Scythe 1", "Scythe 3");
     private static final Set<String> ACE_CARDS = Set.of("Legendary Starfighter", "Pride Of The Empire");
     private static final Filter OBSIDIAN_TIE = Filters.and(Filters.starship, Keyword.OBSIDIAN_SQUADRON);
-    private static final Filter TIE_SQUADRON = Filters.and(Filters.squadron, Filters.TIE);
-    private static final Filter SIENAR_FLEET_SYSTEMS = Filters.title(Title.Sienar_Fleet_Systems);
 
     private final BattleAchievementWatcher.Earn _earn;
     /** player + "\0" + achievement id: rows already earned this game. */
@@ -225,6 +222,7 @@ public final class Batch13Module implements AchievementListener {
         // Ace Pilot (Generic): Legendary Starfighter or Pride Of The Empire deployed on your starfighter.
         if (on != null && ACE_CARDS.contains(card.getTitle()) && player.equals(on.getOwner()) && Filters.starfighter.accepts(game, on))
             give(player, ACE_PILOT);
+        onSquadronArrived(game, card);
 
         if (!game.getDarkPlayer().equals(player))
             return;
@@ -234,7 +232,6 @@ public final class Batch13Module implements AchievementListener {
             give(player, LONG_RANGE_SCOUT);
         if (OBSIDIAN_TIE.accepts(game, card) && countOnTable(game, player, OBSIDIAN_TIE) >= 3)
             give(player, OBSIDIAN_SQUADRON);
-        onSquadronArrived(game, card);
     }
 
     private void onEmbarked(SwccgGame game, EmbarkedResult embarked) {
@@ -255,16 +252,13 @@ public final class Batch13Module implements AchievementListener {
     }
 
     /**
-     * Off The Assembly Line (Bill, 18 Dec 2026): your TIE squadron arrives, deployed any way (normal deploy, Atmospheric
-     * Assault, "may deploy without replacement" cards) or by replacing TIEs (SquadronReplacementResult), while your
-     * Sienar Fleet Systems is on table. The table is looked at only when a TIE squadron arrives.
+     * Off The Assembly Line (Generic, Bill, 18 Dec 2026): your squadron arrives, deployed any way (normal deploy, Atmospheric
+     * Assault, "may deploy without replacement" cards) or by replacing starfighters (SquadronReplacementResult). Replacement
+     * is not deployment under the rules; the row counts both on purpose. Only the arriving card is looked at.
      */
     private void onSquadronArrived(SwccgGame game, PhysicalCard squadron) {
         String owner = squadron == null ? null : squadron.getOwner();
-        if (owner == null || !owner.equals(game.getDarkPlayer()) || _given.contains(owner + "\0" + OFF_THE_ASSEMBLY_LINE)
-                || !TIE_SQUADRON.accepts(game, squadron))
-            return;
-        if (countOnTable(game, owner, SIENAR_FLEET_SYSTEMS) > 0)
+        if (owner != null && !_given.contains(owner + "\0" + OFF_THE_ASSEMBLY_LINE) && Filters.squadron.accepts(game, squadron))
             give(owner, OFF_THE_ASSEMBLY_LINE);
     }
 

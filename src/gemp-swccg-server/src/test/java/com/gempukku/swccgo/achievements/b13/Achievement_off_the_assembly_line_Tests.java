@@ -12,20 +12,23 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Off The Assembly Line (off-the-assembly-line), Ships and places, 3 points, Dark Side.
- * Catalog wording: "Your TIE squadron arrives (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table."
+ * Off The Assembly Line (off-the-assembly-line), Ships and places, 3 points, Generic.
+ * Catalog wording: "Your squadron arrives (deployed, or by replacing starfighters)."
  * <p>
- * Bill, 18 Dec 2026: a squadron that comes in by replacement counts too. Sienar Fleet Systems (7_241) sits on Wakeelmui
- * (7_295), with 3 TIE Fighters (1_304) in Dark's Lost Pile for its retrieval. Ways a TIE squadron arrives:
+ * Bill, 18 Dec 2026: replacing is not deploying under the rules, but this row counts both, on either side, to encourage
+ * squadrons in decks. Sienar Fleet Systems (7_241) on Wakeelmui (7_295), with 3 TIE Fighters (1_304) in Dark's Lost Pile,
+ * shows that its own behaviour is unchanged: it retrieves 3 for a deployed TIE squadron and nothing for a replacement.
+ * Ways a squadron arrives:
  * <ul>
  *   <li>Death Star Assault Squadron (7_303) deploys normally; Sienar Fleet Systems retrieves 3.</li>
  *   <li>TIE Assault Squadron (2_153, "Replaces 3 TIE/lns at one location") replaces 3 TIE Fighters (TIE/ln) through the
- *       "Replace cards" action. GEMP does not count a replacement as deploying, so Sienar Fleet Systems retrieves
- *       nothing there (asserted below as current GEMP behaviour; whether it should is a separate rules question).</li>
+ *       "Replace cards" action. A replacement is not a deploy, so Sienar Fleet Systems retrieves nothing.</li>
  *   <li>Atmospheric Assault (5_131, "During your deploy phase, deploy one TIE Assault Squadron for free (no replacement
  *       is necessary)") deploys TIE Assault Squadron directly; Sienar Fleet Systems retrieves 3.</li>
+ *   <li>Light: Y-wing Assault Squadron (2_74, "Replaces 3 Y-wings at one location") replaces 3 Y-wings (1_147) at
+ *       Yavin 4 (1_135).</li>
  * </ul>
- * Near misses: a TIE Fighter (not a squadron) deploys; TIE Assault Squadron replaces TIEs without Sienar Fleet Systems.
+ * Near misses: a TIE Fighter (not a squadron) deploys; an X-wing (1_146, not a squadron) deploys for Light.
  */
 public class Achievement_off_the_assembly_line_Tests {
     private static final String ID = "off-the-assembly-line";
@@ -87,10 +90,10 @@ public class Achievement_off_the_assembly_line_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Off The Assembly Line", row.name());
-        assertEquals("Your TIE squadron arrives (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table.", row.description());
+        assertEquals("Your squadron arrives (deployed, or by replacing starfighters).", row.description());
         assertEquals(3, row.points());
         assertEquals("Ships and places", row.group());
-        assertEquals("Dark Side", row.side());
+        assertEquals("Generic", row.side());
     }
 
     @Test
@@ -114,7 +117,7 @@ public class Achievement_off_the_assembly_line_Tests {
 
         darkReplacesThreeTies(scn);
 
-        // Replacement is not a deploy in GEMP: Sienar Fleet Systems retrieves nothing, the Lost Pile keeps its 3 cards.
+        // Replacement is not deployment: Sienar Fleet Systems retrieves nothing, the Lost Pile keeps its 3 cards.
         assertEquals(3, scn.GetDSLostPileCount());
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
@@ -159,13 +162,76 @@ public class Achievement_off_the_assembly_line_Tests {
     }
 
     @Test
-    public void ReplacingTiesWithoutSienarFleetSystemsEarnsNothing() {
+    public void TieAssaultSquadronReplacingTiesWithoutSienarFleetSystemsStillEarnsIt() {
         var scn = ready(false);
         var awards = AchievementRecorder.attach(scn);
 
-        // The same replacement at Wakeelmui, but Sienar Fleet Systems is not on table.
+        // The same replacement at Wakeelmui, with no Sienar Fleet Systems on table: the row no longer needs it.
         darkReplacesThreeTies(scn);
 
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    private static VirtualTableScenario lightReady() {
+        var light = new HashMap<String, String>();
+        light.put("yavin", "1_135");
+        light.put("yas", "2_74");
+        light.put("ywing1", "1_147");
+        light.put("ywing2", "1_147");
+        light.put("ywing3", "1_147");
+        light.put("xwing", "1_146");
+        var scn = TieHarness.scenario(light, new HashMap<>());
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("yavin"));
+        return scn;
+    }
+
+    @Test
+    public void YwingAssaultSquadronReplacingThreeYwingsEarnsItForLightOnly() {
+        var scn = lightReady();
+        var awards = AchievementRecorder.attach(scn);
+        var yavin = scn.GetLSCard("yavin");
+        var yas = scn.GetLSCard("yas");
+        var ywing1 = scn.GetLSCard("ywing1");
+        var ywing2 = scn.GetLSCard("ywing2");
+        var ywing3 = scn.GetLSCard("ywing3");
+        scn.MoveCardsToLocation(yavin, ywing1, ywing2, ywing3);
+        scn.MoveCardsToLSHand(yas);
+        scn.LSActivateForceCheat(10);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int usedBefore = scn.GetLSUsedPileCount();
+
+        // "Replace cards": choose the location, the 3 Y-wings, then the order they go to the Used Pile.
+        scn.LSUseCardAction(yas, "Replace cards");
+        scn.LSChooseCard(yavin);
+        scn.LSChooseCards(ywing1, ywing2, ywing3);
+        scn.LSChooseCard(ywing1);
+        scn.LSChooseCard(ywing2);
+        scn.PassAllResponses();
+
+        assertEquals(yavin, yas.getAtLocation());
+        assertEquals(usedBefore + 3, scn.GetLSUsedPileCount());
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void DeployingAnXwingEarnsNothing() {
+        var scn = lightReady();
+        var awards = AchievementRecorder.attach(scn);
+        var yavin = scn.GetLSCard("yavin");
+        var xwing = scn.GetLSCard("xwing");
+        scn.MoveCardsToLSHand(xwing);
+        scn.LSActivateForceCheat(5);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+
+        // X-wing deploys for 2 to Yavin 4 (a Light Force icon there). A starfighter, not a squadron.
+        scn.LSDeployCard(xwing);
+        scn.LSChooseCard(yavin);
+        scn.PassAllResponses();
+
+        assertEquals(yavin, xwing.getAtLocation());
         awards.AssertNobodyEarned(ID);
     }
 }
