@@ -174,8 +174,9 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.escorting(Filters.Amidala))))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
-            if (maxForceToUseViaCard > 0) {
-                final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse());
+            // Only offer the Force still to be paid for: Force already reserved from opponent's Force Pile is not asked for again
+            final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse() - useForceEffect.getAmountForOpponentToUse());
+            if (maxForceToUse > 0) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setRepeatableTrigger(true);
@@ -214,11 +215,15 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                 && GameConditions.isDuringYourTurn(game, self)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.escorting(Filters.Amidala)))) {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
-            int minOpponentForceToUse = Math.max(0, useForceEffect.getTotalAmountOfForceToUse() - game.getGameState().getForcePile(playerId).size());
-            if (minOpponentForceToUse > 0) {
+            // Force that another card may stand in for ("instead of using X Force") need not come from opponent's Force Pile
+            int minOpponentForceToUse = Math.max(0, useForceEffect.getTotalAmountOfForceToUse() - game.getGameState().getForcePile(playerId).size()
+                    - useForceEffect.getSubstitutesStillAvailable(game));
+            // Same guard as Beggar: once enough of opponent's Force is reserved, stop asking (each answer counts toward the 3)
+            if ((minOpponentForceToUse > 0) && (minOpponentForceToUse > useForceEffect.getAmountForOpponentToUse())) {
                 final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), minOpponentForceToUse);
-                if (maxForceToUseViaCard > 0) {
-                    final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse());
+                final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse() - useForceEffect.getAmountForOpponentToUse());
+                if (maxForceToUse > 0) {
+                    final int minForceToUse = Math.max(1, Math.min(maxForceToUse, minOpponentForceToUse - useForceEffect.getAmountForOpponentToUse()));
 
                     final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                     action.setRepeatableTrigger(true);
@@ -226,7 +231,7 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                     // Perform result(s)
                     action.appendEffect(
                             new PlayoutDecisionEffect(action, playerId,
-                                    new IntegerAwaitingDecision("Choose amount of opponent's Force to use", 1, maxForceToUse, maxForceToUse) {
+                                    new IntegerAwaitingDecision("Choose amount of opponent's Force to use", minForceToUse, maxForceToUse, maxForceToUse) {
                                         @Override
                                         public void decisionMade(int result) throws DecisionResultInvalidException {
                                             final int validatedResult = Math.min(maxForceToUse, result);

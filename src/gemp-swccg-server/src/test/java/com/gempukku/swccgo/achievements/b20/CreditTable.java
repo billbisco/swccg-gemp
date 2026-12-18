@@ -23,8 +23,7 @@ import static org.junit.Assert.assertTrue;
  * </ul>
  * The player deploys a Rebel Trooper (1_28) or a Stormtrooper (Dark's filler), deploy cost 1 each, to its starting site.
  * With an empty Force Pile Beggar makes Light use Dark's Force; with Force of its own a player may take or pass the offer.
- * (Dark always takes the offer here: If The Trace Was Correct's forced use, with an empty Force Pile, asks again after
- * each answer in GEMP.)
+ * (Dark takes the optional offer here; the forced use with an empty Force Pile is covered by Card_11_080_Tests.)
  */
 final class CreditTable {
     private CreditTable() {
@@ -108,7 +107,7 @@ final class CreditTable {
 
     /**
      * Dark, holding 1 Force of its own, deploys the Stormtrooper and chooses If The Trace Was Correct's offer to use 1 of
-     * Light's Force instead (the offer comes again after it is taken; Dark passes it). Dark's own Force is not touched.
+     * Light's Force instead (once the cost is covered the offer does not come again). Dark's own Force is not touched.
      */
     static void darkDeploysWithLightsForce(VirtualTableScenario scn) {
         assertEquals(1, scn.GetDSForcePileCount());

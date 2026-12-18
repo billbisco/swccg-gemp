@@ -57,7 +57,7 @@ public class Card7_215 extends AbstractCreature {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.justBullseyedBy(game, effectResult, self, Filters.and(Filters.Lukes_X34_Landspeeder, Filters.present(self)))) {
+        if (TriggerConditions.justBullseyedBy(game, effectResult, self, Filters.and(Filters.Lukes_T16_Skyhopper, Filters.present(self)))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make lost");
