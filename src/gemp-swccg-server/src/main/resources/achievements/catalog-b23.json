@@ -1,0 +1,162 @@
+[
+  {
+    "id": "i-used-to-bullseye-womp-rats",
+    "name": "I Used To Bullseye Womp Rats",
+    "description": "Your Luke's T-16 Skyhopper bullseyes a Womp Rat.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "this-is-no-cave",
+    "name": "This Is No Cave",
+    "description": "Your Space Slug eats an opponent's starfighter or relocates it to the Belly.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "the-cave-is-collapsing",
+    "name": "The Cave Is Collapsing",
+    "description": "Your starfighter is eaten by an opponent's Space Slug or relocated to the Belly.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "theres-something-alive-in-here",
+    "name": "There's Something Alive In Here",
+    "description": "Your Dianoga eats a character.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "hanging-in-the-wampa-cave",
+    "name": "Hanging In The Wampa Cave",
+    "description": "You deploy Frozen Dinner.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "chewing-on-the-power-cables",
+    "name": "Chewing On The Power Cables",
+    "description": "Your Mynock attaches to an opponent's starfighter.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "something-spat-him-out",
+    "name": "Something Spat Him Out",
+    "description": "Your Dragonsnake defeats a character.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ill-take-that-one",
+    "name": "I'll Take That One",
+    "description": "Your Caller steals a droid held by a Restraining Bolt.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "your-droids-theyll-have-to-wait-outside",
+    "name": "Your Droids, They'll Have To Wait Outside",
+    "description": "You have 3 or more anti-droid cards on table at once, in any mix of Droid Detector, Wuher, Restraining Bolt and Dismantle On Sight.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "they-never-even-asked-me-any-questions",
+    "name": "They Never Even Asked Me Any Questions",
+    "description": "An opponent loses Force to your Interrogation Array or your Aiiii! Aaa! Agggggggggg!.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "i-feel-terrible",
+    "name": "I Feel Terrible",
+    "description": "You lose Force to an opponent's Interrogation Array or Aiiii! Aaa! Agggggggggg!.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "detention-block-aa-23",
+    "name": "Detention Block AA-23",
+    "description": "You retrieve Force with Corporal Prescott or Torture.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "lobots-implant",
+    "name": "Lobot's Implant",
+    "description": "You play or deploy a card stored on your Cyborg Construct.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "hes-no-longer-on-our-scopes",
+    "name": "He's No Longer On Our Scopes",
+    "description": "Your starfighter attaches to an opponent's capital starship with Landing Claw.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "im-taking-an-awful-risk-vader",
+    "name": "I'm Taking An Awful Risk, Vader",
+    "description": "Your starship moves as a react to your Homing Beacon.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "nothing-im-all-right",
+    "name": "Nothing, I'm All Right",
+    "description": "Your starship fires a weapon twice in one battle with Targeting Computer.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "new-hand",
+    "name": "New Hand",
+    "description": "Your Bionic Hand deploys on your Disarmed character.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "fire-in-the-hold",
+    "name": "Fire In The Hold",
+    "description": "Your Fire Extinguisher cancels an exploding Program Trap, cancels a battle, or keeps its starship safe from Lateral Damage.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "backseat-driver",
+    "name": "Backseat Driver",
+    "description": "Your Luke's Backpack carries a character.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "i-can-see-them",
+    "name": "I Can See Them",
+    "description": "You use Electrobinoculars or Droid Sensorscope to look at the top card of a Reserve Deck and move it.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Generic"
+  }
+]
