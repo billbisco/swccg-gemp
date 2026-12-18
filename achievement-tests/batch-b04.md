@@ -62,7 +62,7 @@ None.
   [Jabba's Twerps](https://wiki.swccg.com/wiki/Jabba's_Twerps) is also a card title. "His High Exaltedness" is
   C-3PO's title for Jabba in Return of the Jedi. Now: "You have Jabba at the Audience Chamber with your aliens of 4 or more other species there." Jabba's own species (Hutt) is not one of the 4,
   so another Hutt (Gardulla) there adds nothing.
-- **Bo Shuda, Wretched Hive**: species are read from the printed species line; a character with no species line
+- **His High Exaltedness, Wretched Hive**: species are read from the printed species line; a character with no species line
   (e.g. untagged aliens, see the proposal's data note) adds no species.
 - **Head Hunter**: only the Decipher Amanaman and Dannik Jerriko (A New Hope) report victims. The Virtual Dannik
   Jerriko cards do not (not hooked in this batch).
