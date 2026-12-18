@@ -74,7 +74,6 @@ Not changed; listed for Bill to rule on with the same practicality test. Rows Bi
 
 | Row | Why it may fail the test |
 |---|---|
-| **Minefield** | Earned only if the opponent deploys or moves across the site with your mine. |
 | **Speeder Chase** | Needs an opponent's non-creature vehicle with maneuver at the same site as yours, then a destiny duel. |
 | **Prepare To Open Shield** | Needs an opponent's capital starship in a battle at the Hoth system while your Ion Cannon is on a Rebel Base site. |
 | **Two Sites Away** | Needs AT-AT Cannon plus Electro-Rangefinder and an opponent's target exactly 2 sites away. |
