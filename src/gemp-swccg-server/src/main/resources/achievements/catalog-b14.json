@@ -1,0 +1,186 @@
+[
+  {
+    "id": "engage-those-star-destroyers",
+    "name": "Engage Those Star Destroyers",
+    "description": "An opponent's Star Destroyer is lost in a battle you win.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "abandon-ship",
+    "name": "Abandon Ship",
+    "description": "Your Star Destroyer is lost in a battle an opponent wins.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "too-late",
+    "name": "Too Late!",
+    "description": "An opponent's Executor (any version) is lost.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "weve-lost-our-bridge-deflector-shields",
+    "name": "We've Lost Our Bridge Deflector Shields",
+    "description": "Your Executor is lost.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "your-fleet-is-lost",
+    "name": "Your Fleet Is Lost",
+    "description": "An opponent's Star Cruiser is lost.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "our-cruisers-cant-repel-firepower-of-that-magnitude",
+    "name": "Our Cruisers Can't Repel Firepower Of That Magnitude",
+    "description": "Your Star Cruiser is lost.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "imperial-fleet-in-orbit",
+    "name": "Imperial Fleet In Orbit",
+    "description": "You have 3 or more Star Destroyers at the same system.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-imperial-starfleet",
+    "name": "The Imperial Starfleet",
+    "description": "You have 5 or more Star Destroyers on table at once.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "massing-near-sullust",
+    "name": "Massing Near Sullust",
+    "description": "You have 3 or more Star Cruisers at the same system.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "blockade-runner",
+    "name": "Blockade Runner",
+    "description": "You win a battle at a system in which 2 or more of your Corellian corvettes participate.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-medical-frigate",
+    "name": "The Medical Frigate",
+    "description": "You win a battle at a system in which your Nebulon-B Frigate or Redemption participates.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "katana-fleet",
+    "name": "Katana Fleet",
+    "description": "You win a battle at a system in which your Dreadnaught-Class Heavy Cruiser participates.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "victory-fleet",
+    "name": "Victory Fleet",
+    "description": "You win a battle at a system in which 2 or more of your Victory-class Star Destroyers participate.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "lord-vaders-flagship",
+    "name": "Lord Vader's Flagship",
+    "description": "You deploy Flagship Operations on Executor.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "flying-hangar",
+    "name": "Flying Hangar",
+    "description": "Your capital starship carries 4 or more starfighters at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "witness-the-firepower",
+    "name": "Witness The Firepower",
+    "description": "Your total power in a battle at a system or sector is 30 or more.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "hold-your-fire-theres-no-life-forms",
+    "name": "Hold Your Fire, There's No Life Forms",
+    "description": "Your Escape Pod or Evacuate? saves 1 or more of your characters from a capital starship about to be lost.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "patch-her-up",
+    "name": "Patch Her Up",
+    "description": "You bring a starship back to hand from Docking And Repair Facilities or Return To Base.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "too-close-to-the-system",
+    "name": "Too Close To The System",
+    "description": "You prevent 1 or more of an opponent's starships from battling.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "collision-course",
+    "name": "Collision Course",
+    "description": "Your Collision! makes an opponent lose a starship.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "out-of-control",
+    "name": "Out Of Control",
+    "description": "Your I've Got A Problem Here makes an opponent's starfighter lost.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "corellian-slip",
+    "name": "Corellian Slip",
+    "description": "An opponent's Tallon Roll fails.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "strike-and-fade",
+    "name": "Strike And Fade",
+    "description": "Your Hit And Run moves your starships away from a battle in which they hit an opponent's starship.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  }
+]
