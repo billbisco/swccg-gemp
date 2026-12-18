@@ -25,6 +25,8 @@ import com.gempukku.swccgo.logic.effects.choose.StealCardIntoHandFromOpponentsHa
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -82,6 +84,16 @@ public class Card6_009 extends AbstractAlien {
                                                     protected void yes() {
                                                         action.appendEffect(
                                                                 new StealCardIntoHandFromOpponentsHand(action, revealedCard));
+                                                        action.appendEffect(
+                                                                new PassthruEffect(action) {
+                                                                    @Override
+                                                                    protected void doPlayEffect(SwccgGame game) {
+                                                                        // Report only (achievements): the weapon is now in this player's hand.
+                                                                        AchievementListener listener = game.getAchievementListener();
+                                                                        if (listener != null && Filters.inHand(playerId).accepts(game, revealedCard))
+                                                                            listener.onCardFact(game, playerId, "steal-by", self);
+                                                                    }
+                                                                });
                                                     }
                                                     @Override
                                                     protected void no() {
