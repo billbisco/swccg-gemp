@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.effects.PutStackedCardsInUsedPileEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackDestinyCardEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -80,6 +82,9 @@ public class Card7_023 extends AbstractAlien {
                             @Override
                             protected void doPlayEffect(SwccgGame game) {
                                 destinyToJam.setJamCard(true);
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null && destinyToJam.getZone() == Zone.STACKED)
+                                    listener.onCardFact(game, playerId, "jam", destinyToJam);
                             }
                         }
                 );

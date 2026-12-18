@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.effects.ReleaseCaptiveEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
@@ -119,6 +120,16 @@ public class Card8_049 extends AbstractUsedInterrupt {
                                                                                 gameState.sendMessage("Result: Succeeded");
                                                                                 action.appendEffect(
                                                                                         new ReleaseCaptiveEffect(action, finalCaptive));
+                                                                                action.appendEffect(
+                                                                                        new PassthruEffect(action) {
+                                                                                            @Override
+                                                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                                                // Achievements only: the captive was released.
+                                                                                                AchievementListener listener = game.getAchievementListener();
+                                                                                                if (listener != null && !finalCaptive.isCaptive())
+                                                                                                    listener.onCardFact(game, playerId, "ewok-rescue", self);
+                                                                                            }
+                                                                                        });
                                                                             }
                                                                             else {
                                                                                 gameState.sendMessage("Result: Failed");
@@ -171,6 +182,16 @@ public class Card8_049 extends AbstractUsedInterrupt {
                                                     final PhysicalCard exteriorSite = getExteriorSiteOf(game, finalEwok);
                                                     action.appendEffect(
                                                             new MoveAsReactEffect(action, finalEwok, true));
+                                                    action.appendEffect(
+                                                            new PassthruEffect(action) {
+                                                                @Override
+                                                                protected void doPlayEffect(SwccgGame game) {
+                                                                    // Achievements only: the Ewok moved to the battle as a 'react'.
+                                                                    AchievementListener listener = game.getAchievementListener();
+                                                                    if (listener != null && finalEwok != null && Filters.at(battleSite).accepts(game, finalEwok))
+                                                                        listener.onCardFact(game, playerId, "ewok-rescue", self);
+                                                                }
+                                                            });
                                                     // Remaining Ewoks at the same exterior site may optionally react for free
                                                     // as sub-actions of this same interrupt (AR Appendix C). Total <= 3.
                                                     appendOptionalAdditionalReacts(action, playerId, self, battleSite, exteriorSite, 2);
