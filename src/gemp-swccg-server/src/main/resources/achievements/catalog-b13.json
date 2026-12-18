@@ -82,7 +82,7 @@
   {
     "id": "off-the-assembly-line",
     "name": "Off The Assembly Line",
-    "description": "You retrieve 3 Force with Sienar Fleet Systems by deploying a TIE squadron.",
+    "description": "Your TIE squadron arrives (deployed or by replacing TIEs) while your Sienar Fleet Systems is on table.",
     "points": 3,
     "group": "Ships and places",
     "side": "Dark Side"
