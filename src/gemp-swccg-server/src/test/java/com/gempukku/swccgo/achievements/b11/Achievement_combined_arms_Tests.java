@@ -47,14 +47,15 @@ public class Achievement_combined_arms_Tests {
         // First Light turn: the combat vehicle only.
         scn.MoveCardsToLSHand(scn.GetLSCard("snowspeeder"));
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.LSActivateForceCheat(3);
+        scn.LSActivateForceCheat(2);
         lightDeploys(scn, scn.GetLSCard("snowspeeder"), ridge);
         awards.AssertNotEarned(scn.LS, ID);
 
         // Next Light turn: transport, shuttle, then the creature vehicle completes the set.
         scn.MoveCardsToLSHand(scn.GetLSCard("x34"), scn.GetLSCard("t16"), scn.GetLSCard("tauntaun"), scn.GetLSCard("snowspeeder2"));
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.LSActivateForceCheat(12);
+        // Deploy costs: X-34 2 + T-16 2 + Tauntaun 1 + Snowspeeder 2 = 7.
+        scn.LSActivateForceCheat(7);
         lightDeploys(scn, scn.GetLSCard("x34"), ridge);
         lightDeploys(scn, scn.GetLSCard("t16"), ridge);
         awards.AssertNotEarned(scn.LS, ID);
@@ -77,7 +78,8 @@ public class Achievement_combined_arms_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("bike"), scn.GetDSCard("ubrikkian"), scn.GetDSCard("voidspider"), scn.GetDSCard("dewback"));
         var awards = AchievementRecorder.attach(scn);
 
-        scn.DSActivateForceCheat(10);
+        // Deploy costs: Speeder Bike 1 + Ubrikkian 2 + Void Spider 2 + Dewback 2 = 7.
+        scn.DSActivateForceCheat(7);
         scn.SkipToPhase(Phase.DEPLOY);
         darkDeploys(scn, scn.GetDSCard("bike"), wastes);
         darkDeploys(scn, scn.GetDSCard("ubrikkian"), wastes);
@@ -100,7 +102,8 @@ public class Achievement_combined_arms_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.LSActivateForceCheat(10);
+        // Deploy costs: 2 + 2 + 2 + 2 = 8.
+        scn.LSActivateForceCheat(8);
         lightDeploys(scn, scn.GetLSCard("snowspeeder"), ridge);
         lightDeploys(scn, scn.GetLSCard("x34"), ridge);
         lightDeploys(scn, scn.GetLSCard("t16"), ridge);
