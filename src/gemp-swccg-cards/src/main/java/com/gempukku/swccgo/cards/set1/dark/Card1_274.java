@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.dark;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -70,6 +71,10 @@ public class Card1_274 extends AbstractLostInterrupt {
                                             action.appendEffect(
                                                     new AddUntilEndOfBattleModifierEffect(action,
                                                             new MustBeForfeitedInBattleModifier(self, finalTarget), null));
+                                            // Achievements: this trooper makes the 'charge'. Report only.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "trooper-charge", finalTarget);
                                         }
                                     }
                             );

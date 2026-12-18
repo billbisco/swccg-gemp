@@ -60,6 +60,11 @@ public class MayNotBattleUntilEndOfTurnEffect extends AbstractSuccessfulEffect {
                     new MayNotParticipateInBattleModifier(source, cardFilter));
 
             actionsEnvironment.emitEffectResult(new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), targetCard));
+
+            // Achievements only: the performing player stopped this card from battling.
+            com.gempukku.swccgo.logic.timing.AchievementListener listener = game.getAchievementListener();
+            if (listener != null)
+                listener.onCardFact(game, _action.getPerformingPlayer(), "taken-out-of-battle", targetCard);
         }
     }
 }

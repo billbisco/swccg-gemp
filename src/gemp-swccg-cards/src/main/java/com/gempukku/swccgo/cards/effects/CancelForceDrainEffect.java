@@ -41,8 +41,12 @@ public class CancelForceDrainEffect extends AbstractStandardEffect {
         if (playerCanceling == null && _action.getActionSource() != null)
             playerCanceling = _action.getActionSource().getOwner();
         AchievementListener listener = game.getAchievementListener();
-        if (listener != null && playerCanceling != null)
+        if (listener != null && playerCanceling != null) {
             listener.onFact(game, playerCanceling, "drain-canceled");
+            // Same moment with the card that canceled it (Counter Surprise Assault, Surprise Counter Assault, ...).
+            if (_action.getActionSource() != null)
+                listener.onCardFact(game, playerCanceling, "drain-canceled-with", _action.getActionSource());
+        }
 
         return new FullEffectResult(true);
     }
