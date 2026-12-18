@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
  *   <li>Lt. Pol Treidum (2_095, Dark): "Once during each of your control phases, if at same site as an Undercover spy,
  *   may draw destiny. Spy's 'cover is broken' if destiny = spy's ability."</li>
  *   <li>Hutt Smooch (6_155, Dark): "Capture one opponents undercover spy ('cover is broken')."</li>
+ *   <li>Yarkora (6_046, Light): "If at same site as an Undercover spy during your control phase, may draw destiny. Each of
+ *   your Yarkoras on table may cumulatively subtract one from that destiny. Spy's 'cover is broken' if destiny = spy's
+ *   ability." Garindan's ability is 1.</li>
  * </ul>
  */
 final class SpyHarness {
@@ -30,6 +33,7 @@ final class SpyHarness {
                 new HashMap<>() {{
                     put("leia", "1_017");
                     put("undercover", "2_040");
+                    put("yarkora", "6_046");
                 }},
                 new HashMap<>() {{
                     put("garindan", "1_177");
@@ -104,6 +108,20 @@ final class SpyHarness {
         scn.PrepareDSDestiny(destiny);
         scn.DSUseCardAction(scn.GetDSCard("treidum"), "Break a spy's cover");
         scn.DSChooseCard(leia);
+        scn.PassAllResponses();
+    }
+
+    /** Next Light control phase: a Yarkora at Garindan's site draws {@code destiny} against undercover Garindan (ability 1). */
+    static void yarkoraTestsGarindan(VirtualTableScenario scn, int destiny) {
+        var garindan = scn.GetDSCard("garindan");
+        var yarkora = scn.GetLSCard("yarkora");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), yarkora);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(1, scn.GetAbility(garindan));
+        scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(yarkora, "Break a spy's cover");
+        scn.LSChooseCard(garindan);
+        // Yarkora's own "subtract 1" is optional: Light declines it.
         scn.PassAllResponses();
     }
 

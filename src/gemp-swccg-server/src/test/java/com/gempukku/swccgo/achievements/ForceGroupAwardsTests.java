@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -43,12 +44,12 @@ public class ForceGroupAwardsTests {
     }
 
     @Test
-    public void leavingABattleEarnsBothSides() {
-        List<EarnedAchievement> awards = ForceGroupAwards.leftBattle("Luke", "Vader");
+    public void leavingABattleEarnsNotThisFightOnly() {
+        List<EarnedAchievement> awards = ForceGroupAwards.leftBattle("Luke");
 
         assertTrue(ids(awards, "Luke").contains(ForceGroupAwards.NOT_THIS_FIGHT));
-        assertTrue(ids(awards, "Vader").contains(ForceGroupAwards.THEY_SLIPPED_AWAY));
-        assertFalse(ForceGroupAwards.leftBattle(null, "Vader").stream().anyMatch(a -> "Vader".equals(a.playerId()) && ForceGroupAwards.NOT_THIS_FIGHT.equals(a.achievementId())));
+        assertEquals(1, awards.size());
+        assertTrue(ForceGroupAwards.leftBattle(null).isEmpty());
     }
 
     @Test

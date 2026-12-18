@@ -397,7 +397,8 @@
     "description": "An opponent cancels a battle with you, or hides from a battle with you.",
     "points": 1,
     "group": "Force",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "it-could-be-worse",
@@ -716,6 +717,14 @@
     "name": "Blown Cover",
     "description": "Your spy's cover is broken by an opponent.",
     "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "dont-act-so-surprised",
+    "name": "Don't Act So Surprised",
+    "description": "You break the cover of an opponent's Undercover spy.",
+    "points": 3,
     "group": "People",
     "side": "Generic"
   },
@@ -1165,7 +1174,8 @@
     "description": "An opponent deploys 3 or more locations in one turn.",
     "points": 1,
     "group": "Ships and places",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "picked-up",
@@ -1661,7 +1671,8 @@
     "description": "An opponent's Rennek's power is 6 or more.",
     "points": 1,
     "group": "Plays",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "celebration",
@@ -1677,7 +1688,8 @@
     "description": "An opponent deploys a celebration.",
     "points": 1,
     "group": "Plays",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "occupation",
@@ -1693,7 +1705,8 @@
     "description": "An opponent deploys an occupation.",
     "points": 1,
     "group": "Plays",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "im-with-you-too",
@@ -1733,7 +1746,8 @@
     "description": "An opponent is in a senate majority.",
     "points": 1,
     "group": "Plays",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "the-council",

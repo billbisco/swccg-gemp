@@ -4,6 +4,9 @@
 For every catalog id: does Achievement_<id>_Tests.java exist, does it have the required parts, and does it use a
 banned shortcut? Writes achievement-tests/audit/coverage.md. Always exits 0.
 
+A retired row ("retired": true in the catalog) is no longer earned. It is listed apart: its file only has to check
+the row is retired and that the old moment no longer earns it (recorder + a not-earned assert, no earned assert).
+
   python3 achievement-tests/tools/achaudit.py            # rewrite audit/coverage.md
   python3 achievement-tests/tools/achaudit.py --print    # also print the summary
 """
@@ -95,18 +98,39 @@ def check(path, achievement_id):
     return has, tests, smells
 
 
+def check_retired(path, achievement_id):
+    text = open(path, encoding='utf-8').read()
+    has = OrderedDict()
+    has['retired row'] = 'AchievementCatalog' in text and achievement_id in text and '.retired()' in text
+    has['recorder'] = 'AchievementRecorder.attach' in text
+    has['not earned'] = 'AssertNobodyEarned(ID)' in text
+    has['no earn of it'] = not re.search(r'AssertEarned\(scn\.\w+, ID\)|Count\(scn\.\w+, ID\)', text)
+    return has, len(re.findall(r'@Test', text))
+
+
 def main():
     catalog = json.load(open(CATALOG, encoding='utf-8'))
     files = find_files()
     rows = []
     status = Counter()
     by_group = {}
+    retired = []
     for row in catalog:
         aid = row.get('id')
         if not aid or aid.startswith('test-'):
             continue
         group = row.get('group') or '(none)'
         path = files.get(file_name(aid))
+        if row.get('retired'):
+            if path is None:
+                retired.append((group, aid, row.get('name', ''), 'no test file', '', ''))
+            else:
+                has, tests = check_retired(path, aid)
+                missing = [k for k, v in has.items() if not v]
+                rel = os.path.relpath(path, os.path.dirname(OUT))
+                retired.append((group, aid, row.get('name', ''), 'incomplete' if missing else 'retired, not earned',
+                                '[%d tests](%s)' % (tests, rel), ', '.join(missing)))
+            continue
         if path is None:
             st = 'no test file'
             rows.append((group, aid, row.get('name', ''), st, '', '', ''))
@@ -138,6 +162,10 @@ def main():
     out += ['| ' + ' | '.join(r) + ' |' for r in rows if r[3] != 'no test file']
     out += ['', '## No test file yet', '', '| Group | Id | Name |', '|---|---|---|']
     out += ['| %s | %s | %s |' % (r[0], r[1], r[2]) for r in rows if r[3] == 'no test file']
+    out += ['', '## Retired (no longer earned)', '',
+            'Kept in the catalog so awards stored before retirement still show. Not counted above.', '',
+            '| Group | Id | Name | Status | File | Missing |', '|---|---|---|---|---|---|']
+    out += ['| ' + ' | '.join(r) + ' |' for r in retired]
     helpers = find_helpers()
     out += ['', '## Shared helpers', '',
             'Setup files the tests call. A shortcut here is a shortcut in every test that uses it.', '',

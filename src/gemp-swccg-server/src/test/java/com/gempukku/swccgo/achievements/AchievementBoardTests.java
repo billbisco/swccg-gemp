@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -64,6 +65,37 @@ public class AchievementBoardTests {
         assertEquals(0, missed.count());
         assertNull(missed.replay());
         assertNull(missed.firstEarnedAt());
+    }
+
+    @Test
+    public void retiredRowsAreNoLongerGrantedButOldEarnsStillShow() {
+        List<String> retired = List.of("they-slipped-away", "their-majority", "they-built-it", "that-power", "their-party", "occupied");
+        for (String id : retired) {
+            assertTrue(id, AchievementCatalog.retired(id));
+            assertFalse(id, AchievementCatalog.ids().contains(id));
+            assertTrue(id, AchievementCatalog.entries().stream().noneMatch(entry -> id.equals(entry.id())));
+            assertTrue(id, AchievementCatalog.allEntries().stream().anyMatch(entry -> id.equals(entry.id()) && entry.retired()));
+        }
+        // An old award still has its name and points for the in-game notice and totals.
+        assertEquals("Their Party", AchievementCatalog.name("their-party"));
+        assertEquals(1, AchievementCatalog.points("their-party"));
+        assertFalse(AchievementCatalog.retired("got-him"));
+        assertTrue(AchievementCatalog.ids().contains("got-him"));
+
+        // A game report carrying a retired id stores nothing for it.
+        assertTrue(AchievementGrants.decide(1, 2, null, null, 7, 100L,
+                List.of(new EarnedAchievement("Han", "their-party", null)),
+                java.util.Map.of("Han", 1), AchievementCatalog.ids()).isEmpty());
+
+        // Board: the retired tile shows only for a player who earned it before, flagged retired.
+        List<PlayerEarn> earns = List.of(new PlayerEarn("their-party", "silver", 10L, null, "rec-a"));
+        AchievementBoard.Tile party = tile(AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, "Han"), "their-party");
+        assertTrue(party.retired());
+        assertEquals(1, party.count());
+        assertEquals(1, party.points());
+        assertTrue(AchievementBoard.tiles(AchievementCatalog.allEntries(), List.of(), "Leia").stream()
+                .noneMatch(t -> retired.contains(t.id())));
+        assertFalse(tile(AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, "Han"), "got-him").retired());
     }
 
     private static AchievementBoard.Tile tile(List<AchievementBoard.Tile> tiles, String id) {

@@ -27,7 +27,6 @@ public final class ShipsGroupAwards {
     public static final String TURNED_AROUND = "turned-around";
     public static final String LOCATION_LOCATION_LOCATION = "location-location-location";
     public static final String SYSTEM_AFTER_SYSTEM = "system-after-system";
-    public static final String THEY_BUILT_IT = "they-built-it";
     public static final String PICKED_UP = "picked-up";
     public static final String NEW_ORDER = "new-order";
     public static final String LASER_CANNON = "laser-cannon";
@@ -166,13 +165,14 @@ public final class ShipsGroupAwards {
         return awards;
     }
 
-    /** {@code count} is locations that player deployed this turn. Five also earns the step of three. */
-    public static List<EarnedAchievement> locationsDeployed(String player, String opponent, int count) {
+    /**
+     * {@code count} is locations that player deployed this turn. Five also earns the step of three.
+     * The opponent's side (They Built It) was retired 18 Dec 2026.
+     */
+    public static List<EarnedAchievement> locationsDeployed(String player, int count) {
         List<EarnedAchievement> awards = new ArrayList<>();
         add(awards, player, count, 3, LOCATION_LOCATION_LOCATION);
         add(awards, player, count, 5, SYSTEM_AFTER_SYSTEM);
-        if (opponent != null && !opponent.equals(player))
-            add(awards, opponent, count, 3, THEY_BUILT_IT);
         return awards;
     }
 

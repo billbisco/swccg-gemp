@@ -18,7 +18,8 @@ import static org.junit.Assert.assertFalse;
  */
 public class Achievement_not_this_fight_Tests {
     private static final String ID = "not-this-fight";
-    private static final String MIRROR = "they-slipped-away";
+    /** Its old mirror row, retired 18 Dec 2026: no longer earned by the other player. */
+    private static final String RETIRED_MIRROR = "they-slipped-away";
 
     private VirtualTableScenario open() {
         return new VirtualTableScenario(
@@ -71,8 +72,7 @@ public class Achievement_not_this_fight_Tests {
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
-        awards.AssertEarned(scn.DS, MIRROR);
-        awards.AssertNotEarned(scn.LS, MIRROR);
+        awards.AssertNobodyEarned(RETIRED_MIRROR);
     }
 
     @Test
@@ -94,8 +94,7 @@ public class Achievement_not_this_fight_Tests {
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
-        awards.AssertEarned(scn.LS, MIRROR);
-        awards.AssertNotEarned(scn.DS, MIRROR);
+        awards.AssertNobodyEarned(RETIRED_MIRROR);
     }
 
     @Test
@@ -114,6 +113,6 @@ public class Achievement_not_this_fight_Tests {
         assertFalse(scn.IsActiveBattle());
 
         awards.AssertNobodyEarned(ID);
-        awards.AssertNobodyEarned(MIRROR);
+        awards.AssertNobodyEarned(RETIRED_MIRROR);
     }
 }

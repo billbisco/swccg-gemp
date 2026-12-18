@@ -10,11 +10,15 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
 
 /**
  * They Slipped Away (they-slipped-away), Force group, 1 point.
  * Catalog wording: "An opponent cancels a battle with you, or hides from a battle with you."
+ * <p>
+ * <b>Retired</b> (Bill, 18 Dec 2026): dropped as an inverse row with no signature card. The catalog keeps the row
+ * flagged {@code "retired": true} so awards stored before then still show; these tests prove the moment no longer earns it.
  */
 public class Achievement_they_slipped_away_Tests {
     private static final String ID = "they-slipped-away";
@@ -41,17 +45,20 @@ public class Achievement_they_slipped_away_Tests {
     }
 
     @Test
-    public void TheySlippedAwayCatalogRowIsCorrect() {
-        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+    public void TheySlippedAwayCatalogRowIsRetired() {
+        var row = AchievementCatalog.allEntries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("They Slipped Away", row.name());
         assertEquals("An opponent cancels a battle with you, or hides from a battle with you.", row.description());
         assertEquals(1, row.points());
         assertEquals("Force", row.group());
+        assertTrue(row.retired());
+        assertFalse(AchievementCatalog.ids().contains(ID));
+        assertTrue(AchievementCatalog.entries().stream().noneMatch(e -> e.id().equals(ID)));
     }
 
     @Test
-    public void OpponentCancelsTheBattle() {
+    public void OpponentCancelingTheBattleNoLongerEarnsIt() {
         var scn = open();
         var site = scn.GetDSStartingLocation();
         var trap = scn.GetLSCard("trap");
@@ -69,13 +76,12 @@ public class Achievement_they_slipped_away_Tests {
         scn.PassAllResponses();
         assertFalse(scn.IsActiveBattle());
 
-        awards.AssertEarned(scn.DS, ID);
-        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertNobodyEarned(ID);
         awards.AssertEarned(scn.LS, CANCELER);
     }
 
     @Test
-    public void OpponentHidesFromTheBattle() {
+    public void OpponentHidingFromTheBattleNoLongerEarnsIt() {
         var scn = open();
         var site = scn.GetDSStartingLocation();
         var retwin = scn.GetDSCard("retwin");
@@ -91,8 +97,7 @@ public class Achievement_they_slipped_away_Tests {
         scn.DSUseCardAction(retwin, "'Hide' from battle");
         scn.PassAllResponses();
 
-        awards.AssertEarned(scn.LS, ID);
-        awards.AssertNotEarned(scn.DS, ID);
+        awards.AssertNobodyEarned(ID);
         awards.AssertEarned(scn.DS, CANCELER);
     }
 

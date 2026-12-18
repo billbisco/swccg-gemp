@@ -38,16 +38,12 @@ public final class PlaysGroupAwards {
     public static final String VUL_TAZAENE = "vul-tazaene";
     public static final String VUL_TAZAENE_SUPERSTAR = "vul-tazaene-superstar";
     public static final String RENNEK = "rennek";
-    public static final String THAT_POWER = "that-power";
     public static final String CELEBRATION = "celebration";
-    public static final String THEIR_PARTY = "their-party";
     public static final String OCCUPATION = "occupation";
-    public static final String OCCUPIED = "occupied";
     public static final String IM_WITH_YOU_TOO = "im-with-you-too";
     public static final String THEIR_CHAIN = "their-chain";
     public static final String SHIELDS_UP = "shields-up";
     public static final String MAJORITY = "majority";
-    public static final String THEIR_MAJORITY = "their-majority";
     public static final String THE_COUNCIL = "the-council";
     public static final String THEIR_COUNCIL = "their-council";
 
@@ -218,22 +214,23 @@ public final class PlaysGroupAwards {
         return awards;
     }
 
-    public static List<EarnedAchievement> rennek(String player, String opponent, String title, int power) {
+    /** The opponent's side (That Power) was retired 18 Dec 2026. */
+    public static List<EarnedAchievement> rennek(String player, String title, int power) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (title == null || !title.contains(RENNEK_NAME) || power < 6)
             return awards;
         addAmount(awards, player, power, 6, RENNEK);
-        if (opponent != null && !opponent.equals(player))
-            awards.add(new EarnedAchievement(opponent, THAT_POWER, Integer.toString(power)));
         return awards;
     }
 
-    public static List<EarnedAchievement> celebration(String player, String opponent) {
-        return pair(player, CELEBRATION, opponent, THEIR_PARTY);
+    /** The opponent's side (Their Party) was retired 18 Dec 2026. */
+    public static List<EarnedAchievement> celebration(String player) {
+        return single(player, CELEBRATION);
     }
 
-    public static List<EarnedAchievement> occupation(String player, String opponent) {
-        return pair(player, OCCUPATION, opponent, OCCUPIED);
+    /** The opponent's side (Occupied) was retired 18 Dec 2026. */
+    public static List<EarnedAchievement> occupation(String player) {
+        return single(player, OCCUPATION);
     }
 
     public static List<EarnedAchievement> chain(String player, String opponent, boolean hasThatsOne, boolean hasCountMeIn,
@@ -249,8 +246,9 @@ public final class PlaysGroupAwards {
         return awards;
     }
 
-    public static List<EarnedAchievement> senate(String player, String opponent) {
-        return pair(player, MAJORITY, opponent, THEIR_MAJORITY);
+    /** The opponent's side (Their Majority) was retired 18 Dec 2026. */
+    public static List<EarnedAchievement> senate(String player) {
+        return single(player, MAJORITY);
     }
 
     public static List<EarnedAchievement> jediCouncil(String player, String opponent, int count) {
@@ -260,6 +258,12 @@ public final class PlaysGroupAwards {
         addAmount(awards, player, count, 6, THE_COUNCIL);
         if (opponent != null && !opponent.equals(player))
             awards.add(new EarnedAchievement(opponent, THEIR_COUNCIL, Integer.toString(count)));
+        return awards;
+    }
+
+    private static List<EarnedAchievement> single(String player, String id) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, player, id);
         return awards;
     }
 
