@@ -112,8 +112,14 @@ public final class BattleAchievementWatcher implements AchievementListener {
     }
 
     public BattleAchievementWatcher(Earn earn) {
-        _earn = earn;
-        _modules = AchievementModules.create(earn);
+        // A retired catalog row is never awarded, whichever code still detects its moment (the main watcher or a batch
+        // module); old awards of it still show on the board.
+        Earn current = (playerId, achievementId, detail) -> {
+            if (!AchievementCatalog.retired(achievementId))
+                earn.earn(playerId, achievementId, detail);
+        };
+        _earn = current;
+        _modules = AchievementModules.create(current);
     }
 
     @Override

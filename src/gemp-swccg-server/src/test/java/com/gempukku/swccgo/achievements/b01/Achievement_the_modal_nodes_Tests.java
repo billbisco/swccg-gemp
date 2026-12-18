@@ -9,16 +9,24 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The Modal Nodes (the-modal-nodes), People, 3 points, Generic.
  * Catalog wording: "Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site."
+ * <p>
+ * <b>Retired</b> (18 Dec 2026): Bill asked for any won 'wager' to be the achievement, with no Bith needed. The existing
+ * row The Wager (the-wager, "You win a wager.") already is exactly that, so this row is retired rather than duplicated.
+ * The catalog keeps it flagged {@code "retired": true} so awards stored before then still show; these tests prove the
+ * moment now earns The Wager and no longer earns this row.
  * <p>
  * Figrin D'an (Light): 'wager' in the control phase, Light draws three destiny and Dark two. Barquin D'an (Dark):
  * 'wager' in the control phase, both draw two. The destiny draws are stacked on the Reserve Decks.
  */
 public class Achievement_the_modal_nodes_Tests {
     private static final String ID = "the-modal-nodes";
+    private static final String THE_WAGER = "the-wager";
 
     private static VirtualTableScenario table() {
         return B01Table.open(
@@ -35,14 +43,16 @@ public class Achievement_the_modal_nodes_Tests {
     }
 
     @Test
-    public void TheModalNodesCatalogRowIsCorrect() {
-        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+    public void TheModalNodesCatalogRowIsRetired() {
+        var row = AchievementCatalog.allEntries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Modal Nodes", row.name());
         assertEquals("Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.", row.description());
         assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Generic", row.side());
+        assertTrue(row.retired());
+        assertFalse(AchievementCatalog.ids().contains(ID));
     }
 
     /** Light's Figrin D'an makes the wager; Light's three destiny and Dark's two are stacked. */
@@ -55,7 +65,7 @@ public class Achievement_the_modal_nodes_Tests {
     }
 
     @Test
-    public void FigrinWinningWithTwoOtherBithEarnsItForLightOnly() {
+    public void FigrinWinningWithTwoOtherBithNowEarnsOnlyTheWagerForLight() {
         var scn = table();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
@@ -68,8 +78,9 @@ public class Achievement_the_modal_nodes_Tests {
         scn.LSChooseNo();
         scn.PassAllResponsesUntil("Choose Control action or Pass");
 
-        awards.AssertEarned(scn.LS, ID);
-        awards.AssertNotEarned(scn.DS, ID);
+        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.LS, THE_WAGER);
+        awards.AssertNotEarned(scn.DS, THE_WAGER);
     }
 
     @Test
@@ -106,7 +117,7 @@ public class Achievement_the_modal_nodes_Tests {
     }
 
     @Test
-    public void BarquinWinningWithTwoOtherBithEarnsItForDarkOnly() {
+    public void BarquinWinningWithTwoOtherBithNowEarnsOnlyTheWagerForDark() {
         var scn = table();
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
@@ -123,7 +134,8 @@ public class Achievement_the_modal_nodes_Tests {
         scn.DSChooseNo();
         scn.PassAllResponsesUntil("Choose Control action or Pass");
 
-        awards.AssertEarned(scn.DS, ID);
-        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, THE_WAGER);
+        awards.AssertNotEarned(scn.LS, THE_WAGER);
     }
 }

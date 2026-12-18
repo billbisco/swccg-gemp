@@ -54,5 +54,5 @@ None.
   Band said "at least 2 of them", but the description does not; say if it should need 2.
 - **Last Call** side: the proposal gives no side for the inverse row. Only Dark has Wuher, so only Light can lose a card
   to an opponent's Wuher: catalog side "Light Side" (inverse rows use the victim's side, like Aacccck!).
-- **The Modal Nodes**: "2 or more other Bith" counts Bith of either player at the site (the row does not say "your").
+- **The Modal Nodes**: **retired 18 Dec 2026.** Bill asked for any won 'wager' to be the achievement, with no Bith needed. The existing row The Wager ("You win a wager.") already does exactly that, for every wager card and for whoever wins, so this row is retired rather than duplicated. Its tests now show the moment earns The Wager only.
 - Galactic Dance also counts the Virtual Max Rebo (it grants Bith Shuffle or Ommni Box the same way), per DESIGN.md §1.
