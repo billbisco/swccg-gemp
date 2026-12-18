@@ -66,10 +66,10 @@
   {
     "id": "hired-guns",
     "name": "Hired Guns",
-    "description": "You have 3 or more mercenaries on table.",
+    "description": "You have 2 or more mercenaries on table.",
     "points": 3,
     "group": "People",
-    "side": "Dark Side"
+    "side": "Generic"
   },
   {
     "id": "contract-killers",

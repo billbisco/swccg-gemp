@@ -21,7 +21,7 @@ move, and only for that card's owner. Rows whose side is Dark Side are given onl
 | intelligence-network | Intelligence Network | 3 | Generic | Board check: 3 or more of your information brokers on table. | 4: catalog; Light (Talon Karrde, Mirax, Leebo) and Dark (Labria, Lathe, Murttoc Yine); near miss: Labria, Lathe + Garindan |
 | shady-past | Shady Past | 3 | Dark Side | Board check: your Labria at a Tatooine site, plus 3 or more of your other thieves, gamblers or information brokers at Tatooine sites. | 4: catalog; Klaatu joins Labria, Tonnika Sisters and Reegesk at Tatooine: Marketplace; near misses: Labria + 2 others + Garindan (Labria does not count herself), Labria at Cloud City |
 | taxation | Taxation | 3 | Dark Side | Board check: 2 or more of your tax collectors on table. | 3: catalog; Gailid joins Feltipern Trevagg; near miss: Feltipern + Labria |
-| hired-guns | Hired Guns | 3 | Dark Side | Board check: 3 or more of your mercenaries (keyword MERCENARY) on table. | 4: catalog; 3rd Abyssin; near misses: 2 Abyssin + Wooof; Light's Doallyn, Rakes Jevorik and Jaxxon (Dark Side row) |
+| hired-guns | Hired Guns | 3 | Generic | Board check: 2 or more of your mercenaries (keyword MERCENARY) on table. | 5: catalog; 2nd Abyssin (Dark); Doallyn joining Rakes Jevorik (Light); near misses: 1 Abyssin + Wooof (Dark); Rakes Jevorik + Rebel Guard (Light) |
 | contract-killers | Contract Killers | 3 | Dark Side | Board check: 3 or more of your assassins on table. | 3: catalog; Dengar joins Dannik Jerriko and Kithaba; near miss: Bossk as the third |
 | tibanna-gas | Tibanna Gas | 3 | Generic | Board check: 3 or more of your gas miners at Cloud City locations. | 4: catalog; Light (3 Tibanna Gas Miners at Chasm Walkway) and Dark (3 at Upper Walkway); near miss: third miner deployed to Tatooine: Cantina |
 | prepare-the-chamber | Prepare The Chamber | 3 | Dark Side | `FrozenResult`: the freezing (performing) player has 2 or more of their Ugnaught characters at a Cloud City: Carbonite Chamber site. | 3: catalog; Carbon-Freezing freezes Han with 2 Ugnaughts at the chamber; near miss: Han frozen with 1 Ugnaught there, the other at the Marketplace |
@@ -47,11 +47,11 @@ Every count can be reached in the GEMP pool by the side(s) the row names:
 
 ## Notes for Bill
 
-- **Hired Guns** is a Dark Side row, as the proposal says, and GEMP gives it only to the Dark Side player. The proposal's
-  note "Light has only Rakes Jevorik and Sergeant Doallyn" holds for the Decipher pool, but the virtual
-  [Jaxxon](https://wiki.swccg.com/wiki/Jaxxon) (set 24) is a third Light mercenary, so Light can field 3. If Light
-  should earn it too, the row becomes Generic (a one-line change). The test `LightsThreeMercenariesDoNotEarnIt` pins
-  the current behaviour.
+- **Hired Guns** (ruled 18 Dec 2026): Bill doesn't want Virtual cards required, so the row is now "You have 2 or more
+  mercenaries on table." and Generic. Light earns it with the Decipher-era
+  [Sergeant Doallyn](https://wiki.swccg.com/wiki/Sergeant_Doallyn) and
+  [Rakes Jevorik](https://wiki.swccg.com/wiki/Rakes_Jevorik_%28Reflections_Gold%29); Dark with e.g. 2
+  [Abyssin](https://wiki.swccg.com/wiki/Abyssin).
 - **Prepare The Chamber** counts the freezing player's Ugnaughts at any Cloud City: Carbonite Chamber site (there is
   one per game in practice). The frozen character may belong to either player, as the wording says.
 

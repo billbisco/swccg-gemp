@@ -31,7 +31,7 @@ vehicles) once, when the battle ends.
 | cavalry | Cavalry | 3 | Generic | `BattleEndedResult`: 3 or more creature vehicles among the winner's participants. | 4: catalog; 3 Kaadu win (Light); 2 Banthas + a Dewback win (Dark); near miss: 2 Kaadu |
 | this-may-smell-bad-kid | This May Smell Bad, Kid | 1 | Light Side | Existing card fact `interrupt-played` with I Thought They Smelled Bad On The Outside. | 4: catalog; Ronto sacrificed for Luke; Tzizvvt's power doubled (2 to 4); near miss: a Tauntaun sacrificed by its own text |
 | eopie-ride | Eopie Ride | 3 | Light Side | `BattleEndedResult`: a winner's participating Eopie with Amidala (persona) aboard as a passenger. | 3: catalog; Queen Amidala rides an Eopie in a win; near miss: Luke rides it |
-| mounted-patrol | Mounted Patrol | 3 | Generic | `BattleEndedResult`: a winner's participating Dewback with a Sandtrooper aboard, or Ronto with a Jawa aboard, and the winner drew 1 or more battle destiny in that battle (`BattleState.getNumBattleDestinyDrawn`). | 4: catalog; Dewback + Sandtrooper draws destiny 3 and wins (Dark); Ronto + Jawa draws destiny 2 and wins (Light); near miss: Dewback + Sandtrooper wins without drawing |
+| mounted-patrol | Mounted Patrol | 3 | Generic | `BattleEndedResult`, for each player: a participating Dewback of theirs with a Sandtrooper aboard, or Ronto with a Jawa aboard, and that player drew 1 or more battle destiny in that battle (`BattleState.getNumBattleDestinyDrawn`); won, lost or tied (Bill, 18 Dec 2026). | 7: catalog; Dewback + Sandtrooper draws destiny 3 and wins (Dark); Ronto + Jawa draws destiny 2 and wins (Light); Dewback + Sandtrooper draws and loses to Chewbacca (Dark); near misses: Dewback + Sandtrooper wins without drawing; Vader draws beside an unridden Dewback; Vader draws while the ridden Dewback is at another site |
 
 Total: 20 rows (19 achiever rows, 1 inverse row: Sucked Up), 72 tests.
 
@@ -55,8 +55,9 @@ Total: 20 rows (19 achiever rows, 1 inverse row: Sucked Up), 72 tests.
 - Weequay Skiff Master is restricted (•••): GEMP allows only 3 on table, so the Sail Barge tests use Gamorrean Guards.
 - Capturing a character from Weather Vane with no escort at Cloud City makes it 'escape' to its owner's Used Pile; that
   is a capture (Take Her Away family), not a rescue, and earns nothing here.
-- Mounted Patrol is awarded when the pair takes part in the battle and the winner drew a battle destiny. GEMP does not
-  record which rule granted the draw, so a draw the winner had from other cards there would also count.
+- Mounted Patrol (ruled 18 Dec 2026): Bill dropped the win requirement, since players often deploy the pair defensively,
+  and any source of the draw is fine. Now: "Your Dewback ridden by a Sandtrooper or your Ronto ridden by a Jawa is in a battle where you draw battle destiny." Awarded when the pair takes part in the battle and its
+  owner drew a battle destiny, whoever wins.
 - Every count was checked against card uniqueness (2 Armored Attack Tanks and 2 Combat Cloud Cars are within their
   ••• limit; the other counted cards are non-unique). All rows are buildable.
 

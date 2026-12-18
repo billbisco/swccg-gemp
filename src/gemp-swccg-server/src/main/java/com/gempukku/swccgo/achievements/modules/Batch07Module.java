@@ -45,7 +45,7 @@ public final class Batch07Module implements AchievementListener {
     private static final Set<String> BOARD_ROWS = Set.of(SUBSTANTIAL_REWARD, SCOUNDRELS, TABLE_STAKES, CON_ARTISTS,
             DOUBLE_AGENTS, INTELLIGENCE_NETWORK, SHADY_PAST, TAXATION, HIRED_GUNS, CONTRACT_KILLERS, TIBANNA_GAS,
             CHEAP_MANUAL_LABOR, AGENTS_IN_THE_FIELD);
-    private static final Set<String> DARK_ONLY = Set.of(SUBSTANTIAL_REWARD, SHADY_PAST, TAXATION, HIRED_GUNS,
+    private static final Set<String> DARK_ONLY = Set.of(SUBSTANTIAL_REWARD, SHADY_PAST, TAXATION,
             CONTRACT_KILLERS, PREPARE_THE_CHAMBER, CHEAP_MANUAL_LABOR);
     private static final String LABRIA = "Labria";
     private static final String OPERATIVE_SUFFIX = " Operative";
@@ -163,7 +163,7 @@ public final class Batch07Module implements AchievementListener {
             give(game, player, SHADY_PAST, null);
         if (taxCollectors >= 2)
             give(game, player, TAXATION, null);
-        if (mercenaries >= 3)
+        if (mercenaries >= 2)
             give(game, player, HIRED_GUNS, null);
         if (assassins >= 3)
             give(game, player, CONTRACT_KILLERS, null);

@@ -189,10 +189,14 @@ public final class Batch10Module implements AchievementListener {
         BattleState state = ended.getBattleState();
         if (state == null || state.isCanceled())
             return;
+        PhysicalCard location = state.getBattleLocation();
+        if (location == null)
+            return;
+        checkMountedPatrol(game, state, game.getDarkPlayer(), location);
+        checkMountedPatrol(game, state, game.getLightPlayer(), location);
         String winner = state.isWinner(game.getDarkPlayer()) ? game.getDarkPlayer()
                 : (state.isWinner(game.getLightPlayer()) ? game.getLightPlayer() : null);
-        PhysicalCard location = state.getBattleLocation();
-        if (winner == null || location == null)
+        if (winner == null)
             return;
         Collection<PhysicalCard> cards = state.getCardsParticipatingWhenResultDetermined(winner);
         if (cards == null || cards.isEmpty())
@@ -214,7 +218,7 @@ public final class Batch10Module implements AchievementListener {
             }
         }
         int pilotedAats = 0, creatures = 0, skiffs = 0, jawas = 0, swoopsByMercenaries = 0, cloudCars = 0;
-        boolean sandcrawler = false, hiredDriver = false, eopieRide = false, mountedRider = false;
+        boolean sandcrawler = false, hiredDriver = false, eopieRide = false;
         for (PhysicalCard card : yours) {
             if (Filters.character.accepts(game, card)) {
                 if (Filters.Jawa.accepts(game, card))
@@ -241,9 +245,6 @@ public final class Batch10Module implements AchievementListener {
             List<PhysicalCard> riders = gameState.getPassengerCardsAboard(card);
             if (Filters.Eopie.accepts(game, card) && anyMatch(game, riders, Filters.Amidala))
                 eopieRide = true;
-            if ((Filters.Dewback.accepts(game, card) && anyMatch(game, riders, Filters.sandtrooper))
-                    || (Filters.Ronto.accepts(game, card) && anyMatch(game, riders, Filters.Jawa)))
-                mountedRider = true;
         }
         boolean site = Filters.site.accepts(game, location);
         String where = location.getTitle();
@@ -265,8 +266,32 @@ public final class Batch10Module implements AchievementListener {
             give(winner, CLOUD_CAR_ESCORT, where);
         if (eopieRide)
             give(winner, EOPIE_RIDE, where);
-        if (mountedRider && state.getNumBattleDestinyDrawn(winner) > 0)
-            give(winner, MOUNTED_PATROL, where);
+    }
+
+    /**
+     * Mounted Patrol (Bill, 18 Dec 2026: no win needed): {@code player} drew battle destiny (from any source) in a battle
+     * where their Dewback ridden by a Sandtrooper or Ronto ridden by a Jawa participates. Won, lost or tied.
+     */
+    private void checkMountedPatrol(SwccgGame game, BattleState state, String player, PhysicalCard location) {
+        if (player == null || given(player, MOUNTED_PATROL) || state.getNumBattleDestinyDrawn(player) <= 0)
+            return;
+        Collection<PhysicalCard> cards = state.getCardsParticipatingWhenResultDetermined(player);
+        if (cards == null || cards.isEmpty())
+            cards = state.getCardsParticipating(player);
+        if (cards == null)
+            return;
+        GameState gameState = game.getGameState();
+        for (PhysicalCard card : cards) {
+            if (card == null || !player.equals(card.getOwner()))
+                continue;
+            boolean dewback = Filters.Dewback.accepts(game, card);
+            if (!dewback && !Filters.Ronto.accepts(game, card))
+                continue;
+            if (anyMatch(game, gameState.getPassengerCardsAboard(card), dewback ? Filters.sandtrooper : Filters.Jawa)) {
+                give(player, MOUNTED_PATROL, location.getTitle());
+                return;
+            }
+        }
     }
 
     // --- Helpers ---
