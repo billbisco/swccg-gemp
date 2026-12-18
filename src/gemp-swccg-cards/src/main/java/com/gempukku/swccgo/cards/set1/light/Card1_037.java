@@ -24,6 +24,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotMoveModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.ActivatedForceResult;
 
@@ -83,7 +84,15 @@ public class Card1_037 extends AbstractLocationDevice {
                         new UseDeviceEffect(action, self, self));
                 // Perform result(s)
                 action.appendEffect(
-                        new DrawCardIntoHandFromForcePileEffect(action, playerId));
+                        new DrawCardIntoHandFromForcePileEffect(action, playerId) {
+                            @Override
+                            protected void cardDrawnIntoHand(PhysicalCard card) {
+                                // Achievements (report only): Hydroponics Station drew this activated Force into hand.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "hydroponics-draw", self);
+                            }
+                        });
                 return Collections.singletonList(action);
             }
         }

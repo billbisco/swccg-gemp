@@ -1,0 +1,154 @@
+[
+  {
+    "id": "luminous-beings-are-we",
+    "name": "Luminous Beings Are We",
+    "description": "You retrieve 5 or more Force in one game.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-force-will-be-with-you-always",
+    "name": "The Force Will Be With You, Always",
+    "description": "You retrieve 10 or more Force in one game.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "strong-am-i-with-the-force",
+    "name": "Strong Am I With The Force",
+    "description": "You retrieve 5 or more Force in one turn.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "sacrifice",
+    "name": "Sacrifice",
+    "description": "3 or more of your characters are out of play.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "too-many-of-them",
+    "name": "Too Many Of Them",
+    "description": "Your Abyssin Ornament, Nar Shaddaa Wind Chimes, Short Range Fighters or All Wings Report In retrieves 4 or more Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "its-going-to-cost-you-something-extra",
+    "name": "It's Going To Cost You Something Extra",
+    "description": "You retrieve Force after paying for it under an opponent's Secret Plans or Aim High.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "your-sad-devotion",
+    "name": "Your Sad Devotion",
+    "description": "You cancel an opponent's Force retrieval, or cancel an opponent's Interrupt or Utinni Effect that would have retrieved Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "the-stolen-data-tapes",
+    "name": "The Stolen Data Tapes",
+    "description": "An opponent cancels your Force retrieval, or cancels your Interrupt or Utinni Effect that would have retrieved Force.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "imbalance",
+    "name": "Imbalance",
+    "description": "Your Imbalance makes an opponent lose Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "feel-the-force",
+    "name": "Feel The Force",
+    "description": "You activate 12 or more Force in one turn.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "its-energy-surrounds-us",
+    "name": "Its Energy Surrounds Us",
+    "description": "You activate 16 or more Force in one turn.",
+    "points": 5,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "credits-will-do-fine",
+    "name": "Credits Will Do Fine",
+    "description": "You have 20 or more cards in your Force Pile at once.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "fresh-supplies",
+    "name": "Fresh Supplies",
+    "description": "Your Hydroponics Station lets you draw 2 Force into hand in one activate phase.",
+    "points": 3,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-heroes-of-yavin",
+    "name": "The Heroes Of Yavin",
+    "description": "Luke, Leia, Han, Chewbacca, C-3PO and R2-D2 are all on table for you at once.",
+    "points": 5,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-emperors-council",
+    "name": "The Emperor's Council",
+    "description": "Vader, the Emperor, Janus Greejatus and Sim Aloo are all on table for you at once.",
+    "points": 5,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "death-star-council",
+    "name": "Death Star Council",
+    "description": "Vader, Tarkin, Motti and Tagge are all on table for you at once.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "im-getting-good-at-this",
+    "name": "I'm Getting Good At This",
+    "description": "You play 5 different Interrupts in one turn.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "these-arent-the-droids-youre-looking-for",
+    "name": "These Aren't The Droids You're Looking For",
+    "description": "You play 20 Interrupts in one game.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "express-delivery",
+    "name": "Express Delivery",
+    "description": "Your Elis Helrot, Nabrun Leids, Lana Dobreed or Odin Nesloor transports 3 or more of your characters at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  }
+]
