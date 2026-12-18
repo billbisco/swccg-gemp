@@ -21,6 +21,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.modifiers.CalculationVariableModifier;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostToTargetModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -84,6 +86,16 @@ public class Card3_097 extends AbstractCharacterDevice {
             // Perform result(s)
             action.appendEffect(
                     new PeekAtRandomCardInOpponentsHandEffect(action, playerId));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Report only (achievements): the droid peeked at the opponent's hand with Probe Antennae.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "probe-droid-peek", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

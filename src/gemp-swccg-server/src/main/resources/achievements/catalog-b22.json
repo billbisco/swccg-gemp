@@ -1,0 +1,122 @@
+[
+  {
+    "id": "where-is-the-rebel-base",
+    "name": "Where Is The Rebel Base?",
+    "description": "You probe an opponent's Hidden Base system.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "im-sure-skywalker-is-with-them",
+    "name": "I'm Sure Skywalker Is With Them",
+    "description": "An opponent probes your Hidden Base system.",
+    "points": 1,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "we-have-thousands-of-probe-droids",
+    "name": "We Have Thousands Of Probe Droids",
+    "description": "You have 3 or more probe droids on table at once.",
+    "points": 3,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "we-have-a-visual",
+    "name": "We Have A Visual",
+    "description": "Your probe droid peeks at an opponent's hand, or calls your starship to its system with That's It, The Rebels Are There!.",
+    "points": 3,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "free-us-or-die",
+    "name": "Free Us Or Die",
+    "description": "Your Or Be Destroyed retrieves 10 Force.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "twelve-parsecs",
+    "name": "Twelve Parsecs",
+    "description": "You complete 2 Kessel Runs in one game.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "into-the-pit",
+    "name": "Into The Pit",
+    "description": "Your I Shall Enjoy Watching You Die flips back to Court Of The Vile Gangster after your Rancor or Sarlacc has eaten an opponent's character.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "your-feeble-skills-are-no-match-for-the-power-of-the-dark-side",
+    "name": "Your Feeble Skills Are No Match For The Power Of The Dark Side",
+    "description": "Your Vader wins the Take Your Father's Place duel.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Dark Side"
+  },
+  {
+    "id": "ill-never-turn-to-the-dark-side",
+    "name": "I'll Never Turn To The Dark Side",
+    "description": "Your Luke loses the Take Your Father's Place duel.",
+    "points": 1,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "one-of-our-own",
+    "name": "One Of Our Own",
+    "description": "Your objective cancels 2 Force drains or battle destinies with copies of your Rep in one game.",
+    "points": 3,
+    "group": "Objectives",
+    "side": "Generic"
+  },
+  {
+    "id": "wars-not-make-one-great",
+    "name": "Wars Not Make One Great",
+    "description": "You complete Jedi Test #1 (Great Warrior).",
+    "points": 3,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "flows-from-the-force",
+    "name": "Flows From The Force",
+    "description": "You complete Jedi Test #2 (A Jedi's Strength).",
+    "points": 3,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "only-what-you-take-with-you",
+    "name": "Only What You Take With You",
+    "description": "You complete Jedi Test #3 (Domain Of Evil).",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "judge-me-by-my-size-do-you",
+    "name": "Judge Me By My Size, Do You?",
+    "description": "You complete Jedi Test #4 (Size Matters Not).",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  },
+  {
+    "id": "there-is-another",
+    "name": "There Is Another",
+    "description": "Your character other than Luke or Leia completes a Jedi Test.",
+    "points": 5,
+    "group": "Objectives",
+    "side": "Light Side"
+  }
+]

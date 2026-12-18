@@ -385,6 +385,9 @@ public class PlayInterruptAction extends AbstractPlayCardAction implements GameT
                 AchievementListener listener = game.getAchievementListener();
                 if (listener != null)
                     listener.onCardFact(game, getPerformingPlayer(), "interrupt-played", _cardToPlay);
+                // Achievements (report only): the Interrupt was played from a Lost Pile (This Place Can Be A Little Rough).
+                if (listener != null && _playedFromZone != null && GameUtils.getZoneFromZoneTop(_playedFromZone) == Zone.LOST_PILE)
+                    listener.onCardFact(game, getPerformingPlayer(), "interrupt-played-from-lost-pile", _cardToPlay);
 
                 // Animate the card groups in order
                 for (Collection<PhysicalCard> cardsToAnimate : _animationGroupList) {

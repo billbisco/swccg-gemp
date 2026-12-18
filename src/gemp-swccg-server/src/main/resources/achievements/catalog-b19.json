@@ -1,0 +1,138 @@
+[
+  {
+    "id": "patience-you-must-have",
+    "name": "Patience You Must Have",
+    "description": "You have 16 or more cards in hand at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "and-now-your-highness",
+    "name": "And Now, Your Highness",
+    "description": "Your Hypo makes an opponent answer a question about their hand or lose 1 Force.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Dark Side"
+  },
+  {
+    "id": "interrogated",
+    "name": "Interrogated",
+    "description": "An opponent's Hypo makes you answer a question about your hand or lose 1 Force.",
+    "points": 1,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "always-in-motion-is-the-future",
+    "name": "Always In Motion Is The Future",
+    "description": "You use your Electrobinoculars, Maul's Electrobinoculars or Droid Sensorscope 3 times in one game.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "beware-of-the-dark-side",
+    "name": "Beware Of The Dark Side",
+    "description": "You make a player re-circulate during a turn (not the normal re-circulation at the end of a turn).",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "do-or-do-not-there-is-no-try",
+    "name": "Do. Or Do Not. There Is No Try.",
+    "description": "You take a card into hand from your Used Pile or your Force Pile.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "heres-where-the-fun-begins",
+    "name": "Here's Where The Fun Begins",
+    "description": "You play an Interrupt from your Lost Pile with This Place Can Be A Little Rough.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "its-not-wise-to-upset-a-wookiee",
+    "name": "It's Not Wise To Upset A Wookiee",
+    "description": "You forfeit a card directly from your hand with Mantellian Savrip.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Light Side"
+  },
+  {
+    "id": "what-a-piece-of-junk",
+    "name": "What A Piece Of Junk!",
+    "description": "You play or deploy cards of 7 different card types in one game.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "the-phantom-menace",
+    "name": "The Phantom Menace",
+    "description": "You have 8 or more Effects on table at once.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "angle-the-deflector-shield",
+    "name": "Angle The Deflector Shield",
+    "description": "You have 6 Defensive Shields on table at once.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "full-deflector-shields",
+    "name": "Full Deflector Shields",
+    "description": "You have 10 Defensive Shields on table at once.",
+    "points": 10,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "such-quick-reflexes",
+    "name": "Such Quick Reflexes",
+    "description": "You deploy 3 Immediate Effects in one game.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "exactly-as-planned",
+    "name": "Exactly As Planned",
+    "description": "One of your Utinni Effects is completed.",
+    "points": 3,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "three-utinnis",
+    "name": "Three Utinnis",
+    "description": "You complete 3 Utinni Effects in one game.",
+    "points": 5,
+    "group": "Plays",
+    "side": "Generic"
+  },
+  {
+    "id": "crude-but-adequate",
+    "name": "Crude, But Adequate",
+    "description": "You convert an opponent's location.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "hold-the-planet",
+    "name": "Hold The Planet",
+    "description": "You occupy 5 or more locations related to one system at the same time.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  }
+]
