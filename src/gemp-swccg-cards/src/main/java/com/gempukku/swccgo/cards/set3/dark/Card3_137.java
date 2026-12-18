@@ -26,7 +26,9 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TakeOffEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -148,6 +150,16 @@ public class Card3_137 extends AbstractUsedInterrupt {
                                                             }
                                                             action.appendEffect(
                                                                     new MayNotMoveUntilEndOfTurnEffect(action, finalStarship));
+                                                            action.appendEffect(
+                                                                    new PassthruEffect(action) {
+                                                                        @Override
+                                                                        protected void doPlayEffect(SwccgGame game) {
+                                                                            // Report only (achievements): the starship reached the probe droid's system.
+                                                                            AchievementListener listener = game.getAchievementListener();
+                                                                            if (listener != null && Filters.at(systemSelected).accepts(game, finalStarship))
+                                                                                listener.onCardFact(game, playerId, "rebels-are-there-moved", finalStarship);
+                                                                        }
+                                                                    });
                                                         }
                                                     }
                                             );
