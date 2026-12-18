@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.SendMessageEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToHideFromBattleResult;
@@ -63,6 +64,11 @@ public class Card3_046 extends AbstractUsedInterrupt {
                                             // Get the targeted card(s) from the action using the targetGroupId.
                                             // This needs to be done in case the target(s) were changed during the responses.
                                             PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
+
+                                            // Achievements (report only): a missing character is sent to Used Pile.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null && finalTarget != null && finalTarget.isMissing())
+                                                listener.onCardFact(game, playerId, "missing-character-sent-to-used-pile", finalTarget);
 
                                             // Perform result(s)
                                             action.appendEffect(

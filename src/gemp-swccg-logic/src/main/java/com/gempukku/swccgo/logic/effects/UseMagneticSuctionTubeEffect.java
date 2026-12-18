@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -78,6 +79,10 @@ public class UseMagneticSuctionTubeEffect extends AbstractSubActionEffect {
                                                         gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
                                                         if (totalDestiny > ability) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Achievements: the character sucked up. Report only.
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "sucked-up", character);
                                                             final Filter siteFilter = Filters.and(Filters.interior_site, Filters.siteOfStarshipOrVehicle(_magneticSuctionTube.getAttachedTo()), Filters.locationCanBeRelocatedTo(character, false, false, true, 0, false));
 
                                                             boolean isSandcrawlerSiteOnTable = false;

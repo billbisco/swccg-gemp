@@ -1,0 +1,82 @@
+[
+  {
+    "id": "matched-up",
+    "name": "Matched Up",
+    "description": "You win a battle at a site with your vehicle piloted by its matching pilot.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "weve-found-them",
+    "name": "We've Found Them",
+    "description": "You find a missing character: your own (with a search party, Found Someone You Have or Nice Of You Guys To Drop By), or an opponent's that you then capture (Hunting Party, Corporal Oberk).",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "ground-assault",
+    "name": "Ground Assault",
+    "description": "You have 3 or more combat vehicles on table at once.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "armored-column",
+    "name": "Armored Column",
+    "description": "You have 5 or more combat vehicles on table at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "mechanized-division",
+    "name": "Mechanized Division",
+    "description": "You have 7 or more combat vehicles on table at once.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "stay-in-formation",
+    "name": "Stay In Formation",
+    "description": "You have 4 or more copies of the same non-unique vehicle on table at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "landspeed-6",
+    "name": "Landspeed 6",
+    "description": "You have a vehicle with landspeed 6 or more.",
+    "points": 3,
+    "group": "Reach",
+    "side": "Generic"
+  },
+  {
+    "id": "combined-arms",
+    "name": "Combined Arms",
+    "description": "You deploy a combat vehicle, a transport vehicle, a shuttle vehicle and a creature vehicle in one game.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "crash-site-memorial",
+    "name": "Crash Site Memorial",
+    "description": "You have 3 or more cards stacked on your Crash Site Memorial at once.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "well-never-get-it-out-now",
+    "name": "We'll Never Get It Out Now",
+    "description": "Your starship or vehicle sinks at Dagobah: Swamp.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  }
+]

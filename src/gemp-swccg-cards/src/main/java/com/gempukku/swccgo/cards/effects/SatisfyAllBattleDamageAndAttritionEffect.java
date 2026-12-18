@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
@@ -28,6 +29,10 @@ public class SatisfyAllBattleDamageAndAttritionEffect extends AbstractSuccessful
         BattleState battleState = gameState.getBattleState();
 
         gameState.sendMessage(_playerId + "'s remaining battle damage and attrition is satisfied");
+        // Achievements: the card whose action satisfied it (Klaatu forfeiting a transport vehicle). Report only.
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null && _action.getActionSource() != null)
+            listener.onCardFact(game, _playerId, "damage-and-attrition-satisfied", _action.getActionSource());
         battleState.satisfyAllBattleDamage(_playerId);
         battleState.satisfyAllAttrition(_playerId);
     }

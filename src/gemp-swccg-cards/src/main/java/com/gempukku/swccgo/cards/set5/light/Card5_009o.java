@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set5.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -77,6 +78,10 @@ public class Card5_009o extends Card5_009 {
                                         new UnrespondableEffect(action) {
                                             @Override
                                             protected void performActionResults(Action targetingAction) {
+                                                // Achievements: the Interrupt is 'sold' (the opponent must pay X). Report only.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "sale-completed", interruptToSell);
                                                 // Perform result(s)
                                                 final float destinyValue = game.getModifiersQuerying().getDestiny(game.getGameState(), interruptToSell);
                                                 final float opponentsForcePileSize = GameConditions.forceAvailableToUse(game, opponent);
