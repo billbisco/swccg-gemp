@@ -16,6 +16,8 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ModifyTotalBattleDestinyEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -53,6 +55,16 @@ public class Card2_024 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new ModifyTotalBattleDestinyEffect(action, game.getOpponent(playerId), -1));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Zutton reduced the opponent's total battle destiny.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "zutton", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;
