@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -95,6 +96,9 @@ public class Card6_021 extends AbstractAlien {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ResetForfeitUntilEndOfTurnEffect(action, targetedCard, 0));
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "charm", targetedCard);
                                         }
                                     }
                             );

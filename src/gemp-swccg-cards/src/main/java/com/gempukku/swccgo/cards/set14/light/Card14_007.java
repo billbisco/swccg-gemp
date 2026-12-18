@@ -22,7 +22,10 @@ import com.gempukku.swccgo.logic.effects.DeployDestinyCardEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotMoveToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -73,6 +76,17 @@ public class Card14_007 extends AbstractAlien {
             action.appendCost(
                     new DeployDestinyCardEffect(action, true));
             // Perform result(s)
+            final PhysicalCard destinyCard = ((DestinyDrawnResult) effectResult).getCard();
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: the Gungan destiny was deployed.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && destinyCard != null && destinyCard.getZone().isInPlay())
+                                listener.onCardFact(game, playerId, "gungan-destiny", destinyCard);
+                        }
+                    });
             action.appendEffect(
                     new CancelDestinyAndCauseRedrawEffect(action));
             return Collections.singletonList(action);

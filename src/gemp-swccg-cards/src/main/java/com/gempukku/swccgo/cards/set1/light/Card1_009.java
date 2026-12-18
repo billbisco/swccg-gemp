@@ -83,8 +83,11 @@ public class Card1_009 extends AbstractAlien {
                                             if (winner != null) {
                                                 gameState.sendMessage("Result: " + winner + " wins the 'wager'");
                                                 AchievementListener listener = game.getAchievementListener();
-                                                if (listener != null)
+                                                if (listener != null) {
                                                     listener.onFact(game, winner, "wager-win");
+                                                    if (winner.equals(playerId))
+                                                        listener.onCardFact(game, winner, "wager-win-by", self);
+                                                }
                                                 if (!Filters.mayContributeToForceRetrieval.accepts(game, self)) {
                                                     action.appendEffect(
                                                             new SendMessageEffect(action, "Force retrieval not allowed due to including cards not allowed to contribute to Force retrieval"));
