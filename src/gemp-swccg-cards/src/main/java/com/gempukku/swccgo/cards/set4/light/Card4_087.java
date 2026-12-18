@@ -17,7 +17,9 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardsInUsedPileFromTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -54,6 +56,8 @@ public class Card4_087 extends AbstractSite {
                 // Perform result(s)
                 action.appendEffect(
                         new LoseCardsFromTableEffect(action, cardsToSink, false, true));
+                action.appendEffect(
+                        reportSunk(action, playerOnDarkSideOfLocation, cardsToSink));
                 return Collections.singletonList(action);
             }
         }
@@ -75,9 +79,27 @@ public class Card4_087 extends AbstractSite {
                 // Perform result(s)
                 action.appendEffect(
                         new PlaceCardsInUsedPileFromTableEffect(action, cardsToSink));
+                action.appendEffect(
+                        reportSunk(action, playerOnLightSideOfLocation, cardsToSink));
                 return Collections.singletonList(action);
             }
         }
         return null;
+    }
+
+    /** Achievements (report only): each of these starships and vehicles that just left the table 'sank'. */
+    private static PassthruEffect reportSunk(RequiredGameTextTriggerAction action, final String playerId, final Collection<PhysicalCard> cardsToSink) {
+        return new PassthruEffect(action) {
+            @Override
+            protected void doPlayEffect(SwccgGame game) {
+                AchievementListener listener = game.getAchievementListener();
+                if (listener == null)
+                    return;
+                for (PhysicalCard card : cardsToSink) {
+                    if (card.getZone() == null || !card.getZone().isInPlay())
+                        listener.onCardFact(game, playerId, "sunk-at-dagobah-swamp", card);
+                }
+            }
+        };
     }
 }
