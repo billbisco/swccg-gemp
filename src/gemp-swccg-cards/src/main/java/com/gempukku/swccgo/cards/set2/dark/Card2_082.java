@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
@@ -38,6 +39,7 @@ public class Card2_082 extends AbstractAlien {
         setGameText("Adds 2 to power of anything he pilots. Whenever you deploy a weapon or device from hand at same location, activate 1 Force as a 'kickback.' Limit of one Advosze per location.");
         addIcons(Icon.A_NEW_HOPE, Icon.PILOT);
         addKeywords(Keyword.SMUGGLER);
+        setSpecies(Species.ADVOSZE);
     }
 
     @Override

@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Credits Will Do Fine (credits-will-do-fine), Force group, 3 points, Generic.
+ * Saving Up (credits-will-do-fine; the id is kept from the row's old name), Force group, 3 points, Generic.
  * Catalog wording: "You have 20 or more cards in your Force Pile at once."
  * <p>
  * The Force Pile is counted each time Force is activated. Light's Force Pile is empty when its first activate phase
@@ -19,10 +19,10 @@ public class Achievement_credits_will_do_fine_Tests {
     private static final String ID = "credits-will-do-fine";
 
     @Test
-    public void CreditsWillDoFineCatalogRowIsCorrect() {
+    public void SavingUpCatalogRowIsCorrect() {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
-        assertEquals("Credits Will Do Fine", row.name());
+        assertEquals("Saving Up", row.name());
         assertEquals("You have 20 or more cards in your Force Pile at once.", row.description());
         assertEquals(3, row.points());
         assertEquals("Force", row.group());

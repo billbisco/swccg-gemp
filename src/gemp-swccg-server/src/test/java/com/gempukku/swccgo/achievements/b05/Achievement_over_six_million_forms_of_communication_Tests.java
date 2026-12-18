@@ -13,7 +13,7 @@ import static org.junit.Assert.assertEquals;
  * Over Six Million Forms Of Communication (over-six-million-forms-of-communication), People, 3 points, Generic.
  * Catalog wording: "You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only)."
  * <p>
- * The first characters wait at Dark's Tatooine: Marketplace; the last one is deployed there from hand, which is when the board is checked. Corellian (2_6) is a Corellian and a smuggler, Ralltiir Freighter Captain a smuggler with no species, Rebel Trooper an Alderaanian, Stormtrooper has no species.
+ * The first characters wait at Dark's Tatooine: Marketplace; the last one is deployed there from hand, which is when the board is checked. Corellian (2_6) is a Corellian and a smuggler, Ralltiir Freighter Captain a smuggler with no species, Rebel Trooper an Alderaanian, Stormtrooper has no species. Makurth is a species of its own (its keyword, bodyguard, is not a profession group).
  */
 public class Achievement_over_six_million_forms_of_communication_Tests {
     private static final String ID = "over-six-million-forms-of-communication";
@@ -37,6 +37,8 @@ public class Achievement_over_six_million_forms_of_communication_Tests {
                     put("rodian1", "2_104"); // Rodian
                     put("rodian2", "2_104"); // Rodian
                     put("trooper", "1_194"); // Stormtrooper
+                    put("makurth1", "7_189"); // Makurth (Special Edition): Makurth species, bodyguard (not a profession group)
+                    put("makurth2", "7_189"); // Makurth
                 }});
     }
 
@@ -110,6 +112,37 @@ public class Achievement_over_six_million_forms_of_communication_Tests {
         awards.AssertNobodyEarned(ID);
 
         // Jawas (2), Tusken Raiders (2), 1 Rodian and a Stormtrooper (no species): 2 groups.
+        B05Table.darkDeploys(scn, scn.GetDSCard("trooper"), marketplace, 6);
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void SecondMakurthMakesJawasTuskensAndMakurthsForDarkOnly() {
+        var scn = table();
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("jawa1"), scn.GetDSCard("jawa2"), scn.GetDSCard("tusken1"), scn.GetDSCard("tusken2"), scn.GetDSCard("makurth1"));
+        awards.AssertNobodyEarned(ID);
+
+        // Jawas (2), Tusken Raiders (2) and Makurths (2): 3 groups of 2.
+        B05Table.darkDeploys(scn, scn.GetDSCard("makurth2"), marketplace, 6);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+        assertEquals(1, awards.Count(scn.DS, ID));
+    }
+
+    @Test
+    public void OneMakurthAndAStormtrooperDoNotMakeAThirdGroup() {
+        var scn = table();
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("jawa1"), scn.GetDSCard("jawa2"), scn.GetDSCard("tusken1"), scn.GetDSCard("tusken2"), scn.GetDSCard("makurth1"));
+
+        // Jawas (2), Tusken Raiders (2), 1 Makurth and a Stormtrooper (no species): 2 groups.
         B05Table.darkDeploys(scn, scn.GetDSCard("trooper"), marketplace, 6);
 
         awards.AssertNobodyEarned(ID);
