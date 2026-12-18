@@ -88,6 +88,14 @@
     "side": "Light Side"
   },
   {
+    "id": "bothawui",
+    "name": "Bothawui",
+    "description": "You have your Bothawui Operative and 2 or more Bothans at Bothawui sites.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
     "id": "over-six-million-forms-of-communication",
     "name": "Over Six Million Forms Of Communication",
     "description": "You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",

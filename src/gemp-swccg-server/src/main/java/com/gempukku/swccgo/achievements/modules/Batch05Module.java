@@ -33,8 +33,8 @@ import java.util.Set;
  * Batch b05 (characters-and-factions): little-loved species (Snivvians, Ithorians, Kitonaks, Corellians, Wookiees,
  * Bothans), many groups (rainbow decks) and excluding characters from battle. swccg-guild/work#1682.
  * <p>
- * Board rows are checked only when one of the player's characters is deployed (or Momaw Nadon finishes a move), and
- * only for that card's owner. Every row is earned at most once per player per game.
+ * Board rows are checked only when one of the player's characters is deployed (or Momaw Nadon or a Bothan finishes a
+ * move), and only for that card's owner. Every row is earned at most once per player per game.
  */
 public final class Batch05Module implements AchievementListener {
     static final String SNAGGLETOOTH = "snaggletooth";
@@ -48,6 +48,7 @@ public final class Batch05Module implements AchievementListener {
     static final String BOWCASTER = "bowcaster";
     static final String BOTHAN_SPYNET = "bothan-spynet";
     static final String MANY_BOTHANS_DIED = "many-bothans-died";
+    static final String BOTHAWUI = "bothawui";
     static final String SIX_MILLION_FORMS = "over-six-million-forms-of-communication";
     static final String SCUM_AND_VILLAINY = "scum-and-villainy";
     static final String ALLIANCE_OF_MANY_WORLDS = "alliance-of-many-worlds";
@@ -56,7 +57,7 @@ public final class Batch05Module implements AchievementListener {
     static final String GO_ABOUT_HIS_BUSINESS = "he-can-go-about-his-business";
 
     private static final Set<String> BOARD_ROWS = Set.of(SNAGGLETOOTH, HAMMERHEAD, HERD_SHIP, KITONAK_CHORUS,
-            CORELLIAN_BROTHERHOOD, FUZZBALL, BOTHAN_SPYNET, SIX_MILLION_FORMS, SCUM_AND_VILLAINY);
+            CORELLIAN_BROTHERHOOD, FUZZBALL, BOTHAN_SPYNET, BOTHAWUI, SIX_MILLION_FORMS, SCUM_AND_VILLAINY);
     /** The profession groups of the many-groups rows (Scout covers biker scouts too). */
     private static final Keyword[] PROFESSIONS = {Keyword.SPY, Keyword.GAMBLER, Keyword.THIEF, Keyword.INFORMATION_BROKER,
             Keyword.TAX_COLLECTOR, Keyword.SMUGGLER, Keyword.BOUNTY_HUNTER, Keyword.MERCENARY, Keyword.ASSASSIN, Keyword.MUSICIAN};
@@ -69,6 +70,7 @@ public final class Batch05Module implements AchievementListener {
     private static final Filter SCOUT = Filters.or(Keyword.SCOUT, Keyword.BIKER_SCOUT);
     /** The moisture farmers: Moisture Farmer, Owen Lars, Beru Lars and Ardon "Vapor" Crell. */
     private static final Filter MOISTURE_FARMER = Filters.or(Filters.title("Moisture Farmer"), Filters.Owen, Filters.Beru, Filters.Ardon_Crell);
+    private static final Filter BOTHAWUI_OPERATIVE = Filters.title("Bothawui Operative");
     private static final String DEATH_STAR_PLANS = "Death Star Plans";
     private static final String EMPIRES_NEW_ORDER = "Empire's New Order";
 
@@ -93,12 +95,12 @@ public final class Batch05Module implements AchievementListener {
             if (moved.isMoveComplete() && moved.getMovedCards() != null) {
                 Set<String> owners = new LinkedHashSet<String>();
                 for (PhysicalCard card : moved.getMovedCards()) {
-                    if (character(game, card) && Filters.Momaw_Nadon.accepts(game, card))
+                    if (character(game, card) && (Filters.Momaw_Nadon.accepts(game, card) || Filters.Bothan.accepts(game, card)))
                         owners.add(card.getOwner());
                 }
-                // A move changes no count, only where Momaw Nadon is (Herd Ship).
+                // A move changes no count, only where Momaw Nadon is (Herd Ship) or where Bothans are (Bothawui).
                 for (String owner : owners) {
-                    if (!_given.contains(owner + "#" + HERD_SHIP))
+                    if (!_given.contains(owner + "#" + HERD_SHIP) || !_given.contains(owner + "#" + BOTHAWUI))
                         checkBoard(game, owner);
                 }
             }
@@ -228,8 +230,8 @@ public final class Batch05Module implements AchievementListener {
             return;
         List<PhysicalCard> characters = new ArrayList<PhysicalCard>(
                 Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character)));
-        int snivvians = 0, ithorians = 0, kitonaks = 0, corellians = 0, wookiees = 0, bothans = 0;
-        boolean momawAtAudienceChamber = false;
+        int snivvians = 0, ithorians = 0, kitonaks = 0, corellians = 0, wookiees = 0, bothans = 0, bothansAtBothawui = 0;
+        boolean momawAtAudienceChamber = false, bothawuiOperative = false;
         for (PhysicalCard card : characters) {
             if (Filters.Snivvian.accepts(game, card))
                 snivvians++;
@@ -241,8 +243,14 @@ public final class Batch05Module implements AchievementListener {
                 corellians++;
             if (Filters.Wookiee.accepts(game, card))
                 wookiees++;
-            if (Filters.Bothan.accepts(game, card))
+            if (Filters.Bothan.accepts(game, card)) {
                 bothans++;
+                PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
+                if (location != null && Filters.Bothawui_site.accepts(game, location))
+                    bothansAtBothawui++;
+            }
+            if (BOTHAWUI_OPERATIVE.accepts(game, card))
+                bothawuiOperative = true;
             if (Filters.Momaw_Nadon.accepts(game, card)) {
                 PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
                 if (location != null && Filters.Audience_Chamber.accepts(game, location))
@@ -264,6 +272,9 @@ public final class Batch05Module implements AchievementListener {
             give(player, FUZZBALL, null);
         if (bothans >= 3)
             give(player, BOTHAN_SPYNET, null);
+        // Your Bothawui Operative anywhere on table (it is a Gran, not a Bothan), and 2 Bothans at sites of Bothawui.
+        if (bothawuiOperative && bothansAtBothawui >= 2)
+            give(player, BOTHAWUI, String.valueOf(bothansAtBothawui));
         boolean six = _given.contains(player + "#" + SIX_MILLION_FORMS);
         boolean scum = _given.contains(player + "#" + SCUM_AND_VILLAINY);
         if (!scum && characters.size() >= 10 && groupsWithMembers(game, characters, 5, 2)) {
