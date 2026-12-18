@@ -1,0 +1,138 @@
+[
+  {
+    "id": "your-focus-determines-your-reality",
+    "name": "Your Focus Determines Your Reality",
+    "description": "Your Jedi wins lightsaber combat or a duel after using a combat card from Inner Strength.",
+    "points": 3,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Light Side"
+  },
+  {
+    "id": "fear-is-my-ally",
+    "name": "Fear Is My Ally",
+    "description": "Your Dark Jedi wins lightsaber combat or a duel after using a combat card from Deep Hatred.",
+    "points": 3,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Dark Side"
+  },
+  {
+    "id": "im-a-person-and-my-name-is-anakin",
+    "name": "I'm A Person, And My Name Is Anakin",
+    "description": "Your I Did It! places Boonta Eve Podrace out of play to retrieve 4 Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "can-you-spare-a-credit",
+    "name": "Can You Spare A Credit?",
+    "description": "You use Force from an opponent's Force Pile with If The Trace Was Correct, Beggar or Beggar & Revolution.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "tatooine-is-sparsely-populated",
+    "name": "Tatooine Is Sparsely Populated",
+    "description": "An opponent uses Force from your Force Pile.",
+    "points": 1,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "youre-far-too-trusting",
+    "name": "You're Far Too Trusting",
+    "description": "You blow away Alderaan with Commence Primary Ignition.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "dantooine-is-not-too-remote",
+    "name": "Dantooine Is Not Too Remote",
+    "description": "You blow away Dantooine with Commence Primary Ignition.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "an-effective-demonstration",
+    "name": "An Effective Demonstration",
+    "description": "An opponent blows away Dantooine.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "now-witness-the-firepower",
+    "name": "Now Witness The Firepower",
+    "description": "You blow away 2 planet systems in one game.",
+    "points": 10,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "cried-out-in-terror",
+    "name": "Cried Out In Terror",
+    "description": "An opponent blows away 2 planet systems in one game.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "its-operational",
+    "name": "It's Operational!",
+    "description": "An opponent loses 4 or more Force at once to your That Thing's Operational.",
+    "points": 5,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "its-a-trap",
+    "name": "It's A Trap!",
+    "description": "You lose 4 or more Force at once to an opponent's That Thing's Operational.",
+    "points": 1,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "help-me-obi-wan-kenobi",
+    "name": "Help Me, Obi-Wan Kenobi",
+    "description": "Your droid or Bothan Spy carries Death Star Plans to a Yavin 4 site and you retrieve Force.",
+    "points": 5,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "youre-my-only-hope",
+    "name": "You're My Only Hope",
+    "description": "Your Our Most Desperate Hour retrieves 6 or more Force.",
+    "points": 5,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "begin-the-evacuation",
+    "name": "Begin The Evacuation",
+    "description": "Your The First Transport Is Away! retrieves 6 or more Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Light Side"
+  },
+  {
+    "id": "sent-to-the-spice-mines",
+    "name": "Sent To The Spice Mines",
+    "description": "Your Spice Mines Of Kessel retrieves Force.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "smashed-into-who-knows-what",
+    "name": "Smashed Into Who-Knows-What",
+    "description": "Your captive is lost to an opponent's Spice Mines Of Kessel.",
+    "points": 1,
+    "group": "Force",
+    "side": "Light Side"
+  }
+]
