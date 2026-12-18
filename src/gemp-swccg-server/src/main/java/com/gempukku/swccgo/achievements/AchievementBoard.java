@@ -15,7 +15,7 @@ public final class AchievementBoard {
     }
 
     public record Tile(String id, String name, String description, int points, String group, String side,
-                       String metal, int count, Long firstEarnedAt, String replay, List<ShownEarn> earns) {
+                       String metal, int count, Long firstEarnedAt, String replay, List<ShownEarn> earns, boolean retired) {
     }
 
     private AchievementBoard() {
@@ -42,6 +42,9 @@ public final class AchievementBoard {
             return tiles;
         for (AchievementCatalog.Entry entry : entries) {
             List<ShownEarn> shown = byId.getOrDefault(entry.id(), List.of());
+            // A retired row stays only for players who earned it before it was retired.
+            if (entry.retired() && shown.isEmpty())
+                continue;
             tiles.add(tile(entry, shown));
         }
         return tiles;
@@ -75,6 +78,7 @@ public final class AchievementBoard {
                 earns.size(),
                 first == null ? null : first.earnedAt(),
                 firstWithReplay == null ? null : firstWithReplay.replay(),
-                List.copyOf(earns));
+                List.copyOf(earns),
+                entry.retired());
     }
 }

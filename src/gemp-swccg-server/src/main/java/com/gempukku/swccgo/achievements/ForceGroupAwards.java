@@ -18,7 +18,6 @@ public final class ForceGroupAwards {
     public static final String DRAINED_AT_FIVE = "drained-at-five";
     public static final String DRAINED_AT_SIX = "drained-at-six";
     public static final String NOT_THIS_FIGHT = "not-this-fight";
-    public static final String THEY_SLIPPED_AWAY = "they-slipped-away";
     public static final String COULD_BE_WORSE = "it-could-be-worse";
     public static final String ITS_WORSE = "its-worse";
     public static final String IT_SOON_WAS = "it-soon-was";
@@ -69,13 +68,11 @@ public final class ForceGroupAwards {
         return awards;
     }
 
-    /** The player left the battle by canceling it or hiding. */
-    public static List<EarnedAchievement> leftBattle(String player, String opponent) {
+    /** The player left the battle by canceling it or hiding. The opponent's side (They Slipped Away) was retired 18 Dec 2026. */
+    public static List<EarnedAchievement> leftBattle(String player) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (player != null)
             awards.add(new EarnedAchievement(player, NOT_THIS_FIGHT, null));
-        if (opponent != null && !opponent.equals(player))
-            awards.add(new EarnedAchievement(opponent, THEY_SLIPPED_AWAY, null));
         return awards;
     }
 

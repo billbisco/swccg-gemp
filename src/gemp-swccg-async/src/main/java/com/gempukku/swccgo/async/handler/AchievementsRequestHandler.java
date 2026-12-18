@@ -70,7 +70,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         }
 
         List<PlayerEarn> earns = _awards.listForPlayer(owner.getId());
-        List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.entries(), earns, owner.getName());
+        List<AchievementBoard.Tile> tiles = AchievementBoard.tiles(AchievementCatalog.allEntries(), earns, owner.getName());
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("player", owner.getName());
@@ -89,7 +89,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         List<EventEarn> earns = _awards.listForEvent(eventKey);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("event", eventKey);
-        body.put("rows", rowsJson(EventAchievementPage.rows(AchievementCatalog.entries(), earns, namesFor(earns))));
+        body.put("rows", rowsJson(EventAchievementPage.rows(AchievementCatalog.allEntries(), earns, namesFor(earns))));
         responseWriter.writeJsonResponse(JSON.toJSONString(body, SerializerFeature.WriteMapNullValue));
     }
 
@@ -129,7 +129,7 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
             names.put(earn.playerId(), player == null ? null : player.getName());
         }
         TournamentAchievementWall.Page page = TournamentAchievementWall.page(
-                AchievementCatalog.entries(), earns, names, challenger, gameToPairing);
+                AchievementCatalog.allEntries(), earns, names, challenger, gameToPairing);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("rows", wallRows(page.rows()));
         body.put("prize", wallPrize(page.prize()));
@@ -236,6 +236,8 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         json.put("count", tile.count());
         json.put("firstEarnedAt", tile.firstEarnedAt());
         json.put("replay", tile.replay());
+        if (tile.retired())
+            json.put("retired", true);
         List<Map<String, Object>> earns = new ArrayList<>();
         for (AchievementBoard.ShownEarn earn : tile.earns()) {
             Map<String, Object> one = new LinkedHashMap<>();

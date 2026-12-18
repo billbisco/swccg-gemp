@@ -314,6 +314,8 @@ var AchievementsUI = Class.extend({
         facts.append("<dt>Points</dt>").append($("<dd></dd>").text(tile.points));
         if (tile.side)
             facts.append("<dt>Side</dt>").append($("<dd></dd>").text(tile.side));
+        if (tile.retired)
+            facts.append("<dt>Status</dt>").append($("<dd></dd>").text("Retired: no longer earned"));
         facts.append("<dt>Earned</dt>").append($("<dd></dd>").text(view.count ? view.count + " (" + view.metal + ")" : "Not yet"));
         if (view.first != null)
             facts.append("<dt>First</dt>").append($("<dd></dd>").text(AchievementsUI.formatWhen(view.first)));
