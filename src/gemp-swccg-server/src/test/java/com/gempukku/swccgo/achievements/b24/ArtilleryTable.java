@@ -20,6 +20,7 @@ import static org.junit.Assert.assertEquals;
  *     at same or adjacent site using 2 Force. Draw two destiny. Characters hit if total destiny &gt; total ability."
  *     Fired by an Echo Base Trooper (3_6); it needs a power source present, the power droid EG-4 (3_8).</li>
  * </ul>
+ * Electro-Rangefinder (3_95) on the AT-AT Cannon: "It may fire at targets two sites away."
  * Targets: Light's Rebel Trooper (1_28) and Dark's Snowtroopers, defense value (ability) 1 each.
  */
 final class ArtilleryTable {
@@ -42,6 +43,7 @@ final class ArtilleryTable {
                     put("eweb", "3_159");
                     put("blizzard2", "3_155");
                     put("atat", "3_158");
+                    put("rangefinder", "3_95");
                     put("snow", "3_91");
                     put("snow2", "3_91");
                     put("eg6", "1_175");

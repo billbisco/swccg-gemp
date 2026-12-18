@@ -46,11 +46,10 @@ sections 4 (Hand, Reserve Deck, Used Pile and Lost Pile play), 7 (Effects, Defen
 
 ## Notes for Bill
 
-- **Angle The Deflector Shield / Full Deflector Shields**: under the printed rules a Reflections III Starting Effect
-  plays 3 Defensive Shields per game, so 6 or 10 shields on table need Virtual cards that also play shields
-  (e.g. several Set 200 / Set 1240 characters "When deployed, may play a Defensive Shield from under your Starting
-  Effect") or the game option "Shields: no play limit". The rows count shields on table however they got there, as
-  worded. The tests put the earlier shields on the table and play the last one from the Starting Effect.
+- **Angle The Deflector Shield / Full Deflector Shields**: Defensive Shields can be ordinary cards in the deck and are
+  played from hand (GEMP allows it in your control phase), so 6 or 10 shields need no Virtual cards (Bill, 18 Dec 2026;
+  an earlier note here wrongly said they did). The rows count shields on table however they got there. Tests play the last
+  shield from the Starting Effect and, for Angle The Deflector Shield, from hand.
 - **Exactly As Planned / Three Utinnis**: GEMP records a Utinni Effect as completed for only 9 cards: Death Star Plans,
   Kessel Run, Our Most Desperate Hour, The First Transport Is Away!, Rycar's Run (all Light), Spice Mines Of Kessel
   (the only Dark one) and three Virtual cards. Other Utinni Effects (e.g. Organa's Ceremonial Necklace) never report
