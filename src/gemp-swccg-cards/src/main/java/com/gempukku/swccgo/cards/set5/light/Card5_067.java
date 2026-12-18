@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set5.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractUsedOrLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.CardSubtype;
@@ -70,6 +71,10 @@ public class Card5_067 extends AbstractUsedOrLostInterrupt {
                                         new RespondablePlayCardEffect(action) {
                                             @Override
                                             protected void performActionResults(Action targetingAction) {
+                                                // Achievements: your character is rescued from Weather Vane. Report only.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "weather-vane-rescue", selectedCard);
                                                 // Perform result(s)
                                                 action.appendEffect(
                                                         new PutStackedCardInUsedPileEffect(action, playerId, selectedCard, false));
