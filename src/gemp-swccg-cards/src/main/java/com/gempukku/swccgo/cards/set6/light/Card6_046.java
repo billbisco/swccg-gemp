@@ -31,9 +31,11 @@ import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -113,6 +115,16 @@ public class Card6_046 extends AbstractAlien {
                                                     gameState.sendMessage("Result: Succeeded");
                                                     action.appendEffect(
                                                         new BreakCoverEffect(action, cardTargeted));
+                                                    action.appendEffect(
+                                                        new PassthruEffect(action) {
+                                                            @Override
+                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                // Report only (achievements): this Yarkora broke the spy's cover.
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null && !cardTargeted.isUndercover())
+                                                                    listener.onCardFact(game, playerId, "yarkora-broke-cover", cardTargeted);
+                                                            }
+                                                        });
                                                 }
                                                 else {
                                                     gameState.sendMessage("Result: Failed");
