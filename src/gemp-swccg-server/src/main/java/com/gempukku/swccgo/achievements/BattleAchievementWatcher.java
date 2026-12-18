@@ -188,7 +188,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         else if (result instanceof ForceDrainCompletedResult drain)
             onDrainCompleted(game, format, drain);
         else if (result instanceof CancelBattleResult canceled)
-            onLeftBattle(format, canceled.getPerformingPlayerId(), game.getOpponent(canceled.getPerformingPlayerId()));
+            onLeftBattle(format, canceled.getPerformingPlayerId());
         else if (result instanceof GoneMissingResult missing)
             onMissing(format, missing);
         else if (result instanceof EatenResult eaten)
@@ -244,7 +244,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if ("hidden-weapons".equals(factId) && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE))
             give(RecordedFactAwards.hiddenWeapons(playerId));
         else if ("hide-from-battle".equals(factId))
-            onLeftBattle(format, playerId, game.getOpponent(playerId));
+            onLeftBattle(format, playerId);
         else if ("attack-run".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             give(ShipsGroupAwards.attackRun(playerId));
         else if ("captive-fury".equals(factId) && FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
@@ -392,10 +392,10 @@ public final class BattleAchievementWatcher implements AchievementListener {
         give(PeopleGroupAwards.gravel(lost.getSourceCard().getOwner(), lost.getCard().getOwner()));
     }
 
-    private void onLeftBattle(String format, String player, String opponent) {
+    private void onLeftBattle(String format, String player) {
         if (!FormatLadder.allows(format, FormatLadder.CLOUD_CITY))
             return;
-        give(ForceGroupAwards.leftBattle(player, opponent));
+        give(ForceGroupAwards.leftBattle(player));
     }
 
     private void onBattleEnded(SwccgGame game, String format, BattleEndedResult ended) {
@@ -716,9 +716,9 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (played.isDeployed() && category == CardCategory.EFFECT && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE)) {
             String title = card.getTitle();
             if (title != null && title.contains("Celebration"))
-                give(PlaysGroupAwards.celebration(player, opponentOf(game, player)));
+                give(PlaysGroupAwards.celebration(player));
             if (title != null && title.contains("Occupation"))
-                give(PlaysGroupAwards.occupation(player, opponentOf(game, player)));
+                give(PlaysGroupAwards.occupation(player));
         }
         if (Title.Dark_Deal.equals(card.getTitle())) {
             // Dark Deal deploys attached to Bespin: Cloud City, so that card is where it went.
@@ -758,7 +758,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         String majority = game.getModifiersQuerying().getPlayerWithSenateMajority(game.getGameState());
         if (majority != null)
-            give(PlaysGroupAwards.senate(majority, opponentOf(game, majority)));
+            give(PlaysGroupAwards.senate(majority));
     }
 
     private void noteJedi(SwccgGame game, String player) {
@@ -798,7 +798,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
             return;
         String key = player + "#" + game.getGameState().getPlayersLatestTurnNumber(player);
         int count = _locationsDeployed.merge(key, 1, Integer::sum);
-        give(ShipsGroupAwards.locationsDeployed(player, opponentOf(game, player), count));
+        give(ShipsGroupAwards.locationsDeployed(player, count));
     }
 
     private void noteInterrupt(SwccgGame game, String player, String title) {
@@ -882,7 +882,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
                 return;
             }
         }
-        give(PlaysGroupAwards.rennek(player, opponentOf(game, player), "Rennek", power));
+        give(PlaysGroupAwards.rennek(player, "Rennek", power));
     }
 
     private void onSenseAlter(SwccgGame game, String format, String actor, String factId) {

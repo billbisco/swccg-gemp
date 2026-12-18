@@ -11,6 +11,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * Blown Cover (blown-cover), People, 1 point, Generic.
  * Catalog wording: "Your spy's cover is broken by an opponent."
+ * The inverse of Don't Act So Surprised (dont-act-so-surprised), which the breaker earns at the same moment.
  * <p>
  * Lt. Pol Treidum (2_095) breaks an undercover spy's cover if destiny = spy's ability; Hutt Smooch (6_155) captures an undercover spy ("'cover is broken'"). Both are Dark, so the spy who loses its cover is Light's Leia Organa (ability 3). See {@link SpyHarness}.
  */

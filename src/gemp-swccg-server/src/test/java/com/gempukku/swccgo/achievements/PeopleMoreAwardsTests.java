@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import java.util.List;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** People rows after missing, eating, and Disarm. */
@@ -37,6 +38,8 @@ public class PeopleMoreAwardsTests {
 
         assertTrue(ids(PeopleMoreAwards.coverBroken("Luke", "Luke"), "Luke").contains(PeopleMoreAwards.BREAK_COVER));
         assertTrue(ids(PeopleMoreAwards.coverBroken("Vader", "Luke"), "Luke").contains(PeopleMoreAwards.BLOWN_COVER));
+        assertTrue(ids(PeopleMoreAwards.coverBroken("Vader", "Luke"), "Vader").contains(PeopleMoreAwards.DONT_ACT_SO_SURPRISED));
+        assertFalse(ids(PeopleMoreAwards.coverBroken("Luke", "Luke"), "Luke").contains(PeopleMoreAwards.DONT_ACT_SO_SURPRISED));
 
         List<EarnedAchievement> maul = PeopleMoreAwards.maulAmidala("Maul", "Amidala", "Darth Maul", "Queen Amidala");
         assertTrue(ids(maul, "Maul").contains(PeopleMoreAwards.TAKEN_BY_MAUL));

@@ -33,6 +33,14 @@ Any change to what an achievement does, or to its name or wording, updates in th
 
 A ruling that only changed the wiki (or only GEMP) is not done until the other side matches.
 
+### Dropping an achievement (Bill, 18 Dec 2026)
+
+Don't delete a dropped row: players may already have earned it. Set `"retired": true` on its catalog row and remove
+the award call. A retired row is left out of `AchievementCatalog.ids()` (nothing new is stored) and `entries()` (new
+players never see it); `allEntries()` keeps it, so a player who earned it still sees the tile (marked retired) and
+event pages keep listing it. Its test file stays: the catalog test checks `row.retired()`, and the old moment's tests
+assert `AssertNobodyEarned(ID)`. `achaudit.py` lists retired rows apart.
+
 ## 2. File and name
 
 - One file per achievement: `Achievement_<id with - as _>_Tests.java`, for example `Achievement_got_him_Tests`.

@@ -129,7 +129,7 @@ Achiever rows worth 3+ judged **not** to need one:
 | `grabbed-from-you` Grabbed From You | 1 | rule 3 | Its achiever, Grabbed, is worth 1. |
 | `missed-me` Missed Me | 1 | rules 1, 3 | Nothing happens to you (the shot misses); its pair Bad Aim is worth 1. |
 | `their-seven` Their Seven | 1 | rule 2 | A destiny draw can't be seen coming. |
-| `they-slipped-away` They Slipped Away | 1 | rule 2 | Canceling or hiding from a battle is a response. |
+| `they-slipped-away` They Slipped Away | 1 | rule 2 | Canceling or hiding from a battle is a response. **Dropped (Bill, 18 Dec 2026).** |
 | `it-soon-was` It Soon Was | 1 | rule 2 | [It's Worse](https://wiki.swccg.com/wiki/It's_Worse) is a response Interrupt. |
 | `consume-you-it-will` Consume You It Will | 1 | rule 2 | [Anger, Fear, Aggression](https://wiki.swccg.com/wiki/Anger,_Fear,_Aggression) is a face-down insert. |
 | `the-possibility` The Possibility | 1 | rule 2 | [Never Tell Me The Odds](https://wiki.swccg.com/wiki/Never_Tell_Me_The_Odds) and [3,720 To 1](https://wiki.swccg.com/wiki/3,720_To_1) are face-down inserts. |
@@ -141,16 +141,16 @@ Achiever rows worth 3+ judged **not** to need one:
 | `turned-around` Turned Around | 1 | rule 2 | [Revolution](https://wiki.swccg.com/wiki/Revolution) rotates the location as it deploys. |
 | `they-reacted` They Reacted | 1 | rules 1, 2 | A react is a response, and nothing is taken from you. |
 | `they-made-the-run` They Made The Run | 1 | rule 1 | Rycar's Run retrieves Force for the opponent; nothing is taken from you. |
-| `they-built-it` They Built It | 1 | rule 1 | The opponent deploying locations. |
-| `that-power` That Power | 1 | rule 1 | The opponent's own [Rennek](https://wiki.swccg.com/wiki/Rennek). |
-| `their-party` Their Party | 1 | rule 1 | The opponent's own Effect. |
-| `occupied` Occupied | 1 | rule 1 | The opponent's own Effect. |
+| `they-built-it` They Built It | 1 | rule 1 | The opponent deploying locations. **Dropped (Bill, 18 Dec 2026).** |
+| `that-power` That Power | 1 | rule 1 | The opponent's own [Rennek](https://wiki.swccg.com/wiki/Rennek). **Dropped (Bill, 18 Dec 2026).** |
+| `their-party` Their Party | 1 | rule 1 | The opponent's own Effect. **Dropped (Bill, 18 Dec 2026).** |
+| `occupied` Occupied | 1 | rule 1 | The opponent's own Effect. **Dropped (Bill, 18 Dec 2026).** |
 | `their-chain` Their Chain | 1 | rule 1 | The opponent's own Effects. |
-| `their-majority` Their Majority | 1 | rule 1 | The opponent's own Senate majority. |
+| `their-majority` Their Majority | 1 | rule 1 | The opponent's own Senate majority. **Dropped (Bill, 18 Dec 2026).** |
 | `their-council` Their Council | 1 | rule 1 | The opponent's own Jedi. |
 | `must-not-become-a-jedi` Must Not Become a Jedi | 1 | rule 1 | Nothing is done to the Dark player: it is the opponent's own [It Is The Future You See](https://wiki.swccg.com/wiki/It_Is_The_Future_You_See) (Jedi Test #5). |
 | `young-fool` Young Fool | 3 | rule 1 | Nothing is done to the Dark player: it is the opponent's own [You Must Confront Vader](https://wiki.swccg.com/wiki/You_Must_Confront_Vader). Points set to 3 anyway, as §3 says for a 10-point achiever, while it exists. |
-| `blown-cover` Blown Cover | 1 | no achiever | No row rewards breaking an opponent's spy's cover (Break Cover is your own spy). |
+| `blown-cover` Blown Cover | 1 | no achiever | No row rewards breaking an opponent's spy's cover (Break Cover is your own spy). **Fixed (Bill, 18 Dec 2026):** achiever row Don't Act So Surprised added. |
 
 Not inverse rows (your own bad luck, so §3 doesn't apply): Bad Aim, Pull Up, The Spice Mines, A Presence I've Not Felt
 Since, I Am Altering The Deal, Unlimited Power!
@@ -189,4 +189,12 @@ Since, I Am Altering The Deal, Unlimited Power!
 2. No penalty for conceding: inverse rows are kept. Recorded in DESIGN.md §3 "Concessions".
 3. The 29 inverse rows that fail §3: to be discussed one by one.
 4. `size-matters-not` renamed **It Is The Future You See** (the Jedi Test #5 card it is earned for); id kept. Size Matters Not is free for a Jedi Test #4 row.
-5. Bill, 17 Dec 2026 (swccg-guild/work#1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.
+5. **Bill 18 Dec: dropped** They Slipped Away (`they-slipped-away`), Their Majority (`their-majority`), They Built It
+   (`they-built-it`), That Power (`that-power`), Their Party (`their-party`) and Occupied (`occupied`): inverse rows with
+   no signature card, or the opponent's own play. No longer awarded; the catalog keeps each row flagged `"retired": true`
+   so awards already stored still show (board: only to players who earned it, marked retired; event pages and the
+   tournament wall: unchanged, they list only earned rows). Their achiever rows are unchanged.
+6. **Bill 18 Dec: Blown Cover gets its achiever row.** New row `dont-act-so-surprised` **Don't Act So Surprised**
+   (3 points, People, Generic): "You break the cover of an opponent's Undercover spy." Earned by the breaker at the
+   same moment the spy's owner earns Blown Cover; Blown Cover (unchanged) is now its inverse.
+7. Bill, 17 Dec 2026 (swccg-guild/work#1673): **Collapsed** (`collapsed`) reworked from "Your Proton Bombs collapse an interior site." to "You collapse a site." (any card: [Proton Bombs](https://wiki.swccg.com/wiki/Proton_Bombs), [Collapsing Corridor](https://wiki.swccg.com/wiki/Collapsing_Corridor)); id, name and 5 points kept. Its §3 family inverse row **Cave-In** (`cave-in`, 1, "Your site is collapsed.") is added: the site's owner earns it when an opponent collapses it.

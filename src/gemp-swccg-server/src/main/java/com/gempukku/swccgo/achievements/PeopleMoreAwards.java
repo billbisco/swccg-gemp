@@ -19,6 +19,7 @@ public final class PeopleMoreAwards {
     public static final String UNDERCOVER = "undercover";
     public static final String BREAK_COVER = "break-cover";
     public static final String BLOWN_COVER = "blown-cover";
+    public static final String DONT_ACT_SO_SURPRISED = "dont-act-so-surprised";
     public static final String STRANGLE = "wookiee-strangle";
     public static final String STRANGLED = "let-the-wookiee-win";
     public static final String THREE_CAPTIVES = "three-captives";
@@ -116,7 +117,10 @@ public final class PeopleMoreAwards {
         return awards;
     }
 
-    /** {@code breaker} is the spy's owner when that player breaks cover. */
+    /**
+     * {@code breaker} is the spy's owner when that player breaks cover. When an opponent breaks it, the spy's owner
+     * earns Blown Cover and the breaker earns Don't Act So Surprised (its achiever row, Bill 18 Dec 2026).
+     */
     public static List<EarnedAchievement> coverBroken(String breaker, String spyOwner) {
         List<EarnedAchievement> awards = new ArrayList<>();
         boolean self = breaker != null && breaker.equals(spyOwner);
@@ -124,6 +128,8 @@ public final class PeopleMoreAwards {
             awards.add(new EarnedAchievement(breaker, BREAK_COVER, null));
         if (spyOwner != null && !self)
             awards.add(new EarnedAchievement(spyOwner, BLOWN_COVER, null));
+        if (breaker != null && spyOwner != null && !self)
+            awards.add(new EarnedAchievement(breaker, DONT_ACT_SO_SURPRISED, null));
         return awards;
     }
 

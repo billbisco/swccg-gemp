@@ -10,26 +10,25 @@ import static org.junit.Assert.assertTrue;
 /** Attack runs, starships, and races. */
 public class ShipsGroupAwardsTests {
     @Test
-    public void fiveLocationsEarnBothStepsAndTheyBuiltIt() {
-        List<EarnedAchievement> awards = ShipsGroupAwards.locationsDeployed("Vader", "Luke", 5);
+    public void fiveLocationsEarnBothSteps() {
+        List<EarnedAchievement> awards = ShipsGroupAwards.locationsDeployed("Vader", 5);
 
         assertTrue(ids(awards, "Vader").contains(ShipsGroupAwards.LOCATION_LOCATION_LOCATION));
         assertTrue(ids(awards, "Vader").contains(ShipsGroupAwards.SYSTEM_AFTER_SYSTEM));
-        assertTrue(ids(awards, "Luke").contains(ShipsGroupAwards.THEY_BUILT_IT));
+        assertTrue(ids(awards, "Luke").isEmpty());
     }
 
     @Test
     public void threeLocationsEarnTheLowerStepOnly() {
-        List<EarnedAchievement> awards = ShipsGroupAwards.locationsDeployed("Vader", "Luke", 3);
+        List<EarnedAchievement> awards = ShipsGroupAwards.locationsDeployed("Vader", 3);
 
         assertTrue(ids(awards, "Vader").contains(ShipsGroupAwards.LOCATION_LOCATION_LOCATION));
         assertFalse(ids(awards, "Vader").contains(ShipsGroupAwards.SYSTEM_AFTER_SYSTEM));
-        assertTrue(ids(awards, "Luke").contains(ShipsGroupAwards.THEY_BUILT_IT));
     }
 
     @Test
     public void twoLocationsEarnNothing() {
-        assertTrue(ShipsGroupAwards.locationsDeployed("Vader", "Luke", 2).isEmpty());
+        assertTrue(ShipsGroupAwards.locationsDeployed("Vader", 2).isEmpty());
     }
 
     @Test
