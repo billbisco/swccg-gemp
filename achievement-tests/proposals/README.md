@@ -54,3 +54,44 @@ Revised after Bill's review of strategy-and-card-types (17 Dec): 7 rows removed 
 Revised after Bill's review of strategy-and-card-types (18 Dec): 2 rows removed (Something Familiar About This Place, Small Enough Not To Attract The Empire) and 8 added (Too Accurate For Sand People for Laser Projector, You've Never Won A Race? with Mind Tricks Don't Work On Me. Only Money. now one podrace win row per side, each with an inverse row, plus a new section 16 of equipment kit, starship device, maneuver and Lateral Damage rows); Sharpshooter, There Is Another, Hold The Planet and Tuskens On The Dune Turn widened; space's Collision Course now counts only Collision! making an opponent lose a starship.
 
 Revised after Bill's ruling on the "may be too opponent-dependent" lists (18 Dec): no rows removed or added; changed Speeder Chase (any use of Get Alongside That One / High-speed Tactics) and Crash Site Memorial (3 cards stacked) in ground-war; Corellian Slip (any failed Tallon Roll), Into The Superstructure, Fleet And Fighters and Lord Vader's Shuttle in space; At Last We Will Reveal Ourselves To The Jedi (Beggar too) and Into The Pit (the objective flips back) in strategy, whose inverse Fed To The Rancor is removed (the catalog's Eaten rows cover it). Each file records Bill's ruling per row.
+
+# Pass 3 (18 Dec 2026), swccg-guild/work#1707
+
+Bill asked for a deep second pass: does every group have at least 2 achievements that a deck of that group can earn
+(e.g. Snivvians, Zutton), plus bad weapons, hidden weapons and capturing, pilot boosts (Ellorrs Madak), location rows
+(Tatooine: Bluffs) and the Reflections Gold combo cards. 136 new rows (+1 inverse) for Bill to rule on.
+
+| File | Theme | Rows |
+|---|---|---|
+| [pass3-species.md](./pass3-species.md) | Every species with Decipher cards: coverage table, then rows for the gaps | 36 |
+| [pass3-factions-and-classes.md](./pass3-factions-and-classes.md) | Classes, units, courts, droid types, objective decks, starship and vehicle classes | 27 |
+| [pass3-weapons-devices-pilots.md](./pass3-weapons-devices-pilots.md) | Every Decipher weapon and device, bad weapons, hidden weapons and capturing, pilot boosts | 33 + 1 inverse |
+| [pass3-locations-and-combos.md](./pass3-locations-and-combos.md) | Every Decipher location, Tatooine: Bluffs, Reflections combo cards and starting credits | 40 |
+
+## Did every group reach 2?
+
+- **Species:** 51 species have 2 or more Decipher cards. 18 had fewer than 2 rows a deck of that species can earn
+  (Mon Calamari, Twi'lek, Gran, Klatooinian, H'nemthe, Toydarian, Quarren, Pacithhip, Dresselian, Defel, Talz, Dug,
+  Anx, Arcona, Nimbanel, Baragwin, Amanin, Sullustan). With pass 3 every one reaches 2. Snivvians already had 4
+  (Snaggletooth, Tortured Artist for Zutton's destiny change, Paid Very Well By Jabba, Cantina Regular).
+- **Classes and units:** 40 of 56 had 2+. All gaps are filled except Imperial Trooper Guards (passive text; question
+  in the factions file). There are no Decipher clone cards.
+- **Objective decks:** 29 of 32 had their flip row plus a second; Ralltiir Operations, No Money, No Parts, No Deal! and
+  There Is Good In Him get a second row.
+- **Starship and vehicle classes:** 24 of 33 covered; TIE Vanguard, Victory-class, Nebulon-B, Corellian corvettes,
+  Dreadnaughts, Slave I, Outrider and landspeeders get rows. Bulk Cruisers have no Decipher card.
+- **Weapons and devices:** of 132 Decipher weapons, 77 have a named row, 42 only the family rows (Blast Him! etc.) and
+  13 nothing (mostly weapons that can never 'hit', like Mos Eisley Blaster). Of 63 devices, 16 had nothing; 9 get rows.
+- **Locations:** 43 of 194 Decipher location titles had no row at all; Tatooine: Bluffs' game text was unused.
+
+## Merged and corrected by the coordinator
+
+- As You Wish (Hidden Weapons captures) was proposed twice; kept in the weapons file.
+- Natural Piloting Skill (factions) = I'm A Pilot, You Know (weapons); kept in the weapons file. Duros Navigator
+  (species) stays as the Duros row with the +4 Ellorrs Madak + Leslomy Tacema combo.
+- The Mercenary Armor row shared a name with a Dungeon row; it is now Boushh's Disguise.
+- The species audit first called Bothawui and Agents In The Field unearnable; that was wrong (generic sites deployed
+  to the planet are its sites; the Bothawui row's test does it). Corrected in that file.
+- Klatooine is Generic (Bill prefers flexible rows; the light Klatooinian Revolutionary is unrestricted).
+- Being fixed now, not proposed: 17 live rows that ignore the Reflections combo card holding their card (e.g. Sense &
+  Recoil In Fear for I Sense Something), plus Retractable Arm for Sticky Fingers (locations file §B1; weapons file §6).
