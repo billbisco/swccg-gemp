@@ -25,6 +25,22 @@ public class AttachedCardFromTableResult extends EffectResult {
     }
 
     /**
+     * Gets the card that was attached.
+     * @return the card
+     */
+    public PhysicalCard getAttachedCard() {
+        return _cardToAttach;
+    }
+
+    /**
+     * Gets the card it was attached to.
+     * @return the card
+     */
+    public PhysicalCard getAttachedTo() {
+        return _attachToCard;
+    }
+
+    /**
      * Gets the text to show to describe the effect result.
      * @param game the game
      * @return the text
