@@ -1,0 +1,170 @@
+[
+  {
+    "id": "a-jedi-craves-not-these-things",
+    "name": "A Jedi Craves Not These Things",
+    "description": "You win the game without starting a battle.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "aggressive-negotiations",
+    "name": "Aggressive Negotiations",
+    "description": "You start 15 or more battles in one game.",
+    "points": 10,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "feint",
+    "name": "Feint",
+    "description": "You cancel a battle that you initiated, or end it early by leaving one side with no cards in it.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "unbeaten",
+    "name": "Unbeaten",
+    "description": "You win the game without losing a battle.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "not-a-scratch",
+    "name": "Not A Scratch",
+    "description": "You win the game without any of your characters, vehicles or starships being lost, forfeited, captured or placed out of play.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "i-have-the-high-ground",
+    "name": "I Have The High Ground",
+    "description": "You win the game with 20 or more Life Force left.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "you-underestimate-my-power",
+    "name": "You Underestimate My Power",
+    "description": "You lose the game to an opponent with 20 or more Life Force left.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "according-to-my-design",
+    "name": "According To My Design",
+    "description": "You win the game with 30 or more Life Force left.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "your-lack-of-vision",
+    "name": "Your Lack Of Vision",
+    "description": "You lose the game to an opponent with 30 or more Life Force left.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "the-empire-strikes-back",
+    "name": "The Empire Strikes Back",
+    "description": "You win the game after being behind by 10 or more Life Force.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "return-of-the-jedi",
+    "name": "Return Of The Jedi",
+    "description": "You win the game after being behind by 20 or more Life Force.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "your-overconfidence-is-your-weakness",
+    "name": "Your Overconfidence Is Your Weakness",
+    "description": "You win the game after an opponent's objective has flipped.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "everything-is-proceeding-as-i-have-foreseen",
+    "name": "Everything Is Proceeding As I Have Foreseen",
+    "description": "You win the game with your objective on its flipped side.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "point-five-past-lightspeed",
+    "name": "Point Five Past Lightspeed",
+    "description": "You win the game in your 10th turn or earlier.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "were-doomed",
+    "name": "We're Doomed",
+    "description": "You lose the game in an opponent's 10th turn or earlier.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "quicker-easier-more-seductive",
+    "name": "Quicker, Easier, More Seductive",
+    "description": "You win the game in your 5th turn or earlier.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "theres-always-a-bigger-fish",
+    "name": "There's Always A Bigger Fish",
+    "description": "You lose the game in an opponent's 5th turn or earlier.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "a-long-time-ago",
+    "name": "A Long Time Ago",
+    "description": "You win the game in your 15th turn or later.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "running-on-empty",
+    "name": "Running On Empty",
+    "description": "You win the game with an empty Reserve Deck.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "bled-dry",
+    "name": "Bled Dry",
+    "description": "Your Force drains make an opponent lose 25 or more Force in one game.",
+    "points": 3,
+    "group": "Force",
+    "side": "Generic"
+  },
+  {
+    "id": "no-match-for-a-good-blaster",
+    "name": "No Match For A Good Blaster",
+    "description": "You win the game without playing an Interrupt.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  }
+]

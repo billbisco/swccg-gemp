@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.effects;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -68,6 +69,9 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
                                         && Title.It_Could_Be_Worse.equals(cardToCancel.getTitle())
                                         && (Title.Its_Worse.equals(actionSource.getTitle()) || Title.Ommni_Box_Its_Worse.equals(actionSource.getTitle())))
                                     listener.onCardFact(game, actionSource.getOwner(), "its-worse", actionSource);
+                                // Achievements only: a Tallon Roll being played was canceled (report only).
+                                if (listener != null && Filters.Tallon_Roll.accepts(game, cardToCancel))
+                                    listener.onCardFact(game, actionSource.getOwner(), "tallon-roll-canceled", cardToCancel);
                                 String sourceTitle = actionSource.getTitle();
                                 CardCategory canceled = cardToCancel.getBlueprint() == null ? null : cardToCancel.getBlueprint().getCardCategory();
                                 if (listener != null && (Title.Sense.equals(sourceTitle) || Title.Alter.equals(sourceTitle))

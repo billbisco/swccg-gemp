@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.set7.light.Card7_015o;
@@ -74,6 +75,10 @@ public class Card1_112 extends AbstractUsedInterrupt {
                                                         protected void destinyDraws(final SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                                                             float offer = (totalDestiny != null) ? totalDestiny : 0;
                                                             game.getGameState().sendMessage(playerId + " sells " + GameUtils.getCardLink(finalTarget) + " for " + GuiUtils.formatAsString(offer));
+                                                            // Achievements: the 'sale' is made (the offer must be accepted). Report only.
+                                                            AchievementListener listener = game.getAchievementListener();
+                                                            if (listener != null)
+                                                                listener.onCardFact(game, playerId, "sale-completed", finalTarget);
                                                             action.appendEffect(
                                                                     new ActivateForceEffect(action, playerId, (int) Math.floor(offer)));
                                                             // Droid Merchant as printed (Card7_015o): a droid sold at its site goes to the Used Pile instead of the Lost Pile
