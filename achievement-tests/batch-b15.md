@@ -34,7 +34,7 @@ owner. The main watcher's `onHit` still ignores starships; the module handles th
 | hiding-in-the-asteroids | Hiding In The Asteroids | 1 | Dark Side | same moment, earned by the player losing the Force | 3: catalog; same two cases |
 | recovered-from-space | Recovered From Space | 3 | Dark Side | `CaptureCharacterResult` with source card titled Lost In Space, captured by the opponent of the captive's owner (Lost In Space's capture needs a capital starship present) | 3: catalog; Luke forfeited, Lost In Space deployed, ISD captures him in Dark's move phase; near miss Light's Corvette rescues him |
 
-Tests: 57 in `achievements/b15` (17 files).
+Tests: 58 in `achievements/b15` (17 files).
 
 ## Not built
 
