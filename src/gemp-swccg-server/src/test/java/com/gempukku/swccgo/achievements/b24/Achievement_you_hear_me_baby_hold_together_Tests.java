@@ -100,6 +100,32 @@ public class Achievement_you_hear_me_baby_hold_together_Tests {
     }
 
     @Test
+    public void HansToolkitCancelingLateralDamageAsItIsPlayedEarnsItForLightOnly() {
+        var scn = table();
+        scn.AttachCardsTo(scn.GetLSCard("falcon"), scn.GetLSCard("toolkit"));
+        scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("han"));
+        var awards = AchievementRecorder.attach(scn);
+        var lateral = scn.GetDSCard("lateral");
+        scn.MoveCardsToDSHand(lateral);
+        scn.DSActivateForceCheat(2);
+        scn.LSActivateForceCheat(1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSPlayCard(lateral);
+        scn.DSChooseCard(scn.GetDSCard("kessel"));
+        scn.DSChooseCard(scn.GetLSCard("falcon"));
+        scn.LSExpectDecision("Deploying");
+
+        // Light answers the deployment: the toolkit uses 1 Force to cancel the Effect targeting the Falcon.
+        scn.LSUseCardAction(scn.GetLSCard("toolkit"), "Cancel");
+        scn.PassAllResponses();
+
+        assertLateralDamageLeft(scn);
+        awards.AssertEarned(scn.LS, ID);
+        assertEquals("Han's Toolkit", awards.Detail(scn.LS, ID));
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
     public void FireExtinguisherMakingTheFalconImmuneEarnsItForLightOnly() {
         var scn = table();
         var r2 = scn.GetLSCard("r2");

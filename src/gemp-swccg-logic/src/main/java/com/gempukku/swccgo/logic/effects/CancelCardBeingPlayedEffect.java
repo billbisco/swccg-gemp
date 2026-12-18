@@ -72,6 +72,9 @@ public class CancelCardBeingPlayedEffect extends AbstractSubActionEffect {
                                 // Achievements only: a Tallon Roll being played was canceled (report only).
                                 if (listener != null && Filters.Tallon_Roll.accepts(game, cardToCancel))
                                     listener.onCardFact(game, actionSource.getOwner(), "tallon-roll-canceled", cardToCancel);
+                                // Achievements only: a Lateral Damage being played was canceled (report only).
+                                if (listener != null && Title.Lateral_Damage.equals(cardToCancel.getTitle()))
+                                    listener.onCardFact(game, actionSource.getOwner(), "lateral-damage-canceled", actionSource);
                                 String sourceTitle = actionSource.getTitle();
                                 CardCategory canceled = cardToCancel.getBlueprint() == null ? null : cardToCancel.getBlueprint().getCardCategory();
                                 if (listener != null && (Title.Sense.equals(sourceTitle) || Title.Alter.equals(sourceTitle))

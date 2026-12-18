@@ -136,6 +136,11 @@ public final class Batch24Module implements AchievementListener {
             if (parse(factId.substring(factId.indexOf('|') + 1)) >= 4)
                 give(playerId, VOTE_NOW, factId.substring(factId.indexOf('|') + 1));
         }
+        else if ("lateral-damage-canceled".equals(factId)) {
+            // Lateral Damage (a Dark Side card) canceled as it is played, by a Light Side card (Major Haash'n, Han's Toolkit...).
+            if (card != null && playerId.equals(card.getOwner()) && playerId.equals(game.getLightPlayer()))
+                give(playerId, LATERAL_DAMAGE, card.getTitle());
+        }
         else if ("interrupt-played".equals(factId) && card != null && card.getTitle() != null && card.getTitle().contains("Maneuvers")) {
             // A Few Maneuvers / Dark Maneuvers (and their combos) add maneuver for the rest of the turn once they resolve.
             _maneuverWatch.add(playerId);
