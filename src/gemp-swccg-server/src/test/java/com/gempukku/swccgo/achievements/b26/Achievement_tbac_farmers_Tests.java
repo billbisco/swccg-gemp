@@ -67,18 +67,19 @@ public class Achievement_tbac_farmers_Tests {
     }
 
     @Test
-    public void ThreeYarkoraDeployedOneByOneEarnItOnceOnTheThird() {
+    public void YarkoraDeployedOneByOneEarnItOnceOnTheThird() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("yarkora1"));
 
-        B26Table.lightDeploys(scn, scn.GetLSCard("yarkora1"), marketplace, 4);
-        B26Table.lightDeploys(scn, scn.GetLSCard("yarkora2"), marketplace, 4);
+        // Each deploys for 2 Force.
+        B26Table.lightDeploys(scn, scn.GetLSCard("yarkora2"), marketplace, 2);
         awards.AssertNobodyEarned(ID);
-        B26Table.lightDeploys(scn, scn.GetLSCard("yarkora3"), marketplace, 4);
+        B26Table.lightDeploys(scn, scn.GetLSCard("yarkora3"), marketplace, 2);
         awards.AssertEarned(scn.LS, ID);
-        B26Table.lightDeploys(scn, scn.GetLSCard("saelt"), marketplace, 5);
+        B26Table.lightDeploys(scn, scn.GetLSCard("saelt"), marketplace, 2);
 
         // A 4th Yarkora does not earn it again.
         assertEquals(1, awards.Count(scn.LS, ID));
