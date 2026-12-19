@@ -61,6 +61,10 @@ public class Achievement_loaded_cube_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         wattoRollsTheCube(scn, 2);
+        // 2 is even: Watto (ability 2, no battle destiny of his own) draws two battle destiny.
+        scn.PassWeaponsSegmentActions();
+        scn.SkipBattleDestinyDraws(true);
+        assertEquals(2, scn.GetDSBattleDestinyCount());
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
