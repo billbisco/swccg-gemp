@@ -17,7 +17,9 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -55,6 +57,16 @@ public class Card6_121 extends AbstractAlien {
             // Perform result(s)
             action.appendEffect(
                     new ModifyDestinyEffect(action, 3));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Ree-Yees added 3 to a battle destiny of 3.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "ree-yees", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

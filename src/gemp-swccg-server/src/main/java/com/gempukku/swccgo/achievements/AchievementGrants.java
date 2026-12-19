@@ -29,7 +29,8 @@ public final class AchievementGrants {
     /** The hall stores these words on every casual table. They are not an event. */
     private static boolean hallLabel(String tournament) {
         return "Casual".equals(tournament) || "Casual (Private)".equals(tournament)
-                || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament);
+                || "Playtesting".equals(tournament) || "Playtesting (Private)".equals(tournament)
+                || "Sabacc".equals(tournament); // a sabacc table in the Hall (swccg-guild/work#89)
     }
 
     public static String metal(String tournament, String leagueType) {

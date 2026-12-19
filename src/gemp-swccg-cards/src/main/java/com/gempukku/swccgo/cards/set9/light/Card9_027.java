@@ -20,6 +20,8 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.decisions.IntegerAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -64,6 +66,16 @@ public class Card9_027 extends AbstractRebel {
                                         // Perform result(s)
                                         action.appendEffect(
                                                 new ActivateForceEffect(action, playerId, result));
+                                        action.appendEffect(
+                                                new PassthruEffect(action) {
+                                                    @Override
+                                                    protected void doPlayEffect(SwccgGame game) {
+                                                        // Achievements only: Major Panno let the player activate this much additional Force.
+                                                        AchievementListener listener = game.getAchievementListener();
+                                                        if (listener != null)
+                                                            listener.onCardFact(game, playerId, "panno-activate|" + result, self);
+                                                    }
+                                                });
                                     }
                                 }
                         ));

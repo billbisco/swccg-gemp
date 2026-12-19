@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.ResetTotalBattleDestinyEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.Collections;
@@ -175,6 +176,16 @@ public class Card15_302 extends Card11_090 {
                                                 gameState.sendMessage("Result: Destiny is even");
                                                 action.appendEffect(
                                                         new AddBattleDestinyEffect(action, 2));
+                                                action.appendEffect(
+                                                        new PassthruEffect(action) {
+                                                            @Override
+                                                            protected void doPlayEffect(SwccgGame game) {
+                                                                // Achievements only: the Chance Cube came up even and added two battle destiny.
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null)
+                                                                    listener.onCardFact(game, playerId, "chance-cube-even", self);
+                                                            }
+                                                        });
                                             }
                                             else {
                                                 gameState.sendMessage("Result: No result");
