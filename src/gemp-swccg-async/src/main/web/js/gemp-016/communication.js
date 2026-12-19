@@ -1883,6 +1883,7 @@ function swccgSigningOut() {
  * #518: a full-page silent (prompt=none) sign-in through swccg.com that comes back to this page.
  * Only on swccg.com's /play/ pages, only for pages with a signed-in look (hall, deck builder, game, merchant),
  * and at most once every 2 minutes per tab so a signed-out reader never loops.
+ * #1713: the deck builder stashes the on-screen deck first, because this navigation reloads the page.
  * @return true when the page is navigating away
  */
 function swccgSilentSignIn() {
@@ -1896,6 +1897,13 @@ function swccgSilentSignIn() {
         var key = "swccg_silent_signin", last = parseInt(window.sessionStorage.getItem(key) || "0", 10);
         if (Date.now() - last < 120000)
             return false;
+        if (window.location.pathname.indexOf("/deckBuild.html") !== -1 &&
+                typeof window.swccgDeckBuilderBeforeSessionRestore === "function") {
+            try {
+                window.swccgDeckBuilderBeforeSessionRestore();
+            } catch (ignore) {
+            }
+        }
         window.sessionStorage.setItem(key, "" + Date.now());
         window.location.href = GEMP_SERVER + "/oidc/start?prompt=none&return=" +
             encodeURIComponent(window.location.pathname + window.location.search);
