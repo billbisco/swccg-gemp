@@ -20,6 +20,8 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -96,6 +98,16 @@ public class Card9_178 extends AbstractCharacterWeapon {
             // Perform result(s)
             action.appendEffect(
                     new ModifyEachDuelDestinyUntilEndOfDuelEffect(action, playerId, 1));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Report only (achievements): Vader just 'threw' this lightsaber during a duel.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "saber-throw", self);
+                        }
+                    });
             actions.add(action);
         }
         return actions;

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "disintegrated",
+    "name": "Disintegrated",
+    "description": "Your Disruptor Pistol makes an opponent's character lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "saber-throw",
+    "name": "Saber Throw",
+    "description": "Your Vader throws Darth Vader's Lightsaber during a duel.",
+    "points": 3,
+    "group": "Duels and Lightsaber Combat",
+    "side": "Dark Side"
+  },
+  {
+    "id": "bounty-hunters-we-dont-need-their-scum",
+    "name": "Bounty Hunters! We Don't Need Their Scum",
+    "description": "Your IG-88's Pulse Cannon hits 2 or more characters with one shot.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "covering-fire",
+    "name": "Covering Fire",
+    "description": "Your weapon fires 3 or more times in one battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "ewok-archers",
+    "name": "Ewok Archers",
+    "description": "Your Ewok Bow hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "ground-buzzer",
+    "name": "Ground Buzzer",
+    "description": "Your Surface Defense Cannon hits a character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "got-him-i-got-him",
+    "name": "Got Him! I Got Him!",
+    "description": "Your X-wing Laser Cannon or SFS L-s9.3 Laser Cannons makes an opponent's starfighter lost, or your Power Pivot or Relentless Pursuit places an opponent's just-hit starship in the Lost Pile.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "lateral-thrusters",
+    "name": "Lateral Thrusters",
+    "description": "Your Power Pivot or Relentless Pursuit reduces an opponent's starship's power to zero.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "cover-me",
+    "name": "Cover Me",
+    "description": "Your Boosted TIE Cannon hits a starfighter.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "blow-the-bunker",
+    "name": "Blow The Bunker",
+    "description": "Your Explosive Charge makes the cards at its site lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "caught-in-the-blast",
+    "name": "Caught In The Blast",
+    "description": "An opponent's Explosive Charge makes your cards lost.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "precise-attack",
+    "name": "Precise Attack",
+    "description": "Your Precise Attack hits an opponent's character or vehicle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "go-for-the-legs",
+    "name": "Go For The Legs",
+    "description": "Your weapon hits or crashes an opponent's vehicle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  }
+]
