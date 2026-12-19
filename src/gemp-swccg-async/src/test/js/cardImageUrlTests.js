@@ -1435,3 +1435,23 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('601_72'), 'https://wiki.s
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2263_2029'), 'https://wiki.swccg.com/images/b/b4/VB6-29-Im_Here_To_Rescue_You.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2263_3029'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/imheretorescueyou.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1263_29'), 'https://wiki.swccg.com/images/d/d0/VL-history-1263-29-front-master.png');
+
+// Thumbnails: small faces only. getImageUrl stays the full scan (asserted above).
+const thumb = defaults.CardUnderTest.thumbnailUrl.bind(defaults.CardUnderTest);
+assert.strictEqual(thumb(null), null);
+assert.strictEqual(thumb(undefined), undefined);
+assert.strictEqual(thumb('https://swccg.com/cards/Premiere-Light/large/lukeskywalker.gif'), 'https://swccg.com/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
+assert.strictEqual(thumb('https://res.starwarsccg.org/cards/Premiere-Light/large/lukeskywalker.gif'), 'https://swccg.com/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
+assert.strictEqual(thumb('https://swccg.com/cards/Premiere-Light/hires/escapepod.png'), 'https://swccg.com/cards/Premiere-Light/hires/thumb/escapepod.jpg');
+assert.strictEqual(thumb('https://swccg.com/cards/legacy/VirtualBlock6-Light/large/maneuveringflaps&nickoftime.gif'), 'https://swccg.com/cards/legacy/VirtualBlock6-Light/large/thumb/maneuveringflaps&nickoftime.jpg');
+assert.strictEqual(thumb('https://swccg.com/packs/premiere_booster_pack.png'), 'https://swccg.com/packs/thumb/premiere_booster_pack.jpg');
+assert.strictEqual(thumb('https://swccg.com/gemp/lightcardback.png'), 'https://swccg.com/gemp/thumb/lightcardback.jpg');
+assert.strictEqual(thumb('https://swccg.com/gemp/darkcardback.png'), 'https://swccg.com/gemp/thumb/darkcardback.jpg');
+assert.strictEqual(thumb('https://swccg.com/cards/Premiere-Light/large/lukeskywalker.gif?v=1'), 'https://swccg.com/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
+assert.strictEqual(thumb('https://swccg.com/cards/Premiere-Light/large/thumb/lukeskywalker.jpg'), 'https://swccg.com/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
+assert.strictEqual(thumb('https://wiki.swccg.com/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif'), 'https://wiki.swccg.com/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif');
+assert.strictEqual(thumb('https://swccg.com/wiki/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif'), 'https://swccg.com/wiki/images/f/f1/CC-D-projectivetelepathy-decipher-archive.gif');
+assert.strictEqual(configured.CardUnderTest.thumbnailUrl('https://assets.example.test/cards/Premiere-Light/large/lukeskywalker.gif'), 'https://assets.example.test/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
+assert.strictEqual(configured.CardUnderTest.thumbnailUrl('https://res.starwarsccg.org/cards/Premiere-Light/hires/escapepod.png'), 'https://assets.example.test/cards/Premiere-Light/hires/thumb/escapepod.jpg');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('1_19'), 'https://swccg.com/cards/Premiere-Light/large/lukeskywalker.gif');
+console.log('thumbnail urls passed');
