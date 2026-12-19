@@ -654,6 +654,13 @@ public class HallServer extends AbstractServer {
             throw new HallException("Choose a dealer for the sabacc table");
 
         SwccgDeck puntersDeck;
+        // For credits the punter plays the house's deck (the dealer's opposite number), so the house odds hold; a
+        // deck of one's own, or any library deck, is for fun only.
+        if (!forFun) {
+            if (deckName != null && !deckName.trim().isEmpty())
+                throw new HallException("Tables for credits use the house deck. Play for fun to bring your own deck.");
+            libraryDeck = null;
+        }
         if (deckName != null && !deckName.trim().isEmpty()) {
             puntersDeck = _swccgoServer.getParticipantDeck(player, deckName.trim());
             if (puntersDeck == null)
@@ -685,7 +692,11 @@ public class HallServer extends AbstractServer {
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
+                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    .withMaximumBet(com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET)
+                    .withHousePays(dealer.getHousePays(fairDecks));
+            if (dealer.getCheatRate() > 0)
+                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
@@ -696,6 +707,62 @@ public class HallServer extends AbstractServer {
                     });
             hallChanged();
             return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * The campaign hook of sabacc (swccg-guild/work#89 R8, for #98): opens an encounter table, where an enemy (one of
+     * the house's dealers) plays the player for each side's Stake card instead of a game of SWCCG. No money changes
+     * hands; draws are dealt again and the first hand someone wins decides it. The player borrows the house deck of
+     * the other side (the dealer's opposite number). {@code onResult} is told once, when the table closes; a result
+     * whose {@code deciding()} is null means no hand was won (the table could not be dealt).
+     *
+     * @param player        the campaign player
+     * @param dealerId      the enemy's dealer ("rkik", "lando-dark" ...)
+     * @param playersStake  the blueprint id of the player's Stake card
+     * @param enemysStake   the blueprint id of the enemy's Stake card
+     * @param isPrivate     true for no spectators
+     * @param onResult      the campaign's callback
+     * @return the game id
+     */
+    public String createSabaccEncounter(Player player, String dealerId, String playersStake, String enemysStake, boolean isPrivate,
+                                        java.util.function.Consumer<com.gempukku.swccgo.sabacc.SabaccEncounter.Result> onResult) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        com.gempukku.swccgo.sabacc.SabaccDealers dealers = com.gempukku.swccgo.sabacc.SabaccDealers.get();
+        com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer = dealers.byId(dealerId);
+        if (dealer == null)
+            throw new HallException("No sabacc dealer '" + dealerId + "'");
+        com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = oppositeNumber(dealers, dealer);
+        final String dealerSeat = dealer.getSeatId();
+        final String[] gameIdHolder = new String[1];
+        final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = com.gempukku.swccgo.sabacc.SabaccEncounter.table(
+                dealer, dealerSeat, player.getName(), playersStake, enemysStake, () -> gameIdHolder[0], onResult);
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), borrowed.deck(borrowed.getName() + "'s sabacc deck")),
+                    new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " for the Stake";
+            gameIdHolder[0] = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, true, false, isPrivate));
+                        info.put("stakes", "stake");
+                        info.put("playersStake", playersStake);
+                        info.put("enemysStake", enemysStake);
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                    });
+            hallChanged();
+            return gameIdHolder[0];
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
@@ -723,6 +790,8 @@ public class HallServer extends AbstractServer {
         info.put("portrait", "images/sabacc/" + dealer.getArt());
         info.put("background", "images/sabacc/bg-" + room + "-" + ("DARK".equals(dealer.getSide()) ? "ds" : "ls") + ".png");
         info.put("stakes", forFun ? "points" : "credits");
+        info.put("housePays", dealer.getHousePays(fairDecks));
+        info.put("maxBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET);
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
         return com.alibaba.fastjson.JSON.toJSONString(info);
@@ -1646,8 +1715,10 @@ public class HallServer extends AbstractServer {
             AwaitingTable table = _awaitingTables.get(tableId);
             if (table != null && table.hasPlayer(player.getName())) {
                 boolean empty = table.removePlayer(player.getName());
-                if (empty)
+                if (empty) {
                     _awaitingTables.remove(tableId);
+                    leagueTableClosed(table);
+                }
                 hallChanged();
             }
         } finally {
@@ -1663,8 +1734,10 @@ public class HallServer extends AbstractServer {
             for (Map.Entry<String, AwaitingTable> table : copy.entrySet()) {
                 if (table.getValue().hasPlayer(player.getName())) {
                     boolean empty = table.getValue().removePlayer(player.getName());
-                    if (empty)
+                    if (empty) {
                         _awaitingTables.remove(table.getKey());
+                        leagueTableClosed(table.getValue());
+                    }
                     result = true;
                 }
             }
@@ -2046,11 +2119,56 @@ public class HallServer extends AbstractServer {
      */
     public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName,
                                             String opponentName, String eventName, int pairingId) throws HallException {
+        return openLeaguePairing(player, formatCode, deckName, opponentName, eventName, pairingId,
+                com.gempukku.swccgo.lrevent.LegSettings.DEFAULT);
+    }
+
+    /** As above, with the clock the league format stores (swccg-guild/work#1429 R1). Players cannot change it. */
+    public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName, String opponentName,
+                                            String eventName, int pairingId,
+                                            com.gempukku.swccgo.lrevent.LegSettings settings) throws HallException {
         AwaitingTable table = createNewTable(formatCode, player, deckName, false, opponentName,
                 true, null, false, null, null, false, true, new LinkedHashMap<String, String>());
         table.setLeaguePairing(pairingId, eventName);
         table.setGameTimer(HallGameTimer.LEAGUE);
+        table.setLeagueClock(settings.gameSeconds(), settings.decisionSeconds());
         return table;
+    }
+
+    private com.gempukku.swccgo.lrevent.LongRunningEventService _leagueEvents;
+    private long _lastStaleTableSweep;
+
+    /** The Championship and Challenger leagues, so tables that close without a game free their pairing. */
+    public void setLeagueEvents(com.gempukku.swccgo.lrevent.LongRunningEventService leagueEvents) {
+        _leagueEvents = leagueEvents;
+    }
+
+    /** A league table closed before its game started: the pairing can be played again (#1432 R4). */
+    private void leagueTableClosed(AwaitingTable table) {
+        if (_leagueEvents == null || table == null || table.getLeaguePairingId() == null || table.getStartedGameId() != null)
+            return;
+        try {
+            _leagueEvents.releaseTable(table.getLeaguePairingId(),
+                    com.gempukku.swccgo.lrevent.LongRunningEventService.SYSTEM,
+                    "The table was closed before the game started");
+        } catch (RuntimeException ignored) {
+            // Already released.
+        }
+    }
+
+    /** Pairings that have an awaiting table or a running game. Call with the hall lock held. */
+    private Set<Integer> liveLeaguePairings() {
+        Set<Integer> live = new HashSet<Integer>();
+        for (AwaitingTable table : _awaitingTables.values()) {
+            if (table.getLeaguePairingId() != null)
+                live.add(table.getLeaguePairingId());
+        }
+        for (RunningTable table : _runningTables.values()) {
+            SwccgGameMediator mediator = table.getSwccgoGameMediator();
+            if (mediator != null && !mediator.isDestroyed() && mediator.getLeaguePairingId() != null)
+                live.add(mediator.getLeaguePairingId());
+        }
+        return live;
     }
 
     private String getTournamentName(AwaitingTable table) {
@@ -2121,6 +2239,12 @@ public class HallServer extends AbstractServer {
             HallGameTimer timer = awaitingTable.getGameTimer();
             decisionTimeoutSeconds = timer.getDecisionTimeoutSeconds();
             maxPlayerTimeSeconds = timer.getBankSeconds();
+        }
+        if (awaitingTable.getLeagueBankSeconds() != null) {
+            // The league format sets the clock; players cannot extend it (#1429 R1).
+            maxPlayerTimeSeconds = awaitingTable.getLeagueBankSeconds();
+            decisionTimeoutSeconds = awaitingTable.getLeagueDecisionSeconds();
+            allowTimerExtensions = false;
         }
         String aiPlayerId = awaitingTable.hasAi() ? awaitingTable.getAiPlayerId() : null;
         String aiSkill = awaitingTable.hasAi() ? awaitingTable.getAiSkill() : null;
@@ -2452,6 +2576,14 @@ public class HallServer extends AbstractServer {
             }
 
             long currentTime = System.currentTimeMillis();
+            if (_leagueEvents != null && currentTime - _lastStaleTableSweep > 60000L) {
+                _lastStaleTableSweep = currentTime;
+                try {
+                    _leagueEvents.releaseStaleTables(liveLeaguePairings(), currentTime);
+                } catch (RuntimeException ex) {
+                    // The league store is unavailable; try again next minute.
+                }
+            }
             Map<Player, HallCommunicationChannel> visitCopy = new LinkedHashMap<Player, HallCommunicationChannel>(
                     _playerChannelCommunication);
             for (Map.Entry<Player, HallCommunicationChannel> lastVisitedPlayer : visitCopy.entrySet()) {

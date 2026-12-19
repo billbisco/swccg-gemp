@@ -136,6 +136,23 @@ public class AwaitingTable {
         return _leaguePairingId;
     }
 
+    /** The league format's own clock (swccg-guild/work#1429 R1); null for every other table. */
+    private Integer _leagueBankSeconds;
+    private Integer _leagueDecisionSeconds;
+
+    public void setLeagueClock(int bankSeconds, int decisionSeconds) {
+        _leagueBankSeconds = bankSeconds;
+        _leagueDecisionSeconds = decisionSeconds;
+    }
+
+    public Integer getLeagueBankSeconds() {
+        return _leagueBankSeconds;
+    }
+
+    public Integer getLeagueDecisionSeconds() {
+        return _leagueDecisionSeconds;
+    }
+
     public String getLeagueEventName() {
         return _leagueEventName;
     }

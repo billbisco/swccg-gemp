@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
@@ -175,6 +176,10 @@ public class Card3_019 extends AbstractRebel {
                                 new PassthruEffect(action) {
                                     @Override
                                     protected void doPlayEffect(SwccgGame game) {
+                                        // Report only (achievements): Shawn just moved this trooper into his battle.
+                                        AchievementListener listener = game.getAchievementListener();
+                                        if (listener != null)
+                                            listener.onCardFact(game, playerId, "shawn-valdez", trooperToMove);
                                         // Optionally, add on another "choose card" instance
                                         ChooseCardOnTableEffect bonusEffect = buildAnotherChooseCardEffect(game, self, troopersAtSitesNotAboardSomething, action, playerId, currentLocation);
                                         if (bonusEffect != null) {

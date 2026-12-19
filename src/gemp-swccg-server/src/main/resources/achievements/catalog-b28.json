@@ -1,0 +1,130 @@
+[
+  {
+    "id": "on-the-double",
+    "name": "On The Double",
+    "description": "Your Imperial Squad Leader or Rebel Squad Leader moves with a 'squad' of exactly 3 other troopers.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "hold-the-line",
+    "name": "Hold The Line",
+    "description": "Your trooper moves to a Hoth site as a 'react' while your Echo Base Trooper Officer or Snowtrooper Officer is there, or your Shawn Valdez moves your trooper from an adjacent site into the battle he is in.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "paired-with-a-veteran",
+    "name": "Paired With A Veteran",
+    "description": "Your Rebel Trooper Recruit or Stormtrooper Cadet adds 1 to the power of another non-unique Rebel or Imperial warrior, or is forfeited at the same site as your leader or veteran trooper.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "attention-this-is-lando-calrissian",
+    "name": "Attention! This Is Lando Calrissian",
+    "description": "You have Lando and 2 or more of your Cloud City troopers at the same Cloud City site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "sworn-protectors",
+    "name": "Sworn Protectors",
+    "description": "You win a battle in which your Royal Guard armed with a Force Pike takes part.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "senate-guard",
+    "name": "Senate Guard",
+    "description": "Your Coruscant Guard adds 2 to the politics of your senator.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "guard-duty",
+    "name": "Guard Duty",
+    "description": "You have 3 or more Rebel Guards or Imperial Trooper Guards on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "guards-of-the-senate",
+    "name": "Guards Of The Senate",
+    "description": "You are in a senate majority while 2 or more of your Coruscant Guards are at Galactic Senate.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "the-imperial-ruling-council",
+    "name": "The Imperial Ruling Council",
+    "description": "You have the Emperor, Janus Greejatus and Sim Aloo at the same location.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "moseps-assistant",
+    "name": "Mosep's Assistant",
+    "description": "You Force drain at a Jabba's Palace site while your Gailid is at the Audience Chamber.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "cooking-the-books",
+    "name": "Cooking The Books",
+    "description": "You have 2 or more accountants on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "willrow-hood",
+    "name": "Willrow Hood",
+    "description": "You Force drain at a Bespin cloud sector while your Tibanna Gas Miner is at a Cloud City site.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "tail-gunner",
+    "name": "Tail Gunner",
+    "description": "Your starship or vehicle weapon hits a starship or vehicle while your gunner is aboard the starship or vehicle that fired it.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "see-if-you-cant-lock-it-down",
+    "name": "See If You Can't Lock It Down",
+    "description": "You win a battle in which you have 2 or more droids aboard your starships or vehicles there (both may be aboard the same one).",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "gonk",
+    "name": "Gonk!",
+    "description": "Your power droid is drawn for battle destiny and doubles your total power.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "fixit",
+    "name": "Fixit",
+    "description": "Your medical droid sends your character to your Used Pile instead of your Lost Pile.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  }
+]

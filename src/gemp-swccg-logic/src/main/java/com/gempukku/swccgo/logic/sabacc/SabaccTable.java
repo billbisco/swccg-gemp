@@ -16,6 +16,9 @@ public class SabaccTable {
      *  drawn by each player in a hand, plus two for the start. */
     public static final int SHOE_REFILL_BELOW = 8;
 
+    /** The largest bet on one hand at the Hall's tables (100 times the smallest bet of 1). */
+    public static final int DEFAULT_MAXIMUM_BET = 100;
+
     private final String _dealerPlayerId;
     private final SabaccVariant _variant;
     private final boolean _wildAndCloneCards;
@@ -26,6 +29,11 @@ public class SabaccTable {
     private String _dealerCharacterTitle;
     private String _lairBlueprintId;
     private boolean _punterSeatsCharacter;
+    private int _maximumBet;
+    private double _housePays = 1.0;
+    private SabaccHandHook _handHook;
+    private int _fixedBet;
+    private boolean _untilDecided;
 
     // What the table looks like now, for the sabacc table page (written by the table's game process)
     private volatile String _phase = "opening";
@@ -104,6 +112,75 @@ public class SabaccTable {
     public SabaccTable withPunterSeatingCharacter(boolean punterSeatsCharacter) {
         _punterSeatsCharacter = punterSeatsCharacter;
         return this;
+    }
+
+    /** The largest bet on one hand, or 0 for no limit beyond the punter's balance. */
+    public int getMaximumBet() {
+        return _maximumBet;
+    }
+
+    public SabaccTable withMaximumBet(int maximumBet) {
+        _maximumBet = Math.max(0, maximumBet);
+        return this;
+    }
+
+    /** What a punter's win pays per unit bet (the house odds): 1.0 is even money, 1.4 pays 7 to 5, 0.9 pays 9 to 10.
+     *  The house sets it per dealer so every table keeps a small edge (swccg-guild/work#89). */
+    public double getHousePays() {
+        return _housePays;
+    }
+
+    public SabaccTable withHousePays(double housePays) {
+        _housePays = housePays > 0 ? housePays : 1.0;
+        return this;
+    }
+
+    /** A bet placed for the punter on every hand without asking (a campaign encounter plays for its Stake cards,
+     *  not money), or 0 to ask before each hand. */
+    public int getFixedBet() {
+        return _fixedBet;
+    }
+
+    public SabaccTable withFixedBet(int fixedBet) {
+        _fixedBet = Math.max(0, fixedBet);
+        return this;
+    }
+
+    /** True to close the table after the first hand someone wins (draws are played again): one encounter, one result. */
+    public boolean isUntilDecided() {
+        return _untilDecided;
+    }
+
+    public SabaccTable withPlayUntilDecided(boolean untilDecided) {
+        _untilDecided = untilDecided;
+        return this;
+    }
+
+    /** Called during each hand (the dealer's sleight of hand, for one), or null. */
+    public SabaccHandHook getHandHook() {
+        return _handHook;
+    }
+
+    public SabaccTable withHandHook(SabaccHandHook handHook) {
+        _handHook = handHook;
+        return this;
+    }
+
+    /**
+     * What a hand does to the punter's balance: a win pays {@code bet * multiple * housePays} (rounded to the nearest
+     * whole unit, at least 1), a loss costs {@code bet * multiple}, a draw nothing. The multiple is 2 when the winner
+     * wins double.
+     */
+    public static int payout(int bet, SabaccHandResult result, String punter, double housePays) {
+        int multiple = result.payoutMultiple(punter);
+        if (multiple <= 0)
+            return bet * multiple;
+        return Math.max(1, (int) Math.round(bet * multiple * housePays));
+    }
+
+    /** {@link #payout(int, SabaccHandResult, String, double)} at this table's odds. */
+    public int payout(int bet, SabaccHandResult result) {
+        return payout(bet, result, result.punter(), _housePays);
     }
 
     /** "opening", "bet", "hand" (a hand is being played), "closed". */

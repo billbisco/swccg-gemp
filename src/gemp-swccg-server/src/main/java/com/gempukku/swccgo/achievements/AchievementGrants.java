@@ -77,6 +77,29 @@ public final class AchievementGrants {
         return awards;
     }
 
+    /**
+     * The awards for one player of a game with no second account, such as a sabacc table against the house's dealer
+     * (swccg-guild/work#1670): that player's earned rows only.
+     */
+    public static List<AchievementAward> decideForPlayer(Integer accountId, String tournament, String leagueType,
+                                                         int gameId, long earnedAt, List<EarnedAchievement> earned,
+                                                         Map<String, Integer> accountIds, Set<String> knownIds) {
+        if (accountId == null || gameId <= 0 || earned == null || earned.isEmpty())
+            return List.of();
+        String metal = metal(tournament, leagueType);
+        String eventKey = eventKey(tournament, leagueType);
+        List<AchievementAward> awards = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (EarnedAchievement row : earned) {
+            if (row == null || row.achievementId() == null || !knownIds.contains(row.achievementId()))
+                continue;
+            if (!accountId.equals(accountIds.get(row.playerId())) || !seen.add(row.achievementId()))
+                continue;
+            awards.add(new AchievementAward(accountId, row.achievementId(), gameId, eventKey, metal, row.detail(), earnedAt));
+        }
+        return awards;
+    }
+
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
