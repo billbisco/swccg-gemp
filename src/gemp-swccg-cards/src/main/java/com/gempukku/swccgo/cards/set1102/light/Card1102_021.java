@@ -38,7 +38,7 @@ public class Card1102_021 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("A Bimm trader and smuggler of starship weapons. Trusts no one. Does business with anyone. Teaches smuggler apprentices. Has mastered Jawa language.");
         setGameText("Deploy on table. If your character is about to be lost from table, place all devices and Effects on that character in owner's Used Pile. Twice per game, may take a device (or an Effect) that deploys on a character into hand from Reserve Deck; reshuffle. (Immune to Alter.)");
-        
+
         addImmuneToCardTitle(Title.Alter);
     }
 

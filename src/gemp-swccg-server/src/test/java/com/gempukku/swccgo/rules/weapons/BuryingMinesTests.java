@@ -413,7 +413,7 @@ public class BuryingMinesTests {
     }
 
     @Test
-    
+
     public void BuryingMinesNonMineAutomatedWeaponBuriedIsDud() {
         var scn = GetScenario();
         var site = scn.GetDSStartingLocation();

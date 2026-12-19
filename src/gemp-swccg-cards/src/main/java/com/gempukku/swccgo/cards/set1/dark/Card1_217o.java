@@ -19,7 +19,7 @@ import java.time.LocalDate;
  * Text state: o (as printed, December 1995; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[I Find Your Lack Of Faith Disturbing]] (Decipher archive scan); the current text is [[I Find Your Lack Of Faith Disturbing (PC Errata)]]
- * (Players Committee errata, Advanced Rulebook 2023 Appendix A). 
+ * (Players Committee errata, Advanced Rulebook 2023 Appendix A).
  * In GEMP the Effect only ever reduced ability where the Dark Jedi is present at a location (always a site here), and every
  * Jedi is an opponent's, so the PC errata plays the same; this state keeps the printed code (opponent's Jedi, no site condition).
  * supersededOn is an upper bound (Advanced Rulebook 2023 Appendix A, PDF dated 30 July 2023).

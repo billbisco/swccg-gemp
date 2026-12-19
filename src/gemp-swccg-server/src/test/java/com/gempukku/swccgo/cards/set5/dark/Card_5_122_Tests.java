@@ -46,7 +46,7 @@ public class Card_5_122_Tests {
                     put("tremor", "1_042");
                     put("anger", "4_16");
                     put("neverTell", "4_27");
-                    
+
                     put("ihabfat", "4_52");
                     put("jungle", "4_86");
                     put("revolution", "1_062");

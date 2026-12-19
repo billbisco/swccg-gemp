@@ -81,7 +81,7 @@ public class PlayStartingEffectsGameProcess implements GameProcess {
                         new StackActionEffect(action, startingEffect.getBlueprint().getPlayCardAction(playerId, game, startingEffect, startingEffect, false, 0, null, null, null, null, null, false, 0, Filters.none, null)));
             }
         }
-        
+
         game.getActionsEnvironment().addActionToStack(action);
 
         _nextProcess = new PlayStartingLocationsAndObjectivesGameProcess(game);

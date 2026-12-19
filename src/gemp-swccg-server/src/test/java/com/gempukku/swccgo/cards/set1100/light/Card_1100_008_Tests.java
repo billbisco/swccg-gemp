@@ -26,7 +26,7 @@ public class Card_1100_008_Tests {
                     put("shield", "1100_8");
                 }},
                 new HashMap<>() {{
-                    
+
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
