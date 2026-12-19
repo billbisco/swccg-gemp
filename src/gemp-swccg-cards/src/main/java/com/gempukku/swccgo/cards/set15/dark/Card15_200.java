@@ -1,4 +1,5 @@
 package com.gempukku.swccgo.cards.set15.dark;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -42,7 +43,15 @@ public class Card15_200 extends AbstractNormalEffect {
             TopLevelGameTextAction action=new TopLevelGameTextAction(self,textId,id);
             action.setText("Take Hidden Weapons into hand"); action.appendUsage(new OncePerPhaseEffect(action));
             action.appendCost(new UseForceEffect(action,playerId,2));
-            action.appendEffect(new TakeCardIntoHandFromLostPileEffect(action,playerId,Filters.Hidden_Weapons,false));
+            action.appendEffect(new TakeCardIntoHandFromLostPileEffect(action,playerId,Filters.Hidden_Weapons,false) {
+                @Override
+                protected void cardTakenIntoHand(PhysicalCard card) {
+                    // Achievements (Fast On The Draw): report only.
+                    AchievementListener listener=game.getAchievementListener();
+                    if(listener!=null)
+                        listener.onCardFact(game,playerId,"fast-on-the-draw",card);
+                }
+            });
             return Collections.singletonList(action);
         }
         return null;

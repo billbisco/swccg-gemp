@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.DrawsNoBattleDestinyEffect;
@@ -132,6 +133,10 @@ public class Card6_060 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new DrawsNoBattleDestinyEffect(action, opponent));
+                            // Achievements (Don't Get Technical With Me): report only.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "artoo-no-battle-destiny", self);
                         }
                     }
             );
