@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set2.dark;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -66,7 +68,15 @@ public class Card2_102 extends AbstractAlien {
                         new LoseForceEffect(action, playerId, 1, true));
                 // Perform result(s)
                 action.appendEffect(
-                        new TakeCardIntoHandFromLostPileEffect(action, playerId, opponent, filter, false));
+                        new TakeCardIntoHandFromLostPileEffect(action, playerId, opponent, filter, false) {
+                            @Override
+                            protected void cardTakenIntoHand(PhysicalCard card) {
+                                // Achievements (report only): Reegesk took this card from the opponent's Lost Pile.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "reegesk-take", card);
+                            }
+                        });
                 actions.add(action);
             }
 
@@ -84,6 +94,16 @@ public class Card2_102 extends AbstractAlien {
                 // Perform result(s)
                 action.appendEffect(
                         new TakeStackedCardIntoHandEffect(action, playerId, crashSiteMemorialFilter, filter));
+                action.appendEffect(
+                        new PassthruEffect(action) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                // Achievements (report only): Reegesk took a card from the opponent's Crash Site Memorial.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "reegesk-take", self);
+                            }
+                        });
                 actions.add(action);
             }
             return actions;
