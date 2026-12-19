@@ -205,22 +205,22 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
         return json;
     }
 
-    private static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
-        List<Map<String, Object>> groups = new ArrayList<>();
-        Map<String, Object> current = null;
-        List<Map<String, Object>> currentTiles = null;
-        String currentName = null;
+    /**
+     * One section per group name, in the order each name first appears in the catalog (catalog.json lists the groups
+     * in board order). Batch catalog files mix groups, so sections must be bucketed by name, not by runs of tiles.
+     */
+    static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
+        Map<String, List<Map<String, Object>>> byName = new LinkedHashMap<>();
         for (AchievementBoard.Tile tile : tiles) {
             String name = tile.group() == null || tile.group().isEmpty() ? "Other" : tile.group();
-            if (!name.equals(currentName)) {
-                currentTiles = new ArrayList<>();
-                current = new LinkedHashMap<>();
-                current.put("name", name);
-                current.put("tiles", currentTiles);
-                groups.add(current);
-                currentName = name;
-            }
-            currentTiles.add(tileJson(tile));
+            byName.computeIfAbsent(name, k -> new ArrayList<>()).add(tileJson(tile));
+        }
+        List<Map<String, Object>> groups = new ArrayList<>();
+        for (Map.Entry<String, List<Map<String, Object>>> entry : byName.entrySet()) {
+            Map<String, Object> group = new LinkedHashMap<>();
+            group.put("name", entry.getKey());
+            group.put("tiles", entry.getValue());
+            groups.add(group);
         }
         return groups;
     }
