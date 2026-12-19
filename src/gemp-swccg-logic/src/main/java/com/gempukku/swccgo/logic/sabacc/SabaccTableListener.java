@@ -10,19 +10,20 @@ public interface SabaccTableListener {
     int balance(String punterId);
 
     /**
-     * A hand is over. Settle the bet: the punter's balance changes by {@code bet * result.payoutMultiple(punter)},
-     * never below zero.
+     * A hand is over. Settle the bet: the punter's balance changes by {@code change} (see
+     * {@link SabaccTable#payout}), never below zero.
      * @param handNumber the hand, counting from 1
      * @param bet        what the punter bet on this hand
      * @param result     how the hand ended
+     * @param change     what the hand pays the punter (negative for a loss), at the table's odds
      * @return the punter's balance after settling
      */
-    int settle(int handNumber, int bet, SabaccHandResult result);
+    int settle(int handNumber, int bet, SabaccHandResult result, int change);
 
     /**
      * Something happened at the table that the house may react to (the dealer's lines, swccg-guild/work#89).
      * @param game   the game
-     * @param event  "open", "bet", "dealerWins", "punterWins", "draw", "close"
+     * @param event  "open", "bet", "dealerWins", "punterWins", "draw", "close", and "cheat" (the dealer's sleight of hand, before the reveal)
      * @param result the hand's result for the win, lose and draw events, otherwise null
      */
     default void onTableEvent(com.gempukku.swccgo.game.SwccgGame game, String event, SabaccHandResult result) {

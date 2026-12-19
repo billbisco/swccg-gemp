@@ -34,10 +34,10 @@ counts too); groups by species, except musicians (keyword) and moisture farmers 
 | stand-guard-at-the-entrance | Stand Guard At The Entrance | 3 | Dark Side | Board check: Ortugg, 2 or more other Gamorreans. | 4 |
 | notorious-sycophant | Notorious Sycophant | 3 | Dark Side | Board check: Beedo, 2 or more other Rodians. | 4 |
 | spice-trader | Spice Trader | 3 | Light Side | Board check: Palejo Reshad, 2 or more other Corellians. | 4 |
-| sticky-fingers | Sticky Fingers | 3 | Light Side | Kabe: `StolenResult` whose stolen card is now attached to the thief's Kabe and was taken from an opponent's card. Chadra-Fan: new card fact `steal-by` (Chadra-Fan, after the stolen weapon is in its owner's hand). | 5: catalog; Kabe steals Dark's Blaster Rifle (destiny 0 &lt; 3); Chadra-Fan steals it from Dark's hand; near misses: Kabe's destiny 3 fails, Chadra-Fan declines |
+| sticky-fingers | Sticky Fingers | 3 | Light Side | Kabe and Retractable Arm: `StolenResult` whose stolen weapon or device was taken from an opponent's card and is now attached to the thief's Kabe, or to the thief's R-unit droid carrying the thief's Retractable Arm (the Arm attaches the stolen card to its droid). Chadra-Fan: new card fact `steal-by` (Chadra-Fan, after the stolen weapon is in its owner's hand). | 7: catalog; Kabe steals Dark's Blaster Rifle (destiny 0 &lt; 3); Chadra-Fan steals it from Dark's hand; Retractable Arm on R2-X2 steals it (destiny 3 &gt; 2); near misses: Kabe's destiny 3 fails, Chadra-Fan declines, the Arm's destiny 2 fails |
 | poison-stinger | Poison Stinger | 3 | Light Side | `HitResult` whose hitting card is Dice Ibegon and whose target is an opponent's character. | 3: catalog; stinger destiny 1 = Stormtrooper's ability (hit); near miss: destiny 2 |
 
-Total: 20 rows, 82 tests.
+Total: 20 rows, 84 tests.
 
 ## Engine hooks (report only, each null-checks the achievement listener)
 
@@ -50,7 +50,8 @@ None.
 
 ## Notes for Bill
 
-- **Sticky Fingers** (Kabe): a 'steal' counts only when the card was taken from an opponent's card, as worded.
+- **Sticky Fingers** (Kabe, Retractable Arm): a 'steal' counts only when the card was taken from an opponent's card, as
+  worded. Retractable Arm was added on 19 Dec 2026 (Bill: "Agreed that you should also include Retractable arm").
 - **Favor Of The Court**: two leaders of one group count as two leaders (Max Rebo and Greeata, both musicians), and a
   leader can be another leader's group member (Greeata is a musician for Max Rebo and a Rodian for Beedo). The row does
   not exclude either.

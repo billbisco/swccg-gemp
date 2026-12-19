@@ -883,7 +883,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
         _sabaccLando.clear();
         if (lando)
             perfect = false;
-        give(PlaysGroupAwards.sabacc(winner, opponentOf(game, winner), perfect, clone, lando));
+        List<EarnedAchievement> awards = PlaysGroupAwards.sabacc(winner, opponentOf(game, winner), perfect, clone, lando);
+        // At a sabacc table only the punter earns: the house's dealer is a bot seat (swccg-guild/work#1670)
+        com.gempukku.swccgo.logic.sabacc.SabaccTable table = game.getSabaccTable();
+        if (table != null)
+            awards.removeIf(award -> table.getDealerPlayerId().equals(award.playerId()));
+        give(awards);
     }
 
     private void onRennek(SwccgGame game, String player, String factId) {

@@ -212,18 +212,30 @@ public class SabaccTableGameProcess implements GameProcess {
             endTable(game, "the table's last hand has been played");
             return;
         }
+        if (_table.isUntilDecided() && _lastResult != null && !_lastResult.isDraw()) {
+            endTable(game, (_dealer.equals(_lastResult.winner()) ? _dealer : _punter) + " wins the hand");
+            return;
+        }
+        if (_table.getFixedBet() > 0) {
+            // No bet to ask for: the hand is played for what the table has at stake
+            _bet = _table.getFixedBet();
+            _step = Step.PLAY_HAND;
+            _table.update("bet", _handNumber, _bet, _punterBalance);
+            return;
+        }
         if (_punterBalance < minimum) {
             endTable(game, _punter + " cannot cover the smallest bet (" + minimum + " " + _table.getListener().currency() + ")");
             return;
         }
         _step = Step.PLAY_HAND;
         _table.update("bet", _handNumber, _bet, _punterBalance);
+        final int maximum = _table.getMaximumBet() > 0 ? Math.min(_table.getMaximumBet(), _punterBalance) : _punterBalance;
         game.getUserFeedback().sendAwaitingDecision(_punter,
-                new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + _punterBalance
-                        + " " + _table.getListener().currency() + "), or 0 to leave the table", 0, _punterBalance, Math.min(minimum, _punterBalance)) {
+                new IntegerAwaitingDecision("Hand " + (_handNumber + 1) + ": choose your bet (" + minimum + " to " + maximum
+                        + " " + _table.getListener().currency() + "), or 0 to leave the table", 0, maximum, Math.min(minimum, maximum)) {
                     @Override
                     public void decisionMade(int result) throws DecisionResultInvalidException {
-                        if (result != 0 && result < minimum)
+                        if (result != 0 && (result < minimum || result > maximum))
                             throw new DecisionResultInvalidException();
                         _bet = result;
                     }
@@ -252,7 +264,7 @@ public class SabaccTableGameProcess implements GameProcess {
             }
         }
         action.appendEffect(_variant.playSabacc(action, _dealersCharacter, _puntersCharacter, Filters.none, _table.isWildAndCloneCards())
-                .atSabaccTable(result -> _lastResult = result));
+                .atSabaccTable(result -> _lastResult = result, _table.getHandHook()));
         game.getActionsEnvironment().addActionToStack(action);
         _step = Step.SETTLE;
     }
@@ -266,7 +278,7 @@ public class SabaccTableGameProcess implements GameProcess {
         }
         SabaccTableListener listener = _table.getListener();
         int before = _punterBalance;
-        _punterBalance = listener.settle(_handNumber, _bet, result);
+        _punterBalance = listener.settle(_handNumber, _bet, result, _table.payout(_bet, result));
         int change = _punterBalance - before;
         String currency = listener.currency();
         String outcome = result.isDraw() ? "The hand is a draw; " + _punter + "'s bet is returned"
@@ -286,8 +298,11 @@ public class SabaccTableGameProcess implements GameProcess {
                 + _punter + (net > 0 ? " is up " + net + " " + currency : net < 0 ? " is down " + (-net) + " " + currency : " breaks even") + ".";
         _table.closed(summary);
         _table.getListener().onTableEvent(game, "close", null);
-        // Whoever is ahead is recorded as the game's winner
-        game.endSabaccTable(net > 0 ? _punter : _dealer, summary);
+        // Whoever is ahead is recorded as the game's winner (at a table played until decided, the hand's winner)
+        String winner = net > 0 ? _punter : _dealer;
+        if (_table.isUntilDecided() && _lastResult != null && _lastResult.winner() != null)
+            winner = _lastResult.winner();
+        game.endSabaccTable(winner, summary);
     }
 
     private PhysicalCard findSabaccInterrupt(SwccgGame game, String playerId) {

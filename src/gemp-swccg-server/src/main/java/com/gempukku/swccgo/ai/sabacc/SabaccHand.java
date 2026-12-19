@@ -67,7 +67,7 @@ public final class SabaccHand {
     }
 
     /** Is a total better than another for its owner? Closest to 11 without going over; otherwise the lower total. */
-    static boolean better(int total, int than) {
+    public static boolean better(int total, int than) {
         if (total <= 11 && than <= 11)
             return total > than;
         if (total <= 11)

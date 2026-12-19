@@ -2087,8 +2087,24 @@ var GempSwccgHallUI = Class.extend({
     },
 
     sabaccRefreshStakeNote:function() {
-        if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccCredits() <= 0)
+        // For credits the house deals you its own deck (the dealer's opposite number), so the house odds hold;
+        // your own deck or another library deck is for fun only.
+        var credits = this.sabaccStakesSelect.val() === "credits";
+        this.sabaccYourSelect.prop("disabled", credits);
+        this.sabaccLibrarySelect.prop("disabled", credits);
+        if (credits) {
+            this.sabaccYourSelect.val("");
+            var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
+            var dealers = (this.sabaccInfo || {}).dealers || [];
+            for (var i = 0; dealer != null && i < dealers.length; i++)
+                if (dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
+                    this.sabaccLibrarySelect.val(dealers[i].id);
+            this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        }
+        if (credits && this.sabaccInfo != null && this.sabaccCredits() <= 0)
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
+        else if (credits)
+            this.sabaccShowResult("Credits tables deal you the house deck. Choose For fun to bring your own deck.");
         else
             this.sabaccShowResult("");
     },
@@ -2112,7 +2128,10 @@ var GempSwccgHallUI = Class.extend({
         }
         var deckName = this.sabaccYourSelect.val() || "";
         var libraryDeck = this.sabaccLibrarySelect.val() || "";
-        if (!deckName && !libraryDeck) {
+        if (this.sabaccStakesSelect.val() === "credits") {
+            deckName = ""; // the house deck: the server picks it
+            libraryDeck = "";
+        } else if (!deckName && !libraryDeck) {
             this.sabaccShowResult("You must select a deck.", true);
             return;
         }
