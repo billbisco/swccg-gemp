@@ -36,7 +36,8 @@ public class DeckBuilderSessionRestoreTests {
     @Test
     public void SilentSignInStashesOnlyTheDeckBuilder() throws IOException {
         String comm = read("js/gemp-016/communication.js");
-        assertTrue(comm.contains("/play/(hall|deckBuild|game|merchant|draft|soloDraft)\\.html"));
+        // The regex escapes its slashes, so the source text is \/play\/(hall|...).
+        assertTrue(comm.contains("\\/play\\/(hall|deckBuild|game|merchant|draft|soloDraft)"));
         int gate = comm.indexOf("pathname.indexOf(\"/deckBuild.html\")");
         int hook = comm.indexOf("swccgDeckBuilderBeforeSessionRestore()");
         assertTrue(gate > 0 && hook > gate, "the stash hook runs only on the deck builder");
