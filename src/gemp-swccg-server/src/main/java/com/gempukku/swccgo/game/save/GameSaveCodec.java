@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
@@ -210,7 +211,7 @@ public final class GameSaveCodec {
         }
 
         @Override
-        public Set read(Kryo kryo, Input input, Class type) {
+        public Set read(Kryo kryo, Input input, Class<? extends Set> type) {
             Set set = super.read(kryo, input, type);
             try {
                 Field keys = set.getClass().getDeclaredField("s");
