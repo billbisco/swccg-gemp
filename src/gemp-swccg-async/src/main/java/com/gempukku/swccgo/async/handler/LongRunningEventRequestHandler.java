@@ -35,12 +35,16 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     private final LongRunningEventService _events;
     private final HallServer _hall;
     private final GameHistoryService _history;
+    private final com.gempukku.swccgo.game.formats.SwccgoFormatLibrary _formats;
 
     public LongRunningEventRequestHandler(Map<Type, Object> context) {
         super(context);
         _events = extractObject(context, LongRunningEventService.class);
         _hall = extractObject(context, HallServer.class);
         _history = extractObject(context, GameHistoryService.class);
+        Object formats = context.get(com.gempukku.swccgo.game.formats.SwccgoFormatLibrary.class);
+        _formats = formats instanceof com.gempukku.swccgo.game.formats.SwccgoFormatLibrary
+                ? (com.gempukku.swccgo.game.formats.SwccgoFormatLibrary) formats : null;
     }
 
     @Override
@@ -94,6 +98,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", format.id());
             row.put("code", format.formatCode());
+            row.put("name", formatName(format.formatCode()));
             int scheduled = 0;
             for (EventPairing pairing : _events.pairings(eventId)) {
                 if (pairing.legId() == format.id() && pairing.state() != com.gempukku.swccgo.lrevent.PairingState.VOID)
@@ -110,6 +115,10 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             formats.add(row);
         }
         body.put("formats", formats);
+        Map<String, String> formatNames = new LinkedHashMap<>();
+        for (EventLeg format : _events.legs(eventId))
+            formatNames.put(format.formatCode(), formatName(format.formatCode()));
+        body.put("formatNames", formatNames);
         List<Map<String, Object>> standings = new ArrayList<>();
         for (Week20Pairing.Seed seed : _events.standings(eventId)) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -156,6 +165,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             for (com.gempukku.swccgo.lrevent.ExtensionToken token : _events.tokensOn(pairing.id()))
                 tokenUses.add(seatName(eventId, token.seatId(), names));
             row.put("tokens", tokenUses);
+            row.put("directorExtensions", _events.directorExtensionsOn(pairing.id()));
             row.put("tokenWeek", leg != null && pairing.windowStart() + PlayWindow.WEEK_MS <= leg.windowEnd()
                     && pairing.windowEnd() + PlayWindow.WEEK_MS <= leg.windowEnd());
             StoredLeagueGame finished = stored(pairing.gameId());
@@ -370,7 +380,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
     /** Director changes that must carry a reason (swccg-guild/work#1431 R2, #1433 R3). */
     static final java.util.Set<String> NEEDS_REASON = java.util.Set.of(
             "void", "swap", "release", "extend", "result", "forfeit", "withdraw", "seat", "assign", "replay",
-            "leg-settings", "change-seat", "claim-seat");
+            "leg-settings", "change-seat", "claim-seat", "reinstate", "season-dates");
 
     private void run(String action, int eventId, Player actor, HttpPostRequestDecoder post) throws Exception {
         int pairingId = integer(getFormParameterSafely(post, "pairingId"));
@@ -390,7 +400,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         else if ("release".equals(action))
             _events.releaseTable(pairingId, actor.getName(), reason);
         else if ("extend".equals(action))
-            _events.grantExtension(pairingId, seatId(eventId, text(post, "player")), actor.getName(), reason);
+            _events.grantExtension(pairingId, seatId(eventId, text(post, "player")), actor.getName(), reason,
+                    "token".equals(text(post, "kind")));
         else if ("result".equals(action) || "forfeit".equals(action)) {
             com.gempukku.swccgo.lrevent.PairingState state = "forfeit".equals(action)
                     ? com.gempukku.swccgo.lrevent.PairingState.FORFEIT
@@ -405,9 +416,9 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                     "wins".equals(mode) ? LongRunningEventService.DropMode.OPPONENTS_WIN
                             : LongRunningEventService.DropMode.HOLD_FOR_REPLACEMENT);
         } else if ("token".equals(action)) {
-            _events.useExtension(pairingId, actor.getId(), System.currentTimeMillis());
+            _events.useExtension(pairingId, actor.getId(), actor.getName(), System.currentTimeMillis());
         } else if ("reinstate".equals(action)) {
-            _events.reinstate(eventId, integer(getFormParameterSafely(post, "seatId")), actor.getName());
+            _events.reinstate(eventId, integer(getFormParameterSafely(post, "seatId")), actor.getName(), reason);
         } else if ("claim-seat".equals(action)) {
             int seatId = integer(getFormParameterSafely(post, "seatId"));
             String accountName = text(post, "account");
@@ -437,6 +448,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                             integer(getFormParameterSafely(post, "gameMinutes")),
                             integer(getFormParameterSafely(post, "decisionMinutes"))),
                     actor.getName(), reason);
+        } else if ("season-dates".equals(action)) {
+            _events.moveSeason(eventId, LongRunningEventService.monday(text(post, "start")), actor.getName(), reason);
         } else if ("publish-format".equals(action))
             _events.publishChallengerFormat(eventId, integer(getFormParameterSafely(post, "legId")));
         else if ("change-seat".equals(action)) {
@@ -641,8 +654,25 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
         java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd");
         day.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         return "Week " + day.format(new java.util.Date(pairing.windowStart()))
-                + " · " + (leg == null ? "" : leg.formatCode())
+                + " · " + (leg == null ? "" : formatName(leg.formatCode()))
                 + " · " + seatName(eventId, pairing.playerA(), names) + " vs " + seatName(eventId, pairing.playerB(), names);
+    }
+
+    /** A format's display name, e.g. "Cloud City (Modified)"; the code when the library does not know it. */
+    private String formatName(String code) {
+        if (code == null)
+            return "";
+        try {
+            com.gempukku.swccgo.game.SwccgFormat format = _formats == null ? null : _formats.getFormat(code);
+            if (format != null && format.getName() != null && !format.getName().isBlank()) {
+                // League formats are all "Premiere to X": the league pages name them by X.
+                String name = format.getName().trim();
+                return name.startsWith("Premiere - ") ? name.substring("Premiere - ".length()) : name;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to the code.
+        }
+        return code;
     }
 
     /** One audit row for people: seats are shown by name, and the reason travels with it. */
@@ -682,12 +712,23 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 }
             } else if ("deadline".equals(key)) {
                 try {
-                    value = day.format(new java.util.Date(Long.parseLong(value)));
+                    // A deadline is the end of Sunday, Eastern: show that Sunday, as the pages do.
+                    value = day.format(new java.util.Date(Long.parseLong(value) - 12L * 60 * 60 * 1000));
                 } catch (NumberFormatException ignored) {
                     // Leave as written.
                 }
             } else if ("game".equals(key) && LongRunningEventService.isTableOpen(value)) {
                 value = "table open";
+            } else if ("format".equals(key)) {
+                value = formatName(value);
+            } else if ("start".equals(key)) {
+                try {
+                    value = day.format(new java.util.Date(Long.parseLong(value)));
+                } catch (NumberFormatException ignored) {
+                    // Leave as written.
+                }
+            } else if ("token".equals(key)) {
+                value = "1".equals(value) ? "player's token" : "director extension";
             } else if ("settings".equals(key)) {
                 value = com.gempukku.swccgo.lrevent.LegSettings.parse(m.group(2)).label();
             } else if ("state".equals(key)) {

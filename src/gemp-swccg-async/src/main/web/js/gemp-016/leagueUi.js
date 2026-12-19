@@ -19,6 +19,19 @@ var LeaguePages = {
         return date.getUTCFullYear() + "-" + LeaguePages.pad(date.getUTCMonth() + 1) + "-" + LeaguePages.pad(date.getUTCDate());
     },
 
+    /** The day a game is due (its deadline, Eastern Sunday night), as YYYY-MM-DD. */
+    dueText: function (game) {
+        if (!game || game.closes == null || game.closes === "")
+            return "";
+        return LeaguePages.weekText(Number(game.closes) - 12 * 60 * 60 * 1000);
+    },
+
+    /** True when the deadline was moved past the game's own week (an extension or a replay). */
+    deadlineMoved: function (game) {
+        return game && game.windowStart != null && game.closes != null
+            && Number(game.closes) - Number(game.windowStart) > 8 * 24 * 60 * 60 * 1000;
+    },
+
     weekOf: function (game) {
         if (!game)
             return "";
@@ -27,7 +40,23 @@ var LeaguePages = {
         return LeaguePages.weekText(game.week);
     },
 
+    /** Display names the server sent (body.formatNames), so every format shows its full name. */
+    knownFormats: {},
+
+    learnFormats: function (body) {
+        if (body && body.formatNames)
+            $.each(body.formatNames, function (code, name) {
+                if (name) LeaguePages.knownFormats[code] = name;
+            });
+        if (body && body.formats)
+            $.each(body.formats, function (i, format) {
+                if (format && format.code && format.name) LeaguePages.knownFormats[format.code] = format.name;
+            });
+    },
+
     formatName: function (code) {
+        if (code && LeaguePages.knownFormats[code])
+            return LeaguePages.knownFormats[code];
         var names = {
             premiere_cc_m: "Cloud City (Modified)",
             premiere_ejp: "Enhanced Jabba's Palace",
@@ -87,6 +116,12 @@ var LeaguePages = {
             notes = notes.add($("<div></div>").css({color: "#fcd34d", fontSize: "85%"})
                 .text("Extended " + game.tokens.length + (game.tokens.length === 1 ? " week" : " weeks")
                     + " (token: " + game.tokens.join(", ") + ")"));
+        if (game.directorExtensions)
+            notes = notes.add($("<div></div>").css({color: "#fcd34d", fontSize: "85%"})
+                .text("Extended " + game.directorExtensions + (game.directorExtensions === 1 ? " week" : " weeks") + " (director)"));
+        if (game.state === "PUBLISHED" && LeaguePages.deadlineMoved(game))
+            notes = notes.add($("<div></div>").css({color: "#fcd34d", fontSize: "85%"})
+                .text("Now due " + LeaguePages.dueText(game)));
         if (game.seatOpen)
             notes = notes.add($("<div></div>").css({color: "#fca5a5", fontSize: "85%"})
                 .text("Seat open: waits for the director to seat a replacement"));
@@ -94,6 +129,8 @@ var LeaguePages = {
     },
 
     post: function (server, fields, note, done) {
+        if (!LeaguePages.askReason(fields))
+            return;
         fields.participantId = typeof getUrlParam === "function" ? getUrlParam("participantId") : null;
         if (note)
             note.text("Saving…");
@@ -131,6 +168,10 @@ var LeaguePages = {
             var text = mode.val() === "wins"
                 ? "Every unplayed game of " + who.val() + " becomes a win for the opponent. Played games stay. Drop?"
                 : who.val() + "'s games wait, marked “seat open”, until you seat a replacement from the roster. Drop?";
+            if (!$.trim(reason.val())) {
+                note.text("A reason is required: type it in the Reason box.");
+                return;
+            }
             if (window.confirm(text))
                 direct({action: "withdraw", player: who.val(), mode: mode.val(), reason: reason.val()}, note);
         });
@@ -139,13 +180,16 @@ var LeaguePages = {
 
     /** Director changes that need a reason (swccg-guild/work#1431 R2). Matches NEEDS_REASON on the server. */
     needsReason: {"void": 1, "swap": 1, "release": 1, "extend": 1, "result": 1, "forfeit": 1, "withdraw": 1,
-        "seat": 1, "assign": 1, "replay": 1, "leg-settings": 1, "change-seat": 1, "claim-seat": 1},
+        "seat": 1, "assign": 1, "replay": 1, "leg-settings": 1, "change-seat": 1, "claim-seat": 1,
+        "reinstate": 1, "season-dates": 1},
 
     actionLabel: {"void": "Void", "void-pairing": "Void", "swap": "Swap sides", "swap-sides": "Swap sides",
         "release": "Release table", "release-table": "Release table", "auto-release": "Table freed by GEMP",
         "extend": "Extension", "extension": "Extension", "result": "Result set", "forfeit": "Forfeit",
         "withdraw": "Drop", "seat": "Give seat", "take-seat": "Give seat", "assign": "Assigned game",
-        "replay": "Replay ordered", "leg-settings": "Format settings", "seat-change": "Seat change"},
+        "replay": "Replay ordered", "leg-settings": "Format settings", "seat-change": "Seat change",
+        "reinstate": "Reinstated", "season-dates": "Season dates", "seat-claimed": "Seat claimed",
+        "change-seat": "Seat change", "claim-seat": "Seat claimed"},
 
     /**
      * Asks the director why, for changes that need it. Returns false when they cancel or leave it empty,
@@ -156,8 +200,10 @@ var LeaguePages = {
             return true;
         var what = LeaguePages.actionLabel[fields.action] || fields.action;
         var answer = window.prompt(what + ": give a reason. Players and the audit log will show it.", "");
-        if (answer == null || !String(answer).trim())
+        if (answer == null || !String(answer).trim()) {
+            window.alert("A reason is required, so nothing was changed.");
             return false;
+        }
         fields.reason = String(answer).trim();
         return true;
     },
@@ -384,9 +430,35 @@ LeagueUI.prototype.renderLeagues = function (details) {
     this.container.empty().append(root);
 };
 
+/** Standings for everyone: wins, losses, and tokens left (#1426 test finding 2). */
+LeaguePages.standingsTable = function (body) {
+    var rows = (body && body.standings) || [];
+    var box = $("<div class='league-standings'></div>");
+    if (!rows.length)
+        return box;
+    box.append($("<h3></h3>").text("Standings"));
+    var table = $("<table class='standings'></table>");
+    table.append($("<tr></tr>").append($("<th></th>").text("#")).append($("<th></th>").text("Player"))
+        .append($("<th></th>").text("Wins")).append($("<th></th>").text("Losses")).append($("<th></th>").text("Tokens left")));
+    $.each(rows, function (i, row) {
+        var tr = $("<tr></tr>");
+        if (body.you && row.player === body.you)
+            tr.css({outline: "1px solid #8ecbff"});
+        tr.append($("<td></td>").text(i + 1))
+            .append($("<td></td>").text(row.player + (row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
+            .append($("<td></td>").text(row.wins))
+            .append($("<td></td>").text(row.losses))
+            .append($("<td></td>").text(row.extensions));
+        table.append(tr);
+    });
+    return box.append(table);
+};
+
 LeagueUI.prototype.leaguePanel = function (body) {
     var that = this;
     var box = $("<div></div>");
+    LeaguePages.learnFormats(body);
+    box.append(LeaguePages.standingsTable(body));
     var games = body.games || [];
     var who = $("<select></select>");
     var me = body.you || "";
@@ -461,7 +533,7 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
     var losses = 0;
     var table = $("<table></table>").css("width", "100%");
     var head = $("<tr></tr>")
-        .append($("<th></th>").text("Due"))
+        .append($("<th></th>").text("Week"))
         .append($("<th></th>").text("Format"));
     if (personal) {
         head.append($("<th></th>").text(who)).append($("<th></th>").text("Side")).append($("<th></th>").text("Result"));
@@ -670,6 +742,7 @@ LeagueDirectorUI.prototype.load = function () {
 
 LeagueDirectorUI.prototype.show = function (body) {
     body = body || {};
+    LeaguePages.learnFormats(body);
     var root = $("<div></div>");
     var name = body.name || "League";
     document.title = name + " director";
@@ -712,7 +785,7 @@ LeagueDirectorUI.prototype.attentionPanel = function (body) {
     $.each(items, function (i, item) {
         var line = $("<li></li>");
         if (item.kind === "overdue")
-            line.append(LeaguePages.overdueBadge()).append(" ").append(document.createTextNode(item.game + " \u00b7 deadline was " + LeaguePages.weekText(item.deadline)));
+            line.append(LeaguePages.overdueBadge()).append(" ").append(document.createTextNode(item.game + " \u00b7 deadline was " + LeaguePages.weekText(Number(item.deadline) - 12 * 60 * 60 * 1000)));
         else
             line.append($("<span></span>").css({color: "#fcd34d"}).text("Table freed")).append(document.createTextNode(" " + (item.game || "") + " \u00b7 " + LeaguePages.when(item.at) + " \u00b7 " + (item.reason || "")));
         list.append(line);
@@ -788,6 +861,27 @@ LeagueDirectorUI.prototype.formatPanel = function (body, note) {
         return $("<div></div>");
     var panel = $("<div></div>");
     panel.append($("<h2></h2>").text("Formats"));
+    if (body.director) {
+        var started = false;
+        var first = null;
+        $.each(formats, function (i, format) {
+            if (format.started) started = true;
+            if (first == null || format.windowStart < first) first = format.windowStart;
+        });
+        var dates = $("<p></p>").text("Season starts " + LeaguePages.weekText(first) + " ");
+        if (!started) {
+            var start = $("<input type='date'>").val(LeaguePages.weekText(first));
+            var move = $("<button type='button'>Move season</button>");
+            move.bind("click", function () {
+                that.direct({action: "season-dates", start: start.val()}, note);
+            });
+            dates.append(start).append(" ").append(move).append($("<span></span>").css({color: "#8d8d96", fontSize: "85%"})
+                .text(" Pick a Monday. Every format and game moves with it. Only until the first game."));
+        } else {
+            dates.append($("<span></span>").css({color: "#8d8d96", fontSize: "85%"}).text("(fixed: games have started)"));
+        }
+        panel.append(dates);
+    }
     $.each(formats, function (i, format) {
         var line = $("<p></p>").text(LeaguePages.formatName(format.code) + " (" + format.id + ") \u00b7 "
             + LeaguePages.dateRange(format.windowStart, format.windowEnd) + " \u00b7 ");
@@ -900,8 +994,7 @@ LeagueDirectorUI.prototype.directorGame = function (game, note) {
     }
     if (game.state === "PUBLISHED") {
         button("Swap sides", {action: "swap", pairingId: game.id});
-        button("Extend " + game.playerA, {action: "extend", pairingId: game.id, player: game.playerA});
-        button("Extend " + game.playerB, {action: "extend", pairingId: game.id, player: game.playerB});
+        LeaguePages.extendButtons(game, function (fields) { that.direct(fields, note); }, box);
         if (game.tableOpen)
             button("Release table", {action: "release", pairingId: game.id});
     } else {
@@ -912,6 +1005,30 @@ LeagueDirectorUI.prototype.directorGame = function (game, note) {
     button("Forfeit " + game.playerA, {action: "forfeit", pairingId: game.id, winner: game.playerB});
     button("Void", {action: "void", pairingId: game.id});
     return box;
+};
+
+/**
+ * The director's Extend buttons. A director extension costs the player nothing; the director can instead
+ * spend the player's own token when the player asked for one (#1426 test finding 3).
+ */
+LeaguePages.extendButtons = function (game, direct, box) {
+    $.each([game.playerA, game.playerB], function (i, name) {
+        var control = $("<button type='button'></button>").text("Extend " + name);
+        control.bind("click", function () {
+            var kind = window.prompt("Extend " + name + "'s game by a week.\n\n"
+                + "1 = Director extension (no token: costs " + name + " nothing)\n"
+                + "2 = Use " + name + "'s own token (counts against their 3 a year)", "1");
+            if (kind == null)
+                return;
+            kind = $.trim(kind);
+            if (kind !== "1" && kind !== "2") {
+                window.alert("Type 1 or 2, so nothing was changed.");
+                return;
+            }
+            direct({action: "extend", pairingId: game.id, player: name, kind: kind === "2" ? "token" : "director"});
+        });
+        box.append(control).append(" ");
+    });
 };
 
 LeagueDirectorUI.prototype.direct = function (fields, note) {
@@ -1021,7 +1138,7 @@ var LeagueRoster = {
                     var back = $("<button type='button'>Reinstate</button>");
                     var said = $("<span></span>");
                     back.bind("click", function () {
-                        if (window.confirm("Bring " + seat.name + " back into the league? Games already given away stay given."))
+                        if (window.confirm("Bring " + seat.name + " back into the league? Games already given away stay given. You'll be asked for a reason."))
                             LeaguePages.post(server, {action: "reinstate", eventId: eventId, seatId: seat.seatId}, said, reload);
                     });
                     cell.append(back).append(said);
