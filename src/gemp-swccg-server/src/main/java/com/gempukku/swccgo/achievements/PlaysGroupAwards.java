@@ -23,6 +23,14 @@ public final class PlaysGroupAwards {
     public static final String CHEATER = "cheater";
     public static final String BAD_LUCK = "bad-luck";
     public static final String GAMBLERS_FOLLY = "gamblers-folly";
+    /** The sabacc achievements: the only ones a sabacc table (swccg-guild/work#89, #1670) can give. */
+    public static final java.util.Set<String> SABACC = java.util.Set.of(LUCKY, GAMBLERS_LUCK, WILD_CARD, CHEATER, BAD_LUCK, GAMBLERS_FOLLY);
+
+    /** May this player earn this achievement here? Anywhere but a sabacc table, yes; at a table only the punter, and
+     *  only the sabacc achievements (swccg-guild/work#1670). */
+    public static boolean atSabaccTable(com.gempukku.swccgo.logic.sabacc.SabaccTable table, String playerId, String achievementId) {
+        return table == null || (!table.getDealerPlayerId().equals(playerId) && SABACC.contains(achievementId));
+    }
     public static final String THE_WAGER = "the-wager";
     public static final String THE_HOUSE = "the-house";
     public static final String INCOMING = "incoming";

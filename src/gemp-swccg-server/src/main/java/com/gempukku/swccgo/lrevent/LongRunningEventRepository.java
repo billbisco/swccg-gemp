@@ -12,6 +12,9 @@ public interface LongRunningEventRepository {
 
     List<EventLeg> listLegs(int eventId);
 
+    /** A leg's settings or dates. The id and event stay. */
+    void updateLeg(EventLeg leg);
+
     int insertParticipant(EventParticipant participant);
 
     void updateParticipant(EventParticipant participant);

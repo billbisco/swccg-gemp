@@ -23,8 +23,18 @@ public class LongRunningEventService {
     static final long WEEK_MS = 7L * 24 * 60 * 60 * 1000;
     /** One-week extensions a player can be granted in a season. Not usable in the last week of a format. */
     public static final int EXTENSIONS = 3;
-    /** Stored on the pairing until the game finishes, so a second table cannot be opened. */
+    /**
+     * Stored on the pairing until the game finishes, so a second table cannot be opened. Written as
+     * {@code open@<millis>} with the time the table was opened; a bare {@code open} predates that.
+     */
     public static final String TABLE_OPEN = "open";
+    /**
+     * How long a claimed table may have no awaiting table or running game behind it before it is
+     * released on its own (#1432 R4). Covers a server restart or a table that vanished.
+     */
+    public static final long STALE_TABLE_MS = 10L * 60 * 1000;
+    /** The actor GEMP writes for changes nobody made by hand. */
+    public static final String SYSTEM = "GEMP";
 
     private final LongRunningEventRepository repository;
     private final Map<Integer, LongRunningEvent> events = new LinkedHashMap<>();
@@ -112,7 +122,7 @@ public class LongRunningEventService {
             long start = seasonStart + cursor * WEEK_MS;
             long end = start + calendar * WEEK_MS - 1;
             legIds[format] = repository.insertLeg(new EventLeg(
-                    0, event.id(), format + 1, ChampionshipSchedule.FORMATS.get(format), "{}", start, end));
+                    0, event.id(), format + 1, ChampionshipSchedule.FORMATS.get(format), LegSettings.DEFAULT.toJson(), start, end));
             cursor += calendar;
         }
         int round = -1;
@@ -308,7 +318,7 @@ public class LongRunningEventService {
             long start = seasonStart + format * ChallengerSchedule.WEEKS * WEEK_MS;
             long end = start + ChallengerSchedule.WEEKS * WEEK_MS - 1;
             repository.insertLeg(new EventLeg(
-                    0, eventId, format + 1, ChampionshipSchedule.FORMATS.get(format), "{}", start, end));
+                    0, eventId, format + 1, ChampionshipSchedule.FORMATS.get(format), LegSettings.DEFAULT.toJson(), start, end));
         }
         reload();
         return eventId;
@@ -374,6 +384,11 @@ public class LongRunningEventService {
      * A Challenger who takes the seat is withdrawn from that league.
      */
     public synchronized void takeChampionshipSeat(int championshipId, int challengerId, int outgoingSeatId, int incomingId, String actor) {
+        takeChampionshipSeat(championshipId, challengerId, outgoingSeatId, incomingId, actor, null);
+    }
+
+    public synchronized void takeChampionshipSeat(int championshipId, int challengerId, int outgoingSeatId, int incomingId,
+                                                  String actor, String reason) {
         requireEvent(championshipId, LeagueKind.CHAMPIONSHIP);
         requireEvent(challengerId, LeagueKind.CHALLENGER);
         EventParticipant outgoing = seat(championshipId, outgoingSeatId);
@@ -392,7 +407,8 @@ public class LongRunningEventService {
                     System.currentTimeMillis(), "promoted"));
             audit(challengerId, actor, "promoted", String.valueOf(incomingId));
         }
-        audit(championshipId, actor, "take-seat", outgoingId + " -> " + incomingId);
+        repository.insertAudit(new EventAudit(0, championshipId, actor, System.currentTimeMillis(), "take-seat",
+                null, outgoingId + " -> " + incomingId, outgoingId, reason == null || reason.isBlank() ? null : reason.trim()));
         reload();
     }
 
@@ -418,13 +434,22 @@ public class LongRunningEventService {
             throw new IllegalArgumentException("Loser is not in this game");
         repository.updatePairing(new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
-                current.windowStart(), current.windowEnd(), PairingState.PLAYED, gameId, winnerSeat,
+                current.windowStart(), deadlineAfterReplay(current), PairingState.PLAYED, gameId, winnerSeat,
                 RecordedBy.AUTO, current.reason(), current.lightPlayerId()));
         audit(current.eventId(), "GEMP", "result", "played " + winnerId);
         reload();
     }
 
+    /** @deprecated a director's result needs a reason; use the overload with one. */
+    @Deprecated
     public synchronized void recordResult(int pairingId, int winnerSeatId, PairingState state, RecordedBy recordedBy, String actor) {
+        recordResult(pairingId, winnerSeatId, state, recordedBy, actor, "(no reason recorded)");
+    }
+
+    /** A director sets or corrects a winner, or records a forfeit. The reason goes in the audit (#1433). */
+    public synchronized void recordResult(int pairingId, int winnerSeatId, PairingState state, RecordedBy recordedBy,
+                                          String actor, String reason) {
+        String why = requireReason(reason);
         if (state != PairingState.PLAYED && state != PairingState.FORFEIT)
             throw new IllegalArgumentException("Result must be played or forfeit");
         EventPairing current = pairingById.get(pairingId);
@@ -434,13 +459,30 @@ public class LongRunningEventService {
         int winnerId = winnerSeatId;
         EventPairing updated = new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
-                current.windowStart(), current.windowEnd(), state, current.gameId(), winnerSeat,
-                recordedBy, current.reason(), current.lightPlayerId());
+                current.windowStart(), current.state() == PairingState.PUBLISHED ? deadlineAfterReplay(current) : current.windowEnd(),
+                state, current.gameId(), winnerSeat, recordedBy, current.reason(), current.lightPlayerId());
         repository.updatePairing(updated);
-        repository.insertAudit(new EventAudit(0, current.eventId(), actor, System.currentTimeMillis(), "result",
-                current.state().name() + (current.winnerId() == null ? "" : " seat " + current.winnerId()),
-                state.name() + " seat " + winnerId));
+        change(current, actor, state == PairingState.FORFEIT ? "forfeit" : "result", snapshot(current), snapshot(updated), why);
         reload();
+    }
+
+    /**
+     * After a replay moved a game's deadline, completing the game again puts the original deadline back,
+     * unless the deadline has been changed since (an extension). Returns the deadline to store.
+     */
+    private long deadlineAfterReplay(EventPairing current) {
+        EventAudit lastReplay = null;
+        for (EventAudit row : audits.getOrDefault(current.eventId(), List.of())) {
+            if (row.pairingId() != null && row.pairingId() == current.id() && "replay".equals(row.action()))
+                lastReplay = row;
+        }
+        if (lastReplay == null)
+            return current.windowEnd();
+        String before = field(lastReplay.beforeJson(), "deadline");
+        String after = field(lastReplay.afterJson(), "deadline");
+        if (before == null || after == null || Long.parseLong(after) != current.windowEnd())
+            return current.windowEnd();
+        return Long.parseLong(before);
     }
 
     /** Refuses a league table outside the early window and the scheduled week. */
@@ -470,27 +512,230 @@ public class LongRunningEventService {
             throw new IllegalArgumentException("Pairing is " + current.state());
         if (current.gameId() != null)
             throw new IllegalArgumentException("A table is already open for this game");
-        repository.updatePairing(copyGameId(current, TABLE_OPEN));
+        repository.updatePairing(copyGameId(current, TABLE_OPEN + "@" + System.currentTimeMillis()));
         reload();
     }
 
+    /** True while a table is claimed for the pairing and the game has not finished. */
+    public static boolean isTableOpen(String gameId) {
+        return gameId != null && (gameId.equals(TABLE_OPEN) || gameId.startsWith(TABLE_OPEN + "@"));
+    }
+
+    /** When the table was opened; 0 for a claim written before the time was stored. */
+    static long tableOpenedAt(String gameId) {
+        if (gameId == null || !gameId.startsWith(TABLE_OPEN + "@"))
+            return 0L;
+        try {
+            return Long.parseLong(gameId.substring(TABLE_OPEN.length() + 1));
+        } catch (NumberFormatException ex) {
+            return 0L;
+        }
+    }
+
+    /** @deprecated a director's release needs a reason; use the overload with one. */
+    @Deprecated
     public synchronized void releaseTable(int pairingId, String actor) {
+        releaseTable(pairingId, actor, SYSTEM.equals(actor) ? "The game ended without a result" : "(no reason recorded)");
+    }
+
+    /** Frees the pairing so it can be started again. GEMP does this itself when a game ends without a result. */
+    public synchronized void releaseTable(int pairingId, String actor, String reason) {
+        String why = requireReason(reason);
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
-        if (current.state() != PairingState.PUBLISHED || !TABLE_OPEN.equals(current.gameId()))
+        if (current.state() != PairingState.PUBLISHED || !isTableOpen(current.gameId()))
             throw new IllegalArgumentException("No open table");
-        repository.updatePairing(copyGameId(current, null));
-        audit(current.eventId(), actor, "release-table", String.valueOf(pairingId));
+        EventPairing updated = copyGameId(current, null);
+        repository.updatePairing(updated);
+        change(current, actor, SYSTEM.equals(actor) ? "auto-release" : "release-table", snapshot(current), snapshot(updated), why);
         reload();
     }
 
     /**
-     * A director moves a published game's deadline a week and spends one of that player's tokens.
-     * Directors may do it after the deadline (TD discretion is final); the other limits still apply.
+     * Releases every claimed table with nothing behind it: no awaiting table and no running game for the
+     * pairing, and claimed more than {@link #STALE_TABLE_MS} ago (#1432 R4). The hall calls this every minute.
+     *
+     * @param live pairings that have an awaiting table or a running game right now
+     * @return how many tables were released
+     */
+    public synchronized int releaseStaleTables(java.util.Collection<Integer> live, long now) {
+        List<EventPairing> stale = new ArrayList<>();
+        for (EventPairing pairing : pairingById.values()) {
+            if (pairing.state() == PairingState.PUBLISHED && isTableOpen(pairing.gameId())
+                    && (live == null || !live.contains(pairing.id()))
+                    && now - tableOpenedAt(pairing.gameId()) > STALE_TABLE_MS)
+                stale.add(pairing);
+        }
+        for (EventPairing pairing : stale) {
+            EventPairing updated = copyGameId(pairing, null);
+            repository.updatePairing(updated);
+            change(pairing, SYSTEM, "auto-release", snapshot(pairing), snapshot(updated),
+                    "No table or game was running for this pairing, so it can be started again");
+        }
+        if (!stale.isEmpty())
+            reload();
+        return stale.size();
+    }
+
+    /**
+     * A director orders a replay after a GEMP error (rules doc; #1431 R3, review B13). The pairing is playable
+     * again, its result leaves the standings, and the earlier game stays in the audit for reference. If the
+     * game's week is over, the new deadline is the end of the current week.
+     */
+    public synchronized void replayPairing(int pairingId, String actor, String reason, long now) {
+        String why = requireReason(reason);
+        EventPairing current = pairingById.get(pairingId);
+        if (current == null)
+            throw new IllegalArgumentException("No pairing " + pairingId);
+        if (current.state() == PairingState.PUBLISHED)
+            throw new IllegalArgumentException("This game has not been played yet");
+        long end = current.windowEnd();
+        if (now > end) {
+            long weeks = (now - current.windowStart()) / WEEK_MS + 1;
+            end = current.windowStart() + weeks * WEEK_MS - 1;
+        }
+        EventPairing updated = new EventPairing(
+                current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
+                current.windowStart(), end, PairingState.PUBLISHED, null, null,
+                RecordedBy.TD, current.reason(), current.lightPlayerId());
+        repository.updatePairing(updated);
+        change(current, actor, "replay", snapshot(current), snapshot(updated), why);
+        reload();
+    }
+
+    /** Earlier games of a pairing that a director sent back for a replay, oldest first. */
+    public synchronized List<String> earlierGames(int pairingId) {
+        List<String> games = new ArrayList<>();
+        EventPairing pairing = pairingById.get(pairingId);
+        if (pairing == null)
+            return games;
+        for (EventAudit row : audits.getOrDefault(pairing.eventId(), List.of())) {
+            if (row.pairingId() != null && row.pairingId() == pairingId && "replay".equals(row.action())) {
+                String game = field(row.beforeJson(), "game");
+                if (game != null && !isTableOpen(game))
+                    games.add(game);
+            }
+        }
+        return games;
+    }
+
+    /** Every audit row about one pairing, oldest first (#1431 R5). */
+    public synchronized List<EventAudit> pairingHistory(int pairingId) {
+        List<EventAudit> rows = new ArrayList<>();
+        EventPairing pairing = pairingById.get(pairingId);
+        if (pairing == null)
+            return rows;
+        for (EventAudit row : audits.getOrDefault(pairing.eventId(), List.of())) {
+            if (row.pairingId() != null && row.pairingId() == pairingId)
+                rows.add(row);
+        }
+        return rows;
+    }
+
+    /** An unplayed game whose deadline has passed. The director decides what happens (Bill 9 Dec). */
+    public static boolean isOverdue(EventPairing pairing, long now) {
+        return pairing.state() == PairingState.PUBLISHED && now > pairing.windowEnd();
+    }
+
+    /** Overdue games of the event, earliest deadline first. */
+    public synchronized List<EventPairing> overdue(int eventId, long now) {
+        List<EventPairing> late = new ArrayList<>();
+        for (EventPairing pairing : pairings.getOrDefault(eventId, List.of())) {
+            if (isOverdue(pairing, now))
+                late.add(pairing);
+        }
+        late.sort(java.util.Comparator.comparingLong(EventPairing::windowEnd));
+        return late;
+    }
+
+    /**
+     * A director moves the whole season to start on another Monday, before any game has been played or started
+     * (#1431 R4, Bill 12 Dec). Every format and game moves by the same number of weeks.
+     */
+    public synchronized void moveSeason(int eventId, long newStart, String actor, String reason) {
+        String why = requireReason(reason);
+        if (events.get(eventId) == null)
+            throw new IllegalArgumentException("No event " + eventId);
+        List<EventLeg> eventLegs = legs.getOrDefault(eventId, List.of());
+        if (eventLegs.isEmpty())
+            throw new IllegalArgumentException("This league has no formats yet");
+        for (EventPairing pairing : pairings.getOrDefault(eventId, List.of())) {
+            if (pairing.state() == PairingState.PLAYED || pairing.state() == PairingState.FORFEIT
+                    || isTableOpen(pairing.gameId()))
+                throw new IllegalArgumentException("Games have started. The season's dates are fixed now.");
+        }
+        long first = Long.MAX_VALUE;
+        for (EventLeg leg : eventLegs)
+            first = Math.min(first, leg.windowStart());
+        long delta = newStart - first;
+        if (delta == 0)
+            throw new IllegalArgumentException("The season already starts then");
+        for (EventLeg leg : eventLegs)
+            repository.updateLeg(new EventLeg(leg.id(), leg.eventId(), leg.order(), leg.formatCode(), leg.gameSetup(),
+                    leg.windowStart() + delta, leg.windowEnd() + delta));
+        for (EventPairing p : pairings.getOrDefault(eventId, List.of()))
+            repository.updatePairing(new EventPairing(p.id(), p.eventId(), p.legId(), p.playerA(), p.playerB(),
+                    p.windowStart() + delta, p.windowEnd() + delta, p.state(), p.gameId(), p.winnerId(),
+                    p.recordedBy(), p.reason(), p.lightPlayerId()));
+        repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "season-dates",
+                "{\"start\":" + first + "}", "{\"start\":" + newStart + "}", null, why, null));
+        reload();
+    }
+
+    /** The leg's game settings. */
+    public synchronized LegSettings legSettings(int eventId, int legId) {
+        return LegSettings.parse(requireLeg(eventId, legId).gameSetup());
+    }
+
+    /** True once a game of this leg has a result: its settings are then fixed (#1429 R2). */
+    public synchronized boolean legStarted(int eventId, int legId) {
+        for (EventPairing pairing : pairings.getOrDefault(eventId, List.of())) {
+            if (pairing.legId() == legId && (pairing.state() == PairingState.PLAYED || pairing.state() == PairingState.FORFEIT
+                    || isTableOpen(pairing.gameId())))
+                return true;
+        }
+        return false;
+    }
+
+    /** A director changes a format's timers before its first game (#1429 R2). New games use them. */
+    public synchronized void updateLegSettings(int eventId, int legId, LegSettings settings, String actor, String reason) {
+        String why = requireReason(reason);
+        EventLeg leg = requireLeg(eventId, legId);
+        if (legStarted(eventId, legId))
+            throw new IllegalArgumentException("This format has started. Its settings are fixed now.");
+        LegSettings before = LegSettings.parse(leg.gameSetup());
+        if (before.equals(settings))
+            throw new IllegalArgumentException("Those are the settings already");
+        repository.updateLeg(new EventLeg(leg.id(), leg.eventId(), leg.order(), leg.formatCode(), settings.toJson(),
+                leg.windowStart(), leg.windowEnd()));
+        repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "leg-settings",
+                "{\"leg\":" + legId + ",\"format\":\"" + leg.formatCode() + "\",\"settings\":" + before.toJson() + "}",
+                "{\"leg\":" + legId + ",\"format\":\"" + leg.formatCode() + "\",\"settings\":" + settings.toJson() + "}",
+                null, why, null));
+        reload();
+    }
+
+    /**
+     * A director moves a published game's deadline a week. By default it is a director extension and spends
+     * none of the player's yearly tokens; see the overload to spend one. Directors may do it after the
+     * deadline (TD discretion is final); the format's last-week limits still apply.
      */
     public synchronized void grantExtension(int pairingId, int seatId, String actor) {
-        extend(pairingId, seatId, actor, null);
+        extend(pairingId, seatId, actor, null, null, false);
+    }
+
+    /** As above, with the director's reason in the audit (#1431 R2). No token is spent. */
+    public synchronized void grantExtension(int pairingId, int seatId, String actor, String reason) {
+        extend(pairingId, seatId, actor, null, reason, false);
+    }
+
+    /**
+     * A director's extension. With {@code useToken} it spends one of that player's yearly tokens (the player
+     * asked the director to use one); without, it is the director's own extension and costs the player nothing.
+     */
+    public synchronized void grantExtension(int pairingId, int seatId, String actor, String reason, boolean useToken) {
+        extend(pairingId, seatId, actor, null, reason, useToken);
     }
 
     /**
@@ -499,6 +744,11 @@ public class LongRunningEventService {
      * the audit, and shown on the game for everyone, the director included.
      */
     public synchronized void useExtension(int pairingId, int accountId, long now) {
+        useExtension(pairingId, accountId, null, now);
+    }
+
+    /** As above; {@code accountName} is who the audit names (the logged-in account, not the seat's label). */
+    public synchronized void useExtension(int pairingId, int accountId, String accountName, long now) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
@@ -507,17 +757,18 @@ public class LongRunningEventService {
             throw new IllegalArgumentException("This is not your game");
         if (seat.status() != ParticipantStatus.ACTIVE)
             throw new IllegalArgumentException("Your seat is not active in this league");
-        extend(pairingId, seat.id(), "player", now);
+        String by = accountName == null || accountName.isBlank() ? seatLabel(current.eventId(), seat.id()) : accountName.trim();
+        extend(pairingId, seat.id(), by, now, null, true);
     }
 
-    private void extend(int pairingId, int seatId, String actor, Long playerNow) {
+    private void extend(int pairingId, int seatId, String actor, Long playerNow, String reason, boolean useToken) {
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
         if (current.state() != PairingState.PUBLISHED)
             throw new IllegalArgumentException("Pairing is " + current.state());
         requireSeatIn(current, seatId);
-        if (TABLE_OPEN.equals(current.gameId()))
+        if (isTableOpen(current.gameId()))
             throw new IllegalArgumentException("Release the open table before moving the week");
         EventLeg leg = requireLeg(current.eventId(), current.legId());
         if (current.windowStart() + WEEK_MS > leg.windowEnd())
@@ -526,16 +777,19 @@ public class LongRunningEventService {
             throw new IllegalArgumentException("A token cannot move a game past the last week of its format");
         if (playerNow != null && playerNow > current.windowEnd())
             throw new IllegalArgumentException("A token must be used before the week's deadline. Ask the director.");
-        if (extensionsLeft(current.eventId(), seatId) <= 0)
+        if (useToken && extensionsLeft(current.eventId(), seatId) <= 0)
             throw new IllegalArgumentException("No extension tokens left this year");
-        String by = playerNow == null ? actor : seatLabel(current.eventId(), seatId);
+        String by = actor;
         repository.updatePairing(new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
                 current.windowStart(), current.windowEnd() + WEEK_MS, current.state(),
                 current.gameId(), current.winnerId(), current.recordedBy(), current.reason(), current.lightPlayerId()));
-        repository.insertToken(new ExtensionToken(0, current.eventId(), seatId, pairingId, System.currentTimeMillis(), by));
-        audit(current.eventId(), by, "extension",
-                "seat " + seatId + " pairing " + pairingId + (playerNow == null ? " (granted by director)" : " (player token, director copied)"));
+        if (useToken)
+            repository.insertToken(new ExtensionToken(0, current.eventId(), seatId, pairingId, System.currentTimeMillis(), by));
+        change(current, by, "extension", snapshot(current),
+                "{\"seat\":" + seatId + ",\"deadline\":" + (current.windowEnd() + WEEK_MS) + ",\"token\":" + (useToken ? 1 : 0) + "}",
+                playerNow != null ? "Player used a token (director copied)"
+                        : reason == null || reason.isBlank() ? "Granted by the director" : reason.trim());
         reload();
     }
 
@@ -559,6 +813,16 @@ public class LongRunningEventService {
                 found.add(token);
         }
         return found;
+    }
+
+    /** Director extensions on one game that spent no token, oldest first. */
+    public synchronized int directorExtensionsOn(int pairingId) {
+        int count = 0;
+        for (EventAudit row : pairingHistory(pairingId)) {
+            if ("extension".equals(row.action()) && "0".equals(field(row.afterJson(), "token")))
+                count++;
+        }
+        return count;
     }
 
     private int tokensUsed(int eventId, int seatId) {
@@ -629,7 +893,7 @@ public class LongRunningEventService {
         EventParticipant current = seat(eventId, seatId);
         if (current == null || current.status() != ParticipantStatus.ACTIVE)
             throw new IllegalArgumentException("Seat " + seatId + " is not active");
-        String why = reason == null || reason.isBlank() ? "dropped" : reason.trim();
+        String why = requireReason(reason);
         int forfeits = 0;
         if (mode == DropMode.OPPONENTS_WIN) {
             for (EventPairing pairing : pairings(eventId)) {
@@ -637,11 +901,14 @@ public class LongRunningEventService {
                         || (pairing.playerA() != seatId && pairing.playerB() != seatId))
                     continue;
                 int opponent = pairing.playerA() == seatId ? pairing.playerB() : pairing.playerA();
-                repository.updatePairing(new EventPairing(
+                EventPairing forfeited = new EventPairing(
                         pairing.id(), pairing.eventId(), pairing.legId(), pairing.playerA(), pairing.playerB(),
                         pairing.windowStart(), pairing.windowEnd(), PairingState.FORFEIT,
-                        TABLE_OPEN.equals(pairing.gameId()) ? null : pairing.gameId(), opponent,
-                        RecordedBy.TD, "dropped", pairing.lightPlayerId()));
+                        isTableOpen(pairing.gameId()) ? null : pairing.gameId(), opponent,
+                        RecordedBy.TD, "dropped", pairing.lightPlayerId());
+                repository.updatePairing(forfeited);
+                change(pairing, actor, "forfeit", snapshot(pairing), snapshot(forfeited),
+                        "Player dropped, opponent wins: " + why);
                 forfeits++;
             }
         }
@@ -649,7 +916,7 @@ public class LongRunningEventService {
         repository.updateParticipant(copySeat(current, current.playerId(), ParticipantStatus.WITHDRAWN,
                 System.currentTimeMillis(), notes));
         repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "withdraw",
-                seatLabel(eventId, seatId),
+                "{\"seat\":" + seatId + "}",
                 (mode == DropMode.OPPONENTS_WIN ? forfeits + " remaining games given to the opponents" : "seat held for a replacement")
                         + " (" + why + ")", seatId, why));
         reload();
@@ -707,6 +974,12 @@ public class LongRunningEventService {
 
     /** A director brings a withdrawn player back (#1435 R3). Games already given away stay given. */
     public synchronized void reinstate(int eventId, int seatId, String actor) {
+        reinstate(eventId, seatId, actor, "(no reason recorded)");
+    }
+
+    /** A director brings a withdrawn player back, with the reason in the seat's history. */
+    public synchronized void reinstate(int eventId, int seatId, String actor, String reason) {
+        String why = requireReason(reason);
         EventParticipant seat = seat(eventId, seatId);
         if (seat == null || seat.status() != ParticipantStatus.WITHDRAWN)
             throw new IllegalArgumentException("That seat is not withdrawn");
@@ -717,28 +990,39 @@ public class LongRunningEventService {
         }
         repository.updateParticipant(copySeat(seat, seat.playerId(), ParticipantStatus.ACTIVE, null, null));
         repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "reinstate",
-                "withdrawn", "active", seatId, null));
+                "withdrawn", "active", seatId, why));
         reload();
     }
 
     /** Light and Dark trade places. Only before the game is played. */
     public synchronized void swapSides(int pairingId, String actor) {
+        swapSides(pairingId, actor, "(no reason recorded)");
+    }
+
+    public synchronized void swapSides(int pairingId, String actor, String reason) {
+        String why = requireReason(reason);
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
         if (current.state() != PairingState.PUBLISHED || current.lightPlayerId() == null)
             throw new IllegalArgumentException("Sides can be swapped before the game");
         int light = current.lightPlayerId() == current.playerA() ? current.playerB() : current.playerA();
-        repository.updatePairing(new EventPairing(
+        EventPairing updated = new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
                 current.windowStart(), current.windowEnd(), current.state(), current.gameId(),
-                current.winnerId(), RecordedBy.TD, current.reason(), light));
-        audit(current.eventId(), actor, "swap-sides", String.valueOf(pairingId));
+                current.winnerId(), RecordedBy.TD, current.reason(), light);
+        repository.updatePairing(updated);
+        change(current, actor, "swap-sides", snapshot(current), snapshot(updated), why);
         reload();
     }
 
     /** A director-assigned game. It does not have to be part of the generated schedule. */
     public synchronized int assignPairing(int eventId, int legId, int playerA, int playerB, int lightPlayerId, String actor) {
+        return assignPairing(eventId, legId, playerA, playerB, lightPlayerId, actor, null);
+    }
+
+    public synchronized int assignPairing(int eventId, int legId, int playerA, int playerB, int lightPlayerId, String actor,
+                                          String reason) {
         if (playerA == playerB)
             throw new IllegalArgumentException("A player cannot face themselves");
         requireActiveSeat(eventId, playerA);
@@ -752,7 +1036,9 @@ public class LongRunningEventService {
             start = start + ((now - start) / WEEK_MS) * WEEK_MS;
         int id = repository.insertPairing(published(
                 eventId, legId, playerA, playerB, start, start + WEEK_MS - 1, lightPlayerId, "assigned"));
-        audit(eventId, actor, "assign", playerA + " vs " + playerB);
+        repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "assign", null,
+                "{\"playerA\":" + playerA + ",\"playerB\":" + playerB + ",\"light\":" + lightPlayerId + "}",
+                null, reason == null || reason.isBlank() ? null : reason.trim(), id));
         reload();
         return id;
     }
@@ -771,17 +1057,16 @@ public class LongRunningEventService {
 
     /** Keeps the pairing row and records who voided it. */
     public synchronized void voidPairing(int pairingId, String actor, String reason) {
+        String why = requireReason(reason);
         EventPairing current = pairingById.get(pairingId);
         if (current == null)
             throw new IllegalArgumentException("No pairing " + pairingId);
         EventPairing updated = new EventPairing(
                 current.id(), current.eventId(), current.legId(), current.playerA(), current.playerB(),
                 current.windowStart(), current.windowEnd(), PairingState.VOID, current.gameId(),
-                current.winnerId(), RecordedBy.TD, reason, current.lightPlayerId());
+                current.winnerId(), RecordedBy.TD, current.reason(), current.lightPlayerId());
         repository.updatePairing(updated);
-        repository.insertAudit(new EventAudit(
-                0, current.eventId(), actor, System.currentTimeMillis(), "void-pairing",
-                current.state().name(), PairingState.VOID.name() + " " + reason));
+        change(current, actor, "void-pairing", snapshot(current), snapshot(updated), why);
         reload();
     }
 
@@ -1004,6 +1289,44 @@ public class LongRunningEventService {
                 ids.add(participant.id());
         }
         return ids;
+    }
+
+    /** A change to one game: typed action, the pairing, before and after values, and the reason. */
+    private void change(EventPairing pairing, String actor, String action, String before, String after, String reason) {
+        repository.insertAudit(new EventAudit(0, pairing.eventId(), actor, System.currentTimeMillis(), action,
+                before, after, null, reason, pairing.id()));
+    }
+
+    /** The pairing as the audit stores it: state, winner seat, game, deadline and Light seat. */
+    static String snapshot(EventPairing pairing) {
+        StringBuilder json = new StringBuilder("{\"state\":\"").append(pairing.state().name()).append('"');
+        if (pairing.winnerId() != null)
+            json.append(",\"winner\":").append(pairing.winnerId());
+        if (pairing.gameId() != null)
+            json.append(",\"game\":\"").append(pairing.gameId().replace("\"", "")).append('"');
+        json.append(",\"deadline\":").append(pairing.windowEnd());
+        if (pairing.lightPlayerId() != null)
+            json.append(",\"light\":").append(pairing.lightPlayerId());
+        return json.append('}').toString();
+    }
+
+    /** One value from a flat audit JSON object, without quotes; null when absent. */
+    static String field(String json, String key) {
+        if (json == null)
+            return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*(\"([^\"]*)\"|(-?\\d+))").matcher(json);
+        if (!m.find())
+            return null;
+        return m.group(2) != null ? m.group(2) : m.group(3);
+    }
+
+    /** Director actions need a reason (#1431 R2). */
+    static String requireReason(String reason) {
+        if (reason == null || reason.isBlank())
+            throw new IllegalArgumentException("Give a reason for this change");
+        String trimmed = reason.trim();
+        return trimmed.length() > 255 ? trimmed.substring(0, 255) : trimmed;
     }
 
     private void audit(int eventId, String actor, String action, String after) {

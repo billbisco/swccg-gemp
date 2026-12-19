@@ -80,7 +80,7 @@ public class LeagueCorrectnessTests {
         int seatB = service.addParticipant(eventId, 32, null);
         int pairingId = service.addPublishedPairing(eventId, legId, seatA, seatB, 0L, LongRunningEventService.WEEK_MS - 1);
 
-        service.grantExtension(pairingId, seatA, "TD");
+        service.grantExtension(pairingId, seatA, "TD", "player asked", true);
 
         LongRunningEventService restarted = new LongRunningEventService(repository);
         assertEquals(2, restarted.extensionsLeft(eventId, seatA));

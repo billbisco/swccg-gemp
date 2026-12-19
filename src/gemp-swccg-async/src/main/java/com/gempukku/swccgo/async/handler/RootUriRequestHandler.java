@@ -114,11 +114,12 @@ public class RootUriRequestHandler implements UriRequestHandler {
     }
 
     /**
-     * Sabacc tables are Test only while #89 rebuilds them on the GEMP game engine (Bill, 13 Dec 2026): they
-     * can bet real silver and gold. Uses the Test switch, TEST_ACCOUNTS_ENABLED, which Play never sets.
+     * Sabacc tables are open on Test and Play as a Beta (Bill, 19 Dec 2026, swccg-guild/work#1641). The switch
+     * {@code sabacc.enabled=false} in gemp-swccg.properties turns them off again (the Hall then cannot reach a table).
      */
     static boolean sabaccEnabled() {
-        return testAccountsEnabled();
+        String value = ApplicationConfiguration.getProperty("sabacc.enabled");
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
     }
 
     /** Test-only watch scenarios. Off unless GEMP_WATCH_SCENARIOS=true; Play never sets it. */
@@ -248,7 +249,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 _lrEventRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lr-event".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "sabacc")) {
-                // Sabacc is being rebuilt on the game engine (swccg-guild/work#89): Test only until then.
+                // Sabacc (swccg-guild/work#89): a Beta on Test and Play, off with sabacc.enabled=false
                 if (!sabaccEnabled())
                     throw new HttpProcessingException(404);
                 _sabaccRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "sabacc".length()), request,

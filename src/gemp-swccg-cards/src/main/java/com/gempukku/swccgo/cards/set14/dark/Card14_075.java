@@ -18,6 +18,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.DrawsBattleDestinyIfUnableToOtherwiseUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfTurnEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -70,6 +72,16 @@ public class Card14_075 extends AbstractAlien {
                                 gameState.sendMessage("Result: Destiny 5 or higher");
                                 action.appendEffect(
                                         new ModifyPowerUntilEndOfTurnEffect(action, self, 4));
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                // Achievements only: Bok Askol drew 5 or more and is power +4 for the turn.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "bok-askol-warrior", self);
+                                            }
+                                        });
                             }
                             else {
                                 gameState.sendMessage("Result: No result");

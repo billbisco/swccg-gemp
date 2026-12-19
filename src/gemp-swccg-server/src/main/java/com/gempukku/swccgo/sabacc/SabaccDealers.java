@@ -27,6 +27,9 @@ public final class SabaccDealers {
         private final String _lair;
         private final String _lairTitle;
         private final List<String> _cards;
+        private double _housePays = 1.0;
+        private double _housePaysFair = 1.0;
+        private double _cheatRate;
 
         Dealer(String id, String name, String side, SabaccVariant variant, String art, String lair, String lairTitle, List<String> cards) {
             _id = id;
@@ -78,6 +81,22 @@ public final class SabaccDealers {
             return _lairTitle;
         }
 
+        /** What a punter's win pays per unit bet at this dealer's table (the house odds, tuned per dealer so each
+         *  table keeps a small house edge; see the "house" notes in dealer-decks.json). */
+        public double getHousePays() {
+            return _housePays;
+        }
+
+        /** The house odds at this dealer's table: with wild and clone cards, or with none ("no wild or clone cards"). */
+        public double getHousePays(boolean fairDecks) {
+            return fairDecks ? _housePaysFair : _housePays;
+        }
+
+        /** How often this dealer palms a better card when his hand is poor (Lando only); 0 for an honest dealer. */
+        public double getCheatRate() {
+            return _cheatRate;
+        }
+
         public List<String> getCards() {
             return _cards;
         }
@@ -125,6 +144,12 @@ public final class SabaccDealers {
                     cards.add((String) card);
                 Dealer dealer = new Dealer(deck.getString("id"), deck.getString("dealer"), deck.getString("side"),
                         SabaccVariant.forName(deck.getString("variant")), deck.getString("art"), deck.getString("lair"), deck.getString("lairTitle"), cards);
+                if (deck.containsKey("housePays"))
+                    dealer._housePays = deck.getDoubleValue("housePays");
+                if (deck.containsKey("housePaysFair"))
+                    dealer._housePaysFair = deck.getDoubleValue("housePaysFair");
+                if (deck.containsKey("cheatRate"))
+                    dealer._cheatRate = deck.getDoubleValue("cheatRate");
                 dealers.put(dealer.getId(), dealer);
             }
         } catch (IOException e) {
