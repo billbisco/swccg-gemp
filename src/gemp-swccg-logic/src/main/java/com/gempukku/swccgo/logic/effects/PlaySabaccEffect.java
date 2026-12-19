@@ -48,6 +48,7 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
     private boolean _sabaccInitiated;
     // Sabacc table mode (swccg-guild/work#89): no stakes cards change hands; the table settles the bet instead.
     private Consumer<SabaccHandResult> _tableHandListener;
+    private com.gempukku.swccgo.logic.sabacc.SabaccHandHook _tableHandHook;
     private String _handWinner;
     private List<SabaccShownCard> _shownPlayers;
     private List<SabaccShownCard> _shownOpponents;
@@ -139,7 +140,17 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
      * @return this effect
      */
     public PlaySabaccEffect atSabaccTable(Consumer<SabaccHandResult> handListener) {
+        return atSabaccTable(handListener, null);
+    }
+
+    /**
+     * As {@link #atSabaccTable(Consumer)}, with something the house does once both players have finished drawing.
+     * @param handHook called after drawing and before values are chosen and hands revealed, or null
+     * @return this effect
+     */
+    public PlaySabaccEffect atSabaccTable(Consumer<SabaccHandResult> handListener, com.gempukku.swccgo.logic.sabacc.SabaccHandHook handHook) {
         _tableHandListener = handListener;
+        _tableHandHook = handHook;
         return this;
     }
 
@@ -374,6 +385,10 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                         final SabaccState sabaccState = gameState.getSabaccState();
                         if (sabaccState.isSkipToEnd())
                             return;
+
+                        // At a sabacc table the house may act now that drawing is over (Lando's sleight of hand)
+                        if (_tableHandListener != null && _tableHandHook != null)
+                            _tableHandHook.afterDrawing(game, _playerId, _opponent);
 
                         final SubAction chooseCardValuesAction = new SubAction(subAction);
                         chooseCardValuesAction.appendEffect(

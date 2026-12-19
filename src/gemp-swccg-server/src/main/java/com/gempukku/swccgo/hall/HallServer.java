@@ -654,6 +654,13 @@ public class HallServer extends AbstractServer {
             throw new HallException("Choose a dealer for the sabacc table");
 
         SwccgDeck puntersDeck;
+        // For credits the punter plays the house's deck (the dealer's opposite number), so the house odds hold; a
+        // deck of one's own, or any library deck, is for fun only.
+        if (!forFun) {
+            if (deckName != null && !deckName.trim().isEmpty())
+                throw new HallException("Tables for credits use the house deck. Play for fun to bring your own deck.");
+            libraryDeck = null;
+        }
         if (deckName != null && !deckName.trim().isEmpty()) {
             puntersDeck = _swccgoServer.getParticipantDeck(player, deckName.trim());
             if (puntersDeck == null)
@@ -685,7 +692,11 @@ public class HallServer extends AbstractServer {
                     + (forFun ? " (for fun)" : " (credits)") + (fairDecks ? ", no wild or clone cards" : "");
             final com.gempukku.swccgo.sabacc.SabaccTableHost host = new com.gempukku.swccgo.sabacc.SabaccTableHost(bank, dealer);
             final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = new com.gempukku.swccgo.logic.sabacc.SabaccTable(
-                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair());
+                    dealerSeat, dealer.getVariant(), !fairDecks, 1, host, 0).withDealerCharacter(dealer.getName()).withLair(dealer.getLair())
+                    .withMaximumBet(com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET)
+                    .withHousePays(dealer.getHousePays(fairDecks));
+            if (dealer.getCheatRate() > 0)
+                sabaccTable.withHandHook(new com.gempukku.swccgo.sabacc.LandoSleight(dealer.getCheatRate(), System.nanoTime(), host));
             host.setTable(sabaccTable);
             String gameId = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
                     !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
@@ -696,6 +707,62 @@ public class HallServer extends AbstractServer {
                     });
             hallChanged();
             return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * The campaign hook of sabacc (swccg-guild/work#89 R8, for #98): opens an encounter table, where an enemy (one of
+     * the house's dealers) plays the player for each side's Stake card instead of a game of SWCCG. No money changes
+     * hands; draws are dealt again and the first hand someone wins decides it. The player borrows the house deck of
+     * the other side (the dealer's opposite number). {@code onResult} is told once, when the table closes; a result
+     * whose {@code deciding()} is null means no hand was won (the table could not be dealt).
+     *
+     * @param player        the campaign player
+     * @param dealerId      the enemy's dealer ("rkik", "lando-dark" ...)
+     * @param playersStake  the blueprint id of the player's Stake card
+     * @param enemysStake   the blueprint id of the enemy's Stake card
+     * @param isPrivate     true for no spectators
+     * @param onResult      the campaign's callback
+     * @return the game id
+     */
+    public String createSabaccEncounter(Player player, String dealerId, String playersStake, String enemysStake, boolean isPrivate,
+                                        java.util.function.Consumer<com.gempukku.swccgo.sabacc.SabaccEncounter.Result> onResult) throws HallException {
+        if (_shutdown || !_operational)
+            throw new HallException("Games may not be started right now.");
+        com.gempukku.swccgo.sabacc.SabaccDealers dealers = com.gempukku.swccgo.sabacc.SabaccDealers.get();
+        com.gempukku.swccgo.sabacc.SabaccDealers.Dealer dealer = dealers.byId(dealerId);
+        if (dealer == null)
+            throw new HallException("No sabacc dealer '" + dealerId + "'");
+        com.gempukku.swccgo.sabacc.SabaccDealers.Dealer borrowed = oppositeNumber(dealers, dealer);
+        final String dealerSeat = dealer.getSeatId();
+        final String[] gameIdHolder = new String[1];
+        final com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = com.gempukku.swccgo.sabacc.SabaccEncounter.table(
+                dealer, dealerSeat, player.getName(), playersStake, enemysStake, () -> gameIdHolder[0], onResult);
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            SwccgGameParticipant[] participants = new SwccgGameParticipant[]{
+                    new SwccgGameParticipant(player.getName(), borrowed.deck(borrowed.getName() + "'s sabacc deck")),
+                    new SwccgGameParticipant(dealerSeat, dealer.deck(dealer.getName() + "'s sabacc deck"))};
+            SwccgFormat format = _formatLibrary.getFormat("sabacc");
+            if (format == null)
+                format = _formatLibrary.getFormat("open");
+            String tableId = new SwccgUuid().generateNewTableId();
+            String tableDesc = dealer.getVariant().getName() + " Sabacc with " + dealer.getName() + " for the Stake";
+            gameIdHolder[0] = createGame(null, null, tableId, participants, null, format, "Sabacc", tableDesc,
+                    !isPrivate, true, true, true, false, 600, 60, isPrivate, dealerSeat, null, null, false,
+                    mediator -> {
+                        mediator.setSabaccTable(sabaccTable);
+                        Map<String, Object> info = com.alibaba.fastjson.JSON.parseObject(sabaccTableInfo(dealer, true, false, isPrivate));
+                        info.put("stakes", "stake");
+                        info.put("playersStake", playersStake);
+                        info.put("enemysStake", enemysStake);
+                        mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
+                    });
+            hallChanged();
+            return gameIdHolder[0];
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
@@ -723,6 +790,8 @@ public class HallServer extends AbstractServer {
         info.put("portrait", "images/sabacc/" + dealer.getArt());
         info.put("background", "images/sabacc/bg-" + room + "-" + ("DARK".equals(dealer.getSide()) ? "ds" : "ls") + ".png");
         info.put("stakes", forFun ? "points" : "credits");
+        info.put("housePays", dealer.getHousePays(fairDecks));
+        info.put("maxBet", com.gempukku.swccgo.logic.sabacc.SabaccTable.DEFAULT_MAXIMUM_BET);
         info.put("fairDecks", fairDecks);
         info.put("private", isPrivate);
         return com.alibaba.fastjson.JSON.toJSONString(info);

@@ -203,7 +203,9 @@ public class GameRecorder {
             }
 
             private void saveAchievements(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String tournament, String leagueType) {
-                if (_awardDAO == null || gameId <= 0 || mediator.isBotGame())
+                // Bot games give no achievements, except a sabacc table, where the punter's are kept (#1670)
+                com.gempukku.swccgo.logic.sabacc.SabaccTable sabaccTable = mediator.getSabaccTable();
+                if (_awardDAO == null || gameId <= 0 || (mediator.isBotGame() && sabaccTable == null))
                     return;
                 Integer winnerId = accountId(winnerName);
                 Integer loserId = accountId(loserName);
@@ -214,6 +216,12 @@ public class GameRecorder {
                         accounts.put(earned.playerId(), id);
                 }
                 try {
+                    if (sabaccTable != null) {
+                        String dealer = sabaccTable.getDealerPlayerId();
+                        Integer punterId = accountId(accountName(dealer.equals(winnerName) ? loserName : winnerName));
+                        _awardDAO.insertIgnore(AchievementGrants.decideForPlayer(punterId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
+                        return;
+                    }
                     _awardDAO.insertIgnore(AchievementGrants.decide(winnerId, loserId, tournament, leagueType, gameId, System.currentTimeMillis(), mediator.getEarnedAchievements(), accounts, AchievementCatalog.ids()));
                 } catch (RuntimeException ex) {
                     LOG.warn("Achievement awards were not saved for game {}", gameId, ex);

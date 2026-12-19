@@ -11,9 +11,7 @@ import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
  * The punter's money at a sabacc table (swccg-guild/work#89).
  *
  * <ul>
- *   <li><b>Credits:</b> the player's credits, the same money as the card store (stored as silver: 1 credit = 1 silver,
- *   100 credits = 1 gold). Each hand is
- *   paid or taken right away, as "Sabacc win" / "Sabacc loss".</li>
+ *   <li><b>Credits:</b> the player's credits, the same money as the card store. Each hand is paid or taken right away, as "Sabacc win" / "Sabacc loss".</li>
  *   <li><b>For fun:</b> 100 points for the sitting, kept only at the table; nothing is spent.</li>
  * </ul>
  * A loss is never more than the punter holds.
@@ -50,9 +48,9 @@ public class SabaccBank implements SabaccTableListener {
     }
 
     @Override
-    public int settle(int handNumber, int bet, SabaccHandResult result) {
+    public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
         int balance = balance(_player.getName());
-        int delta = bet * result.payoutMultiple(result.punter());
+        int delta = change;
         if (delta < -balance)
             delta = -balance;
         if (_forFun) {
