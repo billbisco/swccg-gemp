@@ -27,6 +27,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
 import java.util.Collection;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -100,6 +101,10 @@ public class Card6_016 extends AbstractAlien {
 
                                                             if (((totalDestiny != null ? totalDestiny : 0) + 3) > ability) {
                                                                 gameState.sendMessage("Result: Succeeded");
+                                                                // Achievements (report only): Ghoel's target may not use ability toward battle destiny.
+                                                                AchievementListener listener = game.getAchievementListener();
+                                                                if (listener != null)
+                                                                    listener.onCardFact(game, playerId, "ghoel", targetedCard);
                                                                 action.appendEffect(
                                                                         new MayNotUseAbilityTowardDrawingBattleDestinyUntilEndOfTurnEffect(action, targetedCard));
                                                             }

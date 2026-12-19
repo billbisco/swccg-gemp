@@ -534,6 +534,9 @@ public class SabaccTableTests {
         assertEquals(42, awards.get(0).playerId());
         assertEquals("lucky", awards.get(0).achievementId());
         assertTrue(com.gempukku.swccgo.achievements.AchievementGrants.decideForPlayer(null, null, null, 7, 1L, earned, Map.of(), Set.of("lucky")).isEmpty());
+        // A sabacc table is a Hall game, not an event: silver awards, no event key
+        assertNull(com.gempukku.swccgo.achievements.AchievementGrants.eventKey("Sabacc", null));
+        assertEquals(com.gempukku.swccgo.achievements.AchievementGrants.SILVER, com.gempukku.swccgo.achievements.AchievementGrants.metal("Sabacc", null));
     }
 
     private static int indexOf(JSONArray decks, String id) {
