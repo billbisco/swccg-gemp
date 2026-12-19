@@ -440,6 +440,9 @@ public class SwccgGameMediator {
     public void earnAchievement(String playerId, String achievementId, String detail) {
         if (playerId == null || achievementId == null || achievementId.isEmpty())
             return;
+        // A sabacc table gives only the sabacc achievements, and only to the punter (swccg-guild/work#1670)
+        if (!com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(getSabaccTable(), playerId, achievementId))
+            return;
         boolean alreadyThisGame = !_earnedKeys.add(playerId + "\0" + achievementId);
         _earnedAchievements.add(new EarnedAchievement(playerId, achievementId, detail));
         String leagueType = _league == null ? null : _league.getType();
