@@ -313,8 +313,7 @@ LeagueUI.prototype.show = function (body) {
             .text("Director tools");
         root.append($("<p></p>").append(tools));
     }
-    root.append(this.filterBar(body || {}));
-    root.append(this.gamesTable(body || {}));
+    root.append(this.leaguePanel(body || {}));
     this.container.empty().append(root);
 };
 
