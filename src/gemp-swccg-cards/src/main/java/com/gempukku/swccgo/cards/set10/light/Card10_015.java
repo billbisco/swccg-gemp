@@ -31,6 +31,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 /**
  * Set: Reflections II
@@ -108,6 +110,16 @@ public class Card10_015 extends AbstractCharacterDevice {
                                 // Perform result(s)
                                 action.appendEffect(
                                         new CancelDestinyEffect(action));
+                                // Report only (achievements): Obi-Wan's Journal canceled a weapon destiny.
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "obi-wans-journal-cancel", self);
+                                            }
+                                        });
                             }
                         }
                 );

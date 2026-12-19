@@ -29,6 +29,7 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * Set: Jabba's Palace
@@ -91,6 +92,10 @@ public class Card6_001 extends AbstractDroid {
                                         SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.captive, Filters.here(self)));
                                 if (!captives.isEmpty()) {
                                     PhysicalCard captive = GameUtils.getRandomCards(game, captives, 1).get(0);
+                                    // Report only (achievements): 8D8 is about to release this captive.
+                                    AchievementListener listener = game.getAchievementListener();
+                                    if (listener != null)
+                                        listener.onCardFact(game, playerId, "droid-release", captive);
                                     action.appendEffect(
                                             new ReleaseCaptiveEffect(action, captive));
                                 }
