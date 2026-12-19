@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set6.dark;
 
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
@@ -63,13 +65,15 @@ public class Card6_146 extends AbstractNormalEffect {
                         protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
                             if (Filters.Hidden_Weapons.accepts(game, selectedCard)) {
                                 action.appendEffect(
-                                        new TakeCardIntoHandFromLostPileEffect(action, playerId, selectedCard, false, false) {
+                                        new TakeCardIntoHandFromLostPileEffect(action, playerId, selectedCard, false, false));
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
                                             @Override
-                                            protected void cardTakenIntoHand(PhysicalCard card) {
+                                            protected void doPlayEffect(SwccgGame game) {
                                                 // Achievements (Fast On The Draw): report only.
                                                 AchievementListener listener = game.getAchievementListener();
-                                                if (listener != null)
-                                                    listener.onCardFact(game, playerId, "fast-on-the-draw", card);
+                                                if (listener != null && selectedCard.getZone() == Zone.HAND)
+                                                    listener.onCardFact(game, playerId, "fast-on-the-draw", selectedCard);
                                             }
                                         });
                             }
