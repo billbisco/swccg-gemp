@@ -908,7 +908,7 @@ public class LongRunningEventService {
                         RecordedBy.TD, "dropped", pairing.lightPlayerId());
                 repository.updatePairing(forfeited);
                 change(pairing, actor, "forfeit", snapshot(pairing), snapshot(forfeited),
-                        seatLabel(eventId, seatId) + " dropped: " + why);
+                        "Player dropped, opponent wins: " + why);
                 forfeits++;
             }
         }
@@ -916,7 +916,7 @@ public class LongRunningEventService {
         repository.updateParticipant(copySeat(current, current.playerId(), ParticipantStatus.WITHDRAWN,
                 System.currentTimeMillis(), notes));
         repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "withdraw",
-                seatLabel(eventId, seatId),
+                "{\"seat\":" + seatId + "}",
                 (mode == DropMode.OPPONENTS_WIN ? forfeits + " remaining games given to the opponents" : "seat held for a replacement")
                         + " (" + why + ")", seatId, why));
         reload();

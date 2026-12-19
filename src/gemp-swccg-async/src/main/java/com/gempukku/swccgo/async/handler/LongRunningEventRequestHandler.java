@@ -712,7 +712,8 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
                 }
             } else if ("deadline".equals(key)) {
                 try {
-                    value = day.format(new java.util.Date(Long.parseLong(value)));
+                    // A deadline is the end of Sunday, Eastern: show that Sunday, as the pages do.
+                    value = day.format(new java.util.Date(Long.parseLong(value) - 12L * 60 * 60 * 1000));
                 } catch (NumberFormatException ignored) {
                     // Leave as written.
                 }
