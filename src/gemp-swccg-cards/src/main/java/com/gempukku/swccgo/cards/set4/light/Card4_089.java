@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set4.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -66,6 +68,16 @@ public class Card4_089 extends AbstractSite {
                 // Perform result(s)
                 action.appendEffect(
                         new ReduceAttritionEffect(action, playerOnLightSideOfLocation, 2));
+                // Achievements (report only): Yoda at his hut reduced attrition against this player at another location.
+                action.appendEffect(
+                        new PassthruEffect(action) {
+                            @Override
+                            protected void doPlayEffect(SwccgGame game) {
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerOnLightSideOfLocation, "yodas-hut-attrition", self);
+                            }
+                        });
                 return Collections.singletonList(action);
             }
         }
