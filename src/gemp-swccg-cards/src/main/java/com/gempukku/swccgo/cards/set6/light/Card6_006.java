@@ -21,6 +21,9 @@ import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.ExchangeCardInHandWithCardInLostPileEffect;
 
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -79,9 +82,33 @@ public class Card6_006 extends AbstractAlien {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));
+            // Achievements only: the weapons and devices in the Lost Pile before the exchange, so the one taken can be reported.
+            final List<PhysicalCard> salvageable = new LinkedList<PhysicalCard>();
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            if (game.getAchievementListener() != null)
+                                salvageable.addAll(Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.or(Filters.weapon, Filters.device)));
+                        }
+                    });
             // Perform result(s)
             action.appendEffect(
                     new ExchangeCardInHandWithCardInLostPileEffect(action, playerId, Filters.any, Filters.or(Filters.weapon, Filters.device)));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements only: Baragwin took a weapon or device from the Lost Pile into hand.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener == null)
+                                return;
+                            for (PhysicalCard card : salvageable) {
+                                if (card.getZone() == Zone.HAND && playerId.equals(card.getZoneOwner()))
+                                    listener.onCardFact(game, playerId, "baragwin-exchange", card);
+                            }
+                        }
+                    });
             actions.add(action);
         }
 
