@@ -48,14 +48,6 @@
     "side": "Dark Side"
   },
   {
-    "id": "put-captain-solo-in-the-cargo-hold",
-    "name": "Put Captain Solo In The Cargo Hold",
-    "description": "Your character aboard your Slave I escorts a captive.",
-    "points": 3,
-    "group": "Ships and places",
-    "side": "Dark Side"
-  },
-  {
     "id": "restricted-jamming-technology",
     "name": "Restricted Jamming Technology",
     "description": "Your Slave I deploys with its pilot as a 'react'.",

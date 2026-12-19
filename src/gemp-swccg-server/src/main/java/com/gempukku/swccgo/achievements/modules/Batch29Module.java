@@ -16,7 +16,6 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
 import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
 import com.gempukku.swccgo.logic.timing.results.BattleResultDeterminedResult;
-import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
@@ -40,7 +39,6 @@ public final class Batch29Module implements AchievementListener {
     public static final String ESCORT_FRIGATE = "escort-frigate";
     public static final String ON_A_DIPLOMATIC_MISSION = "on-a-diplomatic-mission";
     public static final String DARK_FORCE = "dark-force";
-    public static final String PUT_CAPTAIN_SOLO_IN_THE_CARGO_HOLD = "put-captain-solo-in-the-cargo-hold";
     public static final String RESTRICTED_JAMMING_TECHNOLOGY = "restricted-jamming-technology";
     public static final String UNDERWORLD_CHANNELS = "underworld-channels";
     public static final String ACROSS_THE_DUNE_SEA = "across-the-dune-sea";
@@ -100,8 +98,6 @@ public final class Batch29Module implements AchievementListener {
             checkLukeBonus(game);
         else if (result instanceof LostForceResult lost)
             onLostForce(lost);
-        else if (result instanceof CaptureCharacterResult captured)
-            onCaptured(game, captured);
         else if (result instanceof MovedResult moved)
             onMoved(game, moved);
     }
@@ -160,12 +156,9 @@ public final class Batch29Module implements AchievementListener {
         if (Filters.starship.accepts(game, card)) {
             checkStarshipClasses(game, card);
             checkBlackSquadron(game, card);
-            checkSlaveI(game, card);
         }
-        else if (card.getAttachedTo() != null) {
+        else if (card.getAttachedTo() != null)
             checkBlackSquadron(game, card.getAttachedTo());
-            checkEscortAboard(game, card);
-        }
     }
 
     /** Two Halves: 3 different combo cards (a title joining two cards with "&amp;") played or deployed in one game. */
@@ -269,7 +262,7 @@ public final class Batch29Module implements AchievementListener {
         return models != null && models.contains(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER);
     }
 
-    // ---- Slave I and captives ----------------------------------------------------------------------------------
+    // ---- Moves (Dark Force, Black Squadron) ----------------------------------------------------------------------------------
 
     private void onMoved(SwccgGame game, MovedResult moved) {
         Collection<PhysicalCard> cards = moved.getMovedCards();
@@ -278,40 +271,11 @@ public final class Batch29Module implements AchievementListener {
         for (PhysicalCard card : cards) {
             if (card == null || card.getBlueprint() == null)
                 continue;
-            if (Filters.starship.accepts(game, card)) {
-                checkSlaveI(game, card);
-                if (isDreadnaught(card))
-                    checkStarshipClasses(game, card);
-            }
-            else if (card.getAttachedTo() != null) {
-                checkEscortAboard(game, card);
+            if (Filters.starship.accepts(game, card) && isDreadnaught(card))
+                checkStarshipClasses(game, card);
+            else if (card.getAttachedTo() != null)
                 checkBlackSquadron(game, card.getAttachedTo());
-            }
         }
-    }
-
-    private void onCaptured(SwccgGame game, CaptureCharacterResult captured) {
-        PhysicalCard escort = captured.getSeizedBy();
-        if (escort != null)
-            checkEscortAboard(game, escort);
-    }
-
-    /** Put Captain Solo In The Cargo Hold: one of the ship's own characters aboard it is escorting a captive. */
-    private void checkSlaveI(SwccgGame game, PhysicalCard ship) {
-        if (ship.getOwner() == null || !Filters.Slave_I.accepts(game, ship))
-            return;
-        for (PhysicalCard aboard : ship.getCardsAttached())
-            checkEscortAboard(game, aboard);
-    }
-
-    private void checkEscortAboard(SwccgGame game, PhysicalCard character) {
-        PhysicalCard ship = character.getAttachedTo();
-        String owner = character.getOwner();
-        if (ship == null || owner == null || !owner.equals(ship.getOwner()) || character.isCaptive()
-                || character.getCardsEscorting().isEmpty() || !Filters.character.accepts(game, character)
-                || !Filters.Slave_I.accepts(game, ship))
-            return;
-        give(owner, PUT_CAPTAIN_SOLO_IN_THE_CARGO_HOLD);
     }
 
     // ---- Battles -----------------------------------------------------------------------------------------------
