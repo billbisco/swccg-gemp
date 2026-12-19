@@ -703,6 +703,9 @@ public class HallServer extends AbstractServer {
                     mediator -> {
                         mediator.setSabaccTable(sabaccTable);
                         mediator.setSabaccTableInfo(sabaccTableInfo(dealer, forFun, fairDecks, isPrivate));
+                        // Game history and replay like a casual game (no bot statistics), so the punter's sabacc
+                        // achievements are saved (swccg-guild/work#1670)
+                        _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
                         AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
                     });
             hallChanged();
@@ -759,6 +762,7 @@ public class HallServer extends AbstractServer {
                         info.put("playersStake", playersStake);
                         info.put("enemysStake", enemysStake);
                         mediator.setSabaccTableInfo(com.alibaba.fastjson.JSON.toJSONString(info));
+                        _swccgoServer.recordGame(mediator, "Sabacc", Collections.<String, String>emptyMap());
                         AiRegistry.register(mediator.getGameId(), dealerSeat, new com.gempukku.swccgo.ai.sabacc.SabaccAi());
                     });
             hallChanged();
