@@ -30,6 +30,7 @@ import com.gempukku.swccgo.logic.modifiers.PilotCapacityModifier;
 import com.gempukku.swccgo.logic.modifiers.RemovePermanentPilotsModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -93,6 +94,10 @@ public class Card2_118 extends AbstractNormalEffect {
                                 gameState.sendMessage("Result: Succeeded");
                                 final int numPermanentPilots = game.getModifiersQuerying().getPermanentPilotsAboard(game.getGameState(), starship).size();
                                 self.setWhileInPlayData(new WhileInPlayData((float) numPermanentPilots));
+                                // Report only (achievements): this Effect just removed the starfighter's permanent pilots.
+                                AchievementListener listener = game.getAchievementListener();
+                                if (listener != null)
+                                    listener.onCardFact(game, playerId, "permanent-pilots-removed", starship);
                             }
                             else {
                                 gameState.sendMessage("Result: Failed");
