@@ -2400,3 +2400,7 @@ td.gemp-table-empty {
 .game-options-save button { font-size: 85%; padding: 2px 8px; cursor: pointer; }
 .game-options-save-note { margin-left: 0; }
 .game-option-locked { opacity: 0.85; font-style: italic; }
+
+/* Sabacc is a Beta (swccg-guild/work#1641) */
+.sabacc-beta-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 9px; vertical-align: middle;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1a1208; background: #b388ff; }

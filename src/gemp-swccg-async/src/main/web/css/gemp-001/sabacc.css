@@ -53,6 +53,8 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 
 /* heads-up */
 .sb-hud { position: absolute; left: 28px; top: 22px; }
+.sb-beta { display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: 9px; vertical-align: middle;
+    font: 700 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1208; background: #b388ff; }
 .sb-game { margin: 0; font: 700 26px Cinzel, serif; color: #e2b15a; text-shadow: 0 2px 8px #000; }
 .sb-place { font: 500 14px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 6px #000; max-width: 380px; }
 .sb-top-buttons { position: absolute; right: 28px; top: 24px; display: flex; gap: 10px; z-index: 5; }

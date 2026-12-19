@@ -185,7 +185,7 @@ var SabaccTablePage = (function () {
         if (t.portrait)
             this.$(".sb-portrait").attr("src", t.portrait).attr("alt", t.dealer || "");
         this.$(".sb-name").text(t.dealer || "The dealer");
-        this.$(".sb-game").text((t.variant || "") + " Sabacc");
+        this.$(".sb-game").text((t.variant || "") + " Sabacc").append($("<span class='sb-beta'></span>").text("Beta"));
         var place = t.lair || "";
         if (t.stakes === "credits")
             place += (place ? " · " : "") + "Stakes: credits";
