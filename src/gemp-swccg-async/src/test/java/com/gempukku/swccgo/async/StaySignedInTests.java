@@ -64,9 +64,11 @@ public class StaySignedInTests {
                 "com", "gempukku", "swccgo", "game", "SwccgoServer.java"));
         assertTrue(!games.contains(", false, 30, allowedUsers"));
         assertTrue(games.contains(", false, 90, allowedUsers"));
-        assertTrue(games.contains("1000 * 60 * 3"));
         assertTrue(games.contains("_timeToGameDeath = 1000 * 60 * 5"));
         assertTrue(games.contains("_timeToGameDeathWarning = 1000 * 60 * 4"));
+        String mediator = read(Paths.get("..", "gemp-swccg-server", "src", "main", "java",
+                "com", "gempukku", "swccgo", "game", "SwccgGameMediator.java"));
+        assertTrue(mediator.contains("1000 * 60 * 3"), "an empty table still cancels after 3 minutes");
     }
 
     @Test
