@@ -5,7 +5,7 @@ Mon Calamari, Twi'lek, Gran, Klatooinian, H'nemthe, Toydarian (Watto), Quarren, 
 Morseerian, Talz, with Bill's 19 Dec review applied (Ryll Spice removed; Embezzlement, Muftak And Kabe changed; Jabba's
 Majordomo and Resistance Fighters added). 21 achiever rows; every row's Inverse column is "none", so no inverse rows.
 Catalog rows: `src/gemp-swccg-server/src/main/resources/achievements/catalog-b25.json` (group People). Detection:
-`com.gempukku.swccgo.achievements.modules.Batch25Module`. Tests: `achievements/b25/` (75 tests, all real-card games;
+`com.gempukku.swccgo.achievements.modules.Batch25Module`. Tests: `achievements/b25/` (77 tests, all real-card games;
 `achaudit.py`: every row meets standard). Every row is earned at most once per player per game.
 
 Board (count) rows are checked only when one of the player's characters is deployed (`PlayCardResult`), for that
