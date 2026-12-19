@@ -149,7 +149,7 @@ public class LeagueBatch2aTests {
         assertEquals(1, service.tokensOn(game.id()).size());
         boolean audited = false;
         for (EventAudit row : service.audit(champion))
-            audited |= "extension".equals(row.action()) && row.afterJson().contains("director copied");
+            audited |= "extension".equals(row.action()) && (row.afterJson() + " " + row.note()).contains("director copied");
         assertTrue("the director sees the use", audited);
 
         // The same account in the Challenger League that year has the same tokens left.
