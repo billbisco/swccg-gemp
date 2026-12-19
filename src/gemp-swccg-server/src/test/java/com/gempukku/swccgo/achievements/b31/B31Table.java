@@ -15,7 +15,12 @@ final class B31Table {
     }
 
     static VirtualTableScenario open(HashMap<String, String> light, HashMap<String, String> dark) {
-        return new VirtualTableScenario(light, dark, 20, 20,
+        return open(light, dark, 20);
+    }
+
+    /** As {@link #open(HashMap, HashMap)}, with {@code fillers} filler cards a side (more Force to spend). */
+    static VirtualTableScenario open(HashMap<String, String> light, HashMap<String, String> dark, int fillers) {
+        return new VirtualTableScenario(light, dark, fillers, fillers,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
