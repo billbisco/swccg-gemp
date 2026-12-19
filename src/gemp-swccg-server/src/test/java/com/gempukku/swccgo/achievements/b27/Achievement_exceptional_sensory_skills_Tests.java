@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -53,7 +54,13 @@ public class Achievement_exceptional_sensory_skills_Tests {
 
     @Test
     public void ExceptionalSensorySkillsCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Exceptional Sensory Skills", "Your Plo Koon at the Jedi Council Chamber cancels a battle or weapon destiny and causes a re-draw.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Exceptional Sensory Skills", row.name());
+        assertEquals("Your Plo Koon at the Jedi Council Chamber cancels a battle or weapon destiny and causes a re-draw.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

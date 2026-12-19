@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -47,7 +48,13 @@ public class Achievement_wolf_pack_Tests {
 
     @Test
     public void WolfPackCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Wolf Pack", "You have 3 or more Shistavanen on table.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Wolf Pack", row.name());
+        assertEquals("You have 3 or more Shistavanen on table.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

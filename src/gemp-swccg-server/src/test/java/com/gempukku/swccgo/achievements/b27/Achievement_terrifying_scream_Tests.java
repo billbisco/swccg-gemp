@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -41,7 +42,13 @@ public class Achievement_terrifying_scream_Tests {
 
     @Test
     public void TerrifyingScreamCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Terrifying Scream", "Your Makurth 'screams' in a battle, adding a destiny to your total power.", 1, "People", "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Terrifying Scream", row.name());
+        assertEquals("Your Makurth 'screams' in a battle, adding a destiny to your total power.", row.description());
+        assertEquals(1, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

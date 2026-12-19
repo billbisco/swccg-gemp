@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -56,7 +57,13 @@ public class Achievement_often_tries_to_lick_passersby_Tests {
 
     @Test
     public void OftenTriesToLickPassersbyCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Often Tries To Lick Passersby", "Your Ghoel stops an opponent's character from applying ability toward drawing battle destiny.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Often Tries To Lick Passersby", row.name());
+        assertEquals("Your Ghoel stops an opponent's character from applying ability toward drawing battle destiny.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

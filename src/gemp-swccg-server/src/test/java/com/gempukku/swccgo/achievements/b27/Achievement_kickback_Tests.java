@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -53,7 +54,13 @@ public class Achievement_kickback_Tests {
 
     @Test
     public void KickbackCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Kickback", "Your Advosze activates 1 Force as a 'kickback' when you deploy a weapon or device from hand to his location.", 1, "People", "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Kickback", row.name());
+        assertEquals("Your Advosze activates 1 Force as a 'kickback' when you deploy a weapon or device from hand to his location.", row.description());
+        assertEquals(1, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

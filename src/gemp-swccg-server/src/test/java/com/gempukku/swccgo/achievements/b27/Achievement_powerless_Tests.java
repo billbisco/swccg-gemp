@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -67,7 +68,13 @@ public class Achievement_powerless_Tests {
 
     @Test
     public void PowerlessCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Powerless", "You reduce an opponent's total power at a location to 0.", 3, "Battle", "Generic");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Powerless", row.name());
+        assertEquals("You reduce an opponent's total power at a location to 0.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("Battle", row.group());
+        assertEquals("Generic", row.side());
     }
 
     /** Light's Obi-Wan battles Vader (and {@code others}) at the Marketplace and plays Glancing Blow on Vader. */

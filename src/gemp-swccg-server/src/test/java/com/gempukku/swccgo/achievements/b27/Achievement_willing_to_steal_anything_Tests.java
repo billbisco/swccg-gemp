@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.AchievementRecorder;
@@ -44,7 +45,13 @@ public class Achievement_willing_to_steal_anything_Tests {
 
     @Test
     public void WillingToStealAnythingCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Willing To Steal Anything", "Your Reegesk takes a vehicle, droid, weapon or device from an opponent's Lost Pile or Crash Site Memorial into your hand.", 3, "People", "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Willing To Steal Anything", row.name());
+        assertEquals("Your Reegesk takes a vehicle, droid, weapon or device from an opponent's Lost Pile or Crash Site Memorial into your hand.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

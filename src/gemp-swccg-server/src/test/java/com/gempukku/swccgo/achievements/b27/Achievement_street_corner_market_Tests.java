@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.AchievementRecorder;
@@ -54,7 +55,13 @@ public class Achievement_street_corner_market_Tests {
 
     @Test
     public void StreetCornerMarketCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Street-Corner Market", "Your Gragra makes an opponent use 2 Force or return their just-deployed card to hand.", 3, "People", "Dark Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Street-Corner Market", row.name());
+        assertEquals("Your Gragra makes an opponent use 2 Force or return their just-deployed card to hand.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Dark Side", row.side());
     }
 
     @Test

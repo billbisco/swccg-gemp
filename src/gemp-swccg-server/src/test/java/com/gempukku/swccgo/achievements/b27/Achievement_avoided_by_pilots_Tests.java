@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.AchievementRecorder;
@@ -65,7 +66,13 @@ public class Achievement_avoided_by_pilots_Tests {
 
     @Test
     public void AvoidedByPilotsCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Avoided By Pilots", "An opponent forfeits a pilot from a site where your Sic-Six or Lobel is.", 3, "People", "Generic");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Avoided By Pilots", row.name());
+        assertEquals("An opponent forfeits a pilot from a site where your Sic-Six or Lobel is.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Generic", row.side());
     }
 
     @Test

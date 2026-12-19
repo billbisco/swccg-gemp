@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -52,7 +53,13 @@ public class Achievement_wings_of_jandoon_Tests {
 
     @Test
     public void WingsOfJandoonCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Wings Of Jandoon", "Your Tzizvvt 'flies' two sites in one move.", 1, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Wings Of Jandoon", row.name());
+        assertEquals("Your Tzizvvt 'flies' two sites in one move.", row.description());
+        assertEquals(1, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

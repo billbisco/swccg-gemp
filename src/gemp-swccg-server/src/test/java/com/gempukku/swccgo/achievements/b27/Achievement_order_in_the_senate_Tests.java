@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -58,7 +59,13 @@ public class Achievement_order_in_the_senate_Tests {
 
     @Test
     public void OrderInTheSenateCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Order In The Senate", "Your Mas Amedda, while with Valorum, makes an opponent lose 2 Force.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Order In The Senate", row.name());
+        assertEquals("Your Mas Amedda, while with Valorum, makes an opponent lose 2 Force.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

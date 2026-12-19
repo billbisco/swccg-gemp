@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -52,7 +53,13 @@ public class Achievement_hes_the_brains_sweetheart_Tests {
 
     @Test
     public void HesTheBrainsSweetheartCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "He's The Brains, Sweetheart", "Your Brainiac is power 4 or more in a battle.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("He's The Brains, Sweetheart", row.name());
+        assertEquals("Your Brainiac is power 4 or more in a battle.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test

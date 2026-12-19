@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.b27;
 
+import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -49,7 +50,13 @@ public class Achievement_curiosity_in_other_aliens_Tests {
 
     @Test
     public void CuriosityInOtherAliensCatalogRowIsCorrect() {
-        B27Table.assertRow(ID, "Curiosity In Other Aliens", "You have Melas present at a location with 3 or more of your other aliens.", 3, "People", "Light Side");
+        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+
+        assertEquals("Curiosity In Other Aliens", row.name());
+        assertEquals("You have Melas present at a location with 3 or more of your other aliens.", row.description());
+        assertEquals(3, row.points());
+        assertEquals("People", row.group());
+        assertEquals("Light Side", row.side());
     }
 
     @Test
