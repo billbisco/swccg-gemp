@@ -102,7 +102,7 @@ var ChampionshipUI = Class.extend({
         var standings = $("<table class='standings'><tr><th>Player</th><th>Wins</th><th>Losses</th><th>Extensions left</th></tr></table>");
         $.each(body.standings || [], function (i, row) {
             standings.append($("<tr></tr>")
-                .append($("<td></td>").text(row.player + (row.withdrawn ? " (withdrawn)" : "")))
+                .append($("<td></td>").text(row.player + (row.seatOpen ? " (dropped · seat open)" : row.withdrawn ? " (withdrawn)" : "")))
                 .append($("<td></td>").text(row.wins))
                 .append($("<td></td>").text(row.losses))
                 .append($("<td></td>").text(row.extensions)));
@@ -148,6 +148,16 @@ var ChampionshipUI = Class.extend({
             }
             if (game.tableOpen)
                 cell.append("Table open ");
+            if (yours && game.state === "PUBLISHED" && !game.seatOpen && game.tokenWeek
+                    && body.yourTokens > 0 && new Date().getTime() <= game.closes) {
+                var token = $("<button type='button'></button>").text("Use a token (+1 week, " + body.yourTokens + " left)");
+                token.bind("click", function () {
+                    if (window.confirm("Use one of your " + body.yourTokens + " tokens to move this game's deadline a week?"))
+                        that.direct({action: "token", pairingId: game.id}, note);
+                });
+                cell.append(token).append(" ");
+            }
+            cell.append(LeaguePages.gameNotes(game));
             if (body.director && game.state !== "VOID")
                 cell.append(that.directorGame(game));
             row.append(cell);
@@ -181,10 +191,7 @@ var ChampionshipUI = Class.extend({
             that.direct({action: "seat", outgoing: outgoing.val(), incoming: incoming.val(), challengerId: challenger.val()}, note);
         });
         panel.append(outgoing).append(incoming).append(challenger).append(give).append(" ");
-        var dropName = $("<input type='text' size='12' placeholder='Drop player'>");
-        var drop = $("<button type='button'>Drop</button>");
-        drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
-        panel.append(dropName).append(drop);
+        panel.append(LeaguePages.dropControls(function (fields, n) { that.direct(fields, n); }, note));
         if (body.league === "Challenger League") {
             var addName = $("<input type='text' size='16' placeholder='Add a player'>");
             var add = $("<button type='button'>Add to Challenger</button>");

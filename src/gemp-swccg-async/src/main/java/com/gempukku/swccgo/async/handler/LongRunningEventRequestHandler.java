@@ -112,6 +112,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("losses", seed.losses());
             row.put("extensions", _events.extensionsLeft(eventId, seed.playerId()));
             row.put("withdrawn", standing != null && standing.status() == com.gempukku.swccgo.lrevent.ParticipantStatus.WITHDRAWN);
+            row.put("seatOpen", _events.isHeld(eventId, seed.playerId()));
             standings.add(row);
         }
         body.put("standings", standings);
@@ -138,6 +139,15 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("winner", pairing.winnerId() == null ? "" : seatName(eventId, pairing.winnerId(), names));
             row.put("week20", "week-20".equals(pairing.reason()));
             row.put("tableOpen", LongRunningEventService.TABLE_OPEN.equals(pairing.gameId()));
+            boolean seatOpen = pairing.state() == com.gempukku.swccgo.lrevent.PairingState.PUBLISHED
+                    && (_events.isHeld(eventId, pairing.playerA()) || _events.isHeld(eventId, pairing.playerB()));
+            row.put("seatOpen", seatOpen);
+            List<String> tokenUses = new ArrayList<>();
+            for (com.gempukku.swccgo.lrevent.ExtensionToken token : _events.tokensOn(pairing.id()))
+                tokenUses.add(seatName(eventId, token.seatId(), names));
+            row.put("tokens", tokenUses);
+            row.put("tokenWeek", leg != null && pairing.windowStart() + PlayWindow.WEEK_MS <= leg.windowEnd()
+                    && pairing.windowEnd() + PlayWindow.WEEK_MS <= leg.windowEnd());
             StoredLeagueGame finished = stored(pairing.gameId());
             row.put("aReplay", replayFor(sideA, finished));
             row.put("bReplay", replayFor(sideB, finished));
@@ -153,6 +163,13 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             players.add(row);
         }
         body.put("players", players);
+        Integer yourTokens = null;
+        if (viewer != null) {
+            Integer yourSeat = _events.seatOf(eventId, viewer.getId());
+            if (yourSeat != null)
+                yourTokens = _events.extensionsLeft(eventId, yourSeat);
+        }
+        body.put("yourTokens", yourTokens);
         body.put("roster", roster(eventId, names, viewer != null && _events.isDirector(eventId, viewer.getName())));
         String requested = query(request, "player");
         Integer filterSeat = null;
@@ -209,7 +226,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             LongRunningEvent event = _events.event(eventId);
             if (event == null)
                 throw new HttpProcessingException(404);
-            boolean ownFormat = "join".equals(action) || "leave".equals(action);
+            boolean ownFormat = "join".equals(action) || "leave".equals(action) || "token".equals(action);
             if (!ownFormat && !_events.isDirector(eventId, actor.getName()))
                 throw new HttpProcessingException(403);
             try {
@@ -303,7 +320,30 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             _events.recordResult(pairingId, seatId(eventId, text(post, "winner")), state,
                     com.gempukku.swccgo.lrevent.RecordedBy.TD, actor.getName());
         } else if ("withdraw".equals(action)) {
-            _events.withdraw(eventId, seatId(eventId, text(post, "player")), actor.getName(), text(post, "reason"));
+            String mode = text(post, "mode");
+            if (mode == null || mode.isBlank())
+                throw new IllegalArgumentException("Choose what happens to the remaining games");
+            _events.withdraw(eventId, seatId(eventId, text(post, "player")), actor.getName(), text(post, "reason"),
+                    "wins".equals(mode) ? LongRunningEventService.DropMode.OPPONENTS_WIN
+                            : LongRunningEventService.DropMode.HOLD_FOR_REPLACEMENT);
+        } else if ("token".equals(action)) {
+            _events.useExtension(pairingId, actor.getId(), System.currentTimeMillis());
+        } else if ("reinstate".equals(action)) {
+            _events.reinstate(eventId, integer(getFormParameterSafely(post, "seatId")), actor.getName());
+        } else if ("claim-seat".equals(action)) {
+            int seatId = integer(getFormParameterSafely(post, "seatId"));
+            String accountName = text(post, "account");
+            String placeholder = text(post, "placeholder");
+            String fromName = seatName(eventId, seatId, names(eventId));
+            if (accountName != null && !accountName.isBlank()) {
+                Player account = _playerDao.getPlayer(accountName.trim());
+                if (account == null)
+                    throw new IllegalArgumentException("No GEMP account is called " + accountName.trim());
+                _events.claimSeat(eventId, seatId, account.getId(), null, actor.getName(), fromName, account.getName(), text(post, "note"));
+            } else {
+                _events.claimSeat(eventId, seatId, null, placeholder, actor.getName(), fromName,
+                        placeholder == null ? "" : placeholder.trim(), text(post, "note"));
+            }
         }
         else if ("seat".equals(action))
             _events.takeChampionshipSeat(eventId, integer(getFormParameterSafely(post, "challengerId")),
@@ -596,6 +636,7 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             row.put("account", participant.playerId() == null ? null : names.get(participant.playerId()));
             row.put("placeholder", participant.playerId() == null);
             row.put("withdrawn", participant.status() == com.gempukku.swccgo.lrevent.ParticipantStatus.WITHDRAWN);
+            row.put("held", _events.isHeld(eventId, participant.id()));
             int[] record = records.getOrDefault(participant.id(), new int[2]);
             row.put("wins", record[0]);
             row.put("losses", record[1]);
