@@ -33,6 +33,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 
 /**
  * Set: Jabba's Palace
@@ -94,6 +95,10 @@ public class Card6_049 extends AbstractCharacterDevice {
                                             // This needs to be done in case the target(s) were changed during the responses.
                                             PhysicalCard finalCaptive = targetingAction.getPrimaryTargetCard(targetGroupId);
 
+                                            // Report only (achievements): Arc Welder is about to release this captive.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "droid-release", finalCaptive);
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ReleaseCaptiveEffect(action, finalCaptive));
