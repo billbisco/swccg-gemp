@@ -4,6 +4,7 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 
 import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 
 import java.io.File;
@@ -14,6 +15,9 @@ import java.util.Map;
 import static io.netty.handler.codec.http.HttpHeaderNames.IF_NONE_MATCH;
 
 public class WebRequestHandler implements UriRequestHandler {
+    /** The new Angular front end's folder (swccg-guild/work#1460), served at /gemp-swccg/ng/. */
+    private static final String ANGULAR_APP = "ng";
+
     private String _root;
     private String _uniqueEtag;
 
@@ -26,6 +30,8 @@ public class WebRequestHandler implements UriRequestHandler {
 
         if ("".equals(uri))
             uri = "index.html";
+
+        boolean angularRoute = isAngularRoute(uri, request);
 
         uri = uri.replace('/', File.separatorChar);
 
@@ -42,6 +48,12 @@ public class WebRequestHandler implements UriRequestHandler {
             return;
         }
 
+        // The Angular app's routes (e.g. /gemp-swccg/ng/formats) are not files: they all serve ng/index.html and the
+        // app's router picks the page (ported from PlayersCouncil/gemp-lotr PR #1124, WebRequestHandler). Its folder
+        // itself (ng/) serves the same index.html.
+        if (angularRoute && (!file.exists() || file.isDirectory()))
+            file = new File(_root + ANGULAR_APP + File.separator + "index.html");
+
         if (!file.exists()) {
             responseWriter.writeError(404);
             return;
@@ -55,6 +67,14 @@ public class WebRequestHandler implements UriRequestHandler {
         }
 
         responseWriter.writeFile(file, Collections.singletonMap(HttpHeaderNames.ETAG.toString(), etag));
+    }
+
+    /** A GET under ng/ whose last path segment has no extension: a page of the app, not a missing asset. */
+    static boolean isAngularRoute(String uri, HttpRequest request) {
+        if (request.method() != HttpMethod.GET || !(uri.equals(ANGULAR_APP) || uri.startsWith(ANGULAR_APP + "/")))
+            return false;
+        String lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+        return !lastSegment.contains(".");
     }
 
     private boolean clientHasCurrentVersion(HttpRequest request, String etag) {
