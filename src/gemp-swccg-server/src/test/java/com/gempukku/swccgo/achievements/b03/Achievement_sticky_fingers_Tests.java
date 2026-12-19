@@ -13,12 +13,14 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Sticky Fingers (sticky-fingers), People, 3 points, Light Side.
- * Catalog wording: "Your Kabe or your Chadra-Fan 'steals' an opponent's weapon or device."
+ * Catalog wording: "Your Kabe, your Chadra-Fan or your Retractable Arm 'steals' an opponent's weapon or device."
  * <p>
  * Kabe (Premiere), in Light's control phase: target an opponent's weapon or device at the same site, draw destiny; if
  * destiny &lt; the target's destiny, Kabe 'steals' it. Chadra-Fan (Jabba's Palace), in Light's control phase: glance at
- * a random card in the opponent's hand; if it is a character weapon, may 'steal' it into hand. The weapon is Dark's
- * Blaster Rifle (destiny 3).
+ * a random card in the opponent's hand; if it is a character weapon, may 'steal' it into hand. Retractable Arm
+ * (Dagobah), deployed on an R-unit droid (here R2-X2 (Artoo-Extoo), Premiere), once in Light's control phase: use 1 Force
+ * to target a weapon or device present, draw destiny; if destiny &gt; 2, the target is 'stolen' onto the droid. The
+ * weapon is Dark's Blaster Rifle (destiny 3).
  */
 public class Achievement_sticky_fingers_Tests {
     private static final String ID = "sticky-fingers";
@@ -28,6 +30,8 @@ public class Achievement_sticky_fingers_Tests {
                 new HashMap<>() {{
                     put("kabe", "1_014");
                     put("chadrafan", "6_009");
+                    put("artoo", "1_024");
+                    put("arm", "4_015");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
@@ -40,7 +44,8 @@ public class Achievement_sticky_fingers_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Sticky Fingers", row.name());
-        assertEquals("Your Kabe or your Chadra-Fan 'steals' an opponent's weapon or device.", row.description());
+        assertEquals("Your Kabe, your Chadra-Fan or your Retractable Arm 'steals' an opponent's weapon or device.",
+                row.description());
         assertEquals(3, row.points());
         assertEquals("People", row.group());
         assertEquals("Light Side", row.side());
@@ -125,6 +130,53 @@ public class Achievement_sticky_fingers_Tests {
         scn.LSChooseNo();
         scn.PassAllResponses();
         assertTrue(scn.GetDSHand().contains(scn.GetDSCard("rifle")));
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    /**
+     * R2-X2 carrying Retractable Arm and the Stormtrooper with its Blaster Rifle at the Marketplace; in Light's control
+     * phase the Arm targets the rifle (1 Force) and draws destiny.
+     */
+    private static void armTriesToSteal(VirtualTableScenario scn, int destiny) {
+        var site = B03Table.marketplace(scn);
+        var artoo = scn.GetLSCard("artoo");
+        var arm = scn.GetLSCard("arm");
+        var rifle = scn.GetDSCard("rifle");
+        scn.MoveCardsToLocation(site, artoo, scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(artoo, arm);
+        scn.AttachCardsTo(scn.GetDSCard("trooper"), rifle);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSActivateForceCheat(2);
+        scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(arm, "Steal");
+        scn.LSChooseCard(rifle);
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void RetractableArmStealingTheBlasterRifleEarnsItForLightOnly() {
+        var scn = table();
+        B03Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+
+        // Destiny 3 > 2: the rifle is 'stolen' onto R2-X2.
+        armTriesToSteal(scn, 3);
+        assertEquals(scn.GetLSCard("artoo"), scn.GetDSCard("rifle").getAttachedTo());
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void RetractableArmDestinyOfTwoDoesNotEarnIt() {
+        var scn = table();
+        B03Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+
+        // Destiny 2 is not > 2: the steal fails and the rifle stays with the Stormtrooper.
+        armTriesToSteal(scn, 2);
+        assertEquals(scn.GetDSCard("trooper"), scn.GetDSCard("rifle").getAttachedTo());
 
         awards.AssertNobodyEarned(ID);
     }
