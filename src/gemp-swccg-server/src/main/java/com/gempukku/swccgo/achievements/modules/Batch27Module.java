@@ -25,6 +25,7 @@ import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToLostPileFromTable
 import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
+import com.gempukku.swccgo.logic.timing.results.MovedUsingLandspeedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.PurchaseResult;
 import com.gempukku.swccgo.logic.timing.results.RelocatedBetweenLocationsResult;
@@ -190,14 +191,13 @@ public final class Batch27Module implements AchievementListener {
     private void onMoved(SwccgGame game, MovedResult moved) {
         if (!_melas.isEmpty())
             checkMelas(game);
-        PhysicalCard from = moved.getMovedFrom();
-        PhysicalCard to = moved.getMovedTo();
-        if (moved.isReact() || from == null || to == null || from == to)
-            return;
-        for (PhysicalCard card : moved.getMovedCards()) {
-            if (Filters.Tzizvvt.accepts(game, card) && Filters.site.accepts(game, from) && Filters.site.accepts(game, to)
-                    && !Filters.adjacentSite(from).accepts(game, to))
-                give(card.getOwner(), TZIZVVT, to.getTitle());
+        // Landspeed moves one site at a time: the step that completes a move that was not also its first step has
+        // covered two or more sites (Tzizvvt's landspeed is 2).
+        if (moved instanceof MovedUsingLandspeedResult landspeed && !landspeed.isReact() && !landspeed.isInitialMove()) {
+            for (PhysicalCard card : landspeed.getMovedCards()) {
+                if (Filters.Tzizvvt.accepts(game, card) && card.getOwner() != null)
+                    give(card.getOwner(), TZIZVVT, landspeed.getMovedTo() == null ? null : landspeed.getMovedTo().getTitle());
+            }
         }
     }
 
