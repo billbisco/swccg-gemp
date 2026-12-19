@@ -63,7 +63,8 @@ var SabaccTablePage = (function () {
             if (events[i].getAttribute("type") !== "M")
                 continue;
             var text = $("<div></div>").html(events[i].getAttribute("message") || "").text();
-            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table/.test(text)
+            // ... including Lando's tell and, after the showdown, what came out of his sleeve
+            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table|move a little too quickly|palmed/.test(text)
                     && !/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
                 pending.push(text);
         }
