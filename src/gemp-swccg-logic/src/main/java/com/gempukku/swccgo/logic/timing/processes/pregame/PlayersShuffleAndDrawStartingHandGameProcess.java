@@ -10,6 +10,7 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 import com.gempukku.swccgo.logic.timing.processes.turn.BetweenTurnsProcess;
 
@@ -146,6 +147,13 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
                 state.removeCardsFromZone(chosen);
                 for (PhysicalCard card : chosen)
                     state.addCardToZone(card, Zone.HAND, player);
+                // Achievements (Paid In Full, Money Well Spent, Big Spender): report only.
+                AchievementListener listener = game.getAchievementListener();
+                if (listener != null) {
+                    for (PhysicalCard card : chosen)
+                        listener.onCardFact(game, player, "bought-with-credits|" + card.getBlueprint().getCredits(), card);
+                    listener.onFact(game, player, "credits-spent|" + spent + "|" + budget);
+                }
             }
         });
     }

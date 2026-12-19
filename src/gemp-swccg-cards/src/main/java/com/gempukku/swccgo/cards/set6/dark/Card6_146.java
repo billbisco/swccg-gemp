@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6.dark;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -62,11 +63,27 @@ public class Card6_146 extends AbstractNormalEffect {
                         protected void cardSelected(SwccgGame game, PhysicalCard selectedCard) {
                             if (Filters.Hidden_Weapons.accepts(game, selectedCard)) {
                                 action.appendEffect(
-                                        new TakeCardIntoHandFromLostPileEffect(action, playerId, selectedCard, false, false));
+                                        new TakeCardIntoHandFromLostPileEffect(action, playerId, selectedCard, false, false) {
+                                            @Override
+                                            protected void cardTakenIntoHand(PhysicalCard card) {
+                                                // Achievements (Fast On The Draw): report only.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "fast-on-the-draw", card);
+                                            }
+                                        });
                             }
                             else {
                                 action.appendEffect(
-                                        new DeployCardFromLostPileEffect(action, selectedCard, true, false));
+                                        new DeployCardFromLostPileEffect(action, selectedCard, true, false) {
+                                            @Override
+                                            protected void cardDeployed(PhysicalCard card) {
+                                                // Achievements (Fast On The Draw): report only.
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null && card.getZone() != null && card.getZone().isInPlay())
+                                                    listener.onCardFact(game, playerId, "fast-on-the-draw", card);
+                                            }
+                                        });
                             }
                         }
                     });
