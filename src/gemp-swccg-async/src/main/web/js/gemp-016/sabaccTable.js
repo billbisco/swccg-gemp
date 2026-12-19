@@ -205,7 +205,7 @@ var SabaccTablePage = (function () {
         var url = blueprintId ? Card.getImageUrl(blueprintId) : null;
         var img = $("<img class='sb-card " + (extraClass || "") + "' alt=''>");
         if (url)
-            img.attr("src", url);
+            Card.setFaceSrc(img, url);
         img.css({ width: width + "px", height: Math.round(width * 1.4) + "px" });
         return img;
     };

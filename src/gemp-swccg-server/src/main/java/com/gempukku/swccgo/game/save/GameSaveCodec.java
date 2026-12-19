@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
@@ -129,6 +130,10 @@ public final class GameSaveCodec {
             @Override
             public Serializer getDefaultSerializer(Class type) {
                 String n = type.getName();
+                // SetFromMap stores its key set in a transient field. Kryo does not run readObject, so a loaded
+                // set's iterator is null until that field points at the map again.
+                if ("java.util.Collections$SetFromMap".equals(n))
+                    return new SetFromMapSerializer(this, type, config);
                 // JDK wrappers (Collections$Unmodifiable*, Arrays$ArrayList, List.of, HashMap$KeySet, ...) are copied field by field
                 if (n.startsWith("java.util.") && n.contains("$") && !n.startsWith("java.util.concurrent")) {
                     return new FieldSerializer<>(this, type, config);
@@ -196,6 +201,32 @@ public final class GameSaveCodec {
             return f;
         } catch (NoSuchFieldException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    /** Field-copies SetFromMap, then restores the transient key set Kryo does not rebuild. */
+    static final class SetFromMapSerializer extends FieldSerializer<Set> {
+        SetFromMapSerializer(Kryo kryo, Class type, FieldSerializerConfig config) {
+            super(kryo, type, config);
+        }
+
+        @Override
+        public Set read(Kryo kryo, Input input, Class<? extends Set> type) {
+            Set set = super.read(kryo, input, type);
+            try {
+                Field keys = set.getClass().getDeclaredField("s");
+                keys.setAccessible(true);
+                if (keys.get(set) == null) {
+                    Field backing = set.getClass().getDeclaredField("m");
+                    backing.setAccessible(true);
+                    Map<?, ?> map = (Map<?, ?>) backing.get(set);
+                    if (map != null)
+                        keys.set(set, map.keySet());
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new KryoException(e);
+            }
+            return set;
         }
     }
 

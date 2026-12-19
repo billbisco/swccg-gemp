@@ -185,7 +185,7 @@ class Card {
                 };
             }
         }
-        $(".card:cardId(" + this.cardId + ") > img").attr('src', this.getTableImageUrl());
+        Card.setFaceSrc($(".card:cardId(" + this.cardId + ") > img"), this.getTableImageUrl());
     }
 
     turnCardOver(tempBlueprintId) {
@@ -212,7 +212,7 @@ class Card {
                 };
             }
         }
-        $(".card:cardId(" + this.cardId + ") > img").attr('src', this.getTableImageUrl());
+        Card.setFaceSrc($(".card:cardId(" + this.cardId + ") > img"), this.getTableImageUrl());
     }
 
     isFoil() {
@@ -305,6 +305,51 @@ class Card {
         return resourceUrl.replace("https://res.starwarsccg.org", resourceOrigin);
     }
 
+    // ~200px JPEG beside the scan. Zoom keeps the full imageUrl. A URL that is already
+    // a thumb is returned unchanged so it is not wrapped a second time.
+    static thumbnailUrl(url) {
+        if (url == null)
+            return url;
+        var resourceUrl = Card.resUrl(String(url));
+        if (resourceUrl.indexOf("/thumb/") !== -1)
+            return resourceUrl;
+        return resourceUrl.replace(
+            /^(https?:\/\/[^/]+)\/(cards|packs|gemp)\/(?:(.+)\/)?([^/]+)\.(?:gif|png|jpe?g)(?:\?.*)?$/i,
+            function (_all, origin, root, dir, name) {
+                var folder = dir ? (root + "/" + dir) : root;
+                return origin + "/" + folder + "/thumb/" + name + ".jpg";
+            }
+        );
+    }
+
+    static setFaceSrc(imgs, fullUrl) {
+        if (imgs == null || fullUrl == null)
+            return;
+        var nodes = [];
+        if (typeof imgs.each === "function")
+            imgs.each(function () { nodes.push(this); });
+        else
+            nodes.push(imgs);
+        var full = Card.resUrl(String(fullUrl));
+        var thumb = Card.thumbnailUrl(fullUrl);
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            if (thumb !== full) {
+                node.setAttribute("data-full", full);
+                node.onerror = function () {
+                    this.onerror = null;
+                    var fallback = this.getAttribute("data-full");
+                    if (fallback)
+                        this.src = fallback;
+                };
+            } else {
+                node.removeAttribute("data-full");
+                node.onerror = null;
+            }
+            node.src = thumb;
+        }
+    }
+
     static getImageUrl(blueprintId) {
         if (fixedImages[blueprintId] != null)
             return Card.resUrl(fixedImages[blueprintId]);
@@ -372,7 +417,12 @@ class Card {
     }
     
     static CreateCardDiv(image, testingText, text, foil, tokens, noBorder, incomplete) {
-        var cardDiv = $("<div class='card'><img src='" + image + "' width='100%' height='100%'>" + ((text != null) ? text : "") + "</div>");
+        var cardDiv = $("<div class='card'></div>");
+        var face = $("<img width='100%' height='100%'>");
+        Card.setFaceSrc(face, image);
+        cardDiv.append(face);
+        if (text != null)
+            cardDiv.append(text);
 
         if (incomplete) {
             var incompleteDiv = $("<div class='incompleteOverlay'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
@@ -473,7 +523,10 @@ class Card {
     }
 
     static CreateSimpleCardDiv(image, testingText, foil, incomplete, borderWidth) {
-        var cardDiv = $("<div class='card'><img src='" + image + "' width='100%' height='100%'></div>");
+        var cardDiv = $("<div class='card'></div>");
+        var face = $("<img width='100%' height='100%'>");
+        Card.setFaceSrc(face, image);
+        cardDiv.append(face);
 
         if (incomplete) {
             var incompleteDiv = $("<div class='incompleteOverlay' style='position:absolute;left:0px;top:0px;width:100%;height:100%'><img src='" + Card.resUrl("https://res.starwarsccg.org/gemp/incompleteCard.png") + "' width='100%' height='100%'></div>");
