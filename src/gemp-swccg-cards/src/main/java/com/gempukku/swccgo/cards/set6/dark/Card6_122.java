@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set6.dark;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -72,6 +74,16 @@ public class Card6_122 extends AbstractAlien {
                     // Perform result(s)
                     action.appendEffect(
                             new LoseDestinyCardEffect(action));
+                    action.appendEffect(
+                            new PassthruEffect(action) {
+                                @Override
+                                protected void doPlayEffect(SwccgGame game) {
+                                    // Achievements only: Salacious Crumb made the opponent's odd battle destiny card lost.
+                                    AchievementListener listener = game.getAchievementListener();
+                                    if (listener != null)
+                                        listener.onCardFact(game, self.getOwner(), "salacious-crumb-lost", self);
+                                }
+                            });
                     return Collections.singletonList(action);
                 }
             }
