@@ -75,7 +75,7 @@ public class ChatRequestHandler extends SwccgoServerRequestHandler implements Ur
                 } else {
                     ChatCommunicationChannel pollableResource = chatRoom.getChatRoomListener(resourceOwner.getName());
                     ChatUpdateLongPollingResource polledResource = new ChatUpdateLongPollingResource(chatRoom, room, resourceOwner.getName(), latestMsgIdRcvd != null ? Integer.valueOf(latestMsgIdRcvd) : null, responseWriter);
-                    _longPollingSystem.processLongPollingResource(polledResource, pollableResource);
+                    _longPollingSystem.processLongPollingResource(polledResource, pollableResource, com.gempukku.polling.LongPollingSystem.QUIET_ROOM_WAIT_MS);
                 }
             } catch (SubscriptionExpiredException exp) {
                 throw new HttpProcessingException(410);

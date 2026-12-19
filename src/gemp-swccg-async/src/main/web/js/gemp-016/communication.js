@@ -707,7 +707,7 @@ var GempSwccgCommunication = Class.extend({
                 participantId:getUrlParam("participantId"),
                 latestMsgIdRcvd:latestMsgId},
             success:callback,
-            timeout: 5000,
+            timeout: 40000,
             error:this.chatErrorCheckWithRetry(room, latestMsgId, callback, errorMap, tryNum, maxTries),
             dataType:"xml"
         });
@@ -747,7 +747,7 @@ var GempSwccgCommunication = Class.extend({
                 channelNumber:channelNumber,
                 participantId:getUrlParam("participantId") },
             success:this.deliveryCheck(callback),
-            timeout: 20000,
+            timeout: 40000,
             error:this.errorCheck(errorMap),
             dataType:"xml"
         });

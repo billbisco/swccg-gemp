@@ -146,7 +146,7 @@ public class SwccgoServer extends AbstractServer {
             if (!allowSpectatorsToViewChat||isPrivate) {
                 _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
             } else {
-                _chatServer.createChatRoom(getChatRoomName(gameId), false, 30, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
+                _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
             }
 
             /*
@@ -232,7 +232,7 @@ public class SwccgoServer extends AbstractServer {
             for (SwccgGameParticipant participant : participants) {
                 allowedUsers.add(participant.getPlayerId());
             }
-            _chatServer.createChatRoom(getChatRoomName(gameId), false, 30, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
+            _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, allowSpectatorsToChat, swccgFormat.isPlaytesting());
 
             SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
                     allowSpectators, true, allowCancelling, false, decisionTimeoutSeconds, false);

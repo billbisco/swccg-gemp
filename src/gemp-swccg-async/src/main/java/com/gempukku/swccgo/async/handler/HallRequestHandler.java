@@ -979,7 +979,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             try {
                 HallCommunicationChannel pollableResource = _hallServer.getCommunicationChannel(resourceOwner, channelNumber);
                 HallUpdateLongPollingResource polledResource = new HallUpdateLongPollingResource(pollableResource, request, resourceOwner, responseWriter);
-                _longPollingSystem.processLongPollingResource(polledResource, pollableResource);
+                _longPollingSystem.processLongPollingResource(polledResource, pollableResource, com.gempukku.polling.LongPollingSystem.QUIET_ROOM_WAIT_MS);
             } catch (SubscriptionExpiredException exp) {
                 responseWriter.writeError(410);
             } catch (SubscriptionConflictException exp) {
