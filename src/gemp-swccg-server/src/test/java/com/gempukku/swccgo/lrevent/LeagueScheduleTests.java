@@ -304,13 +304,13 @@ public class LeagueScheduleTests {
         assertTrue(service.isDirector(eventId, "WormTime"));
         assertFalse(service.isDirector(eventId, "Bill"));
         for (int token = 0; token < 3; token++)
-            service.grantExtension(pairingId, seat1, "WormTime");
+            service.grantExtension(pairingId, seat1, "WormTime", "player asked", true);
         assertEquals(0, service.extensionsLeft(eventId, seat1));
         assertEquals(3, service.extensionsLeft(eventId, seat2));
         assertEquals(0L, service.pairing(pairingId).windowStart());
         assertEquals(4 * LongRunningEventService.WEEK_MS - 1, service.pairing(pairingId).windowEnd());
         try {
-            service.grantExtension(pairingId, seat1, "WormTime");
+            service.grantExtension(pairingId, seat1, "WormTime", "player asked", true);
             fail("fourth token");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("tokens"));
