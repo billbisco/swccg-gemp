@@ -230,7 +230,7 @@ public final class Batch31Module implements AchievementListener {
             if (location != null && Filters.Fondor.accepts(game, location))
                 give(owner, FONDOR, location.getTitle());
         }
-        if (owner.equals(game.getDarkPlayer()))
+        if (owner.equals(game.getDarkPlayer()) && ordMantellRelevant(game, card))
             checkOrdMantell(game);
         if (pilotRelevant(game, card))
             checkPilots(game, owner);
@@ -240,15 +240,22 @@ public final class Batch31Module implements AchievementListener {
         if (moved == null)
             return;
         Set<String> owners = new LinkedHashSet<>();
+        boolean darkBountyHunterMayHaveArrived = false;
         for (PhysicalCard card : moved) {
-            if (card != null && card.getOwner() != null)
+            if (card != null && card.getOwner() != null) {
                 owners.add(card.getOwner());
+                darkBountyHunterMayHaveArrived |= card.getOwner().equals(game.getDarkPlayer()) && ordMantellRelevant(game, card);
+            }
         }
-        for (String owner : owners) {
-            if (owner.equals(game.getDarkPlayer()))
-                checkOrdMantell(game);
+        if (darkBountyHunterMayHaveArrived)
+            checkOrdMantell(game);
+        for (String owner : owners)
             checkPilots(game, owner);
-        }
+    }
+
+    /** A bounty hunter, or a starship or vehicle that may carry one. */
+    private static boolean ordMantellRelevant(SwccgGame game, PhysicalCard card) {
+        return Filters.or(Filters.bounty_hunter, Filters.starship, Filters.vehicle).accepts(game, card);
     }
 
     /** The Bounty Hunter We Ran Into On Ord Mantell: a Dark Side bounty hunter at Ord Mantell (system or site, aboard counts). */
