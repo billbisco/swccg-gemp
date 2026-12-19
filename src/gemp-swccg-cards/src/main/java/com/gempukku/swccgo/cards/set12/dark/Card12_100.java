@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ResetForfeitModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -77,6 +78,10 @@ public class Card12_100 extends AbstractRepublic {
                                             action.appendEffect(
                                                     new ModifyPoliticsUntilEndOfTurnEffect(action, targetedCard, 2,
                                                             "Adds " + 2 + " to " + GameUtils.getCardLink(targetedCard) + "'s politics"));
+                                            // Report only (achievements): this Coruscant Guard added 2 to a senator's politics.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "coruscant-guard", self);
                                         }
                                     }
                             );

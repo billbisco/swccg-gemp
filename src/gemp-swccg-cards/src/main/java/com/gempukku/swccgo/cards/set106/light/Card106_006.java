@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.SatisfiesAllAttritionWhenForfeitedModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -86,6 +87,10 @@ public class Card106_006 extends AbstractRebel {
                                             // Perform result(s)
                                             action.appendEffect(
                                                     new ModifyPowerUntilEndOfTurnEffect(action, targetedCard, 1));
+                                            // Report only (achievements): the power +1 went to another warrior.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null && targetedCard.getCardId() != self.getCardId())
+                                                listener.onCardFact(game, playerId, "recruit-boost", self);
                                         }
                                     }
                             );
