@@ -59,6 +59,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
             Card.applyFoilPresentation();
 
         this.comm = new GempSwccgCommunication(GEMP_SERVER, that.processError);
+        this.installSessionRestoreHook();
 
         this.collectionType = "default";
 
@@ -376,6 +377,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.cardInfoDialog = new CardInfoDialog(window.innerWidth, window.innerHeight);
 
+        // #1713: put a stashed deck back before the collection fetch counts copies.
+        this.takeSessionRestore();
+
         // Product-only deep-link: apply now. Collection deep-link: defer product+collection
         // until getCollectionTypes → applyDeepLinkCollection (avoids default-fetch race).
         if (!this._deepLinkCollection) {
@@ -386,6 +390,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.getCollectionTypes(false);
 
         this.checkDeckStatsDirty();
+        this.startSessionKeepalive();
 
         if (this._joinFix != null)
             this.initJoinFix(this._joinFix);
@@ -441,11 +446,30 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
         this.comm.getDeck(fix.deckName, function (xml) {
             var root = xml.documentElement;
-            if (root == null || root.getElementsByTagName("card").length + root.getElementsByTagName("cardOutsideDeck").length === 0) {
-                fix.statusDiv.text("Could not load deck \"" + fix.deckName + "\". It may have been renamed or deleted.");
+            var serverCards = root == null ? [] : root.getElementsByTagName("card");
+            var serverOutside = root == null ? [] : root.getElementsByTagName("cardOutsideDeck");
+            if (root == null || serverCards.length + serverOutside.length === 0) {
+                if (that._sessionRestore) {
+                    fix.statusDiv.text("Could not load deck \"" + fix.deckName + "\". Your unsaved cards are still here.");
+                    fix.history.reset(that.snapshotDeck());
+                    fix.loaded = true;
+                    that._sessionRestore = null;
+                    that.joinFixRefresh();
+                } else {
+                    fix.statusDiv.text("Could not load deck \"" + fix.deckName + "\". It may have been renamed or deleted.");
+                }
                 return;
             }
             fix.revision = root.getAttribute("revision");
+            if (that._sessionRestore) {
+                // The stash is already on screen. Keep it, and let undo return to the saved deck.
+                fix.history.reset({deck: that.cardsFromElements(serverCards), outside: that.cardsFromElements(serverOutside)});
+                fix.history.record(that.snapshotDeck());
+                that._sessionRestore = null;
+                fix.loaded = true;
+                that.joinFixRefresh();
+                return;
+            }
             fix.restoring = true;
             that.setupDeck(xml, fix.deckName, false);
             fix.restoring = false;
@@ -456,6 +480,125 @@ var GempSwccgDeckBuildingUI = Class.extend({
             "0": function () { fix.statusDiv.text("Server unavailable or connection problem. Close and try again."); }
         });
         this.joinFixRefresh();
+    },
+
+    /** Card fields from a deck XML node list, for the join editor's undo baseline. */
+    cardsFromElements:function (nodes) {
+        var cards = [];
+        for (var i = 0; i < nodes.length; i++) {
+            cards.push({
+                blueprintId: nodes[i].getAttribute("blueprintId"),
+                testingText: nodes[i].getAttribute("testingText"),
+                backSideTestingText: nodes[i].getAttribute("backSideTestingText"),
+                horizontal: nodes[i].getAttribute("horizontal")
+            });
+        }
+        return cards;
+    },
+
+    /**
+     * #1713: the silent sign-in reloads this page. Stash the on-screen deck in this tab
+     * first, and put it back on the next load of the same URL. A second tab has its own
+     * sessionStorage, so it does not open this deck.
+     */
+    installSessionRestoreHook:function () {
+        var that = this;
+        window.swccgDeckBuilderBeforeSessionRestore = function () {
+            that.stashSessionRestore();
+        };
+    },
+
+    stashSessionRestore:function () {
+        if (typeof SwccgDeckSessionRestore === "undefined" || this.drawDeckDiv == null)
+            return;
+        try {
+            var payload = SwccgDeckSessionRestore.payload(this.snapshotDeck(), {
+                deckName: this.deckName,
+                sampleDeck: this.sampleDeck,
+                path: window.location.pathname + window.location.search
+            }, Date.now());
+            if (payload == null)
+                window.sessionStorage.removeItem(SwccgDeckSessionRestore.KEY);
+            else
+                window.sessionStorage.setItem(SwccgDeckSessionRestore.KEY, JSON.stringify(payload));
+        } catch (e) {
+        }
+    },
+
+    takeSessionRestore:function () {
+        if (typeof SwccgDeckSessionRestore === "undefined")
+            return;
+        var raw = null;
+        try {
+            raw = window.sessionStorage.getItem(SwccgDeckSessionRestore.KEY);
+            window.sessionStorage.removeItem(SwccgDeckSessionRestore.KEY);
+        } catch (e) {
+            return;
+        }
+        var payload = SwccgDeckSessionRestore.read(raw, Date.now(), window.location.pathname + window.location.search);
+        if (payload == null)
+            return;
+        this.applySessionRestore(payload);
+        if (this._joinFix != null)
+            this._sessionRestore = payload;
+    },
+
+    applySessionRestore:function (payload) {
+        this.clearDeck();
+        this.deckName = payload.deckName;
+        this.sampleDeck = !!payload.sampleDeck;
+        var i;
+        for (i = 0; i < payload.deck.length; i++) {
+            var card = payload.deck[i];
+            this.addCardToDeck(card.blueprintId, card.testingText, card.backSideTestingText, card.horizontal);
+        }
+        for (i = 0; i < payload.outside.length; i++) {
+            var outside = payload.outside[i];
+            this.addCardToContainer(outside.blueprintId, outside.testingText, outside.backSideTestingText, outside.horizontal, "outsideDeck", this.outsideDeckDiv, false).addClass("cardOutsideDeck");
+        }
+        this.layoutUI(false);
+        this.deckDirty = true;
+        this.deckModified(true);
+    },
+
+    /**
+     * Play drops a session after 10 minutes without a request. Editing a deck does not
+     * always reach the server, so touch the session on a shorter timer. A 401 still uses
+     * the silent sign-in (and the stash). Any other failure stays on the page. A 401 that
+     * does not navigate does not keep trying from this timer.
+     */
+    startSessionKeepalive:function () {
+        var that = this;
+        var gap = 4 * 60 * 1000;
+        this._lastSessionTouch = Date.now();
+        this._keepaliveGaveUp = false;
+        var touch = function () {
+            if (that._keepaliveGaveUp)
+                return;
+            that._lastSessionTouch = Date.now();
+            $.ajax({
+                type:"GET",
+                url:that.comm.url + "/collection",
+                cache:false,
+                data:{participantId:getUrlParam("participantId")},
+                success:function () {
+                },
+                error:function (xhr) {
+                    if (("" + xhr.status) !== "401" || that._keepaliveGaveUp)
+                        return;
+                    if (!swccgSilentSignIn())
+                        that._keepaliveGaveUp = true;
+                }
+            });
+        };
+        this._sessionKeepalive = setInterval(touch, gap);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState !== "visible")
+                return;
+            if (Date.now() - that._lastSessionTouch < 60 * 1000)
+                return;
+            touch();
+        });
     },
 
     /** The deck as shown: cards in the deck and outside of it, in display order. */
