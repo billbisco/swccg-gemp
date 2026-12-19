@@ -48,6 +48,7 @@ public final class Batch03Module implements AchievementListener {
     static final String SYCOPHANT = "notorious-sycophant";
     static final String SPICE_TRADER = "spice-trader";
     static final String STICKY_FINGERS = "sticky-fingers";
+    private static final String RETRACTABLE_ARM = "Retractable Arm";
     static final String POISON_STINGER = "poison-stinger";
 
     /**
@@ -134,7 +135,10 @@ public final class Batch03Module implements AchievementListener {
             give(playerId, STICKY_FINGERS, card.getTitle());
     }
 
-    /** Kabe 'steals' a weapon or device at his site and holds it himself. */
+    /**
+     * Kabe 'steals' a weapon or device at his site and holds it himself, or an R-unit droid carrying its owner's
+     * Retractable Arm 'steals' one present with it (the Arm attaches the stolen card to the droid).
+     */
     private void onStolen(SwccgGame game, StolenResult stolen) {
         PhysicalCard card = stolen.getStolenCard();
         String thief = stolen.getPerformingPlayerId();
@@ -143,9 +147,22 @@ public final class Batch03Module implements AchievementListener {
         if (card == null || thief == null || from == null || from.getOwner() == null || thief.equals(from.getOwner()))
             return;
         PhysicalCard holder = card.getAttachedTo();
-        if (holder != null && thief.equals(holder.getOwner()) && Filters.Kabe.accepts(game, holder)
-                && (Filters.weapon.accepts(game, card) || Filters.device.accepts(game, card)))
+        if (holder == null || !thief.equals(holder.getOwner())
+                || !(Filters.weapon.accepts(game, card) || Filters.device.accepts(game, card)))
+            return;
+        if (Filters.Kabe.accepts(game, holder) || hasOwnRetractableArm(game, holder, thief))
             give(thief, STICKY_FINGERS, card.getTitle());
+    }
+
+    /** The R-unit droid holding the stolen card carries a Retractable Arm of the thief's. */
+    private static boolean hasOwnRetractableArm(SwccgGame game, PhysicalCard droid, String thief) {
+        if (!Filters.R_unit.accepts(game, droid))
+            return false;
+        for (PhysicalCard attached : game.getGameState().getAttachedCards(droid)) {
+            if (RETRACTABLE_ARM.equals(attached.getTitle()) && thief.equals(attached.getOwner()))
+                return true;
+        }
+        return false;
     }
 
     private void onHit(SwccgGame game, HitResult hit) {
