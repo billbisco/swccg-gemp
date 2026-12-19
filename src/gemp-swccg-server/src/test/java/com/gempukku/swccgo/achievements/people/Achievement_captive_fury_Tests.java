@@ -22,7 +22,7 @@ public class Achievement_captive_fury_Tests {
         assertEquals("Captive Fury", row.name());
         assertEquals("Your Captive Fury lets one of your captives battle.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

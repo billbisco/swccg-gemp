@@ -23,7 +23,7 @@ public class Achievement_i_have_a_bad_feeling_about_this_Tests {
         assertEquals("I Have A Bad Feeling About This", row.name());
         assertEquals("You retarget a card.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

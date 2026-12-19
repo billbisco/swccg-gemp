@@ -4,7 +4,7 @@
     "name": "Exceptional Sensory Skills",
     "description": "Your Plo Koon at the Jedi Council Chamber cancels a battle or weapon destiny and causes a re-draw.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Order In The Senate",
     "description": "Your Mas Amedda, while with Valorum, makes an opponent lose 2 Force.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Bought Luke's Landspeeder",
     "description": "Your Wioslea 'purchases' an opponent's transport vehicle or droid, or your Spaceport Speeders sells your vehicle or droid at her site.",
     "points": 3,
-    "group": "People",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Willing To Steal Anything",
     "description": "Your Reegesk takes a vehicle, droid, weapon or device from an opponent's Lost Pile or Crash Site Memorial into your hand.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Street-Corner Market",
     "description": "Your Gragra makes an opponent use 2 Force or return their just-deployed card to hand.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Two Is Enough",
     "description": "You draw 2 battle destiny in a battle at a site in which your Freon Drevan takes part.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "He's The Brains, Sweetheart",
     "description": "Your Brainiac is power 4 or more in a battle.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Wings Of Jandoon",
     "description": "Your Tzizvvt 'flies' two sites in one move.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Often Tries To Lick Passersby",
     "description": "Your Ghoel stops an opponent's character from applying ability toward drawing battle destiny.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Avoided By Pilots",
     "description": "An opponent forfeits a pilot from a site where your Sic-Six or Lobel is.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Curiosity In Other Aliens",
     "description": "You have Melas present at a location with 3 or more of your other aliens.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Wolf Pack",
     "description": "You have 3 or more Shistavanen on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Kickback",
     "description": "Your Advosze activates 1 Force as a 'kickback' when you deploy a weapon or device from hand to his location.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Terrifying Scream",
     "description": "Your Makurth 'screams' in a battle, adding a destiny to your total power.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {

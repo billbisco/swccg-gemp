@@ -37,7 +37,7 @@ public class Achievement_sworn_protectors_Tests {
         assertEquals("Sworn Protectors", row.name());
         assertEquals("You win a battle in which your Royal Guard armed with a Force Pike takes part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

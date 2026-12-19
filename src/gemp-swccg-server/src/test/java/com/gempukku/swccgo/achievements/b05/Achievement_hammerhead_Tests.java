@@ -38,7 +38,7 @@ public class Achievement_hammerhead_Tests {
         assertEquals("Hammerhead", row.name());
         assertEquals("You have 3 or more Ithorians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -56,7 +56,7 @@ public class Achievement_we_dont_serve_their_kind_here_Tests {
         assertEquals("We Don't Serve Their Kind Here", row.name());
         assertEquals("Your Wuher makes 1 or more of an opponent's weapons or droids lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

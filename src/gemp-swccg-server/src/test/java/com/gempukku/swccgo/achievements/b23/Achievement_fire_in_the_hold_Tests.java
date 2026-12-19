@@ -33,7 +33,7 @@ public class Achievement_fire_in_the_hold_Tests {
         assertEquals("Fire In The Hold", row.name());
         assertEquals("Your Fire Extinguisher cancels an exploding Program Trap, cancels a battle, or keeps its starship safe from Lateral Damage.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

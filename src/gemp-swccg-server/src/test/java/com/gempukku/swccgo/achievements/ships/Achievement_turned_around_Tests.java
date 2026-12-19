@@ -21,7 +21,7 @@ public class Achievement_turned_around_Tests {
         assertEquals("Turned Around", row.name());
         assertEquals("Your location is rotated by Revolution.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

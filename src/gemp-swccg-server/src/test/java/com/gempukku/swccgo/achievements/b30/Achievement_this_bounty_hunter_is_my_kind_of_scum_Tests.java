@@ -59,7 +59,7 @@ public class Achievement_this_bounty_hunter_is_my_kind_of_scum_Tests {
         assertEquals("This Bounty Hunter Is My Kind Of Scum", row.name());
         assertEquals("Your bounty hunter delivers a captive to Jabba's Palace: Dungeon and you retrieve Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

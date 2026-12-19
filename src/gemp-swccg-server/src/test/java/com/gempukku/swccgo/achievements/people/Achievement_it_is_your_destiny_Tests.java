@@ -20,7 +20,7 @@ public class Achievement_it_is_your_destiny_Tests {
         assertEquals("It Is Your Destiny", row.name());
         assertEquals("An opponent's Luke loses an Epic Duel and is crossed to the Dark Side.", row.description());
         assertEquals(10, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

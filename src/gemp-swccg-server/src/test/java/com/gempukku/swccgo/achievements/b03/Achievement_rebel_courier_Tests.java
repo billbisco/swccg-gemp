@@ -37,7 +37,7 @@ public class Achievement_rebel_courier_Tests {
         assertEquals("Rebel Courier", row.name());
         assertEquals("You have Tanus Spijek at the Audience Chamber and 2 or more other Elom on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

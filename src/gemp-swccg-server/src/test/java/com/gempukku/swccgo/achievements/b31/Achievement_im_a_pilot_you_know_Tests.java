@@ -41,7 +41,7 @@ public class Achievement_im_a_pilot_you_know_Tests {
         assertEquals("I'm A Pilot, You Know", row.name());
         assertEquals("You win a battle in which your character with Ellorrs Madak or Baniss Keeg pilots a starship or vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

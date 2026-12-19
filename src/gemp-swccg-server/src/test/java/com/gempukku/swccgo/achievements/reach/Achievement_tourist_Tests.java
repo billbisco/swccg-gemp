@@ -30,7 +30,7 @@ public class Achievement_tourist_Tests {
         assertEquals("Tourist", row.name());
         assertEquals("One of your characters is at 4 or more different systems in one turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

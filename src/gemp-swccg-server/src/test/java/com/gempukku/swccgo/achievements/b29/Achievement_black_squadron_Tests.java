@@ -85,7 +85,7 @@ public class Achievement_black_squadron_Tests {
         assertEquals("Black Squadron", row.name());
         assertEquals("You have 3 or more piloted Black Squadron TIEs on table at once (Vader's Custom TIE counts; Death Star Assault Squadron counts as 3).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

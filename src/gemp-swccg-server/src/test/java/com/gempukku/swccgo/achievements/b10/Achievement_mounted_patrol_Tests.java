@@ -52,7 +52,7 @@ public class Achievement_mounted_patrol_Tests {
         assertEquals("Mounted Patrol", row.name());
         assertEquals("Your Dewback ridden by a Sandtrooper or your Ronto ridden by a Jawa is in a battle where you draw battle destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

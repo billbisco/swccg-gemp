@@ -39,7 +39,7 @@ public class Achievement_squid_heads_Tests {
         assertEquals("Squid Heads", row.name());
         assertEquals("You have 3 or more Quarren on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

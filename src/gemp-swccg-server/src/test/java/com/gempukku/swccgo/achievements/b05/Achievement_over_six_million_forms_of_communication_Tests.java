@@ -49,7 +49,7 @@ public class Achievement_over_six_million_forms_of_communication_Tests {
         assertEquals("Over Six Million Forms Of Communication", row.name());
         assertEquals("You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

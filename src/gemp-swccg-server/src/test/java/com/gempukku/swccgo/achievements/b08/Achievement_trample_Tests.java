@@ -29,7 +29,7 @@ public class Achievement_trample_Tests {
         assertEquals("Trample", row.name());
         assertEquals("Your Trample makes an opponent's character lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -89,7 +89,7 @@ public class Achievement_as_clumsy_as_he_is_stupid_Tests {
         assertEquals("As Clumsy As He Is Stupid", row.name());
         assertEquals("An opponent's admiral is lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 }

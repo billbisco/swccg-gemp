@@ -37,7 +37,7 @@ public class Achievement_regarded_as_whiners_Tests {
         assertEquals("Regarded As Whiners", row.name());
         assertEquals("You have Pote Snitkin at the Audience Chamber and 2 or more other Skrillings on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

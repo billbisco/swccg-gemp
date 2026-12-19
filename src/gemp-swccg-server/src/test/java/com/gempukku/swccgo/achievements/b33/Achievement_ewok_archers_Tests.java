@@ -42,7 +42,7 @@ public class Achievement_ewok_archers_Tests {
         assertEquals("Ewok Archers", row.name());
         assertEquals("Your Ewok Bow hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

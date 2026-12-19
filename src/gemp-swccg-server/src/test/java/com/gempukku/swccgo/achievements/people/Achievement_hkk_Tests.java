@@ -29,7 +29,7 @@ public class Achievement_hkk_Tests {
         assertEquals("—Hkk!", row.name());
         assertEquals("Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

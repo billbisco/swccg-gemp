@@ -42,7 +42,7 @@ public class Achievement_bowcaster_Tests {
         assertEquals("Bowcaster", row.name());
         assertEquals("Your Bowcaster or your Chewbacca's Bowcaster hits a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

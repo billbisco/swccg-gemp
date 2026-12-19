@@ -47,7 +47,7 @@ public class Achievement_since_the_xp_38_came_out_Tests {
         assertEquals("Since The XP-38 Came Out", row.name());
         assertEquals("You complete a 'sale': your Spaceport Speeders sells your vehicle or droid, or your Treva Horme sells an Interrupt.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -62,7 +62,7 @@ public class Achievement_spun_out_Tests {
         assertEquals("Spun Out", row.name());
         assertEquals("Your starfighter is lost to an opponent's I'll Try Spinning or The Deflector Shield Is Too Strong.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

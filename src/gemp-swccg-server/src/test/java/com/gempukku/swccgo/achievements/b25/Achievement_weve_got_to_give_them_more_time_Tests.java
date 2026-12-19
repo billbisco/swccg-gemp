@@ -47,7 +47,7 @@ public class Achievement_weve_got_to_give_them_more_time_Tests {
         assertEquals("We've Got To Give Them More Time", row.name());
         assertEquals("You win a battle at a system in which your First Officer Thaneespi pilots a Star Cruiser with another Mon Calamari pilot aboard.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

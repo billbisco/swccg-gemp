@@ -24,7 +24,7 @@ public class Achievement_answering_the_call_Tests {
         assertEquals("Answering The Call", row.name());
         assertEquals("An opponent's Luke? Luuuuke! makes your Rebel lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

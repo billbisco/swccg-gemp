@@ -4,7 +4,7 @@
     "name": "Begin Landing Your Troops",
     "description": "You win a battle at a site with 2 or more of your piloted AATs.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "The Invasion Is On Schedule",
     "description": "You have an AAT, an MTT and a STAP on table at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Landing Craft",
     "description": "Your Trade Federation Landing Craft carries 3 or more vehicles at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Gungan Grand Army",
     "description": "You win a battle at Naboo: Battle Plains with 2 or more of your creature vehicles.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Jabba's Sail Barge",
     "description": "You have 5 or more characters aboard your Jabba's Sail Barge (its Passenger Deck counts).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Skiff Fight",
     "description": "You win a battle at a site with 2 or more of your skiffs.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Klaatu's Gambit",
     "description": "Your Klaatu forfeits a transport vehicle present to satisfy all remaining battle damage and attrition against you.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Hired Driver",
     "description": "Your Palace Raider or Mercenary Pilot drives a transport vehicle in a battle you win.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Jawa Trading Party",
     "description": "You win a battle at a Tatooine site with your sandcrawler and 3 or more of your Jawas.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Into The Sandcrawler",
     "description": "Your Magnetic Suction Tube sucks up an opponent's character.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Sucked Up",
     "description": "Your character is sucked up by an opponent's Magnetic Suction Tube.",
     "points": 1,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Since The XP-38 Came Out",
     "description": "You complete a 'sale': your Spaceport Speeders sells your vehicle or droid, or your Treva Horme sells an Interrupt.",
     "points": 1,
-    "group": "Plays",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Tosche Station",
     "description": "You generate 6 or more Force at Tatooine: Tosche Station.",
     "points": 3,
-    "group": "Force",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Swoop Gang",
     "description": "You win a battle with 2 Swoop Mercenaries, each driving a swoop.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Cloud Car Escort",
     "description": "You win a battle at a cloud sector with 2 or more of your cloud cars or Patrol Craft.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Leia, Hear Me",
     "description": "You rescue your character from Weather Vane (with your starship or vehicle, or with Rescue In The Clouds).",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Cavalry",
     "description": "You win a battle with 3 or more of your creature vehicles.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -140,7 +140,7 @@
     "name": "This May Smell Bad, Kid",
     "description": "You play I Thought They Smelled Bad On The Outside.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Light Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Eopie Ride",
     "description": "You win a battle with Amidala riding an Eopie.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Mounted Patrol",
     "description": "Your Dewback ridden by a Sandtrooper or your Ronto ridden by a Jawa is in a battle where you draw battle destiny.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   }
 ]

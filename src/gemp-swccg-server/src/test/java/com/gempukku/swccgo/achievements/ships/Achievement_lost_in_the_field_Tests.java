@@ -22,7 +22,7 @@ public class Achievement_lost_in_the_field_Tests {
         assertEquals("Lost In The Field", row.name());
         assertEquals("Your starship is lost to asteroid destiny.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

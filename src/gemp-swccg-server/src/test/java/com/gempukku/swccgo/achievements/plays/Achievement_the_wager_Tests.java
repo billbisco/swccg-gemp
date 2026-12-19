@@ -22,7 +22,7 @@ public class Achievement_the_wager_Tests {
         assertEquals("The Wager", row.name());
         assertEquals("You win a wager.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

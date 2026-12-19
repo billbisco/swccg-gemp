@@ -34,7 +34,7 @@ public class Achievement_ah_hahahahaha_Tests {
         assertEquals("Ah-hahahahaha!", row.name());
         assertEquals("Your Salacious Crumb makes an opponent's battle destiny card lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

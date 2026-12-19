@@ -24,7 +24,7 @@ public class Achievement_the_dragon_Tests {
         assertEquals("The Dragon", row.name());
         assertEquals("You defeat a Krayt Dragon.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

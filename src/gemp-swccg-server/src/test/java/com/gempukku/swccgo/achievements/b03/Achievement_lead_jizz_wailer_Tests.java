@@ -37,7 +37,7 @@ public class Achievement_lead_jizz_wailer_Tests {
         assertEquals("Lead Jizz Wailer", row.name());
         assertEquals("You have Droopy McCool at the Audience Chamber and 2 or more other Kitonaks on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

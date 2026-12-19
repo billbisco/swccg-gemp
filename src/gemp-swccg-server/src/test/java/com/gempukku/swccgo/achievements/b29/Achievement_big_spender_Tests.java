@@ -70,7 +70,7 @@ public class Achievement_big_spender_Tests {
         assertEquals("Big Spender", row.name());
         assertEquals("You buy a card that costs 4 credits for your opening hand.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Game", row.group());
         assertEquals("Generic", row.side());
     }
 }

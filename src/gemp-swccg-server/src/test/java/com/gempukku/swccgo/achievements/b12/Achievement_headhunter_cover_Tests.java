@@ -57,7 +57,7 @@ public class Achievement_headhunter_cover_Tests {
         assertEquals("Headhunter Cover", row.name());
         assertEquals("Your scout adds a battle destiny with Close Air Support.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

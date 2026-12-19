@@ -25,7 +25,7 @@ public class Achievement_let_go_your_conscious_self_Tests {
         assertEquals("Let Go Your Conscious Self", row.name());
         assertEquals("Your Seeker makes an opponent's character lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

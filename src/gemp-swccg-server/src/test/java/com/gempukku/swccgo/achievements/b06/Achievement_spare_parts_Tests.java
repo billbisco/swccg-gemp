@@ -44,7 +44,7 @@ public class Achievement_spare_parts_Tests {
         assertEquals("Spare Parts", row.name());
         assertEquals("You have droids of 4 or more different model types on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

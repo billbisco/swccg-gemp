@@ -32,7 +32,7 @@ public class Achievement_concentrate_all_fire_on_that_super_star_destroyer_Tests
         assertEquals("Concentrate All Fire On That Super Star Destroyer", row.name());
         assertEquals("Your weapon hits an opponent's Executor.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

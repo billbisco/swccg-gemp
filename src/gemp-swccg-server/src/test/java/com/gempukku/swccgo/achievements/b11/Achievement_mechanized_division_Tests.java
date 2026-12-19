@@ -23,7 +23,7 @@ public class Achievement_mechanized_division_Tests {
         assertEquals("Mechanized Division", row.name());
         assertEquals("You have 7 or more combat vehicles on table at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

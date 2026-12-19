@@ -57,7 +57,7 @@ public class Achievement_smugglers_shortcut_Tests {
         assertEquals("Smuggler's Shortcut", row.name());
         assertEquals("Your smuggler makes a regular move with landspeed during your control phase through No Questions Asked.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 }

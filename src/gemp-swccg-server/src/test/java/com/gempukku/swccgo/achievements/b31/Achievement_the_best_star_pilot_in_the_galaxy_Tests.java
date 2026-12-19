@@ -24,7 +24,7 @@ public class Achievement_the_best_star_pilot_in_the_galaxy_Tests {
         assertEquals("The Best Star-Pilot In The Galaxy", row.name());
         assertEquals("Your character adds 4 or more to the power of a starship or vehicle it pilots.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

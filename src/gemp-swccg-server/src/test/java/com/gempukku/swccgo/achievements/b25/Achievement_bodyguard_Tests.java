@@ -41,7 +41,7 @@ public class Achievement_bodyguard_Tests {
         assertEquals("Bodyguard", row.name());
         assertEquals("You win a battle you are defending in which your Chokk and your alien leader both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

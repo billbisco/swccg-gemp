@@ -28,7 +28,7 @@ public class Achievement_lobots_implant_Tests {
         assertEquals("Lobot's Implant", row.name());
         assertEquals("You play or deploy a card stored on your Cyborg Construct.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -41,7 +41,7 @@ public class Achievement_the_phantom_menace_Tests {
         assertEquals("The Phantom Menace", row.name());
         assertEquals("You have 8 or more Effects on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

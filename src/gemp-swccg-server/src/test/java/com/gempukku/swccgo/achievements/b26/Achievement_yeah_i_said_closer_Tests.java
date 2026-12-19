@@ -35,7 +35,7 @@ public class Achievement_yeah_i_said_closer_Tests {
         assertEquals("Yeah, I Said Closer!", row.name());
         assertEquals("You win a battle in which your Nien Nunb and your General Calrissian both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

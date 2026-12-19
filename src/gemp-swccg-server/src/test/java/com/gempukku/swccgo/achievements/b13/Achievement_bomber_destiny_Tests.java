@@ -75,7 +75,7 @@ public class Achievement_bomber_destiny_Tests {
         assertEquals("Bomber Destiny", row.name());
         assertEquals("You add 5 to the destiny of a TIE Bomber drawn for battle destiny or weapon destiny with Planetary Subjugation.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

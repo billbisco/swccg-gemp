@@ -26,7 +26,7 @@ public class Achievement_your_friend_is_quite_a_mercenary_Tests {
         assertEquals("Your Friend Is Quite A Mercenary", row.name());
         assertEquals("Your Oo-ta Goo-ta, Solo? or Quite A Mercenary makes the characters an opponent just transported captured or lost.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

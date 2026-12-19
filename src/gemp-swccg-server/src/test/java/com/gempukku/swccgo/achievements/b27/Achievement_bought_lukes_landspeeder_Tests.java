@@ -78,7 +78,7 @@ public class Achievement_bought_lukes_landspeeder_Tests {
         assertEquals("Bought Luke's Landspeeder", row.name());
         assertEquals("Your Wioslea 'purchases' an opponent's transport vehicle or droid, or your Spaceport Speeders sells your vehicle or droid at her site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

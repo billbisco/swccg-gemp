@@ -47,7 +47,7 @@ public class Achievement_lateral_thrusters_Tests {
         assertEquals("Lateral Thrusters", row.name());
         assertEquals("Your Power Pivot or Relentless Pursuit reduces an opponent's starship's power to zero.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -20,7 +20,7 @@ public class Achievement_more_powerful_than_you_can_imagine_Tests {
         assertEquals("More Powerful Than You Can Imagine", row.name());
         assertEquals("Your Obi-Wan loses an Epic Duel.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

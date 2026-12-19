@@ -81,7 +81,7 @@ public class Achievement_prepare_for_my_arrival_Tests {
         assertEquals("Prepare For My Arrival", row.name());
         assertEquals("You deploy Alert My Star Destroyer! on your admiral, moff or Dark Jedi who just shuttled aboard your Star Destroyer.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

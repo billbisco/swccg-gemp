@@ -94,7 +94,7 @@ public class Achievement_money_well_spent_Tests {
         assertEquals("Money Well Spent", row.name());
         assertEquals("You play or deploy every card you bought with starting credits (2 or more cards) in one game.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Game", row.group());
         assertEquals("Generic", row.side());
     }
 }

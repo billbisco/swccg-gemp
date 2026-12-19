@@ -23,7 +23,7 @@ public class Achievement_teeth_of_the_wind_Tests {
         assertEquals("Teeth Of The Wind", row.name());
         assertEquals("Your Sandwhirl makes an opponent's character missing.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

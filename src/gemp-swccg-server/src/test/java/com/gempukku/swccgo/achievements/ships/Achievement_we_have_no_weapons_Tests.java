@@ -53,7 +53,7 @@ public class Achievement_we_have_no_weapons_Tests {
         assertEquals("We Have No Weapons", row.name());
         assertEquals("An opponent blows away a planet system.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

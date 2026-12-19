@@ -23,7 +23,7 @@ public class Achievement_full_deflector_shields_Tests {
         assertEquals("Full Deflector Shields", row.name());
         assertEquals("You have 10 Defensive Shields on table at once.", row.description());
         assertEquals(10, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

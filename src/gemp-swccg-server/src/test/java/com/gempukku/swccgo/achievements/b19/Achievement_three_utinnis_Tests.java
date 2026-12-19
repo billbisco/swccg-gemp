@@ -24,7 +24,7 @@ public class Achievement_three_utinnis_Tests {
         assertEquals("Three Utinnis", row.name());
         assertEquals("You play 3 Utinni Effects in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

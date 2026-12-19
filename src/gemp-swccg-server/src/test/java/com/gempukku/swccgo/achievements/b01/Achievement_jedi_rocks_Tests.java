@@ -47,7 +47,7 @@ public class Achievement_jedi_rocks_Tests {
         assertEquals("Jedi Rocks", row.name());
         assertEquals("You have Max Rebo or Greeata and 4 or more other musicians at the Audience Chamber.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -24,7 +24,7 @@ public class Achievement_bring_me_solo_and_the_wookiee_Tests {
         assertEquals("Bring Me Solo And The Wookiee", row.name());
         assertEquals("Your character with Binders escorts 2 or more captives at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

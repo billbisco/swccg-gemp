@@ -39,7 +39,7 @@ public class Achievement_cantina_band_Tests {
         assertEquals("Cantina Band", row.name());
         assertEquals("You win a battle in which all your characters are musicians.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

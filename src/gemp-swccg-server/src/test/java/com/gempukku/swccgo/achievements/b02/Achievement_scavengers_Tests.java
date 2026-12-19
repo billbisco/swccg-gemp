@@ -43,7 +43,7 @@ public class Achievement_scavengers_Tests {
         assertEquals("Scavengers", row.name());
         assertEquals("You have 4 or more Jawas on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

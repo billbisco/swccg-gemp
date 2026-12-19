@@ -22,7 +22,7 @@ public class Achievement_our_moment_of_triumph_Tests {
         assertEquals("Our Moment of Triumph", row.name());
         assertEquals("Your Death Star is blown away.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

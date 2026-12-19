@@ -34,7 +34,7 @@ public class Achievement_true_motivations_Tests {
         assertEquals("True Motivations", row.name());
         assertEquals("Your Saelt-Marae uses 3 Force to peek at the top card of a Reserve Deck during a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

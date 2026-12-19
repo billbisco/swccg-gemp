@@ -102,7 +102,7 @@ public class Achievement_no_time_to_discuss_this_as_a_committee_Tests {
         assertEquals("No Time To Discuss This As A Committee", row.name());
         assertEquals("Your We're Leaving cancels all remaining battle damage.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Light Side", row.side());
     }
 }

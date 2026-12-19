@@ -25,7 +25,7 @@ public class Achievement_ambulatory_power_generator_Tests {
         assertEquals("Ambulatory Power Generator", row.name());
         assertEquals("Your artillery weapon or Light Repeating Blaster Rifle hits a target while your power droid is present.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

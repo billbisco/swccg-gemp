@@ -40,7 +40,7 @@ public class Achievement_nightlilly_Tests {
         assertEquals("Nightlilly", row.name());
         assertEquals("Your M'iiyoom Onith reveals an opponent's hand and makes 1 or more cards from it lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

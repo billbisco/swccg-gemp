@@ -41,7 +41,7 @@ public class Achievement_bantha_rider_Tests {
         assertEquals("Bantha Rider", row.name());
         assertEquals("Your URoRRuR'R'R or RR'uruurrr adds a battle destiny while riding a bantha.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

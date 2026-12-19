@@ -114,7 +114,7 @@ public class Achievement_hold_your_fire_theres_no_life_forms_Tests {
         assertEquals("Hold Your Fire, There's No Life Forms", row.name());
         assertEquals("Your Escape Pod or Evacuate? saves 1 or more of your characters from a capital starship about to be lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

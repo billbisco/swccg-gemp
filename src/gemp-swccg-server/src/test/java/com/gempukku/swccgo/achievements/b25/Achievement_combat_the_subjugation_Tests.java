@@ -40,7 +40,7 @@ public class Achievement_combat_the_subjugation_Tests {
         assertEquals("Combat The Subjugation", row.name());
         assertEquals("Your Orrimaarko makes an opponent lose 2 Force after a battle you win against an Imperial.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

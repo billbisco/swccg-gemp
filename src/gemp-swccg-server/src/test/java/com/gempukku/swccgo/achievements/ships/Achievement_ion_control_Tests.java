@@ -24,7 +24,7 @@ public class Achievement_ion_control_Tests {
         assertEquals("Ion Control", row.name());
         assertEquals("Your Ion Cannon hits a starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

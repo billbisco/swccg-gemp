@@ -36,7 +36,7 @@ public class Achievement_hunt_in_packs_Tests {
         assertEquals("Hunt In Packs", row.name());
         assertEquals("You capture an opponent's character with We Have A Prisoner at a site where your Yuzzum is.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

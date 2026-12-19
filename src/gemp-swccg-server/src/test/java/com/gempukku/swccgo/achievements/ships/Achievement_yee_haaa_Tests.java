@@ -23,7 +23,7 @@ public class Achievement_yee_haaa_Tests {
         assertEquals("Yee-haaa!", row.name());
         assertEquals("Your piloted starfighter blows away the Death Star II with That Thing's Operational.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

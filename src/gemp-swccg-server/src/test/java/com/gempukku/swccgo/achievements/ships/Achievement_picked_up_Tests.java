@@ -65,7 +65,7 @@ public class Achievement_picked_up_Tests {
         assertEquals("Picked Up", row.name());
         assertEquals("Your mouse droid picks up an opponent's Utinni Effect.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

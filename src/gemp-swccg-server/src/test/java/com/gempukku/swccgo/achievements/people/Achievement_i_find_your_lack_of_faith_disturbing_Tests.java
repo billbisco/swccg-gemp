@@ -30,7 +30,7 @@ public class Achievement_i_find_your_lack_of_faith_disturbing_Tests {
         assertEquals("I Find Your Lack Of Faith Disturbing", row.name());
         assertEquals("Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

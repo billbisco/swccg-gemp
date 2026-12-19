@@ -73,7 +73,7 @@ public class Achievement_paid_in_full_Tests {
         assertEquals("Paid In Full", row.name());
         assertEquals("You spend all your starting credits on your opening hand.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Game", row.group());
         assertEquals("Generic", row.side());
     }
 }

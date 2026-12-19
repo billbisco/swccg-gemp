@@ -4,7 +4,7 @@
     "name": "Imperial Walkers Are Coming In",
     "description": "You deploy an AT-AT to a Hoth site.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Walker Garrison",
     "description": "You have AT-ATs at 3 different Hoth sites at the same time.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "All Terrain Armored Transport",
     "description": "You win a battle at a site with at least 1 AT-AT and 1 AT-ST of yours.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Scout Walkers",
     "description": "Your AT-ST reacts to a battle or Force drain.",
     "points": 3,
-    "group": "Plays",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Trample",
     "description": "Your Trample makes an opponent's character lost.",
     "points": 3,
-    "group": "Plays",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Wall Of Fire",
     "description": "Your Wall Of Fire makes an opponent's trooper lost.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Dark Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Out Of The Sky",
     "description": "Your AT-AT Cannon hits a target.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Dark Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Two Sites Away",
     "description": "Your AT-AT Cannon with Electro-Rangefinder hits a target 2 sites away.",
     "points": 5,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Prepare For A Surface Attack",
     "description": "Your Prepare For A Surface Attack deploys a Star Destroyer to the Hoth system or an AT-AT to a Hoth site.",
     "points": 3,
-    "group": "Plays",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Keep Tight Now",
     "description": "You have 4 or more T-47s on table at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Rogue Squadron",
     "description": "You have Rogue 1, Rogue 2, Rogue 3 and Rogue 4 on table at once, each of them piloted.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Good Shot, Janson!",
     "description": "Your Power Harpoon crashes an opponent's vehicle.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Speeder Chase",
     "description": "You play Get Alongside That One or High-speed Tactics.",
     "points": 1,
-    "group": "Plays",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Quick, Jam Their Comlink",
     "description": "You win a battle with your speeder bike piloted by a character.",
     "points": 3,
-    "group": "Battle",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Biker Scout Patrol",
     "description": "You have 4 or more speeder bikes piloted by biker scouts on table at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Dark Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Glider Attack",
     "description": "Your Ewok Glider hits a character or creature.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   }
 ]

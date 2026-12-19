@@ -64,7 +64,7 @@ public class Achievement_underworld_channels_Tests {
         assertEquals("Underworld Channels", row.name());
         assertEquals("Your LE-BO2D9 makes an opponent lose Force (after you complete Kessel Run or Rycar's Run).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

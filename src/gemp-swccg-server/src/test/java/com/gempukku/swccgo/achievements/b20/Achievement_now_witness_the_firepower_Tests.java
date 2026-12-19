@@ -25,7 +25,7 @@ public class Achievement_now_witness_the_firepower_Tests {
         assertEquals("Now Witness The Firepower", row.name());
         assertEquals("You blow away 2 planet systems in one game.", row.description());
         assertEquals(10, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

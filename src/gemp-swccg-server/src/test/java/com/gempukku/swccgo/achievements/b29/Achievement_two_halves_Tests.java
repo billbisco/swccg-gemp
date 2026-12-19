@@ -94,7 +94,7 @@ public class Achievement_two_halves_Tests {
         assertEquals("Two Halves", row.name());
         assertEquals("You play or deploy 3 or more different combo cards in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 }

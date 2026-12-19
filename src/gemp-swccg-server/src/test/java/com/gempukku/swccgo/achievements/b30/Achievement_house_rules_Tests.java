@@ -74,7 +74,7 @@ public class Achievement_house_rules_Tests {
         assertEquals("House Rules", row.name());
         assertEquals("Your gambler at Cloud City: Casino wins Cloud City Sabacc and you retrieve Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -43,7 +43,7 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
         assertEquals("Soon You Will Learn To Appreciate Me", row.name());
         assertEquals("You have Jabba at the Audience Chamber escorting a captive Leia.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

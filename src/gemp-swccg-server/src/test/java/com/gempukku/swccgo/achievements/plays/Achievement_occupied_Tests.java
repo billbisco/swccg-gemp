@@ -28,7 +28,7 @@ public class Achievement_occupied_Tests {
         assertEquals("Occupied", row.name());
         assertEquals("An opponent deploys an occupation.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

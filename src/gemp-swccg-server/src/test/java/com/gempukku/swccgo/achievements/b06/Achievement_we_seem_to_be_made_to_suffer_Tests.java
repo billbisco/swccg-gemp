@@ -39,7 +39,7 @@ public class Achievement_we_seem_to_be_made_to_suffer_Tests {
         assertEquals("We Seem To Be Made To Suffer", row.name());
         assertEquals("You win a battle in which your R2-D2 and C-3PO both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

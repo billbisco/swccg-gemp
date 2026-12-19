@@ -89,7 +89,7 @@ public class Achievement_restricted_jamming_technology_Tests {
         assertEquals("Restricted Jamming Technology", row.name());
         assertEquals("Your Slave I deploys with its pilot as a 'react'.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

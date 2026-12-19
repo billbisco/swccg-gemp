@@ -26,7 +26,7 @@ public class Achievement_yoto_yoto_Tests {
         assertEquals("Yoto Yoto", row.name());
         assertEquals("Your Thermal Detonator detonates and makes 1 or more of an opponent's cards lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

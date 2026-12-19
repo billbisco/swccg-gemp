@@ -38,7 +38,7 @@ public class TournamentAchievementWallTests {
     public void challengerPointsCountOnceAndChampionshipEarnsAddNone() {
         List<AchievementCatalog.Entry> entries = List.of(
                 new AchievementCatalog.Entry("got-him", "Got Him!", "", 1, "Battle", "Generic"),
-                new AchievementCatalog.Entry("tallon-roll", "Tallon Roll", "Do a Tallon Roll.", 3, "Reach", "Generic"));
+                new AchievementCatalog.Entry("tallon-roll", "Tallon Roll", "Do a Tallon Roll.", 3, "Starfighters", "Generic"));
         List<TournamentEarn> earns = List.of(
                 new TournamentEarn(1, "got-him", "gold", 1L, 1, "a", "Players Championship"),
                 new TournamentEarn(2, "got-him", "gold", 2L, 2, "b", "Challenger League"),

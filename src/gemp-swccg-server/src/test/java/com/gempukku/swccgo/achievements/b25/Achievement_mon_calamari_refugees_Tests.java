@@ -39,7 +39,7 @@ public class Achievement_mon_calamari_refugees_Tests {
         assertEquals("Mon Calamari Refugees", row.name());
         assertEquals("You have 3 or more Mon Calamari on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -25,7 +25,7 @@ public class Achievement_i_want_them_alive_Tests {
         assertEquals("I Want Them Alive", row.name());
         assertEquals("You capture an opponent's character with We Have A Prisoner or All Wrapped Up instead of it being lost or forfeited.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

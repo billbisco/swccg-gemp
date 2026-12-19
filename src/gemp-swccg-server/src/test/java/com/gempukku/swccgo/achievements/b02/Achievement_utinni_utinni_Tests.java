@@ -49,7 +49,7 @@ public class Achievement_utinni_utinni_Tests {
         assertEquals("Utinni! Utinni!", row.name());
         assertEquals("Your Utinni! cancels a Force drain while you have 3 or more Jawas on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

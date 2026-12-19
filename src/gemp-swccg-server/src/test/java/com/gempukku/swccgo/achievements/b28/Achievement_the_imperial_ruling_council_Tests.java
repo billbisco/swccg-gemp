@@ -38,7 +38,7 @@ public class Achievement_the_imperial_ruling_council_Tests {
         assertEquals("The Imperial Ruling Council", row.name());
         assertEquals("You have the Emperor, Janus Greejatus and Sim Aloo at the same location.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -32,7 +32,7 @@ public class Achievement_the_eyes_of_the_empire_Tests {
         assertEquals("The Eyes Of The Empire", row.name());
         assertEquals("Your Observation Holocam adds the power of your character at an adjacent site to your total in a battle you win.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

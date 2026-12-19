@@ -23,7 +23,7 @@ public class Achievement_a_presence_ive_not_felt_since_Tests {
         assertEquals("A Presence I've Not Felt Since", row.name());
         assertEquals("Your Sense cancels an Interrupt you played.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

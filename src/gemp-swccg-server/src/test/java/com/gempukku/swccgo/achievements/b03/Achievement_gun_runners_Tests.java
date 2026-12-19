@@ -37,7 +37,7 @@ public class Achievement_gun_runners_Tests {
         assertEquals("Gun Runners", row.name());
         assertEquals("You have Ephant Mon at the Audience Chamber and 2 or more other Chevins on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

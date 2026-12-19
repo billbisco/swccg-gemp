@@ -46,7 +46,7 @@ public class Achievement_blast_him_Tests {
         assertEquals("Blast Him!", row.name());
         assertEquals("Your weapon hits a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

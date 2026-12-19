@@ -35,7 +35,7 @@ public class Achievement_you_hear_me_baby_hold_together_Tests {
         assertEquals("You Hear Me, Baby? Hold Together!", row.name());
         assertEquals("Your card cancels an opponent's Lateral Damage, or it is lost because your starship is immune to it.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

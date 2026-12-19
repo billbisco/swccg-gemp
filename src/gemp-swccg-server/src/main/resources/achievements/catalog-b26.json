@@ -4,7 +4,7 @@
     "name": "Bad Tempered",
     "description": "Your Sebulba makes an opponent's character power -3.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "A Bet Against Watto",
     "description": "Your Graxol Kelvyyn retrieves Force because Anakin's Podracer is leading the Podrace.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Known For His Patience",
     "description": "You win a battle at a battleground system while your Horox Ryyder is in a senate majority.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Salt Consumption",
     "description": "You have 3 or more cards stacked under your Hem Dazon at once.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Salt-Free",
     "description": "You have 3 or more Arcona on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Fortune Teller",
     "description": "Your Tawss Khaa correctly predicts the winner of a battle you initiated.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "The Next Write-Off",
     "description": "You Force drain for 2 or more at your Mosep's site or an adjacent site.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Good At Finding Missing Items",
     "description": "Your Baragwin, Ugnaught or Yoxgit gets a weapon or device back from your Lost Pile.",
     "points": 1,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Primitive Hunters",
     "description": "Your Amanin, alone, makes a creature lost and you retrieve Force for it.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Yeah, I Said Closer!",
     "description": "You win a battle in which your Nien Nunb and your General Calrissian both take part.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Blue Five",
     "description": "Your B-wing piloted by Ten Numb hits a starship with its weapon.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Light Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "T'bac Farmers",
     "description": "You have 3 or more Yarkora on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "True Motivations",
     "description": "Your Saelt-Marae uses 3 Force to peek at the top card of a Reserve Deck during a battle.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "A Sharp Legal Mind",
     "description": "Your Rune Haako's chosen number matches an opponent's destiny and resets it to 0.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Hunt In Packs",
     "description": "You capture an opponent's character with We Have A Prisoner at a site where your Yuzzum is.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Ah-hahahahaha!",
     "description": "Your Salacious Crumb makes an opponent's battle destiny card lost.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Outdrawn",
     "description": "Your Kal'Falnl C'ndros resets an opponent's total battle destiny to 0.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Lucky Guess",
     "description": "Your Leesub Sirln guesses the card type of a card in an opponent's hand and it is lost.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Duros Navigator",
     "description": "You win a battle in which your starship or vehicle is piloted by your character with Ellorrs Madak while your Leslomy Tacema is at the Audience Chamber.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   }
 ]

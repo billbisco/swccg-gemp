@@ -36,7 +36,7 @@ public class Achievement_a_bet_against_watto_Tests {
         assertEquals("A Bet Against Watto", row.name());
         assertEquals("Your Graxol Kelvyyn retrieves Force because Anakin's Podracer is leading the Podrace.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

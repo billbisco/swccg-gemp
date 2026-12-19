@@ -42,7 +42,7 @@ public class Achievement_disintegrated_Tests {
         assertEquals("Disintegrated", row.name());
         assertEquals("Your Disruptor Pistol makes an opponent's character lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

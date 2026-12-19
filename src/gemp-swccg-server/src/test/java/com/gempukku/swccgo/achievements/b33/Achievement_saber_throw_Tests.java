@@ -77,7 +77,7 @@ public class Achievement_saber_throw_Tests {
         assertEquals("Saber Throw", row.name());
         assertEquals("Your Vader throws Darth Vader's Lightsaber during a duel.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -50,7 +50,7 @@ public class Achievement_klaatus_gambit_Tests {
         assertEquals("Klaatu's Gambit", row.name());
         assertEquals("Your Klaatu forfeits a transport vehicle present to satisfy all remaining battle damage and attrition against you.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -31,7 +31,7 @@ public class Achievement_modified_for_battle_Tests {
         assertEquals("Modified For Battle", row.name());
         assertEquals("You have 3 or more devices on your starships, counted across all of them.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -38,7 +38,7 @@ public class Achievement_blue_five_Tests {
         assertEquals("Blue Five", row.name());
         assertEquals("Your B-wing piloted by Ten Numb hits a starship with its weapon.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

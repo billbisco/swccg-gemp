@@ -70,7 +70,7 @@ public class Achievement_the_181st_Tests {
         assertEquals("The 181st", row.name());
         assertEquals("Your Baron Soontir Fel is in a battle with 3 or more of your piloted TIE Interceptors, so he adds 3 or more to your total battle destiny.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

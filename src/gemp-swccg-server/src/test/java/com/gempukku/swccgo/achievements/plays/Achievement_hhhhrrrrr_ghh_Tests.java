@@ -23,7 +23,7 @@ public class Achievement_hhhhrrrrr_ghh_Tests {
         assertEquals("Hhhhrrrrr-ghh!", row.name());
         assertEquals("An opponent's card makes you lose 2 or more cards from hand at once.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

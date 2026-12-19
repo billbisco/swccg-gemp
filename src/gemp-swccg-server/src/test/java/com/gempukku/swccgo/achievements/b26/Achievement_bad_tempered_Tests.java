@@ -33,7 +33,7 @@ public class Achievement_bad_tempered_Tests {
         assertEquals("Bad Tempered", row.name());
         assertEquals("Your Sebulba makes an opponent's character power -3.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

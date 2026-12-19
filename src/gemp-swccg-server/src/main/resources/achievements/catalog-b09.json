@@ -20,7 +20,7 @@
     "name": "The Chain Of Command",
     "description": "You have 3 or more admirals and generals on table at once.",
     "points": 3,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Prepare For Ground Assault",
     "description": "You have a general, a vehicle and a trooper at the same site at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Sentry Duty",
     "description": "You have a sentry Effect on table together with the character who doubles it: Hoth Sentry with General McQuarrie on Hoth, Death Star Sentry with Corporal Grenwick on Death Star, or Yavin Sentry with Grondorn Muse on Yavin 4.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Send A Detachment Down",
     "description": "You win a battle at a site with 5 or more of your troopers.",
     "points": 3,
-    "group": "Battle",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Trooper Charge",
     "description": "Your trooper makes a charge with Trooper Charge, and you win that battle.",
     "points": 3,
-    "group": "Battle",
+    "group": "Professions & Droids",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Counterattack",
     "description": "You play Counterattack or Here We Go Again.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Close The Blast Doors!",
     "description": "Your Full Scale Alert blocks an opponent's movement for the rest of the turn.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Dark Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Concentrate All Fire",
     "description": "Your artillery weapon hits or crashes a vehicle.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Prepare To Open Shield",
     "description": "Your Planet Defender Ion Cannon hits a capital starship.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Repeating Fire",
     "description": "Your Medium Repeating Blaster Cannon hits 2 characters with one shot.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Minefield",
     "description": "Your mine makes an opponent's character, vehicle or starship lost.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Booma",
     "description": "Your Booma makes an opponent's character or vehicle lost.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Fire At Will",
     "description": "You deploy a weapon during a battle.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Energy Shell",
     "description": "Your Energy Shell Launchers hits a target.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Dark Side"
   }
 ]

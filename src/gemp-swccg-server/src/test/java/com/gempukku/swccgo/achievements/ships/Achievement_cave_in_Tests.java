@@ -25,7 +25,7 @@ public class Achievement_cave_in_Tests {
         assertEquals("Cave-In", row.name());
         assertEquals("Your site is collapsed.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

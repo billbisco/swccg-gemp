@@ -44,7 +44,7 @@ public class Achievement_monoc_Tests {
         assertEquals("Monoc", row.name());
         assertEquals("Your Myo or Abyssins 'regenerate' 2 or more times in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

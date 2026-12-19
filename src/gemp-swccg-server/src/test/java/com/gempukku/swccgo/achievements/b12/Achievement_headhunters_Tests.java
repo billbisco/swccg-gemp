@@ -38,7 +38,7 @@ public class Achievement_headhunters_Tests {
         assertEquals("Headhunters", row.name());
         assertEquals("You win a battle at a system or sector in which all your starships are Z-95s.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

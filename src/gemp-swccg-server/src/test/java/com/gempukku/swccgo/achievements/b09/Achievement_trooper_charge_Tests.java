@@ -40,7 +40,7 @@ public class Achievement_trooper_charge_Tests {
         assertEquals("Trooper Charge", row.name());
         assertEquals("Your trooper makes a charge with Trooper Charge, and you win that battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

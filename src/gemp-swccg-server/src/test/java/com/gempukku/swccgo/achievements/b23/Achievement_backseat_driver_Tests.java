@@ -27,7 +27,7 @@ public class Achievement_backseat_driver_Tests {
         assertEquals("Backseat Driver", row.name());
         assertEquals("Your Luke's Backpack carries a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

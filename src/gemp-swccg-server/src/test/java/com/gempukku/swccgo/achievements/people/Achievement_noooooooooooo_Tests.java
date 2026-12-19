@@ -20,7 +20,7 @@ public class Achievement_noooooooooooo_Tests {
         assertEquals("NOOOOOOOOOOOO!", row.name());
         assertEquals("Your Luke is crossed to the Dark Side in an Epic Duel.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

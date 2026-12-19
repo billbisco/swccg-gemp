@@ -37,7 +37,7 @@ public class Achievement_a_warrior_after_all_Tests {
         assertEquals("A Warrior After All", row.name());
         assertEquals("Your Bok Askol draws a destiny of 5 or more and is power +4 for the turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

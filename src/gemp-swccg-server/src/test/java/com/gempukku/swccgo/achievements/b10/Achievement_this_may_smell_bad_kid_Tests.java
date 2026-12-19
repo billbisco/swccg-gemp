@@ -45,7 +45,7 @@ public class Achievement_this_may_smell_bad_kid_Tests {
         assertEquals("This May Smell Bad, Kid", row.name());
         assertEquals("You play I Thought They Smelled Bad On The Outside.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Light Side", row.side());
     }
 

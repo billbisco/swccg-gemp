@@ -50,7 +50,7 @@ public class Achievement_willing_to_steal_anything_Tests {
         assertEquals("Willing To Steal Anything", row.name());
         assertEquals("Your Reegesk takes a vehicle, droid, weapon or device from an opponent's Lost Pile or Crash Site Memorial into your hand.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

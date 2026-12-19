@@ -4,7 +4,7 @@
     "name": "In Greater Numbers",
     "description": "You Force drain at Tatooine: Bluffs with 3 or more bluff cards there.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Calling Your Bluff",
     "description": "You flip an opponent's bluff card at Tatooine: Bluffs and they lose 2 Force.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "The Jundland Wastes Are Not To Be Traveled Lightly",
     "description": "You win a battle at Tatooine: Dune Sea, Tatooine: Jundland Wastes, Kashyyyk or Kessel, where one player needs total ability 6 or more to draw battle destiny.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Canyon Ambush",
     "description": "You occupy Tatooine: Hutt Canyon with your Jawa (light side) or your Tusken Raider (dark side).",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Republic Credits Are No Good Out Here",
     "description": "You retrieve Force with Tatooine: Marketplace 3 times in one game.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -44,7 +44,7 @@
     "name": "He Has Too Much Of His Father In Him",
     "description": "Your Luke, Owen and Beru are all at Tatooine: Lars' Moisture Farm at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Beggar's Canyon Run",
     "description": "You Force drain at Tatooine: Beggar's Canyon while you control it with a T-16.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Crazy Old Wizard",
     "description": "Your Old Ben returns a character you just forfeited at a Tatooine site to that site.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Last-Minute Adjustments",
     "description": "You exchange your top race destiny with Tatooine: Podracer Bay, then win the Podrace.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Help You I Can, Yes",
     "description": "Your Yoda at Dagobah: Yoda's Hut reduces attrition against you at another location.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Echo Command",
     "description": "You control Hoth: Echo Command Center with 1 or more of your leaders there.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Behind Enemy Lines",
     "description": "You initiate and win a battle at a war room or Endor: Bunker whose game text adds a battle destiny for you.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -100,7 +100,7 @@
     "name": "House Rules",
     "description": "Your gambler at Cloud City: Casino wins Cloud City Sabacc and you retrieve Force.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Why Are They Doing This?",
     "description": "You Force drain at Cloud City: Interrogation Room with 1 or more captives there.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Pieces Of Threepio",
     "description": "Your Cloud City: Incinerator retrieves a droid.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -124,7 +124,7 @@
     "name": "This Bounty Hunter Is My Kind Of Scum",
     "description": "Your bounty hunter delivers a captive to Jabba's Palace: Dungeon and you retrieve Force.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Feeding Time",
     "description": "You retrieve Force when a character is eaten at Jabba's Palace: Rancor Pit.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Senate Floor Fight",
     "description": "You win a battle at Coruscant: Galactic Senate.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Coruscant Command",
     "description": "You win a battle at a battleground while your general is at Coruscant: Imperial City.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Behind The Laser Gates",
     "description": "Your Jedi or Dark Jedi wins a duel or lightsaber combat at Naboo: Theed Palace Generator or Naboo: Theed Palace Generator Core.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -164,7 +164,7 @@
     "name": "What An Incredible Smell You've Discovered",
     "description": "You Force drain at Death Star: Trash Compactor.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   }
 ]

@@ -41,7 +41,7 @@ public class Achievement_echo_command_Tests {
         assertEquals("Echo Command", row.name());
         assertEquals("You control Hoth: Echo Command Center with 1 or more of your leaders there.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

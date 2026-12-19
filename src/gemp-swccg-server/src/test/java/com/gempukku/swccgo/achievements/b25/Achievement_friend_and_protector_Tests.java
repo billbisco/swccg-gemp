@@ -44,7 +44,7 @@ public class Achievement_friend_and_protector_Tests {
         assertEquals("Friend And Protector", row.name());
         assertEquals("Your Talz forfeits itself in place of your other character hit by a weapon at the same site, restoring that character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

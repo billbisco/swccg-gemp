@@ -53,7 +53,7 @@ public class Achievement_coruscant_command_Tests {
         assertEquals("Coruscant Command", row.name());
         assertEquals("You win a battle at a battleground while your general is at Coruscant: Imperial City.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

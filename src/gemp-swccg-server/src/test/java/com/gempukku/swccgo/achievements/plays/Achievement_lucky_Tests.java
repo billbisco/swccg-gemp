@@ -23,7 +23,7 @@ public class Achievement_lucky_Tests {
         assertEquals("Lucky", row.name());
         assertEquals("You win a hand of sabacc.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

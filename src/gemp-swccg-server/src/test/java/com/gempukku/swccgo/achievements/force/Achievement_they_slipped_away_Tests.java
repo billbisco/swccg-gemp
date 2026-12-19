@@ -51,7 +51,7 @@ public class Achievement_they_slipped_away_Tests {
         assertEquals("They Slipped Away", row.name());
         assertEquals("An opponent cancels a battle with you, or hides from a battle with you.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Battle", row.group());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));
         assertTrue(AchievementCatalog.entries().stream().noneMatch(e -> e.id().equals(ID)));

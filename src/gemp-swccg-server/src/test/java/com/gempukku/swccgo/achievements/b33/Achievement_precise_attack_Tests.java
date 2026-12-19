@@ -62,7 +62,7 @@ public class Achievement_precise_attack_Tests {
         assertEquals("Precise Attack", row.name());
         assertEquals("Your Precise Attack hits an opponent's character or vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

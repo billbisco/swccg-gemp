@@ -24,7 +24,7 @@ public class Achievement_booby_trapped_Tests {
         assertEquals("Booby-Trapped", row.name());
         assertEquals("Your character is lost when an opponent's Program Trap explodes.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

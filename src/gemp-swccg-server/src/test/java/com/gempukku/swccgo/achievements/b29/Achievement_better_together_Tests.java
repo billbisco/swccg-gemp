@@ -102,7 +102,7 @@ public class Achievement_better_together_Tests {
         assertEquals("Better Together", row.name());
         assertEquals("Your Gift Of The Mentor & Skywalkers or Dark Collaboration & Charming To The Last adds 4 battle destiny in one battle.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 }

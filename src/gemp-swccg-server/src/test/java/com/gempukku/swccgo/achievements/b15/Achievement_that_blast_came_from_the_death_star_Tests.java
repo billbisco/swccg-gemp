@@ -53,7 +53,7 @@ public class Achievement_that_blast_came_from_the_death_star_Tests {
         assertEquals("That Blast Came From The Death Star!", row.name());
         assertEquals("Your capital starship is hit by an opponent's Superlaser Mark II.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

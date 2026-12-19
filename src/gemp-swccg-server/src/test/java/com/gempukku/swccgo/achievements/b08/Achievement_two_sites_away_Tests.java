@@ -24,7 +24,7 @@ public class Achievement_two_sites_away_Tests {
         assertEquals("Two Sites Away", row.name());
         assertEquals("Your AT-AT Cannon with Electro-Rangefinder hits a target 2 sites away.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

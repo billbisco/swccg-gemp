@@ -75,7 +75,7 @@ public class Achievement_i_have_felt_him_Tests {
         assertEquals("I Have Felt Him", row.name());
         assertEquals("Your Vader alone at Executor: Meditation Chamber applies his ability to draw battle destiny at a system, and you win that battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

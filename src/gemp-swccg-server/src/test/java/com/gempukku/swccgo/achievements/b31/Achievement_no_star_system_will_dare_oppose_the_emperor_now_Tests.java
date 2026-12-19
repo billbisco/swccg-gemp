@@ -63,7 +63,7 @@ public class Achievement_no_star_system_will_dare_oppose_the_emperor_now_Tests {
         assertEquals("No Star System Will Dare Oppose The Emperor Now", row.name());
         assertEquals("You Force drain for 3 or more at Alderaan.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Force", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

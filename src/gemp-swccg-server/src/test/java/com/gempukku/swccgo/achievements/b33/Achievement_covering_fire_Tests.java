@@ -93,7 +93,7 @@ public class Achievement_covering_fire_Tests {
         assertEquals("Covering Fire", row.name());
         assertEquals("Your weapon fires 3 or more times in one battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

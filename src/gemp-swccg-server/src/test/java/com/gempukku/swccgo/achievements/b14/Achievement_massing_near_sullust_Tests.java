@@ -73,7 +73,7 @@ public class Achievement_massing_near_sullust_Tests {
         assertEquals("Massing Near Sullust", row.name());
         assertEquals("You have 3 or more Star Cruisers at the same system.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

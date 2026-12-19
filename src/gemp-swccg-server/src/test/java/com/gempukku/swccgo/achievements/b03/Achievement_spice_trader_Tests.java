@@ -37,7 +37,7 @@ public class Achievement_spice_trader_Tests {
         assertEquals("Spice Trader", row.name());
         assertEquals("You have Palejo Reshad at the Audience Chamber and 2 or more other Corellians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

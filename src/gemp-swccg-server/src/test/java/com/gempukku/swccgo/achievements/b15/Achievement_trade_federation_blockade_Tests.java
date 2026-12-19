@@ -63,7 +63,7 @@ public class Achievement_trade_federation_blockade_Tests {
         assertEquals("Trade Federation Blockade", row.name());
         assertEquals("You win a battle at a system in which all your participating starships have the Trade Federation icon.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -49,7 +49,7 @@ public class Achievement_many_bothans_died_Tests {
         assertEquals("Many Bothans Died", row.name());
         assertEquals("Your Death Star Plans targets your Bothan Spy and you retrieve Force with it.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

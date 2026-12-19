@@ -84,7 +84,7 @@ public class Achievement_across_the_dune_sea_Tests {
         assertEquals("Across The Dune Sea", row.name());
         assertEquals("You win a battle at a site in which your vehicle takes part with 3 or more characters aboard.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 }

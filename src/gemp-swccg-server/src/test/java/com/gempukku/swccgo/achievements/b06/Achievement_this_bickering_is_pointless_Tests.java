@@ -38,7 +38,7 @@ public class Achievement_this_bickering_is_pointless_Tests {
         assertEquals("This Bickering Is Pointless", row.name());
         assertEquals("You have Grand Moff Tarkin, Admiral Motti and General Tagge at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

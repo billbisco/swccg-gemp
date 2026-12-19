@@ -37,7 +37,7 @@ public class Achievement_see_if_you_cant_lock_it_down_Tests {
         assertEquals("See If You Can't Lock It Down", row.name());
         assertEquals("You win a battle in which you have 2 or more droids aboard your starships or vehicles there (both may be aboard the same one).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

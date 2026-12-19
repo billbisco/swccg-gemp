@@ -31,7 +31,7 @@ public class Achievement_going_somewhere_solo_Tests {
         assertEquals("Going Somewhere, Solo?", row.name());
         assertEquals("Your smuggler is threatened by an opponent's Greedo.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

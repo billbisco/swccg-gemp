@@ -28,7 +28,7 @@ public class Achievement_stay_in_formation_Tests {
         assertEquals("Stay In Formation", row.name());
         assertEquals("You have 4 or more copies of the same non-unique vehicle on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

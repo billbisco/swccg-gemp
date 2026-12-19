@@ -117,7 +117,7 @@ public class Achievement_back_to_the_hangar_Tests {
         assertEquals("Back To The Hangar", row.name());
         assertEquals("Your I'll Take The Leader or Fighters Coming In relocates your just-lost starfighter to a related docking bay.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

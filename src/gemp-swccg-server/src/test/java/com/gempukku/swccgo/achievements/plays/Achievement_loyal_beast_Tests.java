@@ -24,7 +24,7 @@ public class Achievement_loyal_beast_Tests {
         assertEquals("Loyal Beast", row.name());
         assertEquals("Your Houjix or your Ghhhk cancels 10 or more battle damage.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 

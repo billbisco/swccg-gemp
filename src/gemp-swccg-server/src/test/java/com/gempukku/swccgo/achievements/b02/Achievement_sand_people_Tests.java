@@ -40,7 +40,7 @@ public class Achievement_sand_people_Tests {
         assertEquals("Sand People", row.name());
         assertEquals("You win a battle in which all your characters are Tusken Raiders (your banthas may take part too).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

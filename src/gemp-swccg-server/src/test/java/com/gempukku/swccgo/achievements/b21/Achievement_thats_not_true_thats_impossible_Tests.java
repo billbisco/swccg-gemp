@@ -22,7 +22,7 @@ public class Achievement_thats_not_true_thats_impossible_Tests {
         assertEquals("That's Not True! That's Impossible!", row.name());
         assertEquals("An opponent's I Am Your Father deploys on your Luke.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

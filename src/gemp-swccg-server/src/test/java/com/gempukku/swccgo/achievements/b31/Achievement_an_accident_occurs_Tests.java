@@ -63,7 +63,7 @@ public class Achievement_an_accident_occurs_Tests {
         assertEquals("An Accident Occurs", row.name());
         assertEquals("Your Friendly Fire or Collateral Damage makes an opponent's character lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

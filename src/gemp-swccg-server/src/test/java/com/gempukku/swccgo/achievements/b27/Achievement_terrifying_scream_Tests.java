@@ -47,7 +47,7 @@ public class Achievement_terrifying_scream_Tests {
         assertEquals("Terrifying Scream", row.name());
         assertEquals("Your Makurth 'screams' in a battle, adding a destiny to your total power.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

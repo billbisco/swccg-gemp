@@ -22,7 +22,7 @@ public class Achievement_crashed_Tests {
         assertEquals("Crashed", row.name());
         assertEquals("You crash an opponent's vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

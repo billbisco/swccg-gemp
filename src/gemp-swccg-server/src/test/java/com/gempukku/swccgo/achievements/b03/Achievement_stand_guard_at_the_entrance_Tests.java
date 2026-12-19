@@ -37,7 +37,7 @@ public class Achievement_stand_guard_at_the_entrance_Tests {
         assertEquals("Stand Guard At The Entrance", row.name());
         assertEquals("You have Ortugg at the Audience Chamber and 2 or more other Gamorreans on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

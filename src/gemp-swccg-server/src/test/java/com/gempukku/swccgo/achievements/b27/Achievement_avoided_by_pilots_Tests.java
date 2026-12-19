@@ -71,7 +71,7 @@ public class Achievement_avoided_by_pilots_Tests {
         assertEquals("Avoided By Pilots", row.name());
         assertEquals("An opponent forfeits a pilot from a site where your Sic-Six or Lobel is.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

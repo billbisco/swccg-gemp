@@ -78,7 +78,7 @@ public class Achievement_crazy_old_wizard_Tests {
         assertEquals("Crazy Old Wizard", row.name());
         assertEquals("Your Old Ben returns a character you just forfeited at a Tatooine site to that site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

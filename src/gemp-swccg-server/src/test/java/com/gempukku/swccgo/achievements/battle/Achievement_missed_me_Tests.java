@@ -50,7 +50,7 @@ public class Achievement_missed_me_Tests {
         assertEquals("Missed Me", row.name());
         assertEquals("An opponent's Sniper or Sorry About The Mess misses your character.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

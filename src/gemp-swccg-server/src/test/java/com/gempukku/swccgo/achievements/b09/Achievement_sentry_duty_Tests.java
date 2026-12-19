@@ -41,7 +41,7 @@ public class Achievement_sentry_duty_Tests {
         assertEquals("Sentry Duty", row.name());
         assertEquals("You have a sentry Effect on table together with the character who doubles it: Hoth Sentry with General McQuarrie on Hoth, Death Star Sentry with Corporal Grenwick on Death Star, or Yavin Sentry with Grondorn Muse on Yavin 4.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -46,7 +46,7 @@ public class Achievement_alliance_of_many_worlds_Tests {
         assertEquals("Alliance Of Many Worlds", row.name());
         assertEquals("You win a battle in which your characters come from 4 or more different groups (species or professions; each character counts for one group only).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

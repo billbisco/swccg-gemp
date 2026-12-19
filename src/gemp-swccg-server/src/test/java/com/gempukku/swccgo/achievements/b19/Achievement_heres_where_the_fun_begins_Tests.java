@@ -64,7 +64,7 @@ public class Achievement_heres_where_the_fun_begins_Tests {
         assertEquals("Here's Where The Fun Begins", row.name());
         assertEquals("You play an Interrupt from your Lost Pile with This Place Can Be A Little Rough.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Light Side", row.side());
     }
 

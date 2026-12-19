@@ -70,7 +70,7 @@ public class Achievement_dont_get_technical_with_me_Tests {
         assertEquals("Don't Get Technical With Me", row.name());
         assertEquals("You play Artoo, I Have A Bad Feeling About This so an opponent draws no battle destiny, while your R2-D2 and C-3PO are in the battle together.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 }

@@ -40,7 +40,7 @@ public class Achievement_counter_espionage_Tests {
         assertEquals("Counter-Espionage", row.name());
         assertEquals("Your Yarkora breaks the cover of an opponent's Undercover spy.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 

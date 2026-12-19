@@ -26,7 +26,7 @@ public class Achievement_something_spat_him_out_Tests {
         assertEquals("Something Spat Him Out", row.name());
         assertEquals("Your Dragonsnake defeats a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

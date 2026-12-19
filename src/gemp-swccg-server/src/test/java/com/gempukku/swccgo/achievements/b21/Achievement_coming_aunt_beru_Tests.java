@@ -24,7 +24,7 @@ public class Achievement_coming_aunt_beru_Tests {
         assertEquals("Coming, Aunt Beru", row.name());
         assertEquals("Your Luke? Luuuuke! makes a Rebel lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

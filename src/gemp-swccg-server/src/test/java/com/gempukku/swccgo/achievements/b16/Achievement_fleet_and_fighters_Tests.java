@@ -82,7 +82,7 @@ public class Achievement_fleet_and_fighters_Tests {
         assertEquals("Fleet And Fighters", row.name());
         assertEquals("You win a battle at a system in which you have both a starfighter and a capital starship, while your Combined Fleet Action or Battle Deployment is on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

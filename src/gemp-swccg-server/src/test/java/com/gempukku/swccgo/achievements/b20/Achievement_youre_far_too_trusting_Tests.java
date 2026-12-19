@@ -23,7 +23,7 @@ public class Achievement_youre_far_too_trusting_Tests {
         assertEquals("You're Far Too Trusting", row.name());
         assertEquals("You blow away Alderaan with Commence Primary Ignition.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

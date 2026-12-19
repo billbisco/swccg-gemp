@@ -24,7 +24,7 @@ public class Achievement_eaten_by_the_snake_Tests {
         assertEquals("Eaten By The Snake", row.name());
         assertEquals("Your Vine Snake eats an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

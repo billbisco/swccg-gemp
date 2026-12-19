@@ -58,7 +58,7 @@ public class Achievement_feeding_time_Tests {
         assertEquals("Feeding Time", row.name());
         assertEquals("You retrieve Force when a character is eaten at Jabba's Palace: Rancor Pit.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

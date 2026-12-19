@@ -61,7 +61,7 @@ public class Achievement_calling_your_bluff_Tests {
         assertEquals("Calling Your Bluff", row.name());
         assertEquals("You flip an opponent's bluff card at Tatooine: Bluffs and they lose 2 Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

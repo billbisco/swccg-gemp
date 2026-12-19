@@ -35,7 +35,7 @@ public class Achievement_known_for_his_patience_Tests {
         assertEquals("Known For His Patience", row.name());
         assertEquals("You win a battle at a battleground system while your Horox Ryyder is in a senate majority.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

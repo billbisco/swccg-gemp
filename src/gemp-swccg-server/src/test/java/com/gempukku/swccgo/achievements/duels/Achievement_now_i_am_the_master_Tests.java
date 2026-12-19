@@ -20,7 +20,7 @@ public class Achievement_now_i_am_the_master_Tests {
         assertEquals("Now I Am the Master", row.name());
         assertEquals("You win an Epic Duel against Obi-Wan.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

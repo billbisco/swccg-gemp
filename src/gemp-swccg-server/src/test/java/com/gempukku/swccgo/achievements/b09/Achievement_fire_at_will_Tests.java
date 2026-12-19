@@ -43,7 +43,7 @@ public class Achievement_fire_at_will_Tests {
         assertEquals("Fire At Will", row.name());
         assertEquals("You deploy a weapon during a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

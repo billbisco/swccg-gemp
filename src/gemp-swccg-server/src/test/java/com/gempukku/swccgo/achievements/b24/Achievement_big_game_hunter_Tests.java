@@ -31,7 +31,7 @@ public class Achievement_big_game_hunter_Tests {
         assertEquals("Big Game Hunter", row.name());
         assertEquals("Your Luke's Hunting Rifle or URoRRuR'R'R's Hunting Rifle hits a character or creature.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

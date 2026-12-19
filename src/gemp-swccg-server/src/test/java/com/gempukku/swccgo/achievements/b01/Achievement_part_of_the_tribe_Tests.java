@@ -38,7 +38,7 @@ public class Achievement_part_of_the_tribe_Tests {
         assertEquals("Part Of The Tribe", row.name());
         assertEquals("You have 4 or more Ewoks on Endor.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

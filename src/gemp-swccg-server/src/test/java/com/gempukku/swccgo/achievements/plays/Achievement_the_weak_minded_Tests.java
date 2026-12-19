@@ -23,7 +23,7 @@ public class Achievement_the_weak_minded_Tests {
         assertEquals("The Weak-Minded", row.name());
         assertEquals("An opponent's Sense or Alter cancels your Interrupt or your Effect.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

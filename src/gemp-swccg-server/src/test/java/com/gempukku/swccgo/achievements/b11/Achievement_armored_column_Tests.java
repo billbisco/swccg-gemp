@@ -23,7 +23,7 @@ public class Achievement_armored_column_Tests {
         assertEquals("Armored Column", row.name());
         assertEquals("You have 5 or more combat vehicles on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

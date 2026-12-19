@@ -30,7 +30,7 @@ public class Achievement_you_will_be_destroyed_Tests {
         assertEquals("You Will Be Destroyed", row.name());
         assertEquals("Your Force Lightning makes an opponent's character lost.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

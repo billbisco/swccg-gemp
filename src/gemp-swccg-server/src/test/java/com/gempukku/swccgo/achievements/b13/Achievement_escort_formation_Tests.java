@@ -38,7 +38,7 @@ public class Achievement_escort_formation_Tests {
         assertEquals("Escort Formation", row.name());
         assertEquals("You win a battle at a system or sector in which your starships include 3 or more different TIE models; squadrons count.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

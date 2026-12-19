@@ -63,7 +63,7 @@ public class Achievement_the_imperial_starfleet_Tests {
         assertEquals("The Imperial Starfleet", row.name());
         assertEquals("You have 5 or more Star Destroyers on table at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

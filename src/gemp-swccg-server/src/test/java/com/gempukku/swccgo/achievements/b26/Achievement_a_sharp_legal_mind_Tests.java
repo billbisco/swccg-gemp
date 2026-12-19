@@ -35,7 +35,7 @@ public class Achievement_a_sharp_legal_mind_Tests {
         assertEquals("A Sharp Legal Mind", row.name());
         assertEquals("Your Rune Haako's chosen number matches an opponent's destiny and resets it to 0.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

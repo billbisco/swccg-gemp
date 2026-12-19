@@ -22,7 +22,7 @@ public class Achievement_five_of_yours_Tests {
         assertEquals("Five Of Yours", row.name());
         assertEquals("An opponent has 5 of your characters captive at once.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

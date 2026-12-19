@@ -49,7 +49,7 @@ public class Achievement_gonk_Tests {
         assertEquals("Gonk!", row.name());
         assertEquals("Your power droid is drawn for battle destiny and doubles your total power.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

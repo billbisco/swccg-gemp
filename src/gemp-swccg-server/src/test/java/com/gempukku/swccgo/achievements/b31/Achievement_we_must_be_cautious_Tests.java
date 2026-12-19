@@ -43,7 +43,7 @@ public class Achievement_we_must_be_cautious_Tests {
         assertEquals("We Must Be Cautious", row.name());
         assertEquals("You fire a Mos Eisley Blaster.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

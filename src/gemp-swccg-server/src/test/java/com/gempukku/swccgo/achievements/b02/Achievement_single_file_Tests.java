@@ -42,7 +42,7 @@ public class Achievement_single_file_Tests {
         assertEquals("Single File", row.name());
         assertEquals("You have 4 or more non-unique Tusken Raiders present at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

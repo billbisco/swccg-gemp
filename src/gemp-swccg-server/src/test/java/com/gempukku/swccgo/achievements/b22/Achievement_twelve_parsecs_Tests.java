@@ -23,7 +23,7 @@ public class Achievement_twelve_parsecs_Tests {
         assertEquals("Twelve Parsecs", row.name());
         assertEquals("You complete 2 Kessel Runs in one game.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Objectives", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 

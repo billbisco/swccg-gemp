@@ -24,7 +24,7 @@ public class Achievement_just_like_beggars_canyon_back_home_Tests {
         assertEquals("Just Like Beggar's Canyon Back Home", row.name());
         assertEquals("Your character adds 5 or more to the power of a starship or vehicle it pilots.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

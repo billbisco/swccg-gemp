@@ -39,7 +39,7 @@ public class Achievement_gungan_grand_army_Tests {
         assertEquals("Gungan Grand Army", row.name());
         assertEquals("You win a battle at Naboo: Battle Plains with 2 or more of your creature vehicles.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

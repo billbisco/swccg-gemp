@@ -22,7 +22,7 @@ public class Achievement_the_house_Tests {
         assertEquals("The House", row.name());
         assertEquals("You lose a wager.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -27,7 +27,7 @@ public class Achievement_hanging_in_the_wampa_cave_Tests {
         assertEquals("Hanging In The Wampa Cave", row.name());
         assertEquals("You deploy Frozen Dinner.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

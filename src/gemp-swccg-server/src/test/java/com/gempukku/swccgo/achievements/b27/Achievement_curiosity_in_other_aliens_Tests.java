@@ -55,7 +55,7 @@ public class Achievement_curiosity_in_other_aliens_Tests {
         assertEquals("Curiosity In Other Aliens", row.name());
         assertEquals("You have Melas present at a location with 3 or more of your other aliens.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

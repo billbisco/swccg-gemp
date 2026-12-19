@@ -25,7 +25,7 @@ public class AchievementBoardTests {
                         && "Generic".equals(entry.side())));
         assertTrue(AchievementCatalog.entries().stream().anyMatch(entry ->
                 "Higher Total".equals(entry.name())
-                        && "Duels and Lightsaber Combat".equals(entry.group())
+                        && "Jedi & Sith".equals(entry.group())
                         && "Generic".equals(entry.side())));
         assertTrue(AchievementCatalog.entries().stream().anyMatch(entry ->
                 "Got Him!".equals(entry.name())
@@ -33,7 +33,7 @@ public class AchievementBoardTests {
                         && "Generic".equals(entry.side())));
         assertTrue(AchievementCatalog.entries().stream().anyMatch(entry ->
                 "Full of Surprises".equals(entry.name())
-                        && "Duels and Lightsaber Combat".equals(entry.group())
+                        && "Jedi & Sith".equals(entry.group())
                         && "Light Side".equals(entry.side())));
         assertTrue(AchievementCatalog.entries().stream().noneMatch(entry ->
                 entry.group().contains("—")

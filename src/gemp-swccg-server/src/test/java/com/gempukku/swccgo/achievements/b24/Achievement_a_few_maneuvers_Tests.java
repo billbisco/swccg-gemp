@@ -26,7 +26,7 @@ public class Achievement_a_few_maneuvers_Tests {
         assertEquals("A Few Maneuvers", row.name());
         assertEquals("Your starship has maneuver 8 or more.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

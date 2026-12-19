@@ -44,7 +44,7 @@ public class Achievement_canyon_ambush_Tests {
         assertEquals("Canyon Ambush", row.name());
         assertEquals("You occupy Tatooine: Hutt Canyon with your Jawa (light side) or your Tusken Raider (dark side).", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

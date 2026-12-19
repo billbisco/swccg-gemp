@@ -22,7 +22,7 @@ public class Achievement_aacccck_Tests {
         assertEquals("Aacccck!", row.name());
         assertEquals("Your escort is lost to an opponent's Strangle.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

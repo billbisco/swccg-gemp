@@ -59,7 +59,7 @@ public class Achievement_exceptional_sensory_skills_Tests {
         assertEquals("Exceptional Sensory Skills", row.name());
         assertEquals("Your Plo Koon at the Jedi Council Chamber cancels a battle or weapon destiny and causes a re-draw.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

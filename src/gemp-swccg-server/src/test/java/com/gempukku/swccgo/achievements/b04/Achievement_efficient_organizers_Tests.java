@@ -41,7 +41,7 @@ public class Achievement_efficient_organizers_Tests {
         assertEquals("Efficient Organizers", row.name());
         assertEquals("Your Shasa Tiel examines and reorders an opponent's Force Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

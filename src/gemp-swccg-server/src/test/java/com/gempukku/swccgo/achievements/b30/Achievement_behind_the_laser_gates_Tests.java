@@ -67,7 +67,7 @@ public class Achievement_behind_the_laser_gates_Tests {
         assertEquals("Behind The Laser Gates", row.name());
         assertEquals("Your Jedi or Dark Jedi wins a duel or lightsaber combat at Naboo: Theed Palace Generator or Naboo: Theed Palace Generator Core.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

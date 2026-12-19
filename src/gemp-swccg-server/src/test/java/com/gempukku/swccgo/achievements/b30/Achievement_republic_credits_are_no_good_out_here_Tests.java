@@ -71,7 +71,7 @@ public class Achievement_republic_credits_are_no_good_out_here_Tests {
         assertEquals("Republic Credits Are No Good Out Here", row.name());
         assertEquals("You retrieve Force with Tatooine: Marketplace 3 times in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

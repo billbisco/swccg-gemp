@@ -80,7 +80,7 @@ public class Achievement_out_of_control_Tests {
         assertEquals("Out Of Control", row.name());
         assertEquals("Your I've Got A Problem Here makes an opponent's starfighter lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -29,6 +29,29 @@ public final class AchievementCatalog {
         }
     }
 
+    /**
+     * The 17 achievement sections, in board and wiki order. Every catalog row's {@code group} is one of these
+     * (guarded by AchievementSectionsTests). Placement rules for new rows: achievement-tests/DESIGN.md.
+     */
+    public static final List<String> SECTIONS = List.of(
+            "Game",
+            "Battle",
+            "Weapons & Devices",
+            "Force",
+            "Jedi & Sith",
+            "Objectives",
+            "Characters",
+            "Species",
+            "Jabba's Palace",
+            "Professions & Droids",
+            "Captives & Creatures",
+            "Starfighters",
+            "Capital Ships & Space",
+            "Vehicles",
+            "Locations",
+            "Podracing & Sabacc",
+            "Interrupts & Effects");
+
     private AchievementCatalog() {
     }
 

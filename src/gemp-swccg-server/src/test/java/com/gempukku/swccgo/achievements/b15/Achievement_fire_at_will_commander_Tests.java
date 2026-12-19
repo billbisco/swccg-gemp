@@ -55,7 +55,7 @@ public class Achievement_fire_at_will_commander_Tests {
         assertEquals("Fire At Will, Commander", row.name());
         assertEquals("Your Superlaser Mark II hits a capital starship.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

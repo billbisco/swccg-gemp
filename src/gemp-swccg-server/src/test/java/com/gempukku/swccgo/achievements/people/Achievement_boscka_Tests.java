@@ -24,7 +24,7 @@ public class Achievement_boscka_Tests {
         assertEquals("Boscka!", row.name());
         assertEquals("Your Rancor eats an opponent's character.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

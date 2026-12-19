@@ -54,7 +54,7 @@ public class Achievement_help_you_i_can_yes_Tests {
         assertEquals("Help You I Can, Yes", row.name());
         assertEquals("Your Yoda at Dagobah: Yoda's Hut reduces attrition against you at another location.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

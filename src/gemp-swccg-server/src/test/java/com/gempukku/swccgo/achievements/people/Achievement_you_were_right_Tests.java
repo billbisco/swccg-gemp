@@ -20,7 +20,7 @@ public class Achievement_you_were_right_Tests {
         assertEquals("You Were Right", row.name());
         assertEquals("An opponent's Vader crosses to the Light Side.", row.description());
         assertEquals(10, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

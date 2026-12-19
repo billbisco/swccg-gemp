@@ -30,7 +30,7 @@ public class Achievement_good_shot_janson_Tests {
         assertEquals("Good Shot, Janson!", row.name());
         assertEquals("Your Power Harpoon crashes an opponent's vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -46,7 +46,7 @@ public class Achievement_on_the_double_Tests {
         assertEquals("On The Double", row.name());
         assertEquals("Your Imperial Squad Leader or Rebel Squad Leader moves with a 'squad' of exactly 3 other troopers.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

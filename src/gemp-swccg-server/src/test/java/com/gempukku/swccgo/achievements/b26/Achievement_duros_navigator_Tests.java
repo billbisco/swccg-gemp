@@ -37,7 +37,7 @@ public class Achievement_duros_navigator_Tests {
         assertEquals("Duros Navigator", row.name());
         assertEquals("You win a battle in which your starship or vehicle is piloted by your character with Ellorrs Madak while your Leslomy Tacema is at the Audience Chamber.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -29,7 +29,7 @@ public class Achievement_your_droids_theyll_have_to_wait_outside_Tests {
         assertEquals("Your Droids, They'll Have To Wait Outside", row.name());
         assertEquals("You have 3 or more anti-droid cards on table at once, in any mix of Droid Detector, Wuher, Restraining Bolt and Dismantle On Sight.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

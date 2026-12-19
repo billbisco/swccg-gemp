@@ -4,7 +4,7 @@
     "name": "Favor Of The Court",
     "description": "You have 3 or more different leaders at the Audience Chamber whose game text there boosts a group (such as Kabe, Momaw Nadon or Ponda Baba), each with 1 or more other characters of its group on table.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Generic"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Juri Juice",
     "description": "You have Kabe at the Audience Chamber and 2 or more other Chadra-Fans on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Dangerous Predator",
     "description": "You have Dice Ibegon at the Audience Chamber and 2 or more other Florn Lamproids on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "From Byss",
     "description": "You have Myo at the Audience Chamber and 2 or more other Abyssins on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Gun Runners",
     "description": "You have Ephant Mon at the Audience Chamber and 2 or more other Chevins on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "In League With Lady Valarian",
     "description": "You have J'Quille at the Audience Chamber and 2 or more other Whiphids on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Regarded As Whiners",
     "description": "You have Pote Snitkin at the Audience Chamber and 2 or more other Skrillings on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Raid Instigator",
     "description": "You have Taym Dren-garen at the Audience Chamber and 2 or more Tusken Raiders on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "The Success Of Bossk",
     "description": "You have Bossk at the Audience Chamber and 2 or more other Trandoshans on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Combat Expert",
     "description": "You have Garon Nas Tal at the Audience Chamber and 2 or more other Saurins, or characters with Sai'torr Kal Fas, on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Mysterious And Secretive",
     "description": "You have Saelt-Marae at the Audience Chamber and 2 or more other Yarkora on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Rebel Courier",
     "description": "You have Tanus Spijek at the Audience Chamber and 2 or more other Elom on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Hates Her Job",
     "description": "You have Shasa Tiel at the Audience Chamber and 2 or more other Ishi Tibs on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Lead Jizz Wailer",
     "description": "You have Droopy McCool at the Audience Chamber and 2 or more other Kitonaks on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Paid Very Well By Jabba",
     "description": "You have Geezum at the Audience Chamber and 2 or more other Snivvians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Stand Guard At The Entrance",
     "description": "You have Ortugg at the Audience Chamber and 2 or more other Gamorreans on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Notorious Sycophant",
     "description": "You have Beedo at the Audience Chamber and 2 or more other Rodians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Spice Trader",
     "description": "You have Palejo Reshad at the Audience Chamber and 2 or more other Corellians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Sticky Fingers",
     "description": "Your Kabe, your Chadra-Fan or your Retractable Arm 'steals' an opponent's weapon or device.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Poison Stinger",
     "description": "Your Dice Ibegon's poison stinger 'hits' an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   }
 ]

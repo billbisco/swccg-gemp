@@ -34,7 +34,7 @@ public class Achievement_salt_consumption_Tests {
         assertEquals("Salt Consumption", row.name());
         assertEquals("You have 3 or more cards stacked under your Hem Dazon at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

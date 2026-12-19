@@ -42,7 +42,7 @@ public class Achievement_mos_eisley_alien_community_Tests {
         assertEquals("Mos Eisley Alien Community", row.name());
         assertEquals("Your Arleil Schous or Chall Bekan takes a non-unique alien into hand from your Reserve Deck when deployed.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

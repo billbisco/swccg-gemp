@@ -40,7 +40,7 @@ public class Achievement_desperate_to_escape_Tests {
         assertEquals("Desperate To Escape", row.name());
         assertEquals("Your Oola reveals an opponent's hand and places 1 or more cards from it in their Used Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

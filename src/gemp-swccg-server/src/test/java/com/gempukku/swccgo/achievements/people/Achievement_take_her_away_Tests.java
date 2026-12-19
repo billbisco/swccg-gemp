@@ -23,7 +23,7 @@ public class Achievement_take_her_away_Tests {
         assertEquals("Take Her Away", row.name());
         assertEquals("You capture an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -52,7 +52,7 @@ public class Achievement_new_acquisitions_Tests {
         assertEquals("New Acquisitions", row.name());
         assertEquals("Your EV-9D9 Force drains for 3 or more at the Droid Workshop, Droid Junkheap or Incinerator.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

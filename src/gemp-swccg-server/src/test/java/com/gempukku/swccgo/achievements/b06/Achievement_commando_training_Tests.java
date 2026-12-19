@@ -63,7 +63,7 @@ public class Achievement_commando_training_Tests {
         assertEquals("Commando Training", row.name());
         assertEquals("You have Commando Training on table and 4 or more non-unique Rebels armed with non-unique blasters.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 

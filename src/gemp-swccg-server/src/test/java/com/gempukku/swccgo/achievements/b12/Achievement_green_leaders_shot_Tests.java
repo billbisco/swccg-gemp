@@ -54,7 +54,7 @@ public class Achievement_green_leaders_shot_Tests {
         assertEquals("Green Leader's Shot", row.name());
         assertEquals("Your A-wing Cannon hits a starfighter or squadron.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

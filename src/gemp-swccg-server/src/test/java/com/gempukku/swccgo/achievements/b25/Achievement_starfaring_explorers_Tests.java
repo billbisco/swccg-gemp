@@ -42,7 +42,7 @@ public class Achievement_starfaring_explorers_Tests {
         assertEquals("Starfaring Explorers", row.name());
         assertEquals("You have 3 or more H'nemthe on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

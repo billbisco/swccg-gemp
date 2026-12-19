@@ -44,7 +44,7 @@ public class Achievement_concentrate_all_fire_Tests {
         assertEquals("Concentrate All Fire", row.name());
         assertEquals("Your artillery weapon hits or crashes a vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

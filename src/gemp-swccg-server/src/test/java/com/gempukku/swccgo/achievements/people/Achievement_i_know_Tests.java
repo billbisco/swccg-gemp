@@ -24,7 +24,7 @@ public class Achievement_i_know_Tests {
         assertEquals("I Know", row.name());
         assertEquals("One of your characters is frozen in carbonite.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -41,7 +41,7 @@ public class Achievement_wing_guard_Tests {
         assertEquals("Wing Guard", row.name());
         assertEquals("You win a battle on Cloud City in which 3 or more of your Cloud City troopers take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

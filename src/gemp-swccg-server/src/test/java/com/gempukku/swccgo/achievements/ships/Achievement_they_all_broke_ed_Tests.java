@@ -21,7 +21,7 @@ public class Achievement_they_all_broke_ed_Tests {
         assertEquals("They All Broke-ed", row.name());
         assertEquals("An opponent blows away your Blockade Flagship.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

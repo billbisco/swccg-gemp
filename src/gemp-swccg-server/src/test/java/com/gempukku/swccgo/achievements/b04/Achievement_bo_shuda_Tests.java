@@ -42,7 +42,7 @@ public class Achievement_bo_shuda_Tests {
         assertEquals("His High Exaltedness", row.name());
         assertEquals("You have Jabba at the Audience Chamber with your aliens of 4 or more other species there.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

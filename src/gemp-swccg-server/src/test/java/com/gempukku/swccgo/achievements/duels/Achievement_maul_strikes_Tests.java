@@ -22,7 +22,7 @@ public class Achievement_maul_strikes_Tests {
         assertEquals("Maul Strikes", row.name());
         assertEquals("Your Maul wins a duel or lightsaber combat.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

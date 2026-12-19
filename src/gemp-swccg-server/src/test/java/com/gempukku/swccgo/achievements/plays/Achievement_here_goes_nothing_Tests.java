@@ -23,7 +23,7 @@ public class Achievement_here_goes_nothing_Tests {
         assertEquals("Here Goes Nothing", row.name());
         assertEquals("You occupy 4 Bespin locations and Dark Deal is canceled.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

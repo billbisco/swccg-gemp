@@ -44,7 +44,7 @@ public class Achievement_pieces_of_threepio_Tests {
         assertEquals("Pieces Of Threepio", row.name());
         assertEquals("Your Cloud City: Incinerator retrieves a droid.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

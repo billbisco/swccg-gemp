@@ -30,7 +30,7 @@ public class Achievement_watch_yourself_Tests {
         assertEquals("Watch Yourself", row.name());
         assertEquals("Your weapon that was deployed during a battle fires in that battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_human_shield_Tests {
         assertEquals("Human Shield", row.name());
         assertEquals("Your Human Shield puts a hit on a captive, or you forfeit a captive with it.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

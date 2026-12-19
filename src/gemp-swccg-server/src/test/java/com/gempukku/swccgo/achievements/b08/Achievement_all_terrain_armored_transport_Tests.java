@@ -29,7 +29,7 @@ public class Achievement_all_terrain_armored_transport_Tests {
         assertEquals("All Terrain Armored Transport", row.name());
         assertEquals("You win a battle at a site with at least 1 AT-AT and 1 AT-ST of yours.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

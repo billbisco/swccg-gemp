@@ -64,7 +64,7 @@ public class Achievement_fixit_Tests {
         assertEquals("Fixit", row.name());
         assertEquals("Your medical droid sends your character to your Used Pile instead of your Lost Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_the_price_on_your_head_Tests {
         assertEquals("The Price On Your Head", row.name());
         assertEquals("A bounty on your character resolves for an opponent.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

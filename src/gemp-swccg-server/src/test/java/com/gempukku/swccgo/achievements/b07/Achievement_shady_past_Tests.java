@@ -40,7 +40,7 @@ public class Achievement_shady_past_Tests {
         assertEquals("Shady Past", row.name());
         assertEquals("You have Labria at a Tatooine site and 3 or more of your other thieves, gamblers or information brokers at Tatooine sites.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

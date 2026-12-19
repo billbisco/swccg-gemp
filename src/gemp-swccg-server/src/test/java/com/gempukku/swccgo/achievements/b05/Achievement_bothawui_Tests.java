@@ -104,7 +104,7 @@ public class Achievement_bothawui_Tests {
         assertEquals("Bothawui", row.name());
         assertEquals("You have your Bothawui Operative and 2 or more Bothans at Bothawui sites.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

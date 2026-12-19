@@ -92,7 +92,7 @@ public class Achievement_patch_her_up_Tests {
         assertEquals("Patch Her Up", row.name());
         assertEquals("You bring a starship back to hand from Docking And Repair Facilities or Return To Base.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

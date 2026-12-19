@@ -41,7 +41,7 @@ public class Achievement_mad_about_me_Tests {
         assertEquals("Mad About Me", row.name());
         assertEquals("You have 3 or more Bith at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

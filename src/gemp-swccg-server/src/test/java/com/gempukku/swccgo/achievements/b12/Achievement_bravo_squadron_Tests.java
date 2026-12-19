@@ -38,7 +38,7 @@ public class Achievement_bravo_squadron_Tests {
         assertEquals("Bravo Squadron", row.name());
         assertEquals("You win a battle at a system in which all your participating starships are N-1 starfighters.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

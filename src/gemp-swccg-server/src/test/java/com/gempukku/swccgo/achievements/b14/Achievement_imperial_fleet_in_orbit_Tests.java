@@ -64,7 +64,7 @@ public class Achievement_imperial_fleet_in_orbit_Tests {
         assertEquals("Imperial Fleet In Orbit", row.name());
         assertEquals("You have 3 or more Star Destroyers at the same system.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

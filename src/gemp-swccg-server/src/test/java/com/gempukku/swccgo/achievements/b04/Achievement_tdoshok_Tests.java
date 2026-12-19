@@ -37,7 +37,7 @@ public class Achievement_tdoshok_Tests {
         assertEquals("T'doshok", row.name());
         assertEquals("You win a battle in which your Bossk or Trandoshan and an opponent's Wookiee take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

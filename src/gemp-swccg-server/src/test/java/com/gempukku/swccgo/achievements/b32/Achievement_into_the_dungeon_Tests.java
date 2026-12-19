@@ -26,7 +26,7 @@ public class Achievement_into_the_dungeon_Tests {
         assertEquals("Into The Dungeon", row.name());
         assertEquals("You deliver a captive to a prison.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

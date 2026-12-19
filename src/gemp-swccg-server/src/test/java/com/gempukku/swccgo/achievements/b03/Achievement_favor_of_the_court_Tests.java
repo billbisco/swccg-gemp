@@ -49,7 +49,7 @@ public class Achievement_favor_of_the_court_Tests {
         assertEquals("Favor Of The Court", row.name());
         assertEquals("You have 3 or more different leaders at the Audience Chamber whose game text there boosts a group (such as Kabe, Momaw Nadon or Ponda Baba), each with 1 or more other characters of its group on table.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Generic", row.side());
     }
 

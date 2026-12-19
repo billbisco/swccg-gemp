@@ -52,7 +52,7 @@ public class Achievement_docking_bay_Tests {
         assertEquals("Docking Bay", row.name());
         assertEquals("Your Ketwol or Brangus Glee exchanges a docking bay with the top card of your Lost Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

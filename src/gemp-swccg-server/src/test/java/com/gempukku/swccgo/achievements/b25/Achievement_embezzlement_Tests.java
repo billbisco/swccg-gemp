@@ -44,7 +44,7 @@ public class Achievement_embezzlement_Tests {
         assertEquals("Embezzlement", row.name());
         assertEquals("You Force drain at a location where you have a non-unique alien while your Tessek is at the Audience Chamber.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

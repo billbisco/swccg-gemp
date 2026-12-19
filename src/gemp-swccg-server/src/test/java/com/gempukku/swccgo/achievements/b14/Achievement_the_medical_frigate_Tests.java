@@ -61,7 +61,7 @@ public class Achievement_the_medical_frigate_Tests {
         assertEquals("The Medical Frigate", row.name());
         assertEquals("You win a battle at a system in which your Nebulon-B Frigate or Redemption participates.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

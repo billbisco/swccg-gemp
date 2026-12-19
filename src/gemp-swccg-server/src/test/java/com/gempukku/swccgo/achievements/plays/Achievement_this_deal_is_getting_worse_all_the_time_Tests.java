@@ -23,7 +23,7 @@ public class Achievement_this_deal_is_getting_worse_all_the_time_Tests {
         assertEquals("We Had No Choice", row.name());
         assertEquals("An opponent deploys Dark Deal on Bespin: Cloud City.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_rennek_Tests {
         assertEquals("Rennek", row.name());
         assertEquals("Your Rennek's power is 6 or more.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

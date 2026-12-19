@@ -50,7 +50,7 @@ public class Achievement_wretched_hive_Tests {
         assertEquals("Wretched Hive", row.name());
         assertEquals("You have aliens of 4 or more different species at Tatooine: Cantina or Tatooine: Mos Eisley.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

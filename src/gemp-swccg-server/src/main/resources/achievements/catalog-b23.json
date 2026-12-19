@@ -4,7 +4,7 @@
     "name": "I Used To Bullseye Womp Rats",
     "description": "Your Luke's T-16 Skyhopper bullseyes a Womp Rat.",
     "points": 3,
-    "group": "People",
+    "group": "Vehicles",
     "side": "Light Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "This Is No Cave",
     "description": "Your Space Slug eats an opponent's starfighter or relocates it to the Belly.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -20,7 +20,7 @@
     "name": "The Cave Is Collapsing",
     "description": "Your starfighter is eaten by an opponent's Space Slug or relocated to the Belly.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -28,7 +28,7 @@
     "name": "There's Something Alive In Here",
     "description": "Your Dianoga eats a character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Hanging In The Wampa Cave",
     "description": "You deploy Frozen Dinner.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Chewing On The Power Cables",
     "description": "Your Mynock attaches to an opponent's starfighter.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Something Spat Him Out",
     "description": "Your Dragonsnake defeats a character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "I'll Take That One",
     "description": "Your Caller steals a droid held by a Restraining Bolt.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Your Droids, They'll Have To Wait Outside",
     "description": "You have 3 or more anti-droid cards on table at once, in any mix of Droid Detector, Wuher, Restraining Bolt and Dismantle On Sight.",
     "points": 3,
-    "group": "Plays",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "They Never Even Asked Me Any Questions",
     "description": "An opponent loses Force to your Interrogation Array or your Aiiii! Aaa! Agggggggggg!.",
     "points": 3,
-    "group": "Plays",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "I Feel Terrible",
     "description": "You lose Force to an opponent's Interrogation Array or Aiiii! Aaa! Agggggggggg!.",
     "points": 1,
-    "group": "Plays",
+    "group": "Captives & Creatures",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Lobot's Implant",
     "description": "You play or deploy a card stored on your Cyborg Construct.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "He's No Longer On Our Scopes",
     "description": "Your starfighter attaches to an opponent's capital starship with Landing Claw.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Light Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "I'm Taking An Awful Risk, Vader",
     "description": "Your starship moves as a react to your Homing Beacon.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Nothing, I'm All Right",
     "description": "Your starship fires a weapon twice in one battle with Targeting Computer.",
     "points": 3,
-    "group": "Battle",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "New Hand",
     "description": "Your Bionic Hand deploys on your Disarmed character.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Fire In The Hold",
     "description": "Your Fire Extinguisher cancels an exploding Program Trap, cancels a battle, or keeps its starship safe from Lateral Damage.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Backseat Driver",
     "description": "Your Luke's Backpack carries a character.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -156,7 +156,7 @@
     "name": "I Can See Them",
     "description": "You peek at a card.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   }
 ]

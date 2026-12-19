@@ -4,7 +4,7 @@
     "name": "Escort Formation",
     "description": "You win a battle at a system or sector in which your starships include 3 or more different TIE models; squadrons count.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Saber Squadron",
     "description": "Your Saber 1, Saber 2, Saber 3 and Saber 4 are all on table at once, each with a pilot aboard.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Onyx Squadron",
     "description": "You win a battle at a system or sector in which all your starships are TIE Defenders.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Scimitar Squadron",
     "description": "You win a battle at a system or sector in which all your starships are TIE Bombers (TIE/sa).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Long-Range Scout",
     "description": "You have 3 or more TIE Scouts on table at once.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Onyx Leader",
     "description": "Your Captain Yorr and your Colonel Jendon are in a battle together.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "The 181st",
     "description": "Your Baron Soontir Fel is in a battle with 3 or more of your piloted TIE Interceptors, so he adds 3 or more to your total battle destiny.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Stay In Attack Formation",
     "description": "You win a battle in which your Vader (any version) pilots Vader's Custom TIE (any version); your Death Star Assault Squadron also counts.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Interceptor Strike",
     "description": "Your TIE Interceptor fires the same weapon twice in one battle.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Bomber Destiny",
     "description": "You add 5 to the destiny of a TIE Bomber drawn for battle destiny or weapon destiny with Planetary Subjugation.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Off The Assembly Line",
     "description": "Your squadron arrives (deployed, or by replacing starfighters).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Obsidian Squadron",
     "description": "You have 3 or more Obsidian Squadron TIEs on table at once (any card in Obsidian Squadron, such as Obsidian 7 or Obsidian Squadron TIE).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Scythe Squadron",
     "description": "Your Scythe 1 or Scythe 3 makes an opponent's starship lost by firing during your move phase.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Ace Pilot",
     "description": "You deploy Legendary Starfighter or Pride Of The Empire on your starfighter.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   }
 ]

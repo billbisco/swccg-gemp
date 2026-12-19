@@ -21,7 +21,7 @@ public class Achievement_i_did_it_Tests {
         assertEquals("I Did It!", row.name());
         assertEquals("You win Boonta Eve Podrace.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

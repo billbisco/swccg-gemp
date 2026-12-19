@@ -40,7 +40,7 @@ public class Achievement_ace_pilot_Tests {
         assertEquals("Ace Pilot", row.name());
         assertEquals("You deploy Legendary Starfighter or Pride Of The Empire on your starfighter.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
     @Test

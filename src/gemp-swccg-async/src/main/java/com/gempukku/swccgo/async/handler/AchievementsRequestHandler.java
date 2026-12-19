@@ -206,17 +206,22 @@ public class AchievementsRequestHandler extends SwccgoServerRequestHandler imple
     }
 
     /**
-     * One section per group name, in the order each name first appears in the catalog (catalog.json lists the groups
-     * in board order). Batch catalog files mix groups, so sections must be bucketed by name, not by runs of tiles.
+     * One section per group name, in {@link AchievementCatalog#SECTIONS} order; any other name (and "Other" for an
+     * empty group) follows, in the order it first appears. Batch catalog files mix groups, so sections are bucketed
+     * by name, not by runs of tiles. Tiles keep catalog order inside a section.
      */
     static List<Map<String, Object>> groups(List<AchievementBoard.Tile> tiles) {
         Map<String, List<Map<String, Object>>> byName = new LinkedHashMap<>();
+        for (String section : AchievementCatalog.SECTIONS)
+            byName.put(section, new ArrayList<>());
         for (AchievementBoard.Tile tile : tiles) {
             String name = tile.group() == null || tile.group().isEmpty() ? "Other" : tile.group();
             byName.computeIfAbsent(name, k -> new ArrayList<>()).add(tileJson(tile));
         }
         List<Map<String, Object>> groups = new ArrayList<>();
         for (Map.Entry<String, List<Map<String, Object>>> entry : byName.entrySet()) {
+            if (entry.getValue().isEmpty())
+                continue;
             Map<String, Object> group = new LinkedHashMap<>();
             group.put("name", entry.getKey());
             group.put("tiles", entry.getValue());

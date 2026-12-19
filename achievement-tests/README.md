@@ -44,9 +44,9 @@ assert `AssertNobodyEarned(ID)`. `achaudit.py` lists retired rows apart.
 ## 2. File and name
 
 - One file per achievement: `Achievement_<id with - as _>_Tests.java`, for example `Achievement_got_him_Tests`.
-- Package by catalog group: `achievements/battle`, `achievements/force`, `achievements/people`,
-  `achievements/ships`, `achievements/plays`, `achievements/objectives`, `achievements/duels`,
-  `achievements/reach`, `achievements/game`.
+- Package: new tests go in their batch folder (`achievements/bNN`). The older packages (`battle`, `force`, `people`,
+  `ships`, `plays`, `objectives`, `duels`, `reach`, `game`) are the pre-December groups and are kept only as code
+  organisation; a row's board section is its catalog `group`, one of the 17 sections in [DESIGN.md](DESIGN.md) §6.
 - A mirror award (the opponent's side of the same moment, e.g. Curse My Metal Body) may be asserted in the main
   achievement's file, but it still gets its own file with its own near-miss test.
 - Test names say what happens, the card-test way: `TenBattleDamageByDarkSideEarnsGotHimForDarkSideOnly`.

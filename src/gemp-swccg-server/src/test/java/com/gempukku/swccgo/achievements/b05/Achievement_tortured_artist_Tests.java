@@ -43,7 +43,7 @@ public class Achievement_tortured_artist_Tests {
         assertEquals("Tortured Artist", row.name());
         assertEquals("You win a battle in which your Zutton reduces an opponent's total battle destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

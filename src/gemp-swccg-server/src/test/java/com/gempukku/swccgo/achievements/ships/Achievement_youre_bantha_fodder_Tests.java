@@ -21,7 +21,7 @@ public class Achievement_youre_bantha_fodder_Tests {
         assertEquals("You're Bantha Fodder", row.name());
         assertEquals("You lose Boonta Eve Podrace.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

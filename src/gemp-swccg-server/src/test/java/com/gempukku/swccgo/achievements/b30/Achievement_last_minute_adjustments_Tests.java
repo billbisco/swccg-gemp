@@ -23,7 +23,7 @@ public class Achievement_last_minute_adjustments_Tests {
         assertEquals("Last-Minute Adjustments", row.name());
         assertEquals("You exchange your top race destiny with Tatooine: Podracer Bay, then win the Podrace.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

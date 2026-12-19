@@ -45,7 +45,7 @@ public class Achievement_strike_logistics_Tests {
         assertEquals("Strike Logistics", row.name());
         assertEquals("Your Major Panno lets you activate 4 additional Force in one turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 
