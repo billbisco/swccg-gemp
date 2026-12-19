@@ -162,7 +162,7 @@ public class HallServer extends AbstractServer {
         _pairingMechanismRegistry = pairingMechanismRegistry;
         _packStorage = packStorage;
         _soloDraftDefinitions = soloDraftDefinitions;
-        _hallChat = _chatServer.createChatRoom(ChatServer.GAME_HALL_ROOM_NAME, true, 15, null, true, false);
+        _hallChat = _chatServer.createChatRoom(ChatServer.GAME_HALL_ROOM_NAME, true, 90, null, true, false);
         _hallChat.addChatCommandCallback("ban",
                 new ChatCommandCallback() {
                     @Override

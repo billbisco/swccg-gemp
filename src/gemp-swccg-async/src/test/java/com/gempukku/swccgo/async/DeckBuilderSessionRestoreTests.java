@@ -27,7 +27,7 @@ public class DeckBuilderSessionRestoreTests {
         int stash = html.indexOf("js/gemp-016/deckSessionRestore.js");
         int ui = html.indexOf("js/gemp-016/deckBuildingUi.js");
         assertTrue(stash > 0 && ui > stash, "deckSessionRestore.js loads before deckBuildingUi.js");
-        assertTrue(html.contains("communication.js?v=20261219-session"));
+        assertTrue(html.contains("communication.js?v=20261219-stay"));
         // Other pages keep the full-page silent sign-in and do not load the stash.
         assertTrue(read("hall.html").indexOf("deckSessionRestore.js") < 0);
         assertTrue(read("game.html").indexOf("deckSessionRestore.js") < 0);
@@ -44,10 +44,8 @@ public class DeckBuilderSessionRestoreTests {
         String ui = read("js/gemp-016/deckBuildingUi.js");
         assertTrue(ui.contains("sessionStorage.setItem(SwccgDeckSessionRestore.KEY"));
         assertTrue(!ui.contains("localStorage"), "the stash stays in this tab");
-        // 4 minutes is inside the 10-minute Play session idle time, and a refused touch does not loop.
-        assertTrue(ui.contains("4 * 60 * 1000"));
-        assertTrue(ui.contains("_keepaliveGaveUp = true"));
-        assertTrue(ui.contains("!== \"401\""));
+        assertTrue(!ui.contains("startSessionKeepalive"), "a quiet deck builder does not ping to stay signed in");
+        assertTrue(!ui.contains("4 * 60 * 1000"));
     }
 
     @Test

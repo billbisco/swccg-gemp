@@ -193,11 +193,18 @@ var GempSwccgGameUI = Class.extend({
                         } else if (xhr.status == 401) {
                             that.chatBox.appendMessage("Game problem - You're not logged in, go to the <a href='index.html'>main page</a> to log in", "warningMessage");
                             return;
+                        } else if (that.chatBox._tableClosing) {
+                            that.chatBox.sayTableClosed();
+                            return;
                         } else {
                             that.chatBox.appendMessage("There was a problem communicating with the server (" + xhr.status + "), if the game is finished, it has been removed, otherwise you have lost connection to the server.", "warningMessage");
                             that.chatBox.appendMessage("Refresh the page (press F5) to resume the game, or press back on your browser to get back to the Game Hall.", "warningMessage");
                             return;
                         }
+                    }
+                    if (that.chatBox._tableClosing) {
+                        that.chatBox.sayTableClosed();
+                        return;
                     }
                     that.chatBox.appendMessage("There was a problem communicating with the server, if the game is finished, it has been removed, otherwise you have lost connection to the server.", "warningMessage");
                     that.chatBox.appendMessage("Refresh the page (press F5) to resume the game, or press back on your browser to get back to the Game Hall.", "warningMessage");

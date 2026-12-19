@@ -390,7 +390,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.getCollectionTypes(false);
 
         this.checkDeckStatsDirty();
-        this.startSessionKeepalive();
 
         if (this._joinFix != null)
             this.initJoinFix(this._joinFix);
@@ -559,46 +558,6 @@ var GempSwccgDeckBuildingUI = Class.extend({
         this.layoutUI(false);
         this.deckDirty = true;
         this.deckModified(true);
-    },
-
-    /**
-     * Play drops a session after 10 minutes without a request. Editing a deck does not
-     * always reach the server, so touch the session on a shorter timer. A 401 still uses
-     * the silent sign-in (and the stash). Any other failure stays on the page. A 401 that
-     * does not navigate does not keep trying from this timer.
-     */
-    startSessionKeepalive:function () {
-        var that = this;
-        var gap = 4 * 60 * 1000;
-        this._lastSessionTouch = Date.now();
-        this._keepaliveGaveUp = false;
-        var touch = function () {
-            if (that._keepaliveGaveUp)
-                return;
-            that._lastSessionTouch = Date.now();
-            $.ajax({
-                type:"GET",
-                url:that.comm.url + "/collection",
-                cache:false,
-                data:{participantId:getUrlParam("participantId")},
-                success:function () {
-                },
-                error:function (xhr) {
-                    if (("" + xhr.status) !== "401" || that._keepaliveGaveUp)
-                        return;
-                    if (!swccgSilentSignIn())
-                        that._keepaliveGaveUp = true;
-                }
-            });
-        };
-        this._sessionKeepalive = setInterval(touch, gap);
-        document.addEventListener("visibilitychange", function () {
-            if (document.visibilityState !== "visible")
-                return;
-            if (Date.now() - that._lastSessionTouch < 60 * 1000)
-                return;
-            touch();
-        });
     },
 
     /** The deck as shown: cards in the deck and outside of it, in display order. */

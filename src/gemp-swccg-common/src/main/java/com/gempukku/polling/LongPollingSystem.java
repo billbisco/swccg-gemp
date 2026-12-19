@@ -20,6 +20,8 @@ public class LongPollingSystem {
 
     private final long _pollingInterval = 1000;
     private final long _pollingLength = 2500;
+    /** Quiet hall and chat polls wait this long. A change still completes the wait immediately. */
+    public static final long QUIET_ROOM_WAIT_MS = 25000L;
 
     private ProcessingRunnable _timeoutRunnable;
     private final ExecutorService _executorService = new ThreadPoolExecutor(10, Integer.MAX_VALUE,
@@ -33,7 +35,11 @@ public class LongPollingSystem {
     }
 
     public void processLongPollingResource(LongPollingResource resource, LongPollableResource pollableResource) {
-        ResourceWaitingRequest request = new ResourceWaitingRequest(pollableResource, resource, System.currentTimeMillis());
+        processLongPollingResource(resource, pollableResource, _pollingLength);
+    }
+
+    public void processLongPollingResource(LongPollingResource resource, LongPollableResource pollableResource, long maxWaitMs) {
+        ResourceWaitingRequest request = new ResourceWaitingRequest(pollableResource, resource, System.currentTimeMillis(), maxWaitMs);
         if (pollableResource.registerRequest(request)) {
             execute(resource);
         } else {
@@ -80,7 +86,7 @@ public class LongPollingSystem {
                     if (waitingRequest.getLongPollingResource().wasProcessed())
                         _waitingActions.remove(waitingRequest);
                     else {
-                        if (waitingRequest.getStart() + _pollingLength < now) {
+                        if (waitingRequest.getStart() + waitingRequest.getMaxWait() < now) {
                             waitingRequest.getLongPollableResource().unregisterRequest(waitingRequest);
                             _waitingActions.remove(waitingRequest);
                             execute(waitingRequest.getLongPollingResource());
@@ -97,11 +103,13 @@ public class LongPollingSystem {
         private final LongPollingResource _longPollingResource;
         private final LongPollableResource _longPollableResource;
         private final long _start;
+        private final long _maxWait;
 
-        private ResourceWaitingRequest(LongPollableResource longPollableResource, LongPollingResource longPollingResource, long start) {
+        private ResourceWaitingRequest(LongPollableResource longPollableResource, LongPollingResource longPollingResource, long start, long maxWait) {
             _longPollableResource = longPollableResource;
             _longPollingResource = longPollingResource;
             _start = start;
+            _maxWait = maxWait;
         }
 
         @Override
@@ -119,6 +127,10 @@ public class LongPollingSystem {
 
         public long getStart() {
             return _start;
+        }
+
+        public long getMaxWait() {
+            return _maxWait;
         }
     }
 }
