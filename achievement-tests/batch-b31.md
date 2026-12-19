@@ -66,3 +66,7 @@ Generic rows where a Decipher card exists on each side).
 ## Not built
 
 None.
+
+## Retired after build
+
+- **Supply Lines** (supply-lines): retired 19 Dec 2026. Bill: "Local Suppliers is ok. Supply Lines is too much." The row stays in catalog-b31.json with `"retired": true`; its tests now show the same games earn nothing for it.

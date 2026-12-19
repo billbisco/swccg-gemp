@@ -61,7 +61,8 @@
     "description": "You get cards with the game text of 2 different systems in one game (Carida, Rendili, Nal Hutta, Kirdo III or Tibrin).",
     "points": 3,
     "group": "Ships and places",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "tibrin-trade",
