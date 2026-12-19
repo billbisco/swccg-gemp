@@ -635,6 +635,16 @@ public class FireWeaponActionBuilder {
      * Gets the value a weapon destiny is compared to for the card fired at: its defense value, or its ability if
      * {@link #characterDefenseValueIsAbility()} was set and the card is a character.
      */
+    /**
+     * Report only (achievements): tells the game's achievement listener, if any, that a weapon moment happened. It never
+     * changes the game.
+     */
+    private static void reportWeaponFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, playerId, factId, card);
+    }
+
     private float targetDefenseValue(SwccgGame game, PhysicalCard cardFiredAt) {
         if (_characterDefenseValueIsAbility && Filters.character.accepts(game, cardFiredAt)) {
             return game.getModifiersQuerying().getAbility(game.getGameState(), cardFiredAt);
@@ -3045,6 +3055,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             if (resetLandspeedToZero) {
                                                                 action.appendEffect(
                                                                         new ResetLandspeedAndModifyPowerUntilEndOfTurnEffect(action, cardFiredAt, 0, powerModifierAmount));
@@ -3204,6 +3216,8 @@ public class FireWeaponActionBuilder {
                                                                 || (_targetedAsCharacter != null && _targetedAsCharacter.accepts(game, cardFiredAt))) {
                                                             if (totalDestiny > valueToCompare) {
                                                                 gameState.sendMessage("Result: Succeeded");
+                                                                // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                 action.appendEffect(
                                                                         new ResetPowerAndForfeitEffect(action, cardFiredAt, 0));
                                                             }
@@ -3668,6 +3682,8 @@ public class FireWeaponActionBuilder {
                                         final PhysicalCard cardFiringWeapon = gameState.getWeaponFiringState().getCardFiringWeapon();
                                         if (totalDestiny == null) {
                                             gameState.sendMessage("Result: Gun explodes due to failed weapon destiny draw");
+                                            // Report only (achievements): this weapon just backfired on its own side.
+                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                             action.appendEffect(
                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                             return;
@@ -3677,6 +3693,8 @@ public class FireWeaponActionBuilder {
 
                                         if (totalDestiny == 0) {
                                             gameState.sendMessage("Result: Gun explodes");
+                                            // Report only (achievements): this weapon just backfired on its own side.
+                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                             action.appendEffect(
                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                             return;
@@ -4187,6 +4205,8 @@ public class FireWeaponActionBuilder {
                                                                         }
                                                                         else if (opponentsTotalDestiny == null) {
                                                                             gameState.sendMessage("Result: Successful due to failed opponent's destiny draw");
+                                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                             if (Filters.creature.accepts(game, cardFiredAt)) {
                                                                                 action.appendEffect(
                                                                                         new ResetFerocityUntilEndOfTurnEffect(action, cardFiredAt, 0));
@@ -4205,6 +4225,8 @@ public class FireWeaponActionBuilder {
 
                                                                         if ((playersTotalDestiny + ewoksPower) > opponentsTotalDestiny) {
                                                                             gameState.sendMessage("Result: Succeeded");
+                                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                                             if (Filters.creature.accepts(game, cardFiredAt)) {
                                                                                 action.appendEffect(
                                                                                         new ResetFerocityUntilEndOfTurnEffect(action, cardFiredAt, 0));
@@ -4397,6 +4419,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             action.appendEffect(
                                                                     new ModifyForfeitUntilEndOfTurnEffect(action, cardFiredAt, forfeitModifyAmount));
                                                         }
@@ -4915,6 +4939,8 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + 1) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
+                                                            // Report only (achievements): this weapon's shot just succeeded against its target.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-succeeded", cardFiredAt);
                                                             action.appendEffect(
                                                                     new ResetPowerForfeitAndLandspeedUntilEndOfYourNextTurnEffect(action, _playerId, cardFiredAt, 0));
                                                         }
@@ -5220,6 +5246,8 @@ public class FireWeaponActionBuilder {
 
                                                         if (totalDestiny == 0) {
                                                             gameState.sendMessage("Result: Failed");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
@@ -5425,6 +5453,8 @@ public class FireWeaponActionBuilder {
                                                         if (totalDestiny == 0) {
                                                             action.appendEffect(
                                                                     new CrashVehicleEffect(action, cardFiringWeapon, _weaponOrCardWithPermanentWeapon));
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                         }
                                                     }
                                                 }
@@ -5701,6 +5731,8 @@ public class FireWeaponActionBuilder {
                                                         final PhysicalCard cardFiringWeapon = gameState.getWeaponFiringState().getCardFiringWeapon();
                                                         if (totalDestiny == null) {
                                                             gameState.sendMessage("Result: Jawa Blaster 'explodes' due to failed weapon destiny draw");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
@@ -5710,6 +5742,8 @@ public class FireWeaponActionBuilder {
 
                                                         if (totalDestiny == 0) {
                                                             gameState.sendMessage("Result: Jawa Blaster 'explodes'");
+                                                            // Report only (achievements): this weapon just backfired on its own side.
+                                                            reportWeaponFact(game, action.getPerformingPlayer(), "weapon-backfired", action.getWeaponToFire());
                                                             action.appendEffect(
                                                                     new LoseCardFromTableEffect(action, cardFiringWeapon));
                                                             return;
