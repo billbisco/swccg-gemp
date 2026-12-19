@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -68,6 +70,16 @@ public class Card1_100 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new PlaceAtLocationFromLostPileEffect(action, playerId, cardLost, location, false, true));
+                            // Achievements (report only): the 'crazy wizard' revived the character back to its site.
+                            action.appendEffect(
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null && cardLost.getZone() != null && cardLost.getZone().isInPlay())
+                                                listener.onCardFact(game, playerId, "old-ben-revived", cardLost);
+                                        }
+                                    });
                         }
                     }
             );

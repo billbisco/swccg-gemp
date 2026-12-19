@@ -208,6 +208,7 @@ public class ServerBuilder {
 
         GuestSettings guestSettings = GuestSettings.fromConfiguration();
         objectMap.put(GuestSettings.class, guestSettings);
+        extract(objectMap, HallServer.class).setLeagueEvents(leagueEvents);
         extract(objectMap, HallServer.class).setMaxPlayNowGames(guestSettings.maxConcurrentGames());
         objectMap.put(PlayNowGames.class, extract(objectMap, HallServer.class).getPlayNowGames());
         if (guestSettings.enabled()) {

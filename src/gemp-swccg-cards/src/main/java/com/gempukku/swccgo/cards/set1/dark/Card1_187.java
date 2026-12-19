@@ -18,6 +18,8 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseCardsFromHandEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.List;
@@ -63,6 +65,17 @@ public class Card1_187 extends AbstractAlien {
                             protected void cardsRevealed(List<PhysicalCard> revealedCards) {
                                 action.appendEffect(
                                         new LoseCardsFromHandEffect(action, opponent, Filters.and(Filters.unique, Filters.male, Filters.or(Filters.Rebel, Filters.alien))));
+                                if (!Filters.filter(revealedCards, game, Filters.and(Filters.unique, Filters.male, Filters.or(Filters.Rebel, Filters.alien))).isEmpty())
+                                    action.appendEffect(
+                                            new PassthruEffect(action) {
+                                                @Override
+                                                protected void doPlayEffect(SwccgGame game) {
+                                                    // Achievements only: M'iiyoom Onith made 1 or more of the revealed cards lost.
+                                                    AchievementListener listener = game.getAchievementListener();
+                                                    if (listener != null)
+                                                        listener.onCardFact(game, playerId, "miiyoom", self);
+                                                }
+                                            });
                             }
                         });
                 return Collections.singletonList(action);

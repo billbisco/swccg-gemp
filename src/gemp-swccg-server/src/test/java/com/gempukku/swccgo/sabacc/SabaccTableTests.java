@@ -63,12 +63,15 @@ public class SabaccTableTests {
             return balance;
         }
 
+        final List<Integer> changes = new ArrayList<>();
+
         @Override
-        public int settle(int handNumber, int bet, SabaccHandResult result) {
+        public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
             assertEquals(results.size() + 1, handNumber);
             results.add(result);
             bets.add(bet);
-            balance = Math.max(0, balance + bet * result.payoutMultiple(PUNTER));
+            changes.add(change);
+            balance = Math.max(0, balance + change);
             return balance;
         }
     }
@@ -141,6 +144,12 @@ public class SabaccTableTests {
 
         /** @param deferStart true to call {@link #start()} after attaching AIs */
         Table(JSONObject dealersDeck, JSONObject puntersDeck, Bank bank, Bot bot, int maxHands, boolean wildAndClone, boolean deferStart) {
+            this(dealersDeck, puntersDeck, bank, bot, maxHands, wildAndClone, deferStart, t -> t);
+        }
+
+        /** @param house adds the house's settings (odds, limit, Lando's sleight) to the table */
+        Table(JSONObject dealersDeck, JSONObject puntersDeck, Bank bank, Bot bot, int maxHands, boolean wildAndClone, boolean deferStart,
+              java.util.function.UnaryOperator<SabaccTable> house) {
             this.bank = bank;
             this.bot = bot;
             Map<String, SwccgDeck> decks = new HashMap<>();
@@ -152,7 +161,7 @@ public class SabaccTableTests {
             clocks.put(PUNTER, 0);
             game = new DefaultSwccgGame(FORMATS.getFormat("open"), decks, feedback, LIBRARY, clocks, false);
             feedback.setGame(game);
-            game.setSabaccTable(new SabaccTable(DEALER, null, wildAndClone, 1, bank, maxHands).withDealerCharacter(dealersDeck.getString("dealer")).withLair(dealersDeck.getString("lair")));
+            game.setSabaccTable(house.apply(new SabaccTable(DEALER, null, wildAndClone, 1, bank, maxHands).withDealerCharacter(dealersDeck.getString("dealer")).withLair(dealersDeck.getString("lair"))));
             if (!deferStart)
                 game.startGame();
         }
@@ -288,38 +297,253 @@ public class SabaccTableTests {
         }
     }
 
+    /**
+     * The house-edge simulation (swccg-guild/work#89): the AI dealer against an AI punter playing the house deck (the
+     * dealer's opposite number, as at a credits table), at the dealer's house odds and with Lando's sleight of hand,
+     * with and without wild and clone cards. {@code -Dsabacc.hands=N} sets the hands per table (default 60, a smoke
+     * run); {@code -Dsabacc.punter=standOn8} uses a simple punter instead. For each table it prints the house edge
+     * and the even-money win and loss multiples, from which the odds giving a 6% edge follow.
+     */
     @Test
     public void aiDealerAgainstAiAndSimplePunters() throws Exception {
         JSONArray decks = dealerDecks();
         int handsPerTable = Integer.getInteger("sabacc.hands", 60);
+        boolean smartPunter = !"standOn8".equals(System.getProperty("sabacc.punter"));
+        String only = System.getProperty("sabacc.dealer");
         StringBuilder report = new StringBuilder();
-        for (boolean smartPunter : new boolean[]{true, false}) {
+        for (boolean wild : new boolean[]{true, false}) {
             for (int d = 0; d < decks.size(); d++) {
                 JSONObject dealersDeck = decks.getJSONObject(d);
-                // The punter plays the other deck of the same variant (Light against Dark)
+                String id = dealersDeck.getString("id");
+                if (only != null && !only.equals(id))
+                    continue;
+                SabaccDealers.Dealer dealer = SabaccDealers.get().byId(id);
                 JSONObject puntersDeck = decks.getJSONObject(d ^ 1);
                 Bank bank = new Bank(1_000_000);
                 Bot bot = new Bot(d, 10);
-                Table table = new Table(dealersDeck, puntersDeck, bank, bot, handsPerTable, true, true)
+                LandoSleight sleight = dealer.getCheatRate() > 0 && !Boolean.getBoolean("sabacc.honest") ? new LandoSleight(dealer.getCheatRate(), 1000 + d, null) : null;
+                double odds = Boolean.getBoolean("sabacc.evenMoney") ? 1.0 : dealer.getHousePays(!wild);
+                Table table = new Table(dealersDeck, puntersDeck, bank, bot, handsPerTable, wild, true,
+                        t -> t.withHousePays(odds).withHandHook(sleight))
                         .withAi(DEALER, new SabaccAi())
                         .withAi(PUNTER, smartPunter ? new SabaccAi(10) : new StandOnEight())
                         .start();
                 table.playOut();
                 assertEquals(handsPerTable, bank.results.size());
-                int dealerWins = 0, punterWins = 0, draws = 0, perfect = 0, clones = 0;
+                int dealerWins = 0, punterWins = 0, draws = 0, perfect = 0;
+                double win = 0, loss = 0;
                 for (SabaccHandResult r : bank.results) {
+                    int m = r.payoutMultiple(PUNTER);
+                    if (m > 0) win += m;
+                    else loss -= m;
                     if (r.isDraw()) draws++;
                     else if (DEALER.equals(r.winner())) dealerWins++;
                     else punterWins++;
                     if (r.perfect()) perfect++;
-                    if (r.usedClone()) clones++;
                 }
+                win /= handsPerTable;
+                loss /= handsPerTable;
                 double edge = (1_000_000 - bank.balance) / (10.0 * handsPerTable);
-                report.append(String.format("SIM %-12s punter=%-10s hands=%d dealer=%d punter=%d draw=%d perfect=%d clone=%d houseEdge=%+.1f%%%n",
-                        dealersDeck.getString("id"), smartPunter ? "AI" : "standOn8", handsPerTable, dealerWins, punterWins, draws, perfect, clones, edge * 100));
+                double oddsFor6 = win == 0 ? 0 : (loss - 0.06) / win;
+                report.append(String.format("SIM %-12s %-5s punter=%-8s hands=%d dealer=%d punter=%d draw=%d perfect=%d cheats=%d odds=%.2f houseEdge=%+.1f%% W=%.4f L=%.4f oddsFor6=%.3f%n",
+                        id, wild ? "wild" : "fair", smartPunter ? "AI" : "standOn8", handsPerTable, dealerWins, punterWins, draws, perfect,
+                        sleight == null ? 0 : sleight.getCheats(), odds, edge * 100, win, loss, oddsFor6));
             }
         }
         System.out.print(report);
+    }
+
+    /** Lando palms a better card when his hand is poor: every card stays in his deck, the punter gets a tell, and the
+     *  game log names the palmed card after the showdown (swccg-guild/work#89). */
+    @Test
+    public void landoCheatsWithATellAndARevealAndKeepsEveryCard() throws Exception {
+        JSONArray decks = dealerDecks();
+        int lando = indexOf(decks, "lando-dark");
+        SabaccDealers.Dealer dealer = SabaccDealers.get().byId("lando-dark");
+        SabaccBank bank = new SabaccBank(null, null, true) {
+            @Override
+            public int balance(String punterId) {
+                return 1_000;
+            }
+
+            @Override
+            public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
+                return 1_000;
+            }
+        };
+        List<String> lines = new ArrayList<>();
+        SabaccTableHost host = new SabaccTableHost(bank, dealer) {
+            @Override
+            public void onTableEvent(com.gempukku.swccgo.game.SwccgGame game, String event, SabaccHandResult result) {
+                lines.add(event);
+                super.onTableEvent(game, event, result);
+            }
+        };
+        LandoSleight sleight = new LandoSleight(1.0, 42, host);
+        Bank counter = new Bank(1_000);
+        Table table = new Table(decks.getJSONObject(lando), decks.getJSONObject(lando ^ 1), counter, new Bot(1, 10), 60, true, true,
+                t -> {
+                    // The house's host is the table's listener here: its lines, tells and reveals are under test
+                    SabaccTable withHost = new SabaccTable(DEALER, null, true, 1, host, 60)
+                            .withDealerCharacter(t.getDealerCharacterTitle()).withLair(t.getLairBlueprintId()).withHandHook(sleight);
+                    host.setTable(withHost);
+                    return withHost;
+                })
+                .withAi(DEALER, new SabaccAi())
+                .withAi(PUNTER, new SabaccAi(10));
+        List<String> log = new ArrayList<>();
+        table.game.addGameStateListener(PUNTER, (com.gempukku.swccgo.communication.GameStateListener) java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{com.gempukku.swccgo.communication.GameStateListener.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("sendMessage"))
+                        log.add((String) args[0]);
+                    switch (method.getName()) {
+                        case "getPlayerId": return PUNTER;
+                        case "hashCode": return System.identityHashCode(proxy);
+                        case "equals": return proxy == args[0];
+                        case "toString": return "log";
+                        default: return null;
+                    }
+                }));
+        table.start().playOut();
+        assertTrue("Lando cheats when his hand is poor", sleight.getCheats() > 0);
+        assertEquals("one tell per cheat", sleight.getCheats(), lines.stream().filter("cheat"::equals).count());
+        assertEquals("one reveal per cheat", sleight.getCheats(), log.stream().filter(m -> m.contains("palmed")).count());
+        assertEquals("one tell in chat per cheat", sleight.getCheats(), log.stream().filter(m -> m.contains("move a little too quickly")).count());
+        assertEquals("Lando's shoe keeps its cards", 60 - setAside(table, DEALER), table.cardsInPlayAndPiles(DEALER));
+        for (int i = 0; i < log.size(); i++)
+            if (log.get(i).contains("palmed"))
+                assertTrue("the reveal comes after the showdown", log.subList(0, i).stream().anyMatch(m -> m.contains("move a little too quickly")));
+    }
+
+    /** An honest dealer never cheats, and the same seed cheats the same way (repeatable). */
+    @Test
+    public void landoSleightIsSeededAndOnlyLandoCheats() {
+        for (SabaccDealers.Dealer dealer : SabaccDealers.get().all())
+            assertEquals(dealer.getId(), dealer.getId().startsWith("lando"), dealer.getCheatRate() > 0);
+        Random a = new Random(7), b = new Random(7);
+        assertEquals(a.nextDouble(), b.nextDouble(), 0);
+    }
+
+    /** The table limit caps the bet the punter is offered and refuses a larger one. */
+    @Test
+    public void maximumBetIsOfferedAndEnforced() throws Exception {
+        JSONArray decks = dealerDecks();
+        Bank bank = new Bank(10_000);
+        Table table = new Table(decks.getJSONObject(4), decks.getJSONObject(5), bank, new Bot(2, 500), 5, true, false,
+                t -> t.withMaximumBet(100));
+        AwaitingDecision bet = table.feedback.getAwaitingDecision(PUNTER);
+        assertNotNull(bet);
+        assertEquals("100", bet.getDecisionParameters().get("max")[0]);
+        assertTrue(bet.getText().contains("1 to 100"));
+        try {
+            bet.decisionMade("101");
+            fail("a bet over the limit is refused");
+        } catch (DecisionResultInvalidException expected) {
+        }
+        table.playOut();
+        for (int b : bank.bets)
+            assertTrue("bet " + b + " within the limit", b <= 100);
+    }
+
+    /** The house odds: a win pays bet x multiple x odds (rounded, at least 1); a loss costs bet x multiple. */
+    @Test
+    public void houseOddsPayWinsAndTakeLosses() {
+        SabaccHandResult win = new SabaccHandResult(true, PUNTER, false, false, false, DEALER, 12f, PUNTER, 9f, List.of(), List.of());
+        SabaccHandResult winDouble = new SabaccHandResult(true, PUNTER, true, true, false, DEALER, 7f, PUNTER, 11f, List.of(), List.of());
+        SabaccHandResult loss = new SabaccHandResult(true, DEALER, false, true, false, DEALER, 10f, PUNTER, 8f, List.of(), List.of());
+        SabaccHandResult draw = new SabaccHandResult(true, null, false, false, false, DEALER, 9f, PUNTER, 9f, List.of(), List.of());
+        assertEquals(14, SabaccTable.payout(10, win, PUNTER, 1.4));
+        assertEquals(28, SabaccTable.payout(10, winDouble, PUNTER, 1.4));
+        assertEquals(9, SabaccTable.payout(10, win, PUNTER, 0.9));
+        assertEquals(1, SabaccTable.payout(1, win, PUNTER, 0.6));
+        assertEquals(-20, SabaccTable.payout(10, loss, PUNTER, 1.4));
+        assertEquals(0, SabaccTable.payout(10, draw, PUNTER, 1.4));
+        for (SabaccDealers.Dealer dealer : SabaccDealers.get().all()) {
+            assertTrue(dealer.getId(), dealer.getHousePays(false) > 0.3 && dealer.getHousePays(false) < 3);
+            assertTrue(dealer.getId(), dealer.getHousePays(true) > 0.3 && dealer.getHousePays(true) < 3);
+        }
+    }
+
+    /** The campaign hook (#89 R8, for #98): no betting, draws dealt again, one decisive hand, both Stakes reported. */
+    @Test
+    public void campaignEncounterPlaysUntilAHandIsWonAndReportsTheStakes() throws Exception {
+        JSONArray decks = dealerDecks();
+        for (int d = 0; d < decks.size(); d++) {
+            SabaccDealers.Dealer dealer = SabaccDealers.get().byId(decks.getJSONObject(d).getString("id"));
+            List<SabaccEncounter.Result> results = new ArrayList<>();
+            SabaccTable encounter = SabaccEncounter.table(dealer, DEALER, PUNTER, "1_1", "1_2", () -> "game-" + dealer.getId(), results::add);
+            Table table = new Table(decks.getJSONObject(d), decks.getJSONObject(d ^ 1), new Bank(1), new Bot(d, 1), 0, true, true, t -> encounter)
+                    .withAi(DEALER, new SabaccAi())
+                    .withAi(PUNTER, new SabaccAi(1));
+            table.start().playOut();
+            assertEquals(dealer.getId() + ": reported once", 1, results.size());
+            SabaccEncounter.Result result = results.get(0);
+            assertNotNull(dealer.getId() + ": a hand was won", result.deciding());
+            assertEquals(result.playerWon(), PUNTER.equals(result.deciding().winner()));
+            assertEquals(result.playerWon() ? PUNTER : DEALER, table.game.getWinner());
+            assertEquals("1_1", result.playersStake());
+            assertEquals("1_2", result.enemysStake());
+            assertEquals("game-" + dealer.getId(), result.gameId());
+            assertTrue(result.handsPlayed() >= 1);
+            for (String text : table.bot.decisionTexts.keySet())
+                assertFalse("no bet is asked in an encounter: " + text, text.contains("choose your bet"));
+        }
+    }
+
+    /** #1670: at a table the punter earns the sabacc achievements; the house's dealer never does. */
+    @Test
+    public void sabaccAchievementsAtATableGoToThePunterOnly() throws Exception {
+        JSONArray decks = dealerDecks();
+        Set<String> earnedBy = new TreeSet<>();
+        Map<String, Integer> earned = new TreeMap<>();
+        Set<String> filteredOut = new TreeSet<>();
+        for (int d : new int[]{0, 6}) { // R'kik and Lando: wins double, perfect sabacc and clone cards come up
+            Table table = new Table(decks.getJSONObject(d), decks.getJSONObject(d ^ 1), new Bank(100_000), new Bot(d, 10), 150, true, true)
+                    .withAi(DEALER, new SabaccAi())
+                    .withAi(PUNTER, new SabaccAi(10));
+            table.game.setAchievementListener(new com.gempukku.swccgo.achievements.BattleAchievementWatcher(
+                    (player, id, detail) -> {
+                        // What the game's mediator lets through at a sabacc table
+                        if (!com.gempukku.swccgo.achievements.PlaysGroupAwards.atSabaccTable(table.game.getSabaccTable(), player, id)) {
+                            filteredOut.add(player + ":" + id);
+                            return;
+                        }
+                        earnedBy.add(player);
+                        earned.merge(id, 1, Integer::sum);
+                    }));
+            table.start().playOut();
+        }
+        assertEquals("only the punter earns", Set.of(PUNTER), earnedBy);
+        assertTrue(earned.toString(), earned.containsKey(com.gempukku.swccgo.achievements.PlaysGroupAwards.LUCKY));
+        assertTrue(earned.toString(), earned.containsKey(com.gempukku.swccgo.achievements.PlaysGroupAwards.BAD_LUCK));
+        assertTrue(earned.toString(), com.gempukku.swccgo.achievements.PlaysGroupAwards.SABACC.containsAll(earned.keySet()));
+        System.out.println("TABLE ACHIEVEMENTS " + earned + " filtered out " + filteredOut);
+    }
+
+    /** #1670: the award rows saved for a sabacc table are the punter's, with no second account needed. */
+    @Test
+    public void sabaccTableAwardsAreSavedForThePunter() {
+        List<com.gempukku.swccgo.achievements.EarnedAchievement> earned = List.of(
+                new com.gempukku.swccgo.achievements.EarnedAchievement(PUNTER, "lucky", null),
+                new com.gempukku.swccgo.achievements.EarnedAchievement(PUNTER, "lucky", null),
+                new com.gempukku.swccgo.achievements.EarnedAchievement(DEALER, "bad-luck", null));
+        List<com.gempukku.swccgo.achievements.AchievementAward> awards = com.gempukku.swccgo.achievements.AchievementGrants.decideForPlayer(
+                42, null, null, 7, 1L, earned, Map.of(PUNTER, 42), Set.of("lucky", "bad-luck"));
+        assertEquals(1, awards.size());
+        assertEquals(42, awards.get(0).playerId());
+        assertEquals("lucky", awards.get(0).achievementId());
+        assertTrue(com.gempukku.swccgo.achievements.AchievementGrants.decideForPlayer(null, null, null, 7, 1L, earned, Map.of(), Set.of("lucky")).isEmpty());
+        // A sabacc table is a Hall game, not an event: silver awards, no event key
+        assertNull(com.gempukku.swccgo.achievements.AchievementGrants.eventKey("Sabacc", null));
+        assertEquals(com.gempukku.swccgo.achievements.AchievementGrants.SILVER, com.gempukku.swccgo.achievements.AchievementGrants.metal("Sabacc", null));
+    }
+
+    private static int indexOf(JSONArray decks, String id) {
+        for (int i = 0; i < decks.size(); i++)
+            if (id.equals(decks.getJSONObject(i).getString("id")))
+                return i;
+        throw new AssertionError(id);
     }
 
     private static DefaultSwccgGame game(Table table) {

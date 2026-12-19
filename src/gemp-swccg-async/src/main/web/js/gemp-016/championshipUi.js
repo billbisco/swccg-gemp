@@ -81,7 +81,7 @@ var ChampionshipUI = Class.extend({
             }, note);
         });
         form.append($("<p></p>").text("Directors, one name per line. Include yourself.").append("<br>").append(directors));
-        form.append($("<p></p>").text("Championship players, one name per line. At most 20, and an even number. A name can be a placeholder until that person has an account.").append("<br>").append(championship));
+        form.append($("<p></p>").text("Championship players, one name per line. From 2 to 20 players. With an odd number, each week one player has a bye and there is no final standings week. A name can be a placeholder until that person has an account.").append("<br>").append(championship));
         form.append($("<p></p>").text("Challenger League, one name per line. Placeholders are fine.").append("<br>").append(challenger));
         form.append($("<p></p>").text("Championship Monday ").append(championshipStart)
             .append(" Challenger Monday ").append(challengerStart).append(" ").append(open));
@@ -95,6 +95,8 @@ var ChampionshipUI = Class.extend({
 
     showEvent: function (body) {
         var that = this;
+        if (typeof LeaguePages !== "undefined")
+            LeaguePages.learnFormats(body);
         var box = $("<div></div>");
         box.append($("<h2></h2>").text(body.name));
         box.append($("<p></p>").text(body.league));
@@ -158,6 +160,11 @@ var ChampionshipUI = Class.extend({
                 cell.append(token).append(" ");
             }
             cell.append(LeaguePages.gameNotes(game));
+            if (game.overdue && game.state === "PUBLISHED")
+                cell.append(LeaguePages.overdueBadge()).append(" ");
+            var change = LeaguePages.changeNote(game);
+            if (change)
+                cell.append(change);
             if (body.director && game.state !== "VOID")
                 cell.append(that.directorGame(game));
             row.append(cell);
@@ -219,17 +226,22 @@ var ChampionshipUI = Class.extend({
             control.bind("click", function () { that.direct(fields, null); });
             box.append(control).append(" ");
         }
+        if (game.state === "VOID") {
+            button("Replay", {action: "replay", pairingId: game.id});
+            return box;
+        }
+        if (game.state !== "PUBLISHED")
+            button("Replay", {action: "replay", pairingId: game.id});
         if (game.state === "PUBLISHED") {
             button("Swap sides", {action: "swap", pairingId: game.id});
-            button("Extend " + game.playerA, {action: "extend", pairingId: game.id, player: game.playerA});
-            button("Extend " + game.playerB, {action: "extend", pairingId: game.id, player: game.playerB});
+            LeaguePages.extendButtons(game, function (fields) { that.direct(fields, null); }, box);
             if (game.tableOpen)
                 button("Release table", {action: "release", pairingId: game.id});
         }
         button("Win " + game.playerA, {action: "result", pairingId: game.id, winner: game.playerA});
         button("Win " + game.playerB, {action: "result", pairingId: game.id, winner: game.playerB});
         button("Forfeit " + game.playerA, {action: "forfeit", pairingId: game.id, winner: game.playerB});
-        button("Void", {action: "void", pairingId: game.id, reason: "director"});
+        button("Void", {action: "void", pairingId: game.id});
         return box;
     },
 
@@ -259,6 +271,8 @@ var ChampionshipUI = Class.extend({
 
     direct: function (fields, note) {
         var that = this;
+        if (!LeaguePages.askReason(fields))
+            return;
         fields.participantId = getUrlParam("participantId");
         if (fields.eventId == null)
             fields.eventId = this.eventId;
@@ -319,6 +333,8 @@ var ChampionshipUI = Class.extend({
     },
 
     formatName: function (code) {
+        if (typeof LeaguePages !== "undefined")
+            return LeaguePages.formatName(code);
         var names = {
             premiere_cc_m: "Cloud City (Modified)",
             premiere_ejp: "Enhanced Jabba's Palace",

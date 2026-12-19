@@ -43,7 +43,7 @@ Points: the four rows that drop to 1 are now one board state (or one drain) once
 | Beggar's Canyon Run | You Force drain at Tatooine: Beggar's Canyon while you control it with a T-16. | 3 | A2 Tatooine (Bill: "I do think this should be an achievement") |
 | Top Of The Class | You draw your trooper for destiny while your Raithal adds to its destiny, or an opponent loses Force to Never Tell Me The Odds or 3,720 To 1 while your Raithal adds to your troopers' destiny. | 3 | A2 Systems (Bill's Raithal idea) |
 | Local Suppliers | You get a card with the game text of Carida, Rendili, Nal Hutta or Kirdo III. | 1 | A2 Systems (Bill's flexible "retrieve a card from System text") |
-| Supply Lines | You get cards with the game text of 2 different systems in one game (Carida, Rendili, Nal Hutta, Kirdo III, Tibrin). | 3 | A2 Systems (Bill's "worthy of a combo") |
+| Supply Lines (retired 19 Dec: "Supply Lines is too much") | You get cards with the game text of 2 different systems in one game (Carida, Rendili, Nal Hutta, Kirdo III, Tibrin). | 3 | A2 Systems (Bill's "worthy of a combo") |
 
 **Answers to Bill's questions**
 

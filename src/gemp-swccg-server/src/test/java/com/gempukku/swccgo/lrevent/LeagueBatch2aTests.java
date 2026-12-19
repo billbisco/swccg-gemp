@@ -149,7 +149,7 @@ public class LeagueBatch2aTests {
         assertEquals(1, service.tokensOn(game.id()).size());
         boolean audited = false;
         for (EventAudit row : service.audit(champion))
-            audited |= "extension".equals(row.action()) && row.afterJson().contains("director copied");
+            audited |= "extension".equals(row.action()) && (row.afterJson() + " " + row.note()).contains("director copied");
         assertTrue("the director sees the use", audited);
 
         // The same account in the Challenger League that year has the same tokens left.
@@ -182,7 +182,7 @@ public class LeagueBatch2aTests {
         service.useExtension(third, 61, 2 * WEEK);
         refused(() -> service.useExtension(third, 62, 2 * WEEK), "past the last week");
         // A director may still grant one after the deadline (TD discretion is final).
-        service.grantExtension(early, seatB, "TD");
+        service.grantExtension(early, seatB, "TD", "player asked", true);
         assertEquals(2 * WEEK - 1, service.pairing(early).windowEnd());
         assertEquals(2, service.extensionsLeft(eventId, seatA));
         assertEquals(2, service.extensionsLeft(eventId, seatB));

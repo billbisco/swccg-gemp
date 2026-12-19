@@ -1,0 +1,170 @@
+[
+  {
+    "id": "mon-calamari-refugees",
+    "name": "Mon Calamari Refugees",
+    "description": "You have 3 or more Mon Calamari on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "weve-got-to-give-them-more-time",
+    "name": "We've Got To Give Them More Time",
+    "description": "You win a battle at a system in which your First Officer Thaneespi pilots a Star Cruiser with another Mon Calamari pilot aboard.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "desperate-to-escape",
+    "name": "Desperate To Escape",
+    "description": "Your Oola reveals an opponent's hand and places 1 or more cards from it in their Used Pile.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "die-wanna-wanga",
+    "name": "Die Wanna Wanga",
+    "description": "Your Bib Fortuna, while with Jabba, places your Force Pile in your Used Pile and activates Force.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "jabbas-majordomo",
+    "name": "Jabba's Majordomo",
+    "description": "You deploy Bib Fortuna or another alien leader to the site where your Jabba is, or deploy your Jabba to the site where your alien leader is.",
+    "points": 1,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "kinyen",
+    "name": "Kinyen",
+    "description": "You have 3 or more Gran on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "fond-of-making-things-explode",
+    "name": "Fond Of Making Things Explode",
+    "description": "Your Ree-Yees adds 3 to a battle destiny of 3.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "klatooine",
+    "name": "Klatooine",
+    "description": "You have 3 or more Klatooinians on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "bodyguard",
+    "name": "Bodyguard",
+    "description": "You win a battle you are defending in which your Chokk and your alien leader both take part.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "nightlilly",
+    "name": "Nightlilly",
+    "description": "Your M'iiyoom Onith reveals an opponent's hand and makes 1 or more cards from it lost.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "starfaring-explorers",
+    "name": "Starfaring Explorers",
+    "description": "You have 3 or more H'nemthe on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "loaded-cube",
+    "name": "Loaded Cube",
+    "description": "Your Watto's Chance Cube comes up even and adds two battle destiny.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "squid-heads",
+    "name": "Squid Heads",
+    "description": "You have 3 or more Quarren on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "embezzlement",
+    "name": "Embezzlement",
+    "description": "You Force drain at a location where you have a non-unique alien while your Tessek is at the Audience Chamber.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "a-warrior-after-all",
+    "name": "A Warrior After All",
+    "description": "Your Bok Askol draws a destiny of 5 or more and is power +4 for the turn.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "combat-the-subjugation",
+    "name": "Combat The Subjugation",
+    "description": "Your Orrimaarko makes an opponent lose 2 Force after a battle you win against an Imperial.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "strike-logistics",
+    "name": "Strike Logistics",
+    "description": "Your Major Panno lets you activate 4 additional Force in one turn.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "resistance-fighters",
+    "name": "Resistance Fighters",
+    "description": "You have 3 or more Dresselian Commandos on table.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "mos-eisley-alien-community",
+    "name": "Mos Eisley Alien Community",
+    "description": "Your Arleil Schous or Chall Bekan takes a non-unique alien into hand from your Reserve Deck when deployed.",
+    "points": 1,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "friend-and-protector",
+    "name": "Friend And Protector",
+    "description": "Your Talz forfeits itself in place of your other character hit by a weapon at the same site, restoring that character.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "muftak-and-kabe",
+    "name": "Muftak And Kabe",
+    "description": "You have a Talz and a Chadra-Fan on table.",
+    "points": 1,
+    "group": "People",
+    "side": "Light Side"
+  }
+]

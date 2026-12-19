@@ -34,9 +34,27 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-bubble-tail { position: absolute; left: -12px; top: 28px; width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 14px solid #f3ecdc; }
 .sb-mood-happy { background: #f6dc9e; } .sb-mood-happy .sb-bubble-tail { border-right-color: #f6dc9e; }
 .sb-mood-angry { background: #ffb4a2; } .sb-mood-angry .sb-bubble-tail { border-right-color: #ffb4a2; }
+.sb-mood-smug { background: #d9c8f0; } .sb-mood-smug .sb-bubble-tail { border-right-color: #d9c8f0; }
+.sb-mood-bored { background: #d6d6d0; } .sb-mood-bored .sb-bubble-tail { border-right-color: #d6d6d0; }
+.sb-mood-surprised { background: #b8e3f2; } .sb-mood-surprised .sb-bubble-tail { border-right-color: #b8e3f2; }
+/* the dealer's face moves with the mood of the line */
+.sb-opponent.sb-mood-angry { animation: sb-shake 0.5s ease-in-out 2; }
+.sb-opponent.sb-mood-happy { animation: sb-bounce 0.6s ease-out 2; }
+.sb-opponent.sb-mood-smug { animation: sb-lean 1.6s ease-in-out 1; }
+.sb-opponent.sb-mood-bored { animation: sb-sag 2.2s ease-in-out 1; }
+.sb-opponent.sb-mood-surprised { animation: sb-start 0.45s ease-out 1; }
+.sb-opponent.sb-mood-angry .sb-portrait { filter: saturate(1.3) sepia(0.25) hue-rotate(-15deg); transition: filter 0.3s; }
+@keyframes sb-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px) rotate(-1deg); } 40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(5px); } }
+@keyframes sb-bounce { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-14px); } 65% { transform: translateY(3px); } }
+@keyframes sb-lean { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-1.8deg) scale(1.03); } }
+@keyframes sb-sag { 0%, 100% { transform: translateY(0); filter: brightness(1); } 50% { transform: translateY(6px); filter: brightness(0.85); } }
+@keyframes sb-start { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .sb-opponent[class*="sb-mood-"] { animation: none; } }
 
 /* heads-up */
 .sb-hud { position: absolute; left: 28px; top: 22px; }
+.sb-beta { display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: 9px; vertical-align: middle;
+    font: 700 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1208; background: #b388ff; }
 .sb-game { margin: 0; font: 700 26px Cinzel, serif; color: #e2b15a; text-shadow: 0 2px 8px #000; }
 .sb-place { font: 500 14px Inter, sans-serif; color: #d6cbb3; text-shadow: 0 1px 6px #000; max-width: 380px; }
 .sb-top-buttons { position: absolute; right: 28px; top: 24px; display: flex; gap: 10px; z-index: 5; }
@@ -73,6 +91,7 @@ html, body { margin: 0; height: 100%; background: #0a0705; overflow: hidden; }
 .sb-rules-title { font: 700 15px Cinzel, serif; color: #e2b15a; margin-bottom: 4px; }
 .sb-rules-text { font: 400 12px Inter, sans-serif; color: #d6cbb3; line-height: 1.45; }
 .sb-rules-goal { margin-top: 6px; color: #f3ecdc; }
+.sb-rules-odds { margin-top: 6px; color: #e2b15a; font-weight: 600; }
 .sb-pot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sb-chips { display: flex; gap: 6px; align-items: flex-end; }
 .sb-stack { position: relative; width: 56px; }

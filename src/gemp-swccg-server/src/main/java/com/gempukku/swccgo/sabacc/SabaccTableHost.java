@@ -3,7 +3,9 @@ package com.gempukku.swccgo.sabacc;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.sabacc.SabaccHandResult;
 import com.gempukku.swccgo.logic.sabacc.SabaccTable;
 import com.gempukku.swccgo.logic.sabacc.SabaccTableListener;
@@ -17,14 +19,21 @@ import java.util.Random;
  * The house at a sabacc table (swccg-guild/work#89): it keeps the punter's money (through a {@link SabaccBank}) and
  * gives the dealer a voice. On each table event the dealer says one of their lines from
  * resources/sabacc/dealer-lines.json: a speech bubble on the table page and a line in chat.
+ *
+ * <p>Line keys, each falling back to a plainer one when a dealer has none: open; bet / bigBet (half the table's limit
+ * or more); punterWins / punterPerfect / punterStreak (three wins running) / dealerBust (the dealer went over 11);
+ * dealerWins / dealerPerfect; draw; cheat (Lando's sleight of hand, said before the reveal); close / leaveUp /
+ * leaveDown. A line's mood (happy, angry, smug, bored, surprised, neutral) moves the dealer's portrait.</p>
  */
-public class SabaccTableHost implements SabaccTableListener {
+public class SabaccTableHost implements SabaccTableListener, LandoSleight.Listener {
     private static final JSONObject LINES = loadLines();
 
     private final SabaccBank _bank;
     private final SabaccDealers.Dealer _dealer;
     private final Random _random = new Random();
     private SabaccTable _table;
+    private int _punterStreak;
+    private String _sleeveReveal;
 
     public SabaccTableHost(SabaccBank bank, SabaccDealers.Dealer dealer) {
         _bank = bank;
@@ -42,8 +51,17 @@ public class SabaccTableHost implements SabaccTableListener {
     }
 
     @Override
-    public int settle(int handNumber, int bet, SabaccHandResult result) {
-        return _bank.settle(handNumber, bet, result);
+    public int settle(int handNumber, int bet, SabaccHandResult result, int change) {
+        return _bank.settle(handNumber, bet, result, change);
+    }
+
+    /** Lando's sleight of hand: the tell now, the reveal after the showdown. */
+    @Override
+    public void cheated(SwccgGame game, PhysicalCard palmed, PhysicalCard ditched) {
+        _sleeveReveal = "After the hand you spot it: " + _dealer.getName() + " palmed " + GameUtils.getCardLink(palmed)
+                + " from his sleeve and slipped " + GameUtils.getCardLink(ditched) + " back into the shoe.";
+        game.getGameState().sendMessage("(" + _dealer.getName() + "'s hands move a little too quickly...)");
+        onTableEvent(game, "cheat", null);
     }
 
     @Override
@@ -55,12 +73,14 @@ public class SabaccTableHost implements SabaccTableListener {
     public void onTableEvent(SwccgGame game, String event, SabaccHandResult result) {
         if (_table == null)
             return;
-        String key = event;
-        if ("dealerWins".equals(event) && result != null && result.perfect())
-            key = "dealerPerfect";
+        if (_sleeveReveal != null && ("dealerWins".equals(event) || "punterWins".equals(event) || "draw".equals(event))) {
+            game.getGameState().sendMessage(_sleeveReveal);
+            _sleeveReveal = null;
+        }
+        String key = keyFor(event, result);
         JSONObject line = pick(key);
-        if (line == null && "dealerPerfect".equals(key))
-            line = pick("dealerWins");
+        if (line == null && !key.equals(event))
+            line = pick(event);
         if (line == null)
             return;
         String say = line.getString("say");
@@ -68,6 +88,34 @@ public class SabaccTableHost implements SabaccTableListener {
         String mood = line.getString("mood") != null ? line.getString("mood") : "neutral";
         _table.say(say, means, mood);
         game.getGameState().sendMessage(_dealer.getName() + ": «" + say + "»" + (means != null ? " (" + means + ")" : ""));
+    }
+
+    /** The most particular line key for an event. */
+    String keyFor(String event, SabaccHandResult result) {
+        switch (event) {
+            case "bet":
+                return _table.getMaximumBet() > 0 && _table.getBet() * 2 >= _table.getMaximumBet() ? "bigBet" : "bet";
+            case "punterWins":
+                _punterStreak++;
+                if (result != null && result.perfect())
+                    return "punterPerfect";
+                if (_punterStreak >= 3)
+                    return "punterStreak";
+                if (result != null && result.dealersTotal() != null && result.dealersTotal() > 11)
+                    return "dealerBust";
+                return "punterWins";
+            case "dealerWins":
+                _punterStreak = 0;
+                return result != null && result.perfect() ? "dealerPerfect" : "dealerWins";
+            case "draw":
+                return "draw";
+            case "close": {
+                int net = _table.getPunterBalance() - _table.getPunterStartingBalance();
+                return _table.getHandNumber() == 0 ? "close" : net > 0 ? "leaveUp" : net < 0 ? "leaveDown" : "close";
+            }
+            default:
+                return event;
+        }
     }
 
     private JSONObject pick(String event) {

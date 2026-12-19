@@ -1,0 +1,130 @@
+[
+  {
+    "id": "as-you-wish",
+    "name": "As You Wish",
+    "description": "Your Hidden Weapons captures an opponent's character.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "concentrate-all-fire-on-that-super-star-destroyer",
+    "name": "Concentrate All Fire On That Super Star Destroyer",
+    "description": "Your weapon hits an opponent's Executor.",
+    "points": 5,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "modified-for-battle",
+    "name": "Modified For Battle",
+    "description": "You have 3 or more devices on your starships, counted across all of them.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "watch-yourself",
+    "name": "Watch Yourself",
+    "description": "Your weapon that was deployed during a battle fires in that battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "i-want-them-alive",
+    "name": "I Want Them Alive",
+    "description": "You capture an opponent's character with We Have A Prisoner or All Wrapped Up instead of it being lost or forfeited.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "bring-me-solo-and-the-wookiee",
+    "name": "Bring Me Solo And The Wookiee",
+    "description": "Your character with Binders escorts 2 or more captives at once.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "into-the-dungeon",
+    "name": "Into The Dungeon",
+    "description": "You deliver a captive to a prison.",
+    "points": 3,
+    "group": "People",
+    "side": "Dark Side"
+  },
+  {
+    "id": "cut-them-loose",
+    "name": "Cut Them Loose",
+    "description": "Your Arc Welder or 8D8 releases a captive.",
+    "points": 3,
+    "group": "People",
+    "side": "Light Side"
+  },
+  {
+    "id": "your-friend-is-quite-a-mercenary",
+    "name": "Your Friend Is Quite A Mercenary",
+    "description": "Your Oo-ta Goo-ta, Solo? or Quite A Mercenary makes the characters an opponent just transported captured or lost.",
+    "points": 5,
+    "group": "People",
+    "side": "Generic"
+  },
+  {
+    "id": "fully-charged",
+    "name": "Fully Charged",
+    "description": "Your warrior with a Portable Fusion Generator fires a blaster rifle or an artillery weapon and hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "ambulatory-power-generator",
+    "name": "Ambulatory Power Generator",
+    "description": "Your artillery weapon or Light Repeating Blaster Rifle hits a target while your power droid is present.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "defending-the-power-generators",
+    "name": "Defending The Power Generators",
+    "description": "Your artillery weapon at Hoth: Main Power Generators hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "firing-from-the-trenches",
+    "name": "Firing From The Trenches",
+    "description": "Your warrior with Artillery Remote fires an artillery weapon that is not at its site, and the weapon hits.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "the-eyes-of-the-empire",
+    "name": "The Eyes Of The Empire",
+    "description": "Your Observation Holocam adds the power of your character at an adjacent site to your total in a battle you win.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "boushhs-disguise",
+    "name": "Boushh's Disguise",
+    "description": "You win a battle in which your Rebel wearing Mercenary Armor takes part.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "bens-journal",
+    "name": "Ben's Journal",
+    "description": "Your Obi-Wan's Journal cancels a weapon destiny.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  }
+]

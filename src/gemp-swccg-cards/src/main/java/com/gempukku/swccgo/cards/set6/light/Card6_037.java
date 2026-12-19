@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
@@ -69,6 +71,16 @@ public class Card6_037 extends AbstractAlien {
                             // Perform result(s)
                             action.appendEffect(
                                     new PeekAtTopCardOfReserveDeckEffect(action, playerId, cardPileOwner));
+                            action.appendEffect(
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            // Achievements only: Saelt-Marae used 3 Force to peek at the top card of a Reserve Deck.
+                                            AchievementListener listener = game.getAchievementListener();
+                                            if (listener != null)
+                                                listener.onCardFact(game, playerId, "saelt-marae-peek", self);
+                                        }
+                                    });
                         }
                     }
             );

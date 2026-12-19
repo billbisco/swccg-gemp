@@ -17,6 +17,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.ExchangeCardsInHandWithCardInCardPileEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -60,8 +62,18 @@ public class Card6_087 extends AbstractSystem {
             action.appendUsage(
                     new OncePerPhaseEffect(action));
             // Perform result(s)
+            final ExchangeCardsInHandWithCardInCardPileEffect exchange = new ExchangeCardsInHandWithCardInCardPileEffect(action, playerOnLightSideOfLocation, Zone.LOST_PILE, 3, 3, false);
+            action.appendEffect(exchange);
             action.appendEffect(
-                    new ExchangeCardsInHandWithCardInCardPileEffect(action, playerOnLightSideOfLocation, Zone.LOST_PILE, 3, 3, false));
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Report only (achievements): this system's game text just got its player a card.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null && exchange.wasCarriedOut())
+                                listener.onCardFact(game, playerOnLightSideOfLocation, "system-fetch", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

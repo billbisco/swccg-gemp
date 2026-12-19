@@ -63,7 +63,8 @@ var SabaccTablePage = (function () {
             if (events[i].getAttribute("type") !== "M")
                 continue;
             var text = $("<div></div>").html(events[i].getAttribute("message") || "").text();
-            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table/.test(text)
+            // ... including Lando's tell and, after the showdown, what came out of his sleeve
+            if (/^Hand \d+:|wins sabacc game|\u00ab|is a draw|now has|Sabacc table|wins double|perfect sabacc|leaves the table|move a little too quickly|palmed/.test(text)
                     && !/initiates|draws a card|puts .* on Used Pile|choose/.test(text))
                 pending.push(text);
         }
@@ -185,7 +186,7 @@ var SabaccTablePage = (function () {
         if (t.portrait)
             this.$(".sb-portrait").attr("src", t.portrait).attr("alt", t.dealer || "");
         this.$(".sb-name").text(t.dealer || "The dealer");
-        this.$(".sb-game").text((t.variant || "") + " Sabacc");
+        this.$(".sb-game").text((t.variant || "") + " Sabacc").append($("<span class='sb-beta'></span>").text("Beta"));
         var place = t.lair || "";
         if (t.stakes === "credits")
             place += (place ? " · " : "") + "Stakes: credits";
@@ -350,7 +351,27 @@ var SabaccTablePage = (function () {
         box.append($("<div class='sb-rules-title'></div>").text("House rules"));
         box.append($("<div class='sb-rules-text'></div>").text(t.fairDecks ? "No wild or clone cards: every card counts its destiny." : (t.rules || "")));
         box.append($("<div class='sb-rules-text sb-rules-goal'></div>").text("Closest to 11 without going over wins. Same total: fewer cards wins."));
+        var odds = this.oddsText(t.housePays);
+        var limits = [];
+        if (odds)
+            limits.push(odds);
+        if (t.maxBet)
+            limits.push("Bets up to " + t.maxBet);
+        if (limits.length)
+            box.append($("<div class='sb-rules-text sb-rules-odds'></div>").text(limits.join(" \u00b7 ")));
         return box;
+    };
+
+    /** The house odds in words: "Wins pay 7 to 5", or nothing at even money. */
+    SabaccTablePage.prototype.oddsText = function (pays) {
+        if (!pays || Math.abs(pays - 1) < 0.001)
+            return "";
+        for (var d = 1; d <= 20; d++) {
+            var n = Math.round(pays * d);
+            if (Math.abs(n / d - pays) < 0.001)
+                return "Wins pay " + n + " to " + d;
+        }
+        return "Wins pay \u00d7" + pays;
     };
 
     SabaccTablePage.prototype.pot = function (label) {
@@ -560,7 +581,8 @@ var SabaccTablePage = (function () {
             var input = $("<input type='number' class='sb-bet-box' aria-label='Bet'>").attr({ min: min, max: max }).val(current);
             input.bind("input change", function () { that.betDraft = parseInt(input.val(), 10) || null; that.drawCentre(that.view, decision); });
             var chips = $("<div class='sb-quick'></div>");
-            var amounts = [[5, "5"], [10, "10"], [25, "25"], [50, "50"], [Math.floor(max / 2), "Half"], [max, "All"]];
+            var limit = v.table && v.table.maxBet;
+            var amounts = [[5, "5"], [10, "10"], [25, "25"], [50, "50"], [Math.floor(max / 2), "Half"], [max, limit && max === limit ? "Max" : "All"]];
             var seen = {};
             for (var i = 0; i < amounts.length; i++) {
                 (function (amount, label) {
@@ -667,7 +689,14 @@ var SabaccTablePage = (function () {
         if (latest.ageMs > 8000)
             return;
         var bubble = this.$(".sb-bubble");
-        bubble.removeClass("sb-mood-happy sb-mood-angry sb-mood-neutral").addClass("sb-mood-" + (latest.mood || "neutral"));
+        var mood = latest.mood || "neutral";
+        var moods = "sb-mood-happy sb-mood-angry sb-mood-neutral sb-mood-smug sb-mood-bored sb-mood-surprised";
+        bubble.removeClass(moods).addClass("sb-mood-" + mood);
+        // The dealer's face moves with the line: an angry shake, a happy bounce, a smug lean, a bored sag, a start
+        var face = this.$(".sb-opponent");
+        face.removeClass(moods);
+        if (face.length && face[0].offsetWidth >= 0) // restart the animation
+            face.addClass("sb-mood-" + mood);
         bubble.find(".sb-bubble-text").text("«" + latest.text + "»");
         bubble.find(".sb-bubble-means").text(latest.translation ? "“" + latest.translation + "”" : "");
         bubble.stop(true, true).fadeIn(200);

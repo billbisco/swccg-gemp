@@ -25,6 +25,8 @@ import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -77,6 +79,16 @@ public class Card12_021 extends AbstractJediMaster {
             // Perform result(s)
             action.appendEffect(
                     new CancelDestinyAndCauseRedrawEffect(action));
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            // Achievements (report only): Plo Koon canceled a destiny and caused a re-draw.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "plo-koon-redraw", self);
+                        }
+                    });
             return Collections.singletonList(action);
         }
         return null;

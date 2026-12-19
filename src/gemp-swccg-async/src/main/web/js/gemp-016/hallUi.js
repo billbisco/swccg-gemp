@@ -795,12 +795,11 @@ var GempSwccgHallUI = Class.extend({
         this.playSelectionPanel.append(this.playAiChoice);
         this.playSelectionPanel.append(this.playCasualChoice);
         this.playSelectionPanel.append(this.playLeagueChoice);
-        this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
+        this.playSabaccChoice = $("<button type='button' id='create-sabacc-button' class='play-choice-button'><span class='play-choice-title'><svg width='28' height='28' viewBox='0 0 42 42' aria-hidden='true'><g fill='none' stroke='#b388ff' stroke-width='2'><rect x='6' y='12' width='14' height='20' rx='2' transform='rotate(-16 13 22)'/><rect x='22' y='12' width='14' height='20' rx='2' transform='rotate(16 29 22)'/></g><rect x='14' y='8' width='14' height='22' rx='2' fill='#b388ff'/></svg><span>Sabacc</span><span class='sabacc-beta-tag'>Beta</span></span><span class='play-subtitle'>Play a hand of sabacc. Closest to 11 wins.</span></button>");
         this.playSabaccChoice.button().click(function () { that.showSabaccPanel(); });
         this.playSelectionPanel.append(this.playTournamentChoice);
-        // Sabacc is Test only while #89 rebuilds it on the game engine; Play's server refuses it too.
-        if (/^(test\.|localhost$|127\.0\.0\.1$)/.test(window.location.hostname))
-            this.playSelectionPanel.append(this.playSabaccChoice);
+        // Sabacc is a Beta on Test and Play (swccg-guild/work#1641)
+        this.playSelectionPanel.append(this.playSabaccChoice);
         panel.append(this.playSelectionPanel);
 
         this.playTournamentSelectionPanel = $("<div id='create-tournament-selection' class='play-selection' style='display:none'></div>");
@@ -824,7 +823,7 @@ var GempSwccgHallUI = Class.extend({
         this.sabaccLibrarySelect = $("<select class='play-form-select'></select>");
         this.bindExclusiveDeckPair(this.sabaccYourSelect, this.sabaccLibrarySelect, null);
         this.playSabaccPanel = $("<div id='create-sabacc-table' class='table-form inner-table-form' style='display:none'></div>");
-        this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc</h1>");
+        this.playSabaccPanel.append("<h1 class='play-form-heading'>Sabacc <span class='sabacc-beta-tag'>Beta</span></h1>");
         this.sabaccMoney = $("<p class='play-subtitle'></p>");
         this.playSabaccPanel.append(this.sabaccMoney);
         this.sabaccDealerRow = $("<div class='play-form-row'></div>");
@@ -2087,8 +2086,24 @@ var GempSwccgHallUI = Class.extend({
     },
 
     sabaccRefreshStakeNote:function() {
-        if (this.sabaccStakesSelect.val() === "credits" && this.sabaccInfo != null && this.sabaccCredits() <= 0)
+        // For credits the house deals you its own deck (the dealer's opposite number), so the house odds hold;
+        // your own deck or another library deck is for fun only.
+        var credits = this.sabaccStakesSelect.val() === "credits";
+        this.sabaccYourSelect.prop("disabled", credits);
+        this.sabaccLibrarySelect.prop("disabled", credits);
+        if (credits) {
+            this.sabaccYourSelect.val("");
+            var dealer = this.sabaccDealer(this.sabaccDealerSelect.val());
+            var dealers = (this.sabaccInfo || {}).dealers || [];
+            for (var i = 0; dealer != null && i < dealers.length; i++)
+                if (dealers[i].id !== dealer.id && dealers[i].variant === dealer.variant)
+                    this.sabaccLibrarySelect.val(dealers[i].id);
+            this.refreshExclusiveDeckPairHighlight(this.sabaccYourSelect, this.sabaccLibrarySelect);
+        }
+        if (credits && this.sabaccInfo != null && this.sabaccCredits() <= 0)
             this.sabaccShowResult("You have no credits left. For fun does not spend credits.", true);
+        else if (credits)
+            this.sabaccShowResult("Credits tables deal you the house deck. Choose For fun to bring your own deck.");
         else
             this.sabaccShowResult("");
     },
@@ -2112,7 +2127,10 @@ var GempSwccgHallUI = Class.extend({
         }
         var deckName = this.sabaccYourSelect.val() || "";
         var libraryDeck = this.sabaccLibrarySelect.val() || "";
-        if (!deckName && !libraryDeck) {
+        if (this.sabaccStakesSelect.val() === "credits") {
+            deckName = ""; // the house deck: the server picks it
+            libraryDeck = "";
+        } else if (!deckName && !libraryDeck) {
             this.sabaccShowResult("You must select a deck.", true);
             return;
         }
