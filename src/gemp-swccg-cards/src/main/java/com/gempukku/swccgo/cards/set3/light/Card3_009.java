@@ -20,6 +20,7 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.CalculationVariableModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.AboutToForfeitCardFromTableResult;
@@ -68,6 +69,10 @@ public class Card3_009 extends AbstractDroid {
                             result.getPreventableCardEffect().preventEffectOnCard(cardToBeLost);
                             action.appendEffect(
                                     new PlaceCardInUsedPileFromTableEffect(action, result.getCardToBeLost()));
+                            // Report only (achievements): this medical droid sent the character to the Used Pile.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, self.getOwner(), "medical-droid", self);
                         }
                     });
             return Collections.singletonList(action);
@@ -90,6 +95,10 @@ public class Card3_009 extends AbstractDroid {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
                             result.getForfeitCardEffect().setForfeitToUsedPile();
+                            // Report only (achievements): this medical droid sent the character to the Used Pile.
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, self.getOwner(), "medical-droid", self);
                         }
                     });
             return Collections.singletonList(action);

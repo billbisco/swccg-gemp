@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
@@ -36,5 +37,9 @@ public class DoublePowerPresentInBattleEffect extends AbstractSuccessfulEffect {
         float powerPresent = game.getModifiersQuerying().getTotalPowerAtLocation(gameState, battleState.getBattleLocation(), _playerId, true, true);
         game.getModifiersEnvironment().addUntilEndOfBattleModifier(
                 new TotalPowerModifier(_action.getActionSource(), Filters.battleLocation, powerPresent, _playerId));
+        // Report only (achievements): the card whose text doubled the power (EG-6, EG-4).
+        AchievementListener listener = game.getAchievementListener();
+        if (listener != null)
+            listener.onCardFact(game, _playerId, "power-doubled", _action.getActionSource());
     }
 }

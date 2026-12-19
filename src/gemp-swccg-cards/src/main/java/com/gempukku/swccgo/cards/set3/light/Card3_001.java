@@ -20,6 +20,8 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
 import com.gempukku.swccgo.logic.modifiers.CalculationVariableModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 
@@ -58,6 +60,16 @@ public class Card3_001 extends AbstractDroid {
             // Perform result(s)
             action.appendEffect(
                     new PutCardFromLostPileInUsedPileEffect(action, playerId, justLostCard, true));
+            // Report only (achievements): this medical droid sent the character to the Used Pile.
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            AchievementListener listener = game.getAchievementListener();
+                            if (listener != null)
+                                listener.onCardFact(game, playerId, "medical-droid", self);
+                        }
+                    });
            return Collections.singletonList(action);
         }
         return null;
