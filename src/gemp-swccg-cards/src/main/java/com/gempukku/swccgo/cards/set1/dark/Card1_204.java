@@ -26,6 +26,8 @@ import com.gempukku.swccgo.logic.timing.GuiUtils;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import com.gempukku.swccgo.logic.timing.AchievementListener;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 /**
  * Set: Premiere
@@ -81,6 +83,16 @@ public class Card1_204 extends AbstractLocationDevice {
                                 action.appendEffect(
                                         new ModifyTotalPowerUntilEndOfBattleEffect(action, power, playerId,
                                                 "Adds " + GameUtils.getCardLink(character) + "'s power of " + GuiUtils.formatAsString(power) + " to total power"));
+                                // Report only (achievements): the Holocam added this character's power to the total.
+                                action.appendEffect(
+                                        new PassthruEffect(action) {
+                                            @Override
+                                            protected void doPlayEffect(SwccgGame game) {
+                                                AchievementListener listener = game.getAchievementListener();
+                                                if (listener != null)
+                                                    listener.onCardFact(game, playerId, "observation-holocam-power", character);
+                                            }
+                                        });
                             }
                         }
                 );

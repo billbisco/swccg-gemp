@@ -1,0 +1,155 @@
+[
+  {
+    "id": "i-have-felt-him",
+    "name": "I Have Felt Him",
+    "description": "Your Vader alone at Executor: Meditation Chamber applies his ability to draw battle destiny at a system, and you win that battle.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "gall-garrison",
+    "name": "Gall Garrison",
+    "description": "Your Gall makes a character just 'hit' by a blaster or rifle lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Dark Side"
+  },
+  {
+    "id": "the-bounty-hunter-we-ran-into-on-ord-mantell",
+    "name": "The Bounty Hunter We Ran Into On Ord Mantell",
+    "description": "You have a bounty hunter at Ord Mantell.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "no-star-system-will-dare-oppose-the-emperor-now",
+    "name": "No Star System Will Dare Oppose The Emperor Now",
+    "description": "You Force drain for 3 or more at Alderaan.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "fresh-from-the-fondor-yards",
+    "name": "Fresh From The Fondor Yards",
+    "description": "You deploy Executor to Fondor.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Dark Side"
+  },
+  {
+    "id": "top-of-the-class",
+    "name": "Top Of The Class",
+    "description": "You draw your trooper for destiny while your Raithal adds to its destiny, or an opponent loses Force to Never Tell Me The Odds or 3,720 To 1 while your Raithal adds to your troopers' destiny.",
+    "points": 3,
+    "group": "Force",
+    "side": "Dark Side"
+  },
+  {
+    "id": "local-suppliers",
+    "name": "Local Suppliers",
+    "description": "You get a card with the game text of Carida, Rendili, Nal Hutta or Kirdo III.",
+    "points": 1,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "supply-lines",
+    "name": "Supply Lines",
+    "description": "You get cards with the game text of 2 different systems in one game (Carida, Rendili, Nal Hutta, Kirdo III or Tibrin).",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic",
+    "retired": true
+  },
+  {
+    "id": "tibrin-trade",
+    "name": "Tibrin Trade",
+    "description": "You exchange 3 cards in hand for a card in your Lost Pile with Tibrin.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Light Side"
+  },
+  {
+    "id": "stun-setting",
+    "name": "Stun Setting",
+    "description": "Your Mos Eisley Blaster, Electropole, Jar Jar's Electropole, Captain Tarpals' Electropole, Ewok Spear, Amidala's Blaster or IG-88's Neural Inhibitor succeeds against an opponent's character.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "we-must-be-cautious",
+    "name": "We Must Be Cautious",
+    "description": "You fire a Mos Eisley Blaster.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "blast-it",
+    "name": "Blast It!",
+    "description": "Your Jawa Blaster or Bossk's Mortar Gun explodes, your Concussion Grenade draws a 0, or your Power Harpoon crashes your own vehicle.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "hokey-religions-and-ancient-weapons",
+    "name": "Hokey Religions And Ancient Weapons",
+    "description": "You win a battle in which 2 or more of your characters fire an Ewok Bow, Ewok Spear, Electropole (any), Gaderffii Stick, Gamorrean Ax or Vibro-Ax.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "somebody-has-to-save-our-skins",
+    "name": "Somebody Has To Save Our Skins",
+    "description": "Your Leia's Sporting Blaster or Leia's Blaster Rifle hits a target.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Light Side"
+  },
+  {
+    "id": "an-accident-occurs",
+    "name": "An Accident Occurs",
+    "description": "Your Friendly Fire or Collateral Damage makes an opponent's character lost.",
+    "points": 3,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "the-best-star-pilot-in-the-galaxy",
+    "name": "The Best Star-Pilot In The Galaxy",
+    "description": "Your character adds 4 or more to the power of a starship or vehicle it pilots.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "just-like-beggars-canyon-back-home",
+    "name": "Just Like Beggar's Canyon Back Home",
+    "description": "Your character adds 5 or more to the power of a starship or vehicle it pilots.",
+    "points": 5,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "im-a-pilot-you-know",
+    "name": "I'm A Pilot, You Know",
+    "description": "You win a battle in which your character with Ellorrs Madak or Baniss Keeg pilots a starship or vehicle.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  },
+  {
+    "id": "ill-take-it-from-here",
+    "name": "I'll Take It From Here",
+    "description": "Your Eject! Eject! or Come With Me removes a starfighter's permanent pilots.",
+    "points": 3,
+    "group": "Ships and places",
+    "side": "Generic"
+  }
+]
