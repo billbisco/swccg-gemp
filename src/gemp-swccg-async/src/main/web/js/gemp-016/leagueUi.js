@@ -80,6 +80,63 @@ var LeaguePages = {
         return url;
     },
 
+    /** Short lines under a game: a token used, a seat waiting for a replacement. */
+    gameNotes: function (game) {
+        var notes = $();
+        if (game.tokens && game.tokens.length)
+            notes = notes.add($("<div></div>").css({color: "#fcd34d", fontSize: "85%"})
+                .text("Extended " + game.tokens.length + (game.tokens.length === 1 ? " week" : " weeks")
+                    + " (token: " + game.tokens.join(", ") + ")"));
+        if (game.seatOpen)
+            notes = notes.add($("<div></div>").css({color: "#fca5a5", fontSize: "85%"})
+                .text("Seat open: waits for the director to seat a replacement"));
+        return notes;
+    },
+
+    post: function (server, fields, note, done) {
+        fields.participantId = typeof getUrlParam === "function" ? getUrlParam("participantId") : null;
+        if (note)
+            note.text("Saving…");
+        $.ajax({
+            type: "POST",
+            url: server + "/lr-event/direct",
+            data: fields,
+            dataType: "json",
+            success: function (answer) {
+                if (answer && answer.error) {
+                    if (note) note.text(answer.error);
+                } else if (done) {
+                    done();
+                }
+            },
+            error: function () { if (note) note.text("That could not be saved."); }
+        });
+    },
+
+    /** The director's drop: who, what happens to their games, and why. */
+    dropControls: function (direct, note) {
+        var line = $("<p></p>");
+        var who = $("<input type='text' size='14' placeholder='Player who drops'>");
+        var mode = $("<select></select>")
+            .append($("<option></option>").attr("value", "").text("Their remaining games…"))
+            .append($("<option></option>").attr("value", "wins").text("Opponents get wins"))
+            .append($("<option></option>").attr("value", "hold").text("Hold the seat for a replacement"));
+        var reason = $("<input type='text' size='18' placeholder='Reason'>");
+        var drop = $("<button type='button'>Drop</button>");
+        drop.bind("click", function () {
+            if (!mode.val()) {
+                note.text("Choose what happens to the remaining games.");
+                return;
+            }
+            var text = mode.val() === "wins"
+                ? "Every unplayed game of " + who.val() + " becomes a win for the opponent. Played games stay. Drop?"
+                : who.val() + "'s games wait, marked “seat open”, until you seat a replacement from the roster. Drop?";
+            if (window.confirm(text))
+                direct({action: "withdraw", player: who.val(), mode: mode.val(), reason: reason.val() || "dropped"}, note);
+        });
+        return line.append(who).append(" ").append(mode).append(" ").append(reason).append(" ").append(drop);
+    },
+
     filled: function (games, key) {
         var i;
         for (i = 0; i < games.length; i++) {
@@ -294,7 +351,7 @@ LeagueUI.prototype.leaguePanel = function (body) {
     var summary = $("<span></span>").css("marginLeft", "12px");
     var tableHost = $("<div></div>");
     function draw() {
-        tableHost.empty().append(that.gamesTable(games, who.val(), format.val(), status.val(), summary));
+        tableHost.empty().append(that.gamesTable(games, who.val(), format.val(), status.val(), summary, body));
     }
     who.bind("change", draw);
     format.bind("change", draw);
@@ -305,7 +362,9 @@ LeagueUI.prototype.leaguePanel = function (body) {
     return box;
 };
 
-LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summary) {
+LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summary, body) {
+    var that = this;
+    body = body || {};
     var personal = who && who !== "all";
     var placeholders = this.placeholders || {};
     var filtered = [];
@@ -390,6 +449,28 @@ LeagueUI.prototype.gamesTable = function (games, who, formatName, status, summar
         for (c = 0; c < other.length; c++) row.append(other[c]);
         if (personal)
             row.append($("<td></td>").text(played ? (wins + "\u2013" + losses) : ""));
+        var notes = LeaguePages.gameNotes(game);
+        var yours = body.you && (game.playerA === body.you || game.playerB === body.you);
+        if (yours && game.state === "PUBLISHED" && !game.seatOpen && game.tokenWeek
+                && body.yourTokens > 0 && new Date().getTime() <= game.closes) {
+            var token = $("<button type='button'></button>")
+                .text("Use a token: +1 week (" + body.yourTokens + " left)")
+                .attr("title", "Moves this game's deadline a week. You have 3 tokens a year, across both leagues. The director sees it.");
+            var said = $("<span></span>").css({marginLeft: "6px", color: "#fcd34d"});
+            token.bind("click", function () {
+                if (!window.confirm("Use one of your " + body.yourTokens + " tokens to move this game's deadline a week?"))
+                    return;
+                LeaguePages.post(that.server, {action: "token", eventId: body.id, pairingId: game.id}, said, function () {
+                    if (that.eventId)
+                        that.load(LeaguePages.param("player"));
+                    else
+                        that.showIndex();
+                });
+            });
+            notes = notes.add($("<div></div>").append(token).append(said));
+        }
+        if (notes.length)
+            row.children().eq(1).append(notes);
         table.append(row);
     });
     if (summary) {
@@ -544,10 +625,7 @@ LeagueDirectorUI.prototype.directorPanel = function (body, note) {
         that.direct({action: "seat", outgoing: outgoing.val(), incoming: incoming.val(), challengerId: challenger.val()}, note);
     });
     panel.append(outgoing).append(incoming).append(challenger).append(give).append(" ");
-    var dropName = $("<input type='text' size='12' placeholder='Drop player'>");
-    var drop = $("<button type='button'>Drop</button>");
-    drop.bind("click", function () { that.direct({action: "withdraw", player: dropName.val(), reason: "dropped"}, note); });
-    panel.append(dropName).append(drop);
+    panel.append(LeaguePages.dropControls(function (fields, n) { that.direct(fields, n); }, note));
     if (body.league === "Challenger League") {
         var addName = $("<input type='text' size='16' placeholder='Add a player'>");
         var add = $("<button type='button'>Add to Challenger</button>");
@@ -621,6 +699,7 @@ LeagueDirectorUI.prototype.gamesTable = function (body, note) {
             cell.append(document.createTextNode("No account yet "));
         if (game.tableOpen)
             cell.append(document.createTextNode("Table open "));
+        cell.append(LeaguePages.gameNotes(game));
         if (body.director && game.state !== "VOID")
             cell.append(that.directorGame(game, note));
         row.append(cell);
@@ -730,7 +809,7 @@ var LeagueRoster = {
             if (seat.placeholder && !seat.withdrawn)
                 row.css(LeagueRoster.amber);
             row.append($("<td></td>").text(seat.number));
-            row.append($("<td></td>").text(seat.name + (seat.withdrawn ? " (withdrawn)" : "")));
+            row.append($("<td></td>").text(seat.name + (seat.held ? " (dropped · seat open)" : seat.withdrawn ? " (withdrawn)" : "")));
             var account = $("<td></td>");
             if (seat.placeholder)
                 account.text("Placeholder · no account");
@@ -747,6 +826,21 @@ var LeagueRoster = {
                         LeagueRoster.edit(server, eventId, seat, editor, reload);
                     });
                     cell.append(change);
+                } else {
+                    if (seat.held) {
+                        var claim = $("<button type='button'>Seat a replacement…</button>");
+                        claim.bind("click", function () {
+                            LeagueRoster.edit(server, eventId, seat, editor, reload);
+                        });
+                        cell.append(claim).append(" ");
+                    }
+                    var back = $("<button type='button'>Reinstate</button>");
+                    var said = $("<span></span>");
+                    back.bind("click", function () {
+                        if (window.confirm("Bring " + seat.name + " back into the league? Games already given away stay given."))
+                            LeaguePages.post(server, {action: "reinstate", eventId: eventId, seatId: seat.seatId}, said, reload);
+                    });
+                    cell.append(back).append(said);
                 }
                 row.append(cell);
             }
@@ -761,12 +855,14 @@ var LeagueRoster = {
     edit: function (server, eventId, seat, editor, reload) {
         var choice = null;
         editor.empty().css({border: "1px solid #666", padding: "10px 14px", margin: "10px 0"});
-        editor.append($("<h3></h3>").text("Who plays in seat " + seat.number + "?"));
-        var now = $("<p></p>").text("Now: " + seat.name + (seat.placeholder ? " (placeholder, no GEMP account)" : " (GEMP account " + seat.account + ")"));
+        editor.append($("<h3></h3>").text(seat.held
+            ? "Who claims seat " + seat.number + "'s record and remaining games?"
+            : "Who plays in seat " + seat.number + "?"));
+        var now = $("<p></p>").text((seat.held ? "Dropped: " : "Now: ") + seat.name + (seat.placeholder ? " (placeholder, no GEMP account)" : " (GEMP account " + seat.account + ")"));
         editor.append(now);
         var inputId = "roster-name-" + seat.seatId;
         editor.append($("<label></label>").attr("for", inputId).text("GEMP account, or a placeholder name"));
-        var input = $("<input type='text' size='28'>").attr("id", inputId).val(seat.placeholder ? seat.name : "");
+        var input = $("<input type='text' size='28'>").attr("id", inputId).val(seat.placeholder && !seat.held ? seat.name : "");
         editor.append($("<p></p>").append(input));
         var results = $("<div></div>");
         var preview = $("<p></p>").css("color", "#9fd49f");
@@ -863,7 +959,7 @@ var LeagueRoster = {
             if (!choice)
                 return;
             message.text("Saving…");
-            var fields = {action: "change-seat", eventId: eventId, seatId: seat.seatId, note: noteInput.val(),
+            var fields = {action: seat.held ? "claim-seat" : "change-seat", eventId: eventId, seatId: seat.seatId, note: noteInput.val(),
                 participantId: getUrlParam("participantId")};
             if (choice.account) fields.account = choice.account; else fields.placeholder = choice.placeholder;
             $.ajax({
@@ -891,9 +987,12 @@ var LeagueRoster = {
                 var date = when.toLocaleDateString ? when.toLocaleDateString() : String(when);
                 var what = line.action === "seat-added"
                     ? "Added as " + (line.to || seat.name) + (line.note === "placeholder" ? " (placeholder)" : "")
+                    : line.action === "withdraw" ? "Dropped: " + (line.to || "")
+                    : line.action === "reinstate" ? "Reinstated"
+                    : line.action === "seat-claimed" ? "Seat claimed: " + (line.from || "?") + " → " + (line.to || "?")
                     : (line.from || "?") + " → " + (line.to || "?");
                 var by = line.actor && line.actor !== "roster" ? " · by " + line.actor : "";
-                var note = line.note && line.note !== "placeholder" ? " · " + line.note : "";
+                var note = line.note && line.note !== "placeholder" && line.action !== "withdraw" ? " · " + line.note : "";
                 list.append($("<li></li>").text(date + " · " + what + by + note));
             });
             editor.append(list);

@@ -7,9 +7,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Players Championship round robin. An even field of 2 to 20 plays one game a week.
- * Twenty players use 19 weeks. The 20th week is left open for the standings pairing.
- * Fewer players drop weeks starting at series 5, then series 1, 2, 3, and 4.
+ * Players Championship round robin, one game a week, for any field of 2 to 20 (swccg-guild/work#1430).
+ * <p>
+ * Rules doc: with fewer than 21 entrants the season is shortened by 20 - N weeks, so it lasts N weeks,
+ * one Series week at a time, starting with Series 5 down to Series 1 and cycling back to Series 5.
+ * An even field plays N - 1 round-robin weeks and then the final (standings) week, which is the last
+ * week of the season. An odd field plays N round-robin weeks with one bye a week and has no final week.
  */
 public final class ChampionshipSchedule {
     public static final int FULL_FIELD = 20;
@@ -26,43 +29,76 @@ public final class ChampionshipSchedule {
     private ChampionshipSchedule() {
     }
 
+    /** An even field ends with the final (standings) week; an odd field does not. */
     public static boolean hasOpenWeek(int players) {
-        return players == FULL_FIELD;
+        requireField(players);
+        return players % 2 == 0;
     }
 
-    /** Round-robin weeks in each of the five formats. The sum is players - 1. */
-    public static int[] formatWeeks(int players) {
+    /** Round-robin weeks a field plays: N - 1 for an even field, N (one bye each) for an odd one. */
+    public static int roundRobinWeeks(int players) {
+        requireField(players);
+        return players % 2 == 0 ? players - 1 : players;
+    }
+
+    /**
+     * Calendar weeks of each Series. Four each for 20 players; the season loses 20 - N weeks,
+     * Series 5 first, then 4, 3, 2, 1, and back to 5. The sum is N.
+     */
+    public static int[] calendarWeeks(int players) {
         requireField(players);
         int[] weeks = {4, 4, 4, 4, 4};
-        int drops = 21 - players;
-        int[] cycle = {4, 0, 1, 2, 3};
-        int dropped = 0;
-        int step = 0;
-        while (dropped < drops) {
-            int series = cycle[step % cycle.length];
-            step++;
-            if (weeks[series] == 0) {
-                if (step > 40)
-                    throw new IllegalStateException("Could not shorten the season");
-                continue;
+        int drops = FULL_FIELD - players;
+        int series = weeks.length - 1;
+        while (drops > 0) {
+            if (weeks[series] > 0) {
+                weeks[series]--;
+                drops--;
             }
-            weeks[series]--;
-            dropped++;
+            series = series == 0 ? weeks.length - 1 : series - 1;
+        }
+        return weeks;
+    }
+
+    /**
+     * Round-robin weeks in each Series. The same as {@link #calendarWeeks(int)}, except that an even
+     * field keeps the season's last week (in the last Series that has weeks) for the final week.
+     */
+    public static int[] formatWeeks(int players) {
+        int[] weeks = calendarWeeks(players);
+        if (hasOpenWeek(players)) {
+            for (int series = weeks.length - 1; series >= 0; series--) {
+                if (weeks[series] > 0) {
+                    weeks[series]--;
+                    break;
+                }
+            }
         }
         int sum = 0;
         for (int week : weeks)
             sum += week;
-        if (sum != players - 1)
+        if (sum != roundRobinWeeks(players))
             throw new IllegalStateException("Season weeks " + sum);
         return weeks;
     }
 
     public static List<Game> schedule(List<Integer> players) {
+        return schedule(players, null);
+    }
+
+    /**
+     * The round robin. With a seed (the event's stored seed) the order of opponents is shuffled, so the
+     * schedule is random but can be rebuilt; without one the players keep the order given.
+     */
+    public static List<Game> schedule(List<Integer> players, Long seed) {
         if (players == null)
             throw new IllegalArgumentException("No players");
         int n = players.size();
         requireField(n);
-        List<List<int[]>> rounds = circle(players);
+        List<Integer> order = new ArrayList<>(players);
+        if (seed != null)
+            java.util.Collections.shuffle(order, new java.util.Random(seed));
+        List<List<int[]>> rounds = circle(order);
         int[] formats = formatWeeks(n);
         Map<Integer, Integer> lightGames = new HashMap<>();
         for (int player : players)
@@ -79,7 +115,7 @@ public final class ChampionshipSchedule {
                 round++;
             }
         }
-        if (round != n - 1)
+        if (round != rounds.size())
             throw new IllegalStateException("Rounds " + round);
         balance(seats, lightGames, n);
         List<Game> games = new ArrayList<>();
@@ -195,19 +231,28 @@ public final class ChampionshipSchedule {
     }
 
     private static void requireField(int players) {
-        if (players < 2 || players > FULL_FIELD || players % 2 != 0)
-            throw new IllegalArgumentException("Championship field must be an even number from 2 to 20");
+        if (players < 2 || players > FULL_FIELD)
+            throw new IllegalArgumentException("The Championship holds 2 to 20 players");
     }
 
-    /** Fix the first seat and rotate the rest. Even fields pair every week. */
+    /**
+     * Fix the first seat and rotate the rest. An odd field adds an empty seat: whoever faces it
+     * has the bye that week, so each player sits out exactly once.
+     */
     private static List<List<int[]>> circle(List<Integer> players) {
-        int n = players.size();
         List<Integer> ring = new ArrayList<>(players);
+        if (ring.size() % 2 != 0)
+            ring.add(null);
+        int n = ring.size();
         List<List<int[]>> rounds = new ArrayList<>();
         for (int round = 0; round < n - 1; round++) {
             List<int[]> games = new ArrayList<>();
-            for (int i = 0; i < n / 2; i++)
-                games.add(new int[]{ring.get(i), ring.get(n - 1 - i)});
+            for (int i = 0; i < n / 2; i++) {
+                Integer a = ring.get(i);
+                Integer b = ring.get(n - 1 - i);
+                if (a != null && b != null)
+                    games.add(new int[]{a, b});
+            }
             rounds.add(games);
             ring.add(1, ring.remove(n - 1));
         }
