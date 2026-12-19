@@ -43,7 +43,7 @@ public class Card1115_001 extends AbstractStartingEffect {
         setLore("'The dark side of the Force are they. Easily they flow, quick to join you in a fight.'");
         setGameText("Deploy on table with 12 cards from outside your deck face-down under here. Thrice per game, may play a Defensive Shield or deploy (at any time) [Virtual Set 9] The Professor from here (as if from hand). Players do not draw or activate using Drop!. Unless [Virtual Set 15] Knowledge And Defense on table, each time a player attempts to deploy or take a card for free (except their first time per game) they must first use 1 Force.");
         addIcons(Icon.DAGOBAH);
-        
+
     }
 
     @Override

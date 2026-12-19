@@ -437,7 +437,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
 
             // Librarian is needed for sample decks AND for AI decks (AI decks come from librarian)
             Player librarian = (sampleDeck || playVsAi) ? getLibrarian() : null;
-            
+
             try {
                 java.util.Map<String, String> gameOptions = new java.util.LinkedHashMap<String, String>();
                 if (timer != null && !timer.isEmpty() && com.gempukku.swccgo.hall.HallGameTimer.fromCode(timer) != com.gempukku.swccgo.hall.HallGameTimer.DEFAULT)

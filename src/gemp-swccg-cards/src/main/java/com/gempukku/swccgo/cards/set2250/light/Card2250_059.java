@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 5
- * Type: 
+ * Type:
  * Title: A Jedi's Plans (V)
  * Original version of 1250_59: the Virtual Block 5 release sheet (2009-12-07) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "cancelled" for "canceled" and "(except sector)" for "(except a sector)"), the current card.

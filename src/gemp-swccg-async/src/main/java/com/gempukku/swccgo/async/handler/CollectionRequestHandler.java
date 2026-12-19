@@ -119,7 +119,7 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
         String filter = getQueryParameterSafely(queryDecoder, "filter");
         int start = Integer.parseInt(getQueryParameterSafely(queryDecoder, "start"));
         int count = Integer.parseInt(getQueryParameterSafely(queryDecoder, "count"));
-        
+
         Player resourceOwner = getResourceOwnerSafely(request, participantId);
 
         CardCollection collection = constructCollection(resourceOwner, collectionType);
@@ -184,7 +184,7 @@ public class CollectionRequestHandler extends SwccgoServerRequestHandler impleme
 
         Map<String, String> headers = new HashMap<String, String>();
         processDeliveryServiceNotification(request, headers);
-        
+
         responseWriter.writeXmlResponse(doc, headers);
     }
 

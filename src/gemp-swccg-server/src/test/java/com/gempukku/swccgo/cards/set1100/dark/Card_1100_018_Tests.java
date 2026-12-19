@@ -23,7 +23,7 @@ public class Card_1100_018_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    
+
                 }},
                 new HashMap<>() {{
                     put("shield", "1100_18");

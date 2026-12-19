@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Set: Virtual Block 6.1
- * Type: 
+ * Type:
  * Title: Mon Calamari Dockyards (Virtual Block 6)
  * Original version of 1261_83: the Virtual Block 6.1 release sheet (2009-09-04) text.
  * Superseded by the PC website card list text (PC-E1, by 2012-07-21: "are deploy -2" for "may deploy –2"), the current card.

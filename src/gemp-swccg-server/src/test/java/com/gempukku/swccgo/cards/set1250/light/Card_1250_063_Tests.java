@@ -102,7 +102,7 @@ public class Card_1250_063_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("emperor")); scn.MoveCardsToHand(scn.GetDSCard("alter"));
         scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(3); scn.DSPlayCard(scn.GetDSCard("alter"), "cancel Effect");
         scn.DSExpectDecision("Choose Effect");
-        assertFalse(scn.DSHasCardChoicesAvailable(scn.GetLSCard("liberty"))); scn.DSChooseCard(scn.GetLSCard("planners")); 
+        assertFalse(scn.DSHasCardChoicesAvailable(scn.GetLSCard("liberty"))); scn.DSChooseCard(scn.GetLSCard("planners"));
         scn.DSExpectDecision("Choose a character");
         scn.DSChooseCard(scn.GetDSCard("emperor"));
         scn.PassAllResponses(); assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("planners")));

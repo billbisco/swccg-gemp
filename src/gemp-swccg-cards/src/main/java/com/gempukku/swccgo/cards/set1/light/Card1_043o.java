@@ -19,7 +19,7 @@ import java.time.LocalDate;
  * Text state: o (as printed, December 1995; docs/legacy-versions.md "Text states")
  * <p>
  * Printed text from wiki.swccg.com [[Affect Mind]] (Decipher archive scan); the current text is [[Affect Mind (PC Errata)]]
- * (Players Committee errata, Advanced Rulebook 2023 Appendix A). 
+ * (Players Committee errata, Advanced Rulebook 2023 Appendix A).
  * In GEMP the Effect only ever reduced ability where the Jedi is present at a location, which here is always a site, so
  * the PC errata's "While present at a site" plays the same; this state keeps the printed code (without that condition).
  * supersededOn is an upper bound (Advanced Rulebook 2023 Appendix A, PDF dated 30 July 2023).

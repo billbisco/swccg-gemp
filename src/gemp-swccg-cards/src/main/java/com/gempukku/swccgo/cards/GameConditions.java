@@ -3375,6 +3375,23 @@ public class GameConditions {
     }
 
     /**
+     * Checks if the player can search own Reserve Deck to take cards into hand with the specified game text action on the specified card.
+     * @param game the game
+     * @param playerId the player
+     * @param self the card
+     * @param gameTextActionId the game text action id
+     * @param skipCardPileExistsCheck true if card pile does not need to exist at the time, otherwise false
+     * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
+     */
+    public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId, boolean skipCardPileExistsCheck) {
+        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
+            return false;
+        }
+        return canSearchCardPile(game, playerId, Zone.RESERVE_DECK, playerId, self, gameTextActionId, skipCardPileExistsCheck);
+    }
+
+    /**
      * Checks if the player can search own Force Pile to take cards into hand with the specified game text action on the specified card.
      * @param game the game
      * @param playerId the player
