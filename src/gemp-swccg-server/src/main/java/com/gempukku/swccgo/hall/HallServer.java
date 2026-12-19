@@ -1646,8 +1646,10 @@ public class HallServer extends AbstractServer {
             AwaitingTable table = _awaitingTables.get(tableId);
             if (table != null && table.hasPlayer(player.getName())) {
                 boolean empty = table.removePlayer(player.getName());
-                if (empty)
+                if (empty) {
                     _awaitingTables.remove(tableId);
+                    leagueTableClosed(table);
+                }
                 hallChanged();
             }
         } finally {
@@ -1663,8 +1665,10 @@ public class HallServer extends AbstractServer {
             for (Map.Entry<String, AwaitingTable> table : copy.entrySet()) {
                 if (table.getValue().hasPlayer(player.getName())) {
                     boolean empty = table.getValue().removePlayer(player.getName());
-                    if (empty)
+                    if (empty) {
                         _awaitingTables.remove(table.getKey());
+                        leagueTableClosed(table.getValue());
+                    }
                     result = true;
                 }
             }
@@ -2046,11 +2050,56 @@ public class HallServer extends AbstractServer {
      */
     public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName,
                                             String opponentName, String eventName, int pairingId) throws HallException {
+        return openLeaguePairing(player, formatCode, deckName, opponentName, eventName, pairingId,
+                com.gempukku.swccgo.lrevent.LegSettings.DEFAULT);
+    }
+
+    /** As above, with the clock the league format stores (swccg-guild/work#1429 R1). Players cannot change it. */
+    public AwaitingTable openLeaguePairing(Player player, String formatCode, String deckName, String opponentName,
+                                            String eventName, int pairingId,
+                                            com.gempukku.swccgo.lrevent.LegSettings settings) throws HallException {
         AwaitingTable table = createNewTable(formatCode, player, deckName, false, opponentName,
                 true, null, false, null, null, false, true, new LinkedHashMap<String, String>());
         table.setLeaguePairing(pairingId, eventName);
         table.setGameTimer(HallGameTimer.LEAGUE);
+        table.setLeagueClock(settings.gameSeconds(), settings.decisionSeconds());
         return table;
+    }
+
+    private com.gempukku.swccgo.lrevent.LongRunningEventService _leagueEvents;
+    private long _lastStaleTableSweep;
+
+    /** The Championship and Challenger leagues, so tables that close without a game free their pairing. */
+    public void setLeagueEvents(com.gempukku.swccgo.lrevent.LongRunningEventService leagueEvents) {
+        _leagueEvents = leagueEvents;
+    }
+
+    /** A league table closed before its game started: the pairing can be played again (#1432 R4). */
+    private void leagueTableClosed(AwaitingTable table) {
+        if (_leagueEvents == null || table == null || table.getLeaguePairingId() == null || table.getStartedGameId() != null)
+            return;
+        try {
+            _leagueEvents.releaseTable(table.getLeaguePairingId(),
+                    com.gempukku.swccgo.lrevent.LongRunningEventService.SYSTEM,
+                    "The table was closed before the game started");
+        } catch (RuntimeException ignored) {
+            // Already released.
+        }
+    }
+
+    /** Pairings that have an awaiting table or a running game. Call with the hall lock held. */
+    private Set<Integer> liveLeaguePairings() {
+        Set<Integer> live = new HashSet<Integer>();
+        for (AwaitingTable table : _awaitingTables.values()) {
+            if (table.getLeaguePairingId() != null)
+                live.add(table.getLeaguePairingId());
+        }
+        for (RunningTable table : _runningTables.values()) {
+            SwccgGameMediator mediator = table.getSwccgoGameMediator();
+            if (mediator != null && !mediator.isDestroyed() && mediator.getLeaguePairingId() != null)
+                live.add(mediator.getLeaguePairingId());
+        }
+        return live;
     }
 
     private String getTournamentName(AwaitingTable table) {
@@ -2121,6 +2170,12 @@ public class HallServer extends AbstractServer {
             HallGameTimer timer = awaitingTable.getGameTimer();
             decisionTimeoutSeconds = timer.getDecisionTimeoutSeconds();
             maxPlayerTimeSeconds = timer.getBankSeconds();
+        }
+        if (awaitingTable.getLeagueBankSeconds() != null) {
+            // The league format sets the clock; players cannot extend it (#1429 R1).
+            maxPlayerTimeSeconds = awaitingTable.getLeagueBankSeconds();
+            decisionTimeoutSeconds = awaitingTable.getLeagueDecisionSeconds();
+            allowTimerExtensions = false;
         }
         String aiPlayerId = awaitingTable.hasAi() ? awaitingTable.getAiPlayerId() : null;
         String aiSkill = awaitingTable.hasAi() ? awaitingTable.getAiSkill() : null;
@@ -2452,6 +2507,14 @@ public class HallServer extends AbstractServer {
             }
 
             long currentTime = System.currentTimeMillis();
+            if (_leagueEvents != null && currentTime - _lastStaleTableSweep > 60000L) {
+                _lastStaleTableSweep = currentTime;
+                try {
+                    _leagueEvents.releaseStaleTables(liveLeaguePairings(), currentTime);
+                } catch (RuntimeException ex) {
+                    // The league store is unavailable; try again next minute.
+                }
+            }
             Map<Player, HallCommunicationChannel> visitCopy = new LinkedHashMap<Player, HallCommunicationChannel>(
                     _playerChannelCommunication);
             for (Map.Entry<Player, HallCommunicationChannel> lastVisitedPlayer : visitCopy.entrySet()) {

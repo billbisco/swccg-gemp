@@ -176,7 +176,9 @@ public class GameRecorder {
                 if (gameId <= 0 || "Game cancelled due to error".equals(winReason)) {
                     // No result: free the pairing so the players can start it again (#1432).
                     try {
-                        _leagueEvents.releaseTable(mediator.getLeaguePairingId(), "GEMP");
+                        _leagueEvents.releaseTable(mediator.getLeaguePairingId(),
+                                com.gempukku.swccgo.lrevent.LongRunningEventService.SYSTEM,
+                                "The game ended without a result (" + (winReason == null ? "cancelled" : winReason) + ")");
                     } catch (RuntimeException ignored) {
                         // Already released or no longer open.
                     }

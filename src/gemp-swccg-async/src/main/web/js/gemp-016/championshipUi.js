@@ -158,6 +158,11 @@ var ChampionshipUI = Class.extend({
                 cell.append(token).append(" ");
             }
             cell.append(LeaguePages.gameNotes(game));
+            if (game.overdue && game.state === "PUBLISHED")
+                cell.append(LeaguePages.overdueBadge()).append(" ");
+            var change = LeaguePages.changeNote(game);
+            if (change)
+                cell.append(change);
             if (body.director && game.state !== "VOID")
                 cell.append(that.directorGame(game));
             row.append(cell);
@@ -219,6 +224,12 @@ var ChampionshipUI = Class.extend({
             control.bind("click", function () { that.direct(fields, null); });
             box.append(control).append(" ");
         }
+        if (game.state === "VOID") {
+            button("Replay", {action: "replay", pairingId: game.id});
+            return box;
+        }
+        if (game.state !== "PUBLISHED")
+            button("Replay", {action: "replay", pairingId: game.id});
         if (game.state === "PUBLISHED") {
             button("Swap sides", {action: "swap", pairingId: game.id});
             button("Extend " + game.playerA, {action: "extend", pairingId: game.id, player: game.playerA});
@@ -229,7 +240,7 @@ var ChampionshipUI = Class.extend({
         button("Win " + game.playerA, {action: "result", pairingId: game.id, winner: game.playerA});
         button("Win " + game.playerB, {action: "result", pairingId: game.id, winner: game.playerB});
         button("Forfeit " + game.playerA, {action: "forfeit", pairingId: game.id, winner: game.playerB});
-        button("Void", {action: "void", pairingId: game.id, reason: "director"});
+        button("Void", {action: "void", pairingId: game.id});
         return box;
     },
 
@@ -259,6 +270,8 @@ var ChampionshipUI = Class.extend({
 
     direct: function (fields, note) {
         var that = this;
+        if (!LeaguePages.askReason(fields))
+            return;
         fields.participantId = getUrlParam("participantId");
         if (fields.eventId == null)
             fields.eventId = this.eventId;

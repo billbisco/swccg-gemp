@@ -21,7 +21,8 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
             "ALTER TABLE lr_participant MODIFY player_id INT(11) NULL",
             "ALTER TABLE lr_participant ADD COLUMN label VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_bin NULL",
             "ALTER TABLE lr_audit ADD COLUMN seat_id INT(11) NULL",
-            "ALTER TABLE lr_audit ADD COLUMN note VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL"
+            "ALTER TABLE lr_audit ADD COLUMN note VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_bin NULL",
+            "ALTER TABLE lr_audit ADD COLUMN pairing_id INT(11) NULL"
     };
 
     private static final String[] CREATE = {
@@ -163,6 +164,23 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
     }
 
     @Override
+    public void updateLeg(EventLeg leg) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE lr_leg SET leg_order=?, format_code=?, game_setup=?, window_start=?, window_end=? WHERE id=?")) {
+                statement.setInt(1, leg.order());
+                statement.setString(2, leg.formatCode());
+                statement.setString(3, leg.gameSetup());
+                statement.setLong(4, leg.windowStart());
+                statement.setLong(5, leg.windowEnd());
+                statement.setInt(6, leg.id());
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
     public int insertParticipant(EventParticipant participant) {
         return insert("INSERT INTO lr_participant (event_id, player_id, label, status, tier, joined_at, withdrawn_at, notes) VALUES (?,?,?,?,?,?,?,?)",
                 statement -> {
@@ -284,7 +302,7 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
 
     @Override
     public int insertAudit(EventAudit audit) {
-        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json, seat_id, note) VALUES (?,?,?,?,?,?,?,?)",
+        return insert("INSERT INTO lr_audit (event_id, actor, at_time, action, before_json, after_json, seat_id, note, pairing_id) VALUES (?,?,?,?,?,?,?,?,?)",
                 statement -> {
                     statement.setInt(1, audit.eventId());
                     statement.setString(2, audit.actor());
@@ -297,21 +315,27 @@ public class DbLongRunningEventRepository implements LongRunningEventRepository 
                     else
                         statement.setInt(7, audit.seatId());
                     statement.setString(8, audit.note());
+                    if (audit.pairingId() == null)
+                        statement.setNull(9, java.sql.Types.INTEGER);
+                    else
+                        statement.setInt(9, audit.pairingId());
                 });
     }
 
     @Override
     public List<EventAudit> listAudit(int eventId) {
-        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json, seat_id, note FROM lr_audit WHERE event_id=? ORDER BY id",
+        return query("SELECT id, event_id, actor, at_time, action, before_json, after_json, seat_id, note, pairing_id FROM lr_audit WHERE event_id=? ORDER BY id",
                 statement -> statement.setInt(1, eventId),
                 results -> {
                     int seat = results.getInt("seat_id");
                     Integer seatId = results.wasNull() ? null : seat;
+                    int pairing = results.getInt("pairing_id");
+                    Integer pairingId = results.wasNull() ? null : pairing;
                     return new EventAudit(
                             results.getInt("id"), results.getInt("event_id"), results.getString("actor"),
                             results.getLong("at_time"), results.getString("action"),
                             results.getString("before_json"), results.getString("after_json"),
-                            seatId, results.getString("note"));
+                            seatId, results.getString("note"), pairingId);
                 });
     }
 
