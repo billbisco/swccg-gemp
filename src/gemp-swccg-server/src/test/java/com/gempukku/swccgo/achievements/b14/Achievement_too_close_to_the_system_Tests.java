@@ -111,7 +111,7 @@ public class Achievement_too_close_to_the_system_Tests {
         assertEquals("Too Close To The System", row.name());
         assertEquals("You prevent 1 or more of an opponent's starships from battling.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

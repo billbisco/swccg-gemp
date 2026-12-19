@@ -47,7 +47,7 @@ public class Achievement_what_an_incredible_smell_youve_discovered_Tests {
         assertEquals("What An Incredible Smell You've Discovered", row.name());
         assertEquals("You Force drain at Death Star: Trash Compactor.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

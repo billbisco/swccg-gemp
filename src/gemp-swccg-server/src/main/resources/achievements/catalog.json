@@ -156,7 +156,7 @@
     "name": "Blast Him!",
     "description": "Your weapon hits a character.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Blasted",
     "description": "Your character is hit by a weapon.",
     "points": 1,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -172,7 +172,7 @@
     "name": "Operate",
     "description": "You make a character that was just hit or just Disarmed be lost.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -180,7 +180,7 @@
     "name": "Bad Aim",
     "description": "Your Sniper or Sorry About The Mess misses.",
     "points": 1,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -188,7 +188,7 @@
     "name": "They're Lost",
     "description": "Your Sniper or Sorry About The Mess hits an opponent's character.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -196,7 +196,7 @@
     "name": "Missed Me",
     "description": "An opponent's Sniper or Sorry About The Mess misses your character.",
     "points": 1,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -204,7 +204,7 @@
     "name": "Hidden Weapons",
     "description": "You resolve Hidden Weapons.",
     "points": 3,
-    "group": "Battle",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -212,7 +212,7 @@
     "name": "Higher Total",
     "description": "You win lightsaber combat.",
     "points": 3,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -220,7 +220,7 @@
     "name": "Lowest Total",
     "description": "You lose lightsaber combat.",
     "points": 1,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -228,7 +228,7 @@
     "name": "The Difference Is 5",
     "description": "You win lightsaber combat by 5 or more, and the losing character is lost.",
     "points": 5,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -236,7 +236,7 @@
     "name": "Maul Strikes",
     "description": "Your Maul wins a duel or lightsaber combat.",
     "points": 3,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -244,7 +244,7 @@
     "name": "No Match For A Sith",
     "description": "Your character loses a duel or lightsaber combat to Maul.",
     "points": 1,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -252,7 +252,7 @@
     "name": "The Chosen One",
     "description": "Your Darth Maul's Demise places Maul out of play.",
     "points": 5,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -260,7 +260,7 @@
     "name": "More Powerful Than You Can Imagine",
     "description": "Your Obi-Wan loses an Epic Duel.",
     "points": 1,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -268,7 +268,7 @@
     "name": "Full of Surprises",
     "description": "You win an Epic Duel against Vader.",
     "points": 5,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -276,7 +276,7 @@
     "name": "Now I Am the Master",
     "description": "You win an Epic Duel against Obi-Wan.",
     "points": 3,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -284,7 +284,7 @@
     "name": "Obi-Wan Has Taught You Well",
     "description": "Your Vader loses an Epic Duel.",
     "points": 1,
-    "group": "Duels and Lightsaber Combat",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -388,7 +388,7 @@
     "name": "Not This Fight",
     "description": "You cancel a battle, or you hide from a battle.",
     "points": 3,
-    "group": "Force",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -396,7 +396,7 @@
     "name": "They Slipped Away",
     "description": "An opponent cancels a battle with you, or hides from a battle with you.",
     "points": 1,
-    "group": "Force",
+    "group": "Battle",
     "side": "Generic",
     "retired": true
   },
@@ -525,7 +525,7 @@
     "name": "Survival Training",
     "description": "You make an opponent's character missing.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -533,7 +533,7 @@
     "name": "Nobody Knows Where He Is",
     "description": "Your character is missing.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -541,7 +541,7 @@
     "name": "No Warning",
     "description": "Your Gravel Storm loses an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -549,7 +549,7 @@
     "name": "Caught In The Rocks",
     "description": "Your character is lost to Gravel Storm.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -557,7 +557,7 @@
     "name": "I'll See You In Hell",
     "description": "Your Ice Storm makes an opponent's character missing.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -565,7 +565,7 @@
     "name": "Left Out In The Cold",
     "description": "Your character is missing because of an Ice Storm.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -573,7 +573,7 @@
     "name": "Teeth Of The Wind",
     "description": "Your Sandwhirl makes an opponent's character missing.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -581,7 +581,7 @@
     "name": "Lost In The Jundland",
     "description": "Your character is missing because of a Sandwhirl.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -589,7 +589,7 @@
     "name": "Eaten By The Snake",
     "description": "Your Vine Snake eats an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -597,7 +597,7 @@
     "name": "The Host",
     "description": "Your character is eaten by a Vine Snake.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -605,7 +605,7 @@
     "name": "Swallowed",
     "description": "Your creature eats an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -613,7 +613,7 @@
     "name": "Eaten",
     "description": "Your character is eaten by a creature.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -621,7 +621,7 @@
     "name": "The Dragon",
     "description": "You defeat a Krayt Dragon.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -629,7 +629,7 @@
     "name": "Dragon Bones",
     "description": "Your Krayt Dragon is defeated.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -637,7 +637,7 @@
     "name": "I Find Your Lack Of Faith Disturbing",
     "description": "Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.",
     "points": 5,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -645,7 +645,7 @@
     "name": "—Hkk!",
     "description": "Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith.",
     "points": 1,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -653,7 +653,7 @@
     "name": "Disarmed",
     "description": "You Disarm an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -661,7 +661,7 @@
     "name": "Negola Dewaghi Wooldugger",
     "description": "Your character is Disarmed.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -669,7 +669,7 @@
     "name": "Take Her Away",
     "description": "You capture an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -677,7 +677,7 @@
     "name": "A Traitor",
     "description": "Your character is captured.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -685,7 +685,7 @@
     "name": "He's All Yours, Bounty Hunter",
     "description": "A bounty on an opponent's character resolves for you.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -693,7 +693,7 @@
     "name": "The Price On Your Head",
     "description": "A bounty on your character resolves for an opponent.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -701,7 +701,7 @@
     "name": "Undercover",
     "description": "You put a spy Undercover.",
     "points": 1,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -709,7 +709,7 @@
     "name": "Break Cover",
     "description": "Your spy breaks cover.",
     "points": 3,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -717,7 +717,7 @@
     "name": "Blown Cover",
     "description": "Your spy's cover is broken by an opponent.",
     "points": 1,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -725,7 +725,7 @@
     "name": "Don't Act So Surprised",
     "description": "You break the cover of an opponent's Undercover spy.",
     "points": 3,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -733,7 +733,7 @@
     "name": "Wookiee Strangle",
     "description": "Your Wookiee Strangle loses an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -741,7 +741,7 @@
     "name": "Let The Wookiee Win",
     "description": "Your character is lost to an opponent's Wookiee Strangle.",
     "points": 1,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -749,7 +749,7 @@
     "name": "Three Captives",
     "description": "You have 3 captives at once.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -757,7 +757,7 @@
     "name": "Five Captives",
     "description": "You have 5 captives at once.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -765,7 +765,7 @@
     "name": "Three Of Yours",
     "description": "An opponent has 3 of your characters captive at once.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -773,7 +773,7 @@
     "name": "Five Of Yours",
     "description": "An opponent has 5 of your characters captive at once.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -781,7 +781,7 @@
     "name": "Captive Fury",
     "description": "Your Captive Fury lets one of your captives battle.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -789,7 +789,7 @@
     "name": "They Rose",
     "description": "An opponent's captive battles you because of Captive Fury.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -797,7 +797,7 @@
     "name": "Human Shield",
     "description": "Your Human Shield puts a hit on a captive, or you forfeit a captive with it.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -805,7 +805,7 @@
     "name": "In Front",
     "description": "An opponent's Human Shield turns your weapon hit onto a captive.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -813,7 +813,7 @@
     "name": "Mindscan",
     "description": "Your Bane Malar mindscans an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -821,7 +821,7 @@
     "name": "Waiting For You",
     "description": "Your Greedo threatens an opponent's smuggler.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -829,7 +829,7 @@
     "name": "Going Somewhere, Solo?",
     "description": "Your smuggler is threatened by an opponent's Greedo.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -837,7 +837,7 @@
     "name": "Taken By Maul",
     "description": "Your Maul captures Amidala.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -845,7 +845,7 @@
     "name": "Amidala Captured",
     "description": "Your Amidala is captured by Maul.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -853,7 +853,7 @@
     "name": "Gone",
     "description": "You place an opponent's character out of play.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -861,7 +861,7 @@
     "name": "No Longer On The Table",
     "description": "Your character is placed out of play.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -869,7 +869,7 @@
     "name": "Unlimited Power!",
     "description": "Your Force Lightning targets one of your own characters.",
     "points": 1,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -877,7 +877,7 @@
     "name": "You Will Be Destroyed",
     "description": "Your Force Lightning makes an opponent's character lost.",
     "points": 5,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -885,7 +885,7 @@
     "name": "Father, Please!",
     "description": "Your character is lost to an opponent's Force Lightning.",
     "points": 1,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -893,7 +893,7 @@
     "name": "NOOOOOOOOOOOO!",
     "description": "Your Luke is crossed to the Dark Side in an Epic Duel.",
     "points": 3,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -901,7 +901,7 @@
     "name": "I Know",
     "description": "One of your characters is frozen in carbonite.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Light Side"
   },
   {
@@ -909,7 +909,7 @@
     "name": "There Will Be No Bargain",
     "description": "Your character is eaten by an opponent's Rancor.",
     "points": 1,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -917,7 +917,7 @@
     "name": "Oona, ah! Oooh la toova!",
     "description": "An opponent's Rancor is lost.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -925,7 +925,7 @@
     "name": "Thousand-Year Lunch",
     "description": "Your character is eaten by an opponent's Sarlacc.",
     "points": 1,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -933,7 +933,7 @@
     "name": "Strangle",
     "description": "Your Strangle causes an opponent's escort to be lost.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Light Side"
   },
   {
@@ -941,7 +941,7 @@
     "name": "First Chance to Escape",
     "description": "Your Leia is released.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Light Side"
   },
   {
@@ -949,7 +949,7 @@
     "name": "You Were Right",
     "description": "An opponent's Vader crosses to the Light Side.",
     "points": 10,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -957,7 +957,7 @@
     "name": "It Is Your Destiny",
     "description": "An opponent's Luke loses an Epic Duel and is crossed to the Dark Side.",
     "points": 10,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -965,7 +965,7 @@
     "name": "He's No Good to Me Dead",
     "description": "You freeze a character in carbonite.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -973,7 +973,7 @@
     "name": "Boscka!",
     "description": "Your Rancor eats an opponent's character.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -981,7 +981,7 @@
     "name": "Malakili Weeps",
     "description": "Your Rancor is lost.",
     "points": 1,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -989,7 +989,7 @@
     "name": "All-Powerful Sarlacc",
     "description": "Your Sarlacc eats an opponent's character.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -997,7 +997,7 @@
     "name": "Aacccck!",
     "description": "Your escort is lost to an opponent's Strangle.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -1005,7 +1005,7 @@
     "name": "Off the Chain",
     "description": "Your captive Leia is released.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -1013,7 +1013,7 @@
     "name": "Tell Your Sister",
     "description": "Your Vader crosses to the Light Side.",
     "points": 3,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -1021,7 +1021,7 @@
     "name": "Stay On Target",
     "description": "You make an Attack Run.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -1029,7 +1029,7 @@
     "name": "Pull Up",
     "description": "Your starfighter is lost in the trench during an Attack Run.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -1037,7 +1037,7 @@
     "name": "Fast Enough For You",
     "description": "You complete a Kessel Run and retrieve Force.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1045,7 +1045,7 @@
     "name": "The Spice Mines",
     "description": "Your starship is lost on a Kessel Run.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1053,7 +1053,7 @@
     "name": "Rycar's Run",
     "description": "You complete Rycar's Run and retrieve Force.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1061,7 +1061,7 @@
     "name": "They Made The Run",
     "description": "An opponent completes Rycar's Run and retrieves Force.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1069,7 +1069,7 @@
     "name": "They Do Not Concern Me",
     "description": "An opponent's starship is lost to asteroid destiny.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1077,7 +1077,7 @@
     "name": "Lost In The Field",
     "description": "Your starship is lost to asteroid destiny.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1085,7 +1085,7 @@
     "name": "Ion Control",
     "description": "Your Ion Cannon hits a starship.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1093,7 +1093,7 @@
     "name": "Disabled",
     "description": "Your starship is hit by an Ion Cannon.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1101,7 +1101,7 @@
     "name": "Crashed",
     "description": "You crash an opponent's vehicle.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -1109,7 +1109,7 @@
     "name": "Downed",
     "description": "Your vehicle is crashed.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -1117,7 +1117,7 @@
     "name": "Collapsed",
     "description": "You collapse a site.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1125,7 +1125,7 @@
     "name": "Cave-In",
     "description": "Your site is collapsed.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1133,7 +1133,7 @@
     "name": "Bombing Run",
     "description": "You win a battle at a Bombing Run.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1141,7 +1141,7 @@
     "name": "Here They Come!",
     "description": "An opponent wins a battle against you at a Bombing Run.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1149,7 +1149,7 @@
     "name": "Revolution",
     "description": "You rotate a location with Revolution.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1157,7 +1157,7 @@
     "name": "Turned Around",
     "description": "Your location is rotated by Revolution.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1165,7 +1165,7 @@
     "name": "Location, Location, Location",
     "description": "You deploy 3 locations in one turn.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1173,7 +1173,7 @@
     "name": "System After System",
     "description": "You deploy 5 locations in one turn.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1181,7 +1181,7 @@
     "name": "They Built It",
     "description": "An opponent deploys 3 or more locations in one turn.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic",
     "retired": true
   },
@@ -1190,7 +1190,7 @@
     "name": "Picked Up",
     "description": "Your mouse droid picks up an opponent's Utinni Effect.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1198,7 +1198,7 @@
     "name": "New Order",
     "description": "You change the order of the sites on the table.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1206,7 +1206,7 @@
     "name": "Laser Cannon",
     "description": "You fire a laser cannon.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1214,7 +1214,7 @@
     "name": "Aboard",
     "description": "You deploy a droid to a starship.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
@@ -1222,7 +1222,7 @@
     "name": "Tractor Beam",
     "description": "Your tractor beam captures a starship.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1230,7 +1230,7 @@
     "name": "Caught In The Beam",
     "description": "Your starship is captured by a tractor beam.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1238,7 +1238,7 @@
     "name": "Squadron",
     "description": "You replace starfighters with a squadron, or you deploy a squadron.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -1246,7 +1246,7 @@
     "name": "Docking Bay",
     "description": "Your Ketwol or Brangus Glee exchanges a docking bay with the top card of your Lost Pile.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1254,7 +1254,7 @@
     "name": "Forfeit Zero",
     "description": "Your Tarn Mison makes the characters aboard a starship forfeit = 0.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Generic"
   },
   {
@@ -1262,7 +1262,7 @@
     "name": "I Did It!",
     "description": "You win Boonta Eve Podrace.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1270,7 +1270,7 @@
     "name": "You're Bantha Fodder",
     "description": "You lose Boonta Eve Podrace.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1278,7 +1278,7 @@
     "name": "It's Skywalker",
     "description": "You draw 3 race destiny in one podrace draw.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1286,7 +1286,7 @@
     "name": "Great Shot, Kid",
     "description": "You blow away the Death Star.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1294,7 +1294,7 @@
     "name": "Base One Is Gone",
     "description": "Your Yavin 4 is blown away.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1302,7 +1302,7 @@
     "name": "No Escape This Time",
     "description": "Your Hoth system is blown away.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1310,7 +1310,7 @@
     "name": "Imperial Troops Have Entered the Base",
     "description": "Your Hoth: Main Power Generators (1st Marker) is blown away.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1318,7 +1318,7 @@
     "name": "Move! Move! Move!",
     "description": "Your Deactivate The Shield Generator blows away Endor: Bunker.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1326,7 +1326,7 @@
     "name": "Yee-haaa!",
     "description": "Your piloted starfighter blows away the Death Star II with That Thing's Operational.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1334,7 +1334,7 @@
     "name": "Now This Is Podracing!",
     "description": "Your Bravo Fighter blows away the Blockade Flagship.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1342,7 +1342,7 @@
     "name": "Our Moment of Triumph",
     "description": "Your Death Star is blown away.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1350,7 +1350,7 @@
     "name": "You May Fire When Ready",
     "description": "You blow away Yavin 4 with Commence Primary Ignition.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1358,7 +1358,7 @@
     "name": "Fear Will Keep the Local Systems in Line",
     "description": "You blow away a planet system.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1366,7 +1366,7 @@
     "name": "We Have No Weapons",
     "description": "An opponent blows away a planet system.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -1374,7 +1374,7 @@
     "name": "The Rebels Are There",
     "description": "You blow away the Hoth system with Commence Primary Ignition.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1382,7 +1382,7 @@
     "name": "The Shield Will Be Down in Moments",
     "description": "You blow away Hoth: Main Power Generators (1st Marker); blowing away the Hoth system does not count.",
     "points": 5,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1390,7 +1390,7 @@
     "name": "The Shield Is Down",
     "description": "An opponent's Deactivate The Shield Generator blows away your Endor: Bunker.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1398,7 +1398,7 @@
     "name": "Fully Armed and Operational",
     "description": "An opponent blows away your Death Star II.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1406,7 +1406,7 @@
     "name": "They All Broke-ed",
     "description": "An opponent blows away your Blockade Flagship.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1414,7 +1414,7 @@
     "name": "Keep Firing",
     "description": "You play the same Interrupt 3 times in one turn.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1422,7 +1422,7 @@
     "name": "I Sense Something",
     "description": "Your Sense cancels an opponent's Interrupt.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1430,7 +1430,7 @@
     "name": "Strong Influence",
     "description": "Your Alter cancels an opponent's Effect.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1438,7 +1438,7 @@
     "name": "The Weak-Minded",
     "description": "An opponent's Sense or Alter cancels your Interrupt or your Effect.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1446,7 +1446,7 @@
     "name": "A Presence I've Not Felt Since",
     "description": "Your Sense cancels an Interrupt you played.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1454,7 +1454,7 @@
     "name": "I Am Altering The Deal",
     "description": "Your Alter cancels your Effect.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1462,7 +1462,7 @@
     "name": "Loyal Beast",
     "description": "Your Houjix or your Ghhhk cancels 10 or more battle damage.",
     "points": 3,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -1470,7 +1470,7 @@
     "name": "Spared",
     "description": "An opponent's Houjix or Ghhhk cancels 10 or more of your battle damage.",
     "points": 1,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -1478,7 +1478,7 @@
     "name": "I Have A Bad Feeling About This",
     "description": "You retarget a card.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1486,7 +1486,7 @@
     "name": "Deflected",
     "description": "An opponent retargets your card.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1494,7 +1494,7 @@
     "name": "He Made A Fair Move",
     "description": "Your card makes an opponent lose 2 or more cards from hand at once.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1502,7 +1502,7 @@
     "name": "Hhhhrrrrr-ghh!",
     "description": "An opponent's card makes you lose 2 or more cards from hand at once.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1510,7 +1510,7 @@
     "name": "Lucky",
     "description": "You win a hand of sabacc.",
     "points": 3,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1518,7 +1518,7 @@
     "name": "Gambler's Luck",
     "description": "You win with perfect sabacc.",
     "points": 5,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1526,7 +1526,7 @@
     "name": "Wild Card",
     "description": "You win sabacc with a clone card in your hand.",
     "points": 3,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1534,7 +1534,7 @@
     "name": "Cheater",
     "description": "You win sabacc after your Lando adds 1 to or subtracts 1 from your total.",
     "points": 3,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1542,7 +1542,7 @@
     "name": "Bad Luck",
     "description": "You lose a hand of sabacc.",
     "points": 1,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1550,7 +1550,7 @@
     "name": "Gambler's Folly",
     "description": "You lose to perfect sabacc.",
     "points": 1,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1558,7 +1558,7 @@
     "name": "The Wager",
     "description": "You win a wager.",
     "points": 3,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1566,7 +1566,7 @@
     "name": "The House",
     "description": "You lose a wager.",
     "points": 1,
-    "group": "Plays",
+    "group": "Podracing & Sabacc",
     "side": "Generic"
   },
   {
@@ -1574,7 +1574,7 @@
     "name": "Incoming",
     "description": "You react to a battle, or away from a battle.",
     "points": 3,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -1582,7 +1582,7 @@
     "name": "They Reacted",
     "description": "An opponent reacts to a battle with you, or away from a battle with you.",
     "points": 1,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -1590,7 +1590,7 @@
     "name": "Full Response",
     "description": "You react to one battle with 3 or more cards.",
     "points": 5,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -1598,7 +1598,7 @@
     "name": "Grabbed",
     "description": "You grab a card.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1606,7 +1606,7 @@
     "name": "Grabbed From You",
     "description": "An opponent grabs one of your cards.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1614,7 +1614,7 @@
     "name": "Grabber",
     "description": "You grab 3 or more cards in one game.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1622,7 +1622,7 @@
     "name": "Stolen",
     "description": "You take a card from the other side of the Force.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1630,7 +1630,7 @@
     "name": "Taken",
     "description": "An opponent takes one of your cards to their side.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1638,7 +1638,7 @@
     "name": "Three Down",
     "description": "You have 3 face-down cards on characters and sites at the same time.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1646,7 +1646,7 @@
     "name": "No One On Board",
     "description": "Your Scanning Crew moves a Rebel from an opponent's hand to that player's Used Pile.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1654,7 +1654,7 @@
     "name": "Vul Tazaene",
     "description": "You add 2 to a destiny of 2 with Vul Tazaene.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -1662,7 +1662,7 @@
     "name": "Vul Tazaene: Superstar",
     "description": "You add 4 to a destiny of 4 with Vul Tazaene while Kiffex is on table.",
     "points": 5,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -1670,7 +1670,7 @@
     "name": "Rennek",
     "description": "Your Rennek's power is 6 or more.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -1678,7 +1678,7 @@
     "name": "That Power",
     "description": "An opponent's Rennek's power is 6 or more.",
     "points": 1,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic",
     "retired": true
   },
@@ -1687,7 +1687,7 @@
     "name": "Celebration",
     "description": "You deploy a celebration.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1695,7 +1695,7 @@
     "name": "Their Party",
     "description": "An opponent deploys a celebration.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic",
     "retired": true
   },
@@ -1704,7 +1704,7 @@
     "name": "Occupation",
     "description": "You deploy an occupation.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1712,7 +1712,7 @@
     "name": "Occupied",
     "description": "An opponent deploys an occupation.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic",
     "retired": true
   },
@@ -1721,7 +1721,7 @@
     "name": "I'm With You Too",
     "description": "You have That's One, Count Me In, and I'm With You Too all on table.",
     "points": 5,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1729,7 +1729,7 @@
     "name": "Their Chain",
     "description": "An opponent has That's One, Count Me In, and I'm With You Too all on table.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1737,7 +1737,7 @@
     "name": "Shields Up",
     "description": "You play a defensive shield.",
     "points": 1,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -1745,7 +1745,7 @@
     "name": "Majority",
     "description": "You are in a senate majority.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -1753,7 +1753,7 @@
     "name": "Their Majority",
     "description": "An opponent is in a senate majority.",
     "points": 1,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Generic",
     "retired": true
   },
@@ -1762,7 +1762,7 @@
     "name": "The Council",
     "description": "You have 6 Jedi Knights and Jedi Masters on table.",
     "points": 5,
-    "group": "Plays",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -1770,7 +1770,7 @@
     "name": "Their Council",
     "description": "An opponent has 6 Jedi Knights and Jedi Masters on table.",
     "points": 1,
-    "group": "Plays",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {
@@ -1778,7 +1778,7 @@
     "name": "We Had No Choice",
     "description": "An opponent deploys Dark Deal on Bespin: Cloud City.",
     "points": 1,
-    "group": "Plays",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1786,7 +1786,7 @@
     "name": "Here Goes Nothing",
     "description": "You occupy 4 Bespin locations and Dark Deal is canceled.",
     "points": 5,
-    "group": "Plays",
+    "group": "Locations",
     "side": "Light Side"
   },
   {
@@ -1794,7 +1794,7 @@
     "name": "Pray I Don't Alter It Any Further",
     "description": "You deploy Dark Deal on Bespin: Cloud City.",
     "points": 5,
-    "group": "Plays",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -1802,7 +1802,7 @@
     "name": "Bring My Shuttle",
     "description": "Your Dark Deal is canceled.",
     "points": 1,
-    "group": "Plays",
+    "group": "Locations",
     "side": "Dark Side"
   },
   {
@@ -2098,7 +2098,7 @@
     "name": "Twenty Power",
     "description": "You have a character with power 20 or more.",
     "points": 5,
-    "group": "Reach",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -2106,7 +2106,7 @@
     "name": "Landspeed 3",
     "description": "You have a character with landspeed 3 or more.",
     "points": 3,
-    "group": "Reach",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -2114,7 +2114,7 @@
     "name": "Tourist",
     "description": "One of your characters is at 4 or more different systems in one turn.",
     "points": 3,
-    "group": "Reach",
+    "group": "Locations",
     "side": "Generic"
   },
   {
@@ -2122,7 +2122,7 @@
     "name": "Tallon Roll",
     "description": "Your Tallon Roll is successful.",
     "points": 3,
-    "group": "Reach",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -2130,7 +2130,7 @@
     "name": "Right Behind You",
     "description": "An opponent's Tallon Roll is successful against you.",
     "points": 1,
-    "group": "Reach",
+    "group": "Starfighters",
     "side": "Generic"
   },
   {
@@ -2138,7 +2138,7 @@
     "name": "Super Trample",
     "description": "You Trample a Jedi.",
     "points": 5,
-    "group": "Reach",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -2146,7 +2146,7 @@
     "name": "Imperial Walkers On The North Ridge",
     "description": "Your Jedi is Trampled by an opponent.",
     "points": 1,
-    "group": "Reach",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -2154,7 +2154,7 @@
     "name": "Only A Master Of Evil",
     "description": "Your Obi-Wan wins a duel.",
     "points": 3,
-    "group": "Reach",
+    "group": "Jedi & Sith",
     "side": "Generic"
   },
   {

@@ -41,7 +41,7 @@ public class Achievement_onyx_leader_Tests {
         assertEquals("Onyx Leader", row.name());
         assertEquals("Your Captain Yorr and your Colonel Jendon are in a battle together.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

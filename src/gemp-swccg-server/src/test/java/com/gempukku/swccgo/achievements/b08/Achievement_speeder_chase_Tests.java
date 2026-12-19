@@ -30,7 +30,7 @@ public class Achievement_speeder_chase_Tests {
         assertEquals("Speeder Chase", row.name());
         assertEquals("You play Get Alongside That One or High-speed Tactics.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

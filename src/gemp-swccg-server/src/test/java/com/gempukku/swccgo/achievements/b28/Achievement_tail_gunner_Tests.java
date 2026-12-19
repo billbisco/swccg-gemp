@@ -53,7 +53,7 @@ public class Achievement_tail_gunner_Tests {
         assertEquals("Tail Gunner", row.name());
         assertEquals("Your starship or vehicle weapon hits a starship or vehicle while your gunner is aboard the starship or vehicle that fired it.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

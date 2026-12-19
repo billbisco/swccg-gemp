@@ -66,7 +66,7 @@ public class Achievement_gall_garrison_Tests {
         assertEquals("Gall Garrison", row.name());
         assertEquals("Your Gall makes a character just 'hit' by a blaster or rifle lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

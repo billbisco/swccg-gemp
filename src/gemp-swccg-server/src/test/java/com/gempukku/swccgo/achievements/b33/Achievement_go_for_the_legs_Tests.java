@@ -47,7 +47,7 @@ public class Achievement_go_for_the_legs_Tests {
         assertEquals("Go For The Legs", row.name());
         assertEquals("Your weapon hits or crashes an opponent's vehicle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

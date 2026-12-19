@@ -135,7 +135,7 @@ public class Achievement_fast_on_the_draw_Tests {
         assertEquals("Fast On The Draw", row.name());
         assertEquals("Your Quick Draw or Quick Reflexes deploys a blaster from your Lost Pile, or your Quick Reflexes takes Hidden Weapons into hand from your Lost Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 }

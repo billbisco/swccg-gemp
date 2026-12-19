@@ -23,7 +23,7 @@ public class Achievement_full_response_Tests {
         assertEquals("Full Response", row.name());
         assertEquals("You react to one battle with 3 or more cards.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Generic", row.side());
     }
 

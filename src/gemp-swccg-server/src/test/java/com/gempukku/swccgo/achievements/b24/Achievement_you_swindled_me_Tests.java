@@ -24,7 +24,7 @@ public class Achievement_you_swindled_me_Tests {
         assertEquals("You Swindled Me!", row.name());
         assertEquals("You lose a Podrace to the light side.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Dark Side", row.side());
     }
 

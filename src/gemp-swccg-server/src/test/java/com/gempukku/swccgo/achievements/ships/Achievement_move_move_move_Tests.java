@@ -21,7 +21,7 @@ public class Achievement_move_move_move_Tests {
         assertEquals("Move! Move! Move!", row.name());
         assertEquals("Your Deactivate The Shield Generator blows away Endor: Bunker.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

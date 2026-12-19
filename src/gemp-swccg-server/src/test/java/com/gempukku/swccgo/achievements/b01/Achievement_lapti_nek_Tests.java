@@ -41,7 +41,7 @@ public class Achievement_lapti_nek_Tests {
         assertEquals("Lapti Nek", row.name());
         assertEquals("You have 3 or more musicians at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

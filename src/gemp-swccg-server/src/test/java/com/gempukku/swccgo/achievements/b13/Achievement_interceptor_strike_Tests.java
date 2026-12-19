@@ -69,7 +69,7 @@ public class Achievement_interceptor_strike_Tests {
         assertEquals("Interceptor Strike", row.name());
         assertEquals("Your TIE Interceptor fires the same weapon twice in one battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

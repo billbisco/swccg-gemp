@@ -40,7 +40,7 @@ public class Achievement_the_emperors_arrival_Tests {
         assertEquals("The Emperor's Arrival", row.name());
         assertEquals("You win a battle at a system in which your Emperor is aboard the Emperor's Personal Shuttle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -23,7 +23,7 @@ public class Achievement_the_council_Tests {
         assertEquals("The Council", row.name());
         assertEquals("You have 6 Jedi Knights and Jedi Masters on table.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

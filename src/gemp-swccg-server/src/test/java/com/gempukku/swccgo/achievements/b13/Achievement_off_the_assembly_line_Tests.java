@@ -92,7 +92,7 @@ public class Achievement_off_the_assembly_line_Tests {
         assertEquals("Off The Assembly Line", row.name());
         assertEquals("Your squadron arrives (deployed, or by replacing starfighters).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

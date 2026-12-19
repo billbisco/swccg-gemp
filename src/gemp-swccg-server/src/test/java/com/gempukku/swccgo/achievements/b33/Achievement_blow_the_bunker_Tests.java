@@ -23,7 +23,7 @@ public class Achievement_blow_the_bunker_Tests {
         assertEquals("Blow The Bunker", row.name());
         assertEquals("Your Explosive Charge makes the cards at its site lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

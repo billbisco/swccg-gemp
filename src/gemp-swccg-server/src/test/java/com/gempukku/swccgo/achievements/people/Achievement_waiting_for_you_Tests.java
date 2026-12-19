@@ -30,7 +30,7 @@ public class Achievement_waiting_for_you_Tests {
         assertEquals("Waiting For You", row.name());
         assertEquals("Your Greedo threatens an opponent's smuggler.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

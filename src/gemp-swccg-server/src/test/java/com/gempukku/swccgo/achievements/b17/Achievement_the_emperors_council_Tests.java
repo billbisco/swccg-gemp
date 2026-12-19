@@ -23,7 +23,7 @@ public class Achievement_the_emperors_council_Tests {
         assertEquals("The Emperor's Council", row.name());
         assertEquals("Vader, the Emperor, Janus Greejatus and Sim Aloo are all on table for you at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

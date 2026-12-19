@@ -40,7 +40,7 @@ public class Achievement_the_chain_of_command_Tests {
         assertEquals("The Chain Of Command", row.name());
         assertEquals("You have 3 or more admirals and generals on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -35,7 +35,7 @@ public class Achievement_two_of_them_coming_right_at_us_Tests {
         assertEquals("Two Of Them, Coming Right At Us", row.name());
         assertEquals("Your lone starship wins a battle against 2 or more of an opponent's starships.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

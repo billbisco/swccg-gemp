@@ -38,7 +38,7 @@ public class Achievement_loaded_cube_Tests {
         assertEquals("Loaded Cube", row.name());
         assertEquals("Your Watto's Chance Cube comes up even and adds two battle destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Battle", row.group());
         assertEquals("Dark Side", row.side());
     }
 

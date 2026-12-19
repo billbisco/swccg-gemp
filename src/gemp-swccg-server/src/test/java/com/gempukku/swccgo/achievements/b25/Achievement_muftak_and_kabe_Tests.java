@@ -40,7 +40,7 @@ public class Achievement_muftak_and_kabe_Tests {
         assertEquals("Muftak And Kabe", row.name());
         assertEquals("You have a Talz and a Chadra-Fan on table.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

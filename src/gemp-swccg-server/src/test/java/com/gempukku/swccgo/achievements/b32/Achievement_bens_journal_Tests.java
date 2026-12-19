@@ -30,7 +30,7 @@ public class Achievement_bens_journal_Tests {
         assertEquals("Ben's Journal", row.name());
         assertEquals("Your Obi-Wan's Journal cancels a weapon destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

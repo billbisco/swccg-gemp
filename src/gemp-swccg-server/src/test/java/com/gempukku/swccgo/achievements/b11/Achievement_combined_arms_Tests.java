@@ -32,7 +32,7 @@ public class Achievement_combined_arms_Tests {
         assertEquals("Combined Arms", row.name());
         assertEquals("You deploy a combat vehicle, a transport vehicle, a shuttle vehicle and a creature vehicle in one game.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

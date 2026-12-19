@@ -28,7 +28,7 @@
     "name": "Sacrifice",
     "description": "3 or more of your characters are out of play.",
     "points": 3,
-    "group": "Force",
+    "group": "Captives & Creatures",
     "side": "Generic"
   },
   {
@@ -116,7 +116,7 @@
     "name": "The Heroes Of Yavin",
     "description": "Luke, Leia, Han, Chewbacca, C-3PO and R2-D2 are all on table for you at once.",
     "points": 5,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "The Emperor's Council",
     "description": "Vader, the Emperor, Janus Greejatus and Sim Aloo are all on table for you at once.",
     "points": 5,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Death Star Council",
     "description": "Vader, Tarkin, Motti and Tagge are all on table for you at once.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "I'm Getting Good At This",
     "description": "You play 5 different Interrupts in one turn.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -148,7 +148,7 @@
     "name": "These Aren't The Droids You're Looking For",
     "description": "You play 20 Interrupts in one game.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Express Delivery",
     "description": "Your Elis Helrot, Nabrun Leids, Lana Dobreed or Odin Nesloor transports 3 or more of your characters at once.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   }
 ]

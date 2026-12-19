@@ -42,7 +42,7 @@ public class Achievement_klatooine_Tests {
         assertEquals("Klatooine", row.name());
         assertEquals("You have 3 or more Klatooinians on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

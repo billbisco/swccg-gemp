@@ -73,7 +73,7 @@ public class Achievement_in_greater_numbers_Tests {
         assertEquals("In Greater Numbers", row.name());
         assertEquals("You Force drain at Tatooine: Bluffs with 3 or more bluff cards there.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

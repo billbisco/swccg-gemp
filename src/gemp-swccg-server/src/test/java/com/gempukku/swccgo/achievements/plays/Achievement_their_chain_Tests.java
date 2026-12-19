@@ -22,7 +22,7 @@ public class Achievement_their_chain_Tests {
         assertEquals("Their Chain", row.name());
         assertEquals("An opponent has That's One, Count Me In, and I'm With You Too all on table.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

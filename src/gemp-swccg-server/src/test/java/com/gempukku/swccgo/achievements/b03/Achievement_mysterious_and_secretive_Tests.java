@@ -37,7 +37,7 @@ public class Achievement_mysterious_and_secretive_Tests {
         assertEquals("Mysterious And Secretive", row.name());
         assertEquals("You have Saelt-Marae at the Audience Chamber and 2 or more other Yarkora on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

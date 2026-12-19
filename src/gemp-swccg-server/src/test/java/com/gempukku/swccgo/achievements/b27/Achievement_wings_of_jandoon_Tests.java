@@ -58,7 +58,7 @@ public class Achievement_wings_of_jandoon_Tests {
         assertEquals("Wings Of Jandoon", row.name());
         assertEquals("Your Tzizvvt 'flies' two sites in one move.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

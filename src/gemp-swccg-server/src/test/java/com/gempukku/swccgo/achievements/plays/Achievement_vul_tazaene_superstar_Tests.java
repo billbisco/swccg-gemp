@@ -23,7 +23,7 @@ public class Achievement_vul_tazaene_superstar_Tests {
         assertEquals("Vul Tazaene: Superstar", row.name());
         assertEquals("You add 4 to a destiny of 4 with Vul Tazaene while Kiffex is on table.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

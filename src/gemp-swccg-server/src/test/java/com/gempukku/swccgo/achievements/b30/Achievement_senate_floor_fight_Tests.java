@@ -45,7 +45,7 @@ public class Achievement_senate_floor_fight_Tests {
         assertEquals("Senate Floor Fight", row.name());
         assertEquals("You win a battle at Coruscant: Galactic Senate.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

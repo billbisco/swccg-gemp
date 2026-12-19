@@ -51,7 +51,7 @@ public class Achievement_shes_got_it_where_it_counts_Tests {
         assertEquals("She's Got It Where It Counts", row.name());
         assertEquals("You deploy Special Modifications on your Millennium Falcon.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -31,7 +31,7 @@ public class Achievement_dont_act_so_surprised_Tests {
         assertEquals("Don't Act So Surprised", row.name());
         assertEquals("You break the cover of an opponent's Undercover spy.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
         assertFalse(row.retired());
         assertTrue(AchievementCatalog.ids().contains(ID));

@@ -4,7 +4,7 @@
     "name": "Apology Accepted, Captain Needa",
     "description": "An Imperial is lost to your Report To Lord Vader, to your Vader's 'choke' after a losing battle, or to your Apology Accepted.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Generic"
   },
   {
@@ -12,7 +12,7 @@
     "name": "I Take Full Responsibility",
     "description": "Your Imperial is lost to an opponent's Report To Lord Vader.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "The Emperor's Prize",
     "description": "Your The Emperor's Prize targets an opponent's Luke.",
     "points": 5,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "A Prize For The Emperor",
     "description": "An opponent's The Emperor's Prize targets your Luke.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Now, Young Skywalker, You Will Die",
     "description": "You place an opponent's Luke out of play.",
     "points": 5,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Spoils Of Yavin",
     "description": "Your Imperial steals Organa's Ceremonial Necklace.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Dark Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Coming, Aunt Beru",
     "description": "Your Luke? Luuuuke! makes a Rebel lost.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Answering The Call",
     "description": "An opponent's Luke? Luuuuke! makes your Rebel lost.",
     "points": 1,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "I'm Here To Rescue You",
     "description": "You release a captive from a Death Star site.",
     "points": 3,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Light Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Prisoner Transfer From Cell Block 1138",
     "description": "An opponent releases a captive from your Death Star site.",
     "points": 1,
-    "group": "People",
+    "group": "Captives & Creatures",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Search Your Feelings",
     "description": "Your I Am Your Father deploys on an opponent's Luke.",
     "points": 5,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Dark Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "That's Not True! That's Impossible!",
     "description": "An opponent's I Am Your Father deploys on your Luke.",
     "points": 1,
-    "group": "People",
+    "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "He Will Be A Jedi, I Promise",
     "description": "Your character takes up the lightsaber of a lost character.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Failure At The Cave",
     "description": "Your Failure At The Cave suspends an opponent's Jedi Test, or an opponent fails a Jedi Test while your Broken Concentration is on table.",
     "points": 3,
-    "group": "Plays",
+    "group": "Objectives",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "What's In There?",
     "description": "An opponent's Failure At The Cave suspends your Jedi Test, or you fail a Jedi Test while an opponent's Broken Concentration is on table.",
     "points": 1,
-    "group": "Plays",
+    "group": "Objectives",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Rigged To Blow",
     "description": "Your Program Trap explodes and makes an opponent's character lost.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Booby-Trapped",
     "description": "Your character is lost when an opponent's Program Trap explodes.",
     "points": 1,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Good As New",
     "description": "You bring a character back to your hand from your Bacta Tank.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {

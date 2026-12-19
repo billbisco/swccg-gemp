@@ -33,7 +33,7 @@ public class Achievement_firing_from_the_trenches_Tests {
         assertEquals("Firing From The Trenches", row.name());
         assertEquals("Your warrior with Artillery Remote fires an artillery weapon that is not at its site, and the weapon hits.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

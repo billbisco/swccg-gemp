@@ -44,7 +44,7 @@ public class Achievement_behind_enemy_lines_Tests {
         assertEquals("Behind Enemy Lines", row.name());
         assertEquals("You initiate and win a battle at a war room or Endor: Bunker whose game text adds a battle destiny for you.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

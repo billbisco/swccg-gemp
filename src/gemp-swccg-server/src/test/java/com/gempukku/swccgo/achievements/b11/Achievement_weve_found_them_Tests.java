@@ -34,7 +34,7 @@ public class Achievement_weve_found_them_Tests {
         assertEquals("We've Found Them", row.name());
         assertEquals("You find a missing character: your own (with a search party, Found Someone You Have or Nice Of You Guys To Drop By), or an opponent's that you then capture (Hunting Party, Corporal Oberk).", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

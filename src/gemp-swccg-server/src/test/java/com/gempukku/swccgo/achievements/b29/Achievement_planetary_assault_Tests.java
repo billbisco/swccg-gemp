@@ -62,7 +62,7 @@ public class Achievement_planetary_assault_Tests {
         assertEquals("Planetary Assault", row.name());
         assertEquals("You win a battle at a planet site while your Victory-class Star Destroyer is at the related system.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

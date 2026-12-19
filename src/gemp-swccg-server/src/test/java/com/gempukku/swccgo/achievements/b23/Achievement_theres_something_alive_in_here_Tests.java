@@ -25,7 +25,7 @@ public class Achievement_theres_something_alive_in_here_Tests {
         assertEquals("There's Something Alive In Here", row.name());
         assertEquals("Your Dianoga eats a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

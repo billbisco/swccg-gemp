@@ -61,7 +61,7 @@ public class Achievement_the_chimaera_Tests {
         assertEquals("The Chimaera", row.name());
         assertEquals("You win a battle in which your Grand Admiral Thrawn pilots a Star Destroyer.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

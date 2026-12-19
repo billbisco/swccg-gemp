@@ -23,7 +23,7 @@ public class Achievement_three_grabs_Tests {
         assertEquals("Grabber", row.name());
         assertEquals("You grab 3 or more cards in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

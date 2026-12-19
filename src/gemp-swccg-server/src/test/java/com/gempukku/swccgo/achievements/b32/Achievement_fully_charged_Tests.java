@@ -25,7 +25,7 @@ public class Achievement_fully_charged_Tests {
         assertEquals("Fully Charged", row.name());
         assertEquals("Your warrior with a Portable Fusion Generator fires a blaster rifle or an artillery weapon and hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

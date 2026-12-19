@@ -52,7 +52,7 @@ public class Achievement_aboard_Tests {
         assertEquals("Aboard", row.name());
         assertEquals("You deploy a droid to a starship.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

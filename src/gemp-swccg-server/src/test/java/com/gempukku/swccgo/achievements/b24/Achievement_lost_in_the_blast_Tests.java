@@ -26,7 +26,7 @@ public class Achievement_lost_in_the_blast_Tests {
         assertEquals("Lost In The Blast", row.name());
         assertEquals("An opponent's Thermal Detonator makes 1 or more of your cards lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

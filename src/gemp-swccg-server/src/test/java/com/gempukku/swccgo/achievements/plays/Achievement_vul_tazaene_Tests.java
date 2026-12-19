@@ -23,7 +23,7 @@ public class Achievement_vul_tazaene_Tests {
         assertEquals("Vul Tazaene", row.name());
         assertEquals("You add 2 to a destiny of 2 with Vul Tazaene.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

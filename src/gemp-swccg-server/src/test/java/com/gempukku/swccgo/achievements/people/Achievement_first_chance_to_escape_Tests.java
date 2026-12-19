@@ -22,7 +22,7 @@ public class Achievement_first_chance_to_escape_Tests {
         assertEquals("First Chance to Escape", row.name());
         assertEquals("Your Leia is released.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

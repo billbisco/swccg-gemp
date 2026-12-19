@@ -98,7 +98,7 @@ public class Achievement_black_sun_rising_Tests {
         assertEquals("Black Sun Rising", row.name());
         assertEquals("Your [Independent] starship makes a regular move during your control phase through Black Sun Fleet, then wins a battle that turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

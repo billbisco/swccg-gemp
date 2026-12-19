@@ -22,7 +22,7 @@ public class Achievement_base_one_is_gone_Tests {
         assertEquals("Base One Is Gone", row.name());
         assertEquals("Your Yavin 4 is blown away.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

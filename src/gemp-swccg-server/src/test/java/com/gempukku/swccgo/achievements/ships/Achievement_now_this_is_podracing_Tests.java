@@ -21,7 +21,7 @@ public class Achievement_now_this_is_podracing_Tests {
         assertEquals("Now This Is Podracing!", row.name());
         assertEquals("Your Bravo Fighter blows away the Blockade Flagship.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

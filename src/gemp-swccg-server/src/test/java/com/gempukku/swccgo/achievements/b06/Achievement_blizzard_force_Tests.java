@@ -39,7 +39,7 @@ public class Achievement_blizzard_force_Tests {
         assertEquals("Blizzard Force", row.name());
         assertEquals("You win a battle on Hoth in which 3 or more of your snowtroopers take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

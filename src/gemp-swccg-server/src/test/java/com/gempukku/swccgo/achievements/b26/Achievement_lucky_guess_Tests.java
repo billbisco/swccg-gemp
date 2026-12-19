@@ -33,7 +33,7 @@ public class Achievement_lucky_guess_Tests {
         assertEquals("Lucky Guess", row.name());
         assertEquals("Your Leesub Sirln guesses the card type of a card in an opponent's hand and it is lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

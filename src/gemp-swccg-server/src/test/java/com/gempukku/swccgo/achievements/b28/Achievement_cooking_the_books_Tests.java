@@ -40,7 +40,7 @@ public class Achievement_cooking_the_books_Tests {
         assertEquals("Cooking The Books", row.name());
         assertEquals("You have 2 or more accountants on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

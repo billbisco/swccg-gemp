@@ -47,7 +47,7 @@ public class Achievement_hold_the_line_Tests {
         assertEquals("Hold The Line", row.name());
         assertEquals("Your trooper moves to a Hoth site as a 'react' while your Echo Base Trooper Officer or Snowtrooper Officer is there, or your Shawn Valdez moves your trooper from an adjacent site into the battle he is in.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

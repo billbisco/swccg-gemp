@@ -22,7 +22,7 @@ public class Achievement_taken_Tests {
         assertEquals("Taken", row.name());
         assertEquals("An opponent takes one of your cards to their side.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -38,7 +38,7 @@ public class Achievement_move_along_Tests {
         assertEquals("Move Along", row.name());
         assertEquals("You have 3 or more sandtroopers on Tatooine.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

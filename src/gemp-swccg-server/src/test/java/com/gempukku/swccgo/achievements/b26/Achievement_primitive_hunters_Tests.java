@@ -35,7 +35,7 @@ public class Achievement_primitive_hunters_Tests {
         assertEquals("Primitive Hunters", row.name());
         assertEquals("Your Amanin, alone, makes a creature lost and you retrieve Force for it.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

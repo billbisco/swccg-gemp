@@ -43,7 +43,7 @@ public class Achievement_close_the_blast_doors_Tests {
         assertEquals("Close The Blast Doors!", row.name());
         assertEquals("Your Full Scale Alert blocks an opponent's movement for the rest of the turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -25,7 +25,7 @@ public class Achievement_as_you_wish_Tests {
         assertEquals("As You Wish", row.name());
         assertEquals("Your Hidden Weapons captures an opponent's character.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -61,7 +61,7 @@ public class Achievement_blockade_runner_Tests {
         assertEquals("Blockade Runner", row.name());
         assertEquals("You win a battle at a system in which 2 or more of your Corellian corvettes participate.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

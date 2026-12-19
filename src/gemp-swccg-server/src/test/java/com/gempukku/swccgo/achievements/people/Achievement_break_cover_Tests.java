@@ -23,7 +23,7 @@ public class Achievement_break_cover_Tests {
         assertEquals("Break Cover", row.name());
         assertEquals("Your spy breaks cover.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

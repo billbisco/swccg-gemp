@@ -1,6 +1,8 @@
 # Achievement grouping proposal (GEMP catalog + wiki Achievements page)
 
-Proposal only, written 19 Dec 2026 against `origin/master` `fe5c227f` of billbisco/swccg-gemp. I made no edits to code, the catalog, tests or the wiki.
+**Approved by Bill 19 Dec 2026; implemented in branch `ach/regroup-17` (swccg-guild/work#1707).** The rules now live in [DESIGN.md](../DESIGN.md) §6 and `AchievementCatalog.SECTIONS`.
+
+Proposal written 19 Dec 2026 against `origin/master` `fe5c227f` of billbisco/swccg-gemp.
 Data: every row in `src/gemp-swccg-server/src/main/resources/achievements/catalog.json` + `catalog-b01..b32.json`, leaving out `test-` ids and `"retired": true` rows = **849 live rows** (413 Generic, 219 Light, 217 Dark, 2501 points).
 The live wiki page [Achievements](https://wiki.swccg.com/wiki/Achievements) matches that exactly: 849 rows, each under its catalog group, with no extra rows and none missing (checked against the raw page on 19 Dec).
 One count differs from the brief: Battle has 91 rows, not 90.

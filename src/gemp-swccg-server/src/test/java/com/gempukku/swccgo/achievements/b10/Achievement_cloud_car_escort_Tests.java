@@ -40,7 +40,7 @@ public class Achievement_cloud_car_escort_Tests {
         assertEquals("Cloud Car Escort", row.name());
         assertEquals("You win a battle at a cloud sector with 2 or more of your cloud cars or Patrol Craft.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

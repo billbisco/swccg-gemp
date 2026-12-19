@@ -26,7 +26,7 @@ public class Achievement_im_taking_an_awful_risk_vader_Tests {
         assertEquals("I'm Taking An Awful Risk, Vader", row.name());
         assertEquals("Your starship moves as a react to your Homing Beacon.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 

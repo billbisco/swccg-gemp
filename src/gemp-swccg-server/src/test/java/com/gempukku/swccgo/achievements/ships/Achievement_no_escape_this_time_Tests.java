@@ -22,7 +22,7 @@ public class Achievement_no_escape_this_time_Tests {
         assertEquals("No Escape This Time", row.name());
         assertEquals("Your Hoth system is blown away.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

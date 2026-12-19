@@ -40,7 +40,7 @@ public class Achievement_die_wanna_wanga_Tests {
         assertEquals("Die Wanna Wanga", row.name());
         assertEquals("Your Bib Fortuna, while with Jabba, places your Force Pile in your Used Pile and activates Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -52,7 +52,7 @@ public class Achievement_fear_will_keep_the_local_systems_in_line_Tests {
         assertEquals("Fear Will Keep the Local Systems in Line", row.name());
         assertEquals("You blow away a planet system.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

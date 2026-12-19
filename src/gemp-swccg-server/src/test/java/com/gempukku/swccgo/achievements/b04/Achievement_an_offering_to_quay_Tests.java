@@ -42,7 +42,7 @@ public class Achievement_an_offering_to_quay_Tests {
         assertEquals("An Offering To Quay", row.name());
         assertEquals("Your Weequay Hunter sacrifices one of your banthas.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 

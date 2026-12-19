@@ -24,7 +24,7 @@ public class Achievement_out_of_the_sky_Tests {
         assertEquals("Out Of The Sky", row.name());
         assertEquals("Your AT-AT Cannon hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

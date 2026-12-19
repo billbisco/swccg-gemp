@@ -97,7 +97,7 @@ public class Achievement_docking_bay_drain_Tests {
         assertEquals("Docking Bay Drain", row.name());
         assertEquals("You Force drain at a docking bay with the +1 from I'll Take The Leader or Fighters Coming In.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

@@ -62,7 +62,7 @@ public class Achievement_paired_with_a_veteran_Tests {
         assertEquals("Paired With A Veteran", row.name());
         assertEquals("Your Rebel Trooper Recruit or Stormtrooper Cadet adds 1 to the power of another non-unique Rebel or Imperial warrior, or is forfeited at the same site as your leader or veteran trooper.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

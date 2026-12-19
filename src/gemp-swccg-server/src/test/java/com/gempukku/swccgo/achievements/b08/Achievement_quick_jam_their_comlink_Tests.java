@@ -30,7 +30,7 @@ public class Achievement_quick_jam_their_comlink_Tests {
         assertEquals("Quick, Jam Their Comlink", row.name());
         assertEquals("You win a battle with your speeder bike piloted by a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

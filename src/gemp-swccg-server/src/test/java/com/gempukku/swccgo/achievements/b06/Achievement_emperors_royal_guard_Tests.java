@@ -39,7 +39,7 @@ public class Achievement_emperors_royal_guard_Tests {
         assertEquals("Emperor's Royal Guard", row.name());
         assertEquals("You have the Emperor at the same site as 2 or more of your Royal Guards.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -42,7 +42,7 @@ public class Achievement_ground_buzzer_Tests {
         assertEquals("Ground Buzzer", row.name());
         assertEquals("Your Surface Defense Cannon hits a character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

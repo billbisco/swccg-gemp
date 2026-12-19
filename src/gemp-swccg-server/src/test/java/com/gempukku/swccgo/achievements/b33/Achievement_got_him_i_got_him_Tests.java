@@ -68,7 +68,7 @@ public class Achievement_got_him_i_got_him_Tests {
         assertEquals("Got Him! I Got Him!", row.name());
         assertEquals("Your X-wing Laser Cannon or SFS L-s9.3 Laser Cannons makes an opponent's starfighter lost, or your Power Pivot or Relentless Pursuit places an opponent's just-hit starship in the Lost Pile.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

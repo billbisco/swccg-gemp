@@ -42,7 +42,7 @@ public class Achievement_he_has_too_much_of_his_father_in_him_Tests {
         assertEquals("He Has Too Much Of His Father In Him", row.name());
         assertEquals("Your Luke, Owen and Beru are all at Tatooine: Lars' Moisture Farm at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

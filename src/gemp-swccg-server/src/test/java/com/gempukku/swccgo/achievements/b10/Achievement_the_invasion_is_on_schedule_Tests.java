@@ -40,7 +40,7 @@ public class Achievement_the_invasion_is_on_schedule_Tests {
         assertEquals("The Invasion Is On Schedule", row.name());
         assertEquals("You have an AAT, an MTT and a STAP on table at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Dark Side", row.side());
     }
 

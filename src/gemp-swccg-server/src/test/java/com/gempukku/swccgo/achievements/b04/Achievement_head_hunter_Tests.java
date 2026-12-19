@@ -46,7 +46,7 @@ public class Achievement_head_hunter_Tests {
         assertEquals("Head Hunter", row.name());
         assertEquals("Your Amanaman or your Dannik Jerriko has 2 or more victims in one game (characters it 'beheads' or whose soup it eats).", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

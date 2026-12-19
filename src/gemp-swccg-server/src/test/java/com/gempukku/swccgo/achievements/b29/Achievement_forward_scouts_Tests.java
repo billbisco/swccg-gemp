@@ -88,7 +88,7 @@ public class Achievement_forward_scouts_Tests {
         assertEquals("Forward Scouts", row.name());
         assertEquals("You deploy a card as a 'react' to the system or sector of your TIE Vanguard.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

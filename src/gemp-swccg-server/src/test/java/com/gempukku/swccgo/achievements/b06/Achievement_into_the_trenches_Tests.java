@@ -41,7 +41,7 @@ public class Achievement_into_the_trenches_Tests {
         assertEquals("Into The Trenches", row.name());
         assertEquals("You win a battle on Hoth in which 3 or more of your Echo Base troopers take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
     }
 

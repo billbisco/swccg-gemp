@@ -23,7 +23,7 @@ public class Achievement_caught_in_the_blast_Tests {
         assertEquals("Caught In The Blast", row.name());
         assertEquals("An opponent's Explosive Charge makes your cards lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

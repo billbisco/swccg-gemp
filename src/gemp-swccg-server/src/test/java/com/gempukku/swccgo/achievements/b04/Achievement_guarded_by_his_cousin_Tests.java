@@ -37,7 +37,7 @@ public class Achievement_guarded_by_his_cousin_Tests {
         assertEquals("Guarded By His Cousin", row.name());
         assertEquals("You win a battle in which your Saurin with Sai'torr Kal Fas takes part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

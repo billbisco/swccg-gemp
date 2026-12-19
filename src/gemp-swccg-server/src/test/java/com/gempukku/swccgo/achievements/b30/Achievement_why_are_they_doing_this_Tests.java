@@ -45,7 +45,7 @@ public class Achievement_why_are_they_doing_this_Tests {
         assertEquals("Why Are They Doing This?", row.name());
         assertEquals("You Force drain at Cloud City: Interrogation Room with 1 or more captives there.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

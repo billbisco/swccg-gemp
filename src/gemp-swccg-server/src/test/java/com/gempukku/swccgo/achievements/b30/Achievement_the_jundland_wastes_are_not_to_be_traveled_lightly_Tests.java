@@ -46,7 +46,7 @@ public class Achievement_the_jundland_wastes_are_not_to_be_traveled_lightly_Test
         assertEquals("The Jundland Wastes Are Not To Be Traveled Lightly", row.name());
         assertEquals("You win a battle at Tatooine: Dune Sea, Tatooine: Jundland Wastes, Kashyyyk or Kessel, where one player needs total ability 6 or more to draw battle destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

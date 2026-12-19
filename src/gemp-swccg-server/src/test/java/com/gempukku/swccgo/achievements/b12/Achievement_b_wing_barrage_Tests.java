@@ -70,7 +70,7 @@ public class Achievement_b_wing_barrage_Tests {
         assertEquals("B-wing Barrage", row.name());
         assertEquals("Your B-wing fires 2 or more weapons in one battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

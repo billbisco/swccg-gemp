@@ -37,7 +37,7 @@ public class Achievement_the_success_of_bossk_Tests {
         assertEquals("The Success Of Bossk", row.name());
         assertEquals("You have Bossk at the Audience Chamber and 2 or more other Trandoshans on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

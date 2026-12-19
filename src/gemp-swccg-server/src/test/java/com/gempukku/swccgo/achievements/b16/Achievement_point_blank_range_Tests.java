@@ -128,7 +128,7 @@ public class Achievement_point_blank_range_Tests {
         assertEquals("Point Blank Range", row.name());
         assertEquals("You reduce an opponent's capital starship's defense value by 4 with Taking Them With Us or Intensify The Forward Batteries, and your starship weapon hits it in the same battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

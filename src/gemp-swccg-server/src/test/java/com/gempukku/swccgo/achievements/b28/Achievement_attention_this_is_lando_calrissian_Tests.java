@@ -41,7 +41,7 @@ public class Achievement_attention_this_is_lando_calrissian_Tests {
         assertEquals("Attention! This Is Lando Calrissian", row.name());
         assertEquals("You have Lando and 2 or more of your Cloud City troopers at the same Cloud City site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

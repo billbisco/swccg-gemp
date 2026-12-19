@@ -62,7 +62,7 @@ public class Achievement_often_tries_to_lick_passersby_Tests {
         assertEquals("Often Tries To Lick Passersby", row.name());
         assertEquals("Your Ghoel stops an opponent's character from applying ability toward drawing battle destiny.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

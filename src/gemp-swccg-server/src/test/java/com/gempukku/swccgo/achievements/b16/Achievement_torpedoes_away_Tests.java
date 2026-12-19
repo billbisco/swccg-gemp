@@ -60,7 +60,7 @@ public class Achievement_torpedoes_away_Tests {
         assertEquals("Torpedoes Away", row.name());
         assertEquals("Your Let's Go Left or Nothing Can Get Through Our Shield makes an opponent lose 2 Force when your Proton Torpedoes or Droid Starfighter Laser Cannons hit their starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 }

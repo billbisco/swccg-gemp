@@ -23,7 +23,7 @@ public class Achievement_three_down_Tests {
         assertEquals("Three Down", row.name());
         assertEquals("You have 3 face-down cards on characters and sites at the same time.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -25,7 +25,7 @@ public class Achievement_your_focus_determines_your_reality_Tests {
         assertEquals("Your Focus Determines Your Reality", row.name());
         assertEquals("Your Jedi wins lightsaber combat or a duel after using a combat card from Inner Strength.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

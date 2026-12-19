@@ -61,7 +61,7 @@ public class Achievement_on_a_diplomatic_mission_Tests {
         assertEquals("On A Diplomatic Mission", row.name());
         assertEquals("You have 3 or more Corellian corvettes on table, one of them Tantive IV.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

@@ -42,7 +42,7 @@ public class Achievement_intelligence_network_Tests {
         assertEquals("Intelligence Network", row.name());
         assertEquals("You have 3 or more information brokers on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

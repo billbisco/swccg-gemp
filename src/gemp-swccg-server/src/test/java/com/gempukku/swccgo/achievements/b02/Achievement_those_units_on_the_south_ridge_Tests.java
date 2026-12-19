@@ -41,7 +41,7 @@ public class Achievement_those_units_on_the_south_ridge_Tests {
         assertEquals("Those Units On The South Ridge", row.name());
         assertEquals("You Force drain at an exterior Tatooine site where you have a Vaporator and a Hydroponics Station.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

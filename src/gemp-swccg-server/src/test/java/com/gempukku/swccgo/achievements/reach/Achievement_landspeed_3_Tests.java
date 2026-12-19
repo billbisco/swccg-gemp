@@ -27,7 +27,7 @@ public class Achievement_landspeed_3_Tests {
         assertEquals("Landspeed 3", row.name());
         assertEquals("You have a character with landspeed 3 or more.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_celebration_Tests {
         assertEquals("Celebration", row.name());
         assertEquals("You deploy a celebration.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

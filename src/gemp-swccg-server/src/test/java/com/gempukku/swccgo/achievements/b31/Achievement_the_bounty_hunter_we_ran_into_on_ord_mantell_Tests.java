@@ -58,7 +58,7 @@ public class Achievement_the_bounty_hunter_we_ran_into_on_ord_mantell_Tests {
         assertEquals("The Bounty Hunter We Ran Into On Ord Mantell", row.name());
         assertEquals("You have a bounty hunter at Ord Mantell.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -22,7 +22,7 @@ public class Achievement_in_front_Tests {
         assertEquals("In Front", row.name());
         assertEquals("An opponent's Human Shield turns your weapon hit onto a captive.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

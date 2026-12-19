@@ -59,7 +59,7 @@ public class Achievement_balanced_attack_Tests {
         assertEquals("Balanced Attack", row.name());
         assertEquals("Your Balanced Attack adds 3 or more to attrition against an opponent.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

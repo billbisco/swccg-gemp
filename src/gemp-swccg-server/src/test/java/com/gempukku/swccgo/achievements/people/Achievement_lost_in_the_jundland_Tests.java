@@ -23,7 +23,7 @@ public class Achievement_lost_in_the_jundland_Tests {
         assertEquals("Lost In The Jundland", row.name());
         assertEquals("Your character is missing because of a Sandwhirl.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

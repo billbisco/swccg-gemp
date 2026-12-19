@@ -4,7 +4,7 @@
     "name": "Black Squadron",
     "description": "You have 3 or more piloted Black Squadron TIEs on table at once (Vader's Custom TIE counts; Death Star Assault Squadron counts as 3).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Forward Scouts",
     "description": "You deploy a card as a 'react' to the system or sector of your TIE Vanguard.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Planetary Assault",
     "description": "You win a battle at a planet site while your Victory-class Star Destroyer is at the related system.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Escort Frigate",
     "description": "You have 3 or more Nebulon-B frigates on table (Redemption counts).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "On A Diplomatic Mission",
     "description": "You have 3 or more Corellian corvettes on table, one of them Tantive IV.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Dark Force",
     "description": "You have 2 or more Dreadnaught-Class Heavy Cruisers at the same system.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Dark Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Restricted Jamming Technology",
     "description": "Your Slave I deploys with its pilot as a 'react'.",
     "points": 1,
-    "group": "Ships and places",
+    "group": "Starfighters",
     "side": "Dark Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Underworld Channels",
     "description": "Your LE-BO2D9 makes an opponent lose Force (after you complete Kessel Run or Rycar's Run).",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Capital Ships & Space",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Across The Dune Sea",
     "description": "You win a battle at a site in which your vehicle takes part with 3 or more characters aboard.",
     "points": 3,
-    "group": "Ships and places",
+    "group": "Vehicles",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Two Halves",
     "description": "You play or deploy 3 or more different combo cards in one game.",
     "points": 3,
-    "group": "Plays",
+    "group": "Interrupts & Effects",
     "side": "Generic"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Better Together",
     "description": "Your Gift Of The Mentor & Skywalkers or Dark Collaboration & Charming To The Last adds 4 battle destiny in one battle.",
     "points": 5,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Generic"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Fast On The Draw",
     "description": "Your Quick Draw or Quick Reflexes deploys a blaster from your Lost Pile, or your Quick Reflexes takes Hidden Weapons into hand from your Lost Pile.",
     "points": 3,
-    "group": "Plays",
+    "group": "Weapons & Devices",
     "side": "Generic"
   },
   {
@@ -100,7 +100,7 @@
     "name": "No Time To Discuss This As A Committee",
     "description": "Your We're Leaving cancels all remaining battle damage.",
     "points": 3,
-    "group": "Plays",
+    "group": "Battle",
     "side": "Light Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "There's Nothing For Me Here Now",
     "description": "Your Luke takes part in a battle while he has the power bonus from your Owen Lars or Beru Lars lost during an opponent's turn.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Don't Get Technical With Me",
     "description": "You play Artoo, I Have A Bad Feeling About This so an opponent draws no battle destiny, while your R2-D2 and C-3PO are in the battle together.",
     "points": 3,
-    "group": "Plays",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Paid In Full",
     "description": "You spend all your starting credits on your opening hand.",
     "points": 1,
-    "group": "Plays",
+    "group": "Game",
     "side": "Generic"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Money Well Spent",
     "description": "You play or deploy every card you bought with starting credits (2 or more cards) in one game.",
     "points": 1,
-    "group": "Plays",
+    "group": "Game",
     "side": "Generic"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Big Spender",
     "description": "You buy a card that costs 4 credits for your opening hand.",
     "points": 1,
-    "group": "Plays",
+    "group": "Game",
     "side": "Generic"
   }
 ]

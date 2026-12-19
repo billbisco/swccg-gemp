@@ -49,7 +49,7 @@ public class Achievement_moseps_assistant_Tests {
         assertEquals("Mosep's Assistant", row.name());
         assertEquals("You Force drain at a Jabba's Palace site while your Gailid is at the Audience Chamber.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

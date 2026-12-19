@@ -23,7 +23,7 @@ public class Achievement_stay_on_target_Tests {
         assertEquals("Stay On Target", row.name());
         assertEquals("You make an Attack Run.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

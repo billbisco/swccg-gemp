@@ -4,7 +4,7 @@
     "name": "Snaggletooth",
     "description": "You have 3 or more Snivvians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Tortured Artist",
     "description": "You win a battle in which your Zutton reduces an opponent's total battle destiny.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Cantina Regular",
     "description": "Your Rachalt Hyst makes an Interrupt an opponent drew for destiny lost.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Hammerhead",
     "description": "You have 3 or more Ithorians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Herd Ship",
     "description": "You have Momaw Nadon at the Audience Chamber and 2 or more other Ithorians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Light Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Kitonak Chorus",
     "description": "You have 3 or more Kitonaks on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Corellian Brotherhood",
     "description": "You have 3 or more Corellians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Laugh It Up, Fuzzball",
     "description": "You have 3 or more Wookiees on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Bowcaster",
     "description": "Your Bowcaster or your Chewbacca's Bowcaster hits a character.",
     "points": 3,
-    "group": "People",
+    "group": "Weapons & Devices",
     "side": "Light Side"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Bothan SpyNet",
     "description": "You have 3 or more Bothans on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Many Bothans Died",
     "description": "Your Death Star Plans targets your Bothan Spy and you retrieve Force with it.",
     "points": 5,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Bothawui",
     "description": "You have your Bothawui Operative and 2 or more Bothans at Bothawui sites.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Over Six Million Forms Of Communication",
     "description": "You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Scum And Villainy",
     "description": "You have 2 or more characters of each of 5 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
     "points": 5,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Alliance Of Many Worlds",
     "description": "You win a battle in which your characters come from 4 or more different groups (species or professions; each character counts for one group only).",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {

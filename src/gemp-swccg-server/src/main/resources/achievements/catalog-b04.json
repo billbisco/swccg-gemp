@@ -4,7 +4,7 @@
     "name": "Monoc",
     "description": "Your Myo or Abyssins 'regenerate' 2 or more times in one game.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Truly Loyal",
     "description": "You win a battle in which your Ephant Mon and your Jabba both take part.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -20,7 +20,7 @@
     "name": "T'doshok",
     "description": "You win a battle in which your Bossk or Trandoshan and an opponent's Wookiee take part.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Guarded By His Cousin",
     "description": "You win a battle in which your Saurin with Sai'torr Kal Fas takes part.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Counter-Espionage",
     "description": "Your Yarkora breaks the cover of an opponent's Undercover spy.",
     "points": 3,
-    "group": "People",
+    "group": "Professions & Droids",
     "side": "Light Side"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Avenge The Invasion",
     "description": "You win a battle in which your Elom and an opponent's Imperial take part.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Light Side"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Efficient Organizers",
     "description": "Your Shasa Tiel examines and reorders an opponent's Force Pile.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Light Side"
   },
   {
@@ -60,7 +60,7 @@
     "name": "His High Exaltedness",
     "description": "You have Jabba at the Audience Chamber with your aliens of 4 or more other species there.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Wretched Hive",
     "description": "You have aliens of 4 or more different species at Tatooine: Cantina or Tatooine: Mos Eisley.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Generic"
   },
   {
@@ -76,7 +76,7 @@
     "name": "He Doesn't Like You",
     "description": "You have Ponda Baba at the Audience Chamber and 2 or more other Aqualish on table.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -84,7 +84,7 @@
     "name": "I Have The Death Sentence On Twelve Systems",
     "description": "You win a battle in which your Ponda Baba and your Dr. Evazan both take part.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Oota Goota, Solo?",
     "description": "You have 3 or more Rodians on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Palace Guards",
     "description": "You win a battle you are defending at a Jabba's Palace site in which 2 or more of your Gamorreans, Niktos or Weequay take part.",
     "points": 3,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Kajain'sa'Nikto",
     "description": "You have 3 or more Niktos on table.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Klaatu Barada Nikto",
     "description": "You have Klaatu, Barada and another Nikto at the same site.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Gamorrean Guards",
     "description": "You win a battle in which 2 or more of your Gamorreans armed with Gamorrean Axes take part.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Skiff Crew",
     "description": "You have 3 or more Weequay at the same site.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -140,7 +140,7 @@
     "name": "An Offering To Quay",
     "description": "Your Weequay Hunter sacrifices one of your banthas.",
     "points": 3,
-    "group": "People",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Soon You Will Learn To Appreciate Me",
     "description": "You have Jabba at the Audience Chamber escorting a captive Leia.",
     "points": 5,
-    "group": "People",
+    "group": "Jabba's Palace",
     "side": "Dark Side"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Marksman",
     "description": "Your Weequay Marksman or your IG-88 'assassinates' an opponent's character.",
     "points": 3,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Head Hunter",
     "description": "Your Amanaman or your Dannik Jerriko has 2 or more victims in one game (characters it 'beheads' or whose soup it eats).",
     "points": 5,
-    "group": "People",
+    "group": "Characters",
     "side": "Dark Side"
   }
 ]

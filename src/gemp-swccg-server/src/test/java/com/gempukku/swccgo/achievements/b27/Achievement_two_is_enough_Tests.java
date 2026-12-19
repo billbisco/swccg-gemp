@@ -55,7 +55,7 @@ public class Achievement_two_is_enough_Tests {
         assertEquals("Two Is Enough", row.name());
         assertEquals("You draw 2 battle destiny in a battle at a site in which your Freon Drevan takes part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

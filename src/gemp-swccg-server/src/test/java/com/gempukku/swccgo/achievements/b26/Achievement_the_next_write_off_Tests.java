@@ -34,7 +34,7 @@ public class Achievement_the_next_write_off_Tests {
         assertEquals("The Next Write-Off", row.name());
         assertEquals("You Force drain for 2 or more at your Mosep's site or an adjacent site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

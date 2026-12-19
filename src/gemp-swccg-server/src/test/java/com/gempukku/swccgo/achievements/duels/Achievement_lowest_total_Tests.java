@@ -21,7 +21,7 @@ public class Achievement_lowest_total_Tests {
         assertEquals("Lowest Total", row.name());
         assertEquals("You lose lightsaber combat.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

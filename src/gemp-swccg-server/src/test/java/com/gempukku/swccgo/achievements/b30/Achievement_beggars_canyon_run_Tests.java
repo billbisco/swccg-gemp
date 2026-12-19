@@ -43,7 +43,7 @@ public class Achievement_beggars_canyon_run_Tests {
         assertEquals("Beggar's Canyon Run", row.name());
         assertEquals("You Force drain at Tatooine: Beggar's Canyon while you control it with a T-16.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Light Side", row.side());
     }
 

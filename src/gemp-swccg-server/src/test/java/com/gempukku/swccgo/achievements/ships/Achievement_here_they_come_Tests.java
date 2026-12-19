@@ -67,7 +67,7 @@ public class Achievement_here_they_come_Tests {
         assertEquals("Here They Come!", row.name());
         assertEquals("An opponent wins a battle against you at a Bombing Run.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

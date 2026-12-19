@@ -59,7 +59,7 @@ public class Achievement_kickback_Tests {
         assertEquals("Kickback", row.name());
         assertEquals("Your Advosze activates 1 Force as a 'kickback' when you deploy a weapon or device from hand to his location.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

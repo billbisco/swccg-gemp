@@ -75,7 +75,7 @@ public class Achievement_engage_those_star_destroyers_Tests {
         assertEquals("Engage Those Star Destroyers", row.name());
         assertEquals("An opponent's Star Destroyer is lost in a battle you win.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

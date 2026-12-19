@@ -40,7 +40,7 @@ public class Achievement_why_arent_you_at_your_post_Tests {
         assertEquals("Why Aren't You At Your Post?", row.name());
         assertEquals("You win a battle on the Death Star in which 3 or more of your Death Star troopers take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 

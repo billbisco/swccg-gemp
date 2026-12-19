@@ -42,7 +42,7 @@ public class Achievement_scoundrels_Tests {
         assertEquals("Scoundrels", row.name());
         assertEquals("You have 3 or more smugglers at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

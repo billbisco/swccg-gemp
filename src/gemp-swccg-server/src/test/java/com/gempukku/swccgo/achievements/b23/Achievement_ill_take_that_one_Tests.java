@@ -31,7 +31,7 @@ public class Achievement_ill_take_that_one_Tests {
         assertEquals("I'll Take That One", row.name());
         assertEquals("Your Caller steals a droid held by a Restraining Bolt.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

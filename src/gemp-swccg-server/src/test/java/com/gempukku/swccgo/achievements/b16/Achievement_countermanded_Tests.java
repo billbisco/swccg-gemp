@@ -77,7 +77,7 @@ public class Achievement_countermanded_Tests {
         assertEquals("Countermanded", row.name());
         assertEquals("Your Admiral's Order replaces an opponent's Admiral's Order.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 }

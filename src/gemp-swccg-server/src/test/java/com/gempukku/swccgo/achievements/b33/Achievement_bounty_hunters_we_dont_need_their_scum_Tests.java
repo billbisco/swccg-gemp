@@ -52,7 +52,7 @@ public class Achievement_bounty_hunters_we_dont_need_their_scum_Tests {
         assertEquals("Bounty Hunters! We Don't Need Their Scum", row.name());
         assertEquals("Your IG-88's Pulse Cannon hits 2 or more characters with one shot.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Dark Side", row.side());
     }
 

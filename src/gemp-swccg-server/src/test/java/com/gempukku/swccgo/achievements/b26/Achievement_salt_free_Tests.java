@@ -32,7 +32,7 @@ public class Achievement_salt_free_Tests {
         assertEquals("Salt-Free", row.name());
         assertEquals("You have 3 or more Arcona on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

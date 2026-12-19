@@ -29,7 +29,7 @@ public class Achievement_well_never_get_it_out_now_Tests {
         assertEquals("We'll Never Get It Out Now", row.name());
         assertEquals("Your starship or vehicle sinks at Dagobah: Swamp.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

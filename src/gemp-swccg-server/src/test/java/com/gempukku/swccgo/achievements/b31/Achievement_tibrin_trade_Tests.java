@@ -24,7 +24,7 @@ public class Achievement_tibrin_trade_Tests {
         assertEquals("Tibrin Trade", row.name());
         assertEquals("You exchange 3 cards in hand for a card in your Lost Pile with Tibrin.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -42,7 +42,7 @@ public class Achievement_human_cyborg_relations_Tests {
         assertEquals("Human-Cyborg Relations", row.name());
         assertEquals("You win a battle in which 2 or more of your droids and 2 or more of your other characters take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -23,7 +23,7 @@ public class Achievement_deflected_Tests {
         assertEquals("Deflected", row.name());
         assertEquals("An opponent retargets your card.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

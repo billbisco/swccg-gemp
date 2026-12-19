@@ -22,7 +22,7 @@ public class Achievement_five_captives_Tests {
         assertEquals("Five Captives", row.name());
         assertEquals("You have 5 captives at once.", row.description());
         assertEquals(5, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

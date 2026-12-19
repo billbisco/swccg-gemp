@@ -58,7 +58,7 @@ public class Achievement_hes_the_brains_sweetheart_Tests {
         assertEquals("He's The Brains, Sweetheart", row.name());
         assertEquals("Your Brainiac is power 4 or more in a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

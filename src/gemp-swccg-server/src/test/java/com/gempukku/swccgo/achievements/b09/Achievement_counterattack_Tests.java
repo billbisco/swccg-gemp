@@ -42,7 +42,7 @@ public class Achievement_counterattack_Tests {
         assertEquals("Counterattack", row.name());
         assertEquals("You play Counterattack or Here We Go Again.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

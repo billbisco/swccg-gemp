@@ -47,7 +47,7 @@ public class Achievement_standing_by_Tests {
         assertEquals("Standing By", row.name());
         assertEquals("You win a battle in which 2 or more of your starfighters are each piloted by their matching pilot.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

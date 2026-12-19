@@ -37,7 +37,7 @@ public class Achievement_tuskens_on_the_dune_turn_Tests {
         assertEquals("Tuskens On The Dune Turn", row.name());
         assertEquals("You remove one of an opponent's race destinies.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -39,7 +39,7 @@ public class Achievement_yub_nub_Tests {
         assertEquals("Yub Nub", row.name());
         assertEquals("You win a battle in which all your characters are Ewoks.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

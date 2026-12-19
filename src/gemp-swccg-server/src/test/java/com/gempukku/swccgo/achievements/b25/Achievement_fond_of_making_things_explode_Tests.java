@@ -39,7 +39,7 @@ public class Achievement_fond_of_making_things_explode_Tests {
         assertEquals("Fond Of Making Things Explode", row.name());
         assertEquals("Your Ree-Yees adds 3 to a battle destiny of 3.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

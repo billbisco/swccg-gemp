@@ -37,7 +37,7 @@ public class Achievement_klaatu_barada_nikto_Tests {
         assertEquals("Klaatu Barada Nikto", row.name());
         assertEquals("You have Klaatu, Barada and another Nikto at the same site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

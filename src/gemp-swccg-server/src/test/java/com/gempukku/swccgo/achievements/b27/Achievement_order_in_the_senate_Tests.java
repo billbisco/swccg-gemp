@@ -64,7 +64,7 @@ public class Achievement_order_in_the_senate_Tests {
         assertEquals("Order In The Senate", row.name());
         assertEquals("Your Mas Amedda, while with Valorum, makes an opponent lose 2 Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

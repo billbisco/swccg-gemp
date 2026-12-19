@@ -57,7 +57,7 @@ public class Achievement_nothing_gets_off_the_system_Tests {
         assertEquals("Nothing Gets Off The System", row.name());
         assertEquals("Your Capital Support or We're In Attack Position Now makes an opponent lose Force.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

@@ -39,7 +39,7 @@ public class Achievement_combat_expert_Tests {
         assertEquals("Combat Expert", row.name());
         assertEquals("You have Garon Nas Tal at the Audience Chamber and 2 or more other Saurins, or characters with Sai'torr Kal Fas, on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

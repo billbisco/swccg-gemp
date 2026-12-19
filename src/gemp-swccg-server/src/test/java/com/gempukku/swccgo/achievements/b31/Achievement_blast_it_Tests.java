@@ -59,7 +59,7 @@ public class Achievement_blast_it_Tests {
         assertEquals("Blast It!", row.name());
         assertEquals("Your Jawa Blaster or Bossk's Mortar Gun explodes, your Concussion Grenade draws a 0, or your Power Harpoon crashes your own vehicle.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

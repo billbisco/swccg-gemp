@@ -91,7 +91,7 @@ public class Achievement_strike_and_fade_Tests {
         assertEquals("Strike And Fade", row.name());
         assertEquals("Your Hit And Run moves your starships away from a battle in which they hit an opponent's starship.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

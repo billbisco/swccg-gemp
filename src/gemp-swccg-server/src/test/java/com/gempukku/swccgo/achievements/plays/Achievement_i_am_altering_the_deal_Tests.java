@@ -23,7 +23,7 @@ public class Achievement_i_am_altering_the_deal_Tests {
         assertEquals("I Am Altering The Deal", row.name());
         assertEquals("Your Alter cancels your Effect.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

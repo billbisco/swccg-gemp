@@ -24,7 +24,7 @@ public class Achievement_nobody_knows_where_he_is_Tests {
         assertEquals("Nobody Knows Where He Is", row.name());
         assertEquals("Your character is missing.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

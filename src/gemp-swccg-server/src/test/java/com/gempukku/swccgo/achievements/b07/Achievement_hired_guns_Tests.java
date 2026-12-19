@@ -43,7 +43,7 @@ public class Achievement_hired_guns_Tests {
         assertEquals("Hired Guns", row.name());
         assertEquals("You have 2 or more mercenaries on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

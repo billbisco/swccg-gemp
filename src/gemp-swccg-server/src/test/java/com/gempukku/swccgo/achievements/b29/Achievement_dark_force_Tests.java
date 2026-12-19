@@ -61,7 +61,7 @@ public class Achievement_dark_force_Tests {
         assertEquals("Dark Force", row.name());
         assertEquals("You have 2 or more Dreadnaught-Class Heavy Cruisers at the same system.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -23,7 +23,7 @@ public class Achievement_strong_influence_Tests {
         assertEquals("Strong Influence", row.name());
         assertEquals("Your Alter cancels an opponent's Effect.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

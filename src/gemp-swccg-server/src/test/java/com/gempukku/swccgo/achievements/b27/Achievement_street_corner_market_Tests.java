@@ -60,7 +60,7 @@ public class Achievement_street_corner_market_Tests {
         assertEquals("Street-Corner Market", row.name());
         assertEquals("Your Gragra makes an opponent use 2 Force or return their just-deployed card to hand.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

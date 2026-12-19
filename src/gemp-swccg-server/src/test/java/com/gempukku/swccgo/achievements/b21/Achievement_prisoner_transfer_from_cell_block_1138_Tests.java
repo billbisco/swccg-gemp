@@ -24,7 +24,7 @@ public class Achievement_prisoner_transfer_from_cell_block_1138_Tests {
         assertEquals("Prisoner Transfer From Cell Block 1138", row.name());
         assertEquals("An opponent releases a captive from your Death Star site.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

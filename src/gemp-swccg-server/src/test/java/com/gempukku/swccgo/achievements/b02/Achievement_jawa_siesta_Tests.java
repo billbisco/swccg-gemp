@@ -48,7 +48,7 @@ public class Achievement_jawa_siesta_Tests {
         assertEquals("Jawa Siesta", row.name());
         assertEquals("Your Kalit's Jawa Siesta or your Wittin's Jawa Pack is on table doubled while you have 4 or more Jawas on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

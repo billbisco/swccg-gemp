@@ -25,7 +25,7 @@ public class Achievement_this_is_no_cave_Tests {
         assertEquals("This Is No Cave", row.name());
         assertEquals("Your Space Slug eats an opponent's starfighter or relocates it to the Belly.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

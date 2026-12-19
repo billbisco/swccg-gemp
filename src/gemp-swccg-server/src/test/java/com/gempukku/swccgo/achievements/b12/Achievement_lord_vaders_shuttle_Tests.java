@@ -40,7 +40,7 @@ public class Achievement_lord_vaders_shuttle_Tests {
         assertEquals("Lord Vader's Shuttle", row.name());
         assertEquals("You win a battle at a system in which your Vader is aboard Vader's Personal Shuttle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 

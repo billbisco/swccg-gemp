@@ -23,7 +23,7 @@ public class Achievement_left_out_in_the_cold_Tests {
         assertEquals("Left Out In The Cold", row.name());
         assertEquals("Your character is missing because of an Ice Storm.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -33,7 +33,7 @@ public class Achievement_fortune_teller_Tests {
         assertEquals("Fortune Teller", row.name());
         assertEquals("Your Tawss Khaa correctly predicts the winner of a battle you initiated.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

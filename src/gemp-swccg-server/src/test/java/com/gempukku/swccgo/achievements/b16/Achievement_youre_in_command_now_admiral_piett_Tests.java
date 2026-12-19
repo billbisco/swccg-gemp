@@ -60,7 +60,7 @@ public class Achievement_youre_in_command_now_admiral_piett_Tests {
         assertEquals("You're In Command Now, Admiral Piett", row.name());
         assertEquals("You win a battle in which your Piett pilots Executor.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

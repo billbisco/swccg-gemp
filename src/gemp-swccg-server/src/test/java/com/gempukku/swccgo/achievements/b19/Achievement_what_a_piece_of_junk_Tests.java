@@ -24,7 +24,7 @@ public class Achievement_what_a_piece_of_junk_Tests {
         assertEquals("What A Piece Of Junk!", row.name());
         assertEquals("You play or deploy cards of 7 different card types in one game.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

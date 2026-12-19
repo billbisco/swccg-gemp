@@ -20,7 +20,7 @@ public class Achievement_obi_wan_has_taught_you_well_Tests {
         assertEquals("Obi-Wan Has Taught You Well", row.name());
         assertEquals("Your Vader loses an Epic Duel.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

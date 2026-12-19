@@ -49,7 +49,7 @@ public class Achievement_hold_the_planet_Tests {
         assertEquals("Hold The Planet", row.name());
         assertEquals("You occupy 5 or more locations related to one system at the same time.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

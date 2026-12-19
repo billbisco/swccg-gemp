@@ -52,7 +52,7 @@ public class Achievement_fresh_from_the_fondor_yards_Tests {
         assertEquals("Fresh From The Fondor Yards", row.name());
         assertEquals("You deploy Executor to Fondor.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 

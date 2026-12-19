@@ -43,7 +43,7 @@ public class Achievement_jabbas_majordomo_Tests {
         assertEquals("Jabba's Majordomo", row.name());
         assertEquals("You deploy Bib Fortuna or another alien leader to the site where your Jabba is, or deploy your Jabba to the site where your alien leader is.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -34,7 +34,7 @@ public class Achievement_outdrawn_Tests {
         assertEquals("Outdrawn", row.name());
         assertEquals("Your Kal'Falnl C'ndros resets an opponent's total battle destiny to 0.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 

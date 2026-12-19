@@ -41,7 +41,7 @@ public class Achievement_cover_me_Tests {
         assertEquals("Cover Me", row.name());
         assertEquals("Your Boosted TIE Cannon hits a starfighter.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

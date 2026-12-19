@@ -21,7 +21,7 @@ public class Achievement_they_made_the_run_Tests {
         assertEquals("They Made The Run", row.name());
         assertEquals("An opponent completes Rycar's Run and retrieves Force.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 

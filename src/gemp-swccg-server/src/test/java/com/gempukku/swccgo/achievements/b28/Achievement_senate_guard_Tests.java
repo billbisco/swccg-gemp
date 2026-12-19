@@ -24,7 +24,7 @@ public class Achievement_senate_guard_Tests {
         assertEquals("Senate Guard", row.name());
         assertEquals("Your Coruscant Guard adds 2 to the politics of your senator.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -26,7 +26,7 @@ public class Achievement_cut_them_loose_Tests {
         assertEquals("Cut Them Loose", row.name());
         assertEquals("Your Arc Welder or 8D8 releases a captive.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

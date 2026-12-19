@@ -22,7 +22,7 @@ public class Achievement_im_with_you_too_Tests {
         assertEquals("I'm With You Too", row.name());
         assertEquals("You have That's One, Count Me In, and I'm With You Too all on table.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());
     }
 

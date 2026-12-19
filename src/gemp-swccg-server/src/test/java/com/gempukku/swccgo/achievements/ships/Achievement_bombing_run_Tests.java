@@ -67,7 +67,7 @@ public class Achievement_bombing_run_Tests {
         assertEquals("Bombing Run", row.name());
         assertEquals("You win a battle at a Bombing Run.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

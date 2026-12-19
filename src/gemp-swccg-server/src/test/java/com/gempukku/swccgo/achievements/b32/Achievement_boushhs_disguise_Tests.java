@@ -31,7 +31,7 @@ public class Achievement_boushhs_disguise_Tests {
         assertEquals("Boushh's Disguise", row.name());
         assertEquals("You win a battle in which your Rebel wearing Mercenary Armor takes part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

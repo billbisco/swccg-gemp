@@ -25,7 +25,7 @@ public class Achievement_defending_the_power_generators_Tests {
         assertEquals("Defending The Power Generators", row.name());
         assertEquals("Your artillery weapon at Hoth: Main Power Generators hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

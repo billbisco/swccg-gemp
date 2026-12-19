@@ -21,7 +21,7 @@ public class Achievement_higher_total_Tests {
         assertEquals("Higher Total", row.name());
         assertEquals("You win lightsaber combat.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

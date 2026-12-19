@@ -31,8 +31,27 @@ public class AchievementsBoardSectionsTests {
             groupNames.add(tile.group() == null || tile.group().isEmpty() ? "Other" : tile.group());
         assertEquals(groupNames.size(), groups.size());
         assertEquals(tiles.size(), sent);
-        // catalog.json lists Battle first, so the board starts with Battle as the wiki page does.
-        assertEquals("Battle", groups.get(0).get("name"));
+        // Sections come in AchievementCatalog.SECTIONS order (Game first), as on the wiki page.
+        List<String> sentNames = new ArrayList<>();
+        for (Map<String, Object> group : groups)
+            sentNames.add((String) group.get("name"));
+        assertEquals(AchievementCatalog.SECTIONS, sentNames);
+    }
+
+    @Test
+    void sectionsFollowTheFixedOrderAndUnknownNamesComeLast() {
+        List<AchievementBoard.Tile> tiles = List.of(
+                tile("a", "Mystery"), tile("b", "Interrupts & Effects"), tile("c", "Game"),
+                tile("d", ""), tile("e", "Battle"), tile("f", "Game"));
+        List<String> names = new ArrayList<>();
+        for (Map<String, Object> group : AchievementsRequestHandler.groups(tiles))
+            names.add((String) group.get("name"));
+        assertEquals(List.of("Game", "Battle", "Interrupts & Effects", "Mystery", "Other"), names);
+        assertEquals(2, ((List<?>) AchievementsRequestHandler.groups(tiles).get(0).get("tiles")).size());
+    }
+
+    private static AchievementBoard.Tile tile(String id, String group) {
+        return new AchievementBoard.Tile(id, id, "", 1, group, "Generic", "black", 0, null, null, List.of(), false);
     }
 
     @Test

@@ -38,7 +38,7 @@ public class Achievement_gold_squadron_Tests {
         assertEquals("Gold Squadron", row.name());
         assertEquals("You win a battle at a system or sector in which all your starships are Y-wings (Y-wing Assault Squadron counts).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

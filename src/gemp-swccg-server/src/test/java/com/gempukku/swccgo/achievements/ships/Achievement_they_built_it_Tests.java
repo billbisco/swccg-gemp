@@ -27,7 +27,7 @@ public class Achievement_they_built_it_Tests {
         assertEquals("They Built It", row.name());
         assertEquals("An opponent deploys 3 or more locations in one turn.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

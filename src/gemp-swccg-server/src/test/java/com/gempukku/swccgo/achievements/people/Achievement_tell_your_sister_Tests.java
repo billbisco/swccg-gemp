@@ -20,7 +20,7 @@ public class Achievement_tell_your_sister_Tests {
         assertEquals("Tell Your Sister", row.name());
         assertEquals("Your Vader crosses to the Light Side.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
     }
 

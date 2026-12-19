@@ -54,7 +54,7 @@ public class Achievement_somebody_has_to_save_our_skins_Tests {
         assertEquals("Somebody Has To Save Our Skins", row.name());
         assertEquals("Your Leia's Sporting Blaster or Leia's Blaster Rifle hits a target.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

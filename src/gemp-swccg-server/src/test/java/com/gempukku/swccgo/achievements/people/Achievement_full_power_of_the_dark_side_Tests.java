@@ -30,7 +30,7 @@ public class Achievement_full_power_of_the_dark_side_Tests {
         assertEquals("Unlimited Power!", row.name());
         assertEquals("Your Force Lightning targets one of your own characters.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());
     }
 

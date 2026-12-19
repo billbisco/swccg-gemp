@@ -58,7 +58,7 @@ public class Achievement_ill_take_it_from_here_Tests {
         assertEquals("I'll Take It From Here", row.name());
         assertEquals("Your Eject! Eject! or Come With Me removes a starfighter's permanent pilots.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

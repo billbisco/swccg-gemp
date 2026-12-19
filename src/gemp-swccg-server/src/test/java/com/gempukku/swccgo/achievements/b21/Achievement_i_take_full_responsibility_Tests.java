@@ -24,7 +24,7 @@ public class Achievement_i_take_full_responsibility_Tests {
         assertEquals("I Take Full Responsibility", row.name());
         assertEquals("Your Imperial is lost to an opponent's Report To Lord Vader.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

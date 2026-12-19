@@ -28,7 +28,7 @@ public class Achievement_hes_no_longer_on_our_scopes_Tests {
         assertEquals("He's No Longer On Our Scopes", row.name());
         assertEquals("Your starfighter attaches to an opponent's capital starship with Landing Claw.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Light Side", row.side());
     }
 

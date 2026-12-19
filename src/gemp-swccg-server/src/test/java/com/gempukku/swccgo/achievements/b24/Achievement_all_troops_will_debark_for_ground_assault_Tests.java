@@ -23,7 +23,7 @@ public class Achievement_all_troops_will_debark_for_ground_assault_Tests {
         assertEquals("All Troops Will Debark For Ground Assault", row.name());
         assertEquals("Your character carries a backpack and a utility belt at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

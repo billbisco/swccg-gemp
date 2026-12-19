@@ -23,7 +23,7 @@ public class Achievement_ground_assault_Tests {
         assertEquals("Ground Assault", row.name());
         assertEquals("You have 3 or more combat vehicles on table at once.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

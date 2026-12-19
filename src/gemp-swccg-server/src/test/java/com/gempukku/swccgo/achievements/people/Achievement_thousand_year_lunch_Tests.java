@@ -24,7 +24,7 @@ public class Achievement_thousand_year_lunch_Tests {
         assertEquals("Thousand-Year Lunch", row.name());
         assertEquals("Your character is eaten by an opponent's Sarlacc.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
     }
 

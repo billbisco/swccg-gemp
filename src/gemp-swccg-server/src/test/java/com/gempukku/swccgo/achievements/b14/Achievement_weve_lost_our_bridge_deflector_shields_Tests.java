@@ -75,7 +75,7 @@ public class Achievement_weve_lost_our_bridge_deflector_shields_Tests {
         assertEquals("We've Lost Our Bridge Deflector Shields", row.name());
         assertEquals("Your Executor is lost.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -31,7 +31,7 @@ public class Achievement_supply_lines_Tests {
         assertEquals("Supply Lines", row.name());
         assertEquals("You get cards with the game text of 2 different systems in one game (Carida, Rendili, Nal Hutta, Kirdo III or Tibrin).", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
         assertTrue(row.retired());
         assertFalse(AchievementCatalog.ids().contains(ID));

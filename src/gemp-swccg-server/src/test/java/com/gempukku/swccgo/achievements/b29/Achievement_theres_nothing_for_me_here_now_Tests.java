@@ -93,7 +93,7 @@ public class Achievement_theres_nothing_for_me_here_now_Tests {
         assertEquals("There's Nothing For Me Here Now", row.name());
         assertEquals("Your Luke takes part in a battle while he has the power bonus from your Owen Lars or Beru Lars lost during an opponent's turn.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
     }
 }

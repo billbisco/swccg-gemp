@@ -38,7 +38,7 @@ public class Achievement_wesa_gotta_grand_army_Tests {
         assertEquals("Wesa Gotta Grand Army", row.name());
         assertEquals("You have 4 or more Gungans on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

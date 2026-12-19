@@ -75,7 +75,7 @@ public class Achievement_abandon_ship_Tests {
         assertEquals("Abandon Ship", row.name());
         assertEquals("Your Star Destroyer is lost in a battle an opponent wins.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

@@ -40,7 +40,7 @@ public class Achievement_booma_Tests {
         assertEquals("Booma", row.name());
         assertEquals("Your Booma makes an opponent's character or vehicle lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

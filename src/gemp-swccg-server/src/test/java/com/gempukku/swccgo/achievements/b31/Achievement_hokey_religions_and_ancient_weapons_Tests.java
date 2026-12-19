@@ -90,7 +90,7 @@ public class Achievement_hokey_religions_and_ancient_weapons_Tests {
         assertEquals("Hokey Religions And Ancient Weapons", row.name());
         assertEquals("You win a battle in which 2 or more of your characters fire an Ewok Bow, Ewok Spear, Electropole (any), Gaderffii Stick, Gamorrean Ax or Vibro-Ax.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

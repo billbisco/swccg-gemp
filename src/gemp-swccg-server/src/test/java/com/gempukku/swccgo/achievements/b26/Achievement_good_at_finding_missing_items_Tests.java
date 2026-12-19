@@ -44,7 +44,7 @@ public class Achievement_good_at_finding_missing_items_Tests {
         assertEquals("Good At Finding Missing Items", row.name());
         assertEquals("Your Baragwin, Ugnaught or Yoxgit gets a weapon or device back from your Lost Pile.", row.description());
         assertEquals(1, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

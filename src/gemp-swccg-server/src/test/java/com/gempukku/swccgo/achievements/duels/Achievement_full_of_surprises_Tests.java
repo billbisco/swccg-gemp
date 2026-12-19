@@ -20,7 +20,7 @@ public class Achievement_full_of_surprises_Tests {
         assertEquals("Full of Surprises", row.name());
         assertEquals("You win an Epic Duel against Vader.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Duels and Lightsaber Combat", row.group());
+        assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
 

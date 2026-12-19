@@ -39,7 +39,7 @@ public class Achievement_an_entire_legion_Tests {
         assertEquals("An Entire Legion", row.name());
         assertEquals("You have 6 or more troopers on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

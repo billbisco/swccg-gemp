@@ -24,7 +24,7 @@ public class Achievement_interrogated_Tests {
         assertEquals("Interrogated", row.name());
         assertEquals("An opponent's Hypo makes you answer a question about your hand or lose 1 Force.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

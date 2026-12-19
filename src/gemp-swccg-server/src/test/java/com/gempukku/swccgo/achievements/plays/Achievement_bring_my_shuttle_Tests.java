@@ -22,7 +22,7 @@ public class Achievement_bring_my_shuttle_Tests {
         assertEquals("Bring My Shuttle", row.name());
         assertEquals("Your Dark Deal is canceled.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Dark Side", row.side());
     }
 

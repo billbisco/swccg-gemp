@@ -38,7 +38,7 @@ public class Achievement_truly_loyal_Tests {
         assertEquals("Truly Loyal", row.name());
         assertEquals("You win a battle in which your Ephant Mon and your Jabba both take part.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

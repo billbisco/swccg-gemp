@@ -43,7 +43,7 @@ public class Achievement_stay_in_attack_formation_Tests {
         assertEquals("Stay In Attack Formation", row.name());
         assertEquals("You win a battle in which your Vader (any version) pilots Vader's Custom TIE (any version); your Death Star Assault Squadron also counts.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Dark Side", row.side());
     }
     @Test

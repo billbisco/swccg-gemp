@@ -30,7 +30,7 @@ public class Achievement_i_feel_terrible_Tests {
         assertEquals("I Feel Terrible", row.name());
         assertEquals("You lose Force to an opponent's Interrogation Array or Aiiii! Aaa! Agggggggggg!.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Light Side", row.side());
     }
 

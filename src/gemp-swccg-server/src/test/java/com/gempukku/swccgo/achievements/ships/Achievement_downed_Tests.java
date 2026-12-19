@@ -23,7 +23,7 @@ public class Achievement_downed_Tests {
         assertEquals("Downed", row.name());
         assertEquals("Your vehicle is crashed.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

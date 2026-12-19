@@ -41,7 +41,7 @@ public class Achievement_utinni_Tests {
         assertEquals("Utinni!", row.name());
         assertEquals("You win a battle in which all your characters are Jawas.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

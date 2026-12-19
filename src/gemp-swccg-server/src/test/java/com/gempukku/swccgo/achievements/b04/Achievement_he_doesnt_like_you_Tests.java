@@ -38,7 +38,7 @@ public class Achievement_he_doesnt_like_you_Tests {
         assertEquals("He Doesn't Like You", row.name());
         assertEquals("You have Ponda Baba at the Audience Chamber and 2 or more other Aqualish on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Jabba's Palace", row.group());
         assertEquals("Dark Side", row.side());
     }
 

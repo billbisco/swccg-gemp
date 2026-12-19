@@ -23,7 +23,7 @@ public class Achievement_its_skywalker_Tests {
         assertEquals("It's Skywalker", row.name());
         assertEquals("You draw 3 race destiny in one podrace draw.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Generic", row.side());
     }
 

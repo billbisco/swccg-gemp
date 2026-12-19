@@ -75,7 +75,7 @@ public class Achievement_crossfire_Tests {
         assertEquals("Crossfire", row.name());
         assertEquals("Your Crossfire adds 5 to your total power in a battle.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Dark Side", row.side());
     }
 }

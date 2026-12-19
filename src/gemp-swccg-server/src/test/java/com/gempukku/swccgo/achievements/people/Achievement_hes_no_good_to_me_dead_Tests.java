@@ -24,7 +24,7 @@ public class Achievement_hes_no_good_to_me_dead_Tests {
         assertEquals("He's No Good to Me Dead", row.name());
         assertEquals("You freeze a character in carbonite.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 

@@ -66,7 +66,7 @@ public class Achievement_exsqueeze_me_Tests {
         assertEquals("Exsqueeze Me", row.name());
         assertEquals("You draw a Gungan for battle destiny and your Gungan General takes it into hand or your Captain Tarpals deploys it.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -24,7 +24,7 @@ public class Achievement_youve_never_won_a_race_Tests {
         assertEquals("You've Never Won A Race?", row.name());
         assertEquals("You win a Podrace as the light side.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Podracing & Sabacc", row.group());
         assertEquals("Light Side", row.side());
     }
 

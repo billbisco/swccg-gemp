@@ -30,7 +30,7 @@ public class Achievement_wookiee_strangle_Tests {
         assertEquals("Wookiee Strangle", row.name());
         assertEquals("Your Wookiee Strangle loses an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 

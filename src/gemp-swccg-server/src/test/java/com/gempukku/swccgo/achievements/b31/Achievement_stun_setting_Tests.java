@@ -58,7 +58,7 @@ public class Achievement_stun_setting_Tests {
         assertEquals("Stun Setting", row.name());
         assertEquals("Your Mos Eisley Blaster, Electropole, Jar Jar's Electropole, Captain Tarpals' Electropole, Ewok Spear, Amidala's Blaster or IG-88's Neural Inhibitor succeeds against an opponent's character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Generic", row.side());
     }
 

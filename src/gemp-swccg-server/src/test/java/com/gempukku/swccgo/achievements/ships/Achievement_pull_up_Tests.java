@@ -22,7 +22,7 @@ public class Achievement_pull_up_Tests {
         assertEquals("Pull Up", row.name());
         assertEquals("Your starfighter is lost in the trench during an Attack Run.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Starfighters", row.group());
         assertEquals("Generic", row.side());
     }
 

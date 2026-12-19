@@ -46,7 +46,7 @@ public class Achievement_cantina_regular_Tests {
         assertEquals("Cantina Regular", row.name());
         assertEquals("Your Rachalt Hyst makes an Interrupt an opponent drew for destiny lost.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 

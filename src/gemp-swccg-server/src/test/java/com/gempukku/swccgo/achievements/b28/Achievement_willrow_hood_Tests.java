@@ -43,7 +43,7 @@ public class Achievement_willrow_hood_Tests {
         assertEquals("Willrow Hood", row.name());
         assertEquals("You Force drain at a Bespin cloud sector while your Tibanna Gas Miner is at a Cloud City site.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

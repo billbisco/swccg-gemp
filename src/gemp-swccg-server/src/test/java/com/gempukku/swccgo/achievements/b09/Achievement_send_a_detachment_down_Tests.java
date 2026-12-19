@@ -38,7 +38,7 @@ public class Achievement_send_a_detachment_down_Tests {
         assertEquals("Send A Detachment Down", row.name());
         assertEquals("You win a battle at a site with 5 or more of your troopers.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Battle", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -84,7 +84,7 @@ public class Achievement_close_up_formation_Tests {
         assertEquals("Close Up Formation", row.name());
         assertEquals("You win a battle at a system or sector in which 6 or more of your starships participate.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

@@ -24,7 +24,7 @@ public class Achievement_guards_of_the_senate_Tests {
         assertEquals("Guards Of The Senate", row.name());
         assertEquals("You are in a senate majority while 2 or more of your Coruscant Guards are at Galactic Senate.", row.description());
         assertEquals(3, row.points());
-        assertEquals("People", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 

@@ -31,7 +31,7 @@ public class Achievement_new_hand_Tests {
         assertEquals("New Hand", row.name());
         assertEquals("Your Bionic Hand deploys on your Disarmed character.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Weapons & Devices", row.group());
         assertEquals("Light Side", row.side());
     }
 

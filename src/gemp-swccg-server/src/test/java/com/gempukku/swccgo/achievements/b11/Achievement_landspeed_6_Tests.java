@@ -32,7 +32,7 @@ public class Achievement_landspeed_6_Tests {
         assertEquals("Landspeed 6", row.name());
         assertEquals("You have a vehicle with landspeed 6 or more.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Reach", row.group());
+        assertEquals("Vehicles", row.group());
         assertEquals("Generic", row.side());
     }
 

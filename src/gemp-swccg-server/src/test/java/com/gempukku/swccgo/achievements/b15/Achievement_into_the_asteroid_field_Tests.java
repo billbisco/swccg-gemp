@@ -52,7 +52,7 @@ public class Achievement_into_the_asteroid_field_Tests {
         assertEquals("Into The Asteroid Field", row.name());
         assertEquals("Your Asteroid Sanctuary makes an opponent lose 2 or more Force at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Light Side", row.side());
     }
 }

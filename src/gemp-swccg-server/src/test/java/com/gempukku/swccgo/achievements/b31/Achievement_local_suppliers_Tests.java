@@ -23,7 +23,7 @@ public class Achievement_local_suppliers_Tests {
         assertEquals("Local Suppliers", row.name());
         assertEquals("You get a card with the game text of Carida, Rendili, Nal Hutta or Kirdo III.", row.description());
         assertEquals(1, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 

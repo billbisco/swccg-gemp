@@ -129,7 +129,7 @@ public class Achievement_three_from_above_Tests {
         assertEquals("Three From Above", row.name());
         assertEquals("Your starship weapons hit 3 or more starships in one battle.", row.description());
         assertEquals(5, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Capital Ships & Space", row.group());
         assertEquals("Generic", row.side());
     }
 }

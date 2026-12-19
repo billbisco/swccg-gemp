@@ -42,7 +42,7 @@ public class Achievement_its_not_wise_to_upset_a_wookiee_Tests {
         assertEquals("It's Not Wise To Upset A Wookiee", row.name());
         assertEquals("You forfeit a card directly from your hand with Mantellian Savrip.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Plays", row.group());
+        assertEquals("Interrupts & Effects", row.group());
         assertEquals("Light Side", row.side());
     }
 

@@ -100,7 +100,7 @@ public class Achievement_direct_control_Tests {
         assertEquals("Direct Control", row.name());
         assertEquals("You control 3 or more battleground systems at once.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Ships and places", row.group());
+        assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
     }
 }
