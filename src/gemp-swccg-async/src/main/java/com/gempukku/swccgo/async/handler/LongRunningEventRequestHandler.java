@@ -664,8 +664,11 @@ public class LongRunningEventRequestHandler extends SwccgoServerRequestHandler i
             return "";
         try {
             com.gempukku.swccgo.game.SwccgFormat format = _formats == null ? null : _formats.getFormat(code);
-            if (format != null && format.getName() != null && !format.getName().isBlank())
-                return format.getName();
+            if (format != null && format.getName() != null && !format.getName().isBlank()) {
+                // League formats are all "Premiere to X": the league pages name them by X.
+                String name = format.getName().trim();
+                return name.startsWith("Premiere - ") ? name.substring("Premiere - ".length()) : name;
+            }
         } catch (RuntimeException ignored) {
             // Fall back to the code.
         }
