@@ -2,23 +2,23 @@
   {
     "id": "lapti-nek",
     "name": "Lapti Nek",
-    "description": "You have 3 or more musicians at the same site.",
-    "points": 3,
+    "description": "You have 3 or more musicians on table.",
+    "points": 1,
     "group": "Professions & Droids",
     "side": "Generic"
   },
   {
     "id": "jedi-rocks",
     "name": "Jedi Rocks",
-    "description": "You have Max Rebo or Greeata and 4 or more other musicians at the Audience Chamber.",
-    "points": 5,
-    "group": "Jabba's Palace",
+    "description": "You have 5 or more musicians on table.",
+    "points": 3,
+    "group": "Professions & Droids",
     "side": "Generic"
   },
   {
     "id": "mad-about-me",
     "name": "Mad About Me",
-    "description": "You have 3 or more Bith at the same site.",
+    "description": "You have 3 or more Bith on table.",
     "points": 3,
     "group": "Species",
     "side": "Generic"
@@ -91,7 +91,7 @@
   {
     "id": "part-of-the-tribe",
     "name": "Part Of The Tribe",
-    "description": "You have 4 or more Ewoks on Endor.",
+    "description": "You have 3 or more Ewoks on table.",
     "points": 3,
     "group": "Species",
     "side": "Light Side"
@@ -123,7 +123,7 @@
   {
     "id": "wesa-gotta-grand-army",
     "name": "Wesa Gotta Grand Army",
-    "description": "You have 4 or more Gungans on table.",
+    "description": "You have 3 or more Gungans on table.",
     "points": 3,
     "group": "Species",
     "side": "Light Side"

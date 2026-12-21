@@ -10,11 +10,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * The Success Of Bossk (the-success-of-bossk), People, 3 points, Dark Side.
- * Catalog wording: "You have Bossk at the Audience Chamber and 2 or more other Trandoshans on table."
+ * The Success Of Bossk (the-success-of-bossk), Species, 3 points, Dark Side.
+ * Catalog wording: "You have 3 or more Trandoshans on table."
  * <p>
- * Bossk (Dagobah) waits at Jabba's Palace: Audience Chamber with one Trandoshan (Jabba's Palace); the second Trandoshan is deployed to
- * Tatooine: Marketplace ("on table" means anywhere). Trandoshans are power and forfeit +1 while Bossk is at the Audience Chamber.
+ * Changed by Bill 21 Dec 2026: any 3 Trandoshans anywhere on table, Bossk counting as one (was Bossk at the Audience
+ * Chamber and 2 other Trandoshans). Section Species (no named card or site needed any more).
+ * Bossk (Dagobah) and Trandoshans (Jabba's Palace) at Tatooine: Marketplace; none needs the Audience Chamber.
  */
 public class Achievement_the_success_of_bossk_Tests {
     private static final String ID = "the-success-of-bossk";
@@ -26,6 +27,7 @@ public class Achievement_the_success_of_bossk_Tests {
                     put("leader", "4_092");     // Bossk (Dagobah)
                     put("member1", "6_126");    // Trandoshan (Jabba's Palace)
                     put("member2", "6_126");
+                    put("member3", "6_126");
                     put("wrong", "1_194");      // Stormtrooper: not a Trandoshan
                 }});
     }
@@ -35,53 +37,52 @@ public class Achievement_the_success_of_bossk_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Success Of Bossk", row.name());
-        assertEquals("You have Bossk at the Audience Chamber and 2 or more other Trandoshans on table.", row.description());
+        assertEquals("You have 3 or more Trandoshans on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Jabba's Palace", row.group());
+        assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 
     @Test
-    public void SecondTrandoshanDeployedWhileBosskIsAtTheAudienceChamberEarnsItForDarkOnly() {
+    public void ThirdTrandoshanDeployedWithBosskAwayFromTheAudienceChamberEarnsItForDarkOnly() {
         var scn = table();
-        var chamber = B03Table.chamber(scn);
+        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(chamber, scn.GetDSCard("leader"), scn.GetDSCard("member1"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("leader"), scn.GetDSCard("member1"));
         awards.AssertNobodyEarned(ID);
 
-        // Trandoshan deploys for 3: Bossk at the Audience Chamber, 2 other Trandoshans on table.
-        B03Table.darkDeploys(scn, scn.GetDSCard("member2"), B03Table.marketplace(scn), 3);
+        // Trandoshan deploys for 3: Bossk and 2 Trandoshans on table, none at the Audience Chamber.
+        B03Table.darkDeploys(scn, scn.GetDSCard("member2"), marketplace, 3);
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void BosskAtAnotherSiteDoesNotEarnIt() {
+    public void ThreeTrandoshansWithoutBosskEarnItForDarkOnly() {
         var scn = table();
-        var chamber = B03Table.chamber(scn);
+        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        // Bossk is at Tatooine: Marketplace, not the Audience Chamber.
-        scn.MoveCardsToLocation(B03Table.marketplace(scn), scn.GetDSCard("leader"));
-        scn.MoveCardsToLocation(chamber, scn.GetDSCard("member1"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("member1"), scn.GetDSCard("member2"));
 
-        B03Table.darkDeploys(scn, scn.GetDSCard("member2"), chamber, 3);
+        B03Table.darkDeploys(scn, scn.GetDSCard("member3"), marketplace, 3);
 
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void OneTrandoshanAndAStormtrooperDoNotEarnIt() {
+    public void BosskOneTrandoshanAndAStormtrooperDoNotEarnIt() {
         var scn = table();
-        var chamber = B03Table.chamber(scn);
+        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(chamber, scn.GetDSCard("leader"), scn.GetDSCard("member1"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("leader"), scn.GetDSCard("member1"));
 
-        // Stormtrooper deploys for 1: Bossk has only 1 other Trandoshan with them.
-        B03Table.darkDeploys(scn, scn.GetDSCard("wrong"), B03Table.marketplace(scn), 1);
+        // Stormtrooper deploys for 1: only 2 Trandoshans on table (Bossk and one other).
+        B03Table.darkDeploys(scn, scn.GetDSCard("wrong"), marketplace, 1);
 
         awards.AssertNobodyEarned(ID);
     }

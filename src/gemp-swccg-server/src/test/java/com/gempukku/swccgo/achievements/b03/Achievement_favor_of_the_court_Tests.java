@@ -10,13 +10,13 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Favor Of The Court (favor-of-the-court), People, 5 points, Generic.
- * Catalog wording: "You have 3 or more different leaders at the Audience Chamber whose game text there boosts a group
- * (such as Kabe, Momaw Nadon or Ponda Baba), each with 1 or more other characters of its group on table."
+ * Favor Of The Court (favor-of-the-court), Jabba's Palace, 3 points, Generic.
+ * Catalog wording: "You have 6 or more of your characters at the Audience Chamber."
  * <p>
- * Light: Kabe with a Chadra-Fan, Momaw Nadon with an Ithorian, and Droopy McCool, whose Kitonak is deployed last.
- * Dark: Myo with an Abyssin, Ephant Mon with a Chevin, and Bossk, whose Trandoshan is deployed last. The leaders stand at
- * Jabba's Palace: Audience Chamber; their group members wait at Tatooine: Marketplace ("on table" means anywhere).
+ * Changed by Bill 21 Dec 2026: any 6 of your characters at the Audience Chamber (was 3 different group-boosting
+ * leaders there, each with 1 of its group on table; some representatives aren't leaders), 3 points (was 5).
+ * Light: 5 Rebel Troopers wait at Jabba's Palace: Audience Chamber; a 6th is deployed. Dark: 5 Stormtroopers wait
+ * there; a 6th is deployed.
  */
 public class Achievement_favor_of_the_court_Tests {
     private static final String ID = "favor-of-the-court";
@@ -24,21 +24,20 @@ public class Achievement_favor_of_the_court_Tests {
     private static VirtualTableScenario table() {
         return B03Table.open(
                 new HashMap<>() {{
-                    put("kabe", "1_014");       // Kabe (Premiere): Chadra-Fans
-                    put("chadrafan", "6_009");
-                    put("momaw", "1_020");      // Momaw Nadon (Premiere): Ithorians
-                    put("ithorian", "6_020");
-                    put("droopy", "6_011");     // Droopy McCool (Jabba's Palace): Kitonaks
-                    put("kitonak", "6_023");
-                    put("rebel", "1_028");      // Rebel Trooper: in no leader's group
+                    put("rebel1", "1_028");     // Rebel Trooper
+                    put("rebel2", "1_028");
+                    put("rebel3", "1_028");
+                    put("rebel4", "1_028");
+                    put("rebel5", "1_028");
+                    put("rebel6", "1_028");
                 }},
                 new HashMap<>() {{
-                    put("myo", "1_189");        // Myo (Premiere): Abyssins
-                    put("abyssin", "6_091");
-                    put("ephant", "6_101");     // Ephant Mon (Jabba's Palace): Chevins
-                    put("chevin", "6_099");
-                    put("bossk", "4_092");      // Bossk (Dagobah): Trandoshans
-                    put("trandoshan", "6_126");
+                    put("trooper1", "1_194");   // Stormtrooper
+                    put("trooper2", "1_194");
+                    put("trooper3", "1_194");
+                    put("trooper4", "1_194");
+                    put("trooper5", "1_194");
+                    put("trooper6", "1_194");
                 }});
     }
 
@@ -47,75 +46,72 @@ public class Achievement_favor_of_the_court_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Favor Of The Court", row.name());
-        assertEquals("You have 3 or more different leaders at the Audience Chamber whose game text there boosts a group (such as Kabe, Momaw Nadon or Ponda Baba), each with 1 or more other characters of its group on table.", row.description());
-        assertEquals(5, row.points());
+        assertEquals("You have 6 or more of your characters at the Audience Chamber.", row.description());
+        assertEquals(3, row.points());
         assertEquals("Jabba's Palace", row.group());
         assertEquals("Generic", row.side());
     }
 
     @Test
-    public void KitonakDeployedForTheThirdLightLeaderEarnsItForLightOnly() {
+    public void SixthLightCharacterDeployedToTheAudienceChamberEarnsItForLightOnly() {
         var scn = table();
         var chamber = B03Table.chamber(scn);
-        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(chamber, scn.GetLSCard("kabe"), scn.GetLSCard("momaw"), scn.GetLSCard("droopy"));
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("chadrafan"), scn.GetLSCard("ithorian"));
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("rebel1"), scn.GetLSCard("rebel2"), scn.GetLSCard("rebel3"),
+                scn.GetLSCard("rebel4"), scn.GetLSCard("rebel5"));
         awards.AssertNobodyEarned(ID);
 
-        // Kitonak deploys for 2: Kabe, Momaw Nadon and Droopy McCool each have 1 of their group on table.
-        B03Table.lightDeploys(scn, scn.GetLSCard("kitonak"), marketplace, 2);
+        // Rebel Trooper deploys for 1: 6 of Light's characters at the Audience Chamber.
+        B03Table.lightDeploys(scn, scn.GetLSCard("rebel6"), chamber, 1);
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
     }
 
     @Test
-    public void TrandoshanDeployedForTheThirdDarkLeaderEarnsItForDarkOnly() {
+    public void SixthDarkCharacterDeployedToTheAudienceChamberEarnsItForDarkOnly() {
         var scn = table();
         var chamber = B03Table.chamber(scn);
-        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(chamber, scn.GetDSCard("myo"), scn.GetDSCard("ephant"), scn.GetDSCard("bossk"));
-        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("abyssin"), scn.GetDSCard("chevin"));
+        scn.MoveCardsToLocation(chamber, scn.GetDSCard("trooper1"), scn.GetDSCard("trooper2"), scn.GetDSCard("trooper3"),
+                scn.GetDSCard("trooper4"), scn.GetDSCard("trooper5"));
 
-        // Trandoshan deploys for 3: Myo, Ephant Mon and Bossk each have 1 of their group on table.
-        B03Table.darkDeploys(scn, scn.GetDSCard("trandoshan"), marketplace, 3);
+        // Stormtrooper deploys for 1: 6 of Dark's characters at the Audience Chamber.
+        B03Table.darkDeploys(scn, scn.GetDSCard("trooper6"), chamber, 1);
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void TheThirdLeaderAtAnotherSiteDoesNotEarnIt() {
+    public void SixthCharacterDeployedToAnotherSiteDoesNotEarnIt() {
         var scn = table();
         var chamber = B03Table.chamber(scn);
-        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        // Droopy McCool is at Tatooine: Marketplace, not the Audience Chamber: only 2 leaders there.
-        scn.MoveCardsToLocation(chamber, scn.GetLSCard("kabe"), scn.GetLSCard("momaw"));
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("droopy"), scn.GetLSCard("chadrafan"), scn.GetLSCard("ithorian"));
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("rebel1"), scn.GetLSCard("rebel2"), scn.GetLSCard("rebel3"),
+                scn.GetLSCard("rebel4"), scn.GetLSCard("rebel5"));
 
-        B03Table.lightDeploys(scn, scn.GetLSCard("kitonak"), marketplace, 2);
+        // The 6th Rebel Trooper goes to Tatooine: Marketplace: still 5 at the Audience Chamber.
+        B03Table.lightDeploys(scn, scn.GetLSCard("rebel6"), B03Table.marketplace(scn), 1);
 
         awards.AssertNobodyEarned(ID);
     }
 
     @Test
-    public void ThreeLeadersWithOneOfThemAloneDoNotEarnIt() {
+    public void FiveCharactersAndAnOpponentsCharacterAtTheAudienceChamberDoNotEarnIt() {
         var scn = table();
         var chamber = B03Table.chamber(scn);
-        var marketplace = B03Table.marketplace(scn);
         B03Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(chamber, scn.GetLSCard("kabe"), scn.GetLSCard("momaw"), scn.GetLSCard("droopy"));
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("chadrafan"), scn.GetLSCard("ithorian"));
+        // 4 Rebel Troopers and a Stormtrooper already there.
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("rebel1"), scn.GetLSCard("rebel2"), scn.GetLSCard("rebel3"),
+                scn.GetLSCard("rebel4"), scn.GetDSCard("trooper1"));
 
-        // Rebel Trooper deploys for 1: Droopy McCool still has no other Kitonak on table.
-        B03Table.lightDeploys(scn, scn.GetLSCard("rebel"), marketplace, 1);
+        // The 5th Rebel Trooper: 6 characters there, but only 5 of them Light's.
+        B03Table.lightDeploys(scn, scn.GetLSCard("rebel5"), chamber, 1);
 
         awards.AssertNobodyEarned(ID);
     }

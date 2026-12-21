@@ -11,9 +11,9 @@ finishes a move, and only for that card's owner.
 
 | Id | Name | Points | Side | How it is detected | Tests |
 |---|---|---|---|---|---|
-| lapti-nek | Lapti Nek | 3 | Generic | Board check: 3 or more of your active musician characters at one site. | 4: catalog; Light (Kitonaks) and Dark (Tech Mo'r, Lyn Me, Rappertunie) deploy the 3rd; near miss: 2 musicians + opponent's musician + a Rebel Trooper |
-| jedi-rocks | Jedi Rocks | 5 | Generic | Board check: at a Jabba's Palace: Audience Chamber, 5 or more of your musicians, one of them Max Rebo or Greeata. | 6: catalog; Light (Max Rebo) and Dark (Greeata); near misses: Max + 3 others, 5 musicians without a leader, the same band at another site |
-| mad-about-me | Mad About Me | 3 | Generic | Board check: 3 or more of your Bith at one site. | 4: catalog; Light (Figrin, Doikk, Nalan) and Dark (Tech Mo'r, Lirin Car'n, Barquin); near miss: 2 Bith + a Kitonak |
+| lapti-nek | Lapti Nek | 1 | Generic | Board check: 3 or more of your active musician characters on table. | 4: catalog; Light (Kitonaks at two sites) and Dark (Tech Mo'r, Lyn Me, Rappertunie at two sites) deploy the 3rd; near miss: 2 musicians + opponent's musician + a Rebel Trooper |
+| jedi-rocks | Jedi Rocks | 3 | Generic | Board check: 5 or more of your active musician characters on table. | 4: catalog; Light (5th musician, no band leader, at two sites) and Dark (Rappertunie the 5th); near miss: 4 musicians + a Rebel Trooper |
+| mad-about-me | Mad About Me | 3 | Generic | Board check: 3 or more of your Bith on table. | 4: catalog; Light (Figrin, Doikk at two sites, Nalan) and Dark (Tech Mo'r, Lirin Car'n, Barquin); near miss: 2 Bith + a Kitonak |
 | the-modal-nodes | The Modal Nodes | 3 | Generic | New card fact `wager-win-by` (Figrin D'an / Barquin D'an, only when the wagering player wins) + count of other Bith (any owner) at that card's site, 2 or more. | 5: catalog; Figrin wins with 2 other Bith (Light); Barquin wins with 2 other Bith (Dark); near misses: only 1 other Bith, Figrin's wager won by Dark |
 | cantina-band | Cantina Band | 5 | Generic | `BattleEndedResult`: winner's participating characters (at least 1) are all musicians. | 4: catalog; Light Kitonaks win; Dark Rappertunie + Tech Mo'r win; near miss: Kitonak + Rebel Trooper win |
 | galactic-dance | Galactic Dance | 3 | Generic | New card fact `drain-canceled-by` (the card whose game text let the Interrupt cancel the drain) = your Max Rebo or Sy Snootles. | 4: catalog; Max Rebo's Bith Shuffle cancels Dark's drain (Light); Sy Snootles' Ommni Box cancels Light's drain (Dark); near miss: Bith Shuffle played only to shuffle |
@@ -22,11 +22,11 @@ finishes a move, and only for that card's owner.
 | not-on-the-guest-list | Not On The Guest List | 3 | Generic | New card fact `bouncer` in Nizuc Bek and Neb Dulo, sent once the target has moved away or been lost. | 5: catalog; Nizuc: target lost, target moves away (Dark); Neb Dulo: target lost (Light); near miss: Nizuc's trigger passed |
 | we-dont-serve-their-kind-here | We Don't Serve Their Kind Here | 3 | Dark Side | `LostCardFromTableResult` whose source card is Wuher; lost card is an opponent's weapon or droid. | 3: catalog; Wuher loses Light's CZ-3 (and Dark's R1-G4); near miss: only Dark's own R1-G4 |
 | last-call | Last Call | 1 | Light Side | Same result, credited to the lost card's owner (inverse of We Don't Serve Their Kind Here). | 3: catalog; CZ-3 lost to Wuher; near miss: only Dark's own droid lost |
-| part-of-the-tribe | Part Of The Tribe | 3 | Light Side | Board check: 4 or more of your Ewoks at Endor locations. | 3: catalog; 4th Ewok Spearman deployed at Endor: Dense Forest; near miss: 3 Ewoks + Rebel Trooper |
+| part-of-the-tribe | Part Of The Tribe | 3 | Light Side | Board check: 3 or more of your Ewoks on table. | 3: catalog; 3rd Ewok Spearman deployed at Endor: Dense Forest with one Ewok off Endor; near miss: 2 Ewoks + Rebel Trooper |
 | yub-nub | Yub Nub | 3 | Light Side | `BattleEndedResult`: winner's participating characters (at least 1) are all Ewoks. | 3: catalog; 2 Spearmen win; near miss: Spearman + Rebel Trooper win |
 | not-bad-for-a-little-furball | Not Bad For A Little Furball | 3 | Light Side | `VehicleCrashedResult.getCrashedByCard()` or `LostCardFromTableResult.getSourceCard()` is Ewok Log Jam, Ewok And Roll or Ewok Catapult; the vehicle is an opponent's. | 4: catalog; Ewok And Roll crashes Tempest Scout 3; Ewok Log Jam loses it; near miss: Ewok And Roll destiny too low |
 | short-help-is-better-than-no-help | Short Help Is Better Than No Help | 3 | Light Side | New card fact `ewok-rescue` in Ewok Rescue: after a captive is released, or after the Ewok moves to the battle as a 'react'. | 4: catalog; release; 'react' move; near miss: release destiny too low |
-| wesa-gotta-grand-army | Wesa Gotta Grand Army | 3 | Light Side | Board check: 4 or more of your Gungans on table. | 3: catalog; 4th Gungan Warrior deployed; near miss: 3 Gungans + Rebel Trooper |
+| wesa-gotta-grand-army | Wesa Gotta Grand Army | 3 | Light Side | Board check: 3 or more of your Gungans on table. | 3: catalog; 3rd Gungan Warrior deployed; near miss: 2 Gungans + Rebel Trooper |
 | gungans-no-dien-without-a-fight | Gungans No Die'n Without A Fight | 3 | Light Side | `BattleEndedResult`: winner's participating characters (at least 1) are all Gungans. | 3: catalog; 2 Gungan Warriors win; near miss: Gungan + Rebel Trooper win |
 | exsqueeze-me | Exsqueeze Me | 3 | Light Side | New card fact `gungan-destiny` in Gungan General (card reached hand) and Captain Tarpals (card deployed). | 4: catalog; General takes the Gungan Warrior destiny into hand; Tarpals deploys it; near miss: a Rebel Trooper drawn |
 | energy-shield | Energy Shield | 3 | Light Side | Board check: your Fambaa with 2 or more characters aboard at the site of your Gungan Energy Shield. | 3: catalog; shield deployed where the Fambaa carries 2 Gungan Warriors; near miss: 1 rider |
@@ -48,6 +48,13 @@ Total: 19 rows (18 achiever rows + 1 inverse row), 72 tests.
 None.
 
 ## Notes for Bill
+
+- Changed by Bill 21 Dec 2026: Lapti Nek is "You have 3 or more musicians on table." (was 3 at the same site; 1 point,
+  was 3), Jedi Rocks is "You have 5 or more musicians on table." (no Max Rebo / Greeata or Audience Chamber needed;
+  3 points, was 5; section Professions & Droids, was Jabba's Palace, as it no longer needs the Audience Chamber), so
+  the musician ladder is 1 / 3. Mad About Me is "You have 3 or more Bith on table." (was at the same site), Part Of
+  The Tribe "You have 3 or more Ewoks on table." (was 4 on Endor), Wesa Gotta Grand Army "You have 3 or more Gungans on
+  table." (was 4).
 
 - **Cantina Band, Yub Nub, Gungans No Die'n Without A Fight**: built as worded ("all your characters are ..."), which a
   single musician / Ewok / Gungan winning a battle alone also meets. The proposal's "How GEMP sees it" note for Cantina

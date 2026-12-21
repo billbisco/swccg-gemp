@@ -10,10 +10,11 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Wesa Gotta Grand Army (wesa-gotta-grand-army), People, 3 points, Light Side.
- * Catalog wording: "You have 4 or more Gungans on table."
+ * Wesa Gotta Grand Army (wesa-gotta-grand-army), Species, 3 points, Light Side.
+ * Catalog wording: "You have 3 or more Gungans on table."
  * <p>
- * Three Gungan Warriors are on table (two at Cloud City: Chasm Walkway, one at Tatooine: Marketplace); the fourth is
+ * Changed by Bill 21 Dec 2026: 3 Gungans (was 4).
+ * Two Gungan Warriors are on table (one at Cloud City: Chasm Walkway, one at Tatooine: Marketplace); the third is
  * deployed to the Walkway.
  */
 public class Achievement_wesa_gotta_grand_army_Tests {
@@ -25,7 +26,6 @@ public class Achievement_wesa_gotta_grand_army_Tests {
                     put("warrior1", "12_007");
                     put("warrior2", "12_007");
                     put("warrior3", "12_007");
-                    put("warrior4", "12_007");
                     put("rebel", "1_028");
                 }},
                 new HashMap<>());
@@ -36,35 +36,36 @@ public class Achievement_wesa_gotta_grand_army_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Wesa Gotta Grand Army", row.name());
-        assertEquals("You have 4 or more Gungans on table.", row.description());
+        assertEquals("You have 3 or more Gungans on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 
     @Test
-    public void FourthGunganDeployedEarnsItForLightOnly() {
+    public void ThirdGunganDeployedEarnsItForLightOnly() {
         var scn = table();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("warrior1"), scn.GetLSCard("warrior2"));
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("warrior3"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("warrior1"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("warrior2"));
+        awards.AssertNobodyEarned(ID);
 
         // Gungan Warrior deploys for 2.
-        B01Table.lightDeploys(scn, scn.GetLSCard("warrior4"), site, 2);
+        B01Table.lightDeploys(scn, scn.GetLSCard("warrior3"), site, 2);
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
     }
 
     @Test
-    public void ThreeGungansAndARebelTrooperDoNotEarnIt() {
+    public void TwoGungansAndARebelTrooperDoNotEarnIt() {
         var scn = table();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("warrior1"), scn.GetLSCard("warrior2"), scn.GetLSCard("warrior3"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("warrior1"), scn.GetLSCard("warrior2"));
 
         B01Table.lightDeploys(scn, scn.GetLSCard("rebel"), site, 1);
 
