@@ -204,7 +204,7 @@ public final class ShipsGroupAwards {
         return awards;
     }
 
-    /** The player deployed a droid to a starship. */
+    /** The player deployed a droid to a starship or vehicle. */
     public static List<EarnedAchievement> aboard(String player) {
         List<EarnedAchievement> awards = new ArrayList<>();
         if (player != null)

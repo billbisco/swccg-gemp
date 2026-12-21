@@ -49,3 +49,5 @@ That's 13 achievements to build (4c is done). A mirror gets its own file with it
 5. **Death Star.** The Death Star is blown away only by [Attack Run](https://swccg.com/wiki/Attack_Run). The Death
    Star II has its own achievements and is blown away only by
    [That Thing's Operational](https://swccg.com/wiki/That_Thing%27s_Operational). It stays out of Great Shot, Kid.
+
+Changed by Bill 21 Dec: `noooooooooooo` is now "Your Luke is crossed to the Dark Side." (any crossing, not only an Epic Duel). Take Your Father's Place crosses Luke when he wins its Luke/Vader duel and the destiny (+3 per card on Insignificant Rebellion) is more than 12; that also totally depletes Light's Life Force and ends the game in the same action. The watcher hears the crossing before the depletion, so the earn is stored and the in-game notice is sent while the game is still running (test: `AssertEarnedBeforeGameEnded`). The same holds for I Can Save Him crossing Vader (You Were Right, Tell Your Sister): tests now play that game to its end. `it-is-your-destiny` keeps its Epic Duel wording, so the Take Your Father's Place crossing does not earn it.

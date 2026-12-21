@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Three Down (three-down), Plays group, 3 points.
- * Catalog wording: "You have 3 face-down cards on characters and sites at the same time."
+ * Catalog wording: "You have 3 or more face-down cards on characters and/or sites at once."
  * <p>
  * Hem Dazon takes one card face down in each of Dark's deploy phases (see {@link ThreeDown}). Counts are at least:
  * the third card reports it.
@@ -21,7 +21,7 @@ public class Achievement_three_down_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Three Down", row.name());
-        assertEquals("You have 3 face-down cards on characters and sites at the same time.", row.description());
+        assertEquals("You have 3 or more face-down cards on characters and/or sites at once.", row.description());
         assertEquals(3, row.points());
         assertEquals("Interrupts & Effects", row.group());
         assertEquals("Generic", row.side());

@@ -102,8 +102,6 @@ public final class BattleAchievementWatcher implements AchievementListener {
     private final Map<String, Integer> _grabs = new HashMap<String, Integer>();
     /** Force drains canceled this game, per player. */
     private final Map<String, Integer> _drainsCanceled = new HashMap<String, Integer>();
-    /** player + turn + card -> systems that character has been at during the turn. */
-    private final Map<String, Set<String>> _systems = new HashMap<String, Set<String>>();
     /** Reach awards already given this game, so a later result does not record them again. */
     private final Set<String> _reachGiven = new HashSet<String>();
 
@@ -232,8 +230,6 @@ public final class BattleAchievementWatcher implements AchievementListener {
             onStacked(game, format, stacked);
         else if (result instanceof RetargetedEffectResult retargeted && retargeted.getEffectRetargeted() != null)
             give(PlaysGroupAwards.retarget(retargeted.getPerformingPlayerId(), retargeted.getEffectRetargeted().getOwner()));
-        if (result instanceof MovedResult visited && visited.isMoveComplete())
-            onTourist(game, visited);
         if (result instanceof TrampleDestinySuccessfulResult trample)
             onTrample(game, trample);
         noteReach(game);
@@ -627,11 +623,55 @@ public final class BattleAchievementWatcher implements AchievementListener {
         String causer = source.getOwner();
         String owner = lost.getCard().getOwner();
         // A combo card counts as the half each award is about (e.g. Wookiee Strangle & We'll Find Han).
-        give(PeopleMoreAwards.choke(causer, owner, source.getTitle()));
+        give(PeopleMoreAwards.choke(vaderChoker(game, lost), owner));
         give(PeopleMoreAwards.strangle(causer, owner, AchievementTitles.titleFor(source, PeopleMoreAwards.WOOKIEE_STRANGLE)));
         if (FormatLadder.allows(format, FormatLadder.DEATH_STAR_II))
             give(PeopleMoreAwards.lightningLost(causer, owner, AchievementTitles.titleFor(source, PeopleMoreAwards.FORCE_LIGHTNING)));
         give(IconicAwards.strangleEscort(format, causer, owner, AchievementTitles.titleFor(source, IconicAwards.STRANGLE_CARD)));
+    }
+
+    /**
+     * The owner of the Vader who just choked this lost character, or null when it was not a Vader choke.
+     * A choke is: a Vader card's own choke text (Darth Vader, Dark Lord Of The Sith; the Premiere Introductory Two
+     * Player Game Vader, who chokes one of his own Imperials), a card on Vader whose text chokes, Physical Choke with
+     * that player's Vader present, or Apology Accepted / You Have Failed Me For The Last Time, which make Vader's
+     * owner lose one of his own characters, while that player has a Vader on table.
+     */
+    private static String vaderChoker(SwccgGame game, LostCardFromTableResult lost) {
+        PhysicalCard source = lost.getSourceCard();
+        if (chokeText(source)) {
+            if (Filters.Vader.accepts(game, source))
+                return source.getOwner();
+            PhysicalCard on = source.getAttachedTo();
+            if (on != null && Filters.Vader.accepts(game, on))
+                return on.getOwner();
+        }
+        if (AchievementTitles.hasTitle(source, Title.Physical_Choke)) {
+            Collection<PhysicalCard> with = lost.getWasPresentWith();
+            if (with != null) {
+                for (PhysicalCard card : with) {
+                    if (card != null && source.getOwner() != null && source.getOwner().equals(card.getOwner())
+                            && Filters.Vader.accepts(game, card))
+                        return card.getOwner();
+                }
+            }
+            return null;
+        }
+        if (AchievementTitles.hasTitle(source, Title.Apology_Accepted)
+                || AchievementTitles.hasTitle(source, PeopleMoreAwards.FAILED_ME)) {
+            String victimOwner = lost.getCard().getOwner();
+            if (victimOwner != null
+                    && Filters.findFirstActive(game, null, Filters.and(Filters.Vader, Filters.owner(victimOwner))) != null)
+                return victimOwner;
+        }
+        return null;
+    }
+
+    private static boolean chokeText(PhysicalCard card) {
+        if (card == null || card.getBlueprint() == null)
+            return false;
+        String text = card.getBlueprint().getGameText();
+        return text != null && text.toLowerCase().contains("choke");
     }
 
     private void onIconicLoss(SwccgGame game, String format, LostCardFromTableResult lost) {
@@ -669,6 +709,8 @@ public final class BattleAchievementWatcher implements AchievementListener {
                     winner == null ? null : winner.getOwner(),
                     loser == null ? null : loser.getOwner(),
                     true));
+        // Full of Surprises, Obi-Wan Has Taught You Well and Now I Am the Master count any duel (Bill, 21 Dec 2026).
+        give(IconicAwards.duel(duel.getWinner(), duel.getLoser(), duelPersona(game, loser)));
         if (isEpicDuel(game))
             give(IconicAwards.epicDuel(format, duel.getWinner(), duel.getLoser(),
                     winner == null ? null : winner.getTitle(),
@@ -725,7 +767,7 @@ public final class BattleAchievementWatcher implements AchievementListener {
         if (played.isDeployed() && Filters.squadron.accepts(game, card))
             give(ShipsGroupAwards.squadron(player));
         if (played.isDeployed() && Filters.droid.accepts(game, card) && played.getAttachedTo() != null
-                && Filters.starship.accepts(game, played.getAttachedTo()))
+                && (Filters.starship.accepts(game, played.getAttachedTo()) || Filters.vehicle.accepts(game, played.getAttachedTo())))
             give(ShipsGroupAwards.aboard(player));
         if (played.isDeployed() && category == CardCategory.EFFECT && FormatLadder.allows(format, FormatLadder.ENHANCED_JABBAS_PALACE)) {
             String title = card.getTitle();
@@ -868,8 +910,27 @@ public final class BattleAchievementWatcher implements AchievementListener {
         Side side = game.getSide(character.getOwner());
         if (side == Side.LIGHT && character.getTitle().contains("Vader"))
             give(IconicAwards.vaderCrossesToLight(format, character.getOwner(), opponentOf(game, character.getOwner())));
-        if (side == Side.DARK && isEpicDuel(game) && character.getTitle().contains("Luke"))
-            give(IconicAwards.epicDuel(format, character.getOwner(), opponentOf(game, character.getOwner()), null, character.getTitle(), true));
+        // By title: once crossed, the card no longer passes Filters.Luke (his persona is marked crossed over).
+        if (side == Side.DARK && character.getTitle().contains("Luke")) {
+            // The card has already changed sides: its owner now is the Dark player. Any crossing counts for
+            // NOOOOOOOOOOOO! (Take Your Father's Place too, even though it ends the game); It Is Your Destiny stays
+            // an Epic Duel row.
+            String lukeOwner = opponentOf(game, character.getOwner());
+            give(IconicAwards.lukeCrossedToDark(lukeOwner));
+            if (isEpicDuel(game))
+                give(IconicAwards.epicDuel(format, character.getOwner(), lukeOwner, null, character.getTitle(), true));
+        }
+    }
+
+    /** The duel loser's persona as the duel rows name it: Vader, Obi-Wan, or the card's title. */
+    private static String duelPersona(SwccgGame game, PhysicalCard character) {
+        if (character == null)
+            return null;
+        if (Filters.Vader.accepts(game, character))
+            return "Vader";
+        if (Filters.ObiWan.accepts(game, character))
+            return "Obi-Wan";
+        return character.getTitle();
     }
 
     private void onSabacc(SwccgGame game, String format, String winner, String factId) {
@@ -1039,37 +1100,6 @@ public final class BattleAchievementWatcher implements AchievementListener {
             give(ReachAwards.trample(trample.getPerformingPlayerId(), target.getOwner()));
     }
 
-    private void onTourist(SwccgGame game, MovedResult moved) {
-        if (game.getGameState() == null || moved.getMovedCards() == null)
-            return;
-        String turnPlayer = game.getGameState().getCurrentPlayerId();
-        int turn = turnPlayer == null ? 0 : game.getGameState().getPlayersLatestTurnNumber(turnPlayer);
-        List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
-        for (PhysicalCard card : moved.getMovedCards()) {
-            if (card == null)
-                continue;
-            cards.add(card);
-            if (card.getCardsAttached() != null)
-                cards.addAll(card.getCardsAttached());
-        }
-        for (PhysicalCard card : cards) {
-            if (card == null || card.getOwner() == null || !Filters.character.accepts(game, card))
-                continue;
-            String key = card.getOwner() + "#" + turnPlayer + "#" + turn + "#" + card.getCardId();
-            Set<String> systems = _systems.computeIfAbsent(key, id -> new HashSet<String>());
-            String from = systemName(game, moved.getMovedFrom());
-            String to = systemName(game, moved.getMovedTo());
-            if (to == null)
-                to = systemName(game, card.getAtLocation());
-            if (from != null)
-                systems.add(from);
-            if (to != null)
-                systems.add(to);
-            if (systems.size() >= 4 && _reachGiven.add(key))
-                give(ReachAwards.tourist(card.getOwner()));
-        }
-    }
-
     /** Power and landspeed can change without a card moving, so each result looks again until the award is given. */
     private void noteReach(SwccgGame game) {
         if (game.getGameState() == null || game.getModifiersQuerying() == null)
@@ -1095,18 +1125,6 @@ public final class BattleAchievementWatcher implements AchievementListener {
                 // A stat check must not stop the action that produced the result.
             }
         }
-    }
-
-    private static String systemName(SwccgGame game, PhysicalCard location) {
-        if (location == null)
-            return null;
-        if (Filters.system.accepts(game, location))
-            return location.getTitle();
-        if (location.getPartOfSystem() != null && !location.getPartOfSystem().isBlank())
-            return location.getPartOfSystem();
-        if (location.getSystemOrbited() != null && !location.getSystemOrbited().isBlank())
-            return location.getSystemOrbited();
-        return null;
     }
 
     private void give(List<EarnedAchievement> awards) {
