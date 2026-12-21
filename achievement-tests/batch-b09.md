@@ -16,11 +16,11 @@ forgotten when the battle ends or a new one starts.
 |---|---|---|---|---|---|
 | prepare-your-troops | Prepare Your Troops | 3 | Generic | New card facts `battle-destiny-added` / `battle-destiny-limited` with Imperial Command or Rebel Leadership as the card, while the player's general takes part in a battle at a site; awarded if that player wins the battle. | 4: catalog; Imperial Command adds a destiny for Veers, Dark wins; Rebel Leadership limits Dark to 1 destiny for Rieekan, Light wins; near miss: Imperial Command for Veers, Dark loses |
 | well-earned-command | Well-earned Command | 3 | Dark Side | `BattleEndedResult` at a site: a winner's participating general or commander has Well-earned Command attached. | 3: catalog; Veers with it wins; near miss: Veers with it elsewhere, Stormtroopers win |
-| the-chain-of-command | The Chain Of Command | 3 | Generic | Board check: 3 or more of your active admirals or generals (a card that is both counts once). | 4: catalog; Ozzel deployed next to Motti and Tagge (Dark); Madine next to Dodonna and Rieekan (Light); near miss: Imperial Commander as the third |
+| the-chain-of-command | The Chain Of Command | 3 | Generic | Board check: 3 or more of your active generals. | 5: catalog; Veers deployed next to Tagge and Nevar (Dark); Madine next to Dodonna and Rieekan (Light); near misses: Ozzel next to Motti and Tagge (admirals no longer count); Imperial Commander next to Tagge and Veers |
 | prepare-for-ground-assault | Prepare For Ground Assault | 3 | Generic | Board check: one site where your cards include a general, a vehicle and a trooper (cards aboard a vehicle count at its site, so a general piloting the vehicle is both). | 4: catalog; Stormtrooper deployed to Veers and a Speeder Bike (Dark); Echo Base Trooper deployed to Rieekan and a Snowspeeder at Hoth: North Ridge (Light); near miss: the trooper at another site |
 | sentry-duty | Sentry Duty | 3 | Generic | Board check: your Hoth Sentry + your McQuarrie on Hoth, your Death Star Sentry + your Grenwick on Death Star, or your Yavin Sentry + your Grondorn on Yavin 4 (the partners' own condition). | 4: catalog; Grenwick deployed to a Death Star site with Death Star Sentry (Dark); McQuarrie deployed to Hoth: North Ridge with Hoth Sentry (Light); near miss: Grenwick deployed off the Death Star |
 | combined-operations | Combined Operations | 3 | Generic | `BattleEndedResult` at a site: winner has Battle Deployment or Combined Fleet Action active, and occupies a system related to the site. | 4: catalog; Battle Deployment + Devastator at Tatooine, Dark wins at the Marketplace; Combined Fleet Action + Corellian Corvette, Light wins; near miss: Battle Deployment, Tatooine unoccupied |
-| send-a-detachment-down | Send A Detachment Down | 3 | Generic | `BattleEndedResult` at a site: 5 or more troopers among the winner's participants. | 4: catalog; 5 Stormtroopers win (Dark); 5 Rebel Troopers win (Light); near miss: 4 Stormtroopers win |
+| send-a-detachment-down | Send A Detachment Down | 3 | Generic | `BattleEndedResult` at a site: among the winner's own participants, every card with ability above 0 (`getAbility` with permanent pilots) is a trooper or a creature vehicle, and there is at least one. | 5: catalog; 2 Stormtroopers win (Dark); 2 Rebel Troopers win (Light); a Stormtrooper and a Dewback win; near miss: 2 Stormtroopers and Admiral Motti win |
 | trooper-charge | Trooper Charge | 3 | Dark Side | New card fact `trooper-charge` (the charging trooper) in Trooper Charge's result; awarded if that player wins the battle. | 3: catalog; charging Stormtrooper wins (then is forfeited); near miss: charging Stormtrooper loses |
 | weve-been-ambushed | We've Been Ambushed | 3 | Generic | New card fact `drain-canceled-with` (the canceling card) from `CancelForceDrainEffect`; card is Counter Surprise Assault or Surprise Counter Assault. | 4: catalog; Counter Surprise Assault cancels Light's drain at Chasm Walkway (mobile) (Dark); Surprise Counter Assault cancels Dark's drain at Endor: Dense Forest (Light); near miss: the drain canceled by Ommni Box |
 | reinforcements | Reinforcements | 3 | Generic | `RetrieveForceResult` from Imperial or Rebel Reinforcements reaching its 2nd card. | 4: catalog; Imperial Reinforcements destiny 2 retrieves 2 Stormtroopers (Dark); Rebel Reinforcements destiny 2 retrieves 2 Rebel Troopers (Light); near miss: destiny 1, 1 card |
@@ -70,3 +70,15 @@ None.
 - **Combined Operations** overlaps the Admiral's Order theme (the proposal says keep one of the two); batch b16 builds
   the Admiral's Orders rows.
 - **Counterattack** counts the Interrupt as played even if the opponent then cancels it ("You play ...").
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: **The Chain Of Command** counts generals only: "You have 3 or more generals on table." (was
+  admirals and generals; Imperial Admiralty covers admirals). Note: Dark Side has only two non-Virtual generals in GEMP
+  (General Tagge; General Veers / Veers, one persona), so Dark needs a Virtual general (General Nevar, General
+  Grievous, Allegiant General Pryde, Hux...) for this row; Light has many (Dodonna, Rieekan, Madine, Calrissian,
+  McQuarrie, Walex Blissex, General Jar Jar, Gungan General, Obi-Wan...).
+- Changed by Bill 21 Dec: **Send A Detachment Down**: "You win a battle at a site where all your ability there comes
+  from troopers and/or creature vehicles." (was 5 or more troopers). A non-trooper character riding a creature vehicle
+  adds its own ability, so it breaks the row.
+- **The Chain Of Command** is Light Side (21 Dec 2026): Dark has only two Decipher generals (General Tagge, General Veers), so 3 would need Virtual cards, which Bill doesn't want required. Imperial Admiralty (3 admirals) is Dark's row.

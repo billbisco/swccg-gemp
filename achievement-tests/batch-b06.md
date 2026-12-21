@@ -23,12 +23,12 @@ result was determined (`getCardsParticipatingWhenResultDetermined`, falling back
 | into-the-trenches | Into The Trenches | 3 | Light Side | `BattleEndedResult` at a Hoth location: 3 or more Echo Base troopers among the winner's participants. | 4: catalog; 3 Echo Base Troopers win at Hoth: Echo Corridor; near misses: 2 + Rebel Trooper; 3 at Cloud City |
 | blizzard-force | Blizzard Force | 3 | Dark Side | Same, snowtroopers on Hoth. | 3: catalog; 3 Snowtroopers win at Echo Corridor; near miss: 2 + Stormtrooper |
 | why-arent-you-at-your-post | Why Aren't You At Your Post? | 3 | Dark Side | Same, Death Star troopers at a Death Star location (`Filters.Death_Star_location`: the first Death Star, not Death Star II). | 4: catalog; 3 Death Star Troopers win at Docking Bay 327; near misses: 2 + Stormtrooper; 3 on Tatooine |
-| move-along | Move Along | 3 | Dark Side | Board check: 3 or more of your sandtroopers at Tatooine locations. | 4: catalog; 3rd Sandtrooper deployed to Marketplace; near misses: 2 + Stormtrooper; 3 with one at Cloud City |
+| move-along | Move Along | 3 | Dark Side | `BattleEndedResult`: the winner's participants include 3 or more of their sandtroopers (`Filters.sandtrooper`, the SANDTROOPER keyword: Sandtrooper, Trooper Davin Felth, Captain Mod Terrik, TD-110, TD-4445, Imperial Squad Leader) and the battle is on Tatooine or at a desert site. | 6: catalog; 2 Sandtroopers + Davin Felth win at Marketplace; 3 Sandtroopers win at the Desert (off Tatooine); near misses: 2 + Stormtrooper win; 3 win at Cloud City; 3 on Tatooine without a battle |
 | wing-guard | Wing Guard | 3 | Generic | `BattleEndedResult` at a Cloud City location: 3 or more Cloud City troopers among the winner's participants. | 5: catalog; Light and Dark Cloud City Troopers win at Chasm Walkway; near misses: 2 + Rebel Trooper; 3 on Tatooine |
 | emperors-royal-guard | Emperor's Royal Guard | 3 | Dark Side | Board check: your Emperor (`Filters.Emperor`: SIDIOUS persona with "Emperor" in the title) at a site with 2 or more of your Royal Guards. | 4: catalog; 2nd Royal Guard deployed to the Emperor's site; near misses: Darth Sidious with 2 Royal Guards; the 2nd guard at another site |
 | scout-patrol | Scout Patrol | 3 | Generic | `BattleEndedResult`: every winner's participating character with ability > 0 is a scout (at least one). Droids (ability 0) do not break it. | 4: catalog; Bruckman + Midge + R2-D2 (Light); 2 Biker Scout Troopers at Endor: Dense Forest (Dark); near miss: Bruckman + Rebel Trooper |
 | an-entire-legion | An Entire Legion | 3 | Generic | Board check: 6 or more of your troopers (`Filters.trooper`) on table. | 4: catalog; 6th Rebel Trooper (Light); 6th Stormtrooper (Dark); near miss: 5 + EG-6 |
-| commando-training | Commando Training | 3 | Light Side | Board check: your Commando Training on table and 4 or more of your non-unique Rebels armed with a non-unique blaster (the card's own filter). | 4: catalog; 4th Blaster deployed on a Rebel Trooper; near misses: no Commando Training; 4th Blaster on Sergeant Bruckman (unique) |
+| commando-training | Commando Training | 3 | Light Side | Board check: your Commando Training on table and 3 or more of your non-unique Rebels armed with a non-unique blaster (the card's own filter). | 4: catalog; 3rd Blaster deployed on a Rebel Trooper; near misses: no Commando Training; 3rd Blaster on Sergeant Bruckman (unique) |
 | the-negotiations-were-short | The Negotiations Were Short | 3 | Light Side | `BattleEndedResult`: Qui-Gon and Obi-Wan personas among the winner's participants. | 3: catalog; Qui-Gon Jinn + Obi-Wan, Padawan Learner win; near miss: Qui-Gon + Rebel Trooper, Obi-Wan elsewhere |
 | always-two-there-are | Always Two There Are | 3 | Dark Side | `BattleEndedResult` (win or lose): a Maul persona and a SIDIOUS-persona card titled Darth Sidious or Emperor (Senator Palpatine excluded) among the same player's participants. | 4: catalog; Maul + Darth Sidious battle; Light battles into Maul + Emperor and loses; near miss: Maul + Stormtrooper, Sidious elsewhere |
 | this-bickering-is-pointless | This Bickering Is Pointless | 3 | Dark Side | Board check: your Tarkin, Motti and Tagge personas at one site. | 4: catalog; Tagge deployed beside Tarkin and Motti; near misses: Tagge at another site; Stormtrooper instead |
@@ -64,3 +64,10 @@ was impossible.
 ## Not built
 
 None. All 21 rows are built.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: **Move Along** is now a battle row: "You win a battle on Tatooine or at a desert site in which
+  3 or more of your sandtroopers take part." (was "You have 3 or more sandtroopers on Tatooine."). Trooper Davin Felth
+  carries the SANDTROOPER keyword in GEMP (all three versions), so he counts.
+- Changed by Bill 21 Dec: **Commando Training** needs 3 armed non-unique Rebels instead of 4.

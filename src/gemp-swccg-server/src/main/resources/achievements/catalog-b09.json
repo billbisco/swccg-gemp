@@ -18,10 +18,10 @@
   {
     "id": "the-chain-of-command",
     "name": "The Chain Of Command",
-    "description": "You have 3 or more admirals and generals on table at once.",
+    "description": "You have 3 or more generals on table.",
     "points": 3,
     "group": "Professions & Droids",
-    "side": "Generic"
+    "side": "Light Side"
   },
   {
     "id": "prepare-for-ground-assault",
@@ -50,7 +50,7 @@
   {
     "id": "send-a-detachment-down",
     "name": "Send A Detachment Down",
-    "description": "You win a battle at a site with 5 or more of your troopers.",
+    "description": "You win a battle at a site where all your ability there comes from troopers and/or creature vehicles.",
     "points": 3,
     "group": "Professions & Droids",
     "side": "Generic"

@@ -10,12 +10,14 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Scoundrels (scoundrels), People, 3 points, Generic.
- * Catalog wording: "You have 3 or more smugglers at the same site."
+ * Scoundrels (scoundrels), Professions & Droids, 3 points, Generic.
+ * Catalog wording: "You have 3 or more smugglers on table."
  * <p>
- * Two smugglers wait at a site; the third is deployed there. Light: Han Solo, Chewbacca and a Corellian at Cloud City:
- * Chasm Walkway. Dark: Wooof, Pote Snitkin and Ephant Mon at Tatooine: Marketplace.
- * Near miss: Light has 3 smugglers on table, but the third goes to Cloud City: Upper Plaza Corridor, so no site has 3.
+ * Changed by Bill 21 Dec 2026: anywhere on table (was "at the same site").
+ * <p>
+ * Two smugglers are on table; the third is deployed. Light: Han Solo, Chewbacca and a Corellian. Dark: Wooof, Pote
+ * Snitkin and Ephant Mon at Tatooine: Marketplace. The smugglers no longer need to share a site.
+ * Near miss: a Rebel Trooper (no smuggler) as Light's third character.
  */
 public class Achievement_scoundrels_Tests {
     private static final String ID = "scoundrels";
@@ -27,6 +29,7 @@ public class Achievement_scoundrels_Tests {
                     put("chewie", "2_3");     // Chewbacca
                     put("corellian", "2_6");     // Corellian
                     put("plaza", "5_84");     // Cloud City: Upper Plaza Corridor
+                    put("trooper", "1_28");     // Rebel Trooper: no smuggler
                 }},
                 new HashMap<>() {{
                     put("wooof", "6_136");     // Wooof
@@ -40,7 +43,7 @@ public class Achievement_scoundrels_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Scoundrels", row.name());
-        assertEquals("You have 3 or more smugglers at the same site.", row.description());
+        assertEquals("You have 3 or more smugglers on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
@@ -75,7 +78,7 @@ public class Achievement_scoundrels_Tests {
     }
 
     @Test
-    public void ThreeSmugglersAtTwoSitesDoNotEarnIt() {
+    public void ThreeSmugglersAtTwoSitesEarnIt() {
         var scn = table();
         var walkway = scn.GetLSStartingLocation();
         var plaza = scn.GetLSCard("plaza");
@@ -85,8 +88,23 @@ public class Achievement_scoundrels_Tests {
         scn.MoveCardsToLocation(walkway, scn.GetLSCard("han"));
         scn.MoveCardsToLocation(plaza, scn.GetLSCard("chewie"));
 
-        // Han at the Chasm Walkway; Chewbacca and the Corellian at the Upper Plaza Corridor: 1 and 2.
+        // Han at the Chasm Walkway; Chewbacca and the Corellian at the Upper Plaza Corridor: 3 on table.
         B07Table.lightDeploys(scn, scn.GetLSCard("corellian"), plaza, 6);
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void TwoSmugglersAndARebelTrooperDoNotEarnIt() {
+        var scn = table();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("han"), scn.GetLSCard("chewie"));
+
+        // A Rebel Trooper is not a smuggler: still 2.
+        B07Table.lightDeploys(scn, scn.GetLSCard("trooper"), site, 6);
 
         awards.AssertNobodyEarned(ID);
     }

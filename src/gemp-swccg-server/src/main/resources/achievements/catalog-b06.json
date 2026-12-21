@@ -82,7 +82,7 @@
   {
     "id": "move-along",
     "name": "Move Along",
-    "description": "You have 3 or more sandtroopers on Tatooine.",
+    "description": "You win a battle on Tatooine or at a desert site in which 3 or more of your sandtroopers take part.",
     "points": 3,
     "group": "Professions & Droids",
     "side": "Dark Side"
@@ -122,7 +122,7 @@
   {
     "id": "commando-training",
     "name": "Commando Training",
-    "description": "You have Commando Training on table and 4 or more non-unique Rebels armed with non-unique blasters.",
+    "description": "You have Commando Training on table and 3 or more non-unique Rebels armed with non-unique blasters.",
     "points": 3,
     "group": "Professions & Droids",
     "side": "Light Side"

@@ -10,7 +10,7 @@
   {
     "id": "scoundrels",
     "name": "Scoundrels",
-    "description": "You have 3 or more smugglers at the same site.",
+    "description": "You have 3 or more smugglers on table.",
     "points": 3,
     "group": "Professions & Droids",
     "side": "Generic"
@@ -50,7 +50,7 @@
   {
     "id": "shady-past",
     "name": "Shady Past",
-    "description": "You have Labria at a Tatooine site and 3 or more of your other thieves, gamblers or information brokers at Tatooine sites.",
+    "description": "Your Labria reveals the top card of your Reserve Deck and it is not a vehicle or starship.",
     "points": 3,
     "group": "Characters",
     "side": "Dark Side"

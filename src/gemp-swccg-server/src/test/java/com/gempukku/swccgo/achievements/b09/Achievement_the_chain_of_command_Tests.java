@@ -10,10 +10,14 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * The Chain Of Command (the-chain-of-command), People, 3 points, Generic.
- * Catalog wording: "You have 3 or more admirals and generals on table at once."
+ * The Chain Of Command (the-chain-of-command), Professions & Droids, 3 points, Generic.
+ * Catalog wording: "You have 3 or more generals on table."
  * <p>
- * Two leaders are already on table; the third is deployed from hand, which is when the board is checked.
+ * Changed by Bill 21 Dec 2026: generals only (Imperial Admiralty already covers admirals).
+ * <p>
+ * Two generals are already on table; the third is deployed from hand, which is when the board is checked. Dark Side
+ * has only two non-Virtual generals (General Tagge and General Veers), so Dark's third general here is the Virtual
+ * General Nevar.
  */
 public class Achievement_the_chain_of_command_Tests {
     private static final String ID = "the-chain-of-command";
@@ -29,6 +33,8 @@ public class Achievement_the_chain_of_command_Tests {
                     put("motti", "1_164");      // Admiral Motti
                     put("tagge", "1_178");      // General Tagge
                     put("ozzel", "3_82");       // Admiral Ozzel
+                    put("veers", "3_87");       // General Veers
+                    put("nevar", "202_10");     // General Nevar (Virtual)
                     put("commander", "2_91");   // Imperial Commander: a commander, neither admiral nor general
                 }});
     }
@@ -38,24 +44,37 @@ public class Achievement_the_chain_of_command_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Chain Of Command", row.name());
-        assertEquals("You have 3 or more admirals and generals on table at once.", row.description());
+        assertEquals("You have 3 or more generals on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Professions & Droids", row.group());
-        assertEquals("Generic", row.side());
+        assertEquals("Light Side", row.side());
     }
 
     @Test
-    public void OzzelJoiningMottiAndTaggeEarnsItForDarkOnly() {
+    public void VeersJoiningTaggeAndNevarDoesNotEarnItForDark() {
+        var scn = table();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("tagge"), scn.GetDSCard("nevar"));
+
+        B09Table.darkDeploys(scn, scn.GetDSCard("veers"), site, 6);
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void OzzelJoiningMottiAndTaggeDoesNotEarnIt() {
         var scn = table();
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
         scn.MoveCardsToLocation(site, scn.GetDSCard("motti"), scn.GetDSCard("tagge"));
 
+        // Admirals no longer count: General Tagge is the only general.
         B09Table.darkDeploys(scn, scn.GetDSCard("ozzel"), site, 6);
 
-        awards.AssertEarned(scn.DS, ID);
-        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertNobodyEarned(ID);
     }
 
     @Test
@@ -78,9 +97,9 @@ public class Achievement_the_chain_of_command_Tests {
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("motti"), scn.GetDSCard("tagge"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("tagge"), scn.GetDSCard("veers"));
 
-        // Imperial Commander is a commander: Motti and Tagge are still only 2 admirals and generals.
+        // Imperial Commander is a commander, not a general: Tagge and Veers are still only 2 generals.
         B09Table.darkDeploys(scn, scn.GetDSCard("commander"), site, 6);
 
         awards.AssertNobodyEarned(ID);
