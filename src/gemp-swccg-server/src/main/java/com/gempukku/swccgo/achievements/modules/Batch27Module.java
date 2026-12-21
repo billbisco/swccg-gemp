@@ -2,7 +2,7 @@ package com.gempukku.swccgo.achievements.modules;
 
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.common.CardCategory;
-import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -21,8 +21,6 @@ import com.gempukku.swccgo.logic.timing.results.BattleInitiatedResult;
 import com.gempukku.swccgo.logic.timing.results.BattleResultDeterminedResult;
 import com.gempukku.swccgo.logic.timing.results.DestinyAddedToTotalPowerOrAttritionResult;
 import com.gempukku.swccgo.logic.timing.results.DisarmedResult;
-import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToLostPileFromTableResult;
-import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.MovedUsingLandspeedResult;
@@ -65,6 +63,8 @@ public final class Batch27Module implements AchievementListener {
     private final BattleAchievementWatcher.Earn _earn;
     /** player + '\0' + achievement id: each row is earned once per player per game. */
     private final Set<String> _given = new HashSet<>();
+    /** Brainiacs seen deployed or in a battle (their power is checked after each round of responses). */
+    private final List<PhysicalCard> _brainiacs = new ArrayList<>();
     /** Melas cards seen deployed (checked again whenever a card deploys or moves). */
     private final List<PhysicalCard> _melas = new ArrayList<>();
     /** True from a battle's start until its result is determined: Powerless checks the battle location then. */
@@ -91,16 +91,11 @@ public final class Batch27Module implements AchievementListener {
         else if (result instanceof BattleResultDeterminedResult) {
             _battlePowerWatch = false;
             checkBrainiac(game);
-            checkFreonDrevan(game);
         }
         else if (result instanceof BattleEndedResult)
             _battlePowerWatch = false;
         else if (result instanceof DestinyAddedToTotalPowerOrAttritionResult added)
             onDestinyAdded(added);
-        else if (result instanceof ForfeitedCardToLostPileFromTableResult forfeited)
-            onForfeited(game, forfeited.getCard(), forfeited.getFromLocation());
-        else if (result instanceof ForfeitedCardToUsedPileFromTableResult forfeited)
-            onForfeited(game, forfeited.getCard(), battleLocation(game));
         else if (result instanceof RelocatedBetweenLocationsResult)
             checkMelas(game);
         if (result instanceof MovedResult moved && moved.isMoveComplete())
@@ -133,6 +128,8 @@ public final class Batch27Module implements AchievementListener {
 
     @Override
     public void onResponsesFinished(SwccgGame game, Collection<? extends EffectResult> results) {
+        if (!_brainiacs.isEmpty())
+            checkTrackedBrainiacs(game);
         if (bothHavePowerless(game))
             return;
         GameState gameState = game.getGameState();
@@ -179,6 +176,12 @@ public final class Batch27Module implements AchievementListener {
             return;
         if ("Melas".equals(card.getTitle()) && !_melas.contains(card))
             _melas.add(card);
+        if ("Brainiac".equals(card.getTitle()) && !_brainiacs.contains(card))
+            _brainiacs.add(card);
+        if (played.isDeployed() && "Freon Drevan".equals(card.getTitle()))
+            onFreonDrevanDeployed(game, card);
+        if (played.isDeployed())
+            checkForfeitCut(game, card);
         if (!_melas.isEmpty())
             checkMelas(game);
         if (Filters.species(Species.SHISTAVANEN).accepts(game, card) && !has(card.getOwner(), WOLF_PACK)) {
@@ -191,14 +194,26 @@ public final class Batch27Module implements AchievementListener {
     private void onMoved(SwccgGame game, MovedResult moved) {
         if (!_melas.isEmpty())
             checkMelas(game);
-        // Landspeed moves one site at a time: the step that completes a move that was not also its first step has
-        // covered two or more sites (Tzizvvt's landspeed is 2).
-        if (moved instanceof MovedUsingLandspeedResult landspeed && !landspeed.isReact() && !landspeed.isInitialMove()) {
+        for (PhysicalCard card : moved.getMovedCards())
+            checkForfeitCut(game, card);
+        // Wings Of Jandoon (Bill 21 Dec 2026: any 'flight'): Tzizvvt finishes a landspeed move in its owner's deploy
+        // phase (Tzizvvt may move only then).
+        if (moved instanceof MovedUsingLandspeedResult landspeed && game.getGameState().getCurrentPhase() == Phase.DEPLOY) {
             for (PhysicalCard card : landspeed.getMovedCards()) {
-                if (Filters.Tzizvvt.accepts(game, card) && card.getOwner() != null)
+                if (Filters.Tzizvvt.accepts(game, card) && card.getOwner() != null
+                        && card.getOwner().equals(game.getGameState().getCurrentPlayerId()))
                     give(card.getOwner(), TZIZVVT, landspeed.getMovedTo() == null ? null : landspeed.getMovedTo().getTitle());
             }
         }
+    }
+
+    /** Two Is Enough (Bill 21 Dec 2026): the player deploys their Freon Drevan to a site. */
+    private void onFreonDrevanDeployed(SwccgGame game, PhysicalCard freon) {
+        if (freon.getOwner() == null || has(freon.getOwner(), FREON))
+            return;
+        PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), freon);
+        if (location != null && Filters.site.accepts(game, location))
+            give(freon.getOwner(), FREON, location.getTitle());
     }
 
     /** Melas present at a location with 3 or more of his owner's other aliens. */
@@ -248,59 +263,92 @@ public final class Batch27Module implements AchievementListener {
             give(source.getOwner(), MAKURTH, String.valueOf((int) added.getDestiny()));
     }
 
-    /** An opponent's pilot forfeited from a site where your Sic-Six or Lobel is. */
-    private void onForfeited(SwccgGame game, PhysicalCard card, PhysicalCard location) {
-        if (card == null || location == null || card.getOwner() == null)
+    /**
+     * Avoided By Pilots (Bill 21 Dec 2026: no forfeit needed): a Sic-Six or Lobel's "-2 to forfeit of each opponent's
+     * pilot at same site" is lowering an opponent's pilot's forfeit. Checked when a Sic-Six, a Lobel or a pilot
+     * character deploys or finishes a move; the pilot's forfeit modifiers must include one from the player's card.
+     */
+    private void checkForfeitCut(SwccgGame game, PhysicalCard card) {
+        if (card == null || card.getOwner() == null || card.getBlueprint().getCardCategory() != CardCategory.CHARACTER)
             return;
-        if (card.getBlueprint().getCardCategory() != CardCategory.CHARACTER || !card.getBlueprint().hasIcon(Icon.PILOT))
+        boolean isCutter = FORFEIT_CUTTERS.contains(card.getTitle());
+        if (!isCutter && !Filters.pilot.accepts(game, card))
             return;
-        if (!Filters.site.accepts(game, location))
+        if (isCutter) {
+            String player = card.getOwner();
+            if (has(player, SIC_SIX))
+                return;
+            for (PhysicalCard pilot : Filters.filterActive(game, null,
+                    Filters.and(Filters.owner(game.getOpponent(player)), Filters.pilot, Filters.atSameSite(card)))) {
+                if (cutsForfeit(game, card, pilot)) {
+                    give(player, SIC_SIX, pilot.getTitle());
+                    return;
+                }
+            }
             return;
-        String opponent = game.getOpponent(card.getOwner());
-        for (PhysicalCard there : Filters.filterActive(game, null, Filters.and(Filters.owner(opponent), Filters.character, Filters.at(location)))) {
-            if (FORFEIT_CUTTERS.contains(there.getTitle())) {
-                give(opponent, SIC_SIX, card.getTitle());
+        }
+        String player = game.getOpponent(card.getOwner());
+        if (player == null || has(player, SIC_SIX))
+            return;
+        PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
+        if (site == null || !Filters.site.accepts(game, site))
+            return;
+        for (PhysicalCard cutter : Filters.filterActive(game, null, Filters.and(Filters.owner(player), Filters.character, Filters.at(site)))) {
+            if (FORFEIT_CUTTERS.contains(cutter.getTitle()) && cutsForfeit(game, cutter, card)) {
+                give(player, SIC_SIX, card.getTitle());
                 return;
             }
         }
     }
 
+    /** One of the pilot's forfeit modifiers is a reduction from {@code cutter}. */
+    private static boolean cutsForfeit(SwccgGame game, PhysicalCard cutter, PhysicalCard pilot) {
+        GameState gameState = game.getGameState();
+        ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
+        ModifierCollectorImpl collector = new ModifierCollectorImpl();
+        modifiersQuerying.getForfeit(gameState, pilot, collector);
+        for (Modifier modifier : collector.getCurrentModifiers()) {
+            PhysicalCard source = modifier.getSource(gameState);
+            if (modifier.getModifierType() == ModifierType.FORFEIT_VALUE && source != null
+                    && source.getCardId() == cutter.getCardId() && modifier.getForfeitModifier(gameState, modifiersQuerying, pilot) < 0)
+                return true;
+        }
+        return false;
+    }
+
     // ---- Battles ---------------------------------------------------------------------------------------------------
 
-    private static PhysicalCard battleLocation(SwccgGame game) {
-        BattleState battleState = game.getGameState().getBattleState();
-        return battleState == null ? null : battleState.getBattleLocation();
-    }
-
-    /** Freon Drevan in a battle at a site: his owner drew 2 battle destiny. */
-    private void checkFreonDrevan(SwccgGame game) {
-        BattleState battleState = game.getGameState().getBattleState();
-        if (battleState == null || battleState.getBattleLocation() == null || !Filters.site.accepts(game, battleState.getBattleLocation()))
-            return;
-        for (String player : List.of(game.getDarkPlayer(), game.getLightPlayer())) {
-            if (battleState.getNumBattleDestinyDrawn(player) < 2)
-                continue;
-            for (PhysicalCard card : battleState.getCardsParticipating(player)) {
-                if ("Freon Drevan".equals(card.getTitle()) && player.equals(card.getOwner())) {
-                    give(player, FREON, String.valueOf(battleState.getNumBattleDestinyDrawn(player)));
-                    break;
-                }
-            }
-        }
-    }
-
-    /** Brainiac taking part in a battle at power 4 or more. */
+    /** A Brainiac taking part in a battle: tracked from now on, and its power checked. */
     private void checkBrainiac(SwccgGame game) {
         BattleState battleState = game.getGameState().getBattleState();
         if (battleState == null)
             return;
         for (PhysicalCard card : battleState.getAllCardsParticipating()) {
-            if ("Brainiac".equals(card.getTitle()) && card.getOwner() != null && !has(card.getOwner(), BRAINIAC)) {
-                float power = game.getModifiersQuerying().getPower(game.getGameState(), card);
-                if (power >= 4)
-                    give(card.getOwner(), BRAINIAC, String.valueOf((int) power));
+            if ("Brainiac".equals(card.getTitle())) {
+                if (!_brainiacs.contains(card))
+                    _brainiacs.add(card);
+                checkBrainiacPower(game, card);
             }
         }
+    }
+
+    /**
+     * He's The Brains, Sweetheart (Bill 21 Dec 2026: battle not needed): a tracked Brainiac on table at power 4 or
+     * more. Brainiac's power follows hand sizes and icons in play, so it is read after each round of responses.
+     */
+    private void checkTrackedBrainiacs(SwccgGame game) {
+        for (PhysicalCard card : _brainiacs) {
+            if (card.getZone() != null && card.getZone().isInPlay())
+                checkBrainiacPower(game, card);
+        }
+    }
+
+    private void checkBrainiacPower(SwccgGame game, PhysicalCard card) {
+        if (card.getOwner() == null || has(card.getOwner(), BRAINIAC))
+            return;
+        float power = game.getModifiersQuerying().getPower(game.getGameState(), card);
+        if (power >= 4)
+            give(card.getOwner(), BRAINIAC, String.valueOf((int) power));
     }
 
     // ---- Powerless ---------------------------------------------------------------------------------------------------

@@ -27,8 +27,8 @@ Life Force win. See "Notes for Bill" for the clash with the proposal's older gro
 | return-of-the-jedi | Return Of The Jedi | 5 | Generic | same number, against 20 | same tests at 20 / 19 |
 | your-overconfidence-is-your-weakness | Your Overconfidence Is Your Weakness | 5 | Generic | existing `objective-flipped` card fact (objectives only) notes the owner; at game end the loser's objective has flipped | Let Them Make The First Move flips then Light wins (Light), Watch Your Step flips then Dark wins (Dark), unflipped objective, own objective flipped |
 | everything-is-proceeding-as-i-have-foreseen | Everything Is Proceeding As I Have Foreseen | 3 | Generic | at game end, the winner's objective is on the table on its back side (the starting objective, else one look over the cards in play) | Dark wins with At Last We Will Have Revenge showing, Light wins with This Place Can Be A Little Rough showing, front side, flipped but losing |
-| point-five-past-lightspeed | Point Five Past Lightspeed | 3 | Generic | `GameState.getPlayersLatestTurnNumber(winner)` ≤ 10 at game end | win in turn 10 (both sides), turn 11 |
-| were-doomed | We're Doomed | 1 | Generic | inverse of the above, the loser | losing in Dark's / Light's turn 10, turn 11 |
+| point-five-past-lightspeed | Point Five Past Lightspeed | 3 | Generic | completed `MovedUsingHyperspeedResult` of the owner's starship; distance = abs(to.getParsec() - from.getParsec()) (GEMP's own hyperspeed distance, current parsecs so mobile systems count where they are) ≥ 6; a 'react' counts | Falcon Alderaan to Kessel (6, Light), Maul's Sith Infiltrator Alderaan to Kessel (6, Dark), Falcon Alderaan to Tatooine (5) |
+| were-doomed | We're Doomed | 1 | Generic | **retired** 21 Dec 2026, no longer awarded | losing in Dark's turn 5 / Light's turn 10 earns nothing (There's Always A Bigger Fish still earned) |
 | quicker-easier-more-seductive | Quicker, Easier, More Seductive | 5 | Generic | same, ≤ 5 | turn 5 (both sides), turn 6 |
 | theres-always-a-bigger-fish | There's Always A Bigger Fish | 1 | Generic | inverse of the above | turn 5 (both sides), turn 6 |
 | a-long-time-ago | A Long Time Ago | 3 | Generic | same, ≥ 15 | turn 15 (both sides), turn 14 |
@@ -54,7 +54,8 @@ None: every row of section 2 is built.
   concession or timeout win counts. This matters most for A Jedi Craves Not These Things, Quicker, Easier, More
   Seductive and Point Five Past Lightspeed, which an opponent who concedes early hands over (and the loser gets We're
   Doomed / There's Always A Bigger Fish). If you want those rows to need a Life Force win, it is a one-line check on
-  the win reason (`WIN__OPPONENT_FORCE_DEPLETED`) per row.
+  the win reason (`WIN__OPPONENT_FORCE_DEPLETED`) per row. (Since 21 Dec 2026 Point Five Past Lightspeed is a hyperspeed
+  row and We're Doomed is retired, so neither is a game-result row any more.)
 - **Turn rows** use the winner's own turn number when the game ends. A game won during the opponent's turn counts as
   the winner's latest turn (Light winning in Dark's 6th turn has had 5 turns, so it is "your 5th turn or earlier").
 - **The Empire Strikes Back / Return Of The Jedi** look at Life Force only at the end of each turn (the cheap design in
@@ -65,3 +66,8 @@ None: every row of section 2 is built.
 - **Not A Scratch**: cards lost from hand or piles don't count; only characters, vehicles and starships leaving the
   table (lost, forfeited, placed out of play) or being captured.
 - **No Match For A Good Blaster** counts any Interrupt GEMP reports as played, including one that is then canceled.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: Point Five Past Lightspeed was too easy as "win by your 10th turn". It now reads "Your starship moves to a system 6 or more parsecs away in one move." (Generic, 3 points, section Capital Ships & Space). Detection: a completed hyperspeed move of the player's starship whose from and to systems' parsec numbers differ by 6 or more.
+- Changed by Bill 21 Dec: We're Doomed is retired (`"retired": true`); its test now proves a quick loss no longer earns it.

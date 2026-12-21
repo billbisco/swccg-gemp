@@ -14,12 +14,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Wings Of Jandoon (wings-of-jandoon), People, 1 point, Light Side.
- * Catalog wording: "Your Tzizvvt 'flies' two sites in one move."
+ * Wings Of Jandoon (wings-of-jandoon), Characters, 1 point, Light Side.
+ * Catalog wording: "Your Tzizvvt 'flies' during your deploy phase."
+ * <p>
+ * Changed by Bill 21 Dec 2026: any 'flight' counts (it was "two sites in one move").
  * <p>
  * Tzizvvt (2_22, A New Hope): "May 'fly' (move) only during your deploy phase, up to two sites away, for 1 Force."
  * Tatooine: Cantina (1_128), Tatooine: Docking Bay 94 (1_129) and Tatooine: Marketplace (Dark's starting site) lie in
- * that order; Tzizvvt flies from the Cantina to the Marketplace. The near miss flies one site.
+ * that order; Tzizvvt flies two sites or one. The near miss: in the move phase Tzizvvt may not move at all.
  */
 public class Achievement_wings_of_jandoon_Tests {
     private static final String ID = "wings-of-jandoon";
@@ -56,7 +58,7 @@ public class Achievement_wings_of_jandoon_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Wings Of Jandoon", row.name());
-        assertEquals("Your Tzizvvt 'flies' two sites in one move.", row.description());
+        assertEquals("Your Tzizvvt 'flies' during your deploy phase.", row.description());
         assertEquals(1, row.points());
         assertEquals("Characters", row.group());
         assertEquals("Light Side", row.side());
@@ -79,13 +81,30 @@ public class Achievement_wings_of_jandoon_Tests {
     }
 
     @Test
-    public void FlyingOneSiteEarnsNothing() {
+    public void FlyingOneSiteEarnsIt() {
         var scn = table();
         var awards = AchievementRecorder.attach(scn);
 
         assertTrue(scn.IsAdjacentTo(scn.GetLSCard("dockingBay"), scn.GetLSCard("cantina")));
 
         fly(scn, scn.GetLSCard("dockingBay"), scn.GetLSCard("cantina"));
+
+        awards.AssertEarned(scn.LS, ID);
+        assertEquals("Tatooine: Cantina", awards.Detail(scn.LS, ID));
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void TzizvvtCannotFlyInTheMovePhaseAndEarnsNothing() {
+        var scn = table();
+        var awards = AchievementRecorder.attach(scn);
+        var tzizvvt = scn.GetLSCard("tzizvvt");
+        scn.MoveCardsToLocation(scn.GetLSCard("dockingBay"), tzizvvt);
+        scn.LSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+
+        assertFalse(scn.LSMoveAvailable(tzizvvt));
+        scn.SkipToPhase(Phase.BATTLE);
 
         awards.AssertNobodyEarned(ID);
     }

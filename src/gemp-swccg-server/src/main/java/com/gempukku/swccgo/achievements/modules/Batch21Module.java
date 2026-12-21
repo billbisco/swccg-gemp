@@ -228,8 +228,10 @@ public final class Batch21Module implements AchievementListener {
         if (site == null || !(Filters.Death_Star_site.accepts(game, site) || Filters.Death_Star_II_site.accepts(game, site)))
             return;
         give(captive.getOwner(), RESCUE_YOU, site.getTitle());
-        if (site.getOwner() != null && !site.getOwner().equals(captive.getOwner()))
-            give(site.getOwner(), PRISONER_TRANSFER, site.getTitle());
+        // Bill 21 Dec 2026: any Death Star site, whoever owns the site card; the captive owner's opponent earns it.
+        String captor = game.getOpponent(captive.getOwner());
+        if (captor != null && !captor.equals(captive.getOwner()))
+            give(captor, PRISONER_TRANSFER, site.getTitle());
     }
 
     /** He Will Be A Jedi, I Promise: a lightsaber stolen out of a pile (Aurra Sing takes it from the just-lost character). */

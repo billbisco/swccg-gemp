@@ -20,7 +20,7 @@ shared table `B26Table`; `achaudit.py`: every row meets standard). Every row is 
 | salt-consumption | Salt Consumption | 3 | Dark Side | `StackedCardResult` onto Hem Dazon (cards from hand), and at the end of each deploy phase for every Hem Dazon seen (cards from the Force Pile report no result): 3+ stacked cards | 3 from hand over 3 deploy phases (Dark); 3rd from the Force Pile, earned as the phase ends; 2 cards |
 | salt-free | Salt-Free | 3 | Light Side | `PlayCardResult` of a deployed Arcona: 3+ of the owner's characters of species Arcona on table | 3rd Arcona deployed (Light); 2 Arcona + Rebel Trooper; 2 Arcona counting Dark's Hem Dazon |
 | fortune-teller | Fortune Teller | 3 | Light Side | new fact `tawss-khaa-correct` (hook below) | predicts Light, Light wins (Light); predicts Dark, Light wins and loses 1 Force |
-| the-next-write-off | The Next Write-Off | 3 | Dark Side | `LostForceResult` from a Force drain, amount 2+, drain location `Filters.sameOrAdjacentSite(Mosep)` of the drainer's Mosep | drain 2 at Mosep's site (Dark); drain 2 next to him; drain 1 at his site; drain 2 far away |
+| the-next-write-off | The Next Write-Off | 3 | Dark Side | `LostForceResult` from a Force drain, any amount, lost from the Reserve Deck by the drainer's opponent, drain location `Filters.sameOrAdjacentSite(Mosep)` of the drainer's Mosep | drain 2 at Mosep's site (Dark); drain 2 next to Mosep; drain 1 at Mosep's site; drain far from Mosep |
 | good-at-finding-missing-items | Good At Finding Missing Items | 1 | Generic | Ugnaught / Yoxgit: `PutCardToHandFromOffTableResult` whose action source is Ugnaught or Yoxgit and card a weapon or device; Baragwin: `RetrieveForceResult` from a Baragwin whose retrieved card is a weapon or device, and new fact `baragwin-exchange` (hook below) | Yoxgit takes a blaster (Light); Ugnaught takes a Utility Belt (Dark); Baragwin retrieves a blaster; Baragwin exchange; Baragwin retrieves a Skiff (no) |
 | primitive-hunters | Primitive Hunters | 3 | Dark Side | `RetrieveForceResult` whose source is Amanin (his only retrieval: alone, a non-selective creature he made lost), amount > 0 | Amanin alone defeats a Worrt and retrieves 2 (Dark); declines the retrieval; not alone |
 | yeah-i-said-closer | Yeah, I Said Closer! | 3 | Light Side | `BattleEndedResult`: the winner's participants include Nien Nunb (persona) and General Calrissian | both win at the Marketplace (Light); Nien with a Rebel Trooper; both lose to Vader |
@@ -28,7 +28,7 @@ shared table `B26Table`; `achaudit.py`: every row meets standard). Every row is 
 | tbac-farmers | T'bac Farmers | 3 | Light Side | `PlayCardResult` of a deployed Yarkora: 3+ of the owner's Yarkora on table (Saelt-Marae counts) | Saelt-Marae as the 3rd (Light); 2 Yarkora + Rebel Trooper; 3 more deployed one by one, earned once on the 3rd |
 | true-motivations | True Motivations | 3 | Light Side | new fact `saelt-marae-peek` (hook below) | peeks at Dark's Reserve Deck with a Rodian present (Light); against a Stormtrooper the action is not offered |
 | a-sharp-legal-mind | A Sharp Legal Mind | 3 | Dark Side | new fact `rune-haako-reset` (hook below) naming the opponent's destiny card | chooses 2, Light draws 2, reset to 0 (Dark); chooses 3 against a 2 |
-| hunt-in-packs | Hunt In Packs | 3 | Dark Side | `CaptureCharacterResult` whose source is We Have A Prisoner, victim the opponent's, at the battle site (or the victim's site) where the capturer's Yuzzum is | Yuzzum's battle, Rebel Trooper forfeited and captured (Dark); Dengar's battle with the Yuzzum elsewhere |
+| hunt-in-packs | Hunt In Packs | 3 | Dark Side | any `CaptureCharacterResult` of an opponent's character (capturer: the performing player, else the victim's opponent), at the battle site (or the victim's site) where the capturer's Yuzzum is | We Have A Prisoner with the Yuzzum there; Hunting Party with the Yuzzum's search party; Yuzzum at another site |
 | ah-hahahahaha | Ah-hahahahaha! | 1 | Dark Side | new fact `salacious-crumb-lost` (hook below) | Light's odd battle destiny is lost (Dark); even destiny (Light uses 1 Force) |
 | outdrawn | Outdrawn | 3 | Light Side | new fact `kalfalnl-reset` (hook below) | Light 5 against Dark 2 + 1, Dark's total 0 (Light); 3 against 3 + 1, no reset |
 | lucky-guess | Lucky Guess | 3 | Light Side | new fact `leesub-correct` (hook below) naming the opponent's card | guesses Imperial, the Stormtrooper is lost (Light); guesses Rebel |
@@ -78,3 +78,8 @@ have no hook; the rows count only the Decipher cards' own text, as the proposals
 ## Not built
 
 None: all 19 rows are built.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: The Next Write-Off reads "You Force drain at your Mosep's site or an adjacent site and an opponent loses Force from their Reserve Deck." (Mosep's own effect, any amount).
+- Changed by Bill 21 Dec: Hunt In Packs reads "You capture an opponent's character at a site where your Yuzzum is." (any capture, not only We Have A Prisoner).

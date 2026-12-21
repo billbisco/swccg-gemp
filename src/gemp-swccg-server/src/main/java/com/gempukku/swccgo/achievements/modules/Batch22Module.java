@@ -57,8 +57,6 @@ public final class Batch22Module implements AchievementListener {
     private final Set<String> _given = new HashSet<>();
     /** Kessel Runs completed this game, per player. */
     private final Map<String, Integer> _kesselRuns = new HashMap<>();
-    /** Force drains and battle destinies canceled by a copy of the Rep this game, per player. */
-    private final Map<String, Integer> _repCancels = new HashMap<>();
     /** Owners whose Court Of The Vile Gangster is showing I Shall Enjoy Watching You Die. */
     private final Set<String> _pitUp = new HashSet<>();
     /** Owners whose Rancor or Sarlacc ate an opponent's character while I Shall Enjoy Watching You Die was up. */
@@ -197,8 +195,8 @@ public final class Batch22Module implements AchievementListener {
     private void onRepCancel(String player) {
         if (player == null)
             return;
-        if (_repCancels.merge(player, 1, Integer::sum) >= 2)
-            give(player, ONE_OF_OUR_OWN);
+        // Bill 21 Dec 2026: one cancel is enough (was 2 in one game).
+        give(player, ONE_OF_OUR_OWN);
     }
 
     /** The back sides of Agents In The Court and My Kind Of Scum, which cancel with copies of the Rep. */

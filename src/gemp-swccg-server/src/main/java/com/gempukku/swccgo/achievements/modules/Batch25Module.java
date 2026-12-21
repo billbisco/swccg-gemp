@@ -13,6 +13,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
+import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardToHandFromOffTableResult;
 
@@ -59,7 +60,8 @@ public final class Batch25Module implements AchievementListener {
     private static final Filter THANEESPI = Filters.title("First Officer Thaneespi");
     private static final Filter CHOKK = Filters.title("Chokk");
     private static final Filter ORRIMAARKO = Filters.title(Title.Orrimaarko);
-    private static final Filter DRESSELIAN_COMMANDO = Filters.title("Dresselian Commando");
+    /** Resistance Fighters (Bill 21 Dec 2026): any Dresselian, so Orrimaarko and Major Panno count too. */
+    private static final Filter DRESSELIAN = Filters.species(Species.DRESSELIAN);
     private static final Filter GRAN = Filters.species(Species.GRAN);
     private static final Filter KLATOOINIAN = Filters.species(Species.KLATOOINIAN);
     private static final Filter HNEMTHE = Filters.species(Species.HNEMTHE);
@@ -85,7 +87,12 @@ public final class Batch25Module implements AchievementListener {
             if (played.isDeployed() && card != null && card.getOwner() != null && Filters.character.accepts(game, card)) {
                 checkBoard(game, card.getOwner());
                 onCharacterDeployed(game, card);
+                checkBodyguard(game, card);
             }
+        }
+        else if (result instanceof MovedResult moved && moved.isMoveComplete()) {
+            for (PhysicalCard card : moved.getMovedCards())
+                checkBodyguard(game, card);
         }
         else if (result instanceof BattleEndedResult ended)
             onBattleEnded(game, ended);
@@ -175,20 +182,25 @@ public final class Batch25Module implements AchievementListener {
                 }
             }
         }
-        // Bodyguard: the winner defended (did not initiate) with Chokk and an alien leader both taking part.
-        if (!winner.equals(state.getPlayerInitiatedBattle())) {
-            boolean chokk = false, leader = false;
-            for (PhysicalCard card : cards) {
-                if (!winner.equals(card.getOwner()) || !Filters.character.accepts(game, card))
-                    continue;
-                if (CHOKK.accepts(game, card))
-                    chokk = true;
-                else if (Filters.alien_leader.accepts(game, card))
-                    leader = true;
-            }
-            if (chokk && leader)
-                give(winner, BODYGUARD, null);
-        }
+    }
+
+    /**
+     * Bodyguard (Bill 21 Dec 2026: no battle needed): the player's Chokk and one of their alien leaders are at the same
+     * site. Checked when Chokk or an alien leader deploys or finishes a move.
+     */
+    private void checkBodyguard(SwccgGame game, PhysicalCard card) {
+        String player = card == null ? null : card.getOwner();
+        if (player == null || _given.contains(player + "#" + BODYGUARD) || !Filters.character.accepts(game, card))
+            return;
+        boolean isChokk = CHOKK.accepts(game, card);
+        if (!isChokk && !Filters.alien_leader.accepts(game, card))
+            return;
+        PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
+        if (site == null || !Filters.site.accepts(game, site))
+            return;
+        Filter partner = isChokk ? Filters.alien_leader : CHOKK;
+        if (!Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character, Filters.other(card), partner, Filters.at(site))).isEmpty())
+            give(player, BODYGUARD, site.getTitle());
     }
 
     /** First Officer Thaneespi pilots {@code ship} (a Star Cruiser) with another Mon Calamari pilot aboard. */
@@ -238,7 +250,7 @@ public final class Batch25Module implements AchievementListener {
     private void checkBoard(SwccgGame game, String player) {
         if (allBoardRowsGiven(player))
             return;
-        int monCalamari = 0, gran = 0, klatooinians = 0, hnemthe = 0, quarren = 0, commandos = 0;
+        int monCalamari = 0, gran = 0, klatooinians = 0, hnemthe = 0, quarren = 0, dresselians = 0;
         boolean talz = false, chadraFan = false;
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character))) {
             if (Filters.Mon_Calamari_character.accepts(game, card))
@@ -251,8 +263,8 @@ public final class Batch25Module implements AchievementListener {
                 hnemthe++;
             if (QUARREN.accepts(game, card))
                 quarren++;
-            if (DRESSELIAN_COMMANDO.accepts(game, card))
-                commandos++;
+            if (DRESSELIAN.accepts(game, card))
+                dresselians++;
             if (Filters.Talz.accepts(game, card))
                 talz = true;
             if (CHADRA_FAN.accepts(game, card))
@@ -268,7 +280,7 @@ public final class Batch25Module implements AchievementListener {
             give(player, STARFARING_EXPLORERS, null);
         if (quarren >= 3)
             give(player, SQUID_HEADS, null);
-        if (commandos >= 3)
+        if (dresselians >= 3)
             give(player, RESISTANCE_FIGHTERS, null);
         if (talz && chadraFan)
             give(player, MUFTAK_AND_KABE, null);

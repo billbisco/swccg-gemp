@@ -28,7 +28,7 @@ the kebab-case of a b20 row name, and none is used in `catalog.json` or another 
 | coming-aunt-beru | Coming, Aunt Beru | 3 | Dark Side | `LostCardFromTableResult` of a Rebel character whose source card is Luke? Luuuuke!, Rebel owned by the opponent | Rebel Guard (forfeit 1 - 1 = 0) lost; Rebel Trooper (2 - 1 = 1) stays |
 | answering-the-call | Answering The Call | 1 | Light Side | same, earned by the Rebel's owner | same two |
 | im-here-to-rescue-you | I'm Here To Rescue You | 3 | Light Side | `ReleaseCaptiveResult` whose captive is then at a Death Star (or Death Star II) site; earned by the captive's owner | I'm Here To Rescue You releases a Rebel Trooper at Dark's Detention Block Corridor; at Light's own Detention Block Corridor (also earned); failed attempt captures the spy |
-| prisoner-transfer-from-cell-block-1138 | Prisoner Transfer From Cell Block 1138 | 1 | Dark Side | same release, earned by the site card's owner when that is not the captive's owner | release at Dark's corridor; release at Light's corridor (not earned); failed attempt |
+| prisoner-transfer-from-cell-block-1138 | Prisoner Transfer From Cell Block 1138 | 1 | Dark Side | same release at any Death Star (or Death Star II) site, whoever owns the site card; earned by the captive owner's opponent | release at Dark's corridor; release at Light's own corridor (also earns it); failed rescue |
 | search-your-feelings | Search Your Feelings | 5 | Dark Side | `PlayCardResult` of I Am Your Father attached to an opponent's Luke | Vader beats Luke, I Am Your Father on Luke; Vader beats Han (not offered) |
 | thats-not-true-thats-impossible | That's Not True! That's Impossible! | 1 | Light Side | same, earned by Luke's owner | same two |
 | he-will-be-a-jedi-i-promise | He Will Be A Jedi, I Promise | 3 | Generic | `PlayCardResult` of Weapon Of A Fallen Mentor; `PlayCardResult` of a lightsaber deployed from the Lost Pile on its owner's character (Qui-Gon Jinn, Jedi Master); `StolenResult` of a lightsaber taken out of a pile (no `stolenFrom`) onto a character (Aurra Sing) | Qui-Gon deploys his lightsaber from the Lost Pile (Light); Aurra Sing steals Luke's Lightsaber after Luke is forfeited (Dark); lightsaber deployed from hand; Aurra declines (near misses). Weapon Of A Fallen Mentor is detected but has no test of its own |
@@ -56,8 +56,7 @@ the kebab-case of a b20 row name, and none is used in `catalog.json` or another 
   Bacta Tank. Ruled 18 Dec 2026 (Bill agreed): Good As New is now "You bring a character back to your hand from your
   Bacta Tank.", Light Side ([Bacta Tank](https://wiki.swccg.com/wiki/Bacta_Tank) is a Light card); starships from
   Return To Base / Docking And Repair Facilities earn only Patch Her Up.
-- **Prisoner Transfer From Cell Block 1138**: "your Death Star site" is read as the site card's owner. A release at the
-  Light Side's own Detention Block Corridor (Special Edition) earns I'm Here To Rescue You but not the inverse row.
+- **Prisoner Transfer From Cell Block 1138**: (superseded 21 Dec 2026, see below) any Death Star site counts now.
 - **I'm Here To Rescue You**: Death Star II sites count too (the proposal's "How GEMP sees it" says so); the row's
   wording says "a Death Star site".
 - **Apology Accepted, Captain Needa**: the Vader 'choke' counts when the source card is titled exactly "Vader" (the
@@ -69,3 +68,7 @@ the kebab-case of a b20 row name, and none is used in `catalog.json` or another 
 ## Not built
 
 None.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: Prisoner Transfer From Cell Block 1138 reads "An opponent releases a captive from a Death Star site.": any Death Star site, whoever owns the site card; the captive owner's opponent earns it.

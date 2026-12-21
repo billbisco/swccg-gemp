@@ -14,19 +14,22 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Hunt In Packs (hunt-in-packs), People, 3 points, Dark Side.
- * Catalog wording: "You capture an opponent's character with We Have A Prisoner at a site where your Yuzzum is."
+ * Hunt In Packs (hunt-in-packs), Captives &amp; Creatures, 3 points, Dark Side.
+ * Catalog wording: "You capture an opponent's character at a site where your Yuzzum is."
  * <p>
+ * Changed by Bill 21 Dec 2026: any capture counts (it needed We Have A Prisoner). Two ways are played here.
  * We Have A Prisoner (2_142): "Use 1 Force if opponent's character is about to be lost or forfeited from battle. It
  * is captured instead." Dark battles Light's Rebel Trooper (1_28, power 1) at Dark's Tatooine: Marketplace with a
  * Yuzzum (6_137, power 2) or Dengar (4_100, power 2, "+1 for each opponent's character present"); nobody draws battle destiny, so Light owes battle damage and forfeits
- * the Rebel Trooper, and Dark captures it instead.
+ * the Rebel Trooper, and Dark captures it instead. Hunting Party (7_252, Special Edition Used Interrupt): "During your
+ * control phase, form a search party for an opponent's missing character at same site ... If successful, capture the
+ * character found." The Yuzzum is the search party for a missing Rebel Trooper.
  */
 public class Achievement_hunt_in_packs_Tests {
     private static final String ID = "hunt-in-packs";
 
     private static VirtualTableScenario table() {
-        return B26Table.open(Map.of("rebel", "1_28"), Map.of("yuzzum", "6_137", "dengar", "4_100", "whap", "2_142"));
+        return B26Table.open(Map.of("rebel", "1_28"), Map.of("yuzzum", "6_137", "dengar", "4_100", "whap", "2_142", "hunting", "7_252"));
     }
 
     @Test
@@ -34,7 +37,7 @@ public class Achievement_hunt_in_packs_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Hunt In Packs", row.name());
-        assertEquals("You capture an opponent's character with We Have A Prisoner at a site where your Yuzzum is.", row.description());
+        assertEquals("You capture an opponent's character at a site where your Yuzzum is.", row.description());
         assertEquals(3, row.points());
         assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
@@ -91,5 +94,38 @@ public class Achievement_hunt_in_packs_Tests {
         captureTheRebelTrooper(scn, scn.GetDSCard("dengar"), 2);
 
         awards.AssertNobodyEarned(ID);
+    }
+
+    /** Dark's control phase: the Yuzzum's search party finds the missing Rebel Trooper and Dark seizes it. */
+    @Test
+    public void HuntingPartyCapturingWithTheYuzzumThereEarnsIt() {
+        var scn = table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+        var marketplace = scn.GetDSStartingLocation();
+        var rebel = scn.GetLSCard("rebel");
+        var yuzzum = scn.GetDSCard("yuzzum");
+        scn.MoveCardsToLocation(marketplace, yuzzum, rebel);
+        scn.MakeCardGoMissing(rebel);
+        scn.MoveCardsToDSHand(scn.GetDSCard("hunting"));
+        scn.DSActivateForceCheat(2);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPlayCard(scn.GetDSCard("hunting"));
+        scn.DSChooseCard(marketplace);
+        // Search party destiny 5 + 1 member = 6: found.
+        scn.PrepareDSDestiny(5);
+        scn.LSPass(); // responses to Hunting Party
+        scn.DSPass();
+        // The Yuzzum, Dark's only character there, is the search party; its destiny is drawn.
+        scn.PassAllResponses();
+        scn.DSExpectDecision("Choose option for capturing");
+        scn.DSChooseSeizeCaptive();
+        scn.PassAllResponses();
+        assertTrue(rebel.isCaptive());
+
+        awards.AssertEarned(scn.DS, ID);
+        assertEquals("Rebel Trooper", awards.Detail(scn.DS, ID));
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }

@@ -19,6 +19,7 @@ import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
+import com.gempukku.swccgo.logic.timing.results.PutCardToHandFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.RelocatedBetweenLocationsResult;
 import com.gempukku.swccgo.logic.timing.results.RetrieveForceResult;
 
@@ -68,7 +69,8 @@ public final class Batch17Module implements AchievementListener {
     private static final Filter JANUS = Filters.and(Filters.character, Filters.title("Janus Greejatus"));
     private static final Filter SIM_ALOO = Filters.and(Filters.character, Filters.title("Sim Aloo"));
     private static final List<Filter> HEROES = List.of(Filters.Luke, Filters.Leia, Filters.Han, Filters.Chewie, Filters.C3PO, Filters.R2D2);
-    private static final List<Filter> EMPERORS = List.of(Filters.Vader, Filters.Emperor, JANUS, SIM_ALOO);
+    /** The Emperor's Council (Bill 21 Dec 2026: Vader no longer needed). */
+    private static final List<Filter> EMPERORS = List.of(Filters.Emperor, JANUS, SIM_ALOO);
     private static final List<Filter> DEATH_STAR = List.of(Filters.Vader, Filters.Tarkin, Filters.Motti, TAGGE);
 
     private final BattleAchievementWatcher.Earn _earn;
@@ -115,6 +117,25 @@ public final class Batch17Module implements AchievementListener {
             onCanceledOnTable(canceled);
         else if (result instanceof RelocatedBetweenLocationsResult relocated)
             onRelocated(game, relocated);
+        else if (result instanceof PutCardToHandFromOffTableResult toHand)
+            onTakenIntoHand(game, toHand);
+    }
+
+    /**
+     * Fresh Supplies: Hydroponics Station put an activated Force into its owner's hand. Earned the moment the second card
+     * of one turn goes into hand (Bill 21 Dec 2026); the second draw needs a Vaporator on table (the card's own text).
+     */
+    private void onTakenIntoHand(SwccgGame game, PutCardToHandFromOffTableResult toHand) {
+        PhysicalCard source = toHand.getAction() == null ? null : toHand.getAction().getActionSource();
+        if (source == null || !Title.Hydroponics_Station.equals(source.getTitle()))
+            return;
+        String player = source.getOwner();
+        PhysicalCard card = toHand.getCard();
+        if (player == null || card == null || !player.equals(card.getOwner()))
+            return;
+        int draws = _hydroponicsDraws.merge(turnKey(game, player), 1, Integer::sum);
+        if (draws >= 2)
+            give(player, FRESH_SUPPLIES, String.valueOf(draws));
     }
 
     @Override
@@ -129,11 +150,6 @@ public final class Batch17Module implements AchievementListener {
             _paidToRetrieve.add(playerId);
         else if ("sense-alter-canceled".equals(factId))
             onSenseAlterCanceled(playerId, card);
-        else if ("hydroponics-draw".equals(factId)) {
-            int draws = _hydroponicsDraws.merge(turnKey(game, playerId), 1, Integer::sum);
-            if (draws >= 2)
-                give(playerId, FRESH_SUPPLIES, String.valueOf(draws));
-        }
     }
 
     private void onRetrieved(SwccgGame game, RetrieveForceResult retrieved) {

@@ -46,6 +46,7 @@ public final class Batch28Module implements AchievementListener {
     static final String SENATE_GUARD = "senate-guard";
     static final String GUARD_DUTY = "guard-duty";
     static final String GUARDS_OF_THE_SENATE = "guards-of-the-senate";
+    /** Retired by Bill 21 Dec 2026 (The Emperor's Council covers it); the watcher no longer awards it. */
     static final String RULING_COUNCIL = "the-imperial-ruling-council";
     static final String MOSEPS_ASSISTANT = "moseps-assistant";
     static final String COOKING = "cooking-the-books";
