@@ -12,18 +12,17 @@ import com.gempukku.swccgo.logic.timing.results.FrozenResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 
 /**
  * Batch b07 (characters-and-factions): professions. swccg-guild/work#1684.
  * <p>
- * The board rows (3 bounty hunters on table, 3 smugglers at one site, ...) are checked only when one of a player's
+ * The board rows (3 bounty hunters on table, 3 smugglers on table, ...) are checked only when one of a player's
  * profession characters is deployed or finishes a move, and only for that card's owner. Prepare The Chamber reacts to
- * the engine's {@link FrozenResult}. Every row is earned at most once per player per game. Rows whose catalog side is
+ * the engine's {@link FrozenResult}; Shady Past to the fact Labria (Card1_184) reports when her revealed card is not a
+ * vehicle or starship. Every row is earned at most once per player per game. Rows whose catalog side is
  * Dark Side are given only to the Dark Side player.
  */
 public final class Batch07Module implements AchievementListener {
@@ -43,11 +42,12 @@ public final class Batch07Module implements AchievementListener {
     static final String AGENTS_IN_THE_FIELD = "agents-in-the-field";
 
     private static final Set<String> BOARD_ROWS = Set.of(SUBSTANTIAL_REWARD, SCOUNDRELS, TABLE_STAKES, CON_ARTISTS,
-            DOUBLE_AGENTS, INTELLIGENCE_NETWORK, SHADY_PAST, TAXATION, HIRED_GUNS, CONTRACT_KILLERS, TIBANNA_GAS,
+            DOUBLE_AGENTS, INTELLIGENCE_NETWORK, TAXATION, HIRED_GUNS, CONTRACT_KILLERS, TIBANNA_GAS,
             CHEAP_MANUAL_LABOR, AGENTS_IN_THE_FIELD);
     private static final Set<String> DARK_ONLY = Set.of(SUBSTANTIAL_REWARD, SHADY_PAST, TAXATION,
             CONTRACT_KILLERS, PREPARE_THE_CHAMBER, CHEAP_MANUAL_LABOR);
-    private static final String LABRIA = "Labria";
+    /** Labria (Card1_184): her revealed card was not a vehicle or starship. */
+    private static final String LABRIA_FACT = "labria-reveal-kept";
     private static final String OPERATIVE_SUFFIX = " Operative";
 
     private static final Filter MERCENARY = Filters.and(Keyword.MERCENARY);
@@ -55,8 +55,6 @@ public final class Batch07Module implements AchievementListener {
     private static final Filter PROFESSION = Filters.or(Filters.bounty_hunter, Filters.smuggler, Filters.gambler,
             Filters.thief, Filters.spy, Filters.information_broker, Filters.tax_collector, MERCENARY,
             Filters.assassin, Filters.gas_miner, Filters.Ugnaught, Filters.operative);
-    /** Shady Past counts these at Tatooine sites, besides Labria. */
-    private static final Filter SHADY = Filters.or(Filters.thief, Filters.gambler, Filters.information_broker);
 
     private final BattleAchievementWatcher.Earn _earn;
     /** playerId + "#" + achievement id, for every row already given this game. */
@@ -87,6 +85,12 @@ public final class Batch07Module implements AchievementListener {
             onFrozen(game, frozen);
     }
 
+    @Override
+    public void onCardFact(SwccgGame game, String playerId, String factId, PhysicalCard card) {
+        if (LABRIA_FACT.equals(factId) && playerId != null && card != null && playerId.equals(card.getOwner()))
+            give(game, playerId, SHADY_PAST, card.getTitle());
+    }
+
     private void onFrozen(SwccgGame game, FrozenResult frozen) {
         String player = frozen.getPerformingPlayerId();
         PhysicalCard captive = frozen.getCaptive();
@@ -107,12 +111,12 @@ public final class Batch07Module implements AchievementListener {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(game, player))
             return;
         int bountyHunters = 0, gamblers = 0, thieves = 0, spies = 0, brokers = 0, taxCollectors = 0, mercenaries = 0,
-                assassins = 0, ugnaughts = 0, gasMinersOnCloudCity = 0, operativesHome = 0, shadyOnTatooine = 0;
-        boolean labriaOnTatooine = false;
-        Map<PhysicalCard, Integer> smugglersAt = new HashMap<PhysicalCard, Integer>();
+                assassins = 0, ugnaughts = 0, gasMinersOnCloudCity = 0, operativesHome = 0, smugglers = 0;
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character, PROFESSION))) {
             if (Filters.bounty_hunter.accepts(game, card))
                 bountyHunters++;
+            if (Filters.smuggler.accepts(game, card))
+                smugglers++;
             if (Filters.gambler.accepts(game, card))
                 gamblers++;
             if (Filters.thief.accepts(game, card))
@@ -132,25 +136,15 @@ public final class Batch07Module implements AchievementListener {
             PhysicalCard site = siteOf(game, card);
             if (site == null)
                 continue;
-            if (Filters.smuggler.accepts(game, card))
-                smugglersAt.merge(site, 1, Integer::sum);
             if (Filters.gas_miner.accepts(game, card) && Filters.Cloud_City_location.accepts(game, site))
                 gasMinersOnCloudCity++;
             if (Filters.operative.accepts(game, card) && atNamedPlanet(game, card, site))
                 operativesHome++;
-            if (Filters.Tatooine_site.accepts(game, site)) {
-                if (LABRIA.equals(card.getTitle()))
-                    labriaOnTatooine = true;
-                else if (SHADY.accepts(game, card))
-                    shadyOnTatooine++;
-            }
         }
         if (bountyHunters >= 3)
             give(game, player, SUBSTANTIAL_REWARD, null);
-        for (Map.Entry<PhysicalCard, Integer> entry : smugglersAt.entrySet()) {
-            if (entry.getValue() >= 3)
-                give(game, player, SCOUNDRELS, entry.getKey().getTitle());
-        }
+        if (smugglers >= 3)
+            give(game, player, SCOUNDRELS, null);
         if (gamblers >= 3)
             give(game, player, TABLE_STAKES, null);
         if (thieves >= 3)
@@ -159,8 +153,6 @@ public final class Batch07Module implements AchievementListener {
             give(game, player, DOUBLE_AGENTS, null);
         if (brokers >= 3)
             give(game, player, INTELLIGENCE_NETWORK, null);
-        if (labriaOnTatooine && shadyOnTatooine >= 3)
-            give(game, player, SHADY_PAST, null);
         if (taxCollectors >= 2)
             give(game, player, TAXATION, null);
         if (mercenaries >= 2)

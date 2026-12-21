@@ -53,9 +53,10 @@ public final class Batch06Module implements AchievementListener {
     static final String TRADE_FEDERATION = "trade-federation";
     static final String WIPE_THEM_OUT = "wipe-them-out-all-of-them";
 
-    private static final Set<String> BOARD_ROWS = Set.of(SPARE_PARTS, ROGER_ROGER, MOVE_ALONG, ROYAL_GUARD, ENTIRE_LEGION,
+    private static final Set<String> BOARD_ROWS = Set.of(SPARE_PARTS, ROGER_ROGER, ROYAL_GUARD, ENTIRE_LEGION,
             COMMANDO_TRAINING, BICKERING, TRADE_FEDERATION);
     private static final String EV_9D9 = "EV-9D9";
+    private static final Filter DESERT_SITE = Filters.and(Filters.site, Filters.desert);
     private static final Filter COMMANDO_TRAINING_CARD = Filters.title(Title.Commando_Training);
     /** Darth Sidious or Emperor: the SIDIOUS persona without the Senator Palpatine cards. */
     private static final Filter SIDIOUS_OR_EMPEROR = Filters.and(Filters.Sidious,
@@ -141,6 +142,7 @@ public final class Batch06Module implements AchievementListener {
         int snow = 0;
         int deathStar = 0;
         int cloudCity = 0;
+        int sandtroopers = 0;
         int withAbility = 0;
         boolean allAbilityFromScouts = true;
         boolean r2 = false, c3po = false, lom = false, ig88 = false, quiGon = false, obiWan = false;
@@ -159,6 +161,8 @@ public final class Batch06Module implements AchievementListener {
                 deathStar++;
             if (Filters.Cloud_City_trooper.accepts(game, card))
                 cloudCity++;
+            if (Filters.sandtrooper.accepts(game, card) && winner.equals(card.getOwner()))
+                sandtroopers++;
             if (game.getModifiersQuerying().getAbility(game.getGameState(), card) > 0) {
                 withAbility++;
                 allAbilityFromScouts &= Filters.scout.accepts(game, card);
@@ -189,6 +193,9 @@ public final class Batch06Module implements AchievementListener {
                 give(winner, AT_YOUR_POST, location.getTitle());
             if (cloudCity >= 3 && Filters.Cloud_City_location.accepts(game, location))
                 give(winner, WING_GUARD, location.getTitle());
+            if (sandtroopers >= 3 && (Filters.Tatooine_location.accepts(game, location)
+                    || DESERT_SITE.accepts(game, location)))
+                give(winner, MOVE_ALONG, location.getTitle());
         }
     }
 
@@ -221,7 +228,6 @@ public final class Batch06Module implements AchievementListener {
             return;
         Set<ModelType> droidModels = new HashSet<ModelType>();
         int battleDroids = 0;
-        int sandtroopersOnTatooine = 0;
         int troopers = 0;
         int armedRebels = 0;
         int neimoidians = 0;
@@ -240,11 +246,7 @@ public final class Batch06Module implements AchievementListener {
             if (ARMED_NON_UNIQUE_REBEL.accepts(game, card))
                 armedRebels++;
             PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
-            if (location == null)
-                continue;
-            if (Filters.sandtrooper.accepts(game, card) && Filters.Tatooine_location.accepts(game, location))
-                sandtroopersOnTatooine++;
-            if (!Filters.site.accepts(game, location))
+            if (location == null || !Filters.site.accepts(game, location))
                 continue;
             if (Filters.Royal_Guard.accepts(game, card))
                 royalGuardsAt.merge(location, 1, Integer::sum);
@@ -259,13 +261,11 @@ public final class Batch06Module implements AchievementListener {
             give(player, SPARE_PARTS, null);
         if (battleDroids >= 4)
             give(player, ROGER_ROGER, null);
-        if (sandtroopersOnTatooine >= 3)
-            give(player, MOVE_ALONG, null);
         if (troopers >= 6)
             give(player, ENTIRE_LEGION, null);
         if (neimoidians >= 3)
             give(player, TRADE_FEDERATION, null);
-        if (armedRebels >= 4 && Filters.countActive(game, null, Filters.and(Filters.your(player), COMMANDO_TRAINING_CARD)) >= 1)
+        if (armedRebels >= 3 && Filters.countActive(game, null, Filters.and(Filters.your(player), COMMANDO_TRAINING_CARD)) >= 1)
             give(player, COMMANDO_TRAINING, null);
         for (PhysicalCard site : emperorAt) {
             if (royalGuardsAt.getOrDefault(site, 0) >= 2)
