@@ -14,8 +14,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Head Hunter (head-hunter), People, 5 points, Dark Side.
- * Catalog wording: "Your Amanaman or your Dannik Jerriko has 2 or more victims in one game (characters it 'beheads' or whose soup it eats)."
+ * Serial Head Hunter (head-hunter), Characters, 5 points, Dark Side.
+ * Catalog wording: "Your Amanaman and/or Dannik Jerriko have 2 or more victims in one game."
+ * <p>
+ * Changed by Bill 21 Dec 2026: renamed from Head Hunter (that name went to the new first-victim row), and the victims of
+ * Amanaman and Dannik Jerriko add together (Amanaman 1 + Dannik Jerriko 1 earns it).
  * <p>
  * Amanaman (Jabba's Palace): once per battle, may use 2 Force to 'behead' (place out of play) an opposing non-droid
  * character lost or forfeited where present. Dannik Jerriko (A New Hope): once per battle, may use 1 Force to 'eat the
@@ -43,8 +46,8 @@ public class Achievement_head_hunter_Tests {
     public void HeadHunterCatalogRowIsCorrect() {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
-        assertEquals("Head Hunter", row.name());
-        assertEquals("Your Amanaman or your Dannik Jerriko has 2 or more victims in one game (characters it 'beheads' or whose soup it eats).", row.description());
+        assertEquals("Serial Head Hunter", row.name());
+        assertEquals("Your Amanaman and/or Dannik Jerriko have 2 or more victims in one game.", row.description());
         assertEquals(5, row.points());
         assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
@@ -91,7 +94,7 @@ public class Achievement_head_hunter_Tests {
     }
 
     @Test
-    public void OneVictimEachForAmanamanAndDannikJerrikoDoesNotEarnIt() {
+    public void OneVictimEachForAmanamanAndDannikJerrikoEarnsItForDarkOnly() {
         var scn = table();
         var site = B04Table.marketplace(scn);
         var chamber = B04Table.chamber(scn);
@@ -107,12 +110,14 @@ public class Achievement_head_hunter_Tests {
         awards.AssertNobodyEarned(ID);
 
         // Dark's next turn, Dannik Jerriko and a Stormtrooper at the Marketplace (Amanaman has left for the Audience
-        // Chamber): 1 + 1 = 2 against 1, Light owes 1. Dannik Jerriko eats the soup: two victims, but one per card.
+        // Chamber): 1 + 1 = 2 against 1, Light owes 1. Dannik Jerriko eats the soup: Dark's second victim.
         scn.MoveCardsToLocation(chamber, amanaman);
         scn.MoveCardsToLocation(site, dannik, scn.GetDSCard("trooper"), scn.GetLSCard("rebel2"));
         scn.SkipToDSTurn(Phase.CONTROL);
         darkBattlesAndTakesAVictim(scn, scn.GetLSCard("rebel2"), dannik, "'Eat the soup'", 1);
 
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+        assertEquals(1, awards.Count(scn.DS, ID));
     }
 }
