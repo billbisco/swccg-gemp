@@ -81,3 +81,4 @@ None.
 - Changed by Bill 21 Dec: **Send A Detachment Down**: "You win a battle at a site where all your ability there comes
   from troopers and/or creature vehicles." (was 5 or more troopers). A non-trooper character riding a creature vehicle
   adds its own ability, so it breaks the row.
+- **The Chain Of Command** is Light Side (21 Dec 2026): Dark has only two Decipher generals (General Tagge, General Veers), so 3 would need Virtual cards, which Bill doesn't want required. Imperial Admiralty (3 admirals) is Dark's row.

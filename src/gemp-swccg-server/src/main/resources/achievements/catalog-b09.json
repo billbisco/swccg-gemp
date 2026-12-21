@@ -21,7 +21,7 @@
     "description": "You have 3 or more generals on table.",
     "points": 3,
     "group": "Professions & Droids",
-    "side": "Generic"
+    "side": "Light Side"
   },
   {
     "id": "prepare-for-ground-assault",

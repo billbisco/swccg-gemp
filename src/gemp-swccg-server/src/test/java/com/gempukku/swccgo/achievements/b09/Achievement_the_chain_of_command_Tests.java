@@ -47,11 +47,11 @@ public class Achievement_the_chain_of_command_Tests {
         assertEquals("You have 3 or more generals on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Professions & Droids", row.group());
-        assertEquals("Generic", row.side());
+        assertEquals("Light Side", row.side());
     }
 
     @Test
-    public void VeersJoiningTaggeAndNevarEarnsItForDarkOnly() {
+    public void VeersJoiningTaggeAndNevarDoesNotEarnItForDark() {
         var scn = table();
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
@@ -60,8 +60,7 @@ public class Achievement_the_chain_of_command_Tests {
 
         B09Table.darkDeploys(scn, scn.GetDSCard("veers"), site, 6);
 
-        awards.AssertEarned(scn.DS, ID);
-        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertNobodyEarned(ID);
     }
 
     @Test

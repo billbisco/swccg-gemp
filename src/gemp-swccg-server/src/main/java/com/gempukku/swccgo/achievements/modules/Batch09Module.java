@@ -285,7 +285,8 @@ public final class Batch09Module implements AchievementListener {
     private void checkBoard(SwccgGame game, String player) {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(player))
             return;
-        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND)
+        // Light Side only (Bill, 21 Dec 2026): Dark has just two Decipher generals (Tagge, Veers); Imperial Admiralty is its row.
+        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND) && player.equals(game.getLightPlayer())
                 && Filters.countActive(game, null, Filters.and(Filters.your(player), Filters.general)) >= 3)
             give(player, CHAIN_OF_COMMAND, null);
         if (!_given.contains(player + "#" + GROUND_ASSAULT))
