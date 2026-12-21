@@ -23,7 +23,7 @@ card's owner, and only until all of them are given.
 | kinyen | Kinyen | 3 | Generic | deploy: 3+ of your characters of species Gran | Ree-Yees as 3rd (Dark); Bothawui Operative as 3rd (Light); 2 + Rodian; 2 + an opponent's Gran |
 | fond-of-making-things-explode | Fond Of Making Things Explode | 3 | Dark Side | card fact `ree-yees` (new hook) | 3 + 3 = 6; a destiny of 2 (no action) |
 | klatooine | Klatooine | 3 | Generic | deploy: 3+ of your characters of species Klatooinian | Umpass-stay as 3rd (Dark); 3rd Klatooinian Revolutionary (Light); 2 + Rodian; 2 + an opponent's Klatooinian |
-| bodyguard | Bodyguard | 3 | Dark Side | `BattleEndedResult`: winner did not initiate; winner's participating characters include Chokk and an alien leader (`Filters.alien_leader`) | Chokk + Ephant Mon defend and win; Chokk + Rodian; Chokk + Ephant Mon attack and win |
+| bodyguard | Bodyguard | 1 | Dark Side | deploy (`PlayCardResult`) or completed move (`MovedResult`) of the player's Chokk or alien leader (`Filters.alien_leader`): the other is the player's, at the same site | Chokk deploys to Ephant Mon; Ephant Mon moves to Chokk; Chokk with a Rodian; Chokk and Ephant Mon at different sites |
 | nightlilly | Nightlilly | 3 | Dark Side | card fact `miiyoom` (new hook) | M'iiyoom makes Luke lost; reveals only a Rebel Trooper |
 | starfaring-explorers | Starfaring Explorers | 3 | Generic | deploy: 3+ of your characters of species H'nemthe | Nal Hutta Operative as 3rd (Dark); Anoat Operative as 3rd (Light); 2 + Rodian; 2 + an opponent's H'nemthe |
 | loaded-cube | Loaded Cube | 3 | Dark Side | card fact `chance-cube-even` (new hook, both Watto's Chance Cube cards) | even cube, then Dark draws 2 battle destiny; odd cube |
@@ -32,7 +32,7 @@ card's owner, and only until all of them are given.
 | a-warrior-after-all | A Warrior After All | 3 | Dark Side | card fact `bok-askol-warrior` (new hook, the 5+ branch) | destiny 5, power 1 + 4; destiny 4 |
 | combat-the-subjugation | Combat The Subjugation | 3 | Light Side | `LostForceResult` whose source is Orrimaarko, not battle damage or a drain, opponent's 2nd Force (his only Force-loss text is the won-against-an-Imperial trigger) | win against a Stormtrooper (Dark loses 2 + 3 damage); win against a Rodian |
 | strike-logistics | Strike Logistics | 3 | Light Side | card fact `panno-activate|N` (new hook), N >= 4 | two other Endor sites occupied by scouts, 4 activated; one, 2 activated |
-| resistance-fighters | Resistance Fighters | 3 | Light Side | deploy: 3+ of your characters titled Dresselian Commando | 3rd Commando; 2 Commandos + Orrimaarko |
+| resistance-fighters | Resistance Fighters | 3 | Light Side | deploy: 3+ of your characters of species Dresselian (`Species.DRESSELIAN`) | 3rd Commando; 2 Commandos + Orrimaarko; Orrimaarko + Commando + Major Panno; 2 Dresselians + Rebel Trooper |
 | mos-eisley-alien-community | Mos Eisley Alien Community | 1 | Generic | `PutCardToHandFromOffTableResult` whose action source is Arleil Schous or Chall Bekan, a non-unique alien of the same owner | Arleil takes a Talz (Light); Chall Bekan takes a Rodian (Dark); Arleil's trigger not used |
 | friend-and-protector | Friend And Protector | 3 | Light Side | card fact `talz-protect` (new hook; the card is the restored character) | Talz forfeits in place of the 'hit' Kabe; Kabe forfeited instead |
 | muftak-and-kabe | Muftak And Kabe | 1 | Light Side | deploy: you have a character of species Talz and one of species Chadra-Fan | Kabe with a Talz; Chadra-Fan with Caldera Righim; 2 Talz, no Chadra-Fan |
@@ -68,3 +68,8 @@ Each is a `PassthruEffect` appended after the card's own effect that calls
 ## Not built
 
 None: every row in the eleven sections is built.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: Bodyguard reads "You have your Chokk and your alien leader at the same site." (no battle), 3 points became 1.
+- Changed by Bill 21 Dec: Resistance Fighters reads "You have 3 or more Dresselians on table.": any Dresselian (Major Panno and Orrimaarko count with Dresselian Commandos).

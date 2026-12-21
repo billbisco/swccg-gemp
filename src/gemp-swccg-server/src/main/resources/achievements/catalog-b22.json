@@ -74,7 +74,7 @@
   {
     "id": "one-of-our-own",
     "name": "One Of Our Own",
-    "description": "Your objective cancels 2 Force drains or battle destinies with copies of your Rep in one game.",
+    "description": "Your objective cancels a Force drain or battle destiny with a copy of your Rep.",
     "points": 3,
     "group": "Objectives",
     "side": "Generic"

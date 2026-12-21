@@ -66,8 +66,8 @@
   {
     "id": "bodyguard",
     "name": "Bodyguard",
-    "description": "You win a battle you are defending in which your Chokk and your alien leader both take part.",
-    "points": 3,
+    "description": "You have your Chokk and your alien leader at the same site.",
+    "points": 1,
     "group": "Characters",
     "side": "Dark Side"
   },
@@ -138,7 +138,7 @@
   {
     "id": "resistance-fighters",
     "name": "Resistance Fighters",
-    "description": "You have 3 or more Dresselian Commandos on table.",
+    "description": "You have 3 or more Dresselians on table.",
     "points": 3,
     "group": "Species",
     "side": "Light Side"

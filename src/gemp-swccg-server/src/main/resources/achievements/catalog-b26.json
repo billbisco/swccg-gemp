@@ -50,7 +50,7 @@
   {
     "id": "the-next-write-off",
     "name": "The Next Write-Off",
-    "description": "You Force drain for 2 or more at your Mosep's site or an adjacent site.",
+    "description": "You Force drain at your Mosep's site or an adjacent site and an opponent loses Force from their Reserve Deck.",
     "points": 3,
     "group": "Characters",
     "side": "Dark Side"
@@ -114,7 +114,7 @@
   {
     "id": "hunt-in-packs",
     "name": "Hunt In Packs",
-    "description": "You capture an opponent's character with We Have A Prisoner at a site where your Yuzzum is.",
+    "description": "You capture an opponent's character at a site where your Yuzzum is.",
     "points": 3,
     "group": "Captives & Creatures",
     "side": "Dark Side"

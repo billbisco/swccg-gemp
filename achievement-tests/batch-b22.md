@@ -22,7 +22,7 @@ The existing objective-flip rows and the Jedi Test #5 / #6 rows are not touched 
 | into-the-pit | Into The Pit | 5 | Dark Side | `DoubleSidedCardFlippedResult` tracks Court Of The Vile Gangster showing I Shall Enjoy Watching You Die; an `EatenResult` by the owner's Rancor or Sarlacc of an opponent's character while it shows marks it; earned when it flips back to Court Of The Vile Gangster | captive Luke flips it, Trap Door drops him in the Rancor Pit, the Rancor eats him, it flips back (Dark); no Rancor: it flips back with nothing eaten; a second captive is still held after Luke is eaten (no flip back) |
 | your-feeble-skills-are-no-match-for-the-power-of-the-dark-side | Your Feeble Skills Are No Match For The Power Of The Dark Side | 5 | Dark Side | `DuelResultDeterminedResult` while the duel state's initiating card is Take Your Father's Place; the winning character is the winner's Vader | Vader 19 vs Luke 5 (Dark); Luke 18 vs Vader 7 |
 | ill-never-turn-to-the-dark-side | I'll Never Turn To The Dark Side | 1 | Light Side | same result; the losing character is the loser's Luke | same two duels, Light's side |
-| one-of-our-own | One Of Our Own | 3 | Generic | existing `drain-canceled-with` card fact whose card is No Love For The Empire / Fearless And Inventive, plus a new `rep-canceled-battle-destiny` card fact; drains and battle destinies counted together per player; earned at 2 | Light: a Force drain then a battle destiny canceled with Chewbacca copies (Light); Dark: two Force drains canceled with Bib Fortuna copies (Dark); one cancel then a drain that goes through (each side) |
+| one-of-our-own | One Of Our Own | 3 | Generic | existing `drain-canceled-with` card fact whose card is No Love For The Empire / Fearless And Inventive, plus a new `rep-canceled-battle-destiny` card fact; the first cancel earns it | Light cancels a drain; Light cancels a battle destiny; Dark cancels a drain; a drain not canceled |
 | wars-not-make-one-great | Wars Not Make One Great | 3 | Light Side | `JediTestCompletedResult` with test title Great Warrior | Luke 3 + 5 sites + 1 Yoda + 4 = 13 > 12; 12 fails |
 | flows-from-the-force | Flows From The Force | 3 | Light Side | same, A Jedi's Strength | 14 > 13; 13 fails |
 | only-what-you-take-with-you | Only What You Take With You | 5 | Light Side | same, Domain Of Evil | at the end of Light's turn, 15 > 14; 14 fails |
@@ -58,3 +58,7 @@ set; nothing in the game changes (same pattern as Shasa Tiel's `reorder-force-pi
 ## Not built
 
 None.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: One Of Our Own reads "Your objective cancels a Force drain or battle destiny with a copy of your Rep.": once is enough (was 2 in one game).

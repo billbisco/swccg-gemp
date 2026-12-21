@@ -90,7 +90,8 @@ public final class Batch20Module implements AchievementListener {
         if (playerId == null || factId == null || !factId.startsWith("used-opponents-force|"))
             return;
         give(game.getOpponent(playerId), SPARSELY, null);
-        // The cards that let this player use the opponent's Force right now (only these three count for the row).
+        // The cards that let this player use the opponent's Force right now: If The Trace Was Correct or Beggar (the
+        // Beggar & Revolution combo card counts as Beggar).
         for (Modifier modifier : game.getModifiersQuerying().getModifiers(game.getGameState(), ModifierType.MAY_USE_OPPONENTS_FORCE)) {
             PhysicalCard source = modifier.isForPlayer(playerId) ? modifier.getSource(game.getGameState()) : null;
             String title = source == null ? null : source.getTitle();
@@ -131,7 +132,7 @@ public final class Batch20Module implements AchievementListener {
         if (source == null || victim == null || !TTO.equals(source.getTitle()) || victim.equals(source.getOwner()))
             return;
         // The amount lost so far in this one Force loss.
-        if (lost.getAmountOfForceLost() >= 4) {
+        if (lost.getAmountOfForceLost() >= 3) { // Bill 21 Dec 2026: 3 (was 4)
             give(source.getOwner(), OPERATIONAL, String.valueOf(lost.getAmountOfForceLost()));
             give(victim, TRAP, String.valueOf(lost.getAmountOfForceLost()));
         }

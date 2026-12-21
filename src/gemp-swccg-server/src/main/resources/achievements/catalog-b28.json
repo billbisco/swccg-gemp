@@ -69,7 +69,8 @@
     "description": "You have the Emperor, Janus Greejatus and Sim Aloo at the same location.",
     "points": 3,
     "group": "Characters",
-    "side": "Dark Side"
+    "side": "Dark Side",
+    "retired": true
   },
   {
     "id": "moseps-assistant",

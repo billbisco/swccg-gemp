@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.timing.results.ForfeitedCardToUsedPileFromTable
 import com.gempukku.swccgo.logic.timing.results.LostCardFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.LostForceResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
+import com.gempukku.swccgo.logic.timing.results.MovedUsingHyperspeedResult;
 import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromTableResult;
 
 import java.util.HashMap;
@@ -53,6 +54,7 @@ public final class Batch18Module implements AchievementListener {
     static final String OVERCONFIDENCE = "your-overconfidence-is-your-weakness";
     static final String FORESEEN = "everything-is-proceeding-as-i-have-foreseen";
     static final String POINT_FIVE = "point-five-past-lightspeed";
+    /** Retired by Bill 21 Dec 2026 (too easy to earn); no longer awarded. */
     static final String DOOMED = "were-doomed";
     static final String QUICKER = "quicker-easier-more-seductive";
     static final String BIGGER_FISH = "theres-always-a-bigger-fish";
@@ -117,8 +119,11 @@ public final class Batch18Module implements AchievementListener {
             scratch(captured.getCapturedCard());
         else if (result instanceof PlacedCardOutOfPlayFromTableResult placed)
             scratch(placed.getCard());
-        if (result instanceof MovedResult moved && moved.isMoveComplete())
+        if (result instanceof MovedResult moved && moved.isMoveComplete()) {
             onMoved(game, moved);
+            if (moved instanceof MovedUsingHyperspeedResult hyperspeed)
+                onHyperspeed(hyperspeed);
+        }
     }
 
     @Override
@@ -174,10 +179,6 @@ public final class Batch18Module implements AchievementListener {
             give(winner, FORESEEN, objective.getTitle());
 
         int turn = state.getPlayersLatestTurnNumber(winner);
-        if (turn >= 1 && turn <= 10) {
-            give(winner, POINT_FIVE, String.valueOf(turn));
-            give(loser, DOOMED, String.valueOf(turn));
-        }
         if (turn >= 1 && turn <= 5) {
             give(winner, QUICKER, String.valueOf(turn));
             give(loser, BIGGER_FISH, String.valueOf(turn));
@@ -229,6 +230,26 @@ public final class Batch18Module implements AchievementListener {
         String initiator = battle.getPlayerInitiatedBattle();
         if (initiator != null && _emptiedBattle.contains(initiator))
             give(initiator, FEINT, null);
+    }
+
+    /**
+     * Point Five Past Lightspeed (changed by Bill 21 Dec 2026): a starship's hyperspeed move between systems 6 or more
+     * parsecs apart. The distance is the one GEMP's own hyperspeed check uses: the difference of the two systems'
+     * current parsec numbers ({@link PhysicalCard#getParsec()}, which follows a mobile system's moves). A mobile
+     * system's own move reports no from/to systems and does not count. A 'react' by hyperspeed counts too.
+     */
+    private void onHyperspeed(MovedUsingHyperspeedResult moved) {
+        PhysicalCard from = moved.getMovedFrom();
+        PhysicalCard to = moved.getMovedTo();
+        if (from == null || to == null)
+            return;
+        int parsecs = Math.abs(to.getParsec() - from.getParsec());
+        if (parsecs < 6)
+            return;
+        for (PhysicalCard card : moved.getMovedCards()) {
+            if (card != null && card.getOwner() != null && card.getBlueprint().getCardCategory() == CardCategory.STARSHIP)
+                give(card.getOwner(), POINT_FIVE, card.getTitle() + " (" + parsecs + " parsecs)");
+        }
     }
 
     /** The Empire Strikes Back / Return Of The Jedi: one Life Force comparison per turn, from pile sizes. */

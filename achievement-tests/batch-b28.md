@@ -23,7 +23,7 @@ not built here.
 | senate-guard | Senate Guard | 1 | Generic | new fact `coruscant-guard` (hook below) | Dark guard boosts Aks Moe; Light guard boosts Tendau Bendon; guard deployed, action unused |
 | guard-duty | Guard Duty | 3 | Generic | on deploy / move: the player's characters titled Rebel Guard or with the Imperial Trooper Guard keyword (Dainsom counts) &ge; 3 | third Imperial Trooper Guard (Dark); third Rebel Guard (Light); 2 Rebel Guards + Rebel Squad Leader (guard keyword, not a Rebel Guard) |
 | guards-of-the-senate | Guards Of The Senate | 3 | Generic | on deploy / move / Coruscant Guard action: a player with 2 or more Coruscant Guards at Galactic Senate holds `getPlayerWithSenateMajority` | Dark's second guard with Aks Moe; Light's with Tendau Bendon; no senator (no majority); the other side holds the majority |
-| the-imperial-ruling-council | The Imperial Ruling Council | 3 | Dark Side | on deploy / move: the Emperor, Janus Greejatus and Sim Aloo of one player at one location | Sim Aloo joins the Emperor and Janus; Sim Aloo deployed to Galactic Senate |
+| the-imperial-ruling-council | The Imperial Ruling Council | 3 | Dark Side | **retired** 21 Dec 2026, no longer awarded | Sim Aloo joining the Emperor and Janus earns The Emperor's Council only |
 | moseps-assistant | Mosep's Assistant | 3 | Dark Side | `ForceDrainCompletedResult` at a Jabba's Palace site while the drainer's Gailid is at the Audience Chamber | drain of 2 at the Audience Chamber; drain of 1 with Gailid at the Entrance Cavern |
 | cooking-the-books | Cooking The Books | 3 | Generic | on deploy / move: the player's accountants (`Filters.accountant`) &ge; 2 | Gailid joins Mosep (Dark); Tessek joins Kebyc (Light); Mosep + Stormtrooper |
 | willrow-hood | Willrow Hood | 3 | Generic | `ForceDrainCompletedResult` at a Bespin cloud sector while the drainer's Tibanna Gas Miner is at a Cloud City site | Light drains 3 at Bespin: Cloud City; Dark drains 3; Dark's miner on Tatooine (drain 2) |
@@ -65,3 +65,7 @@ not built here.
 ## Not built
 
 None. (As You Wish is built with pass3-weapons-devices-pilots.md, per the proposal.)
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: The Imperial Ruling Council is retired (`"retired": true`): it is redundant with The Emperor's Council, which no longer needs Vader.

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.cards.conditions.InSenateMajorityCondition;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Species;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -210,12 +211,17 @@ public final class Batch26Module implements AchievementListener {
             give(player, MISSING_ITEMS, card.getTitle());
     }
 
-    /** Force lost to a drain of 2 or more where the drainer's Mosep is at that site or an adjacent one. */
+    /**
+     * The Next Write-Off (Bill 21 Dec 2026: Mosep's own effect, any amount): the drainer's opponent loses a Force from
+     * their Reserve Deck to a drain at the drainer's Mosep's site or an adjacent one.
+     */
     private void onLostForce(SwccgGame game, LostForceResult lost) {
-        if (!lost.isFromForceDrain() || lost.getAmountOfForceLost() < 2 || game.getGameState() == null)
+        if (!lost.isFromForceDrain() || game.getGameState() == null
+                || (lost.getZone() != Zone.RESERVE_DECK && lost.getZone() != Zone.TOP_OF_RESERVE_DECK))
             return;
         ForceDrainState drain = game.getGameState().getForceDrainState();
         if (drain == null || drain.getLocation() == null || drain.getPlayerId() == null
+                || drain.getPlayerId().equals(lost.getPerformingPlayerId())
                 || given(drain.getPlayerId(), THE_NEXT_WRITE_OFF))
             return;
         PhysicalCard location = drain.getLocation();
@@ -302,13 +308,18 @@ public final class Batch26Module implements AchievementListener {
         }
     }
 
-    /** Hunt In Packs: We Have A Prisoner captures an opponent's character at a site where the capturer's Yuzzum is. */
+    /**
+     * Hunt In Packs (Bill 21 Dec 2026: any capture, not only We Have A Prisoner): an opponent's character is captured
+     * at a site where the capturer's Yuzzum is.
+     */
     private void onCaptured(SwccgGame game, CaptureCharacterResult captured) {
-        PhysicalCard source = captured.getSourceCard();
         PhysicalCard victim = captured.getCapturedCard();
+        if (victim == null || victim.getOwner() == null)
+            return;
         String player = captured.getPerformingPlayerId();
-        if (source == null || victim == null || player == null || player.equals(victim.getOwner())
-                || given(player, HUNT_IN_PACKS) || !Filters.We_Have_A_Prisoner.accepts(game, source))
+        if (player == null)
+            player = game.getOpponent(victim.getOwner());
+        if (player == null || player.equals(victim.getOwner()) || given(player, HUNT_IN_PACKS))
             return;
         PhysicalCard site = game.getGameState().getBattleLocation();
         if (site == null)

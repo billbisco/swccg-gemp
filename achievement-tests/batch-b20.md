@@ -16,14 +16,14 @@ section 8, rows 1 to 12 in table order (12 achiever rows and their 5 inverse row
 | your-focus-determines-your-reality | Your Focus Determines Your Reality | 3 | Light Side | `AboutToUseCombatCardInsteadOfDestinyDrawResult` whose action source is Inner Strength marks the player; `LightsaberCombatResultDeterminedResult` / `DuelResultDeterminedResult` awards the winner if marked. Marks reset on `LightsaberCombatInitiatedResult` / `DuelInitiatedResult` and after each result | Obi-Wan uses a combat card and wins (Light); wins without using it; uses it and loses |
 | fear-is-my-ally | Fear Is My Ally | 3 | Dark Side | same, Deep Hatred | Maul uses a combat card and wins (Dark); wins without; uses it and loses |
 | im-a-person-and-my-name-is-anakin | I'm A Person, And My Name Is Anakin | 3 | Light Side | `RetrieveForceResult` with source title I Did It! (its only retrieval is the Boonta Eve Podrace one) | Podrace placed out of play, 4 of 6 retrieved; same with an empty Lost Pile (nothing retrieved) |
-| can-you-spare-a-credit | Can You Spare A Credit? | 3 | Generic | new fact `used-opponents-force\|N` (hook below); the player must have an active `MAY_USE_OPPONENTS_FORCE` modifier from Beggar, Beggar & Revolution or If The Trace Was Correct | Beggar (Light), If The Trace Was Correct with Maul escorting Padme (Dark), Beggar on table but own Force used |
+| can-you-spare-a-credit | Can You Spare A Credit? | 3 | Generic | new fact `used-opponents-force\|N` (hook below); the player must have an active `MAY_USE_OPPONENTS_FORCE` modifier from Beggar (the Beggar & Revolution combo counts as Beggar) or If The Trace Was Correct | Beggar (Light), If The Trace Was Correct with Maul escorting Padme (Dark), Beggar on table but own Force used |
 | tatooine-is-sparsely-populated | Tatooine Is Sparsely Populated | 1 | Generic | same fact, to the opponent of the player who used the Force (any card) | both sides, own Force used |
 | youre-far-too-trusting | You're Far Too Trusting | 5 | Dark Side | `BlownAwayCalculateForceLossStepResult`: planet system titled Alderaan, source Commence Primary Ignition | Alderaan hit; miss; Dantooine hit |
 | dantooine-is-not-too-remote | Dantooine Is Not Too Remote | 5 | Dark Side | same, Dantooine | Dantooine hit; miss; Alderaan hit |
 | an-effective-demonstration | An Effective Demonstration | 1 | Light Side | same result, Dantooine (any source), to the performer's opponent | Dantooine hit; miss; Alderaan hit |
 | now-witness-the-firepower | Now Witness The Firepower | 10 | Dark Side | same result, distinct planet systems per performer reach 2 (any source) | Alderaan then Dantooine with two copies of Commence Primary Ignition; one hit and one miss |
 | cried-out-in-terror | Cried Out In Terror | 3 | Light Side | same count, to the performer's opponent | same two games |
-| its-operational | It's Operational! | 5 | Dark Side | `LostForceResult` with source title That Thing's Operational, victim not its owner, amount lost so far in that loss 4 or more | X = 2 + 2 sites = 4; X = 2 + 1 = 3 |
+| its-operational | It's Operational! | 3 | Dark Side | `LostForceResult` with source title That Thing's Operational, victim not its owner, amount lost so far in that loss 3 or more | X = 2 + 1 site = 3; X = 2 + no site = 2 |
 | its-a-trap | It's A Trap! | 1 | Light Side | same, to the victim | same |
 | help-me-obi-wan-kenobi | Help Me, Obi-Wan Kenobi | 5 | Light Side | `RetrieveForceResult` with source title Death Star Plans (it only retrieves after its droid or Bothan Spy target carries the plans to a Yavin 4 site) | R2-X2 carries them home; Bothan Spy; plans stolen but not carried to Yavin 4 |
 | youre-my-only-hope | You're My Only Hope | 5 | Light Side | `RetrieveForceResult` with source title Our Most Desperate Hour, running count 6 | Luke + Obi-Wan + BoShek = 6; Luke + Obi-Wan + Leia = 5 |
@@ -52,3 +52,8 @@ Inverse rows' side is the victim's side, as in the other batches (Base One Is Go
 ## Not built
 
 None.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: Can You Spare A Credit? reads "You use Force from an opponent's Force Pile with If The Trace Was Correct or Beggar." (Beggar & Revolution still counts as Beggar; detection unchanged).
+- Changed by Bill 21 Dec: It's Operational! and It's A Trap! need 3 or more Force at once (was 4); It's Operational! is 3 points (was 5), It's A Trap! stays 1.
