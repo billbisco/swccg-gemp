@@ -1,0 +1,50 @@
+[
+  {
+    "id": "your-mind-powers-will-not-work-on-me",
+    "name": "Your Mind Powers Will Not Work On Me",
+    "description": "You win the game without playing an Effect.",
+    "points": 3,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "theres-no-one-aboard",
+    "name": "There's No One Aboard",
+    "description": "You win the game without deploying a character.",
+    "points": 5,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "im-never-gonna-get-out-of-here",
+    "name": "I'm Never Gonna Get Out Of Here",
+    "description": "You win the game without deploying a starship.",
+    "points": 1,
+    "group": "Game",
+    "side": "Generic"
+  },
+  {
+    "id": "scrap-metal",
+    "name": "Scrap Metal",
+    "description": "An opponent's starship is lost to attrition in a battle with you.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "bail-out",
+    "name": "Bail Out",
+    "description": "Your starship is lost to attrition.",
+    "points": 1,
+    "group": "Battle",
+    "side": "Generic"
+  },
+  {
+    "id": "somehow-palpatine-returned",
+    "name": "Somehow Palpatine Returned",
+    "description": "Your unique character, starship or vehicle leaves play and is deployed again in a later turn.",
+    "points": 3,
+    "group": "Characters",
+    "side": "Generic"
+  }
+]
