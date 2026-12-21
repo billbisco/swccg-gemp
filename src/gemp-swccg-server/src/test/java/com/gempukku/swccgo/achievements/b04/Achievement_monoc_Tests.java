@@ -13,8 +13,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Monoc (monoc), People, 3 points, Dark Side.
- * Catalog wording: "Your Myo or Abyssins 'regenerate' 2 or more times in one game."
+ * Monoc (monoc), Species, 1 point, Dark Side.
+ * Catalog wording: "Your Myo or Abyssin 'regenerates'."
+ * <p>
+ * Changed by Bill 21 Dec 2026: one 'regeneration' is enough (was 2 in one game), points 3 -&gt; 1.
  * <p>
  * Myo (Premiere): if lost or forfeited as a result of a battle, 'regenerates' (placed on top of the Used Pile).
  * Abyssin (Jabba's Palace): if lost or forfeited during a battle, may use 2 Force to 'regenerate' (placed in the Used
@@ -42,14 +44,14 @@ public class Achievement_monoc_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Monoc", row.name());
-        assertEquals("Your Myo or Abyssins 'regenerate' 2 or more times in one game.", row.description());
-        assertEquals(3, row.points());
+        assertEquals("Your Myo or Abyssin 'regenerates'.", row.description());
+        assertEquals(1, row.points());
         assertEquals("Species", row.group());
         assertEquals("Dark Side", row.side());
     }
 
     @Test
-    public void MyoAndAnAbyssinRegeneratingInOneBattleEarnItForDarkOnly() {
+    public void MyoRegeneratingEarnsItOnceForDarkOnly() {
         var scn = table();
         var site = B04Table.marketplace(scn);
         var myo = scn.GetDSCard("myo");
@@ -65,7 +67,7 @@ public class Achievement_monoc_Tests {
         // Myo forfeits for 5 and 'regenerates' at once (required).
         scn.DSPayBattleDamageFromCardInPlay(myo);
         assertEquals(Zone.USED_PILE, GameUtils.getZoneFromZoneTop(myo.getZone()));
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
         // Abyssin forfeits for 2; Dark uses 2 Force to 'regenerate' it.
         assertTrue(scn.AwaitingDSBattleDamagePayment());
         scn.DSChooseCard(abyssin);
@@ -79,25 +81,23 @@ public class Achievement_monoc_Tests {
         scn.DSPayRemainingBattleDamageFromReserveDeck();
         scn.PassAllResponses();
 
-        awards.AssertEarned(scn.DS, ID);
+        // The Abyssin's 'regeneration' does not earn it a second time.
+        assertEquals(1, awards.Count(scn.DS, ID));
         awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void MyoRegeneratingOnceDoesNotEarnIt() {
+    public void AChevinForfeitedDoesNotEarnIt() {
         var scn = table();
         var site = B04Table.marketplace(scn);
-        var myo = scn.GetDSCard("myo");
         var chevin = scn.GetDSCard("chevin");
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, myo, chevin, scn.GetLSCard("chewie"), scn.GetLSCard("wookiee1"), scn.GetLSCard("wookiee2"));
+        scn.MoveCardsToLocation(site, chevin, scn.GetLSCard("chewie"), scn.GetLSCard("wookiee1"), scn.GetLSCard("wookiee2"));
 
         B04Table.lightBattlesToDamage(scn, site);
-        // 14 against Myo 3 + Chevin 2 = 5: Dark owes 9.
-        assertEquals(9, scn.GetUnpaidDSBattleDamage());
-        scn.DSPayBattleDamageFromCardInPlay(myo);
-        assertEquals(Zone.USED_PILE, GameUtils.getZoneFromZoneTop(myo.getZone()));
+        // 14 against Chevin 2: Dark owes 12.
+        assertEquals(12, scn.GetUnpaidDSBattleDamage());
         // The Chevin is forfeited and stays in the Lost Pile: it does not 'regenerate'.
         scn.DSPayBattleDamageFromCardInPlay(chevin);
         assertEquals(Zone.LOST_PILE, GameUtils.getZoneFromZoneTop(chevin.getZone()));

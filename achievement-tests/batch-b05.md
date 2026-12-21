@@ -25,14 +25,14 @@ group) only on those deploys, and only until earned.
 | bothan-spynet | Bothan SpyNet | 3 | Light Side | Board check: 3 or more of your Bothans. | 3: catalog; 3rd Bothan Spy; near miss: Rebel Trooper as 3rd |
 | bothawui | Bothawui | 3 | Light Side | Board check: your Bothawui Operative anywhere on table (it is a Gran, not a Bothan) and 2 or more of your Bothans whose location passes `Filters.Bothawui_site` (any site of the Bothawui system). Also checked when a Bothan finishes a move. | 6: catalog; Swamp deployed to Bothawui, Operative deployed there, the Operative's own Reserve Deck action deploys Jungle to Bothawui, Bothan Spies at Swamp and Jungle (earned on the 2nd, Light only); Operative at Chasm Walkway still counts; near misses: 1 Bothan at Bothawui + 1 at Chasm Walkway, 2 Bothans at a Swamp of Kiffex, 2 Bothans at Bothawui without the Operative |
 | many-bothans-died | Many Bothans Died | 5 | Light Side | `RetrieveForceResult` from your Death Star Plans (more than 0 retrieved) while its Utinni target is your Bothan. | 3: catalog; Bothan Spy carries the plans to Yavin 4, 6 retrieved; near miss: R2-X2 carries them |
-| over-six-million-forms-of-communication | Over Six Million Forms Of Communication | 3 | Generic | Board check + matching: 3 groups each given 2 of your characters, each character in one group. | 7: catalog; Jawas, Corellians, smugglers (Light); Jawas, Tuskens, Rodians (Dark); Jawas, Tuskens, Makurths (Dark); near misses: Corellians who are also smugglers count once, Stormtrooper as 6th, 1 Makurth + Stormtrooper |
-| scum-and-villainy | Scum And Villainy | 5 | Generic | Same check, 5 groups of 2. | 5: catalog; 5 species (Light); 5 species (Dark); near misses: 4 groups + 2 singles each side |
+| over-six-million-forms-of-communication | Over Six Million Forms Of Communication | 3 | Generic | Board check when one of your characters deploys: your aliens on table of 6 or more different species (species line). | 6: catalog; 6th species (Dark, at two sites); 6th species (Light); near misses: a 2nd Rodian (5 species), a Stormtrooper (no species), a Rebel Trooper (Alderaanian but not an alien) |
+| scum-and-villainy | Scum And Villainy | 5 | Generic | Same check, 8 or more species (earns the 6-species row with it). | 4: catalog; 8th species (Dark, Jabba's Palace court + a Rodian); 8th species (Light); near miss: a 2nd Rodian (7 species, earns only the 6-species row) |
 | alliance-of-many-worlds | Alliance Of Many Worlds | 3 | Generic | `BattleEndedResult`: the winner's participating characters can be matched to 4 different groups. | 5: catalog; Jawa, Ithorian, Kitonak, Bothan win (Light); Jawa, Tusken, Rodian, Gamorrean win (Dark); near misses: 2 Jawas + 2 others (3 groups), 4 groups that lose |
 | imperial-purity | Imperial Purity | 3 | Dark Side | `RetrieveForceResult` whose source is your Empire's New Order. | 3: catalog; Light's Jawa forfeited, Dark retrieves 1; near miss: a Rebel Trooper forfeited |
 | you-can-go-about-your-business | You Can Go About Your Business | 3 | Generic | `ExcludedFromBattleResult` (performing player excludes an opponent's character), plus new card fact `taken-out-of-battle` from the move-away-or-be-lost and may-not-battle effects. | 8: catalog; Obi-Wan makes a Stormtrooper lost (Light); J'Quille excludes a Rebel Trooper (Dark); Clash Of Sabers on a Stormtrooper (Light); bribing Trooper Jerrol Blendin (Light); Obi-Wan then a bribe count once; near misses: Blast The Door, Kid! excludes only your own Luke, Clash Of Sabers on your own Rebel Trooper |
 | he-can-go-about-his-business | He Can Go About His Business | 1 | Generic | Inverse of the row above: the owner of the opponent's character. | 4: catalog; J'Quille excludes your Rebel Trooper (Light); Obi-Wan makes your Stormtrooper lost (Dark); near miss: your own Blast The Door excludes your Luke |
 
-Total: 18 rows (17 achiever rows, 1 inverse row), 76 tests.
+Total: 18 rows (17 achiever rows, 1 inverse row), 74 tests.
 
 ## Engine hooks (report only, each null-checks the achievement listener)
 
@@ -48,6 +48,23 @@ Total: 18 rows (17 achiever rows, 1 inverse row), 76 tests.
 
 ## Notes for Bill
 
+- Changed by Bill 21 Dec: Over Six Million Forms Of Communication is now "You have aliens of 6 or more different
+  species on table." and Scum And Villainy "You have aliens of 8 or more different species on table." (species only,
+  on table, no "2 of each"; was 3 and 5 groups of 2, species or professions). With Wretched Hive (batch b04, 4 species,
+  1 point) they make a 4 / 6 / 8 progression worth 1 / 3 / 5. Only aliens count (a Rebel Trooper's Alderaanian species
+  line does not), and the species is read from GEMP's species field (Advosze and Makurth have their own since 18 Dec).
+  Alliance Of Many Worlds keeps the old groups (species or professions).
+- **8 species is reachable with Decipher cards alone.** [Jabba's Palace](https://wiki.swccg.com/wiki/Jabba's_Palace)
+  alone has 21 Dark Side and 24 Light Side alien species in GEMP's data. The test's Dark court:
+  [Jabba The Hutt](https://wiki.swccg.com/wiki/Jabba_The_Hutt) (Hutt), [Bib Fortuna](https://wiki.swccg.com/wiki/Bib_Fortuna) (Twi'lek),
+  [Gamorrean Guard](https://wiki.swccg.com/wiki/Gamorrean_Guard), [Nikto](https://wiki.swccg.com/wiki/Nikto),
+  [Weequay Guard](https://wiki.swccg.com/wiki/Weequay_Guard), [Ephant Mon](https://wiki.swccg.com/wiki/Ephant_Mon) (Chevin),
+  [Ree-Yees](https://wiki.swccg.com/wiki/Ree-Yees) (Gran) and a [Rodian](https://wiki.swccg.com/wiki/Rodian); Light:
+  [Ishi Tib](https://wiki.swccg.com/wiki/Ishi_Tib), [Kitonak](https://wiki.swccg.com/wiki/Kitonak),
+  [Max Rebo](https://wiki.swccg.com/wiki/Max_Rebo) (Ortolan), [Snivvian](https://wiki.swccg.com/wiki/Snivvian),
+  [Chadra-Fan](https://wiki.swccg.com/wiki/Chadra-Fan), [Ithorian](https://wiki.swccg.com/wiki/Ithorian),
+  [Bothan Spy](https://wiki.swccg.com/wiki/Bothan_Spy) and [Jawa](https://wiki.swccg.com/wiki/Jawa).
+
 - **Tortured Artist**: GEMP offers Zutton's -1 just before battle destiny even when the opponent cannot draw any. The
   row counts only when the opponent drew at least one battle destiny (otherwise nothing was reduced).
 - **You Can Go About Your Business** also counts every other card that uses the same engine effects: for example
@@ -56,9 +73,9 @@ Total: 18 rows (17 achiever rows, 1 inverse row), 76 tests.
   ("may not battle"). Only characters count, so [Egregious Pilot Error](https://wiki.swccg.com/wiki/Egregious_Pilot_Error)
   on starships does not. [Snoova](https://wiki.swccg.com/wiki/Snoova) counts when his Vibro-Ax excludes a target; when
   he captures the target instead, nothing is excluded, so it does not count (capture rows cover that).
-- **Many groups: Rebel Trooper is an Alderaanian in GEMP.** [Rebel Trooper](https://wiki.swccg.com/wiki/Rebel_Trooper)
-  carries the species ALDERAANIAN in GEMP's card data, so two Rebel Troopers make a group. The rows follow GEMP's
-  species data as the proposal says ("from the card's species line"); say if Rebel Trooper should not count.
+- **Alliance Of Many Worlds: Rebel Trooper is an Alderaanian in GEMP.** [Rebel Trooper](https://wiki.swccg.com/wiki/Rebel_Trooper)
+  carries the species ALDERAANIAN in GEMP's card data, so it counts as that group there. The species rows above count
+  aliens only, so it adds nothing to them.
 - **Wookiees that would not deploy in the tests.** In the test table (Open format, sites Tatooine: Marketplace and
   Cloud City: Chasm Walkway) GEMP offered no deploy action for [Wookiee](https://wiki.swccg.com/wiki/Wookiee) (7_50),
   [Chewbacca](https://wiki.swccg.com/wiki/Chewbacca) (2_3) or [Chewbacca Of Kashyyyk](https://wiki.swccg.com/wiki/Chewbacca_Of_Kashyyyk)
