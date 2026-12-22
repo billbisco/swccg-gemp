@@ -47,7 +47,7 @@ public class Card1271_033 extends AbstractRebel {
                 || !GameConditions.isOncePerTurn(game, self, playerId, sourceId)) return null;
 
         Filter eligibleSystem = Filters.and(LegacyFilters.liberatedSystem, Filters.not(Filters.Yavin_4_system),
-            Filters.or(Filters.opponents(self), Filters.iconCount(Icon.DARK_FORCE, 1)));
+            Filters.or(Filters.opponents(self), Filters.forceIconCount(self, Icon.DARK_FORCE, 1)));
         PhysicalCard card = forfeiture.getCard();
         if (!TriggerConditions.justForfeited(game, result, playerId, Filters.and(Filters.your(self), card))
                 || !GameConditions.isDuringBattleAt(game, eligibleSystem)) return null;

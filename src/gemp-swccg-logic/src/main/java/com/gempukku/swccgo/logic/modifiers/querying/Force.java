@@ -111,6 +111,15 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
         return getForceActivatedThisTurn(playerId, true) >= Math.floor(gameState.getPlayersTotalForceGeneration(playerId));
     }
 
+    private int countJediMasterIconCharacters(GameState gameState, String playerId) {
+        // Same-side game: the icon gives Force to the character's own player
+        if (gameState.isSameSideGame())
+            return Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, Filters.owner(playerId),
+                    Filters.or(Icon.DARK_JEDI_MASTER, Icon.JEDI_MASTER)));
+        Icon icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
+        return Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+    }
+
     /**
      * Gets the total Force generation for the specified player.
      * @param gameState the game state
@@ -150,8 +159,7 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
         }
 
         // Add 1 for each character with matching Force icon
-        Icon icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
-        total += Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+        total += countJediMasterIconCharacters(gameState, playerId);
 
         return Math.max(0, total);
     }
@@ -173,8 +181,7 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
         }
 
         // Add 1 for each character with matching Force icon
-        icon = playerId.equals(gameState.getDarkPlayer()) ? Icon.DARK_JEDI_MASTER : Icon.JEDI_MASTER;
-        total += Filters.countActive(gameState.getGame(), null, Filters.and(CardCategory.CHARACTER, icon));
+        total += countJediMasterIconCharacters(gameState, playerId);
 
         return Math.max(0, total);
     }

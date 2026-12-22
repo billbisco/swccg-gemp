@@ -575,6 +575,46 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts locations with a Dark Side or Light Side Force icon, as named by the source card's game text.
+     * In a same-side game the source card's own side means its player's icons.
+     */
+    public static Filter forceIcon(PhysicalCard source, final Icon icon) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) > 0;
+            }
+        };
+    }
+
+    /**
+     * Filter that accepts locations with exactly the specified number of Force icons, as named by the source card.
+     */
+    public static Filter forceIconCount(PhysicalCard source, final Icon icon, final int count) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) == count;
+            }
+        };
+    }
+
+    /**
+     * Filter that accepts locations with fewer than the specified number of Force icons, as named by the source card.
+     */
+    public static Filter forceIconCountLessThan(PhysicalCard source, final Icon icon, final int count) {
+        final int permSourceCardId = source.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return modifiersQuerying.getForceIconCount(gameState, gameState.findCardByPermanentId(permSourceCardId), physicalCard, icon) < count;
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards that have a specified political agenda.
      *
      * @param agenda the agenda

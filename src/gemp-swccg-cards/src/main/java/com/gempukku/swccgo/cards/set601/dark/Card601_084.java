@@ -68,7 +68,7 @@ public class Card601_084 extends AbstractImperial {
             action.setActionMsg("Deploy a marker site with < 2 [DS] or a battleground except Endor or a war room");
             action.appendUsage(new OncePerGameEffect(action));
             action.appendEffect(new DeployCardFromReserveDeckEffect(action,
-                    Filters.or(Filters.and(Filters.marker_site, Filters.iconCountLessThan(Icon.DARK_FORCE, 2)), Filters.and(Filters.battleground, Filters.except(Filters.Endor_system), Filters.except(Filters.war_room))),
+                    Filters.or(Filters.and(Filters.marker_site, Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, 2)), Filters.and(Filters.battleground, Filters.except(Filters.Endor_system), Filters.except(Filters.war_room))),
                     true));
             actions.add(action);
         }

@@ -663,39 +663,43 @@ public class SwccgGameMediator {
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
 
+                    // Same-side game: both players are the same side, so name the players
+                    String darkLabel = gameState.isSameSideGame() ? darkPlayer : "Dark";
+                    String lightLabel = gameState.isSameSideGame() ? lightPlayer : "Light";
+
                     // Force drain amount
                     float darkForceDrainAmount = modifiersQuerying.getForceDrainAmount(gameState, card, darkPlayer, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force drain amount (Dark): ").append(GuiUtils.formatAsString(darkForceDrainAmount));
+                    sb.append("Force drain amount (").append(darkLabel).append("): ").append(GuiUtils.formatAsString(darkForceDrainAmount));
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
                     float lightForceDrainAmount = modifiersQuerying.getForceDrainAmount(gameState, card, lightPlayer, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force drain amount (Light): ").append(GuiUtils.formatAsString(lightForceDrainAmount));
+                    sb.append("Force drain amount (").append(lightLabel).append("): ").append(GuiUtils.formatAsString(lightForceDrainAmount));
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
 
                     // Force generation
                     float darkForceGeneration = modifiersQuerying.getForceGenerationFromLocation(gameState, card, darkPlayer, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force generation (Dark): ").append(GuiUtils.formatAsString(darkForceGeneration));
+                    sb.append("Force generation (").append(darkLabel).append("): ").append(GuiUtils.formatAsString(darkForceGeneration));
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
                     float lightForceGeneration = modifiersQuerying.getForceGenerationFromLocation(gameState, card, lightPlayer, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force generation (Light): ").append(GuiUtils.formatAsString(lightForceGeneration));
+                    sb.append("Force generation (").append(lightLabel).append("): ").append(GuiUtils.formatAsString(lightForceGeneration));
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
 
                     // Force icons
                     int darkForceIcons = modifiersQuerying.getIconCount(gameState, card, Icon.DARK_FORCE, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force icons (Dark): ").append(darkForceIcons);
+                    sb.append("Force icons (").append(darkLabel).append("): ").append(darkForceIcons);
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
                     int lightForceIcons = modifiersQuerying.getIconCount(gameState, card, Icon.LIGHT_FORCE, modifierCollector);
                     sb.append("<div>");
-                    sb.append("Force icons (Light): ").append(lightForceIcons);
+                    sb.append("Force icons (").append(lightLabel).append("): ").append(lightForceIcons);
                     sb.append(produceModifierText(modifierCollector, card));
                     sb.append("</div>");
 

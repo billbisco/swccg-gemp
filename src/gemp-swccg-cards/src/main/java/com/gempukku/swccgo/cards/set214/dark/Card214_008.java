@@ -52,14 +52,14 @@ public class Card214_008 extends AbstractDarkJediMasterFirstOrder {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.or(Filters.not(Filters.icon(Icon.EPISODE_VII)), Filters.icon(Icon.LIGHT_FORCE))));
+        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.or(Filters.not(Filters.icon(Icon.EPISODE_VII)), Filters.forceIcon(self, Icon.LIGHT_FORCE))));
         return modifiers;
     }
 
     @Override
     protected List<Modifier> getGameTextWhileInPlayEvenIfGameTextCanceledModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.or(self, Filters.hasAttachedWithRecursiveChecking(self)), Filters.or(Filters.not(Filters.icon(Icon.EPISODE_VII)), Filters.icon(Icon.LIGHT_FORCE))));
+        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.or(self, Filters.hasAttachedWithRecursiveChecking(self)), Filters.or(Filters.not(Filters.icon(Icon.EPISODE_VII)), Filters.forceIcon(self, Icon.LIGHT_FORCE))));
         return modifiers;
     }
 

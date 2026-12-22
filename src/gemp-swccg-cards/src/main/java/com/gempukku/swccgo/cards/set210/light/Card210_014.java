@@ -83,7 +83,7 @@ public class Card210_014 extends AbstractRebel {
             // Get all Dark icons here (includes Presence of the force, etc)
             int totalDarkIconsAccumulator = 0;
             for (PhysicalCard card : Filters.filterActive(game, self, Filters.here(self))) {
-                totalDarkIconsAccumulator += game.getModifiersQuerying().getIconCount(game.getGameState(), card, Icon.DARK_FORCE);
+                totalDarkIconsAccumulator += game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, card, Icon.DARK_FORCE);
             }
             final int totalDarkIconsHere = totalDarkIconsAccumulator;
 

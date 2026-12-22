@@ -54,7 +54,7 @@ public class Card200_050 extends AbstractStartingInterrupt {
                                 Filter specialLocationConditions = (!startingLocation.isStartingLocationBattleground() || Filters.Endor_system.accepts(game, startingLocation)) ? Filters.battleground : null;
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new DeployCardToSystemFromReserveDeckEffect(action, Filters.and(Filters.site, Filters.partOfSystem(systemName), Filters.iconCountLessThan(Icon.LIGHT_FORCE, 3)), systemName, specialLocationConditions, true, false));
+                                        new DeployCardToSystemFromReserveDeckEffect(action, Filters.and(Filters.site, Filters.partOfSystem(systemName), Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 3)), systemName, specialLocationConditions, true, false));
                                 action.appendEffect(
                                         new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter), 1, 3, true, false));
                                 action.appendEffect(

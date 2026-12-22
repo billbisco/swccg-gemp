@@ -57,7 +57,7 @@ public class Card1109_026 extends AbstractNormalEffect {
             }
 
             Icon icon = Icon.LIGHT_FORCE;
-            int icons = game.getModifiersQuerying().getIconCount(game.getGameState(), location, icon);
+            int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, icon);
             float amount = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), location, opponent);
             final int x = (int) amount - icons;
             if (x <= 0) {

@@ -173,7 +173,7 @@ public class Card2273_1033 extends AbstractEpicEventDeployable {
     public PlayCardAction getStartingInterruptAction(final String playerId, final SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
         final PhysicalCard startingLocation = game.getModifiersQuerying().getStartingLocation(playerId);
-        if (startingLocation != null && Filters.iconCount(Icon.LIGHT_FORCE, 2).accepts(game, startingLocation)) {
+        if (startingLocation != null && Filters.forceIconCount(self, Icon.LIGHT_FORCE, 2).accepts(game, startingLocation)) {
             final PlayEpicEventAction action = new PlayEpicEventAction(self);
             action.setEpicEventState(new EpicEventState(self, EpicEventState.Type.PLAY_INSTEAD_OF_STARTING_INTERRUPT) {
                 @Override

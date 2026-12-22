@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.game;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
@@ -18,7 +19,7 @@ import static org.junit.Assert.*;
 /**
  * swccg-guild/work#176, same-side games (Bill 2026-11-05): a coin toss decides who takes the Light Side seat; the "Light
  * Side goes first" cards read seat-neutrally (Death Star: your opponent goes first; Massassi Throne Room: you go first);
- * claims in opposite directions tie and a coin toss decides who goes first (Bill 2026-11-07); each player uses their seat's Force icons; uniqueness is per player.
+ * claims in opposite directions tie and a coin toss decides who goes first (Bill 2026-11-07); a location's icons face the player who deployed it (#1730); uniqueness is per player.
  */
 public class SameSideGameTests {
     static final String A = "alice";
@@ -137,17 +138,135 @@ public class SameSideGameTests {
         assertEquals(log(g), g.state().getDarkPlayer(), g.state().getCurrentPlayerId());
     }
 
+    // swccg-guild/work#1730 (Bill 2026-12-22): a location faces the player who deployed it, whatever their seat
+
+    static float generation(Game g, String player) {
+        return g.game.getModifiersQuerying().getTotalForceGeneration(g.state(), player);
+    }
+
+    static PhysicalCard location(Game g, String blueprintId) {
+        for (PhysicalCard c : g.state().getTopLocations())
+            if (c.getBlueprintId(true).equals(blueprintId)) return c;
+        throw new AssertionError(blueprintId + " is not on the table");
+    }
+
+    /** Puts a card from the player's deck at the location. */
+    static PhysicalCard place(Game g, String player, String blueprintId, PhysicalCard location) {
+        for (PhysicalCard c : g.state().getAllPermanentCards())
+            if (c.getBlueprintId(true).equals(blueprintId) && c.getOwner().equals(player)) {
+                g.state().removeCardsFromZone(List.of(c));
+                g.state().playCardToLocation(c, location, player);
+                g.state().reapplyAffectingForCard(g.game, c);
+                return c;
+            }
+        throw new AssertionError(blueprintId + " is not in " + player + "'s deck");
+    }
+
     @Test
-    public void EachPlayerUsesTheForceIconsOnTheirSeatsSide() {
-        // Death Star: 3 Dark Side icons, none for the Light Side; Marketplace: 1 and 1
+    public void DarkVsDarkLocationIconsFaceThePlayerWhoDeployedIt() {
+        // Death Star: 3 Dark Side icons, none on the Light Side; Marketplace: 1 and 1
         for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT}) {
             Game g = start(deck("a", "2_143"), deck("b", "12_176"), seed);
             toFirstTurn(g);
-            var q = g.game.getModifiersQuerying();
-            float dark = q.getTotalForceGeneration(g.state(), g.state().getDarkPlayer());
-            float light = q.getTotalForceGeneration(g.state(), g.state().getLightPlayer());
-            assertEquals("seed " + seed, 3f, dark - light, 0.001f);
+            assertEquals("seed " + seed, 3f, generation(g, A) - generation(g, B), 0.001f);
         }
+    }
+
+    @Test
+    public void LightVsLightIconsDrainsDeploymentAndGameTextFollowTheFacing() {
+        // Massassi Throne Room: 1 Light Side icon, none on the Dark Side; the Dark half reads "If you control, Force drain +1 here."
+        for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT}) {
+            Game g = start(deck("a", "1_138"), deck("b", "5_79"), seed);
+            toFirstTurn(g);
+            var q = g.game.getModifiersQuerying();
+            PhysicalCard throneRoom = location(g, "1_138");
+            assertEquals(1f, q.getForceGenerationFromLocation(g.state(), throneRoom, A), 0.001f);
+            assertEquals(0f, q.getForceGenerationFromLocation(g.state(), throneRoom, B), 0.001f);
+            assertEquals(0f, q.getForceDrainAmount(g.state(), throneRoom, A), 0.001f);
+            assertEquals(1f, q.getForceDrainAmount(g.state(), throneRoom, B), 0.001f);
+            for (PhysicalCard c : g.state().getAllPermanentCards())
+                if (c.getBlueprintId(true).equals("1_28"))
+                    assertEquals(c.getOwner(), c.getOwner().equals(A),
+                            Filters.sufficientPresenceOrForceIconsToDeployTo(c).accepts(g.game, throneRoom));
+
+            place(g, B, "1_28", throneRoom);
+            assertEquals("the far half is bob's", 2f, q.getForceDrainAmount(g.state(), throneRoom, B), 0.001f);
+            assertEquals(0f, q.getForceDrainAmount(g.state(), throneRoom, A), 0.001f);
+        }
+    }
+
+    @Test
+    public void AConvertedLocationFacesThePlayerWhoConvertedIt() {
+        for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT}) {
+            Game g = start(deck("a", "2_143"), deck("b", "2_143"), seed);
+            toFirstTurn(g);
+            assertEquals(1, g.state().getTopLocations().size());
+            String owner = location(g, "2_143").getOwner();
+            assertEquals("seed " + seed, 3f, generation(g, owner) - generation(g, g.state().getOpponent(owner)), 0.001f);
+        }
+    }
+
+    @Test
+    public void TheOtherSidesIconsOnACardAreTheOpponentsIcons() {
+        for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT})
+            for (String player : List.of(A, B)) {
+                // Sleen (Dark) absorbs one Light Side icon present: the opponent's
+                Game dark = start(deck("a", "2_143", "4_111"), deck("b", "12_176", "4_111"), seed);
+                assertOpponentLosesAnIcon(dark, player, "4_111", "12_176");
+                // Nudj (Light) absorbs one Dark Side icon present: the opponent's
+                Game light = start(deck("a", "1_138", "4_5"), deck("b", "1_129", "4_5"), seed);
+                assertOpponentLosesAnIcon(light, player, "4_5", "1_129");
+            }
+    }
+
+    static void assertOpponentLosesAnIcon(Game g, String player, String creature, String site) {
+        toFirstTurn(g);
+        String opponent = g.state().getOpponent(player);
+        float mine = generation(g, player), theirs = generation(g, opponent);
+        place(g, player, creature, location(g, site));
+        assertEquals(creature + " " + player, mine, generation(g, player), 0.001f);
+        assertEquals(creature + " " + player, theirs - 1, generation(g, opponent), 0.001f);
+    }
+
+    @Test
+    public void AnIconNamedAfterTheCardsOwnSideIsItsPlayersIcon() {
+        // Daughter Of Skywalker (Light) adds one Light Side icon at an exterior site
+        for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT})
+            for (String player : List.of(A, B)) {
+                Game g = start(deck("a", "1_138", "8_8"), deck("b", "1_130", "8_8"), seed);
+                toFirstTurn(g);
+                String opponent = g.state().getOpponent(player);
+                float mine = generation(g, player), theirs = generation(g, opponent);
+                place(g, player, "8_8", location(g, "1_130"));
+                assertEquals(mine + 1, generation(g, player), 0.001f);
+                assertEquals(theirs, generation(g, opponent), 0.001f);
+            }
+    }
+
+    @Test
+    public void AJediMasterIconGivesForceToTheCharactersOwnPlayer() {
+        for (long seed : new long[]{ALICE_DARK, ALICE_LIGHT})
+            for (String player : List.of(A, B)) {
+                Game g = start(deck("a", "2_143", "10_51"), deck("b", "12_176", "10_51"), seed);
+                toFirstTurn(g);
+                String opponent = g.state().getOpponent(player);
+                float mine = generation(g, player), theirs = generation(g, opponent);
+                place(g, player, "10_51", location(g, "12_176"));
+                assertEquals(mine + 1, generation(g, player), 0.001f);
+                assertEquals(theirs, generation(g, opponent), 0.001f);
+            }
+    }
+
+    @Test
+    public void LightVsDarkIconsAreUnchanged() {
+        // Light Kessel: 2 Dark Side icons and 1 Light Side icon, whoever deployed it
+        Game g = start(deck("a", "2_143"), deck("b", "1_126"), ALICE_DARK);
+        toFirstTurn(g);
+        var q = g.game.getModifiersQuerying();
+        assertEquals(2f, q.getForceGenerationFromLocation(g.state(), location(g, "1_126"), A), 0.001f);
+        assertEquals(1f, q.getForceGenerationFromLocation(g.state(), location(g, "1_126"), B), 0.001f);
+        assertEquals(3f, q.getForceGenerationFromLocation(g.state(), location(g, "2_143"), A), 0.001f);
+        assertEquals(0f, q.getForceGenerationFromLocation(g.state(), location(g, "2_143"), B), 0.001f);
     }
 
     @Test

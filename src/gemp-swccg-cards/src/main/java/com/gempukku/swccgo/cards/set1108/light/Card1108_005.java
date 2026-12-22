@@ -49,12 +49,12 @@ public class Card1108_005 extends AbstractStartingInterrupt {
                             Filter relatedSystem = Filters.and(
                                     Filters.system,
                                     Filters.relatedLocation(startingLocation),
-                                    Filters.iconCountLessThan(Icon.LIGHT_FORCE, 4));
+                                    Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4));
                             Filter relatedOtherLocation = Filters.and(
                                     Filters.location,
                                     Filters.relatedLocation(startingLocation),
                                     Filters.not(Filters.system),
-                                    Filters.iconCountLessThan(Icon.LIGHT_FORCE, 4));
+                                    Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, relatedSystem, 0, 1, true, false));
                             action.appendEffect(

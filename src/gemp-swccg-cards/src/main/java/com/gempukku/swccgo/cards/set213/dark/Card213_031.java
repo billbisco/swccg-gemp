@@ -77,7 +77,7 @@ public class Card213_031 extends AbstractObjective {
                     }
                 });
         action.appendRequiredEffect(
-                new DeployCardFromReserveDeckEffect(action, Filters.and(Icon.CLOUD_CITY, Filters.site, Filters.iconCount(Icon.DARK_FORCE, 1)), true, false) {
+                new DeployCardFromReserveDeckEffect(action, Filters.and(Icon.CLOUD_CITY, Filters.site, Filters.forceIconCount(self, Icon.DARK_FORCE, 1)), true, false) {
                     @Override
                     public String getChoiceText() {
                         return "Choose a [Cloud City] site with one [Dark Side] icon to deploy";

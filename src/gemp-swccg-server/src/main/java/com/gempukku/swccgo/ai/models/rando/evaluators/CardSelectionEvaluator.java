@@ -1262,7 +1262,7 @@ public class CardSelectionEvaluator extends ActionEvaluator {
                             int lightIcons = bp.getIconCount(Icon.LIGHT_FORCE);
                             int darkIcons = bp.getIconCount(Icon.DARK_FORCE);
 
-                            if (mySide == Side.LIGHT) {
+                            if (gameState.getPrintedSideFacing(location, mySide) == Side.LIGHT) {
                                 myIcons = lightIcons;
                                 theirIcons = darkIcons;
                             } else {

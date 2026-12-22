@@ -327,7 +327,7 @@ public class DrawEvaluator extends ActionEvaluator {
                     // For simplicity, count force icons on our side
                     SwccgCardBlueprint bp = loc.getBlueprint();
                     if (bp != null) {
-                        if (context.getSide() == com.gempukku.swccgo.common.Side.DARK) {
+                        if (gameState.getPrintedSideFacing(loc, context.getSide()) == com.gempukku.swccgo.common.Side.DARK) {
                             Integer darkIcons = bp.getIconCount(com.gempukku.swccgo.common.Icon.DARK_FORCE);
                             if (darkIcons != null) totalIcons += darkIcons;
                         } else {
