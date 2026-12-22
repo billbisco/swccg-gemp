@@ -836,17 +836,30 @@ public final class BattleAchievementWatcher implements AchievementListener {
         String player = stacked.getPerformingPlayerId();
         if (player == null)
             player = stacked.getCard().getOwner();
-        // Stacked cards are not in the in-play list: count the face-down cards under each character and location.
+        // Stacked cards are not in the in-play list: count the face-down cards under each character and location,
+        // and under any card attached to one (Cyborg Construct on a character, Hidden Base's probes on systems, combat
+        // and bluff cards; Bill, 21 Dec 2026: flexible, any mix).
         int count = 0;
         for (PhysicalCard on : game.getGameState().getCardsInPlay()) {
-            if (on == null || !(Filters.character.accepts(game, on) || Filters.location.accepts(game, on)))
+            if (on == null || !onCharacterOrSite(game, on))
                 continue;
             for (PhysicalCard card : game.getGameState().getStackedCards(on)) {
-                if (card != null && card.getZone() == Zone.STACKED_FACE_DOWN && player.equals(card.getOwner()))
+                if (card != null && player.equals(card.getOwner())
+                        && (card.getZone() == Zone.STACKED_FACE_DOWN || card.isCombatCard() || card.isBluffCard()))
                     count++;
             }
         }
         give(PlaysGroupAwards.faceDown(player, count));
+    }
+
+    /** The card is a character or location, or is attached (directly or through other cards) to one. */
+    private static boolean onCharacterOrSite(SwccgGame game, PhysicalCard card) {
+        for (int depth = 0; card != null && depth < 5; depth++) {
+            if (Filters.character.accepts(game, card) || Filters.location.accepts(game, card))
+                return true;
+            card = card.getAttachedTo();
+        }
+        return false;
     }
 
     private void noteLocations(SwccgGame game, String player) {
@@ -896,11 +909,12 @@ public final class BattleAchievementWatcher implements AchievementListener {
 
     private void onReleased(SwccgGame game, String format, ReleaseCaptiveResult released) {
         PhysicalCard captive = released.getCaptiveReleased();
-        // Any Leia counts: every card with the Leia persona (Princess Leia Organa, Leia Organa, Boushh, ...).
-        if (captive == null || !Filters.Leia.accepts(game, captive))
+        if (captive == null)
             return;
         String owner = captive.getOwner();
-        give(IconicAwards.leiaReleased(format, owner, opponentOf(game, owner)));
+        // First Chance to Escape: any of your captured characters (Bill, 21 Dec 2026). Off the Chain: any Leia
+        // (every card with the Leia persona: Princess Leia Organa, Leia Organa, Boushh, ...).
+        give(IconicAwards.captiveReleased(format, owner, opponentOf(game, owner), Filters.Leia.accepts(game, captive)));
     }
 
     private void onCrossed(SwccgGame game, String format, CrossedOverResult crossed) {
@@ -912,13 +926,11 @@ public final class BattleAchievementWatcher implements AchievementListener {
             give(IconicAwards.vaderCrossesToLight(format, character.getOwner(), opponentOf(game, character.getOwner())));
         // By title: once crossed, the card no longer passes Filters.Luke (his persona is marked crossed over).
         if (side == Side.DARK && character.getTitle().contains("Luke")) {
-            // The card has already changed sides: its owner now is the Dark player. Any crossing counts for
-            // NOOOOOOOOOOOO! (Take Your Father's Place too, even though it ends the game); It Is Your Destiny stays
-            // an Epic Duel row.
+            // The card has already changed sides: its owner now is the Dark player. Any crossing counts for both
+            // NOOOOOOOOOOOO! and It Is Your Destiny (Take Your Father's Place too, even though it ends the game;
+            // Bill, 21 Dec 2026).
             String lukeOwner = opponentOf(game, character.getOwner());
-            give(IconicAwards.lukeCrossedToDark(lukeOwner));
-            if (isEpicDuel(game))
-                give(IconicAwards.epicDuel(format, character.getOwner(), lukeOwner, null, character.getTitle(), true));
+            give(IconicAwards.lukeCrossedToDark(lukeOwner, character.getOwner()));
         }
     }
 

@@ -11,7 +11,8 @@ import static org.junit.Assert.assertEquals;
  * Catalog wording: "You have 3 or more face-down cards on characters and/or sites at once."
  * <p>
  * Hem Dazon takes one card face down in each of Dark's deploy phases (see {@link ThreeDown}). Counts are at least:
- * the third card reports it.
+ * the third card reports it. Flexible (Bill, 21 Dec 2026): cards under a card attached to a character count too, such
+ * as those 'stored' in Cyborg Construct (5_013) on Kabe.
  */
 public class Achievement_three_down_Tests {
     private static final String ID = "three-down";
@@ -57,5 +58,18 @@ public class Achievement_three_down_Tests {
         ThreeDown.salt(scn, scn.GetDSFiller(2));
 
         awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void ThreeCardsStoredInCyborgConstructEarnItForLightOnly() {
+        var scn = ThreeDown.cyborgScenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ThreeDown.storeThree(scn);
+
+        awards.AssertEarned(scn.LS, ID);
+        assertEquals("3", awards.Detail(scn.LS, ID));
+        awards.AssertNotEarned(scn.DS, ID);
     }
 }

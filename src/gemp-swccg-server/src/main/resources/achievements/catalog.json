@@ -939,8 +939,8 @@
   {
     "id": "first-chance-to-escape",
     "name": "First Chance to Escape",
-    "description": "Your Leia is released.",
-    "points": 5,
+    "description": "Your captured character is released.",
+    "points": 3,
     "group": "Captives & Creatures",
     "side": "Light Side"
   },
@@ -955,7 +955,7 @@
   {
     "id": "it-is-your-destiny",
     "name": "It Is Your Destiny",
-    "description": "An opponent's Luke loses an Epic Duel and is crossed to the Dark Side.",
+    "description": "An opponent's Luke is crossed to the Dark Side.",
     "points": 10,
     "group": "Jedi & Sith",
     "side": "Dark Side"
