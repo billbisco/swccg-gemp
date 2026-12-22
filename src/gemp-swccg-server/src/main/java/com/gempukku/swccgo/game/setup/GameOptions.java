@@ -53,7 +53,7 @@ public final class GameOptions {
                 .build());
         // #176 (Bill 2026-11-05): offered everywhere, on by default in Anything Goes
         register(GameOption.builder(SAME_SIDE, Kind.DECK_RULES, Type.BOOLEAN, "Deck: same side allowed")
-                .help("Both decks may be the same side of the Force. A coin toss decides who takes the Light Side seat; each player uses the Force icons on their seat's side.")
+                .help("Both decks may be the same side of the Force. A coin toss decides who takes the Light Side seat; each location's Force icons face the player who deployed it, whatever their color.")
                 .defaultValue(f -> String.valueOf(f.allowsMultipleObjectives()))
                 .shortLabel(v -> "true".equals(v) ? "Deck: same side allowed" : "Deck: opposite sides")
                 .build());
