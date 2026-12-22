@@ -10,11 +10,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Emperor's Royal Guard (emperors-royal-guard), People, 3 points, Dark Side.
- * Catalog wording: "You have the Emperor at the same site as 2 or more of your Royal Guards."
+ * Emperor's Royal Guard (emperors-royal-guard), Professions & Droids, 3 points, Dark Side.
+ * Catalog wording: "You have 3 or more Royal Guards on table."
  * <p>
- * Royal Guard: "Deploys only on Coruscant or to Emperor's site (or related site)." The Emperor (Reflections Gold) and
- * one Royal Guard wait at Tatooine: Marketplace; a second Royal Guard (non-unique) is deployed to the Emperor's site.
+ * Changed by Bill 22 Dec 2026: any 3 Royal Guards on table (unique ones count too), no Emperor needed. Royal Guard
+ * (9_119): "Deploys only on Coruscant or to Emperor's site (or related site)." Two wait at Coruscant: Galactic Senate;
+ * the third is deployed there.
  */
 public class Achievement_emperors_royal_guard_Tests {
     private static final String ID = "emperors-royal-guard";
@@ -25,10 +26,10 @@ public class Achievement_emperors_royal_guard_Tests {
                 }},
                 new HashMap<>() {{
                     put("emperor", "15_160");   // Emperor (Reflections Gold)
-                    put("sidious", "14_78");    // Darth Sidious: the Sith Lord, not an Emperor card
                     put("senate", "12_167");    // Coruscant: Galactic Senate (Dark)
                     put("guard1", "9_119");     // Royal Guard
                     put("guard2", "9_119");
+                    put("guard3", "9_119");
                 }});
     }
 
@@ -37,53 +38,37 @@ public class Achievement_emperors_royal_guard_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Emperor's Royal Guard", row.name());
-        assertEquals("You have the Emperor at the same site as 2 or more of your Royal Guards.", row.description());
+        assertEquals("You have 3 or more Royal Guards on table.", row.description());
         assertEquals(3, row.points());
-        assertEquals("Characters", row.group());
+        assertEquals("Professions & Droids", row.group());
         assertEquals("Dark Side", row.side());
     }
 
     @Test
-    public void SecondRoyalGuardDeployedToTheEmperorsSiteEarnsItForDarkOnly() {
+    public void ThirdRoyalGuardWithoutTheEmperorEarnsItForDarkOnly() {
         var scn = table();
-        var marketplace = scn.GetDSStartingLocation();
+        var senate = scn.GetDSCard("senate");
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("emperor"), scn.GetDSCard("guard1"));
+        scn.MoveLocationToTable(senate);
+        scn.MoveCardsToLocation(senate, scn.GetDSCard("guard1"), scn.GetDSCard("guard2"));
 
-        B06Table.darkDeploys(scn, scn.GetDSCard("guard2"), marketplace, 4);
+        B06Table.darkDeploys(scn, scn.GetDSCard("guard3"), senate, 4);
 
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void DarthSidiousWithTwoRoyalGuardsDoesNotEarnIt() {
-        var scn = table();
-        var senate = scn.GetDSCard("senate");
-        scn.StartGame();
-        var awards = AchievementRecorder.attach(scn);
-        scn.MoveLocationToTable(senate);
-        scn.MoveCardsToLocation(senate, scn.GetDSCard("sidious"), scn.GetDSCard("guard1"));
-
-        // On Coruscant the Royal Guard may deploy without an Emperor there.
-        B06Table.darkDeploys(scn, scn.GetDSCard("guard2"), senate, 4);
-
-        awards.AssertNobodyEarned(ID);
-    }
-
-    @Test
-    public void TheEmperorWithOneRoyalGuardDoesNotEarnIt() {
+    public void TheEmperorWithTwoRoyalGuardsDoesNotEarnIt() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
-        var senate = scn.GetDSCard("senate");
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveLocationToTable(senate);
         scn.MoveCardsToLocation(marketplace, scn.GetDSCard("emperor"), scn.GetDSCard("guard1"));
 
-        // The second Royal Guard goes to Coruscant, away from the Emperor.
-        B06Table.darkDeploys(scn, scn.GetDSCard("guard2"), senate, 4);
+        // Only 2 Royal Guards: the Emperor no longer counts towards it.
+        B06Table.darkDeploys(scn, scn.GetDSCard("guard2"), marketplace, 4);
 
         awards.AssertNobodyEarned(ID);
     }

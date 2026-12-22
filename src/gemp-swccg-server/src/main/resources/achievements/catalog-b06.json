@@ -98,9 +98,9 @@
   {
     "id": "emperors-royal-guard",
     "name": "Emperor's Royal Guard",
-    "description": "You have the Emperor at the same site as 2 or more of your Royal Guards.",
+    "description": "You have 3 or more Royal Guards on table.",
     "points": 3,
-    "group": "Characters",
+    "group": "Professions & Droids",
     "side": "Dark Side"
   },
   {
@@ -146,9 +146,9 @@
   {
     "id": "this-bickering-is-pointless",
     "name": "This Bickering Is Pointless",
-    "description": "You have Grand Moff Tarkin, Admiral Motti and General Tagge at the same site.",
-    "points": 3,
-    "group": "Characters",
+    "description": "You play Dark Collaboration.",
+    "points": 1,
+    "group": "Interrupts & Effects",
     "side": "Dark Side"
   },
   {
