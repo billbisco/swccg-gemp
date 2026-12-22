@@ -51,8 +51,8 @@ public class Card2_002 extends AbstractAlien {
                         int totalDarkIcons = 0;
                         int totalLightIcons = 0;
                         for (PhysicalCard card : Filters.filterActive(game, self, Filters.in_play)) {
-                            totalDarkIcons += modifiersQuerying.getIconCount(gameState, card, Icon.DARK_FORCE);
-                            totalLightIcons += modifiersQuerying.getIconCount(gameState, card, Icon.LIGHT_FORCE);
+                            totalDarkIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.DARK_FORCE);
+                            totalLightIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.LIGHT_FORCE);
                         }
                         double value = Math.max(1.0, (3 * (gameState.getHand(gameState.getDarkPlayer()).size() - gameState.getHand(gameState.getLightPlayer()).size())) +
                                 (2 * (totalDarkIcons - totalLightIcons)) + Math.PI);

@@ -229,6 +229,44 @@ public class GameState implements Snapshotable<GameState> {
 
     public void setSameSideGame(boolean sameSideGame) { _sameSideGame = sameSideGame; }
 
+    /**
+     * In a same-side game one player sits in the seat of the other side of the Force. A location faces the player who
+     * deployed it, so that player's locations have their printed Dark and Light halves swapped between the seats, and
+     * their cards' "Dark Side" and "Light Side" Force icons mean the other seat's icons.
+     * @param card the card
+     * @return true if the card's owner is seated on the other side of the Force from the card, only in a same-side game
+     */
+    public boolean isOwnerInOppositeSeat(PhysicalCard card) {
+        return _sameSideGame && card != null && card.getOwner() != null
+                && card.getBlueprint().getSide() != null && card.getBlueprint().getSide() != getSide(card.getOwner());
+    }
+
+    /**
+     * Gets which printed half of the location (Dark or Light) faces the seat, ignoring rotation by game text: the seat's
+     * own side, except on a location whose owner is in the opposite seat (same-side game).
+     * @param location the location
+     * @param seat the seat
+     * @return the printed side of the location that faces the seat
+     */
+    public Side getPrintedSideFacing(PhysicalCard location, Side seat) {
+        if (!isOwnerInOppositeSeat(location))
+            return seat;
+        return seat == Side.DARK ? Side.LIGHT : Side.DARK;
+    }
+
+    /**
+     * Gets the Force icon, by seat, that the source card means when it names a Dark Side or Light Side Force icon: the
+     * card's own side means its player's icons, the other side means the opponent's icons.
+     * @param source the card naming the icon, or null
+     * @param icon the icon
+     * @return the seat's Force icon; any other icon is returned unchanged
+     */
+    public Icon getForceIconNamedBy(PhysicalCard source, Icon icon) {
+        if ((icon == Icon.DARK_FORCE || icon == Icon.LIGHT_FORCE) && isOwnerInOppositeSeat(source))
+            return icon == Icon.DARK_FORCE ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
+        return icon;
+    }
+
     // swccg-guild/work#176 (Bill 2026-11-07): in a same-side game whose first-turn claims tie, the winner of the coin
     // toss that decides who goes first; null until that toss is made (it is made at most once per game)
     private String _firstTurnCoinTossWinner;

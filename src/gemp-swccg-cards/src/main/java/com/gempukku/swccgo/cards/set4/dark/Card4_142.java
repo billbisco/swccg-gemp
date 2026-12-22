@@ -75,7 +75,7 @@ public class Card4_142 extends AbstractLostInterrupt {
                                     new PeekAtOpponentsHandEffect(action, playerId) {
                                         @Override
                                         protected void cardsPeekedAt(List<PhysicalCard> peekedAtCards) {
-                                            final int lightForceIcons = (int) game.getModifiersQuerying().getTotalForceIconCount(game.getGameState(), game.getLightPlayer());
+                                            final int lightForceIcons = (int) game.getModifiersQuerying().getTotalForceIconCount(game.getGameState(), opponent);
                                             final Filter validTargetFilter = Filters.and(
                                                     Filters.not(Filters.Interrupt),
                                                     frustrationDeployCostLessThan(lightForceIcons));

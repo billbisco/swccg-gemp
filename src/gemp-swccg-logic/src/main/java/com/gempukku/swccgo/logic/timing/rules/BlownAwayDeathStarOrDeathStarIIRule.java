@@ -46,22 +46,26 @@ public class BlownAwayDeathStarOrDeathStarIIRule implements Rule {
                     public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
                         GameState gameState = game.getGameState();
                         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-                        String darkSidePlayerId = game.getDarkPlayer();
 
                         // Check condition(s)
                         if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, Filters.or(Filters.Death_Star_system, Filters.Death_Star_II_system))) {
                             PhysicalCard blownAwayCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getBlownAwayCard();
+                            // Same-side game: the player losing Force is the opponent of the player who blew it away
+                            PhysicalCard sourceCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getSourceCard();
+                            String losingPlayerId = gameState.isSameSideGame() && sourceCard != null
+                                    ? game.getOpponent(sourceCard.getOwner()) : game.getDarkPlayer();
+                            Icon forceIcon = losingPlayerId.equals(game.getDarkPlayer()) ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
                             int iconCount = 0;
                             if (Filters.Death_Star_system.accepts(game, blownAwayCard)) {
                                 Collection<PhysicalCard> deathStarLocations = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.Death_Star_location, Filters.not(Filters.generic)));
                                 for (PhysicalCard deathStarLocation : deathStarLocations) {
-                                    iconCount += modifiersQuerying.getIconCount(gameState, deathStarLocation, Icon.DARK_FORCE);
+                                    iconCount += modifiersQuerying.getIconCount(gameState, deathStarLocation, forceIcon);
                                 }
                             }
                             else if (Filters.Death_Star_II_system.accepts(game, blownAwayCard)) {
                                 Collection<PhysicalCard> deathStarIILocations = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.Death_Star_II_location, Filters.not(Filters.generic)));
                                 for (PhysicalCard deathStarIILocation : deathStarIILocations) {
-                                    iconCount += modifiersQuerying.getIconCount(gameState, deathStarIILocation, Icon.DARK_FORCE);
+                                    iconCount += modifiersQuerying.getIconCount(gameState, deathStarIILocation, forceIcon);
                                 }
                             }
 
@@ -72,7 +76,7 @@ public class BlownAwayDeathStarOrDeathStarIIRule implements Rule {
                                 action.skipInitialMessageAndAnimation();
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new AddToBlownAwayForceLossEffect(action, darkSidePlayerId, forceLoss));
+                                        new AddToBlownAwayForceLossEffect(action, losingPlayerId, forceLoss));
                                 return Collections.singletonList((TriggerAction) action);
                             }
                         }

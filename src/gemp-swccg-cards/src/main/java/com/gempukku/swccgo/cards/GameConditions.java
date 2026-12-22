@@ -4579,13 +4579,13 @@ public class GameConditions {
 
         int count = 0;
         if (darkForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.DARK_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, card, location, Icon.DARK_FORCE);
             for (PhysicalCard cardAtLocation : cardsAtLocation) {
                 count += modifiersQuerying.getIconCount(gameState, cardAtLocation, Icon.DARK_FORCE);
             }
         }
         if (lightForce) {
-            count += modifiersQuerying.getIconCount(gameState, location, Icon.LIGHT_FORCE);
+            count += modifiersQuerying.getForceIconCount(gameState, card, location, Icon.LIGHT_FORCE);
             for (PhysicalCard cardAtLocation : cardsAtLocation) {
                 count += modifiersQuerying.getIconCount(gameState, cardAtLocation, Icon.LIGHT_FORCE);
             }

@@ -413,7 +413,7 @@ public class MoveEvaluator extends ActionEvaluator {
             if (theirCount == 0 || theirPower == 0) continue;
 
             // Get opponent icons at target
-            int theirIcons = getOpponentIcons(adjLocation.getBlueprint(), mySide);
+            int theirIcons = getOpponentIcons(adjLocation.getBlueprint(), gameState.getPrintedSideFacing(adjLocation, mySide));
 
             // Calculate attack viability
             float potentialPower = ourPowerThere + ourPowerHere;  // If we move everyone
@@ -508,8 +508,8 @@ public class MoveEvaluator extends ActionEvaluator {
             }
 
             // Get icons at destination
-            int theirIcons = getOpponentIcons(adjLocation.getBlueprint(), mySide);
-            int myIcons = getMyIcons(adjLocation.getBlueprint(), mySide);
+            int theirIcons = getOpponentIcons(adjLocation.getBlueprint(), gameState.getPrintedSideFacing(adjLocation, mySide));
+            int myIcons = getMyIcons(adjLocation.getBlueprint(), gameState.getPrintedSideFacing(adjLocation, mySide));
 
             float potentialPower = ourPowerThere + powerWeCanSpare;
 

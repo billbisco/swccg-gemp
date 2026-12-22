@@ -53,7 +53,7 @@ public class Card1109_041 extends AbstractImperial {
                 && location != null
                 && GameConditions.canInitiateForceDrainAtLocation(game, playerId, location)) {
 
-            int icons = game.getModifiersQuerying().getIconCount(game.getGameState(), location, Icon.DARK_FORCE);
+            int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.DARK_FORCE);
             int uniqueStormtroopers = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.unique, Filters.stormtrooper, Filters.at(Filters.battleground_site)));
             final int resetAmount = icons + uniqueStormtroopers;
 

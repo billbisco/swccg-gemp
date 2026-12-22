@@ -1062,7 +1062,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
      * @return the player
      */
     private String getPlayerOnSideOfLocation(Side side, SwccgGame game, PhysicalCard self) {
-        if (game.getModifiersQuerying().isRotatedLocation(game.getGameState(), self))
+        if (game.getModifiersQuerying().isLocationFacingOppositeSeats(game.getGameState(), self))
             return game.getOpponent(game.getPlayer(side));
         else
             return game.getPlayer(side);

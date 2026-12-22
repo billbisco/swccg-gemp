@@ -106,7 +106,7 @@ public class Card1210_064 extends AbstractUsedOrStartingInterrupt {
                                 Collection<PhysicalCard> myLocations = Filters.filterTopLocationsOnTable(game, Filters.your(self));
                                 if (myLocations.size() == 1) {
                                     PhysicalCard location = myLocations.iterator().next();
-                                    if (game.getModifiersQuerying().getIconCount(game.getGameState(), location, Icon.DARK_FORCE) < 3) {
+                                    if (game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.DARK_FORCE) < 3) {
                                         action.appendEffect(
                                                 new DeployCardFromReserveDeckEffect(action, Filters.or(Filters.title("Coruscant: ISB Central Office"), Filters.Mos_Eisley), true, true));
                                     }
