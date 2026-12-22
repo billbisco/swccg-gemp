@@ -78,4 +78,36 @@ final class ThreeDown {
             assertEquals(construct, card.getStackedOn());
         }
     }
+
+    /** Tatooine: Bluffs (2_150, 'Bluff Rules') on table. */
+    static VirtualTableScenario bluffsScenario() {
+        return PlaysTable.open(
+                new HashMap<>(),
+                new HashMap<>() {{
+                    put("bluffs", "2_150");
+                }});
+    }
+
+    /**
+     * Bluff Rules: once in each of Dark's deploy phases, Dark places a card from hand face down at Tatooine: Bluffs as a
+     * 'bluff card'. Three deploy phases, three bluff cards (Light does not flip any).
+     */
+    static void bluffThree(VirtualTableScenario scn) {
+        var bluffs = scn.GetDSCard("bluffs");
+        scn.MoveLocationToTable(bluffs);
+        for (int i = 1; i <= 3; i++) {
+            var card = scn.GetDSFiller(i);
+            scn.MoveCardsToDSHand(card);
+            if (i == 1)
+                scn.SkipToPhase(Phase.DEPLOY);
+            else
+                nextDarkDeployPhase(scn);
+            scn.DSUseCardAction(bluffs, "Place 'bluff card' here");
+            if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(card))
+                scn.DSChooseCard(card);
+            scn.PassAllResponses();
+            assertEquals(true, card.isBluffCard());
+            assertEquals(bluffs, card.getStackedOn());
+        }
+    }
 }

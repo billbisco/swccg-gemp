@@ -12,7 +12,7 @@ import static org.junit.Assert.assertEquals;
  * <p>
  * Hem Dazon takes one card face down in each of Dark's deploy phases (see {@link ThreeDown}). Counts are at least:
  * the third card reports it. Flexible (Bill, 21 Dec 2026): cards under a card attached to a character count too, such
- * as those 'stored' in Cyborg Construct (5_013) on Kabe.
+ * as those 'stored' in Cyborg Construct (5_013) on Kabe, and 'bluff cards' at Tatooine: Bluffs (2_150).
  */
 public class Achievement_three_down_Tests {
     private static final String ID = "three-down";
@@ -71,5 +71,18 @@ public class Achievement_three_down_Tests {
         awards.AssertEarned(scn.LS, ID);
         assertEquals("3", awards.Detail(scn.LS, ID));
         awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void ThreeBluffCardsAtTatooineBluffsEarnItForDarkOnly() {
+        var scn = ThreeDown.bluffsScenario();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ThreeDown.bluffThree(scn);
+
+        awards.AssertEarned(scn.DS, ID);
+        assertEquals("3", awards.Detail(scn.DS, ID));
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }
