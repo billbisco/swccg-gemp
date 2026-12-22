@@ -44,4 +44,38 @@ final class ThreeDown {
         scn.LSPass();
         scn.SkipToDSTurn(Phase.DEPLOY);
     }
+
+    /** Kabe (1_014, an alien of ability 1) with Cyborg Construct (5_013) attached, at Light's site. */
+    static VirtualTableScenario cyborgScenario() {
+        return PlaysTable.open(
+                new HashMap<>() {{
+                    put("kabe", "1_14");
+                    put("construct", "5_13");
+                }},
+                new HashMap<>());
+    }
+
+    /** Cyborg Construct: "Each turn, you may 'store' one card from hand face-down here." Once a turn, three turns. */
+    static void storeThree(VirtualTableScenario scn) {
+        var kabe = scn.GetLSCard("kabe");
+        var construct = scn.GetLSCard("construct");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), kabe);
+        scn.AttachCardsTo(kabe, construct);
+        for (int i = 1; i <= 3; i++) {
+            var card = scn.GetLSFiller(i);
+            scn.MoveCardsToHand(card);
+            if (i == 2) {
+                scn.SkipToDSTurn(Phase.DEPLOY);
+                scn.DSPass();
+            } else {
+                scn.SkipToLSTurn(Phase.DEPLOY);
+            }
+            scn.LSUseCardAction(construct, "'Store'");
+            if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(card))
+                scn.LSChooseCard(card);
+            scn.PassAllResponses();
+            assertEquals(Zone.STACKED_FACE_DOWN, card.getZone());
+            assertEquals(construct, card.getStackedOn());
+        }
+    }
 }

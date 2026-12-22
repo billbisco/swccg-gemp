@@ -18,10 +18,10 @@
   {
     "id": "the-chain-of-command",
     "name": "The Chain Of Command",
-    "description": "You have 3 or more generals on table.",
+    "description": "You have 2 or more generals on table.",
     "points": 3,
     "group": "Professions & Droids",
-    "side": "Light Side"
+    "side": "Generic"
   },
   {
     "id": "prepare-for-ground-assault",

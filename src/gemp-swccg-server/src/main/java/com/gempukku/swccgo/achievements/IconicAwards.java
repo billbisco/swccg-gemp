@@ -199,8 +199,8 @@ public final class IconicAwards {
     }
 
     /**
-     * Epic Duel only rows. Persona strings contain Obi-Wan or Luke. {@code lukeCrossedToDark} is Luke losing and
-     * crossing: the winner earns It Is Your Destiny (NOOOOOOOOOOOO! is {@link #lukeCrossedToDark}, any way Luke crosses).
+     * Epic Duel only rows. Persona strings contain Obi-Wan. Luke crossing (NOOOOOOOOOOOO! and It Is Your Destiny) is
+     * {@link #lukeCrossedToDark}, any way Luke crosses; {@code lukeCrossedToDark} is no longer used here.
      */
     public static List<EarnedAchievement> epicDuel(String format, String winner, String loser, String winnerPersona, String loserPersona, boolean lukeCrossedToDark) {
         List<EarnedAchievement> awards = new ArrayList<>();
@@ -208,18 +208,19 @@ public final class IconicAwards {
             return awards;
         if (persona(loserPersona, OBI_WAN))
             add(awards, loser, MORE_POWERFUL);
-        if (lukeCrossedToDark && persona(loserPersona, LUKE) && winner != null && !winner.equals(loser))
-            add(awards, winner, IT_IS_YOUR_DESTINY);
         return awards;
     }
 
     /**
      * Luke is crossed to the Dark Side, by any card: an Epic Duel, or Take Your Father's Place's Luke/Vader duel.
-     * {@code lukeOwner} is the player Luke belonged to before crossing.
+     * {@code lukeOwner} is the player Luke belonged to before crossing (NOOOOOOOOOOOO!); {@code darkPlayer} earns It Is
+     * Your Destiny.
      */
-    public static List<EarnedAchievement> lukeCrossedToDark(String lukeOwner) {
+    public static List<EarnedAchievement> lukeCrossedToDark(String lukeOwner, String darkPlayer) {
         List<EarnedAchievement> awards = new ArrayList<>();
         add(awards, lukeOwner, NOOOOOOOOOOOO);
+        if (darkPlayer != null && !darkPlayer.equals(lukeOwner))
+            add(awards, darkPlayer, IT_IS_YOUR_DESTINY);
         return awards;
     }
 
@@ -301,11 +302,15 @@ public final class IconicAwards {
         return awards;
     }
 
-    /** A Leia (any card with the Leia persona) is released: her owner earns First Chance to Escape, her captor Off the Chain. */
-    public static List<EarnedAchievement> leiaReleased(String format, String leiaOwner, String captor) {
+    /**
+     * A captive is released: its owner earns First Chance to Escape (any captive, Bill 21 Dec 2026); when it is a Leia
+     * (any card with the Leia persona) her captor earns Off the Chain.
+     */
+    public static List<EarnedAchievement> captiveReleased(String format, String captiveOwner, String captor, boolean leia) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        earn(awards, format, FormatLadder.ENHANCED_JABBAS_PALACE, leiaOwner, FIRST_CHANCE);
-        earn(awards, format, FormatLadder.ENHANCED_JABBAS_PALACE, captor, OFF_THE_CHAIN);
+        earn(awards, format, FormatLadder.ENHANCED_JABBAS_PALACE, captiveOwner, FIRST_CHANCE);
+        if (leia)
+            earn(awards, format, FormatLadder.ENHANCED_JABBAS_PALACE, captor, OFF_THE_CHAIN);
         return awards;
     }
 

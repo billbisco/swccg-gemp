@@ -31,7 +31,7 @@ import java.util.Set;
  * Batch b09 (ground-war): Imperial command and leaders on the ground, troopers and infantry, artillery, mines and
  * ground weapons. swccg-guild/work#1686.
  * <p>
- * Board rows (3 generals, a general + vehicle + trooper at one site, a sentry with its partner) are
+ * Board rows (2 generals, a general + vehicle + trooper at one site, a sentry with its partner) are
  * checked only when a card that can change them deploys or moves, and only for its owner. Battle rows read the
  * winner's participants once, when the battle ends; Interrupts noted during a battle are forgotten when it ends.
  * Every row is earned at most once per player per game.
@@ -285,9 +285,9 @@ public final class Batch09Module implements AchievementListener {
     private void checkBoard(SwccgGame game, String player) {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(player))
             return;
-        // Light Side only (Bill, 21 Dec 2026): Dark has just two Decipher generals (Tagge, Veers); Imperial Admiralty is its row.
-        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND) && player.equals(game.getLightPlayer())
-                && Filters.countActive(game, null, Filters.and(Filters.your(player), Filters.general)) >= 3)
+        // 2 generals, either side (Bill, 21 Dec 2026): Dark has just two Decipher generals, General Tagge and General Veers.
+        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND)
+                && Filters.countActive(game, null, Filters.and(Filters.your(player), Filters.general)) >= 2)
             give(player, CHAIN_OF_COMMAND, null);
         if (!_given.contains(player + "#" + GROUND_ASSAULT))
             checkGroundAssault(game, player);
