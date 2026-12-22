@@ -8,7 +8,10 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Obi-Wan Has Taught You Well (obi-wan-has-taught-you-well), Duels and Lightsaber Combat, 1 point.
- * Catalog wording: "Your Vader loses an Epic Duel."
+ * Catalog wording: "Your Vader loses a duel."
+ * <p>
+ * Any duel counts (Bill, 21 Dec 2026; it was Epic Duels only). Besides the Epic Duel ({@link CircleEpicDuelHarness}),
+ * Take Your Father's Place's Luke/Vader duel ({@link FathersPlaceDuelHarness}).
  */
 public class Achievement_obi_wan_has_taught_you_well_Tests {
     private static final String ID = "obi-wan-has-taught-you-well";
@@ -18,7 +21,7 @@ public class Achievement_obi_wan_has_taught_you_well_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Obi-Wan Has Taught You Well", row.name());
-        assertEquals("Your Vader loses an Epic Duel.", row.description());
+        assertEquals("Your Vader loses a duel.", row.description());
         assertEquals(1, row.points());
         assertEquals("Jedi & Sith", row.group());
         assertEquals("Dark Side", row.side());
@@ -41,6 +44,27 @@ public class Achievement_obi_wan_has_taught_you_well_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         CircleEpicDuelHarness.obiLoses(scn);
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void VaderLosingTheTakeYourFathersPlaceDuelEarnsItForDarkSideOnly() {
+        var scn = FathersPlaceDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        FathersPlaceDuelHarness.lukeWinsButDoesNotCross(scn);
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void VaderWinningTheTakeYourFathersPlaceDuelDoesNotEarnIt() {
+        var scn = FathersPlaceDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        FathersPlaceDuelHarness.vaderWins(scn);
 
         awards.AssertNobodyEarned(ID);
     }

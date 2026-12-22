@@ -7,8 +7,11 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Full of Surprises (full-of-surprises), Duels and Lightsaber Combat, 5 points.
- * Catalog wording: "You win an Epic Duel against Vader."
+ * Full of Surprises (full-of-surprises), Jedi &amp; Sith, 3 points (5 until Bill, 21 Dec 2026: any duel now).
+ * Catalog wording: "You win a duel against Vader."
+ * <p>
+ * Any duel counts (Bill, 21 Dec 2026; it was Epic Duels only, 5 points). Besides the Epic Duel
+ * ({@link CircleEpicDuelHarness}), Take Your Father's Place's Luke/Vader duel ({@link FathersPlaceDuelHarness}).
  */
 public class Achievement_full_of_surprises_Tests {
     private static final String ID = "full-of-surprises";
@@ -18,8 +21,8 @@ public class Achievement_full_of_surprises_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Full of Surprises", row.name());
-        assertEquals("You win an Epic Duel against Vader.", row.description());
-        assertEquals(5, row.points());
+        assertEquals("You win a duel against Vader.", row.description());
+        assertEquals(3, row.points());
         assertEquals("Jedi & Sith", row.group());
         assertEquals("Light Side", row.side());
     }
@@ -41,6 +44,27 @@ public class Achievement_full_of_surprises_Tests {
         var awards = AchievementRecorder.attach(scn);
 
         CircleEpicDuelHarness.obiLoses(scn);
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void LukeWinningTheTakeYourFathersPlaceDuelEarnsItForLightSideOnly() {
+        var scn = FathersPlaceDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        FathersPlaceDuelHarness.lukeWinsButDoesNotCross(scn);
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void VaderWinningTheTakeYourFathersPlaceDuelDoesNotEarnIt() {
+        var scn = FathersPlaceDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        FathersPlaceDuelHarness.vaderWins(scn);
 
         awards.AssertNobodyEarned(ID);
     }

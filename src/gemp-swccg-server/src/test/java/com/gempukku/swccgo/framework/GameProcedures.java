@@ -344,6 +344,20 @@ public interface GameProcedures extends Actions, Decisions, GameProperties, Pile
     }
 
     /**
+     * Passes every optional response until the game is over (a card that ends the game in the middle of an action,
+     * such as Take Your Father's Place depleting a Life Force), then asserts that it is.
+     */
+    default void PassAllResponsesUntilGameEnds() {
+        for (int i = 0; i < 500 && !game().isFinished(); ++i) {
+            var decision = GetCurrentDecision();
+            if (decision == null || !decision.getText().toLowerCase().contains("optional response"))
+                break;
+            PassResponses("optional");
+        }
+        assertTrue("Expected the game to be over after passing responses", game().isFinished());
+    }
+
+    /**
      * Causes both players to pass, first the player with a current decision and then the other.
      */
     default void PassResponses() {

@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * The Council (the-council), Plays group, 5 points.
- * Catalog wording: "You have 6 Jedi Knights and Jedi Masters on table."
+ * Catalog wording: "You have 6 or more Jedi Knights and/or Jedi Masters on table (any mix)."
  * <p>
  * Five Jedi Masters (Depa Billaba, Mace Windu, Master Qui-Gon, Plo Koon, Yoda) are at Light's site and Light
  * deploys Ki-Adi-Mundi (ability 6, a Jedi Knight) there. Counts are at least.
@@ -21,7 +21,7 @@ public class Achievement_the_council_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Council", row.name());
-        assertEquals("You have 6 Jedi Knights and Jedi Masters on table.", row.description());
+        assertEquals("You have 6 or more Jedi Knights and/or Jedi Masters on table (any mix).", row.description());
         assertEquals(5, row.points());
         assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());

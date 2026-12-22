@@ -13,12 +13,17 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 
 /**
- * I Find Your Lack Of Faith Disturbing (i-find-your-lack-of-faith-disturbing), People, 5 points, Generic.
- * Catalog wording: "Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character."
+ * I Find Your Lack Of Faith Disturbing (i-find-your-lack-of-faith-disturbing), Jedi &amp; Sith, 3 points, Dark Side.
+ * Catalog wording: "Your Vader chokes a character."
  * <p>
  * Darth Vader, Dark Lord Of The Sith (7_175): "When in a battle, may target one opponent's character present. Draw
  * destiny. Target 'choked' (lost) if destiny &gt; ability." The target is a Rebel Trooper (ability 1). Only Dark has this
  * Vader, so only Dark can earn it.
+ * <p>
+ * Bill, 21 Dec 2026: any Vader card and any choke, the victim Dark's own or the opponent's (was 5 points, Darth Vader,
+ * Dark Lord Of The Sith only). The other routes are in {@link ChokeTable}: Physical Choke with Darth Vader present
+ * (the Emperor as the Dark Jedi is the near miss), the Introductory Two-Player Vader choking one of Dark's own
+ * Imperials, and Apology Accepted with Dark's Vader on table (without him, the near miss).
  */
 public class Achievement_i_find_your_lack_of_faith_disturbing_Tests {
     private static final String ID = "i-find-your-lack-of-faith-disturbing";
@@ -28,10 +33,10 @@ public class Achievement_i_find_your_lack_of_faith_disturbing_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("I Find Your Lack Of Faith Disturbing", row.name());
-        assertEquals("Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.", row.description());
-        assertEquals(5, row.points());
+        assertEquals("Your Vader chokes a character.", row.description());
+        assertEquals(3, row.points());
         assertEquals("Jedi & Sith", row.group());
-        assertEquals("Generic", row.side());
+        assertEquals("Dark Side", row.side());
     }
 
     private static VirtualTableScenario table() {
@@ -95,6 +100,87 @@ public class Achievement_i_find_your_lack_of_faith_disturbing_Tests {
         // Destiny 1 is not > ability 1: the trooper survives.
         vaderChokes(scn, 1);
         assertEquals(Zone.AT_LOCATION, scn.GetLSCard("trooper").getZone());
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void PhysicalChokeWithDarthVaderPresentEarnsItForDarkOnly() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        // Destiny 2 > ability 1: choked.
+        ChokeTable.physicalChoke(scn, "vader", 2);
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void PhysicalChokeWithTheEmperorAsTheDarkJediEarnsNothing() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        // The same choke succeeds, but no Vader is present: it is the Emperor's.
+        ChokeTable.physicalChoke(scn, "emperor", 2);
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper"));
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void IntroVaderChokingHisOwnStormtrooperEarnsItForDarkOnly() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        // Destiny 5 > 4: Vader chokes the Stormtrooper, one of Dark's own.
+        ChokeTable.lightBeatsIntroVader(scn, 5);
+        ChokeTable.introVaderChokesTheStormtrooper(scn);
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("stormtrooper"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void IntroVaderFailingHisChokeEarnsNothing() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        // Destiny 4 is not > 4: nobody is choked.
+        ChokeTable.lightBeatsIntroVader(scn, 4);
+        scn.PassAllResponses();
+        assertEquals(Zone.AT_LOCATION, scn.GetDSCard("stormtrooper").getZone());
+
+        awards.AssertNobodyEarned(ID);
+    }
+
+    @Test
+    public void ApologyAcceptedWithDarksVaderOnTableEarnsItForDarkOnly() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ChokeTable.apologyAccepted(scn, true);
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("stormtrooper"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void ApologyAcceptedWithNoVaderOnTableEarnsNothing() {
+        var scn = ChokeTable.table();
+        scn.StartGame();
+        var awards = AchievementRecorder.attach(scn);
+
+        ChokeTable.apologyAccepted(scn, false);
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("stormtrooper"));
 
         awards.AssertNobodyEarned(ID);
     }

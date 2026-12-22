@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.achievements.people;
 
 import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.achievements.duels.FathersPlaceDuelHarness;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import org.junit.Test;
 
@@ -43,5 +44,17 @@ public class Achievement_it_is_your_destiny_Tests {
         EpicDuelHarness.lukeLoses(scn, false);
 
         awards.AssertNobodyEarned(ID);
+    }
+
+    /** Its wording keeps the Epic Duel: Luke crossed by Take Your Father's Place earns NOOOOOOOOOOOO! only. */
+    @Test
+    public void LukeCrossedByTakeYourFathersPlaceDoesNotEarnIt() {
+        var scn = FathersPlaceDuelHarness.ready();
+        var awards = AchievementRecorder.attach(scn);
+
+        FathersPlaceDuelHarness.lukeWinsAndCrosses(scn);
+
+        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.LS, "noooooooooooo");
     }
 }
