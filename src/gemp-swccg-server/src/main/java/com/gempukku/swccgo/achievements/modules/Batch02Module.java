@@ -34,7 +34,7 @@ import java.util.Set;
  * Batch b02 (characters-and-factions): Naboo (Queen, handmaidens, Royal Naboo Security), Jawas, Tusken Raiders and
  * banthas, moisture farmers. swccg-guild/work#1679.
  * <p>
- * Board rows (3 Royal Naboo Security on Naboo, 4 Jawas on table, ...) are checked only when a card is deployed or a
+ * Board rows (3 Royal Naboo Security on Naboo, 3 Jawas on table, ...) are checked only when a card is deployed or a
  * move completes, and only for the owners of the cards involved. Every row is earned at most once per player per game.
  */
 public final class Batch02Module implements AchievementListener {
@@ -231,11 +231,11 @@ public final class Batch02Module implements AchievementListener {
             give(player, ONE_MORE_SEASON, null);
     }
 
-    /** A Force drain at an exterior Tatooine site where the drainer has a Vaporator and a Hydroponics Station. */
+    /** A Force drain at any exterior site (a Farm too) where the drainer has a Vaporator and a Hydroponics Station. */
     private void onDrainCompleted(SwccgGame game, ForceDrainCompletedResult drain) {
         PhysicalCard site = drain.getLocation();
         String player = drain.getPerformingPlayerId();
-        if (site == null || player == null || !Filters.exterior_Tatooine_site.accepts(game, site))
+        if (site == null || player == null || !Filters.exterior_site.accepts(game, site))
             return;
         Filter yoursHere = Filters.and(Filters.your(player), Filters.attachedTo(site));
         if (Filters.countActive(game, null, Filters.and(yoursHere, Filters.Vaporator)) >= 1
@@ -306,11 +306,10 @@ public final class Batch02Module implements AchievementListener {
         }
         if (securityOnNaboo >= 3)
             give(player, WE_ARE_BRAVE, null);
-        if (jawas >= 4) {
+        if (jawas >= 3)
             give(player, SCAVENGERS, null);
-            if (doubledJawaEffect(game, player))
-                give(player, JAWA_SIESTA, null);
-        }
+        if (!_given.contains(player + "#" + JAWA_SIESTA) && doubledJawaEffect(game, player))
+            give(player, JAWA_SIESTA, null);
         for (Map.Entry<PhysicalCard, Integer> entry : tuskensPresentAt.entrySet()) {
             if (entry.getValue() >= 4)
                 give(player, SINGLE_FILE, entry.getKey().getTitle());

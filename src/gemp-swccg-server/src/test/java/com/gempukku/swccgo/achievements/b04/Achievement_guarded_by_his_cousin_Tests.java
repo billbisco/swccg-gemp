@@ -10,11 +10,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Guarded By His Cousin (guarded-by-his-cousin), People, 3 points, Light Side.
- * Catalog wording: "You win a battle in which your Saurin with Sai'torr Kal Fas takes part."
+ * Guarded By His Cousin (guarded-by-his-cousin), Species, 3 points, Light Side.
+ * Catalog wording: "You deploy Sai'torr Kal Fas on your Saurin."
  * <p>
- * Light's Saurin, with Sai'torr Kal Fas on it, battles a Stormtrooper at Tatooine: Marketplace. Nobody draws
- * battle destiny, so power alone decides.
+ * Changed by Bill 21 Dec 2026: deploying Sai'torr Kal Fas on a Saurin is enough (no battle).
+ * Sai'torr Kal Fas (Premiere, an Effect): "Deploy on your non-warrior character (except droids) to give that character
+ * [Warrior] skill. OR Deploy on your warrior. That character is power +1." Light deploys it in its deploy phase.
  */
 public class Achievement_guarded_by_his_cousin_Tests {
     private static final String ID = "guarded-by-his-cousin";
@@ -24,9 +25,9 @@ public class Achievement_guarded_by_his_cousin_Tests {
                 new HashMap<>() {{
                     put("saurin", "2_020");     // Saurin (A New Hope), power 2, a warrior
                     put("saitorr", "1_064");     // Sai'torr Kal Fas (Premiere): on a warrior, power +1
+                    put("rebel", "1_028");     // Rebel Trooper (Premiere): not a Saurin
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");     // Stormtrooper (Premiere), power 1
                 }});
     }
 
@@ -35,48 +36,41 @@ public class Achievement_guarded_by_his_cousin_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Guarded By His Cousin", row.name());
-        assertEquals("You win a battle in which your Saurin with Sai'torr Kal Fas takes part.", row.description());
+        assertEquals("You deploy Sai'torr Kal Fas on your Saurin.", row.description());
         assertEquals(3, row.points());
         assertEquals("Species", row.group());
         assertEquals("Light Side", row.side());
     }
 
     @Test
-    public void SaurinWithSaitorrKalFasWinningEarnsItForLightOnly() {
+    public void SaitorrKalFasDeployedOnASaurinEarnsItForLightOnly() {
         var scn = table();
-        var site = B04Table.marketplace(scn);
         var saurin = scn.GetLSCard("saurin");
         var saitorr = scn.GetLSCard("saitorr");
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, saurin, scn.GetDSCard("trooper"));
-        // Sai'torr Kal Fas (an Effect, no deploy cost) deploys on the Saurin in Light's deploy phase.
+        scn.MoveCardsToLocation(B04Table.marketplace(scn), saurin);
+
+        // Sai'torr Kal Fas (no deploy cost) deploys on the Saurin in Light's deploy phase.
         B04Table.lightDeploys(scn, saitorr, saurin, 0);
         assertEquals(saurin, saitorr.getAttachedTo());
-        awards.AssertNobodyEarned(ID);
-        // Saurin 2 + 1 (Sai'torr Kal Fas on a warrior) + 1 (its own text with Sai'torr attached) = 4.
-        assertEquals(4, scn.GetPower(saurin));
-
-        // Same turn, battle phase: 4 against 1. Dark owes 3.
-        B04Table.lightBattlesThisTurnToDamage(scn, site);
-        assertEquals(3, scn.GetUnpaidDSBattleDamage());
-        scn.DSPayRemainingBattleDamageFromReserveDeck();
-        scn.PassAllResponses();
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);
     }
 
     @Test
-    public void SaurinWithoutSaitorrKalFasWinningDoesNotEarnIt() {
+    public void SaitorrKalFasDeployedOnARebelTrooperDoesNotEarnIt() {
         var scn = table();
-        var site = B04Table.marketplace(scn);
+        var rebel = scn.GetLSCard("rebel");
+        var saitorr = scn.GetLSCard("saitorr");
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("saurin"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(B04Table.marketplace(scn), rebel);
 
-        // Saurin 2 against 1: Light wins, but no Sai'torr Kal Fas. Dark owes 1.
-        B04Table.lightBattlesAndWins(scn, site, 1);
+        // Sai'torr Kal Fas deploys on the Rebel Trooper (a non-warrior character), not on a Saurin.
+        B04Table.lightDeploys(scn, saitorr, rebel, 0);
+        assertEquals(rebel, saitorr.getAttachedTo());
 
         awards.AssertNobodyEarned(ID);
     }

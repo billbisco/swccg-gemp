@@ -98,7 +98,7 @@
   {
     "id": "over-six-million-forms-of-communication",
     "name": "Over Six Million Forms Of Communication",
-    "description": "You have 2 or more characters of each of 3 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
+    "description": "You have aliens of 6 or more different species on table.",
     "points": 3,
     "group": "Species",
     "side": "Generic"
@@ -106,7 +106,7 @@
   {
     "id": "scum-and-villainy",
     "name": "Scum And Villainy",
-    "description": "You have 2 or more characters of each of 5 different groups on table (a group is a species, such as Jawas or Rodians, or a profession, such as spies, gamblers, tax collectors or moisture farmers; each character counts for one group only).",
+    "description": "You have aliens of 8 or more different species on table.",
     "points": 5,
     "group": "Species",
     "side": "Generic"

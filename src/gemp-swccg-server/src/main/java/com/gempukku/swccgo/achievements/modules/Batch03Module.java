@@ -24,9 +24,10 @@ import java.util.Set;
  * Batch b03 (characters-and-factions): Jabba's court and the Audience Chamber, first half (Favor Of The Court to
  * Poison Stinger). swccg-guild/work#1680.
  * <p>
- * The leader rows (a leader at the Audience Chamber with 2 or more others of its group on table) and Favor Of The
- * Court are checked only when one of the player's characters (or a Sai'torr Kal Fas) is deployed or finishes a
- * move, and only for that card's owner. Every row is earned at most once per player per game.
+ * The leader rows (a leader at the Audience Chamber with 2 or more others of its group on table), Favor Of The Court
+ * (6 or more of your characters at the Audience Chamber) and The Success Of Bossk (3 or more Trandoshans on table) are
+ * checked only when one of the player's characters (or a Sai'torr Kal Fas) is deployed or finishes a move, and only
+ * for that card's owner. Every row is earned at most once per player per game.
  */
 public final class Batch03Module implements AchievementListener {
     static final String FAVOR_OF_THE_COURT = "favor-of-the-court";
@@ -51,10 +52,7 @@ public final class Batch03Module implements AchievementListener {
     private static final String RETRACTABLE_ARM = "Retractable Arm";
     static final String POISON_STINGER = "poison-stinger";
 
-    /**
-     * A leader whose game text boosts a group while at the Audience Chamber. {@code id} is its own row in this batch,
-     * or null when its row is built elsewhere (it still counts for Favor Of The Court).
-     */
+    /** A leader whose game text boosts a group while at the Audience Chamber, and its own row in this batch. */
     private record Court(String id, Filter leader, Filter group) {
     }
 
@@ -66,7 +64,6 @@ public final class Batch03Module implements AchievementListener {
             new Court(LADY_VALARIAN, Filters.title("J'Quille"), Filters.Whiphid),
             new Court(WHINERS, Filters.title("Pote Snitkin"), Filters.Skrilling),
             new Court(RAID_INSTIGATOR, Filters.Taym_Drengaren, Filters.Tusken_Raider),
-            new Court(SUCCESS_OF_BOSSK, Filters.Bossk, Filters.Trandoshan),
             new Court(COMBAT_EXPERT, Filters.title("Garon Nas Tal"), Filters.or(Filters.Saurin, Filters.trainedBy(Filters.Saitorr_Kal_Fas))),
             new Court(MYSTERIOUS, Filters.title("Saelt-Marae"), Filters.Yarkora),
             new Court(REBEL_COURIER, Filters.title("Tanus Spijek"), Filters.Elom),
@@ -75,24 +72,15 @@ public final class Batch03Module implements AchievementListener {
             new Court(PAID_BY_JABBA, Filters.title("Geezum"), Filters.Snivvian),
             new Court(STAND_GUARD, Filters.title("Ortugg"), Filters.Gamorrean),
             new Court(SYCOPHANT, Filters.title("Beedo"), Filters.Rodian),
-            new Court(SPICE_TRADER, Filters.title("Palejo Reshad"), Filters.Corellian),
-            // Leaders whose own rows are in other batches: they count for Favor Of The Court only.
-            new Court(null, Filters.Momaw_Nadon, Filters.species(Species.ITHORIAN)),
-            new Court(null, Filters.Ponda_Baba, Filters.species(Species.AQUALISH)),
-            new Court(null, Filters.Ardon_Crell, Filters.title("Moisture Farmer")),
-            new Court(null, Filters.Kalit, Filters.Jawa),
-            new Court(null, Filters.Wittin, Filters.Jawa),
-            new Court(null, Filters.title("Max Rebo"), Filters.musician),
-            new Court(null, Filters.title("Greeata"), Filters.musician));
+            new Court(SPICE_TRADER, Filters.title("Palejo Reshad"), Filters.Corellian));
 
     private static final Set<String> BOARD_ROWS;
     static {
         Set<String> rows = new HashSet<String>();
         rows.add(FAVOR_OF_THE_COURT);
-        for (Court court : COURTS) {
-            if (court.id() != null)
-                rows.add(court.id());
-        }
+        rows.add(SUCCESS_OF_BOSSK);
+        for (Court court : COURTS)
+            rows.add(court.id());
         BOARD_ROWS = rows;
     }
 
@@ -174,20 +162,30 @@ public final class Batch03Module implements AchievementListener {
             give(by.getOwner(), POISON_STINGER, target.getTitle());
     }
 
-    /** Leader rows and Favor Of The Court for one player, after one of their characters deployed or moved. */
+    /**
+     * Leader rows, Favor Of The Court and The Success Of Bossk for one player, after one of their characters deployed
+     * or moved.
+     */
     private void checkBoard(SwccgGame game, String player) {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(player))
             return;
         Collection<PhysicalCard> characters = Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character));
         List<PhysicalCard> atChamber = new ArrayList<PhysicalCard>();
+        int trandoshans = 0;
         for (PhysicalCard card : characters) {
             PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
             if (location != null && Filters.Audience_Chamber.accepts(game, location))
                 atChamber.add(card);
+            // Bossk is a Trandoshan himself.
+            if (Filters.Trandoshan.accepts(game, card))
+                trandoshans++;
         }
+        if (trandoshans >= 3)
+            give(player, SUCCESS_OF_BOSSK, null);
+        if (atChamber.size() >= 6)
+            give(player, FAVOR_OF_THE_COURT, null);
         if (atChamber.isEmpty())
             return;
-        int courts = 0;
         for (Court court : COURTS) {
             PhysicalCard leader = null;
             for (PhysicalCard card : atChamber) {
@@ -203,13 +201,9 @@ public final class Batch03Module implements AchievementListener {
                 if (card != leader && court.group().accepts(game, card) && ++others >= 2)
                     break;
             }
-            if (others >= 1)
-                courts++;
-            if (others >= 2 && court.id() != null)
+            if (others >= 2)
                 give(player, court.id(), leader.getTitle());
         }
-        if (courts >= 3)
-            give(player, FAVOR_OF_THE_COURT, null);
     }
 
     /** Only characters, and Sai'torr Kal Fas (it 'trains' a character for Combat Expert), change the board rows. */

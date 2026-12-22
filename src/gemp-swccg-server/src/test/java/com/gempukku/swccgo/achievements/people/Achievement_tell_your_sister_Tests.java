@@ -54,7 +54,13 @@ public class Achievement_tell_your_sister_Tests {
 
         VaderConversionHarness.saveHimDraws(scn, 3, 7, true);
 
-        awards.AssertEarned(scn.DS, ID);
+        // Crossing Vader this way releases Luke (Light lets him escape) and totally depletes Dark's Life Force: the
+        // game ends, and the earn came before that.
+        scn.LSExpectDecision("Choose release option");
+        scn.LSChoose("Escape (to Used Pile)");
+        scn.PassAllResponsesUntilGameEnds();
+        assertEquals(scn.LS, scn.GetGameWinner());
+        awards.AssertEarnedBeforeGameEnded(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
     }
 

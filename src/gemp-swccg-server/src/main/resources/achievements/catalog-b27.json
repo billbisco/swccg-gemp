@@ -42,15 +42,15 @@
   {
     "id": "two-is-enough",
     "name": "Two Is Enough",
-    "description": "You draw 2 battle destiny in a battle at a site in which your Freon Drevan takes part.",
-    "points": 3,
+    "description": "You deploy your Freon Drevan to a site.",
+    "points": 1,
     "group": "Characters",
     "side": "Light Side"
   },
   {
     "id": "hes-the-brains-sweetheart",
     "name": "He's The Brains, Sweetheart",
-    "description": "Your Brainiac is power 4 or more in a battle.",
+    "description": "Your Brainiac is power 4 or more.",
     "points": 3,
     "group": "Characters",
     "side": "Light Side"
@@ -58,7 +58,7 @@
   {
     "id": "wings-of-jandoon",
     "name": "Wings Of Jandoon",
-    "description": "Your Tzizvvt 'flies' two sites in one move.",
+    "description": "Your Tzizvvt 'flies' during your deploy phase.",
     "points": 1,
     "group": "Characters",
     "side": "Light Side"
@@ -74,8 +74,8 @@
   {
     "id": "avoided-by-pilots",
     "name": "Avoided By Pilots",
-    "description": "An opponent forfeits a pilot from a site where your Sic-Six or Lobel is.",
-    "points": 3,
+    "description": "An opponent's pilot's forfeit is reduced by your Sic-Six or Lobel.",
+    "points": 1,
     "group": "Characters",
     "side": "Generic"
   },

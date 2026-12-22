@@ -74,7 +74,7 @@
   {
     "id": "prisoner-transfer-from-cell-block-1138",
     "name": "Prisoner Transfer From Cell Block 1138",
-    "description": "An opponent releases a captive from your Death Star site.",
+    "description": "An opponent releases a captive from a Death Star site.",
     "points": 1,
     "group": "Captives & Creatures",
     "side": "Dark Side"

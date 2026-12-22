@@ -11,10 +11,16 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
- * Tourist (tourist), Reach group, 3 points.
+ * Tourist (tourist), Locations, 3 points.
  * Catalog wording: "One of your characters is at 4 or more different systems in one turn."
+ * <p>
+ * <b>Retired</b> (21 Dec 2026): Bill could not see how a player would reach it in a real game, and a hyperspeed row
+ * replaces it. The catalog keeps it flagged {@code "retired": true} so awards stored before then still show, and the
+ * watcher no longer looks for it; these tests prove the old moment no longer earns it.
  * <p>
  * Light starts at Yavin 4: Docking Bay. Dark starts at Death Star: Docking Bay 327, where that side's transit is free.
  * Each transits to Tatooine: Docking Bay 94. Nabrun Leids or Elis Helrot then relocates that character to Bespin and
@@ -24,18 +30,20 @@ public class Achievement_tourist_Tests {
     private static final String ID = "tourist";
 
     @Test
-    public void TouristCatalogRowIsCorrect() {
-        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+    public void TouristCatalogRowIsRetired() {
+        var row = AchievementCatalog.allEntries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Tourist", row.name());
         assertEquals("One of your characters is at 4 or more different systems in one turn.", row.description());
         assertEquals(3, row.points());
         assertEquals("Locations", row.group());
         assertEquals("Generic", row.side());
+        assertTrue(row.retired());
+        assertFalse(AchievementCatalog.ids().contains(ID));
     }
 
     @Test
-    public void FourSystemsInOneTurnEarnsItForLightSideOnly() {
+    public void FourSystemsInOneTurnForLightNoLongerEarnsIt() {
         VirtualTableScenario scn = light();
         PhysicalCardImpl traveler = scn.GetLSFiller(1);
 
@@ -52,12 +60,11 @@ public class Achievement_tourist_Tests {
         scn.DSPass();
         lightHop(scn, scn.GetLSStartingLocation(), scn.GetLSCard("hoth"), traveler, scn.GetLSCard("nabrun2"));
 
-        awards.AssertEarned(scn.LS, ID);
-        awards.AssertNotEarned(scn.DS, ID);
+        awards.AssertNobodyEarned(ID);
     }
 
     @Test
-    public void FourSystemsInOneTurnEarnsItForDarkSideOnly() {
+    public void FourSystemsInOneTurnForDarkNoLongerEarnsIt() {
         VirtualTableScenario scn = dark();
         PhysicalCardImpl traveler = scn.GetDSFiller(1);
 
@@ -76,8 +83,7 @@ public class Achievement_tourist_Tests {
         scn.LSPass();
         darkHop(scn, scn.GetLSStartingLocation(), scn.GetLSCard("hoth"), traveler, scn.GetDSCard("elis2"));
 
-        awards.AssertEarned(scn.DS, ID);
-        awards.AssertNotEarned(scn.LS, ID);
+        awards.AssertNobodyEarned(ID);
     }
 
     @Test

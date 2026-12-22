@@ -43,6 +43,8 @@ public final class PeopleMoreAwards {
 
     public static final String KRAYT = "Krayt Dragon";
     public static final String VADER_CHOKE = "Darth Vader, Dark Lord Of The Sith";
+    /** Hoth interrupt: an opponent's leader is lost if Vader is on table (Vader chokes Ozzel). */
+    public static final String FAILED_ME = "You Have Failed Me For The Last Time";
     public static final String WOOKIEE_STRANGLE = "Wookiee Strangle";
     public static final String BOUNTY_CARD = "Bounty";
     public static final String HUMAN_SHIELD_CARD = "Human Shield";
@@ -66,14 +68,17 @@ public final class PeopleMoreAwards {
         return awards;
     }
 
-    /** Source title is the Vader whose only table loss is the choke. */
-    public static List<EarnedAchievement> choke(String vaderOwner, String victimOwner, String sourceTitle) {
+    /**
+     * A Vader chokes a character (Bill, 21 Dec 2026: any Vader card, any choke). {@code vaderOwner} is the owner of
+     * the Vader who chokes; the watcher decides that it was a choke (null when it was not). Vader's owner earns I Find
+     * Your Lack Of Faith Disturbing for any victim, his own characters included; an opponent's victim earns —Hkk!.
+     */
+    public static List<EarnedAchievement> choke(String vaderOwner, String victimOwner) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (!VADER_CHOKE.equals(sourceTitle))
+        if (vaderOwner == null)
             return awards;
-        if (vaderOwner != null && victimOwner != null && !vaderOwner.equals(victimOwner))
-            awards.add(new EarnedAchievement(vaderOwner, CHOKE, null));
-        if (victimOwner != null)
+        awards.add(new EarnedAchievement(vaderOwner, CHOKE, null));
+        if (victimOwner != null && !victimOwner.equals(vaderOwner))
             awards.add(new EarnedAchievement(victimOwner, HKK, null));
         return awards;
     }

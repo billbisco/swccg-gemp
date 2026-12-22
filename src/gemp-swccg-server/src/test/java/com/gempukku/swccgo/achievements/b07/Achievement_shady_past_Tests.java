@@ -1,6 +1,8 @@
 package com.gempukku.swccgo.achievements.b07;
 
 import com.gempukku.swccgo.achievements.AchievementCatalog;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.AchievementRecorder;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -8,15 +10,21 @@ import org.junit.Test;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 /**
- * Shady Past (shady-past), People, 3 points, Dark Side.
- * Catalog wording: "You have Labria at a Tatooine site and 3 or more of your other thieves, gamblers or information brokers at Tatooine sites."
+ * Shady Past (shady-past), Characters, 3 points, Dark Side.
+ * Catalog wording: "Your Labria reveals the top card of your Reserve Deck and it is not a vehicle or starship."
  * <p>
- * Labria, the Tonnika Sisters and Reegesk wait at Tatooine: Marketplace; Klaatu (a gambler; deploys only on Tatooine)
- * is deployed there: Labria plus 3 other thieves, gamblers or information brokers at Tatooine sites.
- * Near misses: Labria herself is not one of the 3 (a spy, Garindan, is the third card); and with Labria at Cloud City:
- * Chasm Walkway the 3 at Tatooine do not earn it.
+ * Changed by Bill 21 Dec 2026: just using Labria's ability successfully (was Labria at a Tatooine site with 3 other
+ * thieves, gamblers or information brokers there).
+ * <p>
+ * Labria (Premiere): "Once each turn, during your control phase, you may reveal the top card of your Reserve Deck to
+ * both players. If it is a vehicle or starship, card is immediately lost. Otherwise, return it to the top of your
+ * Reserve Deck, Force Pile or Used Pile." Labria waits at Tatooine: Marketplace; in Dark's control phase Dark uses her
+ * text. The Tonnika Sisters on top of the Reserve Deck succeed (Dark puts them on its Force Pile); a Dewback on top is
+ * a vehicle and is lost.
  */
 public class Achievement_shady_past_Tests {
     private static final String ID = "shady-past";
@@ -26,11 +34,23 @@ public class Achievement_shady_past_Tests {
                 new HashMap<>(),
                 new HashMap<>() {{
                     put("labria", "1_184");     // Labria
-                    put("tonnika", "1_195");     // Tonnika Sisters: thief
-                    put("reegesk", "2_102");     // Reegesk: thief
-                    put("klaatu", "6_112");     // Klaatu: gambler
-                    put("garindan", "1_177");     // Garindan: a spy only
+                    put("tonnika", "1_195");    // Tonnika Sisters: a character
+                    put("dewback", "7_312");    // Dewback: a vehicle
                 }});
+    }
+
+    /** Dark uses Labria's text in its control phase with {@code top} on top of its Reserve Deck. */
+    private static void labriaReveals(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl top) {
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("labria"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(top);
+        assertSame(top, scn.GetTopOfDSReserveDeck());
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("labria"), "Reveal top card of Reserve Deck"));
+
+        scn.DSUseCardAction(scn.GetDSCard("labria"), "Reveal top card of Reserve Deck");
+        // The card is revealed to both players.
+        scn.DSDismissRevealedCards();
+        scn.LSDismissRevealedCards();
     }
 
     @Test
@@ -38,51 +58,40 @@ public class Achievement_shady_past_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Shady Past", row.name());
-        assertEquals("You have Labria at a Tatooine site and 3 or more of your other thieves, gamblers or information brokers at Tatooine sites.", row.description());
+        assertEquals("Your Labria reveals the top card of your Reserve Deck and it is not a vehicle or starship.", row.description());
         assertEquals(3, row.points());
         assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
     }
 
     @Test
-    public void KlaatuJoinsLabriaAndTwoThievesOnTatooineEarnsItForDarkOnly() {
+    public void LabriaRevealingTheTonnikaSistersEarnsItForDarkOnly() {
         var scn = table();
-        var site = scn.GetDSStartingLocation();
+        var tonnika = scn.GetDSCard("tonnika");
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("labria"), scn.GetDSCard("tonnika"), scn.GetDSCard("reegesk"));
 
-        B07Table.darkDeploys(scn, scn.GetDSCard("klaatu"), site, 6);
+        labriaReveals(scn, tonnika);
+        scn.DSChooseOption("Force Pile");
+        scn.PassAllResponses();
 
+        assertEquals(Zone.TOP_OF_FORCE_PILE, tonnika.getZone());
         awards.AssertEarned(scn.DS, ID);
         awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
-    public void LabriaDoesNotCountAsOneOfTheThree() {
+    public void LabriaRevealingADewbackDoesNotEarnIt() {
         var scn = table();
-        var site = scn.GetDSStartingLocation();
+        var dewback = scn.GetDSCard("dewback");
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("labria"), scn.GetDSCard("tonnika"), scn.GetDSCard("reegesk"));
 
-        B07Table.darkDeploys(scn, scn.GetDSCard("garindan"), site, 6);
+        labriaReveals(scn, dewback);
+        scn.PassAllResponses();
 
-        awards.AssertNobodyEarned(ID);
-    }
-
-    @Test
-    public void LabriaAwayFromTatooineDoesNotEarnIt() {
-        var scn = table();
-        var site = scn.GetDSStartingLocation();
-        scn.StartGame();
-        var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("labria"));
-        scn.MoveCardsToLocation(site, scn.GetDSCard("tonnika"), scn.GetDSCard("reegesk"));
-
-        // Labria is at Cloud City: Chasm Walkway, not at a Tatooine site.
-        B07Table.darkDeploys(scn, scn.GetDSCard("klaatu"), site, 6);
-
+        // A vehicle: "card is immediately lost".
+        assertEquals(Zone.TOP_OF_LOST_PILE, dewback.getZone());
         awards.AssertNobodyEarned(ID);
     }
 }

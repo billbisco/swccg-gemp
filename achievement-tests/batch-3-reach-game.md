@@ -16,7 +16,7 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ReachAwar
 |---|---|---|---|---|
 | 1 | `twenty-power` (5) **Twenty Power** | You have a character with power 20 or more. |  | **Done.** Hem Dazon at 20 power, and 19. Brainiac at 20, and 19. |
 | 2 | `landspeed-3` (3) **Landspeed 3** | You have a character with landspeed 3 or more. |  | **Done.** Landspeed 3 earns. Landspeed 2 does not. The check is 3 or more. |
-| 3 | `tourist` (3) **Tourist** | One of your characters is at 4 or more different systems in one turn. |  | **Done.** One character at 4 systems in one turn. Near miss: 3. |
+| 3 | `tourist` (3) **Tourist** | One of your characters is at 4 or more different systems in one turn. |  | **Retired** 21 Dec 2026. The old moment no longer earns it. |
 | 4 | `tallon-roll` (3) **Tallon Roll** | Your Tallon Roll is successful. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) | **Done.** A successful roll earns it. A failed destiny draw does not. |
 | 5 | `right-behind-you` (1) **Right Behind You** | An opponent's Tallon Roll is successful against you. | [Tallon Roll](https://swccg.com/wiki/Tallon_Roll) | **Done.** The player who lost the starfighter earns it. A failed roll earns nothing. |
 | 6 | `super-trample` (5) **Super Trample** | You Trample a Jedi. | [Trample](https://swccg.com/wiki/Trample) | **Done.** Trample on Obi-Wan earns it. Trample on a Rebel Trooper does not. |
@@ -36,3 +36,5 @@ and 4 rows too); numbers are totals **after modifiers**. Award code: [`ReachAwar
 
 3. **Life Force = Reserve Deck + Force Pile + Used Pile, exactly 1, and any win counts** where the winner has only 1
    Life Force left.
+
+Changed by Bill 21 Dec: Tourist is retired (Bill could not see how a player would set out to reach it; a hyperspeed row replaces it). The catalog row stays with `"retired": true`; the watcher's system tracking for it is removed; its tests assert that 4 systems in one turn no longer earns it.

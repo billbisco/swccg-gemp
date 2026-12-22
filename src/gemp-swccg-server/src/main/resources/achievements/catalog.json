@@ -266,15 +266,15 @@
   {
     "id": "full-of-surprises",
     "name": "Full of Surprises",
-    "description": "You win an Epic Duel against Vader.",
-    "points": 5,
+    "description": "You win a duel against Vader.",
+    "points": 3,
     "group": "Jedi & Sith",
     "side": "Light Side"
   },
   {
     "id": "now-i-am-the-master",
     "name": "Now I Am the Master",
-    "description": "You win an Epic Duel against Obi-Wan.",
+    "description": "You win a duel against Obi-Wan.",
     "points": 3,
     "group": "Jedi & Sith",
     "side": "Dark Side"
@@ -282,7 +282,7 @@
   {
     "id": "obi-wan-has-taught-you-well",
     "name": "Obi-Wan Has Taught You Well",
-    "description": "Your Vader loses an Epic Duel.",
+    "description": "Your Vader loses a duel.",
     "points": 1,
     "group": "Jedi & Sith",
     "side": "Dark Side"
@@ -635,15 +635,15 @@
   {
     "id": "i-find-your-lack-of-faith-disturbing",
     "name": "I Find Your Lack Of Faith Disturbing",
-    "description": "Your Darth Vader, Dark Lord Of The Sith chokes an opponent's character.",
-    "points": 5,
+    "description": "Your Vader chokes a character.",
+    "points": 3,
     "group": "Jedi & Sith",
-    "side": "Generic"
+    "side": "Dark Side"
   },
   {
     "id": "hkk",
     "name": "—Hkk!",
-    "description": "Your character is choked by an opponent's Darth Vader, Dark Lord Of The Sith.",
+    "description": "Your character is choked by an opponent's Vader.",
     "points": 1,
     "group": "Jedi & Sith",
     "side": "Generic"
@@ -891,7 +891,7 @@
   {
     "id": "noooooooooooo",
     "name": "NOOOOOOOOOOOO!",
-    "description": "Your Luke is crossed to the Dark Side in an Epic Duel.",
+    "description": "Your Luke is crossed to the Dark Side.",
     "points": 3,
     "group": "Jedi & Sith",
     "side": "Light Side"
@@ -1212,7 +1212,7 @@
   {
     "id": "aboard",
     "name": "Aboard",
-    "description": "You deploy a droid to a starship.",
+    "description": "You deploy a droid to a starship or vehicle.",
     "points": 1,
     "group": "Professions & Droids",
     "side": "Generic"
@@ -1636,7 +1636,7 @@
   {
     "id": "three-down",
     "name": "Three Down",
-    "description": "You have 3 face-down cards on characters and sites at the same time.",
+    "description": "You have 3 or more face-down cards on characters and/or sites at once.",
     "points": 3,
     "group": "Interrupts & Effects",
     "side": "Generic"
@@ -1760,7 +1760,7 @@
   {
     "id": "the-council",
     "name": "The Council",
-    "description": "You have 6 Jedi Knights and Jedi Masters on table.",
+    "description": "You have 6 or more Jedi Knights and/or Jedi Masters on table (any mix).",
     "points": 5,
     "group": "Jedi & Sith",
     "side": "Generic"
@@ -1768,7 +1768,7 @@
   {
     "id": "their-council",
     "name": "Their Council",
-    "description": "An opponent has 6 Jedi Knights and Jedi Masters on table.",
+    "description": "An opponent has 6 or more Jedi Knights and/or Jedi Masters on table (any mix).",
     "points": 1,
     "group": "Jedi & Sith",
     "side": "Generic"
@@ -2115,7 +2115,8 @@
     "description": "One of your characters is at 4 or more different systems in one turn.",
     "points": 3,
     "group": "Locations",
-    "side": "Generic"
+    "side": "Generic",
+    "retired": true
   },
   {
     "id": "tallon-roll",

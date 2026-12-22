@@ -10,10 +10,11 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Scavengers (scavengers), People, 3 points, Generic.
- * Catalog wording: "You have 4 or more Jawas on table."
+ * Scavengers (scavengers), Species, 3 points, Generic.
+ * Catalog wording: "You have 3 or more Jawas on table."
  * <p>
- * 3 Jawas wait at Dark's Tatooine: Marketplace; the 4th (Kalit for Light, Wittin for Dark, both "Deploys only on
+ * Changed by Bill 21 Dec 2026: 3 Jawas (was 4).
+ * 2 Jawas wait at Dark's Tatooine: Marketplace; the 3rd (Kalit for Light, Wittin for Dark, both "Deploys only on
  * Tatooine") is deployed there.
  */
 public class Achievement_scavengers_Tests {
@@ -24,14 +25,12 @@ public class Achievement_scavengers_Tests {
                 new HashMap<>() {{
                     put("jawa1", "1_012");
                     put("jawa2", "1_012");
-                    put("jawa3", "1_012");
                     put("kalit", "6_022");
                     put("rebel", "1_028");
                 }},
                 new HashMap<>() {{
                     put("jawa1", "1_182");
                     put("jawa2", "1_182");
-                    put("jawa3", "1_182");
                     put("wittin", "6_135");
                 }});
     }
@@ -41,19 +40,19 @@ public class Achievement_scavengers_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Scavengers", row.name());
-        assertEquals("You have 4 or more Jawas on table.", row.description());
+        assertEquals("You have 3 or more Jawas on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 
     @Test
-    public void KalitAsTheFourthJawaEarnsItForLightOnly() {
+    public void KalitAsTheThirdJawaEarnsItForLightOnly() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetLSCard("jawa2"), scn.GetLSCard("jawa3"));
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetLSCard("jawa2"));
         awards.AssertNobodyEarned(ID);
 
         B02Table.lightDeploys(scn, scn.GetLSCard("kalit"), marketplace, 6);
@@ -64,12 +63,12 @@ public class Achievement_scavengers_Tests {
     }
 
     @Test
-    public void WittinAsTheFourthJawaEarnsItForDarkOnly() {
+    public void WittinAsTheThirdJawaEarnsItForDarkOnly() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("jawa1"), scn.GetDSCard("jawa2"), scn.GetDSCard("jawa3"));
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("jawa1"), scn.GetDSCard("jawa2"));
 
         B02Table.darkDeploys(scn, scn.GetDSCard("wittin"), marketplace, 6);
 
@@ -78,28 +77,28 @@ public class Achievement_scavengers_Tests {
     }
 
     @Test
-    public void ThreeJawasAndARebelTrooperDoNotEarnIt() {
+    public void TwoJawasAndARebelTrooperDoNotEarnIt() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetLSCard("jawa2"), scn.GetLSCard("kalit"));
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetLSCard("kalit"));
 
-        // 3 Jawas (2 Jawas and Kalit); the 4th character is a Rebel Trooper.
+        // 2 Jawas (a Jawa and Kalit); the 3rd character is a Rebel Trooper.
         B02Table.lightDeploys(scn, scn.GetLSCard("rebel"), marketplace, 6);
 
         awards.AssertNobodyEarned(ID);
     }
 
     @Test
-    public void ThreeJawasAndAnOpponentsJawaDoNotEarnIt() {
+    public void TwoJawasAndAnOpponentsJawaDoNotEarnIt() {
         var scn = table();
         var marketplace = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetLSCard("jawa2"), scn.GetDSCard("jawa1"));
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("jawa1"), scn.GetDSCard("jawa1"), scn.GetDSCard("jawa2"));
 
-        // Light's 3rd Jawa: Kalit. Dark's Jawa on the same site is not Light's.
+        // Light's 2nd Jawa: Kalit. Dark's Jawas on the same site are not Light's.
         B02Table.lightDeploys(scn, scn.GetLSCard("kalit"), marketplace, 6);
 
         awards.AssertNobodyEarned(ID);

@@ -35,6 +35,9 @@ import java.util.Set;
  * <p>
  * Board rows are checked only when one of the player's characters is deployed (or Momaw Nadon or a Bothan finishes a
  * move), and only for that card's owner. Every row is earned at most once per player per game.
+ * <p>
+ * Changed by Bill 21 Dec 2026: Over Six Million Forms Of Communication and Scum And Villainy count species only, on
+ * table: the player's aliens of 6 (and 8) or more different species. Wretched Hive (batch b04) is the first step, 4.
  */
 public final class Batch05Module implements AchievementListener {
     static final String SNAGGLETOOTH = "snaggletooth";
@@ -275,14 +278,24 @@ public final class Batch05Module implements AchievementListener {
         // Your Bothawui Operative anywhere on table (it is a Gran, not a Bothan), and 2 Bothans at sites of Bothawui.
         if (bothawuiOperative && bothansAtBothawui >= 2)
             give(player, BOTHAWUI, String.valueOf(bothansAtBothawui));
-        boolean six = _given.contains(player + "#" + SIX_MILLION_FORMS);
-        boolean scum = _given.contains(player + "#" + SCUM_AND_VILLAINY);
-        if (!scum && characters.size() >= 10 && groupsWithMembers(game, characters, 5, 2)) {
-            give(player, SCUM_AND_VILLAINY, null);
-            give(player, SIX_MILLION_FORMS, null);
+        if (!_given.contains(player + "#" + SCUM_AND_VILLAINY) && characters.size() >= 6) {
+            int species = alienSpecies(game, characters);
+            if (species >= 6)
+                give(player, SIX_MILLION_FORMS, String.valueOf(species));
+            if (species >= 8)
+                give(player, SCUM_AND_VILLAINY, String.valueOf(species));
         }
-        else if (!six && characters.size() >= 6 && groupsWithMembers(game, characters, 3, 2))
-            give(player, SIX_MILLION_FORMS, null);
+    }
+
+    /** Distinct species (the species line) among these characters that are aliens. */
+    private static int alienSpecies(SwccgGame game, List<PhysicalCard> characters) {
+        Set<Species> species = new HashSet<Species>();
+        for (PhysicalCard card : characters) {
+            if (card.getBlueprint().hasSpeciesAttribute() && card.getBlueprint().getSpecies() != null
+                    && Filters.alien.accepts(game, card))
+                species.add(card.getBlueprint().getSpecies());
+        }
+        return species.size();
     }
 
     /**

@@ -14,11 +14,15 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Soon You Will Learn To Appreciate Me (soon-you-will-learn-to-appreciate-me), People, 5 points, Dark Side.
- * Catalog wording: "You have Jabba at the Audience Chamber escorting a captive Leia."
+ * Soon You Will Learn To Appreciate Me (soon-you-will-learn-to-appreciate-me), Captives &amp; Creatures, 1 point, Dark Side.
+ * Catalog wording: "Your Jabba or bounty hunter escorts a captive Leia."
  * <p>
+ * Changed by Bill 21 Dec 2026: Jabba or a bounty hunter, anywhere (was Jabba at the Audience Chamber), points 5 -&gt; 1,
+ * matching Princess Leia Organa's "Deploys free as an escorted captive of Jabba, or a bounty hunter". Light's reward
+ * for playing her is the new Really Made Jabba's Tail Wiggle.
  * Light puts Undercover on Leia Organa where Jabba The Hutt waits; in Dark's next deploy phase Dark plays Hutt Smooch
- * to capture her ('cover is broken') and seizes her with Jabba as her escort.
+ * to capture her ('cover is broken') and seizes her with Jabba as her escort. Or Light deploys Princess Leia Organa as
+ * the captive of Dark's Greedo, a bounty hunter.
  */
 public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
     private static final String ID = "soon-you-will-learn-to-appreciate-me";
@@ -28,11 +32,13 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
                 new HashMap<>() {{
                     put("leia", "1_017");     // Leia Organa (Premiere), a spy
                     put("undercover", "2_040");     // Undercover (A New Hope)
+                    put("princess", "6_032");     // Princess Leia Organa (Jabba's Palace): deploys as a captive of Jabba or a bounty hunter
                 }},
                 new HashMap<>() {{
                     put("jabba", "6_109");     // Jabba The Hutt (Jabba's Palace): may escort a captive
                     put("smooch", "6_155");     // Hutt Smooch (Jabba's Palace): capture an opponent's undercover spy
                     put("trooper", "1_194");     // Stormtrooper (Premiere)
+                    put("greedo", "2_089");     // Greedo (A New Hope), a bounty hunter
                 }});
     }
 
@@ -41,9 +47,9 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Soon You Will Learn To Appreciate Me", row.name());
-        assertEquals("You have Jabba at the Audience Chamber escorting a captive Leia.", row.description());
-        assertEquals(5, row.points());
-        assertEquals("Jabba's Palace", row.group());
+        assertEquals("Your Jabba or bounty hunter escorts a captive Leia.", row.description());
+        assertEquals(1, row.points());
+        assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
     }
 
@@ -88,7 +94,7 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
     }
 
     @Test
-    public void JabbaSeizingLeiaAtAnotherSiteDoesNotEarnIt() {
+    public void JabbaSeizingLeiaAtAnotherSiteEarnsItForDarkOnly() {
         var scn = table();
         var jabba = scn.GetDSCard("jabba");
         B04Table.start(scn);
@@ -98,7 +104,22 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
 
         huttSmoochCapturesLeia(scn, jabba);
 
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
+    }
+
+    @Test
+    public void PrincessLeiaDeployedAsGreedosCaptiveEarnsItForDarkOnly() {
+        var scn = table();
+        B04Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+        scn.MoveCardsToLocation(B04Table.marketplace(scn), scn.GetDSCard("greedo"));
+
+        // Light's deploy phase: Princess Leia Organa deploys free as the escorted captive of Greedo, a bounty hunter.
+        B04Table.lightDeploysAsCaptive(scn, scn.GetLSCard("princess"), scn.GetDSCard("greedo"));
+
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test
@@ -107,7 +128,7 @@ public class Achievement_soon_you_will_learn_to_appreciate_me_Tests {
         var trooper = scn.GetDSCard("trooper");
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
-        // Jabba is on table at Tatooine: Marketplace; the Stormtrooper seizes Leia at the Audience Chamber.
+        // Jabba is on table at Tatooine: Marketplace; the Stormtrooper (not a bounty hunter) seizes Leia at the Audience Chamber.
         scn.MoveCardsToLocation(B04Table.marketplace(scn), scn.GetDSCard("jabba"));
         leiaGoesUndercoverAt(scn, B04Table.chamber(scn), trooper);
 

@@ -98,7 +98,7 @@
   {
     "id": "fresh-supplies",
     "name": "Fresh Supplies",
-    "description": "Your Hydroponics Station lets you draw 2 Force into hand in one activate phase.",
+    "description": "Your Hydroponics Station with a Vaporator lets you draw 2 Force into hand in one activate phase.",
     "points": 3,
     "group": "Force",
     "side": "Light Side"
@@ -122,8 +122,8 @@
   {
     "id": "the-emperors-council",
     "name": "The Emperor's Council",
-    "description": "Vader, the Emperor, Janus Greejatus and Sim Aloo are all on table for you at once.",
-    "points": 5,
+    "description": "You have the Emperor, Janus Greejatus and Sim Aloo on table at once.",
+    "points": 3,
     "group": "Characters",
     "side": "Dark Side"
   },

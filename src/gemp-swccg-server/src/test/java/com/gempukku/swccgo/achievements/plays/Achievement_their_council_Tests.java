@@ -8,7 +8,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Their Council (their-council), Plays group, 1 point.
- * Catalog wording: "An opponent has 6 Jedi Knights and Jedi Masters on table."
+ * Catalog wording: "An opponent has 6 or more Jedi Knights and/or Jedi Masters on table (any mix)."
  * <p>
  * Light deploys its sixth Jedi (see The Council). Dark earns it.
  */
@@ -20,7 +20,7 @@ public class Achievement_their_council_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Their Council", row.name());
-        assertEquals("An opponent has 6 Jedi Knights and Jedi Masters on table.", row.description());
+        assertEquals("An opponent has 6 or more Jedi Knights and/or Jedi Masters on table (any mix).", row.description());
         assertEquals(1, row.points());
         assertEquals("Jedi & Sith", row.group());
         assertEquals("Generic", row.side());

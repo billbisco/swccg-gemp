@@ -31,7 +31,7 @@ import java.util.Set;
  * Batch b09 (ground-war): Imperial command and leaders on the ground, troopers and infantry, artillery, mines and
  * ground weapons. swccg-guild/work#1686.
  * <p>
- * Board rows (3 admirals and generals, a general + vehicle + trooper at one site, a sentry with its partner) are
+ * Board rows (3 generals, a general + vehicle + trooper at one site, a sentry with its partner) are
  * checked only when a card that can change them deploys or moves, and only for its owner. Battle rows read the
  * winner's participants once, when the battle ends; Interrupts noted during a battle are forgotten when it ends.
  * Every row is earned at most once per player per game.
@@ -185,19 +185,23 @@ public final class Batch09Module implements AchievementListener {
             cards = state.getCardsParticipating(winner);
         if (cards == null)
             return;
-        int troopers = 0;
+        // Send A Detachment Down: every winning card that adds ability here is a trooper or a creature vehicle.
+        int withAbility = 0;
+        boolean allAbilityFromDetachment = true;
         boolean wellEarned = false;
         Filter hasWellEarned = Filters.hasAttached(Filters.title(WELL_EARNED));
         for (PhysicalCard card : cards) {
             if (card == null || !winner.equals(card.getOwner()))
                 continue;
-            if (Filters.trooper.accepts(game, card))
-                troopers++;
+            if (allAbilityFromDetachment && game.getModifiersQuerying().getAbility(game.getGameState(), card, true) > 0) {
+                withAbility++;
+                allAbilityFromDetachment = Filters.trooper.accepts(game, card) || Filters.creature_vehicle.accepts(game, card);
+            }
             if (!wellEarned && (Filters.general.accepts(game, card) || Filters.commander.accepts(game, card))
                     && hasWellEarned.accepts(game, card))
                 wellEarned = true;
         }
-        if (troopers >= 5)
+        if (withAbility > 0 && allAbilityFromDetachment)
             give(winner, DETACHMENT, location.getTitle());
         if (wellEarned)
             give(winner, WELL_EARNED_COMMAND, location.getTitle());
@@ -281,8 +285,9 @@ public final class Batch09Module implements AchievementListener {
     private void checkBoard(SwccgGame game, String player) {
         if (player == null || game.getGameState() == null || game.getModifiersQuerying() == null || allGiven(player))
             return;
-        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND)
-                && Filters.countActive(game, null, Filters.and(Filters.your(player), Filters.or(Filters.admiral, Filters.general))) >= 3)
+        // Light Side only (Bill, 21 Dec 2026): Dark has just two Decipher generals (Tagge, Veers); Imperial Admiralty is its row.
+        if (!_given.contains(player + "#" + CHAIN_OF_COMMAND) && player.equals(game.getLightPlayer())
+                && Filters.countActive(game, null, Filters.and(Filters.your(player), Filters.general)) >= 3)
             give(player, CHAIN_OF_COMMAND, null);
         if (!_given.contains(player + "#" + GROUND_ASSAULT))
             checkGroundAssault(game, player);

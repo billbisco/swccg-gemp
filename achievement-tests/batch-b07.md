@@ -5,7 +5,7 @@ section "Professions". Catalog rows: `src/gemp-swccg-server/src/main/resources/a
 Detection: `com.gempukku.swccgo.achievements.modules.Batch07Module`. Tests:
 `src/gemp-swccg-server/src/test/java/com/gempukku/swccgo/achievements/b07/` (shared table `B07Table`, freezing table
 `ChamberHarness`). No row in this section has an inverse row (all are "your own board or deck theme"). Every row is
-earned at most once per player per game. No engine hooks were needed.
+earned at most once per player per game. One report-only hook: Labria (Card1_184) for Shady Past (since 21 Dec 2026).
 
 Board rows are checked only when one of the player's profession characters (bounty hunter, smuggler, gambler, thief,
 spy, information broker, tax collector, mercenary, assassin, gas miner, Ugnaught or operative) is deployed or finishes a
@@ -14,12 +14,12 @@ move, and only for that card's owner. Rows whose side is Dark Side are given onl
 | Id | Name | Points | Side | How it is detected | Tests |
 |---|---|---|---|---|---|
 | a-substantial-reward | A Substantial Reward | 3 | Dark Side | Board check: 3 or more of your active bounty hunter characters. | 3: catalog; Dengar joins Bossk and IG-88; near miss: Labria as the third |
-| scoundrels | Scoundrels | 3 | Generic | Board check: 3 or more of your smugglers at one site. | 4: catalog; Light (Han, Chewbacca, Corellian) and Dark (Wooof, Pote Snitkin, Ephant Mon); near miss: 3 smugglers split 1/2 over two sites |
+| scoundrels | Scoundrels | 3 | Generic | Board check: 3 or more of your smugglers on table. | 5: catalog; Light (Han, Chewbacca, Corellian) and Dark (Wooof, Pote Snitkin, Ephant Mon); 3 smugglers split 1/2 over two sites; near miss: Han, Chewbacca + a Rebel Trooper |
 | table-stakes | Table Stakes | 3 | Generic | Board check: 3 or more of your gamblers on table. | 4: catalog; Light (3 Devaronians) and Dark (Klaatu, Thul Fain, Vedain); near miss: 2 Devaronians + opponent's Klaatu + a Chadra-Fan |
 | con-artists | Con Artists | 3 | Generic | Board check: 3 or more of your thieves on table. | 4: catalog; Light (3 Chadra-Fans) and Dark (Tonnika Sisters, Reegesk, 4-LOM); near miss: 2 Chadra-Fans + opponent's Reegesk + a Devaronian |
 | double-agents | Double Agents | 3 | Generic | Board check: 3 or more of your spies on table. | 4: catalog; Light (3 Bothan Spies) and Dark (Garindan, Fozec, J'Quille); near miss: 2 Bothan Spies + opponent's Garindan + a Devaronian |
 | intelligence-network | Intelligence Network | 3 | Generic | Board check: 3 or more of your information brokers on table. | 4: catalog; Light (Talon Karrde, Mirax, Leebo) and Dark (Labria, Lathe, Murttoc Yine); near miss: Labria, Lathe + Garindan |
-| shady-past | Shady Past | 3 | Dark Side | Board check: your Labria at a Tatooine site, plus 3 or more of your other thieves, gamblers or information brokers at Tatooine sites. | 4: catalog; Klaatu joins Labria, Tonnika Sisters and Reegesk at Tatooine: Marketplace; near misses: Labria + 2 others + Garindan (Labria does not count herself), Labria at Cloud City |
+| shady-past | Shady Past | 3 | Dark Side | Report-only hook in Labria (Card1_184): when her revealed card is not a vehicle or starship she reports `labria-reveal-kept` through `AchievementListener.onCardFact`; the module gives the row to Labria's owner. | 3: catalog; Labria reveals the Tonnika Sisters (put on the Force Pile); near miss: she reveals a Dewback (lost) |
 | taxation | Taxation | 3 | Dark Side | Board check: 2 or more of your tax collectors on table. | 3: catalog; Gailid joins Feltipern Trevagg; near miss: Feltipern + Labria |
 | hired-guns | Hired Guns | 3 | Generic | Board check: 2 or more of your mercenaries (keyword MERCENARY) on table. | 5: catalog; 2nd Abyssin (Dark); Doallyn joining Rakes Jevorik (Light); near misses: 1 Abyssin + Wooof (Dark); Rakes Jevorik + Rebel Guard (Light) |
 | contract-killers | Contract Killers | 3 | Dark Side | Board check: 3 or more of your assassins on table. | 3: catalog; Dengar joins Dannik Jerriko and Kithaba; near miss: Bossk as the third |
@@ -58,3 +58,12 @@ Every count can be reached in the GEMP pool by the side(s) the row names:
 ## Not built
 
 None: all 14 rows are built.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: **Scoundrels** counts smugglers anywhere on table: "You have 3 or more smugglers on table."
+  (was "at the same site").
+- Changed by Bill 21 Dec: **Shady Past** is now just Labria's text succeeding: "Your Labria reveals the top card of your
+  Reserve Deck and it is not a vehicle or starship." (was Labria at a Tatooine site with 3 other thieves, gamblers or
+  information brokers there). Only the Premiere Labria has the vehicle-or-starship clause; the Virtual Labrias
+  (Card1102_040, Card1210_016) reveal and place any card and do not report the fact.

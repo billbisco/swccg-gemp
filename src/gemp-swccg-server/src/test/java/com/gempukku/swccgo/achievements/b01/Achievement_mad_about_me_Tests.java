@@ -10,11 +10,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Mad About Me (mad-about-me), People, 3 points, Generic.
- * Catalog wording: "You have 3 or more Bith at the same site."
+ * Mad About Me (mad-about-me), Species, 3 points, Generic.
+ * Catalog wording: "You have 3 or more Bith on table."
  * <p>
- * Light: Figrin D'an and Doikk Na'ts wait; Nalan Cheel is deployed. Dark: Tech Mo'r and Lirin Car'n wait; Barquin
- * D'an is deployed (Lirin Car'n's 'cover charge' adds 1 Force per other musician present).
+ * Changed by Bill 21 Dec 2026: anywhere on table (was 3 at the same site).
+ * Light: Figrin D'an and Doikk Na'ts wait at different sites; Nalan Cheel is deployed. Dark: Tech Mo'r and Lirin Car'n
+ * wait; Barquin D'an is deployed (Lirin Car'n's 'cover charge' adds 1 Force per other musician present).
  */
 public class Achievement_mad_about_me_Tests {
     private static final String ID = "mad-about-me";
@@ -39,19 +40,22 @@ public class Achievement_mad_about_me_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Mad About Me", row.name());
-        assertEquals("You have 3 or more Bith at the same site.", row.description());
+        assertEquals("You have 3 or more Bith on table.", row.description());
         assertEquals(3, row.points());
         assertEquals("Species", row.group());
         assertEquals("Generic", row.side());
     }
 
     @Test
-    public void ThirdBithDeployedEarnsItForLightOnly() {
+    public void ThirdBithDeployedWithTheOthersAtTwoSitesEarnsItForLightOnly() {
         var scn = table();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("figrin"), scn.GetLSCard("doikk"));
+        // Figrin D'an at Cloud City: Chasm Walkway, Doikk Na'ts at Tatooine: Marketplace.
+        scn.MoveCardsToLocation(site, scn.GetLSCard("figrin"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("doikk"));
+        awards.AssertNobodyEarned(ID);
 
         B01Table.lightDeploys(scn, scn.GetLSCard("nalan"), site, 2);
 

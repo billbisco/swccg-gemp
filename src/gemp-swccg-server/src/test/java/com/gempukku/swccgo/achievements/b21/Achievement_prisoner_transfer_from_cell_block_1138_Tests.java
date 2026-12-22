@@ -9,9 +9,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Prisoner Transfer From Cell Block 1138 (prisoner-transfer-from-cell-block-1138), People group, 1 point, Dark Side.
- * Catalog wording: "An opponent releases a captive from your Death Star site."
- * The inverse row of I'm Here To Rescue You: "your Death Star site" is the site card's owner.
+ * Prisoner Transfer From Cell Block 1138 (prisoner-transfer-from-cell-block-1138), Captives &amp; Creatures, 1 point, Dark Side.
+ * Catalog wording: "An opponent releases a captive from a Death Star site."
+ * The inverse row of I'm Here To Rescue You: the captive owner's opponent earns it. Changed by Bill 21 Dec 2026: any
+ * Death Star site counts, whoever owns the site card (it was "your Death Star site").
  * Cards and table: see {@link RescueTable}.
  */
 public class Achievement_prisoner_transfer_from_cell_block_1138_Tests {
@@ -22,7 +23,7 @@ public class Achievement_prisoner_transfer_from_cell_block_1138_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Prisoner Transfer From Cell Block 1138", row.name());
-        assertEquals("An opponent releases a captive from your Death Star site.", row.description());
+        assertEquals("An opponent releases a captive from a Death Star site.", row.description());
         assertEquals(1, row.points());
         assertEquals("Captives & Creatures", row.group());
         assertEquals("Dark Side", row.side());
@@ -55,7 +56,7 @@ public class Achievement_prisoner_transfer_from_cell_block_1138_Tests {
     }
 
     @Test
-    public void ReleaseAtLightsOwnDetentionBlockCorridorIsNotFromDarksSiteAndEarnsNothing() {
+    public void ReleaseAtLightsOwnDetentionBlockCorridorAlsoEarnsItForDark() {
         var scn = RescueTable.table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
@@ -63,6 +64,7 @@ public class Achievement_prisoner_transfer_from_cell_block_1138_Tests {
         RescueTable.trooperRallies(scn);
 
         assertFalse(scn.GetLSCard("trooper").isCaptive());
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 }

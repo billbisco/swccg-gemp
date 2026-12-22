@@ -2,8 +2,8 @@
   {
     "id": "favor-of-the-court",
     "name": "Favor Of The Court",
-    "description": "You have 3 or more different leaders at the Audience Chamber whose game text there boosts a group (such as Kabe, Momaw Nadon or Ponda Baba), each with 1 or more other characters of its group on table.",
-    "points": 5,
+    "description": "You have 6 or more of your characters at the Audience Chamber.",
+    "points": 3,
     "group": "Jabba's Palace",
     "side": "Generic"
   },
@@ -66,15 +66,15 @@
   {
     "id": "the-success-of-bossk",
     "name": "The Success Of Bossk",
-    "description": "You have Bossk at the Audience Chamber and 2 or more other Trandoshans on table.",
+    "description": "You have 3 or more Trandoshans on table.",
     "points": 3,
-    "group": "Jabba's Palace",
+    "group": "Species",
     "side": "Dark Side"
   },
   {
     "id": "combat-expert",
     "name": "Combat Expert",
-    "description": "You have Garon Nas Tal at the Audience Chamber and 2 or more other Saurins, or characters with Sai'torr Kal Fas, on table.",
+    "description": "You have Garon Nas Tal at the Audience Chamber and 2 or more other characters on table that are Saurins or carry Sai'torr Kal Fas.",
     "points": 3,
     "group": "Jabba's Palace",
     "side": "Light Side"

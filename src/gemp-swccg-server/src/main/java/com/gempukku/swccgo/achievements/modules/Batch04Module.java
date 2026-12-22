@@ -13,10 +13,12 @@ import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.BattleEndedResult;
 import com.gempukku.swccgo.logic.timing.results.CaptureCharacterResult;
+import com.gempukku.swccgo.logic.timing.results.GoneMissingResult;
 import com.gempukku.swccgo.logic.timing.results.LostCardFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.gempukku.swccgo.logic.timing.results.PutCardInCardPileFromOffTableResult;
+import com.gempukku.swccgo.logic.timing.results.ReleaseCaptiveResult;
 import com.gempukku.swccgo.logic.timing.results.TookImprisonedCaptiveIntoCustodyResult;
 import com.gempukku.swccgo.logic.timing.results.TookUnattendedFrozenCaptiveIntoCustodyResult;
 import com.gempukku.swccgo.logic.timing.results.TransferredCaptiveToNewEscortResult;
@@ -35,6 +37,13 @@ import java.util.Set;
  * Board rows are checked only when a character of the right kind is deployed or finishes a move, and only for that
  * card's owner (and only at that card's site for the same-site rows). Battle rows read the battle that just ended.
  * Every row is earned at most once per player per game.
+ * <p>
+ * Changed by Bill 21 Dec 2026: Klaatu Barada Nikto, Skiff Crew and Wretched Hive count the whole table; Monoc is
+ * earned at the first 'regeneration'; T'doshok also counts an opponent's character with a bounty on it; Guarded By His
+ * Cousin is deploying Sai'torr Kal Fas on a Saurin; Serial Head Hunter (head-hunter) adds Amanaman's and Dannik
+ * Jerriko's victims together, and the new Head Hunter (first-victim) is their first victim; Soon You Will Learn To
+ * Appreciate Me is any Jabba or bounty hunter escorting Leia, anywhere; the new Really Made Jabba's Tail Wiggle
+ * (jabbas-tail-wiggle) is the Light player's Princess Leia Organa released.
  */
 public final class Batch04Module implements AchievementListener {
     static final String MONOC = "monoc";
@@ -58,19 +67,22 @@ public final class Batch04Module implements AchievementListener {
     static final String SOON_YOU_WILL_LEARN = "soon-you-will-learn-to-appreciate-me";
     static final String MARKSMAN = "marksman";
     static final String HEAD_HUNTER = "head-hunter";
+    static final String FIRST_VICTIM = "first-victim";
+    static final String TAIL_WIGGLE = "jabbas-tail-wiggle";
 
     private static final Filter ABYSSIN = Filters.species(Species.ABYSSIN);
     private static final Filter ARMED_WITH_GAMORREAN_AX = Filters.armedWith(Filters.title("Gamorrean Ax"));
     private static final Filter PALACE_GUARD = Filters.or(Filters.Gamorrean, Filters.Nikto, Filters.Weequay);
-    private static final Filter CANTINA_OR_MOS_EISLEY = Filters.or(Filters.Cantina, Filters.Mos_Eisley);
+    private static final Filter OPPONENTS_PREY = Filters.or(Filters.Wookiee, Filters.hasAttached(Filters.any_bounty));
+    private static final Filter LEIAS_ESCORT = Filters.and(Filters.character, Filters.or(Filters.Jabba, Filters.bounty_hunter));
+    /** The card Princess Leia Organa (Jabba's Palace and its Virtual reprints): deploys only as an escorted captive. */
+    private static final String PRINCESS_LEIA_ORGANA = "Princess Leia Organa";
 
     private final BattleAchievementWatcher.Earn _earn;
     /** playerId + "#" + achievement id, for every row already given this game. */
     private final Set<String> _given = new HashSet<String>();
-    /** Monoc: 'regenerations' by each player's Myo or Abyssins this game. */
-    private final Map<String, Integer> _regenerations = new HashMap<String, Integer>();
-    /** Head Hunter: victims of each Amanaman or Dannik Jerriko card (by card id) this game. */
-    private final Map<Integer, Integer> _victims = new HashMap<Integer, Integer>();
+    /** Serial Head Hunter: victims of each player's Amanaman and Dannik Jerriko cards together, this game. */
+    private final Map<String, Integer> _victims = new HashMap<String, Integer>();
 
     public Batch04Module(BattleAchievementWatcher.Earn earn) {
         _earn = earn;
@@ -79,8 +91,14 @@ public final class Batch04Module implements AchievementListener {
     @Override
     public void onEffectResult(SwccgGame game, EffectResult result) {
         if (result instanceof PlayCardResult played) {
-            if (played.isDeployed())
-                onArrived(game, played.getPlayedCard(), true);
+            if (played.isDeployed()) {
+                PhysicalCard card = played.getPlayedCard();
+                onArrived(game, card, true);
+                if (card != null && card.getBlueprint().hasPersona(Persona.LEIA))
+                    checkEscortsLeia(game);
+                else if (card != null && Filters.Saitorr_Kal_Fas.accepts(game, card))
+                    onSaitorrDeployed(game, card);
+            }
         }
         else if (result instanceof MovedResult moved) {
             if (moved.isMoveComplete() && moved.getMovedCards() != null) {
@@ -96,7 +114,13 @@ public final class Batch04Module implements AchievementListener {
             onPutInPile(game, put);
         else if (result instanceof CaptureCharacterResult || result instanceof TransferredCaptiveToNewEscortResult
                 || result instanceof TookImprisonedCaptiveIntoCustodyResult || result instanceof TookUnattendedFrozenCaptiveIntoCustodyResult)
-            checkJabbaEscortsLeia(game);
+            checkEscortsLeia(game);
+        else if (result instanceof ReleaseCaptiveResult released)
+            onReleased(released.getCaptiveReleased());
+        else if (result instanceof GoneMissingResult missing) {
+            if (missing.wasCaptive())
+                onReleased(missing.getMissingCharacter());
+        }
     }
 
     @Override
@@ -114,8 +138,11 @@ public final class Batch04Module implements AchievementListener {
         }
         else if ("head-hunter-victim".equals(factId)) {
             // card = the Amanaman or Dannik Jerriko that just 'beheaded' a victim or ate its soup.
-            if (playerId.equals(card.getOwner()) && _victims.merge(card.getCardId(), 1, Integer::sum) >= 2)
-                give(playerId, HEAD_HUNTER, card.getTitle());
+            if (playerId.equals(card.getOwner())) {
+                give(playerId, FIRST_VICTIM, card.getTitle());
+                if (_victims.merge(playerId, 1, Integer::sum) >= 2)
+                    give(playerId, HEAD_HUNTER, card.getTitle());
+            }
         }
     }
 
@@ -133,21 +160,19 @@ public final class Batch04Module implements AchievementListener {
             give(owner, KAJAINSANIKTO, null);
         if ((Filters.Ponda_Baba.accepts(game, card) || Filters.species(Species.AQUALISH).accepts(game, card)) && !given(owner, HE_DOESNT_LIKE_YOU))
             checkPondaBaba(game, owner);
-        if (Filters.Jabba.accepts(game, card) && !given(owner, SOON_YOU_WILL_LEARN))
-            checkJabbaEscortsLeia(game);
+        if (deployed && (Filters.Klaatu.accepts(game, card) || Filters.Barada.accepts(game, card) || Filters.Nikto.accepts(game, card))
+                && !given(owner, KLAATU_BARADA_NIKTO))
+            checkKlaatuBaradaNikto(game, owner);
+        if (deployed && Filters.Weequay.accepts(game, card) && !given(owner, SKIFF_CREW)
+                && Filters.countActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.Weequay)) >= 3)
+            give(owner, SKIFF_CREW, null);
+        if (deployed && Filters.alien.accepts(game, card) && !given(owner, WRETCHED_HIVE)
+                && speciesOnTable(game, owner) >= 4)
+            give(owner, WRETCHED_HIVE, null);
 
         PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
         if (site == null || !Filters.site.accepts(game, site))
             return;
-        if ((Filters.Klaatu.accepts(game, card) || Filters.Barada.accepts(game, card) || Filters.Nikto.accepts(game, card))
-                && !given(owner, KLAATU_BARADA_NIKTO))
-            checkKlaatuBaradaNikto(game, owner, site);
-        if (Filters.Weequay.accepts(game, card) && !given(owner, SKIFF_CREW)
-                && Filters.countActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.Weequay, Filters.at(site))) >= 3)
-            give(owner, SKIFF_CREW, site.getTitle());
-        if (Filters.alien.accepts(game, card) && !given(owner, WRETCHED_HIVE) && CANTINA_OR_MOS_EISLEY.accepts(game, site)
-                && speciesAt(game, owner, site, null) >= 4)
-            give(owner, WRETCHED_HIVE, site.getTitle());
         if ((Filters.alien.accepts(game, card) || Filters.Jabba.accepts(game, card)) && !given(owner, BO_SHUDA)
                 && Filters.Audience_Chamber.accepts(game, site))
             checkBoShuda(game, owner, site);
@@ -174,9 +199,9 @@ public final class Batch04Module implements AchievementListener {
         }
     }
 
-    /** Klaatu Barada Nikto: the owner's Klaatu, Barada and another Nikto at this one site. */
-    private void checkKlaatuBaradaNikto(SwccgGame game, String owner, PhysicalCard site) {
-        Collection<PhysicalCard> here = Filters.filterActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.at(site)));
+    /** Klaatu Barada Nikto: the owner's Klaatu, Barada and another Nikto anywhere on table. */
+    private void checkKlaatuBaradaNikto(SwccgGame game, String owner) {
+        Collection<PhysicalCard> here = Filters.filterActive(game, null, Filters.and(Filters.your(owner), Filters.character));
         boolean klaatu = false;
         boolean barada = false;
         boolean nikto = false;
@@ -189,7 +214,7 @@ public final class Batch04Module implements AchievementListener {
                 nikto = true;
         }
         if (klaatu && barada && nikto)
-            give(owner, KLAATU_BARADA_NIKTO, site.getTitle());
+            give(owner, KLAATU_BARADA_NIKTO, null);
     }
 
     /**
@@ -209,9 +234,14 @@ public final class Batch04Module implements AchievementListener {
         }
     }
 
-    /** Distinct species among the owner's alien characters at {@code site}, leaving out {@code except}. */
-    private static int speciesAt(SwccgGame game, String owner, PhysicalCard site, PhysicalCard except) {
-        return speciesSetAt(game, owner, site, except).size();
+    /** Distinct species among the owner's alien characters anywhere on table (the species line). */
+    private static int speciesOnTable(SwccgGame game, String owner) {
+        Set<Species> species = new HashSet<Species>();
+        for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(owner), Filters.character, Filters.alien))) {
+            if (card.getBlueprint().hasSpeciesAttribute() && card.getBlueprint().getSpecies() != null)
+                species.add(card.getBlueprint().getSpecies());
+        }
+        return species.size();
     }
 
     private static Set<Species> speciesSetAt(SwccgGame game, String owner, PhysicalCard site, PhysicalCard except) {
@@ -223,18 +253,19 @@ public final class Batch04Module implements AchievementListener {
         return species;
     }
 
-    /** Soon You Will Learn To Appreciate Me: a Jabba at the Audience Chamber escorting a captive Leia. */
-    private void checkJabbaEscortsLeia(SwccgGame game) {
+    /**
+     * Soon You Will Learn To Appreciate Me: a Jabba or bounty hunter escorting an opponent's captive Leia, anywhere.
+     * Checked on a capture, captive transfer or custody result, and when a Leia card is deployed (Princess Leia Organa
+     * deploys as an escorted captive of Jabba or a bounty hunter).
+     */
+    private void checkEscortsLeia(SwccgGame game) {
         if (game.getGameState() == null || game.getModifiersQuerying() == null)
             return;
-        for (PhysicalCard jabba : Filters.filterActive(game, null, Filters.and(Filters.character, Filters.Jabba))) {
-            String owner = jabba.getOwner();
+        for (PhysicalCard escort : Filters.filterActive(game, null, LEIAS_ESCORT)) {
+            String owner = escort.getOwner();
             if (owner == null || given(owner, SOON_YOU_WILL_LEARN))
                 continue;
-            PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), jabba);
-            if (location == null || !Filters.Audience_Chamber.accepts(game, location))
-                continue;
-            for (PhysicalCard captive : game.getGameState().getCaptivesOfEscort(jabba)) {
+            for (PhysicalCard captive : game.getGameState().getCaptivesOfEscort(escort)) {
                 if (!owner.equals(captive.getOwner()) && captive.getBlueprint().hasPersona(Persona.LEIA)) {
                     give(owner, SOON_YOU_WILL_LEARN, captive.getTitle());
                     break;
@@ -258,7 +289,6 @@ public final class Batch04Module implements AchievementListener {
         boolean ephantMon = false;
         boolean jabba = false;
         boolean trandoshan = false;
-        boolean saurinWithCousin = false;
         boolean elom = false;
         boolean ponda = false;
         boolean evazan = false;
@@ -270,7 +300,6 @@ public final class Batch04Module implements AchievementListener {
             ephantMon |= Filters.Ephant_Mon.accepts(game, card);
             jabba |= Filters.Jabba.accepts(game, card);
             trandoshan |= Filters.Bossk.accepts(game, card) || Filters.Trandoshan.accepts(game, card);
-            saurinWithCousin |= Filters.Saurin.accepts(game, card) && Filters.hasAttached(Filters.Saitorr_Kal_Fas).accepts(game, card);
             elom |= Filters.Elom.accepts(game, card);
             ponda |= Filters.Ponda_Baba.accepts(game, card);
             evazan |= Filters.Dr_Evazan.accepts(game, card);
@@ -279,21 +308,19 @@ public final class Batch04Module implements AchievementListener {
             if (Filters.Gamorrean.accepts(game, card) && ARMED_WITH_GAMORREAN_AX.accepts(game, card))
                 axGamorreans++;
         }
-        boolean wookiee = false;
+        boolean prey = false;
         boolean imperial = false;
         for (PhysicalCard card : theirs) {
             if (card == null || !Filters.character.accepts(game, card))
                 continue;
-            wookiee |= Filters.Wookiee.accepts(game, card);
+            prey |= OPPONENTS_PREY.accepts(game, card);
             imperial |= Filters.Imperial.accepts(game, card);
         }
 
         if (ephantMon && jabba)
             give(winner, TRULY_LOYAL, null);
-        if (trandoshan && wookiee)
+        if (trandoshan && prey)
             give(winner, TDOSHOK, null);
-        if (saurinWithCousin)
-            give(winner, GUARDED_BY_HIS_COUSIN, null);
         if (elom && imperial)
             give(winner, AVENGE_THE_INVASION, null);
         if (ponda && evazan)
@@ -329,15 +356,31 @@ public final class Batch04Module implements AchievementListener {
             give(player, OFFERING_TO_QUAY, card.getTitle());
     }
 
+    /** Guarded By His Cousin: the player's Sai'torr Kal Fas was just deployed on the player's Saurin. */
+    private void onSaitorrDeployed(SwccgGame game, PhysicalCard saitorr) {
+        PhysicalCard on = saitorr.getAttachedTo();
+        String owner = saitorr.getOwner();
+        if (on != null && owner != null && owner.equals(on.getOwner()) && Filters.Saurin.accepts(game, on))
+            give(owner, GUARDED_BY_HIS_COUSIN, on.getTitle());
+    }
+
+    /**
+     * Really Made Jabba's Tail Wiggle: the player's Princess Leia Organa is released. She deploys only as an escorted
+     * captive of Jabba or a bounty hunter, and her payoff ("If released, retrieve 5 Force"; the Virtual cards: escort
+     * lost and retrieve 3 cards) comes with the release.
+     */
+    private void onReleased(PhysicalCard captive) {
+        if (captive != null && captive.getOwner() != null && PRINCESS_LEIA_ORGANA.equals(captive.getBlueprint().getTitle()))
+            give(captive.getOwner(), TAIL_WIGGLE, captive.getTitle());
+    }
+
     /** Monoc: Myo or an Abyssin 'regenerates' (its own text puts it from the Lost Pile in its owner's Used Pile). */
     private void onPutInPile(SwccgGame game, PutCardInCardPileFromOffTableResult put) {
         PhysicalCard card = put.getCard();
         if (card == null || card.getOwner() == null || put.getCardPile() != Zone.USED_PILE || put.getAction() == null
                 || put.getAction().getActionSource() != card || !ABYSSIN.accepts(game, card))
             return;
-        String owner = card.getOwner();
-        if (_regenerations.merge(owner, 1, Integer::sum) >= 2)
-            give(owner, MONOC, card.getTitle());
+        give(card.getOwner(), MONOC, card.getTitle());
     }
 
     private boolean given(String player, String achievementId) {

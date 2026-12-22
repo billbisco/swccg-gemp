@@ -11,9 +11,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Combat Expert (combat-expert), People, 3 points, Light Side.
- * Catalog wording: "You have Garon Nas Tal at the Audience Chamber and 2 or more other Saurins, or characters with Sai'torr Kal Fas, on table."
+ * Combat Expert (combat-expert), Jabba's Palace, 3 points, Light Side.
+ * Catalog wording: "You have Garon Nas Tal at the Audience Chamber and 2 or more other characters on table that are
+ * Saurins or carry Sai'torr Kal Fas."
  * <p>
+ * Reworded by Bill 21 Dec 2026, who asked that Garon Nas Tal at the Audience Chamber, 1 Saurin and 1 other character
+ * carrying Sai'torr Kal Fas earn it (tested below, in both orders).
  * Garon Nas Tal (Jabba's Palace) waits at Jabba's Palace: Audience Chamber with one Saurin (A New Hope); the second Saurin is deployed to
  * Tatooine: Marketplace ("on table" means anywhere). Garon makes your other Saurins forfeit +2 and characters trained by Sai'torr Kal Fas power and forfeit +1 there.
  */
@@ -37,7 +40,7 @@ public class Achievement_combat_expert_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Combat Expert", row.name());
-        assertEquals("You have Garon Nas Tal at the Audience Chamber and 2 or more other Saurins, or characters with Sai'torr Kal Fas, on table.", row.description());
+        assertEquals("You have Garon Nas Tal at the Audience Chamber and 2 or more other characters on table that are Saurins or carry Sai'torr Kal Fas.", row.description());
         assertEquals(3, row.points());
         assertEquals("Jabba's Palace", row.group());
         assertEquals("Light Side", row.side());
@@ -79,6 +82,26 @@ public class Achievement_combat_expert_Tests {
         scn.LSChooseCard(scn.GetLSCard("wrong"));
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("wrong"), saitorr.getAttachedTo());
+
+        awards.AssertEarned(scn.LS, ID);
+        awards.AssertNotEarned(scn.DS, ID);
+    }
+
+    @Test
+    public void GaronNasTalDeployedToTheAudienceChamberLastWithASaurinAndASaitorrKalFasCarrierEarnsItForLightOnly() {
+        var scn = table();
+        var chamber = B03Table.chamber(scn);
+        var marketplace = B03Table.marketplace(scn);
+        B03Table.start(scn);
+        var awards = AchievementRecorder.attach(scn);
+        // A Saurin and a Rebel Trooper carrying Sai'torr Kal Fas wait at Tatooine: Marketplace.
+        scn.MoveCardsToLocation(marketplace, scn.GetLSCard("member1"), scn.GetLSCard("wrong"));
+        scn.AttachCardsTo(scn.GetLSCard("wrong"), scn.GetLSCard("saitorr"));
+        assertEquals(scn.GetLSCard("wrong"), scn.GetLSCard("saitorr").getAttachedTo());
+        awards.AssertNobodyEarned(ID);
+
+        // Garon Nas Tal deploys for 3 to the Audience Chamber.
+        B03Table.lightDeploys(scn, scn.GetLSCard("leader"), chamber, 3);
 
         awards.AssertEarned(scn.LS, ID);
         awards.AssertNotEarned(scn.DS, ID);

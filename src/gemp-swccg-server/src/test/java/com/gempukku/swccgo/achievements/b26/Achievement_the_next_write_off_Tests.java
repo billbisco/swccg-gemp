@@ -13,10 +13,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The Next Write-Off (the-next-write-off), People, 3 points, Dark Side.
- * Catalog wording: "You Force drain for 2 or more at your Mosep's site or an adjacent site."
+ * The Next Write-Off (the-next-write-off), Characters, 3 points, Dark Side.
+ * Catalog wording: "You Force drain at your Mosep's site or an adjacent site and an opponent loses Force from their Reserve Deck."
  * <p>
- * Mosep (2_97): "When opponent is losing Force from Force drains at the same or an adjacent site, lost Force must
+ * Changed by Bill 21 Dec 2026: the row is Mosep's own effect, any amount (it was "You Force drain for 2 or more at
+ * your Mosep's site or an adjacent site"). Mosep (2_97): "When opponent is losing Force from Force drains at the same or an adjacent site, lost Force must
  * come from Reserve Deck if possible." A Dark Stormtrooper (1_194) drains. Tatooine: Lars' Moisture Farm (1_132) has
  * 2 Light Side icons (a drain of 2); Dark's Tatooine: Marketplace has 1 (a drain of 1).
  */
@@ -32,7 +33,7 @@ public class Achievement_the_next_write_off_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("The Next Write-Off", row.name());
-        assertEquals("You Force drain for 2 or more at your Mosep's site or an adjacent site.", row.description());
+        assertEquals("You Force drain at your Mosep's site or an adjacent site and an opponent loses Force from their Reserve Deck.", row.description());
         assertEquals(3, row.points());
         assertEquals("Characters", row.group());
         assertEquals("Dark Side", row.side());
@@ -89,7 +90,7 @@ public class Achievement_the_next_write_off_Tests {
     }
 
     @Test
-    public void DrainOf1AtMosepsSiteEarnsNothing() {
+    public void DrainOf1AtMosepsSiteNowEarnsIt() {
         var scn = table();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
@@ -98,7 +99,8 @@ public class Achievement_the_next_write_off_Tests {
 
         drain(scn, marketplace, 1);
 
-        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.DS, ID);
+        awards.AssertNotEarned(scn.LS, ID);
     }
 
     @Test

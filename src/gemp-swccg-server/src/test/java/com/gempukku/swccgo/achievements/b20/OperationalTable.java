@@ -41,7 +41,7 @@ final class OperationalTable {
 
     /**
      * Death Star II orbits Tatooine with That Thing's Operational on its Reactor Core; Dark occupies the system and
-     * {@code sites} (1 or 2) related battleground sites. Ends in Dark's first control phase.
+     * {@code sites} (0, 1 or 2) related battleground sites. Ends in Dark's first control phase.
      */
     static void ready(VirtualTableScenario scn, int sites) {
         var reactor = scn.GetDSCard("reactor");
@@ -55,7 +55,8 @@ final class OperationalTable {
         scn.MoveLocationToTable(reactor);
         scn.AttachCardsTo(reactor, scn.GetDSCard("operational"));
         scn.MoveCardsToLocation(tatooine, scn.GetDSCard("tie"));
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(1));
+        if (sites >= 1)
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(1));
         if (sites == 2)
             scn.MoveCardsToLocation(scn.GetDSCard("mosEisley"), scn.GetDSFiller(2));
         scn.SkipToPhase(Phase.CONTROL); // Dark's first turn

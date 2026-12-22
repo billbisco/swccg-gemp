@@ -21,10 +21,10 @@ real-card games; `achaudit.py`: every row meets standard). Every row is earned a
 | feel-the-force | Feel The Force | 3 | Generic | `ActivatedForceResult` per card, per-turn count 12 | 12 (both sides), 11, 6 + 6 in one turn, 11 + 11 over two turns |
 | its-energy-surrounds-us | Its Energy Surrounds Us | 5 | Generic | same count, 16 | 16 (both sides), 15, 8 + 8 |
 | credits-will-do-fine | Saving Up | 3 | Generic | Force Pile size checked on each `ActivatedForceResult`, 20 | 8 + 12 (Light), 8 + 12 (Dark), 7 + 12 |
-| fresh-supplies | Fresh Supplies | 3 | Light Side | new fact `hydroponics-draw` in Hydroponics Station (1_37); 2 in one turn's activate phase | 2 draws with Vaporator, 1 without, 1 + 1 over two turns |
+| fresh-supplies | Fresh Supplies | 3 | Light Side | `PutCardToHandFromOffTableResult` whose action source is Hydroponics Station (1_37), the card its owner's; earned at the 2nd in one turn (the 2nd draw needs a Vaporator, per the card) | 2 draws with Vaporator, earned the moment the 2nd card goes into hand, 1 without, 1 + 1 over two turns |
 | tibanna-gas-mining | Tibanna Gas Mining | 3 | Dark Side | on `PlayCardResult` of a card titled Floating Refinery (`Filters.Floating_Refinery`): one look over the cards in play for the owner's Floating Refineries, 2+ (Bill, 18 Dec 2026: 2, not 3; see below) | second Floating Refinery deployed onto Bespin: Cloud City earns (Dark only); one does not; Tibanna Floating Refinery (Virtual) + Floating Refinery does not |
 | the-heroes-of-yavin | The Heroes Of Yavin | 5 | Light Side | on `PlayCardResult` of a character of the group, one look over the cards in play for all six personas owned by the player | R2-D2 deployed last; Wedge instead of Han; Wedge deployed |
-| the-emperors-council | The Emperor's Council | 5 | Dark Side | same, Vader / Emperor (`Filters.Emperor`) / Janus Greejatus / Sim Aloo | Sim Aloo deployed last; Tarkin instead of Janus |
+| the-emperors-council | The Emperor's Council | 3 | Dark Side | same, Emperor (`Filters.Emperor`) / Janus Greejatus / Sim Aloo (no Vader) | Sim Aloo deployed last; Janus deployed last; Vader instead of Janus |
 | death-star-council | Death Star Council | 3 | Dark Side | same, Vader / Tarkin / Motti / General Tagge | Tagge deployed last; Jerjerrod instead of Motti |
 | im-getting-good-at-this | I'm Getting Good At This | 3 | Generic | existing `interrupt-played` fact; per-turn set of titles reaches 5 | 5 titles (Dark: Scanning Crew, Ommni Box, Defensive Fire, Fear, Imperial Supply; Light: Bith Shuffle, Blue Milk, Tunnel Vision, All Wings, Wind Chimes), 4 titles + a repeat, 3 + 2 over two turns |
 | these-arent-the-droids-youre-looking-for | These Aren't The Droids You're Looking For | 3 | Generic | same fact, per-game count 20 | 10 + 10 Ommni Box over two turns (Dark), 20 Bith Shuffle (Light), 19 |
@@ -38,8 +38,8 @@ real-card games; `achaudit.py`: every row meets standard). Every row is earned a
   `onCardFact(actor, "sense-alter-canceled", cardToCancel)`, so the canceled card is known.
 - Secret Plans and Aim High, every version that asks "use X Force to proceed with Force retrieval" (7_240, 13_86,
   12_135, 1100_16, 8_34, 13_4, 12_44, 1100_2): `onCardFact(opponent, "retrieval-paid", self)` in the Yes branch.
-- Hydroponics Station (1_37): `onCardFact(player, "hydroponics-draw", self)` in the draw effect's
-  `cardDrawnIntoHand` callback.
+- (Removed 21 Dec 2026) Hydroponics Station (1_37) no longer reports a `hydroponics-draw` fact: that callback ran only
+  after the draw's responses, so Fresh Supplies now reads the `PutCardToHandFromOffTableResult` GEMP already emits.
 
 ## Not built
 
@@ -59,3 +59,8 @@ as "You have 2 Floating Refineries on table at once." Only cards titled Floating
 - **The Emperor's Council**: "the Emperor" is any card with the Emperor persona and "Emperor" in its title (GEMP's
   `Filters.Emperor`); Darth Sidious and Senator Palpatine do not count.
 - **Too Many Of Them**: the detail shows 4 (the moment the fourth card came back), even when the card goes on to 5.
+
+## Changed by Bill 21 Dec 2026
+
+- Changed by Bill 21 Dec: Fresh Supplies reads "Your Hydroponics Station with a Vaporator lets you draw 2 Force into hand in one activate phase." It is earned the moment the second card goes into hand (the result GEMP emits as the card is put into hand), not after the draw's responses; the card hook was removed.
+- Changed by Bill 21 Dec: The Emperor's Council reads "You have the Emperor, Janus Greejatus and Sim Aloo on table at once." (Vader dropped), 5 points became 3. The Imperial Ruling Council (b28) is retired in its favour.

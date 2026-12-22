@@ -17,8 +17,8 @@ only for that card's owner.
 | we-are-brave-your-highness | We Are Brave, Your Highness | 3 | Light Side | Board check: 3 or more of your Royal Naboo Security characters at Naboo locations. | 4: catalog; Perosei is the 3rd at Theed Palace Throne Room; near misses: Perosei to Cloud City, Rebel Trooper as the 3rd |
 | weapon-training | Weapon Training | 3 | Light Side | `LostForceResult` whose source card is Captain Panaka (his "hit with a blaster" trigger), lost by an opponent, 2nd Force lost. | 3: catalog; Panaka's Blaster hits a Stormtrooper, Dark loses 2; near miss: Panaka, Protector Of The Queen makes the same hit (no Force loss text) |
 | utinni | Utinni! | 3 | Generic | `BattleEndedResult`: winner's participating characters (at least 1) are all Jawas. | 4: catalog; 3 Light Jawas win; 3 Dark Jawas win; near miss: 2 Jawas + Rebel Trooper win |
-| scavengers | Scavengers | 3 | Generic | Board check: 4 or more of your Jawa characters on table. | 5: catalog; Kalit 4th (Light); Wittin 4th (Dark); near misses: Rebel Trooper as 4th, opponent's Jawa on the site |
-| jawa-siesta | Jawa Siesta | 3 | Generic | Board check: your Jawa Siesta / Jawa Pack has Kalit's / Wittin's "doubled" game text modification, and 4 or more of your Jawas on table. | 5: catalog; Kalit deployed as 4th Jawa with Jawa Siesta on table (Light); Wittin with Jawa Pack (Dark); near misses: 4 Jawas without Kalit, Kalit with only 3 Jawas |
+| scavengers | Scavengers | 3 | Generic | Board check: 3 or more of your Jawa characters on table. | 5: catalog; Kalit 3rd (Light); Wittin 3rd (Dark); near misses: Rebel Trooper as 3rd, opponent's Jawas on the site |
+| jawa-siesta | Jawa Siesta | 3 | Generic | Board check: your Jawa Siesta / Jawa Pack has Kalit's / Wittin's "doubled" game text modification (no Jawa count). | 5: catalog; Kalit deployed with Jawa Siesta on table (Light); Wittin with Jawa Pack (Dark); Kalit with only 1 other Jawa still earns it; near miss: Jawas without Kalit |
 | hero-of-the-dune-sea | Hero Of The Dune Sea | 3 | Generic | `HitResult` by a Jawa weapon on an opponent's character; `ExcludedFromBattleResult` whose excluding card is a Jawa weapon; new card fact `jawa-weapon-steal` (Jawa Ion Gun stole the droid). | 6: catalog; Jawa Blaster hits Rebel Trooper (Dark); Jawa Ion Gun steals R1-G4 (Light); Jawa Ion Gun excludes Stormtrooper (Light); near misses: Jawa Blaster misses, Ion Gun destiny ≠ defense value |
 | utinni-utinni | Utinni! Utinni! | 3 | Generic | Card fact `drain-canceled-by` (same report-only hook as b01, in `AbstractInterrupt`) with your Herat or Aved Luun as the granting card, and 3 or more of your Jawas on table. | 4: catalog; Aved Luun's Utinni! cancels Dark's drain (Light); Herat's cancels Light's drain (Dark); near miss: Utinni! cancels Jawa Pack instead |
 | sand-people | Sand People | 3 | Dark Side | `BattleEndedResult`: winner's participating characters (at least 1) are all Tusken Raiders; banthas are vehicles, so not checked. | 3: catalog; 2 Tusken Raiders + a Bantha win; near miss: Tusken Raider + Stormtrooper win |
@@ -26,7 +26,7 @@ only for that card's owner.
 | bantha-rider | Bantha Rider | 3 | Dark Side | `BattleDestinyDrawsCompleteForPlayerResult`: an active battle-destiny modifier from RR'uruurrr or URoRRuR'R'R's Bantha for that player, and the player drew more battle destiny than they would have without it. No hook. | 5: catalog; RR'uruurrr riding a Bantha; URoRRuR'R'R riding his Bantha; near misses: RR'uruurrr beside (not riding) the Bantha, the added destiny not drawn |
 | knocked-away | Knocked Away | 3 | Dark Side | New card fact `knocked-away` (target character) once Gaderffii Stick's "knocked away" modifier is added; target is an opponent's character. | 3: catalog; destiny 3 + 3 knocks away a Rebel Trooper's Blaster Rifle; near miss: total 5 |
 | scavenged | Scavenged | 3 | Dark Side | New card fact `scavenged\|n` from Tusken Scavengers: n = cards found now in the opponent's Lost Pile or (stolen with Skrilling) in your Used Pile; 2 or more. | 4: catalog; 2 Blaster Rifles lost; 2 stolen with Skrilling; near miss: only 1 rifle lost |
-| those-units-on-the-south-ridge | Those Units On The South Ridge | 3 | Light Side | `ForceDrainCompletedResult` at an exterior Tatooine site with your Vaporator and your Hydroponics Station attached to it. | 3: catalog; drain at the Marketplace with both devices; near miss: Vaporator only |
+| those-units-on-the-south-ridge | Those Units On The South Ridge | 3 | Light Side | `ForceDrainCompletedResult` at any exterior site with your Vaporator and your Hydroponics Station attached to it. | 5: catalog; drain at the Marketplace with both devices; drain at Endor: Dense Forest (off Tatooine) with both; near misses: interior site with both, Vaporator only |
 | power-converters | Power Converters | 3 | Light Side | Board check: 3 or more of your characters titled Moisture Farmer. | 3: catalog; 3rd Moisture Farmer deployed; near miss: Ardon "Vapor" Crell as the 3rd |
 | only-one-more-season | Only One More Season | 3 | Light Side | `RetrieveForceResult` from your Harvest reaching 4 cards retrieved. | 3: catalog; Owen and Beru at Lars' Moisture Farm, 4 retrieved; near miss: Beru elsewhere, 2 retrieved |
 | vapor | Vapor | 3 | Light Side | Board check: your Ardon Crell at an Audience Chamber and 2 or more of your Moisture Farmers on table. | 4: catalog; Ardon deployed to the Audience Chamber; near misses: Ardon at the Marketplace, only 1 farmer |
@@ -45,6 +45,12 @@ Total: 18 rows (18 achiever rows, no inverse rows), 69 tests.
 - `Card1_275` Tusken Scavengers: `scavenged|n` after the cards found are made lost or stolen.
 
 ## Notes for Bill
+
+- Changed by Bill 21 Dec 2026: Scavengers is "You have 3 or more Jawas on table." (was 4). Jawa Siesta drops the Jawa
+  count: "Your Kalit's Jawa Siesta or your Wittin's Jawa Pack is on table doubled." ("doubled" unchanged). Those Units
+  On The South Ridge drops Tatooine: "You Force drain at an exterior site where you have a Vaporator and a Hydroponics
+  Station." (so a Farm that lets the devices deploy elsewhere works); section Force (was Locations), as it no longer
+  names a location.
 
 - **Jawa Siesta: "doubled" is one card, not two copies.** The proposal's "How GEMP sees it" said "2 copies of Jawa
   Siesta"; Kalit's text makes your one Jawa Siesta "doubled" (GEMP doubles its forfeit bonus). Built to the card text

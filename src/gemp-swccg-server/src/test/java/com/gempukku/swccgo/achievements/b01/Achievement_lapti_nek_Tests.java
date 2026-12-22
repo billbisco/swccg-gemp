@@ -10,11 +10,12 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Lapti Nek (lapti-nek), People, 3 points, Generic.
- * Catalog wording: "You have 3 or more musicians at the same site."
+ * Lapti Nek (lapti-nek), Professions & Droids, 1 point, Generic.
+ * Catalog wording: "You have 3 or more musicians on table."
  * <p>
- * Two musicians wait at a site; the third is deployed there. Light: Kitonaks (Jabba's Palace) at Cloud City: Chasm
- * Walkway. Dark: Tech Mo'r, Lyn Me and Rappertunie at Tatooine: Marketplace.
+ * Changed by Bill 21 Dec 2026: anywhere on table (was 3 at the same site), 1 point (was 3).
+ * Two musicians wait at different sites; the third is deployed. Light: Kitonaks (Jabba's Palace). Dark: Tech Mo'r,
+ * Lyn Me and Rappertunie.
  */
 public class Achievement_lapti_nek_Tests {
     private static final String ID = "lapti-nek";
@@ -39,21 +40,24 @@ public class Achievement_lapti_nek_Tests {
         var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Lapti Nek", row.name());
-        assertEquals("You have 3 or more musicians at the same site.", row.description());
-        assertEquals(3, row.points());
+        assertEquals("You have 3 or more musicians on table.", row.description());
+        assertEquals(1, row.points());
         assertEquals("Professions & Droids", row.group());
         assertEquals("Generic", row.side());
     }
 
     @Test
-    public void ThirdKitonakDeployedToTheBandEarnsItForLightOnly() {
+    public void ThirdKitonakDeployedWithTheOthersAtTwoSitesEarnsItForLightOnly() {
         var scn = table();
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetLSCard("kitonak1"), scn.GetLSCard("kitonak2"));
+        // One Kitonak at Cloud City: Chasm Walkway, one at Tatooine: Marketplace.
+        scn.MoveCardsToLocation(site, scn.GetLSCard("kitonak1"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("kitonak2"));
+        awards.AssertNobodyEarned(ID);
 
-        // Kitonak deploys for 2.
+        // Kitonak deploys for 2 to the Walkway: 3 musicians on table.
         B01Table.lightDeploys(scn, scn.GetLSCard("kitonak3"), site, 2);
 
         awards.AssertEarned(scn.LS, ID);
@@ -66,9 +70,11 @@ public class Achievement_lapti_nek_Tests {
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        scn.MoveCardsToLocation(site, scn.GetDSCard("techmor"), scn.GetDSCard("lynme"));
+        // Tech Mo'r at Tatooine: Marketplace, Lyn Me at Cloud City: Chasm Walkway.
+        scn.MoveCardsToLocation(site, scn.GetDSCard("techmor"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("lynme"));
 
-        // Rappertunie deploys for 2.
+        // Rappertunie deploys for 2 to the Marketplace.
         B01Table.darkDeploys(scn, scn.GetDSCard("rappertunie"), site, 2);
 
         awards.AssertEarned(scn.DS, ID);
@@ -81,7 +87,7 @@ public class Achievement_lapti_nek_Tests {
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
         var awards = AchievementRecorder.attach(scn);
-        // Light has 2 musicians there; Tech Mo'r is Dark's, and the Rebel Trooper is no musician.
+        // Light has 2 musicians on table; Tech Mo'r is Dark's, and the Rebel Trooper is no musician.
         scn.MoveCardsToLocation(site, scn.GetLSCard("kitonak1"), scn.GetLSCard("kitonak2"), scn.GetDSCard("techmor"));
 
         B01Table.lightDeploys(scn, scn.GetLSCard("rebel"), site, 1);

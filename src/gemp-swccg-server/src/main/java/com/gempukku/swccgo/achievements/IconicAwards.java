@@ -182,24 +182,44 @@ public final class IconicAwards {
         return awards;
     }
 
-    /** Persona strings contain Obi-Wan, Vader, or Luke. {@code lukeCrossedToDark} is Luke losing and crossing. */
-    public static List<EarnedAchievement> epicDuel(String format, String winner, String loser, String winnerPersona, String loserPersona, boolean lukeCrossedToDark) {
+    /**
+     * Any duel, an Epic Duel included (Bill, 21 Dec 2026). Persona strings contain Obi-Wan or Vader.
+     * The winner of a duel against Vader earns Full of Surprises and Vader's owner Obi-Wan Has Taught You Well;
+     * the winner of a duel against Obi-Wan earns Now I Am the Master.
+     */
+    public static List<EarnedAchievement> duel(String winner, String loser, String loserPersona) {
         List<EarnedAchievement> awards = new ArrayList<>();
-        if (!allows(format, FormatLadder.CLOUD_CITY))
-            return awards;
         if (persona(loserPersona, VADER)) {
             add(awards, winner, FULL_OF_SURPRISES);
             add(awards, loser, OBI_WAN_HAS_TAUGHT_YOU_WELL);
         }
-        if (persona(loserPersona, OBI_WAN)) {
+        if (persona(loserPersona, OBI_WAN))
             add(awards, winner, NOW_I_AM_THE_MASTER);
+        return awards;
+    }
+
+    /**
+     * Epic Duel only rows. Persona strings contain Obi-Wan or Luke. {@code lukeCrossedToDark} is Luke losing and
+     * crossing: the winner earns It Is Your Destiny (NOOOOOOOOOOOO! is {@link #lukeCrossedToDark}, any way Luke crosses).
+     */
+    public static List<EarnedAchievement> epicDuel(String format, String winner, String loser, String winnerPersona, String loserPersona, boolean lukeCrossedToDark) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        if (!allows(format, FormatLadder.CLOUD_CITY))
+            return awards;
+        if (persona(loserPersona, OBI_WAN))
             add(awards, loser, MORE_POWERFUL);
-        }
-        if (lukeCrossedToDark && persona(loserPersona, LUKE)) {
-            add(awards, loser, NOOOOOOOOOOOO);
-            if (winner != null && !winner.equals(loser))
-                add(awards, winner, IT_IS_YOUR_DESTINY);
-        }
+        if (lukeCrossedToDark && persona(loserPersona, LUKE) && winner != null && !winner.equals(loser))
+            add(awards, winner, IT_IS_YOUR_DESTINY);
+        return awards;
+    }
+
+    /**
+     * Luke is crossed to the Dark Side, by any card: an Epic Duel, or Take Your Father's Place's Luke/Vader duel.
+     * {@code lukeOwner} is the player Luke belonged to before crossing.
+     */
+    public static List<EarnedAchievement> lukeCrossedToDark(String lukeOwner) {
+        List<EarnedAchievement> awards = new ArrayList<>();
+        add(awards, lukeOwner, NOOOOOOOOOOOO);
         return awards;
     }
 
