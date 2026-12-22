@@ -170,7 +170,7 @@ public class DefaultSwccgGame implements SwccgGame {
             if (_sameSide) {
                 _gameState.setSameSideGame(true);
                 _gameState.sendMessage("Both decks are " + _sameSideDeckSide.getHumanReadable() + "; coin toss: "
-                        + _lightPlayerId + " takes the Light Side seat and " + _darkPlayerId + " the Dark Side seat. Each player uses the Force icons on their seat's side.");
+                        + _lightPlayerId + " takes the Light Side seat and " + _darkPlayerId + " the Dark Side seat. Each location's Force icons face the player who deployed it, whatever their color.");
             }
 
             // Generate locations layout
