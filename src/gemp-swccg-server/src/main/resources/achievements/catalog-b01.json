@@ -24,6 +24,14 @@
     "side": "Generic"
   },
   {
+    "id": "drunkards-gamblers-and-fools",
+    "name": "Drunkards, Gamblers And Fools",
+    "description": "You have 3 or more Devaronians on table.",
+    "points": 3,
+    "group": "Species",
+    "side": "Generic"
+  },
+  {
     "id": "the-modal-nodes",
     "name": "The Modal Nodes",
     "description": "Your Figrin D'an or Barquin D'an wins a 'wager' while 2 or more other Bith are at the same site.",
