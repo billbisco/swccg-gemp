@@ -34,8 +34,8 @@
   {
     "id": "jabbas-majordomo",
     "name": "Jabba's Majordomo",
-    "description": "You deploy Bib Fortuna or another alien leader to the site where your Jabba is, or deploy your Jabba to the site where your alien leader is.",
-    "points": 1,
+    "description": "Your alien deploys for free or for 0 Force to the location where your Jabba is.",
+    "points": 3,
     "group": "Jabba's Palace",
     "side": "Dark Side"
   },
