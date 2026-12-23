@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.effects;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PlayCardOption;
 import com.gempukku.swccgo.game.ReactActionOption;
@@ -75,6 +76,10 @@ public class PayDeployCostEffect extends AbstractSubActionEffect {
         SubAction subAction = new SubAction(_action);
 
         float deployCost = modifiersQuerying.getDeployCost(gameState, _action.getActionSource(), _cardToDeploy, _targetCard, _isDejarikRules, _playCardOption, false, _changeInCost, _reactActionOption, false);
+        // Report only (achievements): the deploy cost came to 0 after every reduction.
+        AchievementListener achievements = game.getAchievementListener();
+        if (achievements != null && deployCost <= 0)
+            achievements.onCardFact(game, playerId, "deploy-cost-zero", _cardToDeploy);
         if (deployCost > 0) {
             boolean useBothForcePiles = !_isDejarikRules && modifiersQuerying.isDeployUsingBothForcePiles(gameState, _cardToDeploy, _targetCard);
 

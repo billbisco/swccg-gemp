@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.actions;
 
+import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.cards.UndercoverSpyDeployRestriction;
 import com.gempukku.swccgo.cards.ConditionalUndercoverSpyDeployment;
 import com.gempukku.swccgo.cards.effects.PayDeployCostEffect;
@@ -203,6 +204,12 @@ public class PlayCharacterAction extends AbstractPlayCardAction {
             // Pay the deploy cost(s)
             if (!_forceCostApplied) {
                 _forceCostApplied = true;
+
+                // Report only (achievements): whether this deploy is for free, or its cost is still to be worked out
+                // (PayDeployCostEffect reports "deploy-cost-zero" when it comes to 0).
+                AchievementListener achievements = game.getAchievementListener();
+                if (achievements != null)
+                    achievements.onCardFact(game, _cardToPlay.getOwner(), _forFree ? "deploy-for-free" : "deploy-cost-start", _cardToPlay);
 
                 if (!_forFree) {
                     // Check if card has special cost (e.g. lose Force to play)

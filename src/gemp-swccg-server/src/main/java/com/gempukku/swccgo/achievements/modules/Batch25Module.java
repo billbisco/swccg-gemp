@@ -68,7 +68,8 @@ public final class Batch25Module implements AchievementListener {
     private static final Filter QUARREN = Filters.species(Species.QUARREN);
     private static final Filter CHADRA_FAN = Filters.species(Species.CHADRAFAN);
     /** Bib Fortuna (either card: the Reflections III Bib has no leader keyword) or any other alien leader but Jabba. */
-    private static final Filter JABBAS_LEADER = Filters.and(Filters.not(Filters.Jabba), Filters.or(Filters.Bib, Filters.alien_leader));
+    /** Cards (permanent ids: a card from the Reserve Deck gets a new card id) whose deploy now in progress is for free or costs 0 Force (Jabba's Majordomo). */
+    private final java.util.Set<Integer> _costNothing = new java.util.HashSet<>();
     private static final Filter NON_UNIQUE_ALIEN = Filters.and(Filters.non_unique, Filters.alien);
     private static final Set<String> ALIEN_COMMUNITY_SOURCES = Set.of(Title.Arleil, "Chall Bekan");
 
@@ -109,6 +110,13 @@ public final class Batch25Module implements AchievementListener {
         if (playerId == null || card == null || factId == null || !playerId.equals(card.getOwner()))
             return;
         switch (factId) {
+            case "deploy-cost-start":
+                _costNothing.remove(card.getPermanentCardId());
+                break;
+            case "deploy-for-free":
+            case "deploy-cost-zero":
+                _costNothing.add(card.getPermanentCardId());
+                break;
             case "oola-dance":
                 give(playerId, DESPERATE_TO_ESCAPE, null);
                 break;
@@ -141,22 +149,23 @@ public final class Batch25Module implements AchievementListener {
         }
     }
 
-    /** Jabba's Majordomo: the deployed card and its partner (Jabba, or Bib / another alien leader) are at one site. */
+    /**
+     * Jabba's Majordomo (Bill, 23 Dec 2026): your alien deploys for free, or for 0 Force after every reduction (Jabba,
+     * Scum And Villainy, ...), to the location where your Jabba is. The engine reports "deploy-for-free" or
+     * "deploy-cost-start" when the deploy cost is applied, and "deploy-cost-zero" when the Force cost comes to 0.
+     */
     private void onCharacterDeployed(SwccgGame game, PhysicalCard card) {
+        boolean costNothing = _costNothing.remove(card.getPermanentCardId());
         String player = card.getOwner();
-        if (_given.contains(player + "#" + JABBAS_MAJORDOMO))
+        if (!costNothing || _given.contains(player + "#" + JABBAS_MAJORDOMO) || !Filters.alien.accepts(game, card)
+                || Filters.Jabba.accepts(game, card))
             return;
-        boolean isJabba = Filters.Jabba.accepts(game, card);
-        boolean isLeader = JABBAS_LEADER.accepts(game, card);
-        if (!isJabba && !isLeader)
+        PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
+        if (location == null)
             return;
-        PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), card);
-        if (site == null || !Filters.site.accepts(game, site))
-            return;
-        Filter partner = isJabba ? JABBAS_LEADER : Filters.Jabba;
-        Collection<PhysicalCard> partners = Filters.filterActive(game, null,
-                Filters.and(Filters.your(player), Filters.character, Filters.other(card), partner, Filters.at(site)));
-        if (!partners.isEmpty())
+        Collection<PhysicalCard> jabbas = Filters.filterActive(game, null,
+                Filters.and(Filters.your(player), Filters.Jabba, Filters.at(location)));
+        if (!jabbas.isEmpty())
             give(player, JABBAS_MAJORDOMO, card.getTitle());
     }
 
