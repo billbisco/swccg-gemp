@@ -4434,28 +4434,19 @@ var GempSwccgGameUI = Class.extend({
             achievementName = achievementId;
 
         var metal = gameEvent.getAttribute("metal");
+        var detail = gameEvent.getAttribute("achievementDescription");
         this.achievementQueue.push({
             id: achievementId,
             name: achievementName,
-            detail: this.achievementDetail(achievementId),
+            detail: detail != null ? detail : "",
             metal: metal
         });
         // Start the picture now, including the ones still waiting in line,
         // so the later toasts are not still downloading when they appear.
-        this.preloadAchievementImage(this.achievementImageUrl(achievementId, metal));
+        this.preloadAchievementImage(this.achievementImageUrls(achievementName, metal));
 
         if (!(this.watchMode && !this.watchStarted))
             this.pumpAchievements();
-    },
-
-    achievementDetail: function (id) {
-        if (id == "got-him")
-            return "You do 10 or more battle damage in one battle.";
-        if (id == "i-have-you-now")
-            return "You do 20 or more battle damage in one battle.";
-        if (id == "intensify-forward-firepower")
-            return "You do 30 or more battle damage in one battle.";
-        return "";
     },
 
     pumpAchievements: function () {
@@ -4465,14 +4456,15 @@ var GempSwccgGameUI = Class.extend({
         this.showNextAchievement();
     },
 
-    preloadAchievementImage: function (url) {
-        if (url == null)
+    preloadAchievementImage: function (urls) {
+        if (urls == null || urls.length == 0)
             return;
+        var url = urls[0];
         if (this.achievementImageLoads == null)
             this.achievementImageLoads = {};
         if (this.achievementImageLoads[url] != null)
             return;
-        var loadOnce = function () {
+        var loadOnce = function (url) {
             return new Promise(function (resolve) {
                 var img = new Image();
                 var settled = false;
@@ -4498,25 +4490,29 @@ var GempSwccgGameUI = Class.extend({
                     finish(img.naturalWidth !== 0);
             });
         };
-        this.achievementImageLoads[url] = loadOnce().then(function (img) {
-            return img != null ? img : loadOnce();
+        // Each name in turn (the wiki's file names differ for a few achievements), then the first once more.
+        var chain = loadOnce(urls[0]);
+        urls.slice(1).concat([urls[0]]).forEach(function (next) {
+            chain = chain.then(function (img) {
+                return img != null ? img : loadOnce(next);
+            });
         });
+        this.achievementImageLoads[url] = chain;
     },
 
-    achievementImageUrl: function (id, metal) {
-        if (metal != "silver" && metal != "gold")
-            return null;
-        var title = null;
-        if (id == "got-him")
-            title = "Achievement Got Him!";
-        else if (id == "i-have-you-now")
-            title = "Achievement I Have You Now";
-        else if (id == "intensify-forward-firepower")
-            title = "Achievement Intensify Forward Firepower";
-        else
-            return null;
-        var file = (title + " " + metal + ".png").replace(/ /g, "_");
-        return "https://swccg.com/wiki/Special:FilePath/" + file;
+    // Every achievement's picture is on the wiki as "Achievement <name> <metal>.png"; a few files drop the "?" or
+    // turn ": " into " - ", so those names are tried next (the same rule as the Achievements page, AchievementsUI.fileUrls).
+    achievementImageUrls: function (name, metal) {
+        if ((metal != "silver" && metal != "gold") || name == null || name == "")
+            return [];
+        var names = [String(name)];
+        var plain = String(name).replace(/\?/g, "").replace(/: /g, " - ").replace(/:/g, " - ");
+        if (plain != names[0])
+            names.push(plain);
+        return names.map(function (n) {
+            var file = ("Achievement " + n + " " + metal + ".png").replace(/ /g, "_");
+            return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
+        });
     },
 
     ensureAchievementSlot: function () {
@@ -4551,8 +4547,8 @@ var GempSwccgGameUI = Class.extend({
 
     prepareAchievementToast: function (item, ready) {
         var that = this;
-        var url = this.achievementImageUrl(item.id, item.metal);
-        var pending = (url != null && this.achievementImageLoads != null) ? this.achievementImageLoads[url] : null;
+        var urls = this.achievementImageUrls(item.name, item.metal);
+        var pending = (urls.length > 0 && this.achievementImageLoads != null) ? this.achievementImageLoads[urls[0]] : null;
         var mount = function (img) {
             that.mountAchievementToast(item, img, ready);
         };

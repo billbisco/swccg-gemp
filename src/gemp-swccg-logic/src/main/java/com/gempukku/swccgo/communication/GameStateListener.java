@@ -75,4 +75,9 @@ public interface GameStateListener {
 
     default void achievementEarned(String playerId, String achievementId, String achievementName, int points, String metal) {
     }
+
+    /** The same, with the achievement's catalog description (shown on the in-game popup). */
+    default void achievementEarned(String playerId, String achievementId, String achievementName, String description, int points, String metal) {
+        achievementEarned(playerId, achievementId, achievementName, points, metal);
+    }
 }

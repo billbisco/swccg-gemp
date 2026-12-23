@@ -33,8 +33,7 @@ TournamentAchievementsUI.prototype.show = function (page) {
         root.append("<p>No achievements have been earned in this tournament yet.</p>");
     $.each(rows, function (i, row) {
         var block = $("<div></div>").css({display: "flex", gap: "16px", alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid #333"});
-        var img = $("<img>").attr("alt", row.name || "").attr("width", "80").attr("height", "80")
-            .attr("src", AchievementsUI.fileUrl(row.name, "gold"));
+        var img = AchievementsUI.fileImg(row.name, "gold").attr("alt", row.name || "").attr("width", "80").attr("height", "80");
         block.append(img);
         var text = $("<div></div>");
         var points = row.points || 0;

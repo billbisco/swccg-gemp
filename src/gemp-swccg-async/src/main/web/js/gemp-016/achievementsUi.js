@@ -272,7 +272,7 @@ var AchievementsUI = Class.extend({
             button.addClass("ach-selected");
         var plaque = $("<span class='ach-plaque'></span>");
         plaque.append("<span class='ach-fallback'></span>");
-        var img = $("<img alt=''>").attr("src", AchievementsUI.fileUrl(tile.name, view.metal));
+        var img = AchievementsUI.fileImg(tile.name, view.metal);
         img.on("error", function () { $(this).hide(); });
         plaque.append(img);
         button.append(plaque);
@@ -334,9 +334,31 @@ var AchievementsUI = Class.extend({
     }
 });
 
+// Wiki picture URLs for an achievement, best first: "Achievement <name> <metal>.png", then the same with "?"
+// dropped and ": " turned into " - " (the wiki names a few files that way, e.g. "Achievement Vul Tazaene -
+// Superstar silver.png").
+AchievementsUI.fileUrls = function (name, metal) {
+    var names = [String(name)];
+    var plain = String(name).replace(/\?/g, "").replace(/: /g, " - ").replace(/:/g, " - ");
+    if (plain != names[0])
+        names.push(plain);
+    return names.map(function (n) {
+        var file = ("Achievement " + n + " " + metal + ".png").replace(/ /g, "_");
+        return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
+    });
+};
+
 AchievementsUI.fileUrl = function (name, metal) {
-    var file = ("Achievement " + name + " " + metal + ".png").replace(/ /g, "_");
-    return "https://swccg.com/wiki/Special:FilePath/" + encodeURI(file).replace(/'/g, "%27");
+    return AchievementsUI.fileUrls(name, metal)[0];
+};
+
+/** An <img> for the achievement's picture that falls back to the other wiki name if the first is missing. */
+AchievementsUI.fileImg = function (name, metal) {
+    var urls = AchievementsUI.fileUrls(name, metal);
+    var img = $("<img alt=''>").attr("src", urls[0]);
+    if (urls.length > 1)
+        img.one("error", function () { $(this).attr("src", urls[1]); });
+    return img;
 };
 
 AchievementsUI.formatWhen = function (ms) {

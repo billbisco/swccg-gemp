@@ -102,6 +102,13 @@ public final class AchievementCatalog {
         return row.name;
     }
 
+    public static String description(String id) {
+        CatalogRow row = BY_ID.get(id);
+        if (row == null || row.description == null)
+            return "";
+        return row.description;
+    }
+
     public static int points(String id) {
         CatalogRow row = BY_ID.get(id);
         if (row == null || row.points == null)

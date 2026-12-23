@@ -461,7 +461,7 @@ public class SwccgGameMediator {
         String name = AchievementCatalog.name(achievementId);
         int points = AchievementCatalog.points(achievementId);
         _swccgoGame.getGameState().sendMessage(playerId + " earns " + name + ".");
-        _swccgoGame.getGameState().achievementEarned(playerId, achievementId, name, points, metal);
+        _swccgoGame.getGameState().achievementEarned(playerId, achievementId, name, AchievementCatalog.description(achievementId), points, metal);
     }
 
     public List<EarnedAchievement> getEarnedAchievements() {

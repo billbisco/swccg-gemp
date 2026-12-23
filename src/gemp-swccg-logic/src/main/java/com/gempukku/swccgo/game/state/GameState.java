@@ -1006,6 +1006,11 @@ public class GameState implements Snapshotable<GameState> {
             listener.achievementEarned(playerId, achievementId, achievementName, points, metal);
     }
 
+    public void achievementEarned(String playerId, String achievementId, String achievementName, String description, int points, String metal) {
+        for (GameStateListener listener : getAllGameStateListeners())
+            listener.achievementEarned(playerId, achievementId, achievementName, description, points, metal);
+    }
+
     public java.util.List<String> getLastMessages() {
         return java.util.Collections.unmodifiableList(_lastMessages);
     }
