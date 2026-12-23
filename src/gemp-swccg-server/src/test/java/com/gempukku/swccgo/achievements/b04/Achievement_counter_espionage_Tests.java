@@ -16,11 +16,16 @@ import static org.junit.Assert.assertTrue;
  * Counter-Espionage (counter-espionage), People, 3 points, Light Side.
  * Catalog wording: "Your Yarkora breaks the cover of an opponent's Undercover spy."
  * <p>
+ * <b>Retired</b> (Bill, 23 Dec 2026): Don't Act So Surprised ("You break the cover of an opponent's Undercover spy.")
+ * already covers it for any card. The catalog keeps it flagged {@code "retired": true} so awards stored before then still
+ * show; these tests prove the Yarkora moment now earns Don't Act So Surprised and not this row.
+ * <p>
  * Dark deploys Undercover on Garindan at Tatooine: Marketplace. In Light's next control phase a Yarkora at the same
  * site uses its own text: draw destiny; Garindan's cover is broken if destiny = his ability (1).
  */
 public class Achievement_counter_espionage_Tests {
     private static final String ID = "counter-espionage";
+    private static final String GENERIC = "dont-act-so-surprised";
 
     private static VirtualTableScenario table() {
         return B04Table.open(
@@ -34,14 +39,16 @@ public class Achievement_counter_espionage_Tests {
     }
 
     @Test
-    public void CounterEspionageCatalogRowIsCorrect() {
-        var row = AchievementCatalog.entries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
+    public void CounterEspionageCatalogRowIsRetired() {
+        var row = AchievementCatalog.allEntries().stream().filter(e -> e.id().equals(ID)).findFirst().orElseThrow();
 
         assertEquals("Counter-Espionage", row.name());
         assertEquals("Your Yarkora breaks the cover of an opponent's Undercover spy.", row.description());
         assertEquals(3, row.points());
         assertEquals("Professions & Droids", row.group());
         assertEquals("Light Side", row.side());
+        assertTrue(row.retired());
+        assertFalse(AchievementCatalog.ids().contains(ID));
     }
 
     /** Dark's deploy phase: Undercover goes on Garindan at the Marketplace. */
@@ -67,7 +74,7 @@ public class Achievement_counter_espionage_Tests {
     }
 
     @Test
-    public void YarkoraDestinyEqualToTheSpysAbilityEarnsItForLightOnly() {
+    public void YarkoraBreakingTheCoverEarnsDontActSoSurprisedInstead() {
         var scn = table();
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
@@ -77,12 +84,13 @@ public class Achievement_counter_espionage_Tests {
         yarkoraTestsGarindan(scn, 1);
         assertFalse(scn.GetDSCard("garindan").isUndercover());
 
-        awards.AssertEarned(scn.LS, ID);
-        awards.AssertNotEarned(scn.DS, ID);
+        awards.AssertNobodyEarned(ID);
+        awards.AssertEarned(scn.LS, GENERIC);
+        awards.AssertNotEarned(scn.DS, GENERIC);
     }
 
     @Test
-    public void YarkoraDestinyAboveTheSpysAbilityDoesNotEarnIt() {
+    public void YarkoraDestinyAboveTheSpysAbilityEarnsNeither() {
         var scn = table();
         B04Table.start(scn);
         var awards = AchievementRecorder.attach(scn);
@@ -93,5 +101,6 @@ public class Achievement_counter_espionage_Tests {
         assertTrue(scn.GetDSCard("garindan").isUndercover());
 
         awards.AssertNobodyEarned(ID);
+        awards.AssertNobodyEarned(GENERIC);
     }
 }
