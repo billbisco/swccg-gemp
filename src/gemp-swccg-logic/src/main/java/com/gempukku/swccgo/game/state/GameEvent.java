@@ -64,6 +64,7 @@ public class GameEvent {
     private AwaitingDecision _awaitingDecision;
     private String _achievementId;
     private String _achievementName;
+    private String _achievementDescription;
     private Integer _points;
     private String _metal;
 
@@ -407,6 +408,15 @@ public class GameEvent {
 
     public GameEvent achievementName(String achievementName) {
         _achievementName = achievementName;
+        return this;
+    }
+
+    public String getAchievementDescription() {
+        return _achievementDescription;
+    }
+
+    public GameEvent achievementDescription(String achievementDescription) {
+        _achievementDescription = achievementDescription;
         return this;
     }
 

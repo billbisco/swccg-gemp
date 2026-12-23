@@ -18,6 +18,8 @@ public class EventSerializer {
             eventElem.setAttribute("achievementId", gameEvent.getAchievementId());
         if (gameEvent.getAchievementName() != null)
             eventElem.setAttribute("achievementName", gameEvent.getAchievementName());
+        if (gameEvent.getAchievementDescription() != null)
+            eventElem.setAttribute("achievementDescription", gameEvent.getAchievementDescription());
         if (gameEvent.getPoints() != null)
             eventElem.setAttribute("points", gameEvent.getPoints().toString());
         if (gameEvent.getMetal() != null)
