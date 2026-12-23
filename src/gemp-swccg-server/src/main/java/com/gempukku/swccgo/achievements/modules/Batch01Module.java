@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.achievements.modules;
 
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.achievements.BattleAchievementWatcher;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -29,6 +30,7 @@ public final class Batch01Module implements AchievementListener {
     static final String LAPTI_NEK = "lapti-nek";
     static final String JEDI_ROCKS = "jedi-rocks";
     static final String MAD_ABOUT_ME = "mad-about-me";
+    static final String DEVARONIANS = "drunkards-gamblers-and-fools";
     static final String MODAL_NODES = "the-modal-nodes";
     static final String CANTINA_BAND = "cantina-band";
     static final String GALACTIC_DANCE = "galactic-dance";
@@ -46,7 +48,7 @@ public final class Batch01Module implements AchievementListener {
     static final String EXSQUEEZE_ME = "exsqueeze-me";
     static final String ENERGY_SHIELD = "energy-shield";
 
-    private static final Set<String> BOARD_ROWS = Set.of(LAPTI_NEK, JEDI_ROCKS, MAD_ABOUT_ME, PART_OF_THE_TRIBE, GRAND_ARMY, ENERGY_SHIELD);
+    private static final Set<String> BOARD_ROWS = Set.of(LAPTI_NEK, JEDI_ROCKS, MAD_ABOUT_ME, DEVARONIANS, PART_OF_THE_TRIBE, GRAND_ARMY, ENERGY_SHIELD);
     private static final Set<String> DRAIN_CANCEL_GRANTERS = Set.of("Max Rebo", "Sy Snootles");
     private static final Set<String> WAGER_BITH = Set.of("Figrin D'an", "Barquin D'an");
     private static final Set<String> EWOK_VEHICLE_CARDS = Set.of("Ewok Log Jam", "Ewok And Roll", "Ewok Catapult");
@@ -187,6 +189,7 @@ public final class Batch01Module implements AchievementListener {
             return;
         int musicians = 0;
         int bith = 0;
+        int devaronians = 0;
         int ewoks = 0;
         int gungans = 0;
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.your(player), Filters.character))) {
@@ -194,6 +197,10 @@ public final class Batch01Module implements AchievementListener {
                 musicians++;
             if (Filters.Bith.accepts(game, card))
                 bith++;
+            // Devaronian (6_010) and Labria. Stakes won in sabacc are stolen and become the winner's, so Dark's Labria
+            // with 2 Devaronians it won counts (Bill, 23 Dec 2026).
+            if (Filters.species(Species.DEVARONIAN).accepts(game, card))
+                devaronians++;
             if (Filters.Ewok.accepts(game, card))
                 ewoks++;
             if (Filters.Gungan.accepts(game, card))
@@ -206,6 +213,8 @@ public final class Batch01Module implements AchievementListener {
             give(player, JEDI_ROCKS, null);
         if (bith >= 3)
             give(player, MAD_ABOUT_ME, null);
+        if (devaronians >= 3)
+            give(player, DEVARONIANS, null);
         if (ewoks >= 3)
             give(player, PART_OF_THE_TRIBE, null);
         if (gungans >= 3)
