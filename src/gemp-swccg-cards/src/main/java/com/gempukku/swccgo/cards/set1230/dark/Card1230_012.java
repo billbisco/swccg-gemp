@@ -33,7 +33,12 @@ import java.util.List;
  */
 public class Card1230_012 extends AbstractImperial {
     public Card1230_012() {
-        super(Side.DARK, 2, 2, 2, 2, 4, Title.Watts, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_012(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, 2, 2, 2, 4, Title.Watts, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Native of Corulag. Watts' gunnery skills produce devastating results. Temporarily assigned to Kuat Drive Yards to work on prototype AT-ST weaponry.");
         setGameText("Adds 2 to power of anything he pilots. Once per turn, if at a battleground site, may take a weapon from Lost Pile into hand to cancel a Force drain at a related site.");
@@ -55,13 +60,14 @@ public class Card1230_012 extends AbstractImperial {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isAtLocation(game, self, Filters.battleground_site)
                 && GameConditions.canCancelForceDrain(game, self)
-                && GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)
+                && Filters.canSpot(game.getGameState().getLostPile(playerId), game, Filters.weapon)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take weapon into hand to cancel Force drain");
             action.appendUsage(
                     new OncePerTurnEffect(action));
-            action.appendEffect(
+            action.appendCost(
                     new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.weapon, true));
             action.appendEffect(
                     new CancelForceDrainEffect(action));

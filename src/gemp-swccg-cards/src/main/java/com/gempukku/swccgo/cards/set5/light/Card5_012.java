@@ -35,7 +35,7 @@ public class Card5_012 extends AbstractCharacterDevice {
     public Card5_012() {
         super(Side.LIGHT, 7, "Bionic Hand", Uniqueness.UNRESTRICTED, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("Uses state-of-the-art digital processors. Although Luke had lost his hand, the Alliance could rebuild it. They had the technology. They could make it better, stronger, faster.");
-        setGameText("Use 2 Force to deploy on a Disarmed character. Cancels the disarming card. Character is power +1 and adds 1 to weapon destiny when firing character weapons. Device lost if character Disarmed again (otherwise, may not be removed).");
+        setGameText("Use 2 Force to deploy on a Disarmed character. Cancels the disarming card. Character is power +1 and adds 1 to weapon destiny when firing character weapons. Device lost if character Disarmed again (otherwise may not be removed).");
         addIcons(Icon.CLOUD_CITY);
     }
 

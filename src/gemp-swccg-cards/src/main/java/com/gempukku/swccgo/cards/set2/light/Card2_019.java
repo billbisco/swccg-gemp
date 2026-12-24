@@ -56,6 +56,7 @@ public class Card2_019 extends AbstractRebel {
 
         // Check condition(s)
         if (isControlPhaseUseAvailable(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isAtLocation(game, self, Filters.and(Filters.your(self), Filters.war_room))
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

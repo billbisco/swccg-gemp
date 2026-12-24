@@ -28,7 +28,7 @@ import java.util.List;
  */
 public class Card1100_010 extends AbstractDefensiveShield {
     public Card1100_010() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Battle_Order, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Battle_Order, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Administration of the Imperial installation on Endor includes coordination of troops on the ground and tight security provided by the Empire's space fleet.");
         setGameText("Plays on table. Unless a player occupies a battleground site and a battleground system, that player must first use 3 Force to initiate a Force drain. Suspended if Battle Plan on table.");

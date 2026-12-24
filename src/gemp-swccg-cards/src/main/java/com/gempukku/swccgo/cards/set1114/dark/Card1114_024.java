@@ -19,7 +19,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.modifiers.CancelForceDrainBonusesFromCardModifier;
+import com.gempukku.swccgo.logic.modifiers.CancelsGameTextOnSideOfLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.EpicEventCalculationTotalModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
@@ -48,7 +48,8 @@ public class Card1114_024 extends AbstractImperial {
         Condition onDeathStar = new OnCondition(self, Title.Death_Star);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new com.gempukku.swccgo.logic.modifiers.CancelsGameTextModifier(self, Filters.and(Filters.Death_Star_site, Filters.not(Filters.docking_bay)), onDeathStar));
+        modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self,
+                Filters.and(Filters.your(self), Filters.Death_Star_site, Filters.not(Filters.docking_bay)), onDeathStar, game.getOpponent(self.getOwner())));
         modifiers.add(new EpicEventCalculationTotalModifier(self, Filters.and(Filters.Epic_Event, Icon.A_NEW_HOPE), onDeathStar, 2, true));
         return modifiers;
     }

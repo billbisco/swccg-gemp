@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class Card1100_014 extends AbstractDefensiveShield {
     public Card1100_014() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.No_Escape, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.No_Escape, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Jabba's influence is not easily ignored. Neither are his voracious and vile appetites. Even Jedi soon learn this lesson.");
         setGameText("Plays on table. At opponent's ◇ site where opponent's creature present, you may deploy without presence or Force icons, and your Force generation there is +1.");

@@ -44,8 +44,8 @@ import java.util.List;
 public class Card9_091 extends AbstractAutomatedWeapon {
     public Card9_091() {
         super(Side.LIGHT, 2, PlayCardZoneOption.ATTACHED, Title.Orbital_Mine, Uniqueness.DIAMOND_1, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("Often Stolen from the Empire. Used by the Rebellion to protect key spaceports. Can be released to cover the retreat of a fleeing strike force.");
-        setGameText("Deploy at the same system as a bomber. 'Explodes' if an opponents starship deploys or moves here. Draw destiny. Add 2 when targeting a capital starship. Starship lost if total destiny > defense value. Orbital mine is also lost.");
+        setLore("Often stolen from the Empire. Used by the Rebellion to protect key spaceports. Can be released to cover the retreat of a fleeing strike force.");
+        setGameText("Deploy at same system as your bomber. 'Explodes' if an opponent's starship deploys or moves here. Draw destiny. Add 2 when targeting a capital starship. Starship lost if total destiny > defense value. Orbital Mine is also lost.");
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.MINE);
     }

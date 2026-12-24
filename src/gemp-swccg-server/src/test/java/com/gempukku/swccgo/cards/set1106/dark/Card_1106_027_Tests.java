@@ -12,10 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -27,10 +30,19 @@ public class Card_1106_027_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("lsCombat", "1_28");
+                    put("senator", "12_8");
+                    put("other", "1_20");
                 }},
                 new HashMap<>() {{
                     put("ability", "1106_27");
                     put("barrier", "1_249");
+                    put("mara", "200_86");
+                    put("fett", "13_59");
+                    put("trooper", "1_194");
+                    put("vader", "1_168");
+                    put("taa", "12_113");
+                    put("combat", "1_196");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -60,7 +72,8 @@ public class Card_1106_027_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.CLOUD_CITY);
-            add(Icon.EFFECT);        }});
+            add(Icon.EFFECT);
+        }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_6, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
@@ -98,5 +111,119 @@ public class Card_1106_027_Tests {
         scn.LSChooseCard(site);
         scn.PassAllResponses();
         assertFalse(scn.DSPlayUsedInterruptAvailable(barrier));
+    }
+
+    @Test
+    public void AbilityAbilityAbilityMakesSenatorsOfBothSidesDeployPlusTwo() {
+        var scn = GetScenario();
+        var ability = scn.GetDSCard("ability");
+        var taa = scn.GetDSCard("taa");
+        var senator = scn.GetLSCard("senator");
+        var other = scn.GetLSCard("other");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        float taaCost = costAt(scn, taa, site);
+        float senatorCost = costAt(scn, senator, site);
+        float otherCost = costAt(scn, other, site);
+        scn.MoveCardsToDSSideOfTable(ability);
+        assertEquals(taaCost + 2, costAt(scn, taa, site), scn.epsilon);
+        assertEquals(senatorCost + 2, costAt(scn, senator, site), scn.epsilon);
+        assertEquals(otherCost, costAt(scn, other, site), scn.epsilon);
+    }
+
+    private float costAt(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl site) {
+        return scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), card, card, site,
+                false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void AbilityAbilityAbilityRetrievesTopmostCharacterWithoutPermanentWeaponOrMaintenance() {
+        for (boolean take : List.of(true, false)) {
+            var scn = GetScenario();
+            var ability = scn.GetDSCard("ability");
+            var trooper = scn.GetDSCard("trooper");
+            var barrier = scn.GetDSCard("barrier");
+            var mara = scn.GetDSCard("mara");
+            var fett = scn.GetDSCard("fett");
+            var deeper = scn.GetDSFiller(1);
+            var site = scn.GetDSStartingLocation();
+            scn.StartGame();
+            scn.MoveCardsToDSSideOfTable(ability);
+            scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"));
+            for (var card : List.of(deeper, trooper, fett, mara, barrier))
+                scn.MoveCardsToTopOfDSLostPile(card);
+            scn.SkipToDSTurn(Phase.BATTLE);
+            scn.DSUseCardAction(site, "Initiate battle");
+            scn.PassForceUseResponses();
+            while (scn.DSGetDecision() == null)
+                scn.LSPass();
+            assertTrue(scn.DSCardActionAvailable(ability, "Retrieve topmost character"));
+            if (take)
+                scn.DSUseCardAction(ability, "Retrieve topmost character");
+            scn.PassAllResponses();
+            if (take && scn.DSHasCardChoiceAvailable(trooper))
+                scn.DSChooseCard(trooper);
+            scn.PassAllResponses();
+            assertEquals(!take, scn.GetDSLostPile().contains(trooper));
+            for (var card : List.of(deeper, fett, mara, barrier))
+                assertTrue(scn.GetDSLostPile().contains(card));
+        }
+    }
+
+    @Test
+    public void AbilityAbilityAbilityDoesNotRetrieveWhenOpponentInitiatesTheBattle() {
+        var scn = GetScenario();
+        var ability = scn.GetDSCard("ability");
+        var trooper = scn.GetDSCard("trooper");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(ability);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"));
+        scn.MoveCardsToTopOfDSLostPile(trooper);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        for (int i = 0; i < 6; i++) {
+            assertFalse(scn.DSGetDecision() != null && scn.DSCardActionAvailable(ability, "Retrieve"));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.GetDSLostPile().contains(trooper));
+    }
+
+    @Test
+    public void AbilityAbilityAbilityTradesTopReserveCardForAnyCombatCard() {
+        for (boolean own : List.of(true, false)) {
+            var scn = GetScenario();
+            var ability = scn.GetDSCard("ability");
+            var vader = scn.GetDSCard("vader");
+            var luke = scn.GetLSCard("luke");
+            var combat = scn.GetDSCard("combat");
+            var lsCombat = scn.GetLSCard("lsCombat");
+            var chosen = own ? combat : lsCombat;
+            scn.StartGame();
+            scn.MoveCardsToDSSideOfTable(ability);
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader, luke);
+            scn.SkipToDSTurn(Phase.CONTROL);
+            assertFalse(scn.DSCardActionAvailable(ability, "Place a combat card"));
+            stackCombatCard(scn, vader, combat);
+            stackCombatCard(scn, luke, lsCombat);
+            scn.SkipToPhase(Phase.DEPLOY);
+            var top = scn.GetTopOfDSReserveDeck();
+            scn.DSUseCardAction(ability, "Place a combat card");
+            scn.PassAllResponses();
+            assertTrue(scn.DSHasCardChoiceAvailable(combat));
+            assertTrue(scn.DSHasCardChoiceAvailable(lsCombat));
+            scn.DSChooseCard(chosen);
+            scn.PassAllResponses();
+            assertTrue(scn.GetDSLostPile().contains(top));
+            assertTrue((own ? scn.GetDSLostPile() : scn.GetLSLostPile()).contains(chosen));
+            assertEquals(own ? luke : vader, (own ? lsCombat : combat).getStackedOn());
+        }
+    }
+
+    private void stackCombatCard(VirtualTableScenario scn, PhysicalCardImpl on, PhysicalCardImpl card) {
+        scn.RemoveCardZone(card);
+        scn.gameState().stackCard(card, on, true, false, false);
+        card.setCombatCard(true);
     }
 }

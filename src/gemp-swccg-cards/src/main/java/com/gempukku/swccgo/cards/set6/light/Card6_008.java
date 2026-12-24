@@ -40,7 +40,7 @@ public class Card6_008 extends AbstractAlien {
     public Card6_008() {
         super(Side.LIGHT, 2, 3, 0, 4, 4, "B'omarr Monk", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Members of a mysterious religious sect. Resentful of their monastery being taken over by Jabba. Shed their bodies and have their brains encased in a walking automaton.");
-        setGameText("While at a site, adds Force icons to equalize them for both sides. Cancels opponent's Jabba's Palace game text where present. Can not use vehicles, starships, weapons, or devices. Participates only in defensive battles. Lost if not on Tatooine.");
+        setGameText("While at a site, adds Force icons to equalize them for both sides. Cancels opponent's Jabba's Palace game text where present. Cannot use vehicles, starships, weapons or devices. Participates only in defensive battles. Lost if not on Tatooine.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

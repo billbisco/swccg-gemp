@@ -67,11 +67,16 @@ import java.util.Map;
  */
 public class Card2240_1037 extends AbstractEpicEventDeployable {
     public Card2240_1037() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Deep_Hatred, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
-        setVirtualSuffix(true);
-        setGameText("Unless your [Reflections III] Objective on table, deploy on table. Vader's Obsession may be played to initiate an epic duel as follows: If Mara is present with Luke, each player draws two destiny (if armed with a lightsaber, each destiny is +1). Add character's ability. If Karrde on table, your total is -1. Higher total wins. If Luke loses, place him out of play and you may retrieve 5 Force. If Mara loses, cross her to the Light Side (she is now Mara Skywalker). Unless duel canceled or tied, for remainder of game any Mara is ability = 6, adds one battle destiny, and once per battle involving her, may cancel one just drawn destiny.");
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
         setLegacyVersion(new LegacyVersion("1240_37", "PC-E1",
                 "PC website card list (by 2012-07-21; the 2006 Virtual Set 11 wording)", LocalDate.of(2012, 7, 21), LocalDate.of(2013, 2, 25)));
+    }
+
+    /** For the other printings of this card. */
+    protected Card2240_1037(ExpansionSet expansionSet) {
+        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Deep_Hatred, Uniqueness.UNIQUE, expansionSet, Rarity.V);
+        setVirtualSuffix(true);
+        setGameText("Unless your [Reflections III] Objective on table, deploy on table. Vader's Obsession may be played to initiate an epic duel as follows: If Mara is present with Luke, each player draws two destiny (if armed with a lightsaber, each destiny is +1). Add character's ability. If Karrde on table, your total is -1. Higher total wins. If Luke loses, place him out of play and you may retrieve 5 Force. If Mara loses, cross her to the Light Side (she is now Mara Skywalker). Unless duel canceled or tied, for remainder of game any Mara is ability = 6, adds one battle destiny, and once per battle involving her, may cancel one just drawn destiny.");
         addIcons(Icon.EPISODE_I, Icon.REFLECTIONS_III);
     }
 

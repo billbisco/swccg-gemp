@@ -12,11 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -26,13 +28,18 @@ public class Card_1230_009_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
+                    put("han", "1_11");
+                    put("generators", "3_61");
+                    put("trench", "3_63");
+                    put("droid", "7_3");
+                    put("leia", "1_17");
                 }},
                 new HashMap<>() {{
                     put("jquille", "1230_9");
+                    put("stormtrooper", "1_194");
+                    put("alien", "6_103");
                 }},
-                10,
-                10,
+                40, 40,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -76,4 +83,120 @@ public class Card_1230_009_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
+    private void readyToDeploy(VirtualTableScenario scn, PhysicalCardImpl... hand) {
+        scn.MoveCardsToDSHand(hand);
+        scn.DSActivateForceCheat(8);
+        scn.SkipToPhase(Phase.DEPLOY);
+    }
+
+    private int forceLost(VirtualTableScenario scn) {
+        scn.PassAllResponses();
+        int lost = scn.GetLSLostPileCount();
+        while (scn.AwaitingLSForceLossPayment()) {
+            scn.LSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        return scn.GetLSLostPileCount() - lost;
+    }
+
+
+    @Test
+    public void JQuilleMakesOpponentLoseOneForceForEachLightSideCharacterPresentWhenDeployed() {
+        var scn = GetScenario();
+        var jquille = scn.GetDSCard("jquille");
+        var alien = scn.GetDSCard("alien");
+        var han = scn.GetLSCard("han");
+        var droid = scn.GetLSCard("droid");
+        var leia = scn.GetLSCard("leia");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, han, droid, alien);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), leia);
+        readyToDeploy(scn, jquille);
+        scn.DSDeployCard(jquille);
+        scn.DSChooseCard(site);
+        assertEquals(2, forceLost(scn));
+    }
+
+    @Test
+    public void JQuilleMakesOpponentLoseNoForceWhenNoLightSideCharacterPresent() {
+        var scn = GetScenario();
+        var jquille = scn.GetDSCard("jquille");
+        var alien = scn.GetDSCard("alien");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, alien);
+        readyToDeploy(scn, jquille);
+        scn.DSDeployCard(jquille);
+        scn.DSChooseCard(site);
+        assertEquals(0, forceLost(scn));
+        assertAtLocation(site, jquille);
+    }
+
+    @Test
+    public void JQuilleMakesOpponentLoseForceOnlyOncePerGame() {
+        var scn = GetScenario();
+        var jquille = scn.GetDSCard("jquille");
+        var han = scn.GetLSCard("han");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, han);
+        readyToDeploy(scn, jquille);
+        scn.DSDeployCard(jquille);
+        scn.DSChooseCard(site);
+        assertEquals(1, forceLost(scn));
+
+        scn.SkipToLSTurn();
+        scn.MoveCardsToDSHand(jquille);
+        scn.SkipToDSTurn();
+        scn.DSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(jquille);
+        scn.DSChooseCard(site);
+        assertEquals(0, forceLost(scn));
+        assertAtLocation(site, jquille);
+    }
+
+    @Test
+    public void JQuilleMayDeployToAShieldedSiteAndSuspendsTheShieldThereForTheTurn() {
+        var scn = GetScenario();
+        var jquille = scn.GetDSCard("jquille");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var generators = scn.GetLSCard("generators");
+        var trench = scn.GetLSCard("trench");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(generators);
+        scn.MoveLocationToTable(trench);
+        readyToDeploy(scn, jquille, stormtrooper);
+
+        //test1: others may not deploy to the shielded site
+        scn.DSDeployCard(stormtrooper);
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
+        assertFalse(scn.DSHasCardChoiceAvailable(trench)); //test1
+        scn.DSPass();
+
+        //test2: J'Quille may
+        scn.DSDeployCard(jquille);
+        assertTrue(scn.DSHasCardChoiceAvailable(trench));
+        scn.DSChooseCard(trench);
+        scn.PassAllResponses();
+        assertAtLocation(trench, jquille); //test2
+        scn.LSPass();
+
+        //test3: now others may too, at his site only
+        scn.DSDeployCard(stormtrooper);
+        assertTrue(scn.DSHasCardChoiceAvailable(trench)); //test3
+        assertFalse(scn.DSHasCardChoiceAvailable(generators)); //test3
+        scn.DSPass();
+
+        //test4: the shield is back next turn
+        scn.SkipToLSTurn();
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSDeployCard(stormtrooper);
+        assertFalse(scn.DSHasCardChoiceAvailable(trench)); //test4
+    }
 }

@@ -17,6 +17,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.EpicEventCalculationTotalModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
+import com.gempukku.swccgo.logic.modifiers.MayDeployOtherCardsAsReactToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
 
@@ -48,8 +49,8 @@ public class Card8_105 extends AbstractImperial {
         modifiers.add(new EpicEventCalculationTotalModifier(self, Filters.Deactivate_The_Shield_Generator, onEndor, -1));
         modifiers.add(new ForfeitModifier(self, Filters.and(Filters.your(self), Filters.trooper, Filters.on(Title.Endor)), onEndor, 1));
 
-        // TODO: Fix this
-        //modifiers.add(new MayDeployAsReactToLocationModifier(self, Filters.Imperial, new AtCondition(self, Filters.Bunker), Filters.Bunker));
+        modifiers.add(new MayDeployOtherCardsAsReactToLocationModifier(self, "Deploy an Imperial as a 'react'",
+                new AtCondition(self, Filters.Bunker), self.getOwner(), Filters.Imperial, Filters.Bunker));
         return modifiers;
     }
 }

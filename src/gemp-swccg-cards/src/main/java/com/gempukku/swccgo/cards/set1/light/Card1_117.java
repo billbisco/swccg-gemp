@@ -157,6 +157,7 @@ public class Card1_117 extends AbstractUsedInterrupt {
                                                                                             }
                                                                                             action2.appendEffect(new TriggeringResultEffect(action2,
                                                                                                     new ResetOrModifyCardAttributeResult(_action.getPerformingPlayer(), finalTarget)));
+                                                                                            actions.add(action2);
                                                                                         }
                                                                                         return actions;
                                                                                     }

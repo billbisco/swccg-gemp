@@ -4,7 +4,6 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -12,11 +11,14 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -30,6 +32,11 @@ public class Card_1108_027_Tests {
                 }},
                 new HashMap<>() {{
                     put("herd", "1108_27");
+                    put("tusken", "1_196");
+                    put("tusken2", "1_196");
+                    put("bantha", "1_307");
+                    put("trooper", "1_194");
+                    put("camp", "1_292");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -59,20 +66,103 @@ public class Card_1108_027_Tests {
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.SPECIAL_EDITION);
-            add(Icon.EFFECT);        }});
+            add(Icon.EFFECT);
+        }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_8, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
 
     @Test
-    public void BanthaHerdMayStackCardsFromHandOnATatooineSite() {
+    public void BanthaHerdDeploysOnATatooineSiteOnly() {
         var scn = GetScenario();
         var herd = scn.GetDSCard("herd");
-        var site = scn.GetDSStartingLocation();
         scn.StartGame();
-        scn.AttachCardsTo(site, herd);
-        scn.MoveCardsToDSHand(scn.GetDSFiller(1));
-        scn.SkipToDSTurn();
-        assertTrue(scn.DSCardActionAvailable(herd, "Stack"));
+        scn.MoveCardsToDSHand(herd);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(herd);
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
+        scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetDSStartingLocation(), herd));
+    }
+
+    @Test
+    public void BanthaHerdStacksUpToThreeCardsFaceDownOncePerTurn() {
+        var scn = GetScenario();
+        var herd = scn.GetDSCard("herd");
+        scn.StartGame();
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), herd);
+        scn.MoveCardsToDSHand(scn.GetDSCard("tusken"), scn.GetDSCard("bantha"), scn.GetDSCard("trooper"), scn.GetDSCard("tusken2"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(herd, "Stack");
+        for (String card : List.of("tusken", "bantha", "trooper")) {
+            scn.DSChooseCard(scn.GetDSCard(card));
+            scn.PassAllResponses();
+        }
+        scn.PassAllResponses();
+        assertInZone(Zone.STACKED_FACE_DOWN, scn.GetDSCard("tusken"), scn.GetDSCard("bantha"), scn.GetDSCard("trooper"));
+        assertTrue(scn.IsStackedOn(herd, scn.GetDSCard("tusken")));
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(herd, "Stack"));
+        // the cards here may only be deployed as a 'react'
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSDeployAvailable(scn.GetDSCard("tusken")));
+    }
+
+    /** Light Side initiates a battle; Bantha Herd at the Dark Side's Tatooine site has a Tusken Raider, a Bantha and a stormtrooper stacked. */
+    private VirtualTableScenario Battle(boolean atHerd, boolean lone) {
+        var scn = GetScenario();
+        var herd = scn.GetDSCard("herd");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("camp"));
+        var site = atHerd ? scn.GetDSStartingLocation() : scn.GetDSCard("camp");
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), herd);
+        scn.StackCardsFaceDownOn(herd, scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("tusken"), scn.GetLSCard("luke"));
+        if (!lone) {
+            scn.MoveCardsToLocation(site, scn.GetDSFiller(1));
+        }
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        return scn;
+    }
+
+    private void CheckReact(boolean atHerd) {
+        var scn = Battle(atHerd, true);
+        var site = atHerd ? scn.GetDSStartingLocation() : scn.GetDSCard("camp");
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(scn.GetDSCard("herd"), "React");
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+        scn.DSChooseCards(scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
+        scn.PassAllResponses();
+        assertAtLocation(site, scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
+        assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("tusken2"), scn.GetDSCard("bantha")));
+        assertEquals(force, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void BanthaHerdDeploysTuskenRaidersAndBanthasFreeAsAReactToBattleAgainstYourLoneTuskenRaider() {
+        CheckReact(true);
+    }
+
+    @Test
+    public void BanthaHerdReactsToBattleAgainstYourLoneTuskenRaiderAtAnotherSite() {
+        CheckReact(false);
+    }
+
+    @Test
+    public void BanthaHerdDoesNotReactWhenTheTuskenRaiderIsNotAlone() {
+        var scn = Battle(true, false);
+        int windows = 0;
+        while (scn.GetCurrentDecision().getText().toLowerCase().contains("optional response")) {
+            if (scn.GetDecidingPlayer().equals(scn.DS)) {
+                windows++;
+                assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("herd"), "React"));
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(windows > 0);
     }
 }

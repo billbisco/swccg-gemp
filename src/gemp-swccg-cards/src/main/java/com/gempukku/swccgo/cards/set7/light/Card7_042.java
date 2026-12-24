@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set7.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.cards.conditions.InBattleWithCondition;
 import com.gempukku.swccgo.cards.conditions.OnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -18,16 +19,17 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-
 
 /**
  * Set: Special Edition
@@ -48,7 +50,8 @@ public class Card7_042 extends AbstractRebel {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsBattleDestinyModifier(self, new InBattleWithCondition(self, Filters.Echo_Base_trooper), 1));
-        modifiers.add(new PowerModifier(self, new NotCondition(new OnCondition(self, Title.Hoth)), -1));
+        modifiers.add(new PowerModifier(self, new AndCondition(new NotCondition(new OnCondition(self, Title.Hoth)),
+                new NotCondition(new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE))), -1));
         return modifiers;
     }
 

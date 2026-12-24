@@ -105,11 +105,12 @@ public class Card_2_ANH_TextStates4_Tests {
      * put back on table, and the result says whether it may be used again this control phase.
      */
     private static boolean rebelTechSecondUseAvailable(String techId) {
-        var scn = scenario(Map.of("tech", techId, "trench", "2_62"), Map.of());
+        var scn = scenario(Map.of("tech", techId, "trench", "2_62", "warRoom", "1_139"), Map.of());
         var tech = scn.GetLSCard("tech");
         var trench = scn.GetLSCard("trench");
-        var site = scn.GetLSStartingLocation();
+        var site = scn.GetLSCard("warRoom");
         scn.StartGame();
+        scn.MoveLocationToTable(site);
         scn.MoveCardsToLocation(site, tech);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfLSReserveDeck(trench);

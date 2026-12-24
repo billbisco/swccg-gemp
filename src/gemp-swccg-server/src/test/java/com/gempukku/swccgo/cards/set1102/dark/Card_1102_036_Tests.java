@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -30,7 +32,7 @@ public class Card_1102_036_Tests {
                 new HashMap<>() {{
                     put("isd", "1102_36");
                     put("avenger", "4_166");
-                    put("tie", "1_304");
+                    put("plain", "1_302");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -138,5 +140,31 @@ public class Card_1102_036_Tests {
         scn.DSInitiateBattle(system);
         scn.PassWeaponsSegmentActions();
         assertEquals(1, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void ImperialClassStarDestroyerPaysFullPriceNextToANonuniqueStarDestroyerOrElsewhere() {
+        var scn = GetScenario();
+        var isd = scn.GetDSCard("isd");
+        var here = scn.GetDSStartingLocation();
+        var there = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(here, scn.GetDSCard("plain"));
+        scn.MoveCardsToLocation(there, scn.GetDSCard("avenger"));
+        assertEquals(8, costAt(scn, isd, here), scn.epsilon);
+        assertEquals(5, costAt(scn, isd, there), scn.epsilon);
+    }
+
+    private float costAt(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl location) {
+        return scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), card, card, location,
+                false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void ImperialClassStarDestroyerHoldsSixPilotsAndFourTIEs() {
+        var card = GetScenario().GetDSCard("isd").getBlueprint();
+        assertEquals(6, card.getPilotCapacity());
+        assertEquals(4, card.getStarfighterOrTIECapacity());
+        assertEquals(0, card.getPassengerCapacity());
     }
 }

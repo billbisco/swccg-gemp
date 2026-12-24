@@ -35,7 +35,7 @@ public class Card213_057 extends AbstractSystem {
         setLocationLightSideGameText("Force drain +1 here. For remainder of game, Kessel Run is immune to Alter and may not be canceled.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
-        addIcons(Icon.PLANET);
+        addIcons(Icon.PLANET, Icon.VIRTUAL_SET_13);
         setVirtualSuffix(true);
     }
 

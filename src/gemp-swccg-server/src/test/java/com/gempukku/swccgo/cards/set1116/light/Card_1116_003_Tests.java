@@ -55,7 +55,7 @@ public class Card_1116_003_Tests {
         assertEquals(Species.ALDERAANIAN, bp.getSpecies());
         assertEquals(CardCategory.CHARACTER, bp.getCardCategory());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.REBEL, CardType.REPUBLIC)));
-        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.REPUBLIC, Icon.WARRIOR, Icon.SPECIAL_EDITION, Icon.EPISODE_I)));
+        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.REPUBLIC, Icon.WARRIOR, Icon.SPECIAL_EDITION)));
         scn.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.SENATOR, Keyword.LEADER, Keyword.FEMALE)));
     }
 

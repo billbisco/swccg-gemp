@@ -11,6 +11,9 @@ import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Locations, Captives, Piloting, Prohibited {
 
     /**
@@ -239,6 +242,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
         final float printedDeployCost = result;
         float totalReduceCostModifiers = 0;
+        Map<PhysicalCard, Float> reduceCostModifiersBySource = new HashMap<PhysicalCard, Float>();
 
         // Check for change in cost
         if (!deployCostMayNotBeModified) {
@@ -282,6 +286,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                             result += modifierValue;
                             if (modifierValue < 0) {
                                 totalReduceCostModifiers -= modifierValue;
+                                reduceCostModifiersBySource.merge(modifier.getSource(gameState), -modifierValue, Float::sum);
                                 modifierCollector.addModifier(modifier);
                             }
                         }
@@ -357,8 +362,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
         // Check the most that the deploy cost can be modified (reduced) by
         float maxToReduceCostBy = Float.MAX_VALUE;
+        float reductionByCardsWithMaximum = 0;
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAX_AMOUNT_TO_REDUCE_DEPLOY_COST_BY, cardToDeploy)) {
             maxToReduceCostBy = Math.max(0, Math.min(maxToReduceCostBy, modifier.getMaximumToReduceDeployCostBy(gameState, query(), cardToDeploy)));
+            reductionByCardsWithMaximum += reduceCostModifiersBySource.getOrDefault(modifier.getSource(gameState), 0f);
             modifierCollector.addModifier(modifier);
         }
         if (targetCard != null) {
@@ -370,7 +377,13 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             }
         }
         if (maxToReduceCostBy != Float.MAX_VALUE) {
-            result += Math.max(0, totalReduceCostModifiers - maxToReduceCostBy);
+            float reduction = Math.min(totalReduceCostModifiers, maxToReduceCostBy);
+            // The maximum only applies if the player uses the optional reduction it comes with ("may deploy -2 (to a maximum
+            // of -3)"), so if the other reductions alone are more than the maximum, that reduction is not used
+            if (reductionByCardsWithMaximum > 0) {
+                reduction = Math.max(reduction, totalReduceCostModifiers - reductionByCardsWithMaximum);
+            }
+            result += totalReduceCostModifiers - reduction;
         }
 
         // Check if the deploy cost may not be reduced below the printed deploy cost
@@ -779,8 +792,8 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
         // Check if card is deploying for free, but not due to its own game text
         boolean forFreeOwnGameText = forFree && sourceCard != null && sourceCard.getCardId() == cardToDeploy.getCardId();
+        boolean forFreeNotFromOwnGameText = forFree && !forFreeOwnGameText;
         if (!forFreeOwnGameText) {
-            boolean forFreeNotFromOwnGameText = forFree;
 
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOYS_FREE, cardToDeploy)) {
                 if (modifier.getSource(gameState) != null && modifier.getSource(gameState).getCardId() == cardToDeploy.getCardId()) {
@@ -828,6 +841,15 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                     for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.EXTRA_FORCE_COST_TO_DEPLOY_FOR_FREE_EXCEPT_BY_OWN_GAME_TEXT, cardToDeploy)) {
                         result += modifier.getValue(gameState, query(), cardToDeploy);
                     }
+                }
+            }
+        }
+
+        // Extra cost that also applies when the card deploys for free by its own game text
+        if (forFreeOwnGameText) {
+            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.EXTRA_FORCE_COST_TO_DEPLOY_FOR_FREE_EXCEPT_BY_OWN_GAME_TEXT, cardToDeploy)) {
+                if (((ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier) modifier).isAlsoWhenFreeByOwnGameText()) {
+                    result += modifier.getValue(gameState, query(), cardToDeploy);
                 }
             }
         }

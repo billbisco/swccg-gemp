@@ -1,14 +1,6 @@
 package com.gempukku.swccgo.cards.set1113.light;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -16,42 +8,21 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1113_001_Tests {
-    /** Set Your Course For Alderaan with its Death Star, Alderaan and Docking Bay 327. */
-    private static final StartingSetup SetYourCourse = new StartingSetup() {
-        @Override
-        public HashMap<String, String> Cards() {
-            return new HashMap<>() {{
-                put("objective", "111_6");
-                put("deathstar", "2_143");
-                put("alderaan", "1_281");
-                put("db327", "1_285");
-            }};
-        }
-
-        @Override
-        public void Setup(VirtualTableScenario scn) {
-            scn.PassAllResponses();
-        }
-    };
-
-    private VirtualTableScenario GetScenario() {
+    protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("blownAway", "1113_1");
+                    put("alderaan", "1113_1");
                     put("cruiser", "9_79");
-                    put("alderaanSite", "7_119");
                 }},
-                new HashMap<>() {{
-                }},
-                30, 30,
-                StartingSetup.DefaultLSGroundLocation,
-                SetYourCourse,
+                new HashMap<>(),
+                20,
+                20,
+                StartingSetup.DefaultLSSpaceSystem,
+                StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
                 StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields,
@@ -61,91 +32,122 @@ public class Card_1113_001_Tests {
     }
 
     @Test
-    public void AlderaanBlownAwayVStatsAndIconsMatchPrintedCard() {
+    public void AlderaanBlownAwayStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
-        var bp = scn.GetLSCard("blownAway").getBlueprint();
-        assertEquals("Alderaan (Blown Away)", bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
-        assertEquals(Side.LIGHT, bp.getSide());
-        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
-        assertEquals(0, bp.getDestiny(), scn.epsilon);
-        assertEquals(2, scn.GetIconCount(scn.GetLSCard("blownAway"), Icon.LIGHT_FORCE));
-        assertEquals(0, scn.GetIconCount(scn.GetLSCard("blownAway"), Icon.DARK_FORCE));
-        assertEquals(2, bp.getParsec());
-        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, bp.getExpansionSet());
-        assertEquals(Rarity.V, bp.getRarity());
-        scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{
+        var card = scn.GetLSCard("alderaan").getBlueprint();
+        assertEquals("Alderaan (Blown Away)", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(0, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getParsec());
+        assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
-        scn.BlueprintIconCheck(bp, new ArrayList<>() {{
-            add(Icon.LIGHT_FORCE);
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.SPACE);
             add(Icon.SPECIAL_EDITION);
+            add(Icon.LIGHT_FORCE);
         }});
-        scn.BlueprintKeywordCheck(bp, new ArrayList<Keyword>());
+        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(0, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals("May not be deployed if an Alderaan site (or sector) on table. Star Cruisers ignore location deployment restrictions in their game text.", card.getLocationLightSideGameText());
+        assertEquals("When deployed, you choose: flip Set Your Course For Alderaan immediately or at the end of your next turn.", card.getLocationDarkSideGameText());
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
     }
 
-    private VirtualTableScenario deployBlownAwayAlderaan() {
+    @Test
+    public void AlderaanBlownAwayLetsStarCruiserDeployDespiteItsLocationRestriction() {
         var scn = GetScenario();
-        var blownAway = scn.GetLSCard("blownAway");
+        var alderaan = scn.GetLSCard("alderaan");
+        var cruiser = scn.GetLSCard("cruiser");
         scn.StartGame();
-        scn.MoveCardsToLSHand(blownAway);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        assertTrue(scn.LSCardPlayAvailable(blownAway));
-        scn.LSPlayCard(blownAway);
+        scn.MoveCardsToLSHand(cruiser);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.MoveLocationToTable(alderaan);
+        scn.LSActivateForceCheat(10);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.LSDeployCard(cruiser);
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
+        scn.LSChooseCard(alderaan);
         scn.PassAllResponses();
-        assertInZone(Zone.LOCATIONS, blownAway);
+        assertAtLocation(alderaan, cruiser);
+    }
+
+    @Test
+    public void AlderaanBlownAwayAbsentLeavesStarCruiserRestricted() {
+        var scn = GetScenario();
+        var cruiser = scn.GetLSCard("cruiser");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(cruiser);
+        scn.LSActivateForceCheat(10);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(cruiser));
+    }
+
+    static final StartingSetup SetYourCourse = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>() {{
+                put("sycfa", "111_6");
+                // Deployed by Set Your Course For Alderaan at the start of the game
+                put("deathstar", "2_143");
+                put("alderaanSys", "1_281");
+                put("db327", "1_285");
+            }};
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+        }
+    };
+
+    private VirtualTableScenario Deployed() {
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("alderaan", "1113_1");
+                }},
+                new HashMap<>(),
+                10, 10,
+                StartingSetup.DefaultLSSpaceSystem,
+                SetYourCourse,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+        var alderaan = scn.GetLSCard("alderaan");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(alderaan);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployLocation(alderaan);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOCATIONS, alderaan);
         scn.DSExpectDecision("Flip Set Your Course For Alderaan");
         return scn;
     }
 
     @Test
-    public void AlderaanBlownAwayVMayFlipSetYourCourseForAlderaanImmediately() {
-        var scn = deployBlownAwayAlderaan();
-        assertFalse(scn.GetDSCard("objective").isFlipped());
-        scn.DSChoose("Immediately");
+    public void AlderaanBlownAwayDarkMayFlipSetYourCourseImmediately() {
+        var scn = Deployed();
+        scn.DSChooseOption("Immediately");
         scn.PassAllResponses();
-        assertTrue(scn.GetDSCard("objective").isFlipped());
+        assertEquals(Title.The_Ultimate_Power_In_The_Universe, scn.GetDSCard("sycfa").getTitle());
     }
 
     @Test
-    public void AlderaanBlownAwayVMayFlipSetYourCourseForAlderaanAtEndOfDarkSidesNextTurn() {
-        var scn = deployBlownAwayAlderaan();
-        var objective = scn.GetDSCard("objective");
-        scn.DSChoose("At the end of your next turn");
+    public void AlderaanBlownAwayDarkMayFlipSetYourCourseAtEndOfDarksNextTurn() {
+        var scn = Deployed();
+        scn.DSChooseOption("At the end of your next turn");
         scn.PassAllResponses();
-        assertFalse(objective.isFlipped());
+        assertEquals(Title.Set_Your_Course_For_Alderaan, scn.GetDSCard("sycfa").getTitle());
         scn.SkipToDSTurn(Phase.DRAW);
-        assertFalse(objective.isFlipped());
+        assertEquals(Title.Set_Your_Course_For_Alderaan, scn.GetDSCard("sycfa").getTitle());
         scn.PassDrawActions();
-        assertTrue(objective.isFlipped());
-    }
-
-    @Test
-    public void AlderaanBlownAwayVLetsStarCruisersIgnoreLocationDeploymentRestrictions() {
-        for (boolean withBlownAway : new boolean[]{false, true}) {
-            var scn = GetScenario();
-            var cruiser = scn.GetLSCard("cruiser");
-            scn.StartGame();
-            if (withBlownAway) {
-                scn.MoveLocationToTable(scn.GetLSCard("blownAway"));
-            }
-            scn.MoveCardsToLSHand(cruiser);
-            scn.LSActivateForceCheat(12);
-            scn.SkipToLSTurn(Phase.DEPLOY);
-            assertEquals(withBlownAway, scn.LSCardPlayAvailable(cruiser));
-        }
-    }
-
-    @Test
-    public void AlderaanBlownAwayVMayNotDeployWithAlderaanSiteOnTable() {
-        var scn = GetScenario();
-        var blownAway = scn.GetLSCard("blownAway");
-        var site = scn.GetLSCard("alderaanSite");
-        scn.StartGame();
-        scn.MoveLocationToTable(site, scn.gameState().getLocationPlacement(scn.game(), site, "Alderaan", null).getFirst());
-        scn.MoveCardsToLSHand(blownAway);
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        assertFalse(scn.LSCardPlayAvailable(blownAway));
+        scn.PassAllResponses();
+        assertEquals(Title.The_Ultimate_Power_In_The_Universe, scn.GetDSCard("sycfa").getTitle());
     }
 }

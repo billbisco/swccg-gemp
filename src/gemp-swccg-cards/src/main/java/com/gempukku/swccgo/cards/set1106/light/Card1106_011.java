@@ -67,8 +67,6 @@ public class Card1106_011 extends AbstractImmediateEffect {
         if (TriggerConditions.justDeployed(game, effectResult, self)
                 && self.getWhileInPlayData() != null) {
 
-            //TODO make sure this does what it should according to https://forum.starwarsccg.org/viewtopic.php?p=680654#p680654
-
             //first reduce it by 2
             if (GameConditions.canReduceForceLoss(game)
                     && self.getWhileInPlayData().getForceLossState() != null) {
@@ -86,52 +84,21 @@ public class Card1106_011 extends AbstractImmediateEffect {
                 // Perform result(s)
                 action.appendEffect(
                         new ReduceForceLossEffect(action, playerId, 2, 0, false, forceLossState));
-/*
-                if (GameConditions.isDuringOpponentsPhase(game, playerId, Phase.CONTROL)
-                        && GameConditions.canReduceForceLoss(game)) {
-
-                    //need to check if it's from my card or a force drain at a battleground without being able to use TriggerConditions because the current EffectResult is this card just being deployed
-                    //!TriggerConditions.isAboutToLoseForceFromCard(game, effectResult, playerId, Filters.or(Filters.your(self), Filters.immuneToCardTitle(self.getTitle())))
-                    //!TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.battleground)
-
-                    LoseForceEffect loseForceEffect = forceLossState.getLoseForceEffect();
-                    boolean ableToReduce = false;
-                    if (loseForceEffect.isForceDrain()) {
-                        PhysicalCard forceDrainLocation = game.getGameState().getForceDrainLocation();
-                        if (!Filters.battleground.accepts(game, forceDrainLocation))
-                            ableToReduce = true;
-                    } else if (loseForceEffect.getAction() != null){
-                        PhysicalCard source = loseForceEffect.getAction().getActionSource();
-                        if (source != null) {
-                            Filter myCardOrIsImmuneToThis = Filters.or(Filters.your(self), Filters.immuneToCardTitle(self.getTitle()));
-                            if (!myCardOrIsImmuneToThis.accepts(game, source))
-                                ableToReduce = true;
-                        } else {
-                            //not sure about this one. allows reducing if the source is null
-                            ableToReduce = true;
-                        }
-                    }
-
-                    if (ableToReduce) {
-                        action.appendEffect(new SendMessageEffect(action, playerId + " targets to cumulatively reduce Force loss by 1 (to a minimum of 1) using " + GameUtils.getCardLink(self)));
-                        action.appendEffect(
-                                new ReduceForceLossEffect(action, playerId, 1, 1, false, forceLossState));
-                    }
-                }
-*/
                 actions.add(action);
             }
         }
-/*
-        // Check condition(s)
+
+        // Whenever you lose Force during opponent's control phase (except from a Force drain at a battleground or your card),
+        // that loss is cumulatively -1 (to a minimum of 1).
+        gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
         if (TriggerConditions.isAboutToLoseForce(game, effectResult, playerId)
                 && GameConditions.isDuringOpponentsPhase(game, playerId, Phase.CONTROL)
                 && !TriggerConditions.isAboutToLoseForceFromCard(game, effectResult, playerId, Filters.or(Filters.your(self), Filters.immuneToCardTitle(self.getTitle())))
                 && !TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.battleground)
                 && GameConditions.canReduceForceLoss(game)
-                && GameConditions.isOncePerForceLoss(game, self, gameTextSourceCardId)) {
+                && GameConditions.isOncePerForceLoss(game, self, gameTextSourceCardId, gameTextActionId)) {
 
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setPerformingPlayer(playerId);
             action.setText("Cumulatively reduce Force loss by 1");
             action.setActionMsg("Cumulatively reduce Force loss by 1 (to a minimum of 1)");
@@ -142,7 +109,7 @@ public class Card1106_011 extends AbstractImmediateEffect {
             action.appendEffect(
                     new ReduceForceLossEffect(action, playerId, 1, 1));
             actions.add(action);
-        }*/
+        }
 
         return actions;
     }

@@ -85,12 +85,10 @@ public class Card10_025 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringYourPhase(game, self, Phase.MOVE)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(nonDisarmedCharacterStackedOnWeatherVane)))) {
 
-            game.getGameState().sendMessage("Weather Vane with Character Stacked Found");
-            final PhysicalCard weatherVane = Filters.findFirstActive(game, self, Filters.Weather_Vane);
             final PhysicalCard character = Filters.findFirstFromStacked(game, nonDisarmedCharacterStackedOnWeatherVane);
 
             if (character != null) {
-                game.getGameState().sendMessage("Character stacked: " + GameUtils.getCardLink(character));
+                final PhysicalCard weatherVane = character.getStackedOn();
                 final Filter locationFilter = Filters.and(Filters.Cloud_City_site, Filters.locationCanBeRelocatedTo(character, false, false, true, 0, false));
                 if (GameConditions.canSpotLocation(game, locationFilter)) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);

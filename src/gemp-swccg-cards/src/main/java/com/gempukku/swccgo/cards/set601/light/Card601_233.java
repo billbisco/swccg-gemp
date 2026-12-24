@@ -68,7 +68,7 @@ public class Card601_233 extends AbstractNormalEffect {
             boolean canDeployCardFromReserveDeck = GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId);
             final List<PhysicalCard> cardsInHand = game.getGameState().getHand(playerId);
             final List<PhysicalCard> validStarfighters = new ArrayList<PhysicalCard>();
-            Collection<PhysicalCard> starfighters = Filters.filter(cardsInHand, game, Filters.and(Filters.starfighter, Icon.INDEPENDENT));
+            Collection<PhysicalCard> starfighters = Filters.filter(cardsInHand, game, Filters.and(Filters.unique, Filters.starfighter, Icon.INDEPENDENT));
             for (PhysicalCard starfighter : starfighters) {
                 if (Filters.canSpot(cardsInHand, game, Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(self, starfighter, false, -1, false, -1)))) {
                     validStarfighters.add(starfighter);
@@ -154,7 +154,7 @@ public class Card601_233 extends AbstractNormalEffect {
 
                 if (cardsSelected.isEmpty()) {
                     final List<PhysicalCard> validStarfighters = new ArrayList<PhysicalCard>();
-                    Collection<PhysicalCard> starfighters = Filters.filter(cardsToChooseFrom, game, Filters.and(Filters.starfighter, Icon.INDEPENDENT));
+                    Collection<PhysicalCard> starfighters = Filters.filter(cardsToChooseFrom, game, Filters.and(Filters.unique, Filters.starfighter, Icon.INDEPENDENT));
                     for (PhysicalCard starfighter : starfighters) {
                         if (Filters.canSpot(cardsToChooseFrom, game, Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(action.getActionSource(), starfighter, false, -1, false, -1)))) {
                             validStarfighters.add(starfighter);

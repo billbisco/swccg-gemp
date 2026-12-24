@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -37,10 +38,11 @@ public class Card1107_022 extends AbstractAlien {
         super(Side.DARK, 1, 3, 2, 4, 4, "Zuckuss", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_7, Rarity.V);
         setVirtualSuffix(true);
         setLore("Male Gand. Practitioner of ancient religious findsman vocation. Bounty hunter and scout. Gains surprisingly accurate information through mystical visions during meditation.");
-        setGameText("Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-lightsaber 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.");
+        setGameText("Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-[Permanent Weapon] 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.");
         addPersona(Persona.ZUCKUSS);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.DAGOBAH);
-        addKeywords(Keyword.BOUNTY_HUNTER);
+        addKeywords(Keyword.BOUNTY_HUNTER, Keyword.SCOUT);
+        setSpecies(Species.GAND);
     }
 
     @Override
@@ -62,12 +64,12 @@ public class Card1107_022 extends AbstractAlien {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy 4-LOM from Reserve Deck");
-            action.setActionMsg("Deploy non-lightsaber 4-LOM here from Reserve Deck");
+            action.setActionMsg("Deploy non-[Permanent Weapon] 4-LOM here from Reserve Deck");
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
                     new DeployCardToLocationFromReserveDeckEffect(action,
-                            Filters.and(Filters._4_LOM, Filters.not(Filters.lightsaber)),
+                            Filters.and(Filters._4_LOM, Filters.not(Icon.PERMANENT_WEAPON)),
                             Filters.here(self), true));
             return Collections.singletonList(action);
         }

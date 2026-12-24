@@ -1899,9 +1899,7 @@ public class GameState implements Snapshotable<GameState> {
                 List<PhysicalCard> convertedLocations = _locationsLayout.getConvertedLocationsOfTopLocation(card);
                 Integer locationZoneIndexToRemove = card.getLocationZoneIndex();
                 _locationsLayout.removeLocationFromLayout(_game, _game.getModifiersQuerying(), card, false);
-                // After removing the top location, promote the location that is now top of the stack
-                // (was previously converted underneath). Without this, the stack keeps a void top while
-                // the converted site remains in CONVERTED_LOCATIONS (illegal Objective undo path).
+                // The location that was converted by the removed location (if any) is the top location again
                 if (!convertedLocations.isEmpty()) {
                     PhysicalCard newTopLocation = convertedLocations.get(0);
                     if (!cardsToRemove.contains(newTopLocation)) {
@@ -2368,7 +2366,17 @@ public class GameState implements Snapshotable<GameState> {
         if (group == null) {
             return null;
         }
-        return group.getRightSiteOfBetweenCard(card);
+        PhysicalCard right = group.getRightSiteOfBetweenCard(card);
+        PhysicalCard left = group.getLeftSiteOfBetweenCard(card);
+        if (right == null && left != null) {
+            // The card sits between two location groups
+            List<PhysicalCard> locations = getLocationsInOrder();
+            int index = locations.indexOf(left);
+            if (index + 1 < locations.size()) {
+                return locations.get(index + 1);
+            }
+        }
+        return right;
     }
 
     /**
@@ -2409,16 +2417,41 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void addBetweenSiteCardToTable(PhysicalCard card, PhysicalCard site1, PhysicalCard site2) {
         LocationGroup group = _locationsLayout.findGroupContaining(site1);
-        if (group == null || _locationsLayout.findGroupContaining(site2) != group) {
-            throw new UnsupportedOperationException(GameUtils.getFullName(card) + " needs two sites in the same location group");
-        }
         PhysicalCard left = leftSite(site1, site2);
         PhysicalCard right = (left.getCardId() == site1.getCardId()) ? site2 : site1;
-        if (!group.addBetweenSiteCard(left, right, card)) {
+        if (group != null && _locationsLayout.findGroupContaining(site2) != group) {
+            // Adjacent sites of two location groups, such as an interior Death Star site and Docking Bay 327
+            List<PhysicalCard> locations = getLocationsInOrder();
+            if (locations.indexOf(right) != locations.indexOf(left) + 1) {
+                throw new UnsupportedOperationException(GameUtils.getFullName(card) + " sites are not adjacent");
+            }
+            _locationsLayout.findGroupContaining(left).addCardAfterLastSite(card);
+        }
+        else if (group == null || !group.addBetweenSiteCard(left, right, card)) {
             throw new UnsupportedOperationException(GameUtils.getFullName(card) + " sites are not adjacent");
         }
         _locationsLayout.refreshLocationIndexes();
         addCardToZone(card, Zone.BETWEEN_SITES, card.getOwner());
+    }
+
+    /**
+     * Moves a between-sites card already on table to between two other adjacent sites. Not a leave/move/deploy event.
+     */
+    public void relocateBetweenSiteCard(PhysicalCard card, PhysicalCard site1, PhysicalCard site2) {
+        PhysicalCard left = leftSite(site1, site2);
+        PhysicalCard right = (left.getCardId() == site1.getCardId()) ? site2 : site1;
+        _locationsLayout.removeBetweenSiteCard(card);
+        LocationGroup group = _locationsLayout.findGroupContaining(left);
+        if (!group.addBetweenSiteCard(left, right, card)) {
+            group.addCardAfterLastSite(card);
+        }
+        _locationsLayout.refreshLocationIndexes();
+        _tableChangedSinceStatsSent = true;
+        for (PhysicalCard shown : getVisualRowCardsInOrder()) {
+            for (GameStateListener listener : getAllGameStateListeners()) {
+                listener.cardMoved(shown, this);
+            }
+        }
     }
 
     /**
@@ -3134,17 +3167,6 @@ public class GameState implements Snapshotable<GameState> {
                 treatCaptiveAsActive = true;
             }
 
-            // Besieged deploys on a captured starship. TO_BE_DEPLOYED_ON does not otherwise
-            // accept captured starships as deploy targets, even with INCLUDE_CAPTIVE.
-            if (physicalCard.isCapturedStarship()
-                    && source != null
-                    && source.getBlueprint() != null
-                    && Title.Besieged.equals(source.getBlueprint().getTitle())
-                    && targetFiltersMap != null
-                    && targetFiltersMap.get(TargetingReason.TO_BE_DEPLOYED_ON) != null) {
-                treatCaptiveAsActive = true;
-            }
-
             // Check if the card can be spotted as "active" and include it if it can be.
             if (isCardInPlayActive(physicalCard, includeExcludedFromBattle, includeUndercoverForThisCard, treatCaptiveAsActive,
                     includeConcealed, includeWeaponsAndDevicesForStealingForThisCard, includeMissing, false, includeSuspended, includeLocalTroubleNonParticipant)) {
@@ -3618,6 +3640,26 @@ public class GameState implements Snapshotable<GameState> {
                 return c;
         }
         return null;
+    }
+
+    /**
+     * Gets the card a player chooses to lose Force from Force Pile. Frozen Force is lost only when no other Force
+     * remains in Force Pile, and is chosen by choosing Frozen Assets, which lies face up on top of it.
+     */
+    public PhysicalCard getForcePileCardToChooseForLoss(String playerId) {
+        PhysicalCard topOfForcePile = getTopOfForcePile(playerId);
+        if (topOfForcePile != null)
+            return topOfForcePile;
+        return getTopFrozenForce(playerId) != null ? getTopOfFrozenPile(playerId) : null;
+    }
+
+    /**
+     * Gets the Force actually lost for the card chosen (the topmost frozen Force if Frozen Assets was chosen).
+     */
+    public PhysicalCard getForceLostForChosenCard(PhysicalCard chosenCard) {
+        if (chosenCard.getZone() == Zone.TOP_OF_FROZEN_PILE && isFrozenAssets(chosenCard))
+            return getTopFrozenForce(chosenCard.getZoneOwner());
+        return chosenCard;
     }
 
     public PhysicalCard getBottomOfCardPile(String playerId, Zone zone) {

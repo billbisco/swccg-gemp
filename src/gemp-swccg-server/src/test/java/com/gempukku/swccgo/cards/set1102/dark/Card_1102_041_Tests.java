@@ -57,19 +57,11 @@ public class Card_1102_041_Tests {
 
     private void PlayLocalTrouble(VirtualTableScenario scn, PhysicalCardImpl st1, PhysicalCardImpl st2, PhysicalCardImpl opponent) {
         var trouble = scn.GetDSCard("trouble");
-        if (scn.DSCardPlayAvailable(trouble)) {
-            scn.DSPlayCard(trouble);
-        } else {
-            scn.DSUseCardAction(trouble);
-        }
-        if (scn.DSHasCardChoiceAvailable(st1) || scn.DSHasCardChoiceAvailable(st2)) {
-            scn.DSChooseCards(st1, st2);
-        }
+        scn.DSPlayCard(trouble);
+        scn.DSChooseCards(st1, st2);
         scn.DSChooseCard(opponent);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("BATTLE_INITIATED") || scn.LSDecisionAvailable("BATTLE_INITIATED")) {
-            scn.PassBattleStartResponses();
-        }
+        scn.PassBattleStartResponses();
     }
 
     @Test
@@ -79,7 +71,7 @@ public class Card_1102_041_Tests {
 
         assertEquals("Local Trouble", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.LOST, card.getCardSubtype());

@@ -20,12 +20,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Issue #970: canceled battle destinies still count toward draw-number checks
+ * Canceled battle destinies still count toward draw-number checks
  * (Mandalorian Mishap (V) / Wounded Wookiee / Takeel / KFC), while attrition
  * gates use remaining uncanceled destinies only.
  */
@@ -127,7 +128,7 @@ public class Card_208_020_Tests {
     }
 
     /**
-     * #970: Artoo cancels the 1st of 3 Dark battle destinies; after the 3rd attempt
+     * Artoo cancels the 1st of 3 Dark battle destinies; after the 3rd attempt
      * completes, Mishap is offered (canceled draw counts toward "more than two").
      */
     @Test
@@ -382,5 +383,112 @@ public class Card_208_020_Tests {
         scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_BOTH_PLAYERS");
         scn.PassResponses("INITIAL_ATTRITION_CALCULATED");
         assertEquals(0, scn.GetUnpaidLSAttrition());
+    }
+
+    protected VirtualTableScenario GetThreeDestinyScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("mishap", "208_020"); // Mandalorian Mishap (V)
+                    put("mishap2", "208_020");
+                }},
+                new HashMap<>() {{
+                    put("emperor", "9_109"); // Emperor Palpatine: ability 7
+                    put("simAloo", "9_120"); // Sim Aloo: when with Emperor, adds one battle destiny
+                    put("myn", "9_118"); // Myn Kyneugh: when armed with a Force pike, adds one battle destiny
+                    put("pike", "9_179"); // Force Pike
+                }},
+                10,
+                10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void MandalorianMishapVCancelsOneDestinyAfterOpponentDrawsThree() {
+        var scn = GetThreeDestinyScenario();
+        var mishap = scn.GetLSCard("mishap");
+
+        DrawDarkBattleDestinies(scn, 3);
+
+        assertTrue(scn.LSCardPlayAvailable(mishap));
+        scn.LSPlayCard(mishap);
+        scn.PassCardPlayResponses();
+        assertTrue(scn.LSDecisionAvailable("Choose 1 battle destiny draw to cancel"));
+        assertEquals(3, scn.LSGetCardChoiceCount());
+        scn.LSChooseCard(scn.GetDSDestiny(6));
+        assertEquals(1 + 2, scn.gameState().getBattleState().getTotalBattleDestinyFromDrawsOnly(scn.game(), scn.DS), scn.epsilon);
+        scn.PassAllResponses();
+
+        assertInZone(Zone.USED_PILE, mishap);
+    }
+
+    @Test
+    public void MandalorianMishapVIsNotOfferedAgainWhileItIsBeingPlayed() {
+        var scn = GetThreeDestinyScenario();
+        var mishap2 = scn.GetLSCard("mishap2");
+
+        DrawDarkBattleDestinies(scn, 3);
+
+        assertTrue(scn.LSCardPlayAvailable(mishap2));
+        scn.LSPlayCard(scn.GetLSCard("mishap"));
+        while (!scn.LSDecisionAvailable("battle destiny draw to cancel")) {
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(mishap2));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
+
+    @Test
+    public void MandalorianMishapVIsNotOfferedAfterTheDrawingWindowPasses() {
+        var scn = GetThreeDestinyScenario();
+        var mishap = scn.GetLSCard("mishap");
+
+        DrawDarkBattleDestinies(scn, 3);
+        assertTrue(scn.LSCardPlayAvailable(mishap));
+        scn.LSPass();
+
+        while (scn.GetCurrentDecision().getText().contains("ptional responses")) {
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(mishap));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
+
+    @Test
+    public void MandalorianMishapVIsNotOfferedAfterOpponentDrawsTwo() {
+        var scn = GetThreeDestinyScenario();
+
+        DrawDarkBattleDestinies(scn, 2);
+
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("mishap")));
+    }
+
+    /** Dark initiates and draws 2 or 3 battle destinies; ends with Light responding to the completed drawing. */
+    private void DrawDarkBattleDestinies(VirtualTableScenario scn, int count) {
+        var site = scn.GetDSStartingLocation();
+        var myn = scn.GetDSCard("myn");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("mishap"), scn.GetLSCard("mishap2"));
+        scn.MoveCardsToLocation(site, scn.GetLSFiller(1), scn.GetDSCard("emperor"), scn.GetDSCard("simAloo"), myn);
+        if (count == 3) {
+            scn.AttachCardsTo(myn, scn.GetDSCard("pike"));
+        }
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.SkipToPowerSegment();
+        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(2);
+        scn.PrepareDSDestiny(6);
+        assertEquals(count, scn.GetDSBattleDestinyCount());
+        scn.DSChooseYes();
+        for (int i = 0; i < count; i++) {
+            scn.PassDestinyDrawResponses();
+        }
+        scn.DSPass();
     }
 }

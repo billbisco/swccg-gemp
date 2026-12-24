@@ -58,7 +58,7 @@ public class Card1_242 extends AbstractLostInterrupt {
             action.setText("Make Jawas lost");
             // Choose target(s)
             action.appendTargeting(
-                    new ChooseCardOnTableEffect(action, playerId, "Choose location with Stormtroopers and opponent's Jawas", Filters.in(locations)) {
+                    new ChooseCardOnTableEffect(action, playerId, "Choose location with Stormtroopers and opponent's Jawas", Filters.in(validLocations)) {
                         @Override
                         protected void cardSelected(PhysicalCard location) {
                             action.appendTargeting(

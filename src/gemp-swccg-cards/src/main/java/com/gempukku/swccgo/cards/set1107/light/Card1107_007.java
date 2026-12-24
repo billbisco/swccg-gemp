@@ -18,9 +18,10 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
-import com.gempukku.swccgo.logic.modifiers.DestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmunityToAttritionChangeModifier;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -45,7 +46,7 @@ public class Card1107_007 extends AbstractCharacterDevice {
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
+        List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new DefinedByGameTextDeployCostModifier(self, 0));
         return modifiers;
     }
@@ -57,7 +58,7 @@ public class Card1107_007 extends AbstractCharacterDevice {
 
     @Override
     protected Filter getGameTextValidToUseDeviceFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.or(Filters.and(Filters.alien, Filters.not(Filters.hasArmor)), Filters.Rebel);
+        return Filters.or(Filters.alien, Filters.Rebel);
     }
 
     @Override
@@ -65,17 +66,23 @@ public class Card1107_007 extends AbstractCharacterDevice {
         Filter hasAttached = Filters.hasAttached(self);
         Filter opponentUnderworld = Filters.and(Filters.opponents(self), Filters.or(Filters.Black_Sun_agent, Filters.gangster, Filters.smuggler, Filters.spy, Filters.thief));
 
-        List<Modifier> modifiers = new LinkedList<Modifier>();
+        List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new KeywordModifier(self, hasAttached, Keyword.SPY));
         modifiers.add(new ResetArmorModifier(self, hasAttached, 4));
         modifiers.add(new ImmunityToAttritionChangeModifier(self, hasAttached, 2));
-        modifiers.add(new DestinyModifier(self, Filters.your(self), new OnTableCondition(self, opponentUnderworld), 1));
+        Condition underworldPresent = new OnTableCondition(self, opponentUnderworld);
+        Condition yourDrawWithUnderworldPresent = (gameState, modifiersQuerying) -> {
+            var draw = gameState.getTopDrawDestinyState();
+            return draw != null && self.getOwner().equals(draw.getDrawDestinyEffect().getPlayerDrawingDestiny())
+                    && underworldPresent.isFulfilled(gameState, modifiersQuerying);
+        };
+        modifiers.add(new DestinyWhenDrawnForDestinyModifier(self, Filters.any, yourDrawWithUnderworldPresent, 1));
         return modifiers;
     }
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
+        List<TopLevelGameTextAction> actions = new LinkedList<>();
         GameTextActionId gameTextActionId = GameTextActionId.OVS__MERCENARY_ARMOR__TAKE_UNDERCOVER;
 
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)

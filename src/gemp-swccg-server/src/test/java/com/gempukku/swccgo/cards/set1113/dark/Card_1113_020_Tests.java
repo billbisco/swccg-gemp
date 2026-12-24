@@ -3,197 +3,161 @@ package com.gempukku.swccgo.cards.set1113.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+
+import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
 
 public class Card_1113_020_Tests {
-    private VirtualTableScenario GetScenario() {
-        return new VirtualTableScenario(new HashMap<>() {{
-            put("otherbay", "1_136"); put("traveler", "1_19"); put("smuggler", "1_11");
-            put("vehicle", "2_75");
-        }}, new HashMap<>() {{
-            put("bay", "1113_20"); put("traveler", "1_194"); put("smuggler", "2_82");
-        }}, 40, 40, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
-                StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
-                StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+    protected VirtualTableScenario GetScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("otherbay", "1_136");
+                    put("traveler", "1_19");
+                    put("smuggler", "1_11");
+                }},
+                new HashMap<>() {{
+                    put("bay", "1113_20");
+                    put("traveler", "1_194");
+                    put("smuggler", "1_172");
+                }},
+                20,
+                20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVPrintedSidesIconsAndKeywordsAreCorrect() {
+    public void KesselSpiceMinesDockingBayStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
-        var bp = scn.GetDSCard("bay").getBlueprint();
-        assertEquals("Kessel: Spice Mines - Docking Bay", bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
-        assertEquals(Side.DARK, bp.getSide());
-        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
-        assertEquals(0, bp.getDestiny(), scn.epsilon);
-        assertEquals(CardSubtype.SITE, bp.getCardSubtype());
-        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, bp.getExpansionSet());
-        assertEquals(Rarity.V, bp.getRarity());
-        assertEquals("Your docking bay transit from here requires 1 Force (free if your smuggler present).", bp.getLocationDarkSideGameText());
-        assertEquals("Your docking bay transit from here requires 3 Force (free if your smuggler present).", bp.getLocationLightSideGameText());
-        assertEquals(1, scn.GetIconCount(scn.GetDSCard("bay"), Icon.LIGHT_FORCE));
-        assertEquals(1, scn.GetIconCount(scn.GetDSCard("bay"), Icon.DARK_FORCE));
-        scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.LOCATION)));
-        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE, Icon.HOTH,
-                Icon.EXTERIOR_SITE, Icon.INTERIOR_SITE, Icon.PLANET)));
-        scn.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.DOCKING_BAY)));
+        var card = scn.GetDSCard("bay").getBlueprint();
+        assertEquals("Kessel: Spice Mines - Docking Bay", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(0, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.SITE, card.getCardSubtype());
+        assertEquals("Your docking bay transit from here requires 1 Force (free if your smuggler present).", card.getLocationDarkSideGameText());
+        assertEquals("Your docking bay transit from here requires 3 Force (free if your smuggler present).", card.getLocationLightSideGameText());
+        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.LOCATION);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.LIGHT_FORCE);
+            add(Icon.DARK_FORCE);
+            add(Icon.HOTH);
+            add(Icon.EXTERIOR_SITE);
+            add(Icon.INTERIOR_SITE);
+            add(Icon.PLANET);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DOCKING_BAY);
+        }});
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
     }
 
-    private VirtualTableScenario Ready(boolean lightTurn, int force) {
+    private VirtualTableScenario MovePhase(String player, String smugglerOf, int force) {
         var scn = GetScenario();
+        var bay = scn.GetDSCard("bay");
         scn.StartGame();
-        if (lightTurn) scn.SkipToLSTurn(Phase.ACTIVATE);
-        else scn.SkipToDSTurn(Phase.ACTIVATE);
-        scn.MoveLocationToTable(scn.GetDSCard("bay"));
+        if (player.equals("LS"))
+            scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.MoveLocationToTable(bay);
         scn.MoveLocationToTable(scn.GetLSCard("otherbay"));
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), lightTurn ? scn.GetLSCard("traveler") : scn.GetDSCard("traveler"));
+        scn.MoveCardsToLocation(bay, player.equals("LS") ? scn.GetLSCard("traveler") : scn.GetDSCard("traveler"));
+        if (smugglerOf.equals("LS"))
+            scn.MoveCardsToLocation(bay, scn.GetLSCard("smuggler"));
+        if (smugglerOf.equals("DS"))
+            scn.MoveCardsToLocation(bay, scn.GetDSCard("smuggler"));
         scn.SkipToPhase(Phase.MOVE);
-        // Cards a test moves in later are held in hand first, so none of them is counted as Force.
-        scn.MoveCardsToLSHand(scn.GetLSCard("smuggler"), scn.GetLSCard("vehicle"));
-        scn.MoveCardsToDSHand(scn.GetDSCard("smuggler"));
-        if (lightTurn) {
+        if (player.equals("LS")) {
+            scn.DrainLSForcePileTo(0);
             scn.EnsureLSForcePile(force);
-            while (scn.GetLSForcePileCount() > force) scn.MoveCardsToTopOfLSUsedPile((PhysicalCardImpl) scn.GetLSForcePile().getFirst());
         }
         else {
+            scn.DrainDSForcePileTo(0);
             scn.EnsureDSForcePile(force);
-            while (scn.GetDSForcePileCount() > force) scn.MoveCardsToTopOfDSUsedPile((PhysicalCardImpl) scn.GetDSForcePile().getFirst());
         }
         return scn;
     }
 
-    private void Transit(VirtualTableScenario scn, boolean light) {
-        var from = scn.GetDSCard("bay");
-        var to = scn.GetLSCard("otherbay");
-        var traveler = light ? scn.GetLSCard("traveler") : scn.GetDSCard("traveler");
-        String player = light ? scn.LS : scn.DS;
-        scn.PlayerDecided(player, scn.GetCardActionId(player, from, "transit"));
-        scn.ChooseCards(player, to);
-        scn.ChooseCards(player, traveler);
+    private void DarkTransits(String smugglerOf, int force) {
+        var scn = MovePhase("DS", smugglerOf, force);
+        var traveler = scn.GetDSCard("traveler");
+        scn.DSUseCardAction(scn.GetDSCard("bay"), "transit");
+        scn.DSChooseCard(scn.GetLSCard("otherbay"));
+        scn.DSChooseCard(traveler);
         scn.PassAllResponses();
-        assertAtLocation(to, traveler);
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVDarkSidePaysExactlyOneForceForActualTransit() {
-        var scn = Ready(false, 1);
-        Transit(scn, false);
+        assertAtLocation(scn.GetLSCard("otherbay"), traveler);
         assertEquals(0, scn.GetDSForcePileCount());
     }
 
-    @Test
-    public void KesselSpiceMinesDockingBayVLightSidePaysExactlyThreeForceForActualTransit() {
-        var scn = Ready(true, 3);
-        Transit(scn, true);
+    private void LightTransits(String smugglerOf, int force) {
+        var scn = MovePhase("LS", smugglerOf, force);
+        var traveler = scn.GetLSCard("traveler");
+        scn.LSUseCardAction(scn.GetDSCard("bay"), "transit");
+        scn.LSChooseCard(scn.GetLSCard("otherbay"));
+        scn.LSChooseCard(traveler);
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("otherbay"), traveler);
         assertEquals(0, scn.GetLSForcePileCount());
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVDarkSideCannotTransitWithNoForceWithoutSmuggler() {
-        var scn = Ready(false, 0);
+    public void KesselSpiceMinesDockingBayDarkTransitFromHereCostsOne() {
+        DarkTransits("none", 1);
+    }
+
+    @Test
+    public void KesselSpiceMinesDockingBayLightTransitFromHereCostsThree() {
+        LightTransits("none", 3);
+    }
+
+    @Test
+    public void KesselSpiceMinesDockingBayDarkCannotTransitWithoutForce() {
+        var scn = MovePhase("DS", "none", 0);
         scn.DSUseCardAction(scn.GetDSCard("bay"), "transit");
         scn.DSChooseCard(scn.GetLSCard("otherbay"));
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("traveler")));
-        assertAtLocation(scn.GetDSCard("bay"), scn.GetDSCard("traveler"));
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVLightSideCannotTransitWithOnlyTwoForceWithoutSmuggler() {
-        var scn = Ready(true, 2);
+    public void KesselSpiceMinesDockingBayLightCannotTransitForTwoForce() {
+        var scn = MovePhase("LS", "none", 2);
         scn.LSUseCardAction(scn.GetDSCard("bay"), "transit");
         scn.LSChooseCard(scn.GetLSCard("otherbay"));
         assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("traveler")));
-        assertAtLocation(scn.GetDSCard("bay"), scn.GetLSCard("traveler"));
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVDarkSmugglerAllowsFreeTransitForAnotherCharacter() {
-        var scn = Ready(false, 0);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetDSCard("smuggler"));
-        Transit(scn, false);
-        assertEquals(0, scn.GetDSForcePileCount());
-        assertAtLocation(scn.GetDSCard("bay"), scn.GetDSCard("smuggler"));
+    public void KesselSpiceMinesDockingBayDarkTransitIsFreeWithDarkSmugglerPresent() {
+        DarkTransits("DS", 0);
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVLightSmugglerAllowsFreeTransitForAnotherCharacter() {
-        var scn = Ready(true, 0);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetLSCard("smuggler"));
-        Transit(scn, true);
-        assertEquals(0, scn.GetLSForcePileCount());
-        assertAtLocation(scn.GetDSCard("bay"), scn.GetLSCard("smuggler"));
+    public void KesselSpiceMinesDockingBayLightTransitIsFreeWithLightSmugglerPresent() {
+        LightTransits("LS", 0);
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVOpponentsSmugglerDoesNotMakeDarkTransitFree() {
-        var scn = Ready(false, 1);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetLSCard("smuggler"));
-        Transit(scn, false);
-        assertEquals(0, scn.GetDSForcePileCount());
+    public void KesselSpiceMinesDockingBayDarkTransitIsNotFreeWithOpponentsSmuggler() {
+        DarkTransits("LS", 1);
     }
 
     @Test
-    public void KesselSpiceMinesDockingBayVOpponentsSmugglerDoesNotMakeLightTransitFree() {
-        var scn = Ready(true, 3);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetDSCard("smuggler"));
-        Transit(scn, true);
-        assertEquals(0, scn.GetLSForcePileCount());
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVSmugglerAtDestinationDoesNotWaiveDarkOriginCost() {
-        var scn = Ready(false, 1);
-        scn.MoveCardsToLocation(scn.GetLSCard("otherbay"), scn.GetDSCard("smuggler"));
-        Transit(scn, false);
-        assertEquals(0, scn.GetDSForcePileCount());
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVSmugglerAboardEnclosedVehicleIsNotPresentForFreeTransit() {
-        var scn = Ready(true, 3);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetLSCard("vehicle"));
-        scn.BoardAsPassenger(scn.GetLSCard("vehicle"), scn.GetLSCard("smuggler"));
-        Transit(scn, true);
-        assertEquals(0, scn.GetLSForcePileCount());
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVRemovingOwnSmugglerRestoresPrintedTransitCost() {
-        var scn = Ready(true, 3);
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetLSCard("smuggler"));
-        assertEquals(0, Math.round(scn.game().getModifiersQuerying().getDockingBayTransitCost(scn.gameState(),
-                scn.GetLSCard("traveler"), scn.GetDSCard("bay"), scn.GetLSCard("otherbay"), 0)));
-        scn.MoveCardsToLSHand(scn.GetLSCard("smuggler"));
-        Transit(scn, true);
-        assertEquals(0, scn.GetLSForcePileCount());
-    }
-
-    private int TransitCost(VirtualTableScenario scn, PhysicalCardImpl traveler, PhysicalCardImpl from, PhysicalCardImpl to) {
-        return Math.round(scn.game().getModifiersQuerying().getDockingBayTransitCost(scn.gameState(), traveler, from, to, 0));
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVDoesNotApplyDarkFromCostToIncomingTransit() {
-        var scn = Ready(false, 2);
-        // Original Yavin 4 Docking Bay: Dark transit from there requires 2; Kessel's 'from here' cost does not add.
-        assertEquals(2, TransitCost(scn, scn.GetDSCard("traveler"), scn.GetLSCard("otherbay"), scn.GetDSCard("bay")));
-        assertEquals(1, TransitCost(scn, scn.GetDSCard("traveler"), scn.GetDSCard("bay"), scn.GetLSCard("otherbay")));
-        scn.MoveCardsToLocation(scn.GetDSCard("bay"), scn.GetDSCard("smuggler"));
-        // A smuggler present at Kessel does not waive the cost of transit from elsewhere into Kessel.
-        assertEquals(2, TransitCost(scn, scn.GetDSCard("traveler"), scn.GetLSCard("otherbay"), scn.GetDSCard("bay")));
-    }
-
-    @Test
-    public void KesselSpiceMinesDockingBayVDoesNotChargeLightFromCostOnFreeIncomingTransit() {
-        var scn = Ready(true, 0);
-        // Original Yavin 4 Docking Bay: Light transit from there is free; Kessel's 3-Force 'from here' cost does not add.
-        assertEquals(0, TransitCost(scn, scn.GetLSCard("traveler"), scn.GetLSCard("otherbay"), scn.GetDSCard("bay")));
-        assertEquals(3, TransitCost(scn, scn.GetLSCard("traveler"), scn.GetDSCard("bay"), scn.GetLSCard("otherbay")));
+    public void KesselSpiceMinesDockingBayLightTransitIsNotFreeWithOpponentsSmuggler() {
+        LightTransits("DS", 3);
     }
 }

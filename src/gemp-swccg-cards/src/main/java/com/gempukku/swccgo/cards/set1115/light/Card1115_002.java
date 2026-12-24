@@ -12,7 +12,6 @@ import com.gempukku.swccgo.common.ExpansionSet;
 public class Card1115_002 extends Card1250_079 {
     public Card1115_002() {
         super(ExpansionSet.VIRTUAL_ORIGINAL_SET_15);
-        setVirtualSuffix(true);
         setGameText("May add 3 pilots and 4 passengers. Permanent pilot provides ability of 2. Opponent must use +2 Force to initiate battle here. Once per game, may deploy a senator aboard from Reserve Deck; reshuffle. Has ship-docking capability.");
     }
 }

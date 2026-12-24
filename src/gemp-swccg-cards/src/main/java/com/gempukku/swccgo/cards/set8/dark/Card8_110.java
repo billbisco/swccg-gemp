@@ -31,7 +31,7 @@ public class Card8_110 extends AbstractImperial {
     public Card8_110() {
         super(Side.DARK, 3, 2, 2, 1, 3, "Navy Trooper Vesden", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.U);
         setLore("Counterintelligence agent assigned by ISB. Operates sensors designed to protect the control bunker from infiltration.");
-        setGameText("If present with a Scomp link when Never Tell Me The Odds just reached the top of your Reserve Deck, may 'shield' (add 3 to destiny number of) one of your characters at each location for remainder of turn.");
+        setGameText("If present with a Scomp link when Never Tell Me The Odds just reached top of your Reserve Deck, may 'shield' (add 3 to destiny number of) one of your characters at each location for remainder of turn.");
         addIcons(Icon.ENDOR, Icon.WARRIOR);
         addKeywords(Keyword.TROOPER);
     }

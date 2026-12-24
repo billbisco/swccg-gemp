@@ -190,6 +190,7 @@ class DeployCardsFromPileEffect extends AbstractSubActionEffect {
                             subAction.appendEffect(
                                     new ShufflePileEffect(subAction, subAction.getActionSource(), subAction.getPerformingPlayer(), subAction.getPerformingPlayer(), _cardPile, true));
                         }
+                        LegacySearchNotFound.searchFinished(game, subAction, _playerId, _cardPile, _playerId);
                     }
                 }
         );

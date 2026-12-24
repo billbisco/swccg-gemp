@@ -43,7 +43,7 @@ public class Card1109_022 extends AbstractNormalEffect {
         modifiers.add(new MayNotPlayModifier(self, Filters.It_Can_Wait));
         modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
-                new HalfPrintedDeployCostRoundedUpEvaluator()));
+                new HalfPrintedDeployCostRoundedUpEvaluator()).alsoWhenFreeByOwnGameText());
         modifiers.add(new MayNotBeCanceledModifier(self, self));
         return modifiers;
     }

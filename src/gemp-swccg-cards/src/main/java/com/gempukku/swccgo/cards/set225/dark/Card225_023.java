@@ -43,7 +43,7 @@ public class Card225_023 extends AbstractUsedInterrupt {
         super(Side.DARK, 5, "More! MORE!!!!", Uniqueness.UNIQUE, ExpansionSet.SET_25, Rarity.V);
         setLore("");
         setGameText("Fire an [Episode VII] blaster or [Episode VII] cannon into a battle at an adjacent site. OR If Kylo in battle, add 1 to a just drawn destiny. OR Once per game during battle, if you just fired an [Episode VII] weapon (except a lightsaber), it may fire again this battle.");
-        addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_24);
+        addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_25);
     }
 
     @Override

@@ -40,7 +40,7 @@ public class Card7_177 extends AbstractAlien {
     public Card7_177() {
         super(Side.DARK, 3, 1, 1, 1, 2, "Eriadu Operative", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.C);
         setLore("Used by Imperial officers as a contact between the Empire and local citizenry. Keep the Imperial bureaucracy informed on planetary issues.");
-        setGameText("While at a Eriadu site: adds 1 to your Force drains there, is power +1 (or +2 if your commander, general or moff is on Eriadu) and, once during each of your deploy phases, may deploy one site to Eriadu from Reserve Deck; reshuffle.");
+        setGameText("While at an Eriadu site, adds 1 to your Force drains there, is power +1 (or +2 if your commander, general or moff is on Eriadu) and, once during each of your deploy phases, may deploy one site to Eriadu from Reserve Deck; reshuffle.");
         addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addKeywords(Keyword.OPERATIVE);
         setMatchingSystem(Title.Eriadu);
