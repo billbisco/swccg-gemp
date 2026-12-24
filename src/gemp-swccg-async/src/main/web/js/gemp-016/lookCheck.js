@@ -101,11 +101,11 @@ LookCheckPanel.prototype.waitInEveryPhase = function () {
 /** Notes the answers given by hand, so the panel knows which step is next. */
 LookCheckPanel.prototype.listen = function () {
     var that = this;
-    this.send1 = this.ui.decisionFunction;
+    this.usualAnswer = this.ui.decisionFunction;
     this.ui.decisionFunction = function (decisionId, result) {
         if (that.ui.pendingDecisionId == null || String(decisionId) !== String(that.ui.pendingDecisionId))
             return;
-        var go = function () { that.send1.call(that.ui, decisionId, result); };
+        var go = function () { that.usualAnswer.call(that.ui, decisionId, result); };
         that.ask("POST", "/answering", { answer: String(result) }, go, go);
     };
     var last = null;
@@ -136,26 +136,23 @@ LookCheckPanel.prototype.playStep = function () {
     this.playing = true;
     this.doIt.attr("disabled", "disabled");
     this.message.text("Playing...");
-    this.playOn(this.step, 0);
+    this.playOn(this.step, 0, false);
 };
 
-LookCheckPanel.prototype.playOn = function (step, waited) {
+LookCheckPanel.prototype.playOn = function (step, waited, finishing) {
     var that = this;
     if (this.ui.pendingDecisionId == null || $("#main").queue().length > 0) {
         if (waited > 60000)
             return this.stopPlaying("The game is not asking you anything.");
-        setTimeout(function () { that.playOn(step, waited + 200); }, 200);
+        setTimeout(function () { that.playOn(step, waited + 200, finishing); }, 200);
         return;
     }
-    this.ask("POST", "/next", null, function (next) {
+    this.ask("POST", "/next", { finishing: finishing }, function (next) {
         if (next.decisionId == null)
             return that.stopPlaying(next.step > step ? "" : "This step has to be done by hand from here.", next.step);
         that.ui.cleanupDecision();
-        that.send1.call(that.ui, next.decisionId, next.answer);
-        if (next.step > step)
-            that.stopPlaying("", next.step);
-        else
-            setTimeout(function () { that.playOn(step, 0); }, 300);
+        that.usualAnswer.call(that.ui, next.decisionId, next.answer);
+        setTimeout(function () { that.playOn(step, 0, next.step > step); }, 300);
     }, function () { that.stopPlaying("The step could not be played."); });
 };
 

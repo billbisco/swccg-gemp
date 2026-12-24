@@ -111,7 +111,8 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
                     if (_games.check(gameId, name) == null)
                         throw new HttpProcessingException(404);
                     Map<String, Object> answer = new LinkedHashMap<>();
-                    LookTable.Reply reply = _games.next(gameId, name);
+                    LookTable.Reply reply = _games.next(gameId, name,
+                            Boolean.parseBoolean(getFormParameterSafely(form, "finishing")));
                     if (reply != null) {
                         answer.put("decisionId", reply.decisionId());
                         answer.put("answer", reply.answer());

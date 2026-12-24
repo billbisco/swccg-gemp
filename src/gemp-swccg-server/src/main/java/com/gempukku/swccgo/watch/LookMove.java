@@ -106,6 +106,12 @@ public final class LookMove {
                         || !asks(decision, question) ? null : String.valueOf(number), null, null);
     }
 
+    /** Passes once at "Choose ... action or Pass", which ends that side's turn to act in the phase. */
+    public static LookMove endPhase(Side side) {
+        return new LookMove(side, "pass the phase", (table, player, decision) ->
+                LookTable.isPhaseAction(decision) ? "" : null, null, null);
+    }
+
     /** Keeps passing until it is this phase of this side's turn. */
     public static LookMove passUntil(Side side, Side turnOf, Phase phase) {
         return new LookMove(side, "pass until " + turnOf + " " + phase, null, turnOf, phase);

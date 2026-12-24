@@ -204,6 +204,13 @@ public final class LookTable {
         }
     }
 
+    /** Leaves this many cards in a side's Reserve Deck; the others go out of play. */
+    public void reserve(Side side, int count) {
+        String player = _game.getPlayer(side);
+        while (gameState().getReserveDeck(player).size() > count)
+            put(gameState().getReserveDeck(player).getLast(), Zone.OUT_OF_PLAY);
+    }
+
     public void capture(String captive, String escort) {
         gameState().seizeCharacter(_game, card(captive), card(escort));
     }
@@ -353,15 +360,23 @@ public final class LookTable {
                 + (actions == null ? "" : " " + String.join(" | ", actions)));
     }
 
-    /** Passes responses until somebody is asked for a phase action. */
+    /** Passes until somebody has a real choice again: the next move, or any action to take. */
     private void settle() {
-        for (int i = 0; i < MOST_ANSWERS && !_game.isFinished(); i++) {
+        for (int i = 0; i < MOST_ANSWERS && !_game.isFinished() && !isSettled(decidingPlayer()); i++) {
             String player = decidingPlayer();
-            AwaitingDecision decision = _feedback.getAwaitingDecision(player);
-            if (isPhaseAction(decision) || !decision.getText().contains("responses"))
-                return;
-            answer(player, passAnswer(decision));
+            answer(player, passAnswer(_feedback.getAwaitingDecision(player)));
         }
+    }
+
+    /** True unless this player's pending decision only finishes what the last move began (responses, how much Force). */
+    public boolean isSettled(String player) {
+        AwaitingDecision decision = _feedback.getAwaitingDecision(player);
+        if (decision == null || decision.getText().endsWith("or Pass"))
+            return true;
+        for (LookMove move : _moves)
+            if (!_done.contains(move))
+                return _game.getSide(player) == move.side() && move.answer(this, player, decision) != null;
+        return false;
     }
 
     private String decidingPlayer() {
