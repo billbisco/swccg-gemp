@@ -257,7 +257,8 @@ public final class OpponentChoice {
             });
             return;
         }
-        if (byOpponent.size() > 1 && byOpponent.entrySet().stream().noneMatch(against -> OpponentInAction.isMeant(against.getValue(), against.getKey()))) {
+        if (byOpponent.size() > 1 && isAboutSideOfBattle(gameState, picked, byOpponent.keySet())
+                || byOpponent.size() > 1 && byOpponent.entrySet().stream().noneMatch(against -> OpponentInAction.isMeant(against.getValue(), against.getKey()))) {
             goOn.accept(picked);
             return;
         }
@@ -274,6 +275,13 @@ public final class OpponentChoice {
                         }
                     });
         }).nextStep();
+    }
+
+    /** Whether the action changes a value of the battle and these opponents fight on one side. A player outside the battle has to say which side. */
+    private static boolean isAboutSideOfBattle(GameState gameState, Action action, Collection<String> opponents) {
+        BattleSides sides = gameState.getBattleState() == null ? null : gameState.getBattleState().getSides();
+        return sides != null && action instanceof AbstractAction && ((AbstractAction) action).isAboutSideOfBattle()
+                && sides.sideOf(opponents.iterator().next()).containsAll(opponents);
     }
 
     /**

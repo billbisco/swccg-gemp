@@ -52,6 +52,7 @@ public class Card6_161 extends AbstractLostInterrupt {
                 && GameConditions.canCancelOpponentsPreviouslyDrawnBattleDestiny(game, playerId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Cancel battle destiny draws");
             // Allow response(s)
             action.allowResponses("Cancel all but two of opponent's battle destiny draws",

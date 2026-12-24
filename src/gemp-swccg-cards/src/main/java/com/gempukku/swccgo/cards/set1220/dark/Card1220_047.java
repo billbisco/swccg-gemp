@@ -58,6 +58,7 @@ public class Card1220_047 extends AbstractNormalEffect {
 
         if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Lose X Force to add attrition");
             action.appendCost(
                     new PlayoutDecisionEffect(action, playerId,

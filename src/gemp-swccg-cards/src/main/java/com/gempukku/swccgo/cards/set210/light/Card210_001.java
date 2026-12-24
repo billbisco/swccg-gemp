@@ -67,6 +67,7 @@ public class Card210_001 extends AbstractSite {
                 && GameConditions.isDuringBattleAt(game, Filters.not(self))
                 && GameConditions.canSpot(game, self, lukeAloneHere)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
+            action.setAboutSideOfBattle();
             action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Reduce opponent's total power by 2");
             // Update usage limit(s)

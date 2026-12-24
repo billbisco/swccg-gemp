@@ -12,6 +12,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -50,11 +51,13 @@ public class Card1230_046 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
         final String opponent = game.getOpponent(playerId);
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.site)
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.site)
                 && GameConditions.isDuringBattleAt(game, Filters.site)) {
             PhysicalCard battleLocation = game.getGameState().getBattleLocation();
-            float theirPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, opponent, false, false);
-            float yourPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, playerId, false, false);
+            // With more than two players: the power of the two sides of the battle
+            BattleSides sides = game.getGameState().getBattleState().getSides();
+            float theirPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, sides == null ? opponent : sides.getAttacker(), sides != null, false);
+            float yourPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, sides == null ? playerId : sides.getDefenders().get(0), sides != null, false);
             if (theirPower > yourPower) {
                 Filter relocatable = Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.vehicle), Filters.at(Filters.relatedLocationTo(self, Filters.sameCardId(battleLocation))),
                         Filters.canBeRelocatedToLocation(Filters.sameCardId(battleLocation), true, 0));

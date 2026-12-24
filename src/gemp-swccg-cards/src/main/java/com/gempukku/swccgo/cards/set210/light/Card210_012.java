@@ -67,6 +67,7 @@ public class Card210_012 extends AbstractAlien {
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setAboutSideOfBattle();
                 action.setText("Reduce opponent's attrition and total power");
                 // Perform result(s)
                 action.appendEffect(
