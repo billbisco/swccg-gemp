@@ -52,7 +52,7 @@ public final class BotIds {
         String base = baseIdForSkill(skill);
         String id = base;
         for (int number = 2; taken != null && taken.contains(id); number++)
-            id = base + " " + number;
+            id = Player.numberedBot(base, number);
         return id;
     }
 

@@ -28,8 +28,8 @@ Paths are under `src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/`.
 | Where | Assumes | What was done, or what to do |
 |---|---|---|
 | `game/SwccgGameMediator` `maybeLetAiPlay` | At most 50 bot answers in a row, each inside the one before; then the game stood still for good. A refused answer also stopped it for good | Done: a loop, the guard, safe answers |
-| `game/SwccgGameMediator` `isBotGame` | With one bot there is no clock, no timeout and no automatic cancel | Done: without a clock only while there is no more than one person. With several people the clocks run |
-| `game/SwccgGameMediator` `cancel`, `extendGameTimer`, `disableActionTimer` | One person's request cancels a game with a bot; a bot never agrees to a longer timer | Done: bots always agree, so every person has to |
+| `game/SwccgGameMediator` `isBotGame` | With one bot there is no clock, no timeout and no automatic cancel | Done on the hall's branch (`isUntimed`): without a clock only while there is no more than one person |
+| `game/SwccgGameMediator` `cancel`, `extendGameTimer`, `disableActionTimer` | One person's request cancels a game with a bot; a bot never agrees to a longer timer | Done on the hall's branch: bots always agree, so every person has to |
 | `hall/HallServer` `getAiPlayerIdForSkill` | One id for each skill | Done: `BotIds` |
 | `hall/HallServer` `createGame`, `putResumedGameInPlay`; `hall/PlayNowSaves` | One bot | Fine: these make only games for two. Big tables have their own way in |
 | `logic Player.isDefaultHallBot` | Three exact names | Done: numbered bots count too |
