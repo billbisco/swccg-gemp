@@ -186,8 +186,7 @@ public class Card_601_027_Tests {
                     put("vader", "1_168");
                     put("tie", "1_304");
                     put("devastator", "1_301");
-                    put("buzzard", "222_11");
-                    put("aplek", "222_2");
+                    put("maneuvers", "1_241");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -334,9 +333,7 @@ public class Card_601_027_Tests {
         scn.PassAllResponses();
         scn.LSPayRemainingForceLossFromReserveDeck();
         for (int i = 0; i < 40 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            if (scn.DSAnyDecisionsAvailable()) {
-                assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
-            }
+            assertFalse(scn.DSDecisionAvailable("About to modify power"));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
 
@@ -396,31 +393,26 @@ public class Card_601_027_Tests {
 
     @Test
     public void SonicBombardmentVMayNotCancelYourOwnAttempt() {
-        //test1: never offered while your own card adds to the starfighter's power
-        //test2: Night Buzzard's power is increased by the destiny number of the retrieved card
+        //test1: never offered while your own Interrupt adds to the starfighter's power
+        //test2: power is increased
         var scn = GetSpaceScenario();
         var sonic = scn.GetDSCard("sonic");
-        var buzzard = scn.GetDSCard("buzzard");
-        var system = scn.GetLSStartingLocation();
+        var custom = scn.GetDSCard("custom");
+        var maneuvers = scn.GetDSCard("maneuvers");
 
-        scn.StartGame();
-        scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.MoveCardsToDSHand(sonic);
-        scn.MoveCardsToLocation(system, scn.GetLSCard("xwing"), buzzard);
-        scn.BoardAsPilot(buzzard, scn.GetDSCard("aplek"), scn.GetDSCard("dengar"));
-        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("vader"));
-        scn.SkipToPhase(Phase.BATTLE);
-        scn.EnsureLSForcePile(5);
-        int power = scn.GetPower(buzzard);
-        scn.LSInitiateBattle(system);
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"));
+        scn.MoveCardsToDSHand(maneuvers);
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(custom);
+        scn.LSPass();
+        scn.DSPlayCard(maneuvers);
+        scn.DSChooseCard(custom);
         for (int i = 0; i < 40 && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
-            if (scn.DSAnyDecisionsAvailable()) {
-                assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power")); //test1
-            }
+            assertFalse(scn.DSDecisionAvailable("About to modify power")); //test1
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
 
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
-        assertEquals(power + 1, scn.GetPower(buzzard)); //test2
+        assertEquals(power + 1, scn.GetPower(custom)); //test2
     }
 }
