@@ -37,6 +37,7 @@ public class Card_1_057_Tests {
                     put("trooper2", "1_194"); // Stormtrooper
                     put("motti", "1_164"); // Admiral Motti
                     put("dining", "5_168"); // Cloud City: Dining Room
+                    put("jungle", "1_298"); // Yavin 4: Jungle
                     put("vader", "1_168"); // Darth Vader
                     put("boba", "105_4"); // Boba Fett
                 }},
@@ -198,6 +199,23 @@ public class Card_1_057_Tests {
         var scn = GetCapeOnLeia("trooper");
         scn.MoveCardsToLocation(scn.GetDSCard("dining"), scn.GetDSCard("vader"), scn.GetDSCard("trooper2"), scn.GetLSCard("luke"));
         StartBattleByOpponent(scn, scn.GetDSCard("dining"), 3, "BATTLE_INITIATED");
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
+    }
+
+    /** Advanced Rulebook, "move away": the action needs a related site on table to move to. */
+    @Test
+    public void ObiWansCapeMayNotBeUsedWithoutARelatedSiteOnTable() {
+        var scn = GetScenario();
+        var chamber = scn.GetDSCard("jungle");
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("leia"), scn.GetDSCard("motti"), scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(scn.GetLSCard("leia"), scn.GetLSCard("card"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(3);
+        scn.LSUseCardAction(chamber, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("card")));
     }
 }

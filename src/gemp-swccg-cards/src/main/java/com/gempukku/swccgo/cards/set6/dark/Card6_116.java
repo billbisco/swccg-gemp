@@ -62,7 +62,7 @@ public class Card6_116 extends AbstractAlien {
                 Filter filter = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityLessThan(numMusicians), Filters.present(self));
                 TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
                 if (GameConditions.canTarget(game, self, targetingReason, filter)
-                        && GameConditions.canSpot(game, self, Filters.adjacentSite(self))) {
+                        && GameConditions.canSpot(game, self, Filters.relatedSite(self))) {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                     action.setOpponentMeant(game.getOpponent(playerId));

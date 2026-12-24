@@ -11033,6 +11033,7 @@
       }
     ],
     "keywords": [
+      "GUARD",
       "LEADER"
     ],
     "hasVirtualSuffix": true
@@ -28142,6 +28143,7 @@
       }
     ],
     "keywords": [
+      "GUARD",
       "LEADER"
     ],
     "hasVirtualSuffix": true
@@ -53280,6 +53282,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GUARD"
     ],
     "modelTypes": [
       "BATTLE"

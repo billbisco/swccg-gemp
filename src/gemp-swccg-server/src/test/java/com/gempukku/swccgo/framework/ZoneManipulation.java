@@ -107,7 +107,12 @@ public interface ZoneManipulation extends TestBase{
      * @param cards The cards to move
      */
     default void MoveCardsToOpponentLocation(PhysicalCardImpl location, PhysicalCardImpl...cards) {
-        Arrays.stream(cards).forEach(card -> gameState().moveCardToLocation(card, location, false));
+        Arrays.stream(cards).forEach(card -> {
+            // A card still in a pile must be put into play first; only moving it would leave the pile without a top card
+            if (!card.getZone().isInPlay())
+                MoveCardsToLocation(location, card);
+            gameState().moveCardToLocation(card, location, false);
+        });
     }
 
     /**

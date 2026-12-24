@@ -77,7 +77,7 @@ public class Card1_057 extends AbstractNormalEffect {
         if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.wherePresent(self))
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, targetingReason, filter)
-                && GameConditions.canSpot(game, self, Filters.adjacentSite(self))) {
+                && GameConditions.canSpot(game, self, Filters.relatedSite(self))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setOpponentMeant(game.getOpponent(playerId));

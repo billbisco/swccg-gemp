@@ -183,8 +183,8 @@ public final class LookChecks {
                     table.force(DARK, 6);
                     table.skipTo(DARK, Phase.DEPLOY);
                 })
-                .step("Click Heart Of The Chasm in your hand and choose \"Rearrange interior Cloud City sites\".",
-                        use(DARK, "heart", "Rearrange interior Cloud City sites"))
+                .step("Click Heart Of The Chasm in your hand and choose \"Rearrange Cloud City sites\".",
+                        use(DARK, "heart", "Rearrange Cloud City sites"))
                 .step("Choose the new order from left to right: Carbonite Chamber, Lower Corridor, Dining Room, Chasm Walkway.",
                         pick(DARK, "Choose sites in order", "chamber"),
                         pick(DARK, "Choose next site", "corridor"),
@@ -529,8 +529,8 @@ public final class LookChecks {
                         pick(LIGHT, "Choose", "chamber"),
                         pick(LIGHT, "Choose", "dining"),
                         passUntil(DARK, DARK, Phase.DEPLOY))
-                .step("Click Heart Of The Chasm in your hand, choose \"Rearrange interior Cloud City sites\", then choose the order Lower Corridor, Dining Room, Carbonite Chamber, Chasm Walkway.",
-                        use(DARK, "heart", "Rearrange interior Cloud City sites"),
+                .step("Click Heart Of The Chasm in your hand, choose \"Rearrange Cloud City sites\", then choose the order Lower Corridor, Dining Room, Carbonite Chamber, Chasm Walkway.",
+                        use(DARK, "heart", "Rearrange Cloud City sites"),
                         pick(DARK, "Choose sites in order", "corridor"),
                         pick(DARK, "Choose next site", "dining"),
                         pick(DARK, "Choose next site", "chamber"))
