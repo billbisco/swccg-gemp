@@ -2988,6 +2988,13 @@ public class HallServer extends AbstractServer {
                     : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.DEFAULT);
             seats.setTrueOutOfPlay("everyone".equals(gameSetup.get(GameOptions.TRUE_OUT_OF_PLAY, optionFormat)));
             seats.setInsertCardFromEachPlayer("eachPlayer".equals(gameSetup.get(GameOptions.INSERT_CARDS, optionFormat)));
+            seats.setSideCardForEachOpponent("eachOpponent".equals(gameSetup.get(GameOptions.SIDE_CARDS, optionFormat)));
+            seats.setEveryTurnCounted("everyTurn".equals(gameSetup.get(GameOptions.EVERY_TURN_LOSSES, optionFormat)));
+            seats.setForceEachOpponentsTurn("eachTurn".equals(gameSetup.get(GameOptions.OPPONENTS_TURN_FORCE, optionFormat)));
+            String uniqueCards = gameSetup.get(GameOptions.UNIQUE_CARDS, optionFormat);
+            seats.setUniqueCards("perTeam".equals(uniqueCards) ? SeatsInPlay.UniqueCards.PER_TEAM
+                    : "oneForAll".equals(uniqueCards) ? SeatsInPlay.UniqueCards.ONE_FOR_ALL
+                    : "unlimited".equals(uniqueCards) ? SeatsInPlay.UniqueCards.UNLIMITED : SeatsInPlay.UniqueCards.PER_PLAYER);
             String podraces = gameSetup.get(GameOptions.PODRACES, optionFormat);
             seats.setPodraces("unlimited".equals(podraces) ? SeatsInPlay.Podraces.UNLIMITED
                     : "perPlayer".equals(podraces) ? SeatsInPlay.Podraces.ONE_PER_PLAYER : SeatsInPlay.Podraces.ONE_PER_GAME);

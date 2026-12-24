@@ -2935,8 +2935,9 @@ var GempSwccgHallUI = Class.extend({
             if (rows[id] != null) {
                 var option = BigGames.OPTIONS[id];
                 if (this.playersRuleGroups[option.group] == null)
-                    this.playersRuleGroups[option.group] = $("<fieldset class='players-rule-group'></fieldset>")
-                        .append($("<legend></legend>").text(option.group)).appendTo(this.playersRules);
+                    this.playersRuleGroups[option.group] = (option.group === "Cards" // the long one starts folded
+                        ? $("<details class='players-rule-group'></details>").append($("<summary></summary>").text(option.group))
+                        : $("<fieldset class='players-rule-group'></fieldset>").append($("<legend></legend>").text(option.group))).appendTo(this.playersRules);
                 rows[id].row.find(".play-form-label").text(option.label);
                 this.playersRuleGroups[option.group].append(rows[id].row);
             }
@@ -2957,18 +2958,27 @@ var GempSwccgHallUI = Class.extend({
             this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
         var more = this.isMoreThanTwo();
         var show = /^[2-9]v/.test(form.value("players")); // 2v2, 3v3, 2v2v2
-        var used = {}, changed = 0;
+        var used = {}, changed = 0, changedIn = {};
         for (var id in BigGames.OPTIONS)
             if (form.rows[id] != null) {
                 var fits = BigGames.OPTIONS[id].teams ? show : more;
                 form.rows[id].row.toggle(fits);
                 form.rows[id].input.prop("disabled", !fits);
+                var teamChoice = BigGames.OPTIONS[id].teamChoice;
+                if (teamChoice) {
+                    if (!show && form.value(id) === teamChoice)
+                        form.rows[id].input.val("");
+                    form.rows[id].input.find("option").filter(function () { return this.value === teamChoice; }).prop({hidden: !show, disabled: !show});
+                }
                 used[BigGames.OPTIONS[id].group] = used[BigGames.OPTIONS[id].group] || fits;
-                if (fits && form.value(id) !== "")
+                if (fits && form.value(id) !== "") {
                     changed++;
+                    changedIn[BigGames.OPTIONS[id].group] = (changedIn[BigGames.OPTIONS[id].group] || 0) + 1;
+                }
             }
         for (var group in this.playersRuleGroups || {})
-            this.playersRuleGroups[group].toggle(!!used[group]);
+            this.playersRuleGroups[group].toggle(!!used[group])
+                .children("summary").text(group + " (" + (changedIn[group] ? changedIn[group] + " changed" : "optional") + ")");
         if (this.playersRules != null)
             this.playersRules.children("summary").text("Rules for big games (" + (changed ? changed + " changed" : "optional") + ")");
         if (this.playersHelp != null)
