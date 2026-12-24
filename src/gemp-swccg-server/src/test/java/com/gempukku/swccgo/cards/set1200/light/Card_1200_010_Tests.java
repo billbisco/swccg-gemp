@@ -13,6 +13,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -35,6 +36,8 @@ public class Card_1200_010_Tests {
                     put("trooper", "1_194");
                     put("vader", "1_168");
                     put("praji", "1_167");
+                    put("pellaeon", "10_33");
+                    put("thrawn", "10_40");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -197,5 +200,24 @@ public class Card_1200_010_Tests {
 
         // Deploying for free: half of printed cost 2 (rounded up) = 1, and the "for 0 Force" clause does not stack
         darkDeploysPrajiUsing(scn, 1);
+    }
+
+    @Test
+    public void TheProfessorVRequiresHalfPrintedCostRoundedUpWhenCharacterDeploysFreeByItsOwnGameText() {
+        var scn = GetScenario();
+        var pellaeon = scn.GetDSCard("pellaeon");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("professor"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("thrawn"));
+        scn.MoveCardsToDSHand(pellaeon);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCard(pellaeon);
+        scn.DSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, pellaeon);
+        // printed deploy cost 3
+        assertEquals(force - 2, scn.GetDSForcePileCount());
     }
 }

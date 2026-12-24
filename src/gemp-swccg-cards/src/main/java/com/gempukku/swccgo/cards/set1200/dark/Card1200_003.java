@@ -12,7 +12,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.evaluators.BaseEvaluator;
-import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier;
+import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardForFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -38,7 +38,7 @@ public class Card1200_003 extends AbstractDefensiveShield {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotPlayModifier(self, Filters.Id_Just_As_Soon_Kiss_A_Wookiee));
-        modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
+        modifiers.add(new ExtraForceCostToDeployCardForFreeModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
                 new HalfPrintedDeployCostRoundedUpEvaluator()));
         modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self,

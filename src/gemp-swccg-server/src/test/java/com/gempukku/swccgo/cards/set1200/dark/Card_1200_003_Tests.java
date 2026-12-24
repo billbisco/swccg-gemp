@@ -13,6 +13,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ public class Card_1200_003_Tests {
                     put("luke", "1_19");
                     put("kal", "1_15");
                     put("biggs", "1_3");
+                    put("vapor", "6_2");
                 }},
                 new HashMap<>() {{
                     put("detention", "1200_3");
@@ -204,5 +206,24 @@ public class Card_1200_003_Tests {
 
         // Deploying for free: half of printed cost 2 (rounded up) = 1, and the "for 0 Force" clause does not stack
         lightDeploysBiggsUsing(scn, 1);
+    }
+
+    @Test
+    public void ImperialDetentionRequiresHalfPrintedCostWhenCharacterDeploysFreeByItsOwnGameText() {
+        var scn = GetScenario();
+        var vapor = scn.GetLSCard("vapor");
+        // Tatooine: Marketplace
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("detention"));
+        scn.MoveCardsToLSHand(vapor);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(vapor);
+        scn.LSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, vapor);
+        // printed deploy cost 2
+        assertEquals(force - 1, scn.GetLSForcePileCount());
     }
 }

@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1111.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
+import com.gempukku.swccgo.cards.evaluators.OneIfDeploysForZeroForceEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -13,7 +14,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.evaluators.BaseEvaluator;
-import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier;
+import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardForFreeModifier;
+import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToDeployCardToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -40,9 +42,13 @@ public class Card1111_028 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayNotPlayModifier(self, Filters.Id_Just_As_Soon_Kiss_A_Wookiee));
-        modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
+        modifiers.add(new ExtraForceCostToDeployCardForFreeModifier(self,
                 Filters.and(Filters.opponents(self), Filters.character),
                 new HalfPrintedDeployCostRoundedUpEvaluator()));
+        // "(or 0 Force)"
+        modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self,
+                Filters.and(Filters.opponents(self), Filters.character),
+                new HalfPrintedDeployCostIfDeploysForZeroForceEvaluator()));
         return modifiers;
     }
 
@@ -54,6 +60,14 @@ public class Card1111_028 extends AbstractNormalEffect {
                 printed = 0;
             }
             return (float) Math.ceil(printed / 2.0f);
+        }
+    }
+
+    private static class HalfPrintedDeployCostIfDeploysForZeroForceEvaluator extends OneIfDeploysForZeroForceEvaluator {
+        @Override
+        public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected, PhysicalCard target) {
+            return super.evaluateExpression(gameState, modifiersQuerying, cardAffected, target)
+                    * new HalfPrintedDeployCostRoundedUpEvaluator().evaluateExpression(gameState, modifiersQuerying, cardAffected);
         }
     }
 }
