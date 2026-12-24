@@ -91,6 +91,8 @@ public class Card_2220_145_Tests {
                     put("rifle", "1_312");
                     put("trooper", "1_194");
                     put("corridor", "1_284");
+                    put("easy", "5_112");
+                    put("chamber", "5_166");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -339,5 +341,40 @@ public class Card_2220_145_Tests {
         assertEquals(LocalDate.of(2009, 12, 7), version.printedOn());
         assertEquals(LocalDate.of(2012, 7, 21), version.supersededOn());
         assertEquals(GameUtils.getFullName(current), GameUtils.getFullName(card));
+    }
+
+    @Test
+    public void ImpressiveMostImpressiveCancelsAllTooEasyAsItIsPlayed() {
+        var scn = GetCancelScenario();
+        var easy = scn.GetDSCard("easy");
+        var impressive = scn.GetLSCard("impressive");
+        var biggs = scn.GetLSCard("biggs");
+        var vader = scn.GetDSCard("vader");
+        var chamber = scn.GetDSCard("chamber");
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, vader, biggs);
+        scn.AttachCardsTo(vader, scn.GetDSCard("lightsaber"));
+        scn.MoveCardsToDSHand(easy);
+        scn.MoveCardsToLSHand(impressive);
+        scn.EnsureDSForcePile(6);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(chamber);
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(6);
+        scn.PrepareDSDestiny(6);
+        scn.DSUseCardAction(scn.GetDSCard("lightsaber"), "Fire");
+        scn.DSChooseCard(biggs);
+        scn.PassResponses("Fire ");
+        scn.PassDestinyDrawResponses();
+        scn.PassDestinyDrawResponses();
+        scn.LSPass();
+        scn.DSPlayCard(easy);
+        scn.DSChooseCard(biggs);
+        scn.LSPlayCard(impressive);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, easy);
+        assertInZone(Zone.LOST_PILE, impressive);
+        assertFalse(biggs.isCaptive());
     }
 }
