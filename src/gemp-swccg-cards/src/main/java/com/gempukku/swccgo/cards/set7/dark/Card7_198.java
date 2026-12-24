@@ -60,7 +60,7 @@ public class Card7_198 extends AbstractAlien {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter filter = Filters.and(Filters.opponents(self), Filters.non_droid_character, Filters.presentInBattle);
+        Filter filter = Filters.and(Filters.non_droid_character, Filters.presentInBattle);
 
         // Check condition(s)
         if (GameConditions.isInBattle(game, self)
