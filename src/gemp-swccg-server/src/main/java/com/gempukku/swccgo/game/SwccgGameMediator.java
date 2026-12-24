@@ -1742,7 +1742,7 @@ public class SwccgGameMediator {
             if (bot != null)
                 botAnswers(bot);
             letBotsAnswer();
-        } catch (RuntimeException | StackOverflowError e) {
+        } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
             LOG.error("Error processing a bot's decision in game " + _gameId, e);
             _swccgoGame.abortGame();
         } finally {
