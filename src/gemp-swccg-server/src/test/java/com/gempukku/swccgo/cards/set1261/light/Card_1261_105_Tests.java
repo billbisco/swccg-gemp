@@ -36,7 +36,7 @@ public class Card_1261_105_Tests {
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_6_1, b.getExpansionSet()); assertEquals(Rarity.V, b.getRarity());
         assertEquals(CardSubtype.USED, b.getCardSubtype());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.INTERRUPT)));
-        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.INTERRUPT, Icon.SPECIAL_EDITION, Icon.EPISODE_I, Icon.LEGACY_BLOCK_6)));
+        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.INTERRUPT, Icon.CORUSCANT, Icon.EPISODE_I, Icon.LEGACY_BLOCK_6)));
         scn.BlueprintKeywordCheck(b, new ArrayList<>());
     }
 
