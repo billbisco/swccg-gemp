@@ -65,7 +65,9 @@ public class Card_209_018_Tests {
             add(Icon.EFFECT);
             add(Icon.VIRTUAL_SET_9);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
+        }});
     }
 
     private VirtualTableScenario Start() {

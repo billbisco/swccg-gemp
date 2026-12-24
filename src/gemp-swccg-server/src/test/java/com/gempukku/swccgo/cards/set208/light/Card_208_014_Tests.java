@@ -48,6 +48,7 @@ public class Card_208_014_Tests {
          * Uniqueness: UNIQUE
          * Destiny: 2
          * Icons: Effect, Virtual Set 8
+         * Keywords: Deploys On Site
          * Set: Virtual Set 8
          * Lore: The turning of Vader and the loss of Palpatine was the beginning of a new era for the entire galaxy.
          */
@@ -69,7 +70,9 @@ public class Card_208_014_Tests {
             add(Icon.EFFECT);
             add(Icon.VIRTUAL_SET_8);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_SITE);
+        }});
     }
 
     private VirtualTableScenario Start() {

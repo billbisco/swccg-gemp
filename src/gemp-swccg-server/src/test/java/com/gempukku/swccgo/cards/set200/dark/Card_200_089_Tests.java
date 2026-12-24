@@ -125,11 +125,9 @@ public class Card_200_089_Tests {
     public void RticHweeiAtTatooineBattlegroundUsesOneForceInOpponentsForcePileDuringOpponentsTurn() {
         var scn = LightTurn(true, 2);
         scn.DSPlayCard(scn.GetDSCard("barrier"), "battling");
-        for (int i = 0; i < 20 && !scn.AwaitingDSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("han"))) scn.DSChooseCard(scn.GetLSCard("han"));
-            else if (Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("jawa"), "opponent's Force Pile")) scn.DSUseCardAction(scn.GetDSCard("jawa"), "opponent's Force Pile");
-            else Step(scn);
-        }
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("jawa"), "opponent's Force Pile");
+        scn.DSUseCardAction(scn.GetDSCard("jawa"), "opponent's Force Pile");
+        scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, scn.GetDSCard("barrier"));
         assertEquals(1, scn.GetLSForcePileCount());
     }
@@ -181,5 +179,12 @@ public class Card_200_089_Tests {
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    private void PassUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 40 && !Offered(scn, player, card, text); i++) {
+            Step(scn);
+        }
+        assertTrue(Offered(scn, player, card, text));
     }
 }

@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -44,6 +45,7 @@ public class Card208_014 extends AbstractNormalEffect {
         setLore("The turning of Vader and the loss of Palpatine was the beginning of a new era for the entire galaxy.");
         setGameText("Deploy on a site. While at a battleground, adds one [Dark Force] icon and one [Light Force] icon here. Once per turn, if a player just Force drained at a site with total ability > 5, relocate this Effect to that site. Once per game, may retrieve a card with 'Anakin' in title into hand. [Immune to Alter]");
         addIcons(Icon.VIRTUAL_SET_8);
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addImmuneToCardTitle(Title.Alter);
     }
 

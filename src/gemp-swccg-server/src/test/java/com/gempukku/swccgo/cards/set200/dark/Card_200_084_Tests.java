@@ -146,10 +146,7 @@ public class Card_200_084_Tests {
                 assertTrue(DSMayChoose(scn, "scum"));
                 assertTrue(DSOnlySees(scn, "other"));
                 scn.DSChooseCard(scn.GetDSCard("scum"));
-                while (!scn.GetDSCard("scum").getZone().isInPlay()) {
-                    if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("chamber"))) scn.DSChooseCard(scn.GetDSCard("chamber"));
-                    else Step(scn);
-                }
+                scn.PassAllResponses();
                 assertTrue(scn.GetDSCard("scum").getZone().isInPlay());
             }
         }

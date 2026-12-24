@@ -158,10 +158,7 @@ public class Card_601_243_Tests {
         PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("down"), "Activate 2 Force");
         int pile = scn.GetLSForcePileCount();
         scn.LSPlayCard(scn.GetLSCard("down"), "Activate 2 Force");
-        for (int i = 0; i < 6 && scn.GetLSForcePileCount() < pile + 2; i++) {
-            if (scn.LSDecisionAvailable("activate")) scn.LSDecided(2);
-            else Step(scn);
-        }
+        for (int i = 0; i < 6 && scn.GetLSForcePileCount() < pile + 2; i++) Step(scn);
         assertEquals(pile + 2, scn.GetLSForcePileCount());
     }
 

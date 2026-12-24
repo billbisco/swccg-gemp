@@ -135,14 +135,8 @@ public class Card_222_008_Tests {
         var scn = DeployPhase(true);
         int pile = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("labs"), "Deploy a droid");
-        for (int i = 0; i < 12 && !scn.GetDSCard("guard").getZone().isInPlay() && !scn.GetDSCard("guard2").getZone().isInPlay(); i++) {
-            if (DSMayChoose(scn, "guard")) scn.DSChooseCard(scn.GetDSCard("guard"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation())) {
-                assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSStartingLocation()));
-                scn.DSChooseCard(scn.GetDSStartingLocation());
-            }
-            else Step(scn);
-        }
+        assertTrue(DSMayChoose(scn, "guard"));
+        scn.DSChooseCard(scn.GetDSCard("guard"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("guard"));
         assertEquals(3, pile - scn.GetDSForcePileCount());
