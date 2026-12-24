@@ -84,10 +84,10 @@ Bots have no delay built in; they answer in well under a millisecond and take tu
 - What is left is people thinking, and in ffa8 about 7 s a round of engine work on the test machine. More than half of that is the status bar (`GameStats` for every seat after every answer). It could wait until a person is asked something.
 - A pause now tells the others that a player had something to choose. With two seats nothing changed: the page still hides that by waiting.
 - `stopAtEveryPhase()` switches the passing off for the look checks.
-- A bot no longer uses a card's search again in the same game when it found nothing. **This also changes what bots do in games for two**: 35 of 50 test games went differently. Without this one rule all 50 were the same as before.
+- A bot no longer uses a card's search again in the same game when it found nothing. **This also changes what bots do in games for two**: 39 of 50 test games went differently. Without this one rule all 50 were the same as before.
 
 ## What a game costs
-With at most 20 kept states for a revert (24 December 2026), one core of the test machine, only bots, 60-card decks unless it says otherwise. 99 whole games, all played to the end without an exception or a refused answer.
+With at most 20 kept states for a revert (24 December 2026), one core of the test machine, only bots, 60-card decks unless it says otherwise. 99 whole games, all played to the end without an exception or a refused answer. Memory was measured in 41 games of the same kinds, not in every one of these.
 
 | Game | Games | Decisions | Processor time for a round | Memory at the end |
 |---|---|---|---|---|
@@ -100,4 +100,4 @@ With at most 20 kept states for a revert (24 December 2026), one core of the tes
 
 - **Recommended: `multiplayer.maxSeats` of 32** (four games for eight, or eight for four) instead of 8. That is at most about 90 MB, and with people at the tables about a quarter of one core. 64 would still fit in memory (about 175 MB) and take about half a core here; go there after the "Pace of game" lines show how fast the real server is.
 - A game with only bots keeps a bot thread busy without a pause. Allow one at a time.
-- One ffa6 game took 27 s a round (seed 101): several copies of Kiffex are in play, and its power condition asks who occupies the system, which asks for the modifiers of every ship there, which asks the other Kiffex cards. See `OccupiesWithCondition`.
+- One ffa6 game took 27 s a round (seed 101). Most likely several copies of Kiffex are in play (read from samples of the running code, not checked in the game): its condition asks who occupies the system, which asks for the modifiers of every ship there, which asks the other Kiffex cards. See `OccupiesWithCondition`.
