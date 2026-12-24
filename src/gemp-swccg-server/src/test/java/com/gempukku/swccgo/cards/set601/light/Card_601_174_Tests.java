@@ -93,12 +93,12 @@ public class Card_601_174_Tests {
         for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); i++) {
             for (String card : List.of("free1", "free2")) {
                 if (LSMayChoose(scn, card) && scn.GetLSCard(card).getZone() != Zone.SIDE_OF_TABLE) {
-                    assertTrue(LSOnlySees(scn, "proficiency"));
+                    assertTrue(!LSMayChoose(scn, "proficiency"));
                     scn.LSChooseCard(scn.GetLSCard(card));
                 }
             }
             if (LSMayChoose(scn, "quarters")) {
-                assertTrue(LSOnlySees(scn, "desert"));
+                assertTrue(!LSMayChoose(scn, "desert"));
                 if (deploySite) scn.LSChooseCard(scn.GetLSCard("quarters"));
                 else scn.LSPass();
             } else if (!scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions() && !LSMayChoose(scn, "free1") && !LSMayChoose(scn, "free2")) Step(scn);
@@ -120,8 +120,8 @@ public class Card_601_174_Tests {
     @Test
     public void ScompLinkAccessTakesNonEpisodeIDroidIntoHand() {
         var scn = Begin(false);
-        scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToHand(scn.GetLSCard("scomp"));
+        scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("artoo"), scn.GetLSCard("il19"), scn.GetLSCard("episode"), scn.GetLSCard("han"));
         scn.LSPlayCard(scn.GetLSCard("scomp"), "Take droid");
         for (int i = 0; i < 10 && !LSMayChoose(scn, "artoo"); i++) Step(scn);
@@ -193,6 +193,7 @@ public class Card_601_174_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
+        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();

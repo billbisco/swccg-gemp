@@ -147,6 +147,72 @@ public class Card_217_049_Tests {
         assertFalse(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("destiny"), "react", scn::AwaitingLSWeaponsSegmentActions));
     }
 
+    private static final StartingSetup LEGEND = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>() {{
+                put("objective", "211_36"); // The Galaxy May Need A Legend
+                put("saddle", "210_1"); // Ahch-To: Saddle
+                put("niima", "204_27"); // Jakku: Niima Outpost Shipyard
+            }};
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+            scn.LSChooseCard(scn.GetLSCard("niima"));
+        }
+    };
+
+    private static final StartingSetup DESTINY = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>();
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+            scn.LSChooseCard(scn.GetLSCard("destiny"));
+        }
+    };
+
+    @Test
+    public void TheDestinyOfAJediStartingDeploysBeWithMeAndUpToTwoFreeEffectsAlwaysImmuneToAlter() {
+        //test1: only an Effect that is always immune to Alter; test2: Be With Me and the chosen Effects; test3: Interrupt lost
+        for (int effects : new int[]{2, 1}) {
+            var scn = new VirtualTableScenario(
+                    new HashMap<>() {{
+                        put("destiny", "217_49");
+                        put("bewithme", "217_29"); // Be With Me
+                        put("tuanul", "204_31"); // Jakku: Tuanul Village
+                        put("free1", "200_43");
+                        put("free2", "200_42");
+                        put("klorslug", "1_53"); // K'lor'slug (not immune to Alter)
+                    }},
+                    new HashMap<>(),
+                    30, 30, LEGEND, StartingSetup.DefaultDSGroundLocation,
+                    DESTINY, StartingSetup.NoDSStartingInterrupts,
+                    StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+            scn.StartGame();
+            for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); i++) {
+                assertTrue(!LSMayChoose(scn, "klorslug")); //test1
+                if (LSMayChoose(scn, "free1")) {
+                    if (effects == 2 && Integer.parseInt(scn.GetADParam(VirtualTableScenario.LS, "max")[0]) > 1) scn.LSChooseCards(scn.GetLSCard("free1"), scn.GetLSCard("free2"));
+                    else scn.LSChooseCard(scn.GetLSCard("free1"));
+                } else if (LSMayChoose(scn, "free2")) {
+                    if (effects == 2) scn.LSChooseCard(scn.GetLSCard("free2"));
+                    else scn.LSPass();
+                } else Step(scn);
+            }
+            assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("bewithme"), scn.GetLSCard("free1")); //test2
+            assertEquals(effects == 2, scn.GetLSCard("free2").getZone() == Zone.SIDE_OF_TABLE);
+            assertInZone(Zone.LOST_PILE, scn.GetLSCard("destiny")); //test3
+        }
+    }
+
+    private boolean LSMayChoose(VirtualTableScenario scn, String card) {
+        return mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard(card));
+    }
+
     private boolean OfferedUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text, BooleanSupplier end) {
         for (int i = 0; i < 100 && !end.getAsBoolean(); i++) {
             if (Offered(scn, player, card, text)) return true;
