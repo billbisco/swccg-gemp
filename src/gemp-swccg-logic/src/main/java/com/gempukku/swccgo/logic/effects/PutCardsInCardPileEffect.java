@@ -11,13 +11,15 @@ import com.gempukku.swccgo.logic.timing.Action;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * An effect that has the player's choose the order in which cards are placed in the specified card pile.
  */
 class PutCardsInCardPileEffect extends AbstractSubActionEffect {
-    private Collection<PhysicalCard> _remainingLightCards = new ArrayList<PhysicalCard>();
-    private Collection<PhysicalCard> _remainingDarkCards = new ArrayList<PhysicalCard>();
+    private Map<String, Collection<PhysicalCard>> _remainingCardsOfPlayer = new HashMap<String, Collection<PhysicalCard>>();
     private Zone _cardPile;
     private String _playerToChooseOrder;
     private boolean _toBottomOfPile;
@@ -69,10 +71,7 @@ class PutCardsInCardPileEffect extends AbstractSubActionEffect {
     public PutCardsInCardPileEffect(Action action, SwccgGame game, Collection<PhysicalCard> cards, Zone cardPile, String playerToChooseOrder, boolean toBottomOfPile) {
         super(action);
         for (PhysicalCard card : cards) {
-            if (card.getOwner().equals(game.getDarkPlayer()))
-                _remainingDarkCards.add(card);
-            else
-                _remainingLightCards.add(card);
+            _remainingCardsOfPlayer.computeIfAbsent(card.getOwner(), owner -> new ArrayList<PhysicalCard>()).add(card);
         }
         _cardPile = cardPile;
         _playerToChooseOrder = playerToChooseOrder;
@@ -91,10 +90,7 @@ class PutCardsInCardPileEffect extends AbstractSubActionEffect {
     public PutCardsInCardPileEffect(Action action, SwccgGame game, Collection<PhysicalCard> cards, Zone cardPile, String playerToChooseOrder, boolean toBottomOfPile, boolean lostCardsDoNotCountAsJustLost) {
         super(action);
         for (PhysicalCard card : cards) {
-            if (card.getOwner().equals(game.getDarkPlayer()))
-                _remainingDarkCards.add(card);
-            else
-                _remainingLightCards.add(card);
+            _remainingCardsOfPlayer.computeIfAbsent(card.getOwner(), owner -> new ArrayList<PhysicalCard>()).add(card);
         }
         _cardPile = cardPile;
         _playerToChooseOrder = playerToChooseOrder;
@@ -110,17 +106,16 @@ class PutCardsInCardPileEffect extends AbstractSubActionEffect {
     protected SubAction getSubAction(SwccgGame game) {
 
         SubAction subAction = new SubAction(_action);
-        if (game.getGameState().getCurrentPlayerId().equals(game.getDarkPlayer()))
-            if (!_remainingDarkCards.isEmpty())
+        // The player whose turn it is first, then the others in turn order
+        List<String> players = game.getGameState().getSeatedPlayers();
+        int current = players.indexOf(game.getGameState().getCurrentPlayerId());
+        for (int i = 0; i < players.size(); i++) {
+            String player = players.get((current + i) % players.size());
+            Collection<PhysicalCard> cards = _remainingCardsOfPlayer.get(player);
+            if (cards != null)
                 subAction.appendEffect(
-                        new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : game.getDarkPlayer(), _remainingDarkCards));
-        if (!_remainingLightCards.isEmpty())
-            subAction.appendEffect(
-                    new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : game.getLightPlayer(), _remainingLightCards));
-        if (!game.getGameState().getCurrentPlayerId().equals(game.getDarkPlayer()))
-            if (!_remainingDarkCards.isEmpty())
-                subAction.appendEffect(
-                        new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : game.getDarkPlayer(), _remainingDarkCards));
+                        new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : player, cards));
+        }
 
         return subAction;
     }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -31,14 +32,14 @@ public class ConvertCharacterEffect extends AbstractSuccessfulEffect {
     protected void doPlayEffect(SwccgGame game) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        String newOwner = game.getOpponent(_characterToConvert.getOwner());
-        String newZoneOwner = game.getOpponent(_characterToConvert.getZoneOwner());
+        String newOwner = gameState.getNewOwner(_characterToConvert.getOwner(), _action.getPerformingPlayer());
+        String newZoneOwner = _characterToConvert.getZoneOwner().equals(_characterToConvert.getOwner()) ? newOwner : _characterToConvert.getOwner();
         PhysicalCard location = modifiersQuerying.getLocationThatCardIsAt(gameState, _characterToConvert);
 
         List<PhysicalCard> allCardsToChangeOwner = gameState.getAttachedCards(_characterToConvert);
         allCardsToChangeOwner.add(0, _characterToConvert);
         
-        String newSide = newOwner.equals(game.getDarkPlayer()) ? "Dark Side" : "Light Side";
+        String newSide = game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
         gameState.sendMessage(_action.getPerformingPlayer() + " converts " + GameUtils.getCardLink(_characterToConvert) + " to " + newSide);
 
         for (PhysicalCard card : allCardsToChangeOwner) {

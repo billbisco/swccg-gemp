@@ -99,7 +99,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             }
 
             // any captives (check for the light side player only)
-            if (game().getLightPlayer().equals(card.getOwner())
+            if (game().getSide(card.getOwner()) == Side.LIGHT
                     && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.captive, Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
             }
@@ -117,7 +117,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
                 // #176 (Bill 2026-11-05): in a same-side game uniqueness is per player: the player's own cards, plus
                 // opponent's cards the player has stolen (as for personas above). In a Light vs Dark game the opponent's
                 // cards still count, which is what lets a card convert its opposite-side version.
-                if (gameState.isSameSideGame())
+                if (gameState.isSameSideGame() || gameState.getTableSeats() != null)
                     filterForUniqueness = Filters.and(filterForUniqueness, Filters.or(Filters.your(card), Filters.and(Filters.opponents(card), Filters.stolen)));
                 filterForUniqueness = Filters.or(filterForUniqueness,
                         Filters.and(Filters.your(card), Filters.not(card), Filters.hasPermanentAboard(identity)),
@@ -182,7 +182,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         cards.addAll(Filters.filterAllOnTable(game(), Filters.and(Filters.opponents(playerId), Filters.stolen)));
 
         //captives on table (only for the light side player)
-        if (game().getLightPlayer().equals(playerId)) {
+        if (game().getSide(playerId) == Side.LIGHT) {
             cards.addAll(Filters.filterAllOnTable(game(), Filters.captive));
         }
 

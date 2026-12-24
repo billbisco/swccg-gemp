@@ -71,7 +71,7 @@ public class LeavesTableCardRule implements Rule {
 
                         if (cardThatLeftTable != null && !cardThatLeftTable.wasPreviouslyCanceledGameText()
                                 && (cardThatLeftTable.getPreviousCardState() == CardState.ACTIVE || cardThatLeftTable.getPreviousCardState() == CardState.INACTIVE)
-                                && cardThatLeftTable.getOwner().equals(game.getOpponent(playerId))) {
+                                && game.getGameState().areOpponents(playerId, cardThatLeftTable.getOwner())) {
                             List<TriggerAction> triggers = cardThatLeftTable.getBlueprint().getOpponentsCardLeavesTableOptionalTriggers(playerId, game, effectResult, cardThatLeftTable);
                             if (triggers != null) {
                                 // If card is in hand, stacked face up, or top of a card pile and card pile is face up,

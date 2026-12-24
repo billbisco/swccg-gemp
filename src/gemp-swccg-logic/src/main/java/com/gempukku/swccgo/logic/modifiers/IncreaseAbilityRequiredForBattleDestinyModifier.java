@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -72,7 +73,7 @@ public class IncreaseAbilityRequiredForBattleDestinyModifier extends AbstractMod
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
         String text;
-        if (_playerId.equals(gameState.getDarkPlayer()))
+        if (gameState.getSide(_playerId) == Side.DARK)
             text = "Dark side ability required for battle destiny ";
         else
             text = "Light side ability required for battle destiny ";

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -448,7 +449,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
         // Dark side starfighters may not move to a Death Star II sector that is not toward the Death Star II system if
         // there are no Light side starfighters at Death Star II sectors.
-        else if (card.getOwner().equals(gameState.getDarkPlayer())
+        else if (gameState.getSide(card.getOwner()) == Side.DARK
                 && Filters.starfighter.accepts(gameState, query(), card)
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), toLocation)) {
 
@@ -497,7 +498,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not transit through.
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && (isLocationUnderHothEnergyShield(gameState, fromLocation)
                 || isLocationUnderHothEnergyShield(gameState, toLocation))) {
             return true;
@@ -529,7 +530,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not land under.
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && isLocationUnderHothEnergyShield(gameState, toLocation)) {
             return true;
         }
@@ -560,7 +561,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not take off under
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && isLocationUnderHothEnergyShield(gameState, fromLocation)) {
             return true;
         }
@@ -590,7 +591,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not move to make a Bombing Run
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && isLocationUnderHothEnergyShield(gameState, toLocation)) {
             return true;
         }
@@ -612,7 +613,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not move from to end a Bombing Run
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && isLocationUnderHothEnergyShield(gameState, fromLocation)) {
             return true;
         }
@@ -715,7 +716,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
             return true;
 
         // Check for "Hoth Energy Shield", which Dark side cards may not shuttle under
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && (isLocationUnderHothEnergyShield(gameState, fromLocation)
                 || isLocationUnderHothEnergyShield(gameState, toLocation))) {
             return true;
@@ -780,7 +781,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not relocate under
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && (isLocationUnderHothEnergyShield(gameState, fromLocation)
                 || isLocationUnderHothEnergyShield(gameState, toLocation))) {
             return true;

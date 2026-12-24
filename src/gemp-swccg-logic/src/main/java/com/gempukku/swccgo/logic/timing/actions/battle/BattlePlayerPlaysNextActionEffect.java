@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
@@ -31,7 +32,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
         final String playerId = battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
         // If this is the first weapons segment action, check if the same player performs the second weapons segment action
         if (battleWeaponsSegmentAction.isFirstAction() && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.TAKES_FIRST_TWO_BATTLE_WEAPONS_SEGMENT_ACTIONS, playerId)) {
-            battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
+            battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
         }
 
         // Get the top-level actions that the player can perform
@@ -53,27 +54,29 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                             battleWeaponsSegmentAction.appendEffect(
                                     new BattleCheckIfWeaponsSegmentFinishedEffect(battleWeaponsSegmentAction));
 
-                            final Action action = getSelectedAction(result);
-                            if (action != null) {
-                                // Take game snapshot before top-level action performed
-                                String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
-                                game.takeSnapshot(playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
+                            final Action picked = getSelectedAction(result);
+                            if (picked != null) {
+                                OpponentChoice.choose(game, playerId, picked, action -> {
+                                    // Take game snapshot before top-level action performed
+                                    String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
+                                    game.takeSnapshot(playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
 
-                                action.appendAfterEffect(new PassthruEffect(action) {
-                                    @Override
-                                    protected void doPlayEffect(SwccgGame game) {
-                                        if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                            battleWeaponsSegmentAction.setConsecutivePasses(0);
-                                            battleWeaponsSegmentAction.setFirstAction(false);
+                                    action.appendAfterEffect(new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                battleWeaponsSegmentAction.setConsecutivePasses(0);
+                                                battleWeaponsSegmentAction.setFirstAction(false);
+                                            }
+                                            // Action was aborted, check with same player again
+                                            else {
+                                                checkPlayerAgain(battleWeaponsSegmentAction);
+                                            }
                                         }
-                                        // Action was aborted, check with same player again
-                                        else {
-                                            checkPlayerAgain(battleWeaponsSegmentAction);
-                                        }
-                                    }
+                                    });
+                                    // Add the action to the stack
+                                    game.getActionsEnvironment().addActionToStack(action);
                                 });
-                                // Add the action to the stack
-                                game.getActionsEnvironment().addActionToStack(action);
                             } else {
                                 playerPassed(game, playerId, battleWeaponsSegmentAction);
                             }
@@ -102,6 +105,6 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
      * @param battleWeaponsSegmentAction the weapon segment action
      */
     private void checkPlayerAgain(BattleWeaponsSegmentAction battleWeaponsSegmentAction) {
-        battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
+        battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
     }
 }

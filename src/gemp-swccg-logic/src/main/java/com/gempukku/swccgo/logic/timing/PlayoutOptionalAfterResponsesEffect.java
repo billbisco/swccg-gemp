@@ -96,7 +96,7 @@ public class PlayoutOptionalAfterResponsesEffect extends AbstractSuccessfulEffec
                                         }
                                         else {
                                             // Action was aborted, check with same player again
-                                            _playOrder.getNextPlayer();
+                                            _playOrder.askSamePlayerAgain();
                                             _thatAction.insertEffect(new PlayoutOptionalAfterResponsesEffect(_thatAction, _playOrder, 0, _effectResults));
                                         }
                                     }

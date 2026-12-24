@@ -97,6 +97,9 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void startAffectingGame(SwccgGame game);
     void stopAffectingGame();
 
+    /** Whether modifiers of this card are in effect. */
+    boolean isAffectingGame();
+
     /**
      * Attaches the card to the specified card in a specified way.
      * @param physicalCard the card to attach this card to
