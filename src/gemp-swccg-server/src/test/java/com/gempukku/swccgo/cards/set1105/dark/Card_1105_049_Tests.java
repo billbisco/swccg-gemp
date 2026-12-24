@@ -198,10 +198,10 @@ public class Card_1105_049_Tests {
         scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.EnsureDSForcePile(1);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         scn.PrepareDSDestiny(5);
         scn.PrepareDSDestiny(5);
         scn.PrepareDSDestiny(0);
-        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         scn.DSUseCardAction(scn.GetDSCard("saber"));
         scn.DSChooseCard(scn.GetLSCard("luke"));
         passUntilOffered(scn, "Lose destiny card");

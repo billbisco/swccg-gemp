@@ -198,8 +198,8 @@ public class Card_1106_035_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("hes"));
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.EnsureDSForcePile(2);
-        scn.PrepareDSDestiny(destiny);
         scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(destiny);
         scn.DSUseCardAction(blaster);
         scn.DSChooseCard(scn.GetLSCard("rebel"));
     }
