@@ -41,9 +41,9 @@ public class TextStatesTests {
      * ai-team-skills RULINGS.md "printed-text readings" 6; SWCCG 2023 Advanced Rulebook Appendix A). The only text
      * states whose uniqueness differs from the bare card. Tests: UniquenessErrataTextStatesTests.
      */
-    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o",
-            // Reflections Gold original printed without the dots the remastered card has (ReflectionsGoldOriginalsTests)
-            "15_82o");
+    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o");
+    /** The Reflections Gold original printed without the dots of the remastered card (ReflectionsGoldOriginalsTests). */
+    private static final String REFLECTIONS_GOLD_NON_UNIQUE = "15_82o";
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
@@ -115,7 +115,7 @@ public class TextStatesTests {
             assertNull(current.getTextState());
             assertEquals(id, current.getTitle(), state.getTitle());
             assertEquals(id, current.getTitles(), state.getTitles());
-            if (PRINTED_NON_UNIQUE_BY_ERRATA.contains(id)) {
+            if (PRINTED_NON_UNIQUE_BY_ERRATA.contains(id) || id.equals(REFLECTIONS_GOLD_NON_UNIQUE)) {
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNIQUE, current.getUniqueness());
                 assertEquals(id, com.gempukku.swccgo.common.Uniqueness.UNRESTRICTED, state.getUniqueness());
             }
