@@ -30,6 +30,7 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
     private Map<TargetingReason, Filterable> _targetFiltersMap = new HashMap<TargetingReason, Filterable>();
     private boolean cardSelectionFailed;
     private boolean _chosenAhead;
+    private Collection<PhysicalCard> _rememberedChoice;
 
     /**
      * Creates an effect to target cards accepted by the specified filter.
@@ -447,6 +448,11 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
     }
 
     @Override
+    public void rememberChoice(Collection<PhysicalCard> cards) {
+        _rememberedChoice = cards;
+    }
+
+    @Override
     protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
         // If player is not set, set to current player to make choices
         if (_playerId == null) {
@@ -460,6 +466,11 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
         // Make sure at least the minimum number of cards can be found
         if (acceptsCountSoFar < _minimum) {
             return new FullEffectResult(false);
+        }
+
+        if (_rememberedChoice != null && matchingCards.containsAll(_rememberedChoice)) {
+            target(game, _rememberedChoice);
+            return new FullEffectResult(true);
         }
 
         // Lets get the counts realistic
