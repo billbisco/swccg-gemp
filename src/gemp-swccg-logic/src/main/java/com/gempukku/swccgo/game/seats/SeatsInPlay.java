@@ -58,6 +58,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         }
     }
 
+    private long _facingReads;
+
     /** Needed to generate snapshot. */
     public SeatsInPlay() {
     }
@@ -253,8 +255,21 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         return _locationTextReader == null || _locationTextReader.equals(playerId);
     }
 
+    /**
+     * Grows whenever something depends on who faces whom. An answer computed while it stood still is the same for every
+     * opponent (ModifierQueryCache).
+     */
+    public long getFacingReads() {
+        return _facingReads;
+    }
+
+    public void readsFacing() {
+        _facingReads++;
+    }
+
     /** The one opponent this player is facing now. See the class description. */
     public String getOpponent(GameState gameState, String playerId) {
+        readsFacing();
         for (Pair pair : _facing) {
             String other = pair.other(playerId);
             if (other != null)
@@ -282,6 +297,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** The two sides of what is going on now: the player in this seat, with a player of each side when there is one. */
     public String getPlayer(GameState gameState, Side side) {
+        readsFacing();
         Pair pair = _facing.isEmpty() ? fight(gameState) : _facing.peek();
         if (pair == null) {
             String acting = gameState.getCurrentPlayerId();

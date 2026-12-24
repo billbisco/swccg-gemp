@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.timing.GameSnapshot;
@@ -350,5 +351,25 @@ public class SeatsRulesTests {
         assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
         assertEquals(new HashSet<>(Arrays.asList(partners, opponents)), new HashSet<>(table.state().getBattleState().getAllCardsParticipating()));
         assertEquals(Zone.AT_LOCATION, own.getZone());
+    }
+
+    @Test
+    public void AnAnswerThatDependsOnTheOpponentIsNotReusedForAnother() {
+        //test16: one round of questions about p1's Force drain, facing p2, then p3, then p2 again
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard own = table.characterAt("p1", site);
+        Condition facingSecond = (gameState, querying) -> "p2".equals(gameState.getOpponent("p1"));
+        table.game.getModifiersEnvironment().addUntilEndOfTurnModifier(new ForceDrainModifier(own, Filters.sameLocation(own), facingSecond, 1, "p1"));
+        List<Float> amounts = table.game.getModifiersQuerying().withQueryCache(() -> {
+            List<Float> found = new ArrayList<>();
+            for (String opponent : Arrays.asList("p2", "p3", "p2"))
+                found.add(table.state().getSeatsInPlay().facing("p1", opponent,
+                        () -> table.game.getModifiersQuerying().getForceDrainAmount(table.state(), site, "p1")));
+            return found;
+        });
+        assertEquals(amounts.get(1) + 1, amounts.get(0), 0);
+        assertEquals(amounts.get(0), amounts.get(2));
     }
 }
