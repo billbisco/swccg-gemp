@@ -8,6 +8,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
@@ -223,5 +224,37 @@ public class Card_1115_036_Tests {
         assertEquals(destiny, scn.GetDSTotalDestiny());
         scn.PassResponses("INITIAL_ATTRITION_CALCULATED");
         return scn;
+    }
+
+    @Test
+    public void Yt1300TransportStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("yt").getBlueprint();
+
+        assertEquals("YT-1300 Transport", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(2, card.getPower(), scn.epsilon);
+        assertEquals(3, card.getManeuver(), scn.epsilon);
+        assertEquals(5, card.getHyperspeed(), scn.epsilon);
+        assertEquals(4, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.STARSHIP);
+        }});
+        assertEquals(CardSubtype.STARFIGHTER, card.getCardSubtype());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.STARSHIP);
+            add(Icon.PILOT);
+            add(Icon.NAV_COMPUTER);
+            add(Icon.SCOMP_LINK);
+            add(Icon.ENDOR);
+            add(Icon.INDEPENDENT);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
     }
 }

@@ -8,6 +8,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
@@ -283,5 +284,33 @@ public class Card_1115_035_Tests {
         poor.SkipToPhase(Phase.DEPLOY);
         assertTrue(poor.AwaitingLSDeployPhaseActions());
         assertFalse(poor.LSDeployAvailable(poor.GetLSCard("wes")));
+    }
+
+    @Test
+    public void WesJansonStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("wes").getBlueprint();
+
+        assertEquals("Wes Janson", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(2, card.getPower(), scn.epsilon);
+        assertEquals(2, card.getAbility(), scn.epsilon);
+        assertEquals(5, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.REBEL);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.REBEL);
+            add(Icon.PILOT);
+            add(Icon.WARRIOR);
+            add(Icon.HOTH);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
     }
 }

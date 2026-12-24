@@ -183,7 +183,6 @@ public class Card_1108_041_Tests {
         scn.PassAllResponses();
         scn.DSChooseCard(rancor);
         scn.PassAllResponses();
-        System.out.println("M "+scn.DescribeDecision(scn.DS)+scn.DescribeDecision(scn.LS));
         assertAtLocation(scn.GetDSStartingLocation(), rancor);
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(malakili));

@@ -101,7 +101,6 @@ public class Card_5_068_Tests {
         scn.LSPlayCard(shocking, "Make opponent lose Force and card");
         scn.PassAllResponses();
         scn.DSDismissRevealedCards();
-        System.out.println("C "+scn.DescribeDecision(scn.DS)+scn.DescribeDecision(scn.LS)+scn.GetDSLostPileCount());
         scn.PassAllResponses();
         scn.DSPayRemainingForceLossFromReserveDeck();
         assertEquals(lost + 5, scn.GetDSLostPileCount());

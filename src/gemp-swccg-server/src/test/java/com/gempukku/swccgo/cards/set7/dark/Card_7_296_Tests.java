@@ -7,6 +7,7 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
@@ -70,14 +71,21 @@ public class Card_7_296_Tests {
         assertEquals(Title.Carbon_Chamber_Testing, card.getTitle());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(0, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.SPECIAL_EDITION));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.OBJECTIVE);
+            add(Icon.SPECIAL_EDITION);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
 
         var back = scn.GetDSCard("testing").getOtherSideBlueprint();
 
         assertEquals(Title.My_Favorite_Decoration, back.getTitle());
         assertEquals(Side.DARK, back.getSide());
         assertEquals(7, back.getDestiny(), scn.epsilon);
-        assertEquals(1, back.getIconCount(Icon.SPECIAL_EDITION));
+        scn.BlueprintIconCheck(back, new ArrayList<>() {{
+            add(Icon.OBJECTIVE);
+            add(Icon.SPECIAL_EDITION);
+        }});
     }
 
     /** Carbon Chamber Testing without Jabba's Prize; besides aliens, the Light Side deck holds the given card. */

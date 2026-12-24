@@ -126,15 +126,7 @@ public class Card_1115_028_Tests {
         scn.LSUseCardAction(skull, "Your pack attacks");
         scn.LSChooseCard(snake1);
         scn.LSChooseCard(trooper);
-        // Pass responses until the attack has begun; then check weapon targeting restriction.
-        for (int i = 0; i < 10 && scn.gameState().getAttackState() == null; i++) {
-            if (scn.DSDecisionAvailable("")) {
-                scn.DSPass();
-            }
-            else if (scn.LSDecisionAvailable("")) {
-                scn.LSPass();
-            }
-        }
+        scn.PassResponses("Playing");
         assertTrue(scn.gameState().getAttackState() != null);
         var mq = scn.game().getModifiersQuerying();
         assertTrue(mq.getModifiersAffectingCard(scn.gameState(),

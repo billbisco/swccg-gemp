@@ -138,7 +138,6 @@ public class Card_1_045_Tests {
         scn.MoveCardsToLSHand(rebel);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSUseCardAction(memorial, "Exchange card from hand");
-        System.out.println("M "+scn.DescribeDecision(scn.LS)+scn.DescribeDecision(scn.DS));
         scn.PassAllResponses();
         assertInHand(blaster);
         assertTrue(scn.IsStackedOn(memorial, rebel));
