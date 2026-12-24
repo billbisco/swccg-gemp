@@ -80,7 +80,7 @@ public class Card2_115 extends AbstractDevice {
                 && GameConditions.canUseDevice(game, self)
                 && GameConditions.canSpot(game, self, getTargetFilter(self))
                 && GameConditions.canUseForce(game, playerId, 2)
-                && game.getDarkPlayer().equals(playerId)) {
+                && game.getSide(playerId) == Side.DARK) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Use tractor beam");

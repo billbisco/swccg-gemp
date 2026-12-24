@@ -26,7 +26,7 @@ public class CardTitleNotPlayedThisTurnCondition implements Condition {
         PhysicalCard card = gameState.findCardByPermanentId(_permCardId);
 
         for (String title : card.getTitles()) {
-            if (modifiersQuerying.getCardTitlePlayedTurnLimitCounter(title).getUsedLimit() > 0) {
+            if (modifiersQuerying.getCardTitlePlayedTurnLimitCounter(modifiersQuerying.getLimitTitle(card, title)).getUsedLimit() > 0) {
                 return false;
             }
         }

@@ -54,8 +54,9 @@ public class Card2210_110 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self,
-                Filters.and(Filters.your(self), Filters.Yavin_4_site, Filters.not(Filters.docking_bay)), game.getDarkPlayer()));
+        for (String each : game.getGameState().getPlayersOnSide(Side.DARK))
+            modifiers.add(new CancelsGameTextOnSideOfLocationModifier(self,
+                    Filters.and(Filters.your(self), Filters.Yavin_4_site, Filters.not(Filters.docking_bay)), each));
         modifiers.add(new AttackRunTotalModifier(self, null,
                 new ConditionEvaluator(1, 2, new GameTextModificationCondition(self, ModifyGameTextType.REBEL_TECH__DOUBLE_BONUS_TO_ATTACK_RUN)), true));
         return modifiers;

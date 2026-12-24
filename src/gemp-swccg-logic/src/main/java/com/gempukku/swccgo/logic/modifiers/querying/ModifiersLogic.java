@@ -110,9 +110,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private Map<String, LimitCounter> _attackLimitCounters = new HashMap<String, LimitCounter>();
     private Map<String, LimitCounter> _duelLimitCounters = new HashMap<String, LimitCounter>();
     private Map<Integer, Map<String, LimitCounter>> _forceLossLimitCounters = new HashMap<Integer, Map<String, LimitCounter>>();
-    private Map<TitleComponent, LimitCounter> _titleComponentPlayedTurnLimitCounters = new HashMap<>();
+    private Map<Object, LimitCounter> _titleComponentPlayedTurnLimitCounters = new HashMap<>();
     private Map<String, LimitCounter> _cardTitlePlayedTurnLimitCounters = new HashMap<String, LimitCounter>();
-    private Set<Persona> _personasPlayedThisTurn = new HashSet<Persona>();
+    private Set<Object> _personasPlayedThisTurn = new HashSet<>();
     private Map<Integer, Map<String, LimitCounter>> _captivityLimitCounters = new HashMap<Integer, Map<String, LimitCounter>>();
     private Map<Float, Map<String, LimitCounter>> _raceTotalLimitCounters = new HashMap<Float, Map<String, LimitCounter>>();
 
@@ -311,7 +311,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                 snapshotMap.put(entry.getKey(), snapshotData.getDataForSnapshot(entry.getValue()));
             }
         }
-        for (Map.Entry<TitleComponent, LimitCounter> entry : _titleComponentPlayedTurnLimitCounters.entrySet()) {
+        for (Map.Entry<Object, LimitCounter> entry : _titleComponentPlayedTurnLimitCounters.entrySet()) {
             snapshot._titleComponentPlayedTurnLimitCounters.put(entry.getKey(), snapshotData.getDataForSnapshot(entry.getValue()));
         }
         for (Map.Entry<String, LimitCounter> entry : _cardTitlePlayedTurnLimitCounters.entrySet()) {
@@ -746,8 +746,30 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return limitCounter;
     }
 
+    @Override
+    public String getLimitTitle(PhysicalCard card, String title) {
+        return _swccgGame.getGameState().getSeatsInPlay() == null ? title : title + "|" + card.getOwner();
+    }
+
+    private record PlayedBy(Object what, String playerId) {
+    }
+
+    private Object getPlayedKey(PhysicalCard card, Object what) {
+        return _swccgGame.getGameState().getSeatsInPlay() == null ? what : new PlayedBy(what, card.getOwner());
+    }
+
+    @Override
     public LimitCounter getTitleComponentPlayedTurnLimitCounter(TitleComponent component) {
-        return _titleComponentPlayedTurnLimitCounters.computeIfAbsent(component, key -> new DefaultLimitCounter());
+        return getTitleComponentCounter(component);
+    }
+
+    @Override
+    public LimitCounter getTitleComponentPlayedTurnLimitCounter(PhysicalCard card, TitleComponent component) {
+        return getTitleComponentCounter(getPlayedKey(card, component));
+    }
+
+    private LimitCounter getTitleComponentCounter(Object key) {
+        return _titleComponentPlayedTurnLimitCounters.computeIfAbsent(key, any -> new DefaultLimitCounter());
     }
 
     public LimitCounter getCardTitlePlayedTurnLimitCounter(String title) {
@@ -765,8 +787,18 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     @Override
+    public void recordPersonaPlayedThisTurn(PhysicalCard card, Persona persona) {
+        _personasPlayedThisTurn.add(getPlayedKey(card, persona));
+    }
+
+    @Override
     public boolean isPersonaPlayedThisTurn(Persona persona) {
         return _personasPlayedThisTurn.contains(persona);
+    }
+
+    @Override
+    public boolean isPersonaPlayedThisTurn(PhysicalCard card, Persona persona) {
+        return _personasPlayedThisTurn.contains(getPlayedKey(card, persona));
     }
 
     // Modifiers Environment
