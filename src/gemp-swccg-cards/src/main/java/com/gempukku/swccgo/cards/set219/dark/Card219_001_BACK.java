@@ -111,7 +111,7 @@ public class Card219_001_BACK extends AbstractObjective {
                     action.appendEffect(new RefreshPrintedDestinyValuesEffect(action, selectedCard) {
                         @Override
                         protected void refreshedPrintedDestinyValues() {
-                            float printedDestinyValue = selectedCard.getDestinyValueToUse();
+                            float printedDestinyValue = selectedCard.getDestinyNumberToUse();
 
                             action.appendEffect(new SendMessageEffect(action, "Printed destiny value: "+ printedDestinyValue));
 

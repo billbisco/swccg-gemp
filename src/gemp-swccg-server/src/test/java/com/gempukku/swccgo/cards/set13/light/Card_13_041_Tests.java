@@ -20,6 +20,7 @@ public class Card_13_041_Tests {
                     put("luke", "1_19");
                     put("blaster", "1_152");
                     put("traffic", "1_66");
+                    put("eg4", "3_8"); // EG-4: prints "*" for destiny
                 }},
                 new HashMap<>() {{
                     put("colo", "13_60");
@@ -108,6 +109,21 @@ public class Card_13_041_Tests {
         scn.DSPass();
         assertTrue(scn.AwaitingLSControlPhaseActions());
         assertFalse(scn.LSCardActionAvailable(sando)); //test2
+    }
+
+    @Test
+    public void SandoAquaMonsterStacksDrawnCardWithoutPrintedDestinyNumber() {
+        var scn = GetScenario();
+        var sando = scn.GetLSCard("sando");
+        var eg4 = scn.GetLSCard("eg4");
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(sando);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(eg4);
+        scn.LSUseCardAction(sando);
+        scn.PassAllResponses();
+        assertTrue(scn.IsStackedOn(sando, eg4));
     }
 
     /** Luke battles Vader with a card on the monster. */

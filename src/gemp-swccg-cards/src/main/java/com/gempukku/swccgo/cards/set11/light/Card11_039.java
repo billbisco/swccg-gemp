@@ -81,7 +81,7 @@ public class Card11_039 extends AbstractLostOrStartingInterrupt {
                                                                         new PassthruEffect(action) {
                                                                             @Override
                                                                             protected void doPlayEffect(SwccgGame game) {
-                                                                                float destiny = selectedCard.getDestinyValueToUse();
+                                                                                Float destiny = selectedCard.getDestinyValueToUse();
                                                                                 gameState.removeCardFromZone(selectedCard);
                                                                                 selectedCard.setDestinyValueToUse(destiny);
                                                                                 selectedCard.setRaceDestinyForPlayer(playerId);

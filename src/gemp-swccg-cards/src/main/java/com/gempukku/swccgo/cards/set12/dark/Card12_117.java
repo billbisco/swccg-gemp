@@ -100,7 +100,7 @@ public class Card12_117 extends AbstractRepublic {
                                                                 DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
                                                                 PhysicalCard drawnCard = destinyDrawnResult.getCard();
                                                                 if (drawnCard != null
-                                                                        && drawnCard.getDestinyValueToUse().equals(chosenDestiny)) {
+                                                                        && Float.valueOf(chosenDestiny).equals(drawnCard.getDestinyValueToUse())) {
                                                                     final RequiredGameTextTriggerAction action2 = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId2);
                                                                      action2.setText("Reset destiny to 0");
                                                                      // Perform result(s)
