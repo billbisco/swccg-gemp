@@ -95,8 +95,10 @@ public class Card_5_138_Tests {
 
         assertTrue(luke.isGameTextCanceled());
         assertInZone(Zone.USED_PILE, scn.GetDSCard("echuta"));
-        for(int q=0;q<14;q++){System.out.println("ZZE"+scn.GetCurrentPhase()+scn.GetDecidingPlayer()+scn.GetCurrentDecision().getText()+scn.GetAvailableActions(scn.GetDecidingPlayer()));scn.PlayerPass(scn.GetDecidingPlayer());}
-        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.SkipToPhase(Phase.DRAW);
+        assertTrue(luke.isGameTextCanceled());
+        scn.PassDrawActions();
+        scn.PassAllResponses();
         assertFalse(luke.isGameTextCanceled());
     }
 

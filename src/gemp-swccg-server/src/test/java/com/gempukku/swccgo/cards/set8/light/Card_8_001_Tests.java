@@ -125,7 +125,7 @@ public class Card_8_001_Tests {
     }
 
     @Test
-    public void CaptainYutaniMovesMediumRepeatingBlasterCannonByHimselfForFree() {
+    public void CaptainYutaniMovesMediumRepeatingBlasterCannonByHimselfAtNoExtraCost() {
         var scn = GetScenario();
         var yutani = scn.GetLSCard("yutani");
         var cannon = scn.GetLSCard("cannon");
@@ -137,7 +137,8 @@ public class Card_8_001_Tests {
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("farm"), yutani);
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("farm"), cannon));
-        assertEquals(forcePile, scn.GetLSForcePileCount());
+        // his own landspeed still costs 1 Force; the cannon adds nothing
+        assertEquals(forcePile - 1, scn.GetLSForcePileCount());
         assertTrue(scn.AwaitingDSMovePhaseActions());
     }
 
