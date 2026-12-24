@@ -68,7 +68,7 @@ const TableModel = {
             foil: TableModel.foil(),
             phase: $(".phase").first().text(),
             question: TableModel.clock("#clock-1"),
-            last: $("#chatBox .gameMessage").last().text(),
+            last: TableModel.lastLine($("#chatBox .gameMessage").last()),
             asked: TableModel.asked(ui),
             boxed: TableModel.boxed(ui),
             tableRules: ui.tableRules || [],
@@ -169,6 +169,9 @@ const TableModel = {
 
     /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
     asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
+
+    /** A folded series of the log says it all in its first line. */
+    lastLine: (line) => { const folded = line.find ? line.find("summary") : []; return folded.length ? folded.text() : line.text(); },
 
     /** The original's small window (yes or no, a number, a list) is open. It stands where the question box is. */
     boxed: (ui) => !!ui.smallDialog && ui.smallDialog.dialog("isOpen") === true,

@@ -1630,7 +1630,7 @@ var GameAnimations = Class.extend({
             function (next) {
                 var message = element.getAttribute("message");
                 if (that.game.chatBox != null)
-                    that.game.chatBox.appendMessage(message, "gameMessage");
+                    that.game.logMessage(message);
 
                 next();
             });

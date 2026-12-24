@@ -200,7 +200,8 @@ class TableView {
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         // On a phone only the time has room beside the name, or three dots in a game without clocks
         const choosing = player.choosing ? "<em class='nt-choosing-now'" + (this.phone() ? " aria-label='Choosing'" : "") + ">" + (this.phone() ? player.choosing.clock || "..." : ("Choosing " + player.choosing.clock).trim()) + "</em>" : "";
-        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (this.phone() && choosing ? choosing : small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
+        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (this.phone() && choosing ? choosing : small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "")
+            + (small && player.side.length ? "<i class='nt-sidecount' title='On their side of the table'>" + player.side.length + (player.side.length === 1 ? " card" : " cards") + "</i>" : "");
         let words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
         // Somebody who only watches looks from the place they tap
         const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
