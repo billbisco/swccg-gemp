@@ -263,7 +263,7 @@ const TableModel = {
         const card = entry.card, classes = entry.element.classList;
         return {
             id: card.cardId, blueprintId: card.bareBlueprint, owner: card.owner, zone: card.zone,
-            image: card.getTableImageUrl(), foil: card.foil === true, text: card.testingText,
+            image: card.getTableImageUrl(), foil: card.foil === true, large: card.large === true, text: card.testingText,
             faceDown: /^-1_/.test(card.bareBlueprint) || card.zone === "STACKED_FACE_DOWN",
             horizontal: card.horizontal === true || card.horizontal === "true",
             state: classes.contains("selectedCard") ? "picked"

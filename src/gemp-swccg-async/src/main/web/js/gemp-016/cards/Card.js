@@ -2,6 +2,8 @@ class Card {
     blueprintId = null;
     bareBlueprint = null;
     foil = null;
+    // An oversized card (~), drawn at twice the size of a regular one
+    large = false;
     alternateImage = null;
     blueprintHorizontal = null
     horizontal = null;
@@ -31,15 +33,26 @@ class Card {
     collapsed = null;
     
     static CardCache = {};
+    // Whether this page has shown a large card: until then nobody has to look for one
+    static anyLarge = false;
     static CardScale = 350 / 490;
     
+    // Markers after an id: ^ alternate image, * foil, ~ large. This is their canonical order (BlueprintModifiers.java).
     static StripBlueprintId(blueprintId) {
-        var stripped = blueprintId;
-        
-        stripped = stripped.replace("*", "");
-        stripped = stripped.replace("^", "");
+        return blueprintId.replace(/[\^*~]/g, "");
+    }
 
-        return stripped;
+    /** "7_297~*" -> "7_297*~". A name that is not a card id stays as it is. */
+    static NormalizeBlueprintId(blueprintId) {
+        if (!/^\d+_[^/]*[\^*~]/.test(blueprintId))
+            return blueprintId;
+        return Card.StripBlueprintId(blueprintId) + ["^", "*", "~"].filter(function (marker) {
+            return blueprintId.includes(marker);
+        }).join("");
+    }
+
+    static GetLarge(bpid) {
+        return /^\d+_/.test(bpid) && bpid.includes("~");
     }
     
     static GetFoil(bpid) {
@@ -77,10 +90,12 @@ class Card {
     }
 
     constructor (blueprintId, testingText, backSideTestingText, horizontal, zone, cardId, owner, locationIndex, upsideDown, onSide, frozen, suspended, collapsed) {
-        this.blueprintId = blueprintId;
+        this.blueprintId = blueprintId = Card.NormalizeBlueprintId(blueprintId);
         this.bareBlueprint = Card.StripBlueprintId(this.blueprintId);
         
         this.foil = Card.GetFoil(blueprintId);
+        this.large = Card.GetLarge(blueprintId);
+        Card.anyLarge = Card.anyLarge || this.large;
         this.alternateImage = Card.GetAlternateImage(blueprintId);
         
         if (this.alternateImage) {
@@ -191,7 +206,7 @@ class Card {
     }
 
     turnCardOver(tempBlueprintId) {
-        this.bareBlueprint = tempBlueprintId;
+        this.bareBlueprint = Card.StripBlueprintId(tempBlueprintId);
         var tempText = this.testingText;
         this.testingText = this.backSideTestingText;
         this.backSideTestingText = tempText;

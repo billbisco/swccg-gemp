@@ -1363,6 +1363,7 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
     addCardToDeck:function (blueprintId, testingText, backSideTestingText, horizontal, title) {
         var that = this;
+        blueprintId = Card.NormalizeBlueprintId(blueprintId);
         var added = false;
         $(".card.cardInDeck", this.drawDeckDiv).each(
                 function () {

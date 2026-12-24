@@ -48,6 +48,7 @@ var GempSwccgGameUI = Class.extend({
     frozenAssetsPlayer: null,
     frozenAssetsOpponent: null,
     lastFrozenAssetsLayoutState: null,
+    lastLargeCardsLayoutState: "",
     topOfUsedPileOpponent: null,
     topOfLostPileOpponent: null,
     topOfDrawnDestinyOpponent: null,
@@ -819,6 +820,16 @@ var GempSwccgGameUI = Class.extend({
         return found;
     },
 
+    /** Where a large card (~) lies, so that its line of the table is higher: S my side of the table, O the opponent's, H my hand. */
+    largeCardsLayoutState: function () {
+        if (!Card.anyLarge || !this.gameUiInitialized)
+            return "";
+        var holdsLarge = function (group) {
+            return group != null && group.getCardElems().some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); });
+        };
+        return (holdsLarge(this.sideOfTablePlayer) ? "S" : "") + (holdsLarge(this.sideOfTableOpponent) ? "O" : "") + (holdsLarge(this.hand) ? "H" : "");
+    },
+
     frozenAssetsLayoutState: function () {
         var opponentId = null;
         for (var i = 0; i < this.allPlayerIds.length; i++) {
@@ -896,6 +907,10 @@ var GempSwccgGameUI = Class.extend({
     },
 
     layoutGroupWithCard: function (cardId) {
+        if (this.largeCardsLayoutState() != this.lastLargeCardsLayoutState) {
+            this.layoutUI(false);
+            return;
+        }
         this.layoutGroupWithCardOnly(cardId);
         this.layoutFrozenAssetsBeside();
     },
@@ -1919,16 +1934,22 @@ var GempSwccgGameUI = Class.extend({
         var MIN_PLAYER_AREA_HEIGHT = MIN_OPPONENT_AREA_HEIGHT * Math.floor(PLAYER_AREA_HEIGHT_SCALE / OPPONENT_AREA_HEIGHT_SCALE);
         var MAX_PLAYER_AREA_HEIGHT = MAX_OPPONENT_AREA_HEIGHT * Math.floor(PLAYER_AREA_HEIGHT_SCALE / OPPONENT_AREA_HEIGHT_SCALE);
 
+        // A line with a large card gets more height, at most a fifth of the window for all such lines together
+        var largeCards = this.largeCardsLayoutState();
+        this.lastLargeCardsLayoutState = largeCards;
+        var LARGE_CARD_EXTRA = largeCards == "" ? 0 : Math.floor(Math.min(110, height * 0.2 / largeCards.length));
+        var extraFor = function (line) { return largeCards.indexOf(line) >= 0 ? LARGE_CARD_EXTRA : 0; };
+
         // Sets the top and height of the opponent/player/table areas of the UI.
         var OPPONENT_AREA_TOP = 0;
-        var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE)));
+        var OPPONENT_AREA_HEIGHT = Math.min(MAX_OPPONENT_AREA_HEIGHT, Math.max(MIN_OPPONENT_AREA_HEIGHT, Math.floor(height * OPPONENT_AREA_HEIGHT_SCALE))) + extraFor("O");
         var OPPONENT_CARD_PILE_TOP_1 = OPPONENT_AREA_TOP;
         var OPPONENT_CARD_PILE_HEIGHT_1 = Math.floor(OPPONENT_AREA_HEIGHT / 2);
         var OPPONENT_CARD_PILE_TOP_2 = OPPONENT_AREA_TOP + OPPONENT_CARD_PILE_HEIGHT_1 + BORDER_PADDING - 1;
         var OPPONENT_CARD_PILE_HEIGHT_2 = OPPONENT_AREA_HEIGHT - OPPONENT_CARD_PILE_HEIGHT_1 - BORDER_PADDING + 1;
-        var PLAYER_AREA_HEIGHT = Math.min(MAX_PLAYER_AREA_HEIGHT, Math.max(MIN_PLAYER_AREA_HEIGHT, Math.floor(height * PLAYER_AREA_HEIGHT_SCALE)));
+        var PLAYER_AREA_HEIGHT = Math.min(MAX_PLAYER_AREA_HEIGHT, Math.max(MIN_PLAYER_AREA_HEIGHT, Math.floor(height * PLAYER_AREA_HEIGHT_SCALE))) + extraFor("S") + extraFor("H");
         var PLAYER_AREA_TOP = height - BORDER_PADDING - PLAYER_AREA_HEIGHT;
-        var PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT = Math.floor(PLAYER_AREA_HEIGHT / 2);
+        var PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT = Math.floor((PLAYER_AREA_HEIGHT - extraFor("S") - extraFor("H")) / 2) + extraFor("S");
         var PLAYER_CARD_PILE_TOP_1 = PLAYER_AREA_TOP;
         var PLAYER_CARD_PILE_HEIGHT_1 = Math.floor(PLAYER_CARD_PILES_AND_SIDE_OF_TABLE_HEIGHT / 2);
         var PLAYER_CARD_PILE_TOP_2 = PLAYER_CARD_PILE_TOP_1 + PLAYER_CARD_PILE_HEIGHT_1 + BORDER_PADDING - 1;

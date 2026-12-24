@@ -342,3 +342,10 @@ same card) and `RuledTextStatesGameplayTests.java`.
   matching and the uniqueness rule see one title ("same card title for all game play purposes (e.g. uniqueness rules,
   Grimtaash, etc.)", 2023 Advanced Rulebook): a bare unique copy may not deploy while a printed copy is on table, but
   a printed copy is non-unique (`CardTraits.getComponentUniqueness` returns the printed uniqueness).
+
+## Markers after an id
+
+`^` alternate image, `*` foil, `~` large (the oversized cards, drawn at twice the size). They combine, written in the
+order `^*~` (`7_297*~`) and read in any order (`BlueprintModifiers`). A marked id is an entry of its own, with its own
+count, in collections and decks; for deck legality, copy limits, bans and play it is the bare card. Large cards players
+can use are listed in `LargeCardPool`: the box-topper Objectives of Reflections, 7_138 and 7_297.
