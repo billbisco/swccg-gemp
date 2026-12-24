@@ -221,7 +221,7 @@ public class Card_2261_024_Tests {
     }
 
     @Test
-    public void IdentityAndVersionInfo() {
+    public void LeaveThemToMeIdentityAndVersionInfo() {
         var scn = versionScenario();
         assertLegacyVersion(scn.GetDSCard("v").getBlueprint(), scn.GetDSCard("current").getBlueprint(), "1261_24", "PC-E1",
                 LocalDate.of(2010, 4, 20), LocalDate.of(2012, 7, 21),
@@ -229,7 +229,7 @@ public class Card_2261_024_Tests {
     }
 
     @Test
-    public void RevisedSheetTextHasNoSwampJungleOrForestClauses() {
+    public void LeaveThemToMeRevisedSheetTextHasNoSwampJungleOrForestClauses() {
         var scn = versionScenario();
         scn.StartGame();
         var v = scn.GetDSCard("v");

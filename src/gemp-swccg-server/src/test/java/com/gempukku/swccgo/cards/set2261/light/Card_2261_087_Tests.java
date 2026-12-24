@@ -264,7 +264,7 @@ public class Card_2261_087_Tests {
     @Test public void StrongIsVaderCompletingATestRetrievesExactlyThreeEvenWithFourAvailable() { completeTest(4, true); }
     @Test public void StrongIsVaderThePlayerCanDeclineAllThreeAfterCompletingATest() { completeTest(4, false); }
 
-    @Test public void strongIsVaderUsesTheExactLegacyEpicEventPrinting() {
+    @Test public void StrongIsVaderUsesTheExactLegacyEpicEventPrinting() {
         var scn = new VirtualTableScenario(new HashMap<>(Map.of("strong", "2261_87")), new HashMap<>(),
                 40, 40, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,

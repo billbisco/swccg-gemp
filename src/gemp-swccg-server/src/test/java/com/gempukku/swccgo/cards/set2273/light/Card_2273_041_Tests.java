@@ -18,6 +18,7 @@ import org.junit.Test;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.cards.set2271.VersionAsserts.assertLocationVersion;
 import static org.junit.Assert.assertEquals;
@@ -65,8 +66,7 @@ public class Card_2273_041_Tests {
             add(Icon.DARK_FORCE);
             add(Icon.LEGACY_BLOCK_7);
         }});
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(List.of(2, 1), List.of(card.getIconCount(Icon.LIGHT_FORCE), card.getIconCount(Icon.DARK_FORCE)));
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_7_3, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }

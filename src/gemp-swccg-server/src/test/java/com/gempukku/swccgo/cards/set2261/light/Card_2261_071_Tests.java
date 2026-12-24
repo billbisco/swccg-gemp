@@ -203,7 +203,7 @@ public class Card_2261_071_Tests {
     }
 
     @Test
-    public void IdentityAndVersionInfo() {
+    public void LukeSkywalkerStrongInTheForceIdentityAndVersionInfo() {
         var scn = versionScenario();
         assertLegacyVersion(scn.GetLSCard("v").getBlueprint(), scn.GetLSCard("current").getBlueprint(), "1261_71", "",
                 LocalDate.of(2009, 9, 4), LocalDate.of(2012, 7, 21),

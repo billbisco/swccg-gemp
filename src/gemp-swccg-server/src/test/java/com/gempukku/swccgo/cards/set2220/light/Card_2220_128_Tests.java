@@ -151,7 +151,7 @@ public class Card_2220_128_Tests {
     }
 
     @Test
-    public void VersionHasTheOldTextAndVersionInfo() {
+    public void ManeuveringFlapsVersionHasTheOldTextAndVersionInfo() {
         var scn = GetVersionScenario();
         var card = scn.GetLSCard("version").getBlueprint();
         var current = scn.GetLSCard("current").getBlueprint();
@@ -176,7 +176,7 @@ public class Card_2220_128_Tests {
     }
 
     @Test
-    public void MayBeSuspended() {
+    public void ManeuveringFlapsMayBeSuspended() {
         var scn = GetVersionScenario();
         var flaps = scn.GetLSCard("version");
         var current = scn.GetLSCard("current");

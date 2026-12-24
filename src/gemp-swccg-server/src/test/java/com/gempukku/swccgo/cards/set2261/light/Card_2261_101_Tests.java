@@ -47,7 +47,7 @@ public class Card_2261_101_Tests extends SoloDefenseTestSupport {
         scn.BlueprintKeywordCheck(b, new ArrayList<>());
     }
 
-    @Test public void soloHanCannotRetrieveTheReflectionsThreeFalconWithHanAboard() {
+    @Test public void SoloHanCannotRetrieveTheReflectionsThreeFalconWithHanAboard() {
         var scn = fixture(); var card = scn.GetLSCard("interrupt"); var excluded = scn.GetLSCard("inverse");
         scn.MoveCardsToLSHand(card); scn.MoveCardsToTopOfLSLostPile(excluded);
         scn.SkipToLSTurn(Phase.CONTROL); scn.EnsureLSForcePile(3);
@@ -55,7 +55,7 @@ public class Card_2261_101_Tests extends SoloDefenseTestSupport {
         assertTrue(scn.GetLSLostPile().contains(excluded));
     }
 
-    @Test public void soloHanCannotRetrieveAPermanentWeaponHan() {
+    @Test public void SoloHanCannotRetrieveAPermanentWeaponHan() {
         // "non-[Permanent Weapon] Han": Han With Heavy Blaster Pistol is excluded.
         var scn = new com.gempukku.swccgo.framework.VirtualTableScenario(new java.util.HashMap<>(java.util.Map.of("interrupt", "2261_101", "hwhbp", "108_1")),
                 new java.util.HashMap<>(), 40, 40, com.gempukku.swccgo.framework.StartingSetup.LSStartingLocation("5_79"),

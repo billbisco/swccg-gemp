@@ -55,7 +55,7 @@ public class Card_2261_063_Tests {
         return scn;
     }
 
-    @Test public void daughterUsesFinalPrintedStatsAndPersona() {
+    @Test public void DaughterOfSkywalkerUsesFinalPrintedStatsAndPersona() {
         var scn = scenario(false); var b = scn.GetLSCard("daughter").getBlueprint();
         assertEquals("Daughter Of Skywalker", b.getTitle()); assertEquals(1, b.getDestiny(), scn.epsilon);
         assertEquals(5, b.getDeployCost(), scn.epsilon); assertEquals(4, b.getPower(), scn.epsilon);
@@ -130,8 +130,8 @@ public class Card_2261_063_Tests {
         else { scn.LSPayAttritionFromCardInPlay(leia); scn.PassAllResponses(); assertInZone(Zone.LOST_PILE, leia); }
     }
 
-    @Test public void daughterSurvivesActualAttritionThree() { attrition(3, true); }
-    @Test public void daughterMustForfeitAtActualAttritionFour() { attrition(4, false); }
+    @Test public void DaughterOfSkywalkerSurvivesActualAttritionThree() { attrition(3, true); }
+    @Test public void DaughterOfSkywalkerMustForfeitAtActualAttritionFour() { attrition(4, false); }
 
     @Test
     public void DaughterOfSkywalkerIdentityAndVersionInfo() {

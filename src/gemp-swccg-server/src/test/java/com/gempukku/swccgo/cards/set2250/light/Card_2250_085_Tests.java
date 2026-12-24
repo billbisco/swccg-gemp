@@ -169,7 +169,7 @@ public class Card_2250_085_Tests {
     }
 
     @Test
-    public void IdentityAndVersionInfo() {
+    public void ElegantLightsaberIdentityAndVersionInfo() {
         var scn = versionScenario();
         assertLegacyVersion(scn.GetLSCard("v").getBlueprint(), scn.GetLSCard("current").getBlueprint(), "1250_85", "",
                 LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21),

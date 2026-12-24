@@ -167,6 +167,30 @@ public class Card_2220_006_Tests {
         assertFalse(scn.DSCardActionAvailable(piett, "Place 3 cards on Force Pile to draw 2"));
     }
 
+    @Test
+    public void CaptainPiettDrawsOnlyTwicePerGame() {
+        var scn = GetScenario();
+        var piett = scn.GetDSCard("piett");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), piett);
+        for (int use = 1; use <= 3; use++) {
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.MoveCardsToDSHand(scn.GetDSCard("filler1"), scn.GetDSCard("filler2"), scn.GetDSCard("filler3"), scn.GetDSCard("draw1"));
+            scn.LSPass();
+            assertEquals(use <= 2, scn.DSCardActionAvailable(piett, "Place 3 cards on Force Pile to draw 2"));
+            if (use <= 2) {
+                scn.DSUseCardAction(piett, "Place 3 cards on Force Pile to draw 2");
+                scn.PassAllResponses();
+                for (String filler : new String[]{"filler1", "filler2", "filler3"}) {
+                    scn.DSChooseCard(scn.GetDSCard(filler));
+                    scn.PassAllResponses();
+                }
+                scn.PassAllResponses();
+                scn.SkipToDSTurn();
+            }
+        }
+    }
+
     private void choosePiettHandCard(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card) {
         int safety = 0;
         while (safety++ < 12 && scn.DSGetADParam("cardId") == null) {
