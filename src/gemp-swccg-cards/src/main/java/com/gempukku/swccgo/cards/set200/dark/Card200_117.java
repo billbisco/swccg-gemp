@@ -55,7 +55,7 @@ public class Card200_117 extends AbstractStartingInterrupt {
                                 action.appendEffect(
                                         new DeployCardToSystemFromReserveDeckEffect(action, Filters.and(Filters.site, Filters.partOfSystem(systemName), Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, 3)), systemName, specialLocationConditions, true, false));
                                 action.appendEffect(
-                                        new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter), 1, 3, true, false));
+                                        new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter), 0, 3, true, false));
                                 action.appendEffect(
                                         new PutCardFromVoidInLostPileEffect(action, playerId, self));
                             }
