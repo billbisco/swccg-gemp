@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** The card a player targets tells which opponent is meant; the player is asked only when no card does. p1 is Dark. */
@@ -161,7 +162,35 @@ public class SeatsTargetTests {
         table.playTo("p1", Phase.CONTROL);
         table.picks("p1", "Peek at opponent's hand");
         String question = table.feedback.getAwaitingDecision("p1").getText();
-        assertTrue(question, question.matches("Choose an opponent for .*Radar Scanner.*: Peek at opponent's hand"));
+        assertTrue(question, question.matches(".*Radar Scanner.* - Peek at opponent's hand: whom\\?"));
         assertEquals(Arrays.asList("p2", "p4"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+    }
+
+    @Test
+    public void AWeaponIsFiredInAnAttackOnACreature() throws Exception {
+        //test6: a Jawa Blaster may hit a creature of p1 or an opponent's character there; the shot is fired at the card chosen
+        for (boolean creatureOfOpponent : new boolean[]{true, false}) {
+            String creatureOwner = creatureOfOpponent ? "p2" : "p1", womprat = "7_215";
+            Map<String, String> cards = new HashMap<>();
+            cards.put("p1", SITE + ",1_182,2_159,1_168," + womprat);
+            cards.put("p2", womprat);
+            SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", cards, D, D, L);
+            table.game.startGame();
+            table.playTo("p1", Phase.ACTIVATE);
+            PhysicalCard site = table.location("p1", SITE);
+            PhysicalCard jawa = at(table, "p1", "1_182", site);
+            table.state().attachCard(table.take("p1", "2_159"), jawa);
+            PhysicalCard creature = at(table, creatureOwner, womprat, site);
+            table.playTo("p1", Phase.BATTLE);
+            table.picks("p1", "Initiate attack on creature");
+            assertTrue(table.pending(), table.playUntil(() -> table.state().getAttackState() != null && table.feedback.getAwaitingDecision("p1") != null
+                    && table.actions("p1").contains("Fire Jawa Blaster"), 40));
+            table.picks("p1", "Fire Jawa Blaster");
+            if (table.feedback.getAwaitingDecision("p1") != null && table.feedback.getAwaitingDecision("p1").getDecisionType() == AwaitingDecisionType.CARD_SELECTION)
+                table.answers("p1", String.valueOf(creature.getCardId()));
+            assertFalse(table.pending(), table.pending().contains("whom?"));
+            assertTrue(table.playUntil(() -> table.messages().stream().anyMatch(message -> message.contains("weapon destiny")), 40));
+            assertTrue(table.playUntil(() -> table.state().getAttackState() == null, 200));
+        }
     }
 }

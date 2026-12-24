@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeReducedModifier;
+import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -367,5 +370,26 @@ public class SameSideGameTests {
             assertNull(both.state().getFirstTurnCoinTossWinner());
             assertFalse(logHas(both, "coin toss decides who goes first"));
         }
+    }
+
+    @Test
+    public void CardDetailsNameThePlayerInsteadOfTheSide() {
+        Game g = start(deck("a", "2_143"), deck("b", "12_176"), ALICE_DARK);
+        String[][] texts = {{"Dark side total power +2", "alice's total power +2"}, {"Dark Side: Add 1 battle destiny", "alice: Add 1 battle destiny"},
+                {"Dark side may not initiate battle", "alice may not initiate battle"}, {"Each dark side battle destiny +1", "For alice: each battle destiny +1"},
+                {"Attrition against dark side +1", "Attrition against alice +1"}, {"Dark Side's Force retrieval +1", "alice's Force retrieval +1"},
+                {"May not modify  dark side's Force drain", "May not modify alice's Force drain"}, {"Dark side draws no battle destiny", "alice draws no battle destiny"},
+                {"Dark side initiates battle for free", "alice initiates battle for free"}, {"Only affects Dark Side Death Star sites", "Only affects Dark Side Death Star sites"}, {"Power +1", "Power +1"}};
+        for (String[] text : texts)
+            assertEquals(text[1], g.state().nameSide(A, text[0]));
+        assertEquals("for both", "Dark side total power +2", g.state().nameSide(null, "Dark side total power +2"));
+
+        Modifier power = new TotalPowerModifier(g.state().getReserveDeck(A).get(0), Filters.any, 2, B), drains = new ForceDrainsMayNotBeReducedModifier(g.state().getReserveDeck(A).get(0), Filters.any, A, B);
+        assertEquals("bob's total power +2", power.getTextWithNames(g.state(), g.game.getModifiersQuerying(), null));
+        assertTrue(drains.getTextWithNames(g.state(), g.game.getModifiersQuerying(), null).matches("(alice may not reduce bob's|bob may not reduce alice's) Force drain"));
+
+        Game other = start(deck("a", "2_143"), deck("b", "1_138"), ALICE_DARK);
+        assertFalse(other.state().isSameSideGame());
+        assertEquals("Dark against Light stays as it was", "Dark side total power +2", other.state().nameSide(A, "Dark side total power +2"));
     }
 }
