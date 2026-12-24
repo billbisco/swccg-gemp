@@ -273,10 +273,12 @@ public class SideTurnsTests {
         //test13: the other side first, then the own side after the player, the player, and the others at the table
         List<String> everybody = Arrays.asList("A", "B", "C", "D", "E", "F");
         assertEquals(Arrays.asList("D", "C", "B", "E", "A", "F"),
-                SideTurns.responseOrder(Arrays.asList("E", "A", "B"), Arrays.asList("D", "C"), "A", everybody));
+                SideTurns.responseOrder(Arrays.asList("E", "A", "B"), Arrays.asList("D", "C"), "A", false, everybody));
         assertEquals(Arrays.asList("E", "A", "B", "D", "C", "F"),
-                SideTurns.responseOrder(Arrays.asList("E", "A", "B"), Arrays.asList("D", "C"), "C", everybody));
+                SideTurns.responseOrder(Arrays.asList("E", "A", "B"), Arrays.asList("D", "C"), "C", false, everybody));
+        assertEquals("a card gives A the first response", Arrays.asList("A", "B", "E", "D", "C", "F"),
+                SideTurns.responseOrder(Arrays.asList("E", "A", "B"), Arrays.asList("D", "C"), "A", true, everybody));
         assertEquals("somebody who is out of the game is not asked", Arrays.asList("D", "A"),
-                SideTurns.responseOrder(Arrays.asList("A", "B"), Collections.singletonList("D"), "A", Arrays.asList("A", "D")));
+                SideTurns.responseOrder(Arrays.asList("A", "B"), Collections.singletonList("D"), "A", false, Arrays.asList("A", "D")));
     }
 }

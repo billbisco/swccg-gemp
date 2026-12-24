@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -186,13 +187,15 @@ public final class SideTurns implements Snapshotable<SideTurns>, Serializable {
     /**
      * In which order the players are asked for responses to what a player did in the battle: the other side in its order,
      * then the player's own side in its order, beginning after the player, who comes last. Others at the table follow.
+     * @param playerFirst a card gives the player the first response: then that side comes first, beginning with the player
      */
-    public static List<String> responseOrder(List<String> attackers, List<String> defenders, String player, Collection<String> everybody) {
+    public static List<String> responseOrder(List<String> attackers, List<String> defenders, String player, boolean playerFirst, Collection<String> everybody) {
         List<String> own = attackers.contains(player) ? attackers : defenders, other = own == attackers ? defenders : attackers;
-        Set<String> order = new LinkedHashSet<>(other);
-        int index = own.indexOf(player);
-        for (int step = 1; step <= own.size(); step++)
-            order.add(own.get(Math.floorMod(index + step, own.size())));
+        Set<String> order = new LinkedHashSet<>(playerFirst ? Collections.<String>emptyList() : other);
+        int first = own.indexOf(player) + (playerFirst ? 0 : 1);
+        for (int step = 0; step < own.size(); step++)
+            order.add(own.get(Math.floorMod(first + step, own.size())));
+        order.addAll(other);
         order.addAll(everybody);
         order.retainAll(new HashSet<>(everybody));
         return new ArrayList<>(order);
