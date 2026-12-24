@@ -19,6 +19,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfGameModifierEffect;
+import com.gempukku.swccgo.logic.effects.CancelImmunityToAttritionUntilEndOfBattleEffect;
 import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
@@ -77,11 +78,17 @@ public class Card10_010 extends AbstractRebel {
                                 @Override
                                 protected void performActionResults(Action targetingAction) {
                                     // Perform result(s)
-                                    action.appendEffect(
-                                            new AddUntilEndOfGameModifierEffect (action,
-                                                    new CancelImmunityToAttritionModifier(self, cardTargeted),
-                                                    "Cancels " + GameUtils.getCardLink(cardTargeted) + "'s immunity to attrition")
-                                            );
+                                    // No duration is stated: during a battle it lasts until end of that battle, otherwise until the vehicle leaves table
+                                    String actionMsg = "Cancels " + GameUtils.getCardLink(cardTargeted) + "'s immunity to attrition";
+                                    if (GameConditions.isDuringBattle(game)) {
+                                        action.appendEffect(
+                                                new CancelImmunityToAttritionUntilEndOfBattleEffect(action, cardTargeted, actionMsg));
+                                    }
+                                    else {
+                                        action.appendEffect(
+                                                new AddUntilEndOfGameModifierEffect(action,
+                                                        new CancelImmunityToAttritionModifier(self, cardTargeted), actionMsg));
+                                    }
                                 }
                             }
                             );

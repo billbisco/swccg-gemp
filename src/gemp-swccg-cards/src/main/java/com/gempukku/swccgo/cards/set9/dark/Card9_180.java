@@ -34,8 +34,8 @@ import java.util.List;
 public class Card9_180 extends AbstractStarshipWeapon {
     public Card9_180() {
         super(Side.DARK, 3, "Heavy Turbolaser Battery", Uniqueness.UNRESTRICTED, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("The ultimate in armor penetration. Relies in dense capacitor banks for massive firing charge. Capacitors regularly malfunction. Hitting maneuverable targets nearly impossible.");
-        setGameText("Use 4 Force to deploy in your Star Destroyer (adds 2 to power) or any mobile system. May target a starship using 2 Force. Draw two destiny. Subtract 1 when targeting a capital starship. Otherwise, subtract 6. Target hit if total destiny > defense value.");
+        setLore("The ultimate in armor penetration. Relies on dense capacitor banks for massive firing charge. Capacitors regularly malfunction. Hitting maneuverable targets nearly impossible.");
+        setGameText("Use 4 Force to deploy on your Star Destroyer (adds 2 to power) or any mobile system. May target a starship using 2 Force. Draw two destiny. Subtract 1 when targeting a capital starship. Otherwise, subtract 6. Target hit if total destiny > defense value.");
         addIcons(Icon.DEATH_STAR_II);
         addKeywords(Keyword.TURBOLASER_BATTERY, Keyword.STARSHIP_WEAPON_THAT_DEPLOYS_ON_CAPITALS);
     }

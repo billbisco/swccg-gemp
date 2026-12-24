@@ -35,7 +35,7 @@ public class Card112_014 extends AbstractAlien {
     public Card112_014() {
         super(Side.DARK, 1, 5, 3, 4, 6, "Mighty Jabba", Uniqueness.UNIQUE, ExpansionSet.JPSD, Rarity.PM);
         setLore("Hutt leader of notorious criminal organization. Gangster of the vilest ilk. Would rather forfeit a fortune in cash than risk one whisper attesting to his mercy.");
-        setGameText("Deploys -2 to a Jabba's Palace site. When with your alien leader, adds one battle destiny. May escort a captive. To use his landspeed requires +1 Force. May not be targeted by weapons unless your other aliens present are each 'hit'. Immune to attrition < 4.");
+        setGameText("Deploys -2 to a Jabba's Palace site. When with your alien leader, adds one battle destiny. May escort a captive. To use his landspeed requires +1 Force. May not be targeted by weapons unless your other aliens present are each 'hit.' Immune to attrition < 4.");
         addPersona(Persona.JABBA);
         addIcons(Icon.PREMIUM);
         addKeywords(Keyword.LEADER, Keyword.GANGSTER);
