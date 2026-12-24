@@ -13,7 +13,10 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 
 **Brainiac** (2_2, 1115_8, 1210_90)
 - Two players on the same side of the Force: "Dark Side / Light Side" is read as "yours / your opponent's" (hand cards, icons). Which of the two letters is "yours" follows the side of the card.
-- More players: the hand of the opponent with the most favorable count for Brainiac's owner is taken automatically, nobody is asked. (Bill: the opponent "who would have the most cards in their hand". Where fewer cards would be better for the owner, see the note in the code and ask.) Icons: your team's icons against all others.
+- More players: nobody is asked; the opponent who is best for Brainiac's owner counts. All three are Light Side cards.
+  - 2_2: X is the opponent's hand, Y the owner's. The opponent with the most cards in hand gives the most power, and the most forfeit (Bill, 10:36).
+  - 1115_8, 1210_90 (virtual): X is the owner's hand, Y the opponent's. Power X - Y: the opponent with the fewest cards. The three benefits (X < Y: Force generation +1; X = Y: a battle destiny; X > Y: the destiny of π once per turn) are looked at one by one, and one opponent who makes it true is enough. So several can be on at once. The alternative, one opponent for the whole text, is not built; Bill to confirm.
+- Icons (2_2): "yours" are the icons of the sides your team plays; the icons of a side nobody of your team plays are the others'. A teammate's hand never counts.
 
 **Beggar** (1_44): you choose one opponent, never a teammate, whose Force you use; only that player's Force may be used with this card.
 
