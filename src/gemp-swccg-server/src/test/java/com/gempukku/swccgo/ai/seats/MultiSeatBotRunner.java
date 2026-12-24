@@ -71,6 +71,9 @@ public final class MultiSeatBotRunner {
         public String slowest = "";
         public int mostInOnePhase;
         public long heapBytes = -1;
+        /** Earlier states kept for a revert, and the memory held without them. */
+        public int snapshots;
+        public long heapWithoutSnapshots = -1;
         public Throwable error;
         public String lastDecision = "";
         /** The last decisions with their answers, oldest first. */
@@ -81,7 +84,7 @@ public final class MultiSeatBotRunner {
 
         public static String csvHeader() {
             return "mode,seed,skills,stopped,winner,turns,decisions,ms,cpuMs,msPerDecision,slowestMs,slowest,"
-                    + "mostInOnePhase,heapMb,invalid,lifeForce,error,fingerprint";
+                    + "mostInOnePhase,heapMb,snapshots,heapWithoutSnapshotsMb,invalid,lifeForce,error,fingerprint";
         }
 
         public String toCsv() {
@@ -93,6 +96,8 @@ public final class MultiSeatBotRunner {
                     decisions == 0 ? "" : String.format(java.util.Locale.ROOT, "%.2f", (double) millis / decisions),
                     String.valueOf(slowestMillis), quote(slowest), String.valueOf(mostInOnePhase),
                     heapBytes < 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", heapBytes / 1048576d),
+                    String.valueOf(snapshots),
+                    heapWithoutSnapshots < 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", heapWithoutSnapshots / 1048576d),
                     String.valueOf(invalidAnswers), quote(life.toString()), quote(errorLine()), fingerprint);
         }
 
@@ -194,8 +199,12 @@ public final class MultiSeatBotRunner {
             result.finished = game.isFinished() && !game.isCancelled();
             result.winner = String.join(" and ", game.getWinners());
             describe(result, game, players);
-            if (config.memory)
+            result.snapshots = snapshots(game).size();
+            if (config.memory) {
                 result.heapBytes = usedHeap() - heapBefore;
+                snapshots(game).clear();
+                result.heapWithoutSnapshots = usedHeap() - heapBefore;
+            }
             game.isFinished();   // still in use, so the memory above is this game's
         }
         return result;
@@ -285,6 +294,15 @@ public final class MultiSeatBotRunner {
     private static void describe(Result result, DefaultSwccgGame game, List<String> players) {
         try {
             GameState state = game.getGameState();
+            if (!result.finished)
+                for (com.gempukku.swccgo.logic.timing.Action action : game.getActionsEnvironment().getActionsInProgress())
+                    result.latest.add("in progress: " + action.getClass().getName() + " \"" + action.getText() + "\" by " + action.getPerformingPlayer()
+                            + " card " + (action.getActionSource() == null ? null : action.getActionSource().getTitle())
+                            + " against " + action.getChosenOpponent());
+            if (!result.finished) {
+                result.latest.add("still in: " + (state.getTableSeats() == null ? players : state.getTableSeats().getPlayersIn()));
+                result.latest.addAll(state.getLastMessages());
+            }
             result.phase = String.valueOf(state.getCurrentPhase());
             result.turnOf = state.getCurrentPlayerId();
             for (String player : players) {
@@ -294,6 +312,17 @@ public final class MultiSeatBotRunner {
         } catch (RuntimeException e) {
             if (result.error == null)
                 result.error = e;
+        }
+    }
+
+    /** The game's own list, which it does not hand out. */
+    private static List<?> snapshots(DefaultSwccgGame game) {
+        try {
+            java.lang.reflect.Field field = DefaultSwccgGame.class.getDeclaredField("_snapshots");
+            field.setAccessible(true);
+            return (List<?>) field.get(game);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 
