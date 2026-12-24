@@ -234,6 +234,7 @@ assert.ok([['TOP_OF_FROZEN_PILE', '1_9', true], ['TOP_OF_FROZEN_PILE', '5_23', f
     assert.ok(n * h.w + (n - 1) * h.gap <= width + 1 && (n === 1 || h.w + h.gap >= 4), n + ' cards in ' + width + ': ' + JSON.stringify(h));
 }));
 assert.deepStrictEqual(plain(TableLayout.hand(5, 613, 108, false)), {w: 77, gap: 5});
+assert.deepStrictEqual([3, 7, 10, 20].map((n) => TableLayout.hand(n, 800, 182, false).w), [129, 110, 96, 96], 'a large window: larger cards, side by side while there is room');
 assert.strictEqual(TableLayout.hand(20, 613, 108, false).w, 77, '20 cards overlap at full size');
 [8, 12, 20].forEach((n) => { const h = TableLayout.hand(n, 370, 503, true), across = Math.floor((370 + 5) / (h.w + 5)); assert.ok(Math.ceil(n / across) * (h.w * 1.403 + 5) <= 510, n + ' on a phone'); });
 
