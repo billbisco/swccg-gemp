@@ -5444,7 +5444,10 @@ var GempSwccgHallUI = Class.extend({
                     } else if (status == "FINISHED") {
                         if (winner != null) {
                             // a team that won is several names
-                            lastField.text(tableSeats != null ? this.playerListText(winner) : playerNameText(winner));
+                            if (tableSeats != null)
+                                lastField.text(this.playerListText(winner));
+                            else
+                                lastField.text(playerNameText(winner));
                             var winnerI = $.inArray(winner, $.map(players, function (p) { return tablePlayerName(p); }));
                             if (winner && typeof PlayerMenu !== "undefined")
                                 PlayerMenu.bind(lastField.wrapInner("<span></span>").children()[0],

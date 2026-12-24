@@ -3,7 +3,7 @@ package com.gempukku.swccgo.ai.seats;
 import com.gempukku.swccgo.ai.common.AiBoardAnalyzer;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,13 +23,13 @@ class GameTable implements OpponentPicker.TableFacts {
 
     /** The players on this player's team, without the player; out or not, their cards are not to be harmed. */
     List<String> getTeammates(String player) {
-        TableSeats seats = _game.getGameState().getTableSeats();
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
         return seats == null ? Collections.<String>emptyList() : seats.getPlan().getTeammates(player);
     }
 
     /** Every opponent still in the game, starting with the next player in turn order after this one. */
     List<String> getOpponents(String player) {
-        TableSeats seats = _game.getGameState().getTableSeats();
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
         return seats == null ? Collections.singletonList(_game.getOpponent(player)) : seats.getOpponents(player);
     }
 

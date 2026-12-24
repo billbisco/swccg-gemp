@@ -21,7 +21,7 @@ class GameViews {
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed()
+            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), pickPlayer: (id) => this.pickPlayer(id)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
@@ -63,6 +63,18 @@ class GameViews {
         this.select.change(() => this.use(this.select.val()));
     }
 
+    /** Answers "which player" through the original's own dialog, as if the player had chosen there. */
+    pickPlayer(id) {
+        const answer = TableModel.playerAnswers(this.ui).find((a) => a.player === id);
+        if (!answer || this.ui.replayMode)
+            return;
+        if (answer.element.tagName === "OPTION") {
+            answer.element.parentNode.value = answer.element.value;
+            this.ui.smallDialog.closest(".ui-dialog").find(".ui-dialog-buttonpane button").first().click();
+        } else
+            $(answer.element).click();
+    }
+
     /** The original tells how many players there are, at the start and after every revert. */
     seatsKnown(count) {
         if (count <= 2 || this.onlyNew)
@@ -82,6 +94,9 @@ class GameViews {
         if (id === "new") {
             this.view.root.show();
             this.observer.observe($("#main")[0], {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "src"], characterData: true});
+            // Its dialogs stand outside #main; opening and closing one changes its style
+            if (this.ui.smallDialog)
+                this.observer.observe(this.ui.smallDialog.closest(".ui-dialog")[0], {attributes: true, attributeFilter: ["style"]});
             this.changed();
         } else {
             this.view.root.hide();
@@ -117,7 +132,10 @@ class GameViews {
         try {
             const alertBox = this.ui.alertBox;
             if (alertBox && !alertBox.hasClass("nt-question")) alertBox.addClass("nt-question");
-            this.view.draw(TableModel.read(this.ui));
+            const model = TableModel.read(this.ui);
+            if (this.ui.smallDialog)
+                this.ui.smallDialog.closest(".ui-dialog").toggleClass("nt-choice", model.choice != null);
+            this.view.draw(model);
         } catch (e) {
             if (window.console && console.error) console.error("The new table failed; back to the original", e);
             this.use("original");
