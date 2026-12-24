@@ -173,6 +173,8 @@ public class Card_601_243_Tests {
         scn.EnsureDSForcePile(3);
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSCard("dantooine"));
         scn.DSPlayCard(scn.GetDSCard("roll"));
+        scn.DSChooseCard(scn.GetDSCard("tie"));
+        scn.DSChooseCard(scn.GetLSCard("xwing"));
         scn.PrepareDSDestiny(6);
         scn.PrepareLSDestiny(1);
         PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("down"), "instead");
