@@ -17,6 +17,7 @@ import java.util.HashMap;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** Dead Jawa */
@@ -96,5 +97,57 @@ public class Card_1_242_Tests {
     public void DeadJawaMakesNoJawaLostWhenDestinyEqualsNumberTargeted() {
         var scn = GetJawasTargeted(2);
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("jawa"), scn.GetLSCard("jawa2"));
+    }
+
+    @Test
+    public void DeadJawaMayTargetFewerJawasThanArePresent() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var jawa = scn.GetLSCard("jawa");
+        var jawa2 = scn.GetLSCard("jawa2");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, jawa, jawa2, scn.GetDSCard("soldier"), scn.GetDSCard("soldier2"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.PrepareDSDestiny(2);
+        scn.DSPlayCard(scn.GetDSCard("card"));
+        scn.DSChooseCard(site);
+        scn.DSChooseCards(jawa);
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, jawa);
+        assertAtLocation(site, jawa2);
+    }
+
+    @Test
+    public void DeadJawaMakesNoJawaLostWhenDestinyDrawFails() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var jawa = scn.GetLSCard("jawa");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, jawa, scn.GetDSCard("soldier"), scn.GetDSCard("soldier2"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        while (scn.GetDSReserveDeckCount() > 0) {
+            scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
+        }
+        scn.DSPlayCard(scn.GetDSCard("card"));
+        scn.DSChooseCard(site);
+        scn.DSChooseCards(jawa);
+        scn.PassAllResponses();
+        assertAtLocation(site, jawa);
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
+    }
+
+    @Test
+    public void DeadJawaRequiresTwoStormtroopersWhereTheJawasAre() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("jawa"), scn.GetDSCard("soldier"), scn.GetDSCard("motti"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("soldier2"), scn.GetDSCard("soldier3"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("card"));
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("card")));
     }
 }
