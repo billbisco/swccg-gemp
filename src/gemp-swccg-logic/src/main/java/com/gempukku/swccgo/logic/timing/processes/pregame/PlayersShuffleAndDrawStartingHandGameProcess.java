@@ -67,7 +67,7 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             // #176: FirstTurn reads the "Light Side goes first" cards seat-neutrally
             String firstPlayer = FirstTurn.firstPlayer(game);
             gameState.setFirstPlayer(firstPlayer);
-            if (gameState.getTableSeats() != null)
+            if (gameState.getSeatsInPlay() != null)
                 gameState.sendMessage(firstPlayer + " goes first; turns follow the seats");
             else if (gameState.isSameSideGame()) {
                 if (FirstTurn.claimsTie(game))

@@ -48,7 +48,7 @@ public class StartSeatsGameProcess implements GameProcess {
 
     @Override
     public void process(SwccgGame game) {
-        List<String> players = game.getGameState().getTableSeats().getPlayersIn();
+        List<String> players = game.getGameState().getSeatsInPlay().getPlayersIn();
         switch (_step) {
             case READY:
                 for (String player : players)

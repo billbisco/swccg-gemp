@@ -111,7 +111,9 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
      */
     private void playerPassed(SwccgGame game, String playerId) {
         // Take game snapshot before player passed
-        game.takeSnapshot(playerId + ": Pass");
+        // (with more than two players there would soon be nothing but passes to revert to)
+        if (game.getGameState().getSeatsInPlay() == null || playerId.equals(game.getGameState().getCurrentPlayerId()))
+            game.takeSnapshot(playerId + ": Pass");
 
         if (_consecutivePasses + 1 >= _playOrder.getPlayerCount())
             _nextProcess = _followingGameProcess;
