@@ -152,7 +152,7 @@ var GameHistoryUI = Class.extend({
     },
 
     renderBigGames:function (games, playerId) {
-        return renderTable([
+        return GameHistoryUI.withLabels(renderTable([
             {key: "end", title: "Date", className: "gh-when",
                 headerTitle: "The day the game ended, in server time (UTC)",
                 render: function (game) {
@@ -180,7 +180,7 @@ var GameHistoryUI = Class.extend({
                     return $("<a target='_blank' rel='noopener'></a>").text("Replay").attr("title", "Opens the replay in a new tab")
                         .attr("href", "game.html?replayId=" + encodeURIComponent(playerId) + "$" + encodeURIComponent(game.recordingId));
                 }}
-        ], games, {sortable: false, className: "gameHistory", emptyText: ""});
+        ], games, {sortable: false, className: "gameHistory", emptyText: ""}));
     },
 
     createPager:function () {
@@ -620,11 +620,11 @@ var GameHistoryUI = Class.extend({
                 }}
         ];
         // Pages come from the server newest first; sorting inside one page would only mislead, so no sort headers.
-        return renderTable(columns, rows, {
+        return GameHistoryUI.withLabels(renderTable(columns, rows, {
             sortable: false,
             className: "gameHistory",
             emptyText: this.hasFilters() ? "No games match these filters." : "No games yet."
-        });
+        }));
     }
 });
 
@@ -643,6 +643,15 @@ GameHistoryUI.finishList = function (players) {
             .attr("title", player.outBecause ? "Out: " + player.outBecause : "In to the end"));
     });
     return list;
+};
+
+/** Each cell knows its column's title: on a phone a row becomes a card and the cells show it (hall.css). */
+GameHistoryUI.withLabels = function (table) {
+    var titles = table.find("thead th").map(function () { return $(this).text(); }).get();
+    table.find("tbody tr").each(function () {
+        $(this).children("td:not(.gemp-table-empty)").each(function (i) { $(this).attr("data-label", titles[i]); });
+    });
+    return table;
 };
 
 /** The day a game ended, "yyyy-MM-dd" in server time (UTC), from its epoch ms. */
