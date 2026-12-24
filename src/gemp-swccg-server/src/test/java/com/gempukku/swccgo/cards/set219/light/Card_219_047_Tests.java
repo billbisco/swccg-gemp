@@ -180,7 +180,10 @@ public class Card_219_047_Tests {
         var scn = HitAtChasmWalkway(Table(), VirtualTableScenario.DS);
         assertTrue(scn.IsStackedOn(scn.GetLSCard("vane"), scn.GetLSCard("trooper"))); //test1
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
-        Drain(scn);
+        StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
+        scn.LSForceDrainAt(scn.GetDSStartingLocation());
+        Settle(scn);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
         assertEquals(1, Position(scn));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("trooper")); //test2
     }

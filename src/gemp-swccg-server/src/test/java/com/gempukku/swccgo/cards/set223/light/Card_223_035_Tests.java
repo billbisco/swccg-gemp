@@ -157,11 +157,11 @@ public class Card_223_035_Tests {
             var scn = Start();
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("corran"), scn.GetDSCard("storm"));
             scn.MoveCardsToLSHand(scn.GetLSCard("handblaster"));
-            scn.SkipToPhase(Phase.CONTROL);
+            scn.SkipToPhase(Phase.BATTLE);
             scn.DrainLSForcePileTo(0);
             scn.LSActivateForceCheat(force);
-            scn.SkipToPhase(Phase.BATTLE);
-            scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
+            scn.DSInitiateBattle(scn.GetDSStartingLocation());
+            for (int i = 0; i < 20 && !scn.AwaitingDSWeaponsSegmentActions(); i++) Step(scn);
             scn.DSPass();
             assertEquals(force, scn.GetLSForcePileCount());
             assertEquals(force == 1, scn.LSCardActionAvailable(scn.GetLSCard("corran"), "Deploy blaster from hand"));

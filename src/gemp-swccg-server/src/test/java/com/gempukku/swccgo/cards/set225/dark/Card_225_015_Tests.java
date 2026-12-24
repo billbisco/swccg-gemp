@@ -12,6 +12,8 @@ import java.util.List;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_225_015_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -20,7 +22,8 @@ public class Card_225_015_Tests {
                     put("corvette", "1_140"); // Corellian Corvette (hyperspeed 3)
                     put("xwing", "1_146");
                     put("trooper", "1_28");
-                    put("fondor", "6_87");
+                    put("tibrin", "6_87"); // Tibrin (parsec 2)
+                    put("chandrila", "8_67"); // Chandrila (parsec 4)
                 }},
                 new HashMap<>() {{
                     put("crait", "225_15");
@@ -122,13 +125,32 @@ public class Card_225_015_Tests {
         //test1: here; test2: elsewhere; test3: a starfighter; test4: the opponent's
         var scn = Start();
         scn.MoveLocationToTable(scn.GetDSCard("crait"));
-        scn.MoveLocationToTable(scn.GetLSCard("fondor"));
+        scn.MoveLocationToTable(scn.GetLSCard("tibrin"));
         scn.MoveCardsToLocation(scn.GetDSCard("crait"), scn.GetLSCard("corvette"), scn.GetLSCard("xwing"), scn.GetDSCard("destroyer"));
         assertEquals(4 + 1, scn.GetArmor(scn.GetLSCard("corvette"))); //test1
         assertEquals(4, scn.GetManeuver(scn.GetLSCard("xwing"))); //test3
         assertEquals(6, scn.GetArmor(scn.GetDSCard("destroyer"))); //test4
-        scn.MoveCardsToLocation(scn.GetLSCard("fondor"), scn.GetLSCard("corvette"));
+        scn.MoveCardsToLocation(scn.GetLSCard("tibrin"), scn.GetLSCard("corvette"));
         assertEquals(4, scn.GetArmor(scn.GetLSCard("corvette"))); //test2
+    }
+
+    private boolean MayMove(boolean dark, boolean capital, boolean fromCrait) {
+        var scn = Start();
+        var other = capital ? scn.GetLSCard("chandrila") : scn.GetLSCard("tibrin");
+        scn.MoveLocationToTable(scn.GetDSCard("crait"));
+        scn.MoveLocationToTable(other);
+        scn.MoveCardsToLocation(fromCrait ? scn.GetDSCard("crait") : other, scn.GetLSCard("corvette"), scn.GetLSCard("xwing"), scn.GetDSCard("destroyer"));
+        StepTo(scn, dark ? VirtualTableScenario.DS : VirtualTableScenario.LS, Phase.MOVE);
+        return dark ? scn.DSMoveAvailable(scn.GetDSCard("destroyer")) : scn.LSMoveAvailable(capital ? scn.GetLSCard("corvette") : scn.GetLSCard("xwing"));
+    }
+
+    @Test
+    public void CraitLightSideCapitalStarshipsAreHyperspeedPlusOneOnlyWhenMovingFromHere() {
+        //test1: 4 parsecs with hyperspeed 3; test2: not to here; test3: not a starfighter (6 parsecs with hyperspeed 5); test4: not the opponent's
+        assertTrue(MayMove(false, true, true)); //test1
+        assertFalse(MayMove(false, true, false)); //test2
+        assertFalse(MayMove(false, false, true)); //test3
+        assertFalse(MayMove(true, true, true)); //test4
     }
 
     private boolean DSMayChoose(VirtualTableScenario scn, String card) {
