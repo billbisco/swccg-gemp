@@ -40,7 +40,7 @@ public class Card601_089 extends AbstractImperial {
         setLore("");
         setGameText("Adds 3 to power of anything she pilots.  Deploys -1 to starships.  Naboo Blaster is a matching weapon for her.  While with Galen at a site, adds one battle destiny.  During your control phase, may use 2 Force to retrieve a card with 'back' in title.  Immune to attrition < 3.");
         addPersona(Persona.JUNO);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.FEMALE, Keyword.BLACK_SQUADRON);
         setMatchingWeaponFilter(Filters.title("Naboo Blaster"));
         setAsLegacy(true);
