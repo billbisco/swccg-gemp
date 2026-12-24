@@ -8,6 +8,7 @@ import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DuelState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.LightsaberCombatState;
+import com.gempukku.swccgo.game.state.SabaccState;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -57,6 +58,11 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
         if (combat != null)
             Collections.addAll(inDuel, combat.getDarkPlayer(), combat.getLightPlayer());
 
+        Set<String> inSabacc = new HashSet<>();
+        SabaccState sabacc = gameState.getSabaccState();
+        if (sabacc != null)
+            Collections.addAll(inSabacc, sabacc.getDarkPlayer(), sabacc.getLightPlayer());
+
         // One look at the cards in play tells who has somebody where; only those need a total
         Map<String, Set<Integer>> locationsWithCards = new HashMap<>();
         for (PhysicalCard card : Filters.filterActive(game, null, Filters.or(Filters.character, Filters.starship, Filters.vehicle))) {
@@ -74,7 +80,7 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
                 power.put(location.getLocationZoneIndex(), own.contains(location.getCardId())
                         ? game.getModifiersQuerying().getTotalPowerAtLocation(gameState, location, player, false, false) : -1f);
             all.put(player, new SeatStats(GuiUtils.calculateForceGeneration(game, player), GuiUtils.getHighestRaceTotal(game, player),
-                    GuiUtils.getPoliticsTotal(game, player), GuiUtils.getSabaccTotal(game, player), !seats.isIn(player),
+                    GuiUtils.getPoliticsTotal(game, player), inSabacc.contains(player) ? GuiUtils.getSabaccTotal(game, player) : -1, !seats.isIn(player),
                     inBattle.contains(player) ? battleOf(game, player) : null,
                     inDuel.contains(player) ? new Duel(GuiUtils.getDuelOrLightsaberCombatTotal(game, player), GuiUtils.getNumDuelOrLightsaberCombatDestinyLeftToDraw(game, player)) : null,
                     power));

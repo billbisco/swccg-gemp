@@ -36,7 +36,26 @@ public class SeatsPageEventsTests {
             assertEquals("p1,p2,p3,p4", seats.getAttribute("allParticipantIds"));
             assertEquals("0,1,0,1", seats.getAttribute("teams"));
             assertEquals("DARK,LIGHT,DARK,LIGHT", seats.getAttribute("sides"));
+            assertEquals("battlePayments:mostPaid,teamForceDrains:once,partnersJoinAttack:false,trueOutOfPlay:owner", seats.getAttribute("tableRules"));
         }
+    }
+
+    @Test
+    public void OnlyWhoPlaysSabaccHasATotal() throws Exception {
+        //test: two of four play; the others have no total, so the page leaves them out
+        SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_4, "wc96", D, L, D, L);
+        table.game.startGame();
+        table.playTo("p1", Phase.DEPLOY);
+        PhysicalCard site = table.site(), first = table.characterAt("p1", site), second = table.characterAt("p2", site);
+        table.state().beginSabacc(first, first, second);
+        table.state().getSabaccState().setInitialCardsDrawn(true);
+        GameStats stats = new GameStats();
+        stats.updateGameStats(table.game);
+        java.util.List<Float> totals = new java.util.ArrayList<>();
+        stats.getSeats().values().forEach(seat -> totals.add(seat.sabaccTotal()));
+        String playing = table.state().getSabaccState().getDarkPlayer() + table.state().getSabaccState().getLightPlayer();
+        for (int i = 0; i < 4; i++)
+            assertEquals("p" + (i + 1), playing.contains("p" + (i + 1)), totals.get(i) >= 0);
     }
 
     @Test

@@ -25,6 +25,10 @@ class TableView {
         this.planFor = null;
         this.menuOpen = false;
         this.helpOpen = false; // in the menu's place
+        this.sizes = {}; // set last, by name
+        this.growing = {};
+        this.fightShape = null;
+        this.bigOpen = false; // in the help's place
         this.handOpen = false;
         this.seatOpen = null;
         this.seatPointed = null; // the short strip the mouse is over
@@ -553,15 +557,22 @@ class TableView {
             ["<i class='nt-hstripe'></i>", "Card color (off at first): gray people, blue ships and vehicles, green weapons and devices, red effects, light blue shields, violet objectives."],
             [touch ? "Tap" : "Mouse", touch ? "Tap a card to enlarge it; hold it for its details; hold and move it to put it elsewhere." : "Point at a card to enlarge it, Shift for its other side; right-click for its details; drag to put it elsewhere."]
         ].concat(touch ? [] : [["Keys", "Tab to go from card to card, Enter to choose, Shift+Enter for details, Shift+arrows to move a card, Esc to close."]]);
-        return "<div class='nt-menu nt-help' role='dialog' aria-label='What the marks mean'><div class='nt-menuhead'><h2>What the marks mean</h2><button type='button' data-tool='help'>Back</button></div><dl>"
+        return "<div class='nt-menu nt-help' role='dialog' aria-label='What the marks mean'><div class='nt-menuhead'><h2>What the marks mean</h2><button type='button' data-tool='help'>Back</button></div>" + (this.many() ? "<button type='button' class='nt-biglink' data-tool='big'>How big games work</button>" : "") + "<dl>"
             + rows.map((row) => "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>").join("") + "</dl></div>";
+    }
+
+    /** "How big games work", the same words as in the hall, after the rules this table has chosen. */
+    bigGames() {
+        const list = (title, lines) => lines.length ? "<h3>" + title + "</h3><ul>" + lines.map((line) => "<li>" + TableView.esc(line) + "</li>").join("") + "</ul>" : "";
+        return "<div class='nt-menu nt-help' role='dialog' aria-label='How big games work'><div class='nt-menuhead'><h2>How big games work</h2><button type='button' data-tool='big'>Back</button></div>"
+            + list("Rules of this table", this.model.tableRules) + list(this.model.tableRules.length ? "In general, unless the table has other rules" : "In general", BigGames.HOW) + "</div>";
     }
 
     menu() {
         const choices = DisplaySettings.CHOICES.map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
         if (this.helpOpen)
-            return this.help();
+            return this.bigOpen && this.many() ? this.bigGames() : this.help();
         return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
             + "<div class='nt-choices'>" + choices + "</div></div>";
     }
@@ -589,7 +600,7 @@ class TableView {
 
     /** "Waiting for p4 and p5": one line where my own question would stand. */
     waiting(model) {
-        if (!model.waits || model.asked || model.choice || model.battleChoice)
+        if (!model.waits || model.asked || model.boxed || model.choice || model.battleChoice)
             return "";
         const names = model.waits.map((w) => TableView.esc(w.id)), shown = names.slice(0, 3), more = names.length - 3;
         const list = more > 0 ? shown.join(", ") + " and " + more + " more" : shown.length > 1 ? shown.slice(0, -1).join(", ") + " and " + shown[shown.length - 1] : shown[0];
@@ -613,7 +624,7 @@ class TableView {
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
-        body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-waits", this.waiting(model) !== "")
+        body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-boxed", model.boxed).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         this.root.attr("data-ground", model.background).toggleClass("nt-foils", model.foil !== "");
         this.root[0].style.setProperty("--nt-foil", model.foil ? "url('" + model.foil + "')" : "none");
@@ -624,11 +635,46 @@ class TableView {
         }
         this.fitQuestion();
         this.fitHand();
+        const table = (planNow) => {
+            if (!this.fit(planNow)) {
+                this.tableLater = setTimeout(() => table(true), 0);
+                return;
+            }
+            this.showLifted();
+            this.showChoices();
+            this.keepFocus(focus);
+            this.keepReader();
+        };
+        // A fight and a new plan of the table are laid out one after the other, so that the page is free in between
+        const fight = this.fightShape;
         this.fitFight();
-        this.fit();
-        this.showLifted();
-        this.keepFocus(focus);
-        this.keepReader();
+        clearTimeout(this.tableLater);
+        if (fight === this.fightShape) table(this.blocksHtml == null);
+        else this.tableLater = setTimeout(() => table(true), 0);
+    }
+
+    /**
+     * A new question: when something that can be chosen is outside of what its part of the table shows, that part is
+     * scrolled to it, once for each question. What the closed hand of a phone has is told by its button.
+     */
+    showChoices() {
+        const choices = Array.from(this.board[0].querySelectorAll(".nt-can")).filter((e) => e.offsetParent !== null);
+        const key = choices.map((e) => e.getAttribute("data-card") || e.getAttribute("data-pick") || e.getAttribute("data-enemy")).join() + this.model.asked;
+        if (key === this.choicesShown)
+            return;
+        this.choicesShown = key;
+        const scrolled = (e) => {
+            let moved = false;
+            for (let box = e.parentElement; box && box !== this.root[0]; box = box.parentElement) {
+                if (!/auto|scroll/.test(getComputedStyle(box).overflowY))
+                    continue;
+                const seen = box.getBoundingClientRect(), card = e.getBoundingClientRect();
+                const by = card.bottom > seen.bottom ? Math.min(card.bottom - seen.bottom + 4, card.top - seen.top) : card.top < seen.top ? card.top - seen.top - 4 : 0;
+                if (Math.abs(by) > 1) { box.scrollTop += by; moved = true; }
+            }
+            return moved;
+        };
+        choices.some(scrolled);
     }
 
     /** What has the keyboard, so that it still has it after the drawing. */
@@ -665,13 +711,16 @@ class TableView {
         const box = this.ui.alertBox, foot = $(".nt-foot", this.board)[0];
         if (!foot)
             return;
-        const height = this.phone() && box && box[0] ? box[0].offsetHeight : 0;
-        document.body.style.setProperty("--nt-ask", height + "px");
+        const small = this.model.boxed ? this.ui.smallDialog.closest(".ui-dialog")[0] : null;
+        const height = !this.phone() ? 0 : small ? small.offsetHeight : box && box[0] ? box[0].offsetHeight : 0;
+        if (this.askHeight !== height)
+            document.body.style.setProperty("--nt-ask", (this.askHeight = height) + "px");
     }
 
     /** Measured sizes stand on the table's own element, which is never redrawn. */
     measureTo(name, pixels) {
-        this.root[0].style.setProperty(name, pixels + "px");
+        if (this.sizes[name] !== pixels) // a style set again costs a new layout, also with the same value
+            this.root[0].style.setProperty(name, (this.sizes[name] = pixels) + "px");
     }
 
     /** The hand never scrolls: see TableLayout.hand. */
@@ -687,50 +736,88 @@ class TableView {
         this.measureTo("--nt-hand-gap", plan.gap);
     }
 
-    /** The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. */
-    static search(guess, least, most, fits) {
-        // Every try makes the browser lay out the whole table. The guess is mostly right or one off, so first steps are small
-        let low = least, high = most + 1, step = 1, last = null;
-        const tries = (w) => fits(last = w);
+    /**
+     * The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. Every
+     * try makes the browser lay out the whole table, so this is a generator: it gives each width to try and takes back
+     * whether it fits, and the caller may stop in between. The guess is mostly right or one off, so first steps are small.
+     */
+    static *search(guess, least, most) {
+        let low = least, high = most + 1, step = 1;
         const start = Math.max(least, Math.min(most, guess));
-        if (tries(start)) {
+        if (yield start) {
             low = start;
             for (let w = start + step; low < most && w < high; w = Math.min(most, w + (step *= 2))) {
-                if (!tries(w)) { high = w; break; }
+                if (!(yield w)) { high = w; break; }
                 low = w;
                 if (w === most) break;
             }
         } else {
             high = start;
             for (let w = start - step; w > least; w -= (step *= 2)) {
-                if (tries(w)) { low = w; break; }
+                if (yield w) { low = w; break; }
                 high = w;
             }
         }
         while (high - low > 1) {
             const mid = (low + high) >> 1;
-            if (tries(mid)) low = mid; else high = mid;
+            if (yield mid) low = mid; else high = mid;
         }
-        if (last !== low)
-            fits(low);
         return low;
+    }
+
+    /**
+     * Finds a width that fits at once, by how much too large the content is (over: 1 or less fits), and lets it grow to
+     * the largest one afterwards, one try at a time: with many cards on a phone all tries together would hold the page for
+     * a third of a second. A new drawing that needs another size (key) ends the growing.
+     */
+    settle(key, guess, least, most, set, over, done) {
+        clearTimeout(this.growing[key]);
+        let best = Math.max(least, Math.min(most, guess)), tooMuch = most + 1;
+        for (let less = 1; ; less *= 2) {
+            set(best);
+            const by = over();
+            if (by <= 1 || best <= least)
+                break;
+            tooMuch = best;
+            best = Math.max(least, Math.min(best - less, Math.ceil(best / by)));
+        }
+        done(best);
+        const search = TableView.search(best, least, tooMuch - 1);
+        let step = search.next();
+        if (!step.done) step = search.next(true); // the first try is the width just set
+        const grow = () => {
+            if (step.done || !this.root.is(":visible"))
+                return;
+            const w = step.value;
+            set(w);
+            if (over() <= 1) done(best = w);
+            else set(best);
+            step = search.next(best === w);
+            this.growing[key] = setTimeout(grow, 30);
+        };
+        this.growing[key] = setTimeout(grow, 120);
     }
 
     fitFight() {
         const panel = $(".nt-fight-panel", this.board)[0];
         if (!panel) {
-            this.fightFor = null;
+            this.fightFor = this.fightShape = null;
             return;
         }
         const body = $(".nt-fbody", panel)[0], middle = panel.parentNode;
         const fightFor = JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
         if (fightFor === this.fightFor)
             return;
+        const over = () => Math.max(body.scrollHeight / Math.max(1, body.clientHeight), body.scrollWidth / Math.max(1, body.clientWidth));
+        // Only a number or a word is another one: mostly the size stays, one look tells
+        const shape = JSON.stringify([this.model.fight.kind, this.model.fight.sides.map((s) => [s.cards.length, (s.aside || []).length, (s.parties || []).map((p) => p.cards.length)]), middle.clientWidth, middle.clientHeight]);
+        if (shape === this.fightShape && this.fightFor !== null && over() <= 1) {
+            this.fightFor = fightFor;
+            return;
+        }
+        this.fightShape = shape;
         this.root.removeClass("nt-grown");
-        this.fightWidth = TableView.search(this.fightWidth || 90, 34, this.phone() ? 110 : 150, (w) => {
-            this.measureTo("--nt-fight-w", w);
-            return body.scrollHeight <= body.clientHeight && body.scrollWidth <= body.clientWidth;
-        });
+        this.settle("fight", this.widths[shape] || this.fightWidth || 90, 34, this.phone() ? 110 : 150, (w) => this.measureTo("--nt-fight-w", w), over, (w) => this.fightWidth = this.widths[shape] = w);
         // On a small phone the fight gets the height it needs, so that only the board scrolls
         const site = $(".nt-fsite", panel)[0];
         const more = !this.phone() ? 0 : Math.max(body.scrollHeight - body.clientHeight, site ? site.scrollHeight - site.clientHeight : 0);
@@ -762,10 +849,11 @@ class TableView {
     }
 
     /** Rows and sizes from TableLayout; then the real page has the last word on the size. */
-    fit() {
+    /** @return false when the table needs a new plan, and planNow does not allow it */
+    fit(planNow) {
         const middle = $(".nt-table", this.board)[0], blocks = $(".nt-blocks", this.board)[0];
         if (!middle || !blocks)
-            return;
+            return true;
         // During a fight on a phone the fight and the table scroll as one, so the table's room is what the fight leaves
         const panel = this.phone() ? $(".nt-fight-panel", this.board)[0] : null;
         const room = panel ? Math.max(110, middle.parentNode.clientHeight - panel.offsetHeight - 3) : middle.clientHeight;
@@ -773,6 +861,8 @@ class TableView {
         const options = this.options();
         const planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(this.items(this.crowd), this.crowd), this.systemOpen, this.opening, space, options]);
         const again = planFor === this.planFor;
+        if (!again && !planNow)
+            return false;
         if (!again)
             this.plan = this.choosePlan(space, options);
 
@@ -786,15 +876,13 @@ class TableView {
             TablePatch.patch(blocks, next);
         }
         if (again)
-            return;
+            return true;
         // The page allows a little more or less than the plan; the same plan mostly ends at the same size
         const known = JSON.stringify([space, plan.w, plan.most, plan.per, plan.quiet]);
-        this.width = TableView.search(this.widths[known] || plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
-            this.measureTo("--nt-w", w);
-            return blocks.scrollHeight <= space.height && blocks.scrollWidth <= space.width;
-        });
-        this.widths[known] = this.width;
+        this.settle("table", this.widths[known] || plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => this.measureTo("--nt-w", w),
+            () => Math.max(blocks.scrollHeight / Math.max(1, space.height), blocks.scrollWidth / Math.max(1, space.width)), (w) => this.width = this.widths[known] = w);
         this.planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(items, this.crowd), this.systemOpen, this.opening, space, options]);
+        return true;
     }
 
     /** Moves the drawn systems, locations and players' groups into the lines the plan gives them. */
@@ -1148,8 +1236,10 @@ class TableView {
                 if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
                     this.helpOpen = false;
-                } else if (value === "help")
-                    this.helpOpen = !this.helpOpen;
+                } else if (value === "help") {
+                    this.helpOpen = !this.helpOpen; this.bigOpen = false;
+                } else if (value === "big")
+                    this.bigOpen = !this.bigOpen;
                 else if (value === "hall")
                     return this.actions.hall();
                 else if (value === "watch")
