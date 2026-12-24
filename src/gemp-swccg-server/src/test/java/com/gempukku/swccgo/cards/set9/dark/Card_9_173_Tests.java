@@ -66,7 +66,6 @@ public class Card_9_173_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.NO_HYPERDRIVE);
         }});
-        assertEquals(3, card.getIconCount(Icon.PILOT));
     }
 
     /** The systems are on table, Dark Side has the squadron in hand. Force used to deploy it to the system. */
@@ -111,6 +110,7 @@ public class Card_9_173_Tests {
         scn.MoveLocationToTable(tatooine);
         scn.MoveCardsToLocation(tatooine, sword);
         assertEquals(3, scn.GetDSAbilityAtLocation(tatooine));
+        assertEquals(3, scn.GetIconCount(sword, Icon.PILOT));
     }
 
     @Test
