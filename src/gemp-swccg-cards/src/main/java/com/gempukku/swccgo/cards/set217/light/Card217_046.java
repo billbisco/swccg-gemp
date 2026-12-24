@@ -33,7 +33,7 @@ public class Card217_046 extends AbstractUsedOrLostInterrupt {
         super(Side.LIGHT, 3, Title.Return_Of_A_Jedi, Uniqueness.UNRESTRICTED, ExpansionSet.SET_17, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Where did you dig up that old fossil?' 'I don't think he exists anymore.' 'Surely he must be dead by now.' 'I can't believe he's gone.' 'Oh, he's not dead, not yet.' Obi's back!");
-        setGameText("Unless a Jedi Master 'communing': USED: [upload] Obi-Wan's Hut, Obi-Wan's Journal or a card with 'mentor' in title. LOST: During battle, if non-[Episode I] Obi-Wan with a Dark Jedi (or 'communing'), add one battle destiny.");
+        setGameText("Unless a Jedi Master 'communing,' choose: USED: [upload] Obi-Wan's Hut, Obi-Wan's Journal, or a card with 'mentor' in title. LOST: During battle, if non-[Episode I] Obi-Wan with a Dark Jedi (or 'communing'), add one battle destiny.");
         addIcon(Icon.VIRTUAL_SET_17);
     }
 
