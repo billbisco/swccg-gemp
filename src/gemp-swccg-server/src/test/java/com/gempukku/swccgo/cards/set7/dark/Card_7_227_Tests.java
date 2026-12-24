@@ -208,7 +208,6 @@ public class Card_7_227_Tests {
         var scn = GetScenario();
         var starfleet = scn.GetDSCard("starfleet");
         var tie = scn.GetDSCard("tie");
-        var tie2 = scn.GetDSCard("tie2");
         scn.StartGame();
         LSAltersStarfleet(scn);
         PassResponsesUntil(scn, () -> scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(starfleet, "Deploy stacked starfighters"));
