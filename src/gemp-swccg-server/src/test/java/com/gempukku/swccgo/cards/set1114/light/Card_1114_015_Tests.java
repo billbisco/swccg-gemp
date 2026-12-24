@@ -14,6 +14,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -180,8 +181,27 @@ public class Card_1114_015_Tests {
 
     @Test
     public void YodaMasterOfTheForceIsImmuneToAttrition() {
-        var scn = yodaWithTrooper();
-        assertTrue(scn.IsImmuneToAttrition(scn.GetLSCard("yoda")));
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        var yoda = scn.GetLSCard("yoda");
+        var vader = scn.GetDSCard("vader");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, yoda, vader);
+        scn.EnsureDSForcePile(2);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        // Power 6 (Yoda is defending) against 6 and equal battle destiny: attrition for both, battle damage for neither
+        scn.PrepareLSDestiny(7);
+        scn.PrepareDSDestiny(6); // Vader adds 1
+        scn.SkipToDamageSegment(true);
+        scn.PassDamageSegmentActions();
+        assertEquals(0, scn.GetUnpaidLSBattleDamage());
+        assertTrue(scn.GetUnpaidLSAttrition() > 0);
+        scn.DSChooseCard(vader);
+        scn.PassAllResponses();
+        assertTrue(scn.LSDecisionAvailable("to forfeit (if desired)"));
+        scn.LSPass();
+        assertAtLocation(site, yoda);
     }
 
     /** Dark Side plays the Interrupt during its control phase, with the given Light Side Force Pile. */
@@ -192,22 +212,27 @@ public class Card_1114_015_Tests {
         scn.EnsureLSForcePile(lightForce);
         scn.DrainLSForcePileTo(lightForce);
         scn.DSPlayCard(scn.GetDSCard("command"));
+        scn.DSPass();
         return scn;
     }
 
     @Test
     public void YodaMasterOfTheForceMayLoseTwoForceFromForcePileToCancelInterruptOncePerGame() {
         var scn = interruptPlayed(3);
-        System.out.println(scn.DescribeDecision(scn.LS) + " / " + scn.DescribeDecision(scn.DS));
         var yoda = scn.GetLSCard("yoda");
         int lost = scn.GetLSLostPileCount();
-        //test1: the 2 Force come from Force Pile, without a choice of another pile
+        //test1: the 2 Force come from Force Pile only
         //test2: the Interrupt is canceled
         //test3: once per game
         assertTrue(scn.LSCardActionAvailable(yoda, CANCEL));
         scn.LSUseCardAction(yoda, CANCEL);
         scn.PassAllResponses();
-        assertFalse(scn.AwaitingLSForceLossPayment()); //test1
+        for (int i = 0; i < 2; i++) {
+            assertTrue(scn.AwaitingLSForceLossPayment());
+            assertFalse(scn.LSHasCardChoiceAvailable(scn.GetTopOfLSReserveDeck())); //test1
+            scn.LSPayForceLossFromForcePile();
+            scn.PassAllResponses();
+        }
         assertEquals(1, scn.GetLSForcePileCount()); //test1
         assertEquals(lost + 2, scn.GetLSLostPileCount()); //test1
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("command")); //test2
@@ -216,6 +241,7 @@ public class Card_1114_015_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("command"));
+        scn.DSPass();
         assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(yoda, CANCEL)); //test3
     }
 
@@ -223,6 +249,6 @@ public class Card_1114_015_Tests {
     public void YodaMasterOfTheForceCannotCancelInterruptWithOneForceInForcePile() {
         var scn = interruptPlayed(1);
         assertEquals(1, scn.GetLSForcePileCount());
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("yoda"), CANCEL));
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("yoda"), CANCEL));
     }
 }

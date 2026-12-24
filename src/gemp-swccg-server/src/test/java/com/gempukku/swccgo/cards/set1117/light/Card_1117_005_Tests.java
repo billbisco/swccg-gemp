@@ -104,9 +104,6 @@ public class Card_1117_005_Tests {
         scn.AttachCardsTo(scn.GetLSCard("obiwan"), scn.GetLSCard("saber"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSForceDrainAt(site[0]);
-        if (scn.DSAnyDecisionsAvailable()) {
-            scn.DSPass();
-        }
         return scn;
     }
 
@@ -114,19 +111,21 @@ public class Card_1117_005_Tests {
     public void ElegantLightsaberMayAddOneToForceDrainAtOpponentsSite() {
         var site = new PhysicalCardImpl[1];
         var scn = drainAt(site, true);
-        int before = scn.GetForceDrainTotal();
+        scn.DSPass();
         assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("saber"), "Add 1 to Force drain"));
         scn.LSUseCardAction(scn.GetLSCard("saber"), "Add 1 to Force drain");
-        scn.PassCardPlayResponses();
-        assertEquals(before + 1, scn.GetForceDrainTotal());
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSForceLossPayment());
+        assertEquals(2, scn.GetForceDrainTotal());
     }
 
     @Test
     public void ElegantLightsaberDoesNotAddToForceDrainAtYourOwnSite() {
         var site = new PhysicalCardImpl[1];
         var scn = drainAt(site, false);
-        assertTrue(scn.IsActiveForceDrain());
-        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("saber")));
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSForceLossPayment());
+        assertEquals(1, scn.GetForceDrainTotal());
     }
 
     /** Obi-Wan swings at the target with no Force available, drawing the two weapon destinies. */
@@ -173,11 +172,13 @@ public class Card_1117_005_Tests {
         scn.SkipToDamageSegment(true);
         scn.PassDamageSegmentActions();
         assertEquals(5, scn.GetUnpaidDSAttrition());
+        scn.LSPass(); // no attrition or battle damage for Light Side to pay
         assertTrue(scn.DSDecisionAvailable("to forfeit"));
         scn.DSChooseCard(vader);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, vader);
-        return 5 - scn.GetUnpaidDSAttrition();
+        // The battle ends once all attrition and battle damage is satisfied.
+        return scn.IsActiveBattle() ? 5 - scn.GetUnpaidDSAttrition() : 5;
     }
 
     @Test

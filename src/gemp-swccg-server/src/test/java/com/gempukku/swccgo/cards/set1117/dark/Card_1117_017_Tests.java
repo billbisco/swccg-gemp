@@ -634,8 +634,8 @@ public class Card_1117_017_Tests {
     public void TheirFireHasGoneOutOfTheUniverseMayUseTwoForceToTakeACardWithoutAbility() {
         var scn = backSideInControlPhase();
         var hunt = scn.GetDSCard("hunt");
-        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("fighter"), scn.GetDSCard("trooper"));
         scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("fighter"), scn.GetDSCard("trooper"));
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(hunt, "Take a card into hand");
         scn.PassAllResponses();
@@ -659,28 +659,24 @@ public class Card_1117_017_Tests {
     public void TheirFireHasGoneOutOfTheUniverseCancelsOpponentsForceDrainBonuses() {
         for (boolean backSideUp : new boolean[]{false, true}) {
             var scn = startedObjective(false);
-            var site = scn.GetLSStartingLocation();
+            var site = scn.GetDSCard("corridor");
             var saber = scn.GetLSCard("saber");
+            scn.MoveLocationToTable(site);
             if (backSideUp) {
                 scn.gameState().flipCard(scn.game(), scn.GetDSCard("hunt"), true);
             }
-            // Obi-Wan's Lightsaber may add 1 to Force drain where present; Obi-Wan is not at a battleground site for the flip.
+            // Obi-Wan's Lightsaber may add 1 to Force drain where present; a non-battleground site, so he does not flip the objective
             scn.MoveCardsToLocation(site, scn.GetLSCard("obiwan"));
             scn.AttachCardsTo(scn.GetLSCard("obiwan"), saber);
             scn.SkipToLSTurn(Phase.CONTROL);
-            if (backSideUp && !scn.GetDSCard("hunt").isFlipped()) {
-                scn.gameState().flipCard(scn.game(), scn.GetDSCard("hunt"), true);
-            }
+            assertEquals(backSideUp, scn.GetDSCard("hunt").isFlipped());
             scn.LSForceDrainAt(site);
-            int printed = scn.GetForceDrainTotal();
-            if (scn.DSAnyDecisionsAvailable()) {
-                scn.DSPass();
-            }
-            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(saber)) {
-                scn.LSUseCardAction(saber);
-                scn.PassCardPlayResponses();
-            }
-            assertEquals(backSideUp ? printed : printed + 1, scn.GetForceDrainTotal());
+            scn.DSPass();
+            scn.LSUseCardAction(saber, "Add 1 to Force drain");
+            scn.PassAllResponses();
+            assertTrue(scn.AwaitingDSForceLossPayment());
+            // 1 icon, +1 from the site's own game text and +1 from the lightsaber
+            assertEquals(backSideUp ? 2 : 3, scn.GetForceDrainTotal());
         }
     }
 
