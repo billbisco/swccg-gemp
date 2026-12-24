@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -41,6 +42,7 @@ public class Card211_009 extends AbstractImmediateEffect {
         setLore("Imperial starships that perform with distinction are highly publicized in an attempt to make the pilots look like heroes to the citizens of the Empire.");
         setGameText("If you just deployed a pilot aboard a Black Squadron TIE, deploy on that pilot; pilot's game text may not be canceled. During your turn, may [upload] a Black Squadron pilot. If pilot just won a battle, retrieve a Black Squadron pilot.");
         addIcons(Icon.SPECIAL_EDITION, Icon.VIRTUAL_SET_11);
+        addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         setVirtualSuffix(true);
     }
 

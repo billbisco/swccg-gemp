@@ -79,6 +79,7 @@ public class Card210_005 extends AbstractStarfighter {
         if (TriggerConditions.forceDrainInitiatedAt(game, effectResult, validSystems)
                 && GameConditions.canCancelForceDrain(game, self)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.hasPiloting(game, self, Filters.Snap)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);

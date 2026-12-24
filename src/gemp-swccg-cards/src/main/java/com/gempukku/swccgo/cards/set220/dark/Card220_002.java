@@ -38,6 +38,7 @@ public class Card220_002 extends AbstractDefensiveShield {
     public Card220_002() {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Drop, ExpansionSet.SET_20, Rarity.V);
         setVirtualSuffix(true);
+        setLore("Anakin had to heed Qui-Gon's advice to avoid the rapidly approaching storm.");
         setGameText("Plays on table. At end of a turn, if opponent has 15 or more cards in hand, may use 3 Force to shuffle all but 9 (random selection) into Used Pile. If Grimtaash or Thrown Back just targeted your hand, may reveal 3 cards from hand; they cannot be removed or checked for duplicates.");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }

@@ -146,7 +146,7 @@ jobs:
           grep -q 'tests="1"' "$seats"
           grep -q 'skipped="0"' "$seats"
           big=gemp-swccg-server/target/surefire-reports/TEST-com.gempukku.swccgo.db.DbBigGameDAOTests.xml
-          grep -q 'tests="1"' "$big"
+          grep -q 'tests="2"' "$big"
           grep -q 'skipped="0"' "$big"
 
       - name: Run integration tests

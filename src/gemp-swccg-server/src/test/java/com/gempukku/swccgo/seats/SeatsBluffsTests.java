@@ -90,4 +90,26 @@ public class SeatsBluffsTests {
         assertTrue(table.pending(), table.playUntil(() -> table.state().getStackedCards(bluffs).stream().noneMatch(card -> card.getOwner().equals("p3")), 60));
         assertEquals(2, table.state().getStackedCards(bluffs).size());
     }
+
+    @Test
+    public void GameTextExpandedToBluffsIsForTheSideAPlayerUsesThere() {
+        //test3: "If you control, Force drain +1 here" of Jundland Wastes, expanded to the Dark side of Bluffs, helps p1 who
+        // played Bluffs, not the other Dark player p3; expanded to the Light side it helps p2 and p3, not p1
+        setUp(SeatPlan.Mode.FREE_FOR_ALL_3, D, L, D);
+        PhysicalCard wastes = Filters.findFirstFromTopLocationsOnTable(table.game, Filters.Jundland_Wastes);
+        if (wastes == null)
+            wastes = table.newLocation("p3", "1_293");
+        for (Side to : Side.values()) {
+            for (Side side : Side.values()) {
+                bluffs.setLocationGameTextExpandedToSideFromCardId(side, side == to ? wastes.getCardId() : null);
+                bluffs.setLocationGameTextExpandedToSideFromSide(side, side == to ? D : null);
+            }
+            table.state().reapplyAffectingForCard(table.game, bluffs);
+            for (String player : table.plan.getPlayers()) {
+                PhysicalCard character = table.characterAt(player, bluffs);
+                assertEquals(player + ", expanded to " + to, table.state().getSideOfLocation(player, bluffs) == to ? 1 : 0, drain(player), 0);
+                table.state().removeCardsFromZone(Collections.singleton(character));
+            }
+        }
+    }
 }

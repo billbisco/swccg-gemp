@@ -87,6 +87,9 @@ public class Card601_028 extends AbstractNormalEffect {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardAction(action, Filters.Political_Effect, "A Political Effect");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             actions.add(action);
         }
@@ -106,6 +109,9 @@ public class Card601_028 extends AbstractNormalEffect {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             return Collections.singletonList(action);
         }

@@ -73,7 +73,7 @@ public class Card218_029 extends AbstractAlien {
         if (GameConditions.isHere(game, self, Filters.Wookiee_Homestead)
                 && TriggerConditions.wonBattle(game, effectResult, playerId)
                 && TriggerConditions.wonBattle(game, effectResult, Filters.Wookiee)
-                && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Retrieve a Wookiee");

@@ -79,7 +79,7 @@ public class Card2273_1027 extends AbstractRebel {
 
         if (game.getModifiersQuerying().isCommuning(game.getGameState(), self)
                 && TriggerConditions.justForfeited(game, effectResult, playerId, Filters.and(Filters.Rebel, Filters.abilityLessThan(5)))
-                && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)) {
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             final PhysicalCard forfeitedRebel = ((LostFromTableResult) effectResult).getCard();
             if (forfeitedRebel != null) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);

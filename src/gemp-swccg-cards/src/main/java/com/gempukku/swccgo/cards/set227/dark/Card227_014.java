@@ -40,6 +40,7 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 public class Card227_014 extends AbstractStarfighter {
     public Card227_014() {
         super(Side.DARK, 0, 1, null, null, 3, null, 3, "Swarming Vulture Droid", Uniqueness.RESTRICTED_6, ExpansionSet.SET_27, Rarity.V);
+        setLore("Tactical support starfighter that utilizes learning subroutines to maximize the effectiveness of droid starfighter offensive strategies.");
         setGameText("* Power = number of [Separatist] systems on table. While alone, you may not Force drain here. If just lost, may stack on Droid Racks. Immune to Short-range Fighters.");
         addIcons(Icon.EPISODE_I, Icon.SEPARATIST, Icon.TRADE_FEDERATION, Icon.PILOT, Icon.PRESENCE, Icon.VIRTUAL_SET_27);
         addKeywords(Keyword.NO_HYPERDRIVE);

@@ -62,7 +62,7 @@ public class Card14_007 extends AbstractAlien {
 
         // Check condition(s)
         if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)
                 && GameConditions.isDestinyCardMatchTo(game, Filters.Gungan)
                 && GameConditions.isDestinyCardDeployableForFree(game, playerId, self)) {

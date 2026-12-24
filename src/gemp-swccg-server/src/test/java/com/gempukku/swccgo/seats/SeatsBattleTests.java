@@ -192,6 +192,11 @@ public class SeatsBattleTests {
         BattleState battle = battle();
         assertSides(battle, List.of("p1"), List.of("p2"));
         assertTrue(table.state().isBystanderOfBattle("p3"));
+        // The page is told who started it, also with one against one
+        table.game.getGameStats().updateGameStats(table.game);
+        assertTrue(table.game.getGameStats().getSeats().get("p1").battle().attacker());
+        assertFalse(table.game.getGameStats().getSeats().get("p2").battle().attacker());
+        assertNull(table.game.getGameStats().getSeats().get("p3").battle());
         assertEquals(power("p1"), battle.getTotalPower(table.game, "p1"), 0.01);
         playsToTheEnd();
     }

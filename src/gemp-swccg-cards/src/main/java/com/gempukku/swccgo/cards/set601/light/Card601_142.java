@@ -96,13 +96,9 @@ public class Card601_142 extends AbstractStarfighter {
                         @Override
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                             GameState gameState = game.getGameState();
-                            if (totalDestiny == null) {
-                                gameState.sendMessage("Result: Failed due to failed destiny draw");
-                                return;
-                            }
-
-                            gameState.sendMessage("Destiny: " + GuiUtils.formatAsString(totalDestiny));
-                            if (totalDestiny < 3) {
+                            // A failed destiny draw is resolved in opponent's favor
+                            gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
+                            if (totalDestiny == null || totalDestiny < 3) {
                                 gameState.sendMessage("Result: Succeeded");
                                 action.appendEffect(
                                         new AddUntilEndOfTurnModifierEffect(action, new ResetHyperspeedModifier(self, self, 0),

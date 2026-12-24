@@ -10,6 +10,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -156,5 +158,25 @@ public class Card_7_179_Tests {
         assertEquals(force - 1, scn.GetDSForcePileCount());
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(greeata));
+    }
+
+    @Test
+    public void GreeataNeedsOneForceToTakeARodianIntoHand() {
+        for (int force : new int[]{0, 1}) {
+            var scn = GetScenario();
+            var greeata = scn.GetDSCard("card");
+            scn.StartGame();
+            var other = scn.GetDSFiller(1);
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), greeata, other);
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.DrainDSForcePileTo(force);
+            // any other action first, so that the choices are worked out with this Force Pile
+            scn.DSExecuteAdHocEffect(greeata, new LoseCardFromTableEffect(new TopLevelGameTextAction(greeata, greeata.getCardId()), other));
+            scn.PassAllResponses();
+            scn.LSPass();
+            assertTrue(scn.AwaitingDSControlPhaseActions());
+            assertEquals(force, scn.GetDSForcePileCount());
+            assertEquals(force == 1, scn.DSCardActionAvailable(greeata));
+        }
     }
 }
