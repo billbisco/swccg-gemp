@@ -69,13 +69,15 @@ public class Card1230_083 extends AbstractAlien {
             action.setText("Release a Rebel captive on Endor");
             action.appendUsage(
                     new OncePerGameEffect(action));
-            action.appendCost(
-                    new UseForceEffect(action, playerId, 3));
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose Rebel captive", SpotOverride.INCLUDE_CAPTIVE, rebelCaptiveOnEndor) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                             action.addAnimationGroup(targetedCard);
+                            // Pay cost(s)
+                            action.appendCost(
+                                    new UseForceEffect(action, playerId, 3));
+                            // Allow response(s)
                             action.allowResponses("Release " + GameUtils.getCardLink(targetedCard),
                                     new UnrespondableEffect(action) {
                                         @Override

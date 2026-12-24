@@ -40,6 +40,9 @@ import java.util.Map;
  * Title: I'm With You Too
  */
 public class Card1109_010 extends AbstractNormalEffect {
+    // "any non-[Episode I] Throne Room": every site with Throne Room in its title, e.g. Yavin 4: Massassi Throne Room
+    private static final Filter NON_EPISODE_I_THRONE_ROOM = Filters.and(Filters.site, Filters.titleContains("Throne Room"), Filters.not(Icon.EPISODE_I));
+
     public Card1109_010() {
         super(Side.LIGHT, 7, PlayCardZoneOption.ATTACHED, Title.Im_With_You_Too, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
@@ -56,12 +59,12 @@ public class Card1109_010 extends AbstractNormalEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.or(Filters.Luke, Filters.and(Filters.Throne_Room, Filters.not(Icon.EPISODE_I)));
+        return Filters.or(Filters.Luke, NON_EPISODE_I_THRONE_ROOM);
     }
 
     @Override
     protected Filter getGameTextValidTargetFilterToRemainAttachedToAfterCrossingOver(final SwccgGame game, final PhysicalCard self, PlayCardOptionId playCardOptionId) {
-        return Filters.or(Filters.Luke, Filters.Throne_Room);
+        return Filters.or(Filters.Luke, NON_EPISODE_I_THRONE_ROOM);
     }
 
     @Override
@@ -92,8 +95,7 @@ public class Card1109_010 extends AbstractNormalEffect {
         if (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canCancelDestiny(game, playerId)
-                && GameConditions.isDuringBattleAt(game, locations)
-                && GameConditions.canUseForce(game, playerId, 3)) {
+                && GameConditions.isDuringBattleAt(game, locations)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Lose 3 Force to cancel battle destiny");

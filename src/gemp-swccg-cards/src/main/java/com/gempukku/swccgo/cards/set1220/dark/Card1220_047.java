@@ -57,17 +57,16 @@ public class Card1220_047 extends AbstractNormalEffect {
             actions.add(action);
         }
 
-        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.canUseForce(game, playerId, 1)) {
+        if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Lose X Force to add attrition");
             action.appendCost(
                     new PlayoutDecisionEffect(action, playerId,
-                            new IntegerAwaitingDecision("Choose X (Force to lose)", 1, Math.min(3, game.getModifiersQuerying().getForceAvailableToUse(game.getGameState(), playerId)), 1) {
+                            new IntegerAwaitingDecision("Choose X (Force to lose)", 1, 3, 1) {
                                 @Override
                                 public void decisionMade(int x) {
                                     action.appendCost(
-                                            new LoseForceEffect(action, playerId, x));
+                                            new LoseForceEffect(action, playerId, x, true));
                                     action.appendEffect(
                                             new AddUntilEndOfBattleModifierEffect(action,
                                                     new AttritionModifier(self, x, opponent),
