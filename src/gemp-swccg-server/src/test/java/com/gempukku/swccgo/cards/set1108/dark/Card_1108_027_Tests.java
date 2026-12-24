@@ -165,4 +165,83 @@ public class Card_1108_027_Tests {
         }
         assertTrue(windows > 0);
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("trooper", "1_28");
+                }},
+                new HashMap<>() {{
+                    put("herd", "1108_27");
+                    put("tusken", "1_196");
+                    put("tusken2", "1_196");
+                    put("bantha", "1_307");
+                    put("vader", "1_168");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario WithHerd(String... stacked) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetDSCard("herd"));
+        for (String card : stacked)
+            scn.StackCardsFaceDownOn(scn.GetDSCard("herd"), scn.GetDSCard(card));
+        return scn;
+    }
+
+    @Test
+    public void BanthaHerdDoesNotLetCardsHereDeployInDeployPhase() {
+        var scn = WithHerd("tusken", "bantha");
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSActivateForceCheat(5);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSDeployAvailable(scn.GetDSCard("tusken")));
+        assertFalse(scn.DSDeployAvailable(scn.GetDSCard("bantha")));
+    }
+
+    private VirtualTableScenario BattleInOtherSetup(String initiator, boolean lone) {
+        var scn = WithHerd("tusken2", "bantha", "vader");
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("tusken"), scn.GetLSCard("trooper"));
+        if (!lone)
+            scn.MoveCardsToLocation(site, scn.GetDSFiller(1));
+        scn.SkipToTurn(initiator, 1);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DrainDSForcePileTo(initiator.equals(scn.DS) ? 1 : 0);
+        scn.InitiateBattle(initiator, site);
+        return scn;
+    }
+
+    private boolean Offered(VirtualTableScenario scn) {
+        for (int i = 0; i < 6 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(scn.GetDSCard("herd"), "React"))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    @Test
+    public void BanthaHerdReactMayBeDeclined() {
+        var scn = BattleInOtherSetup(VirtualTableScenario.LS, true);
+        assertTrue(Offered(scn));
+        scn.PassAllResponses();
+        assertInZone(Zone.STACKED_FACE_DOWN, scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
+        assertTrue(scn.IsActiveBattle());
+    }
+
+    @Test
+    public void BanthaHerdDoesNotReactToYourOwnBattle() {
+        assertFalse(Offered(BattleInOtherSetup(VirtualTableScenario.DS, true)));
+    }
 }

@@ -163,4 +163,63 @@ public class Card_1109_041_Tests {
         }
         return false;
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("farm", "1_132");
+                    put("assault", "1_113");
+                    put("luke2", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("renz", "1109_41");
+                    put("tarl", "8_114");
+                    put("drazin", "8_96");
+                    put("trooper", "1_194");
+                    put("vader", "1_168");
+                    put("saber", "1_324");
+                }},
+                10,
+                10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** Renz and Vader (with Vader's Lightsaber, Force drain +1) at Lars' Moisture Farm, which has 2 Light and 1 Dark icon. */
+    private VirtualTableScenario AtFarm() {
+        var scn = GetScenarioWithOtherCards();
+        var farm = scn.GetLSCard("farm");
+        scn.StartGame();
+        scn.MoveLocationToTable(farm);
+        assertEquals(2, scn.GetLSIconsOnLocation(farm));
+        assertEquals(1, scn.GetDSIconsOnLocation(farm));
+        scn.MoveCardsToLocation(farm, scn.GetDSCard("renz"), scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        return scn;
+    }
+
+    @Test
+    public void LieutenantRenzWithoutUniqueStormtroopersDrainsForOpponentsIcons() {
+        var scn = AtFarm();
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSUseCardAction(scn.GetDSCard("renz"), "Initiate Force drain");
+        scn.PassAllResponses();
+        assertEquals(2, scn.GetForceDrainTotal());
+    }
+
+    @Test
+    public void LieutenantRenzMayNotForceDrainWhereYouDoNotControl() {
+        var scn = AtFarm();
+        scn.MoveCardsToLocation(scn.GetLSCard("farm"), scn.GetLSCard("luke2"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("renz"), "Initiate Force drain"));
+    }
 }

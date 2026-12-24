@@ -1,25 +1,21 @@
 package com.gempukku.swccgo.cards.set1230.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1230_053_Tests {
@@ -27,12 +23,16 @@ public class Card_1230_053_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("xwing", "1_146");
+                    put("ywing", "1_147");
+                    put("falcon", "1_143");
                 }},
                 new HashMap<>() {{
                     put("accuser", "1230_53");
                     put("tatooine", "1_289");
                     put("endor", "8_157");
                     put("ds2", "9_142");
+                    put("tie", "1_304");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -85,5 +85,50 @@ public class Card_1230_053_Tests {
         scn.MoveLocationToTable(endor);
         scn.MoveLocationToTable(ds2);
         assertEquals(5, scn.GetDeployCost(accuser), scn.epsilon);
+    }
+
+    @Test
+    public void AccuserDeploysForEightWithoutDeathStarII() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        assertEquals(8, scn.GetDeployCost(scn.GetDSCard("accuser")), scn.epsilon);
+    }
+
+    @Test
+    public void AccuserIsPowerAndForfeitPlusOneForEachRebelStarshipHere() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveLocationToTable(scn.GetDSCard("endor"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("accuser"), scn.GetDSCard("tie"));
+        scn.MoveCardsToLocation(scn.GetDSCard("endor"), scn.GetLSCard("falcon"));
+        assertEquals(7, scn.GetPower(scn.GetDSCard("accuser")));
+        assertEquals(9, scn.GetForfeit(scn.GetDSCard("accuser")));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetLSCard("xwing"));
+        assertEquals(7 + 1, scn.GetPower(scn.GetDSCard("accuser")));
+        assertEquals(9 + 1, scn.GetForfeit(scn.GetDSCard("accuser")));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetLSCard("ywing"));
+        assertEquals(7 + 2, scn.GetPower(scn.GetDSCard("accuser")));
+        assertEquals(9 + 2, scn.GetForfeit(scn.GetDSCard("accuser")));
+    }
+
+    @Test
+    public void AccuserPermanentPilotProvidesAbilityOfTwo() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("accuser"));
+        assertEquals(2, scn.GetDSAbilityAtLocation(scn.GetDSCard("tatooine")));
+    }
+
+    @Test
+    public void AccuserCapacityIsAsPrinted() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("accuser").getBlueprint();
+        assertEquals(6, card.getPilotCapacity());
+        assertEquals(8, card.getPassengerCapacity());
+        assertEquals(2, card.getVehicleCapacity());
+        assertEquals(4, card.getStarfighterOrTIECapacity());
     }
 }

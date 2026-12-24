@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1220_024 extends AbstractNormalEffect {
     public Card1220_024() {
-        super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Ability, Ability, Ability", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_024(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Ability, Ability, Ability", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Ben. . . Ben, please! Ben. . . Leia! Hear me, Leia!'");
         setGameText("Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");

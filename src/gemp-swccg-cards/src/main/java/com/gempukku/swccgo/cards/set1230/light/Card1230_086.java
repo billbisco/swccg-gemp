@@ -40,7 +40,12 @@ import java.util.Map;
  */
 public class Card1230_086 extends AbstractNormalEffect {
     public Card1230_086() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Count_Me_In, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_086(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Count_Me_In, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Leia couldn't let Han out of her sight.");
         setGameText("Use 2 Force to deploy on Leia (even if a captive) or Back Door. Attrition against opponent is +1. Once per game, may place this Effect out of play to cancel a Force drain at same or related site.");

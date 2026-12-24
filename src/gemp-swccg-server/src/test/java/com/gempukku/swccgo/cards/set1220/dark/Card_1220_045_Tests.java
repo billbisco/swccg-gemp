@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1220.dark;
 
+import com.gempukku.swccgo.cards.DeckSearchChoices;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -19,25 +20,32 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1220_045_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("han", "1_11");
-                    put("bacta", "3_32");
+                    put("luke", "1_19");
+                    put("trooper", "1_28");
+                    put("oldben", "1_100");
+                    put("rifle", "1_153");
                 }},
                 new HashMap<>() {{
                     put("delivery", "1220_45");
-                    put("console", "5_107");
                     put("chamber", "5_166");
-                    put("tower", "5_172");
+                    put("console", "5_107");
+                    put("effect", "1_211");
+                    put("effect2", "6_143");
+                    put("notEffect", "1_194");
                     put("vader", "1_168");
-                    put("decree", "8_123");
+                    put("corridor", "1_284");
+                    put("tower", "5_172");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -88,119 +96,134 @@ public class Card_1220_045_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, delivery);
     }
 
-    private void deployPhaseWithConsole(VirtualTableScenario scn, boolean withConsole) {
-        var chamber = scn.GetDSCard("chamber");
+    private VirtualTableScenario DeployPhase(boolean console) {
+        var scn = GetScenario();
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("delivery"));
-        scn.MoveLocationToTable(chamber);
-        if (withConsole) {
-            scn.AttachCardsTo(chamber, scn.GetDSCard("console"));
-        }
+        scn.MoveLocationToTable(scn.GetDSCard("chamber"));
+        if (console)
+            scn.AttachCardsTo(scn.GetDSCard("chamber"), scn.GetDSCard("console"));
         scn.SkipToDSTurn(Phase.DEPLOY);
-        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("decree"));
+        scn.EnsureDSForcePile(3);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("effect"), scn.GetDSCard("effect2"), scn.GetDSCard("notEffect"));
+        return scn;
     }
 
     @Test
-    public void SpecialDeliveryDeploysAnEffectFromReserveDeckForOneForceWithTheConsoleOnTable() {
-        var scn = GetScenario();
-        var delivery = scn.GetDSCard("delivery");
-        var decree = scn.GetDSCard("decree");
-        deployPhaseWithConsole(scn, true);
+    public void SpecialDeliveryDeploysAnEffectFromReserveDeckForOneForceOncePerDeployPhase() {
+        var scn = DeployPhase(true);
         int force = scn.GetDSForcePileCount();
-        scn.DSUseCardAction(delivery, "Deploy an Effect");
+        scn.DSUseCardAction(scn.GetDSCard("delivery"), "Deploy an Effect from Reserve Deck");
         scn.PassAllResponses();
-        scn.DSChooseCard(decree);
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("effect2")));
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("notEffect")));
+        scn.DSChooseCard(scn.GetDSCard("effect"));
         scn.PassAllResponses();
-        assertInZone(Zone.SIDE_OF_TABLE, decree);
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("effect"));
         assertEquals(force - 1, scn.GetDSForcePileCount());
         scn.LSPass();
-        assertFalse(scn.DSCardActionAvailable(delivery, "Deploy an Effect"));
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("delivery")));
     }
 
     @Test
-    public void SpecialDeliveryDeploysNoEffectWithoutTheConsole() {
-        var scn = GetScenario();
-        deployPhaseWithConsole(scn, false);
-        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("delivery"), "Deploy an Effect"));
+    public void SpecialDeliveryDoesNotDeployAnEffectWithoutCarboniteChamberConsole() {
+        var scn = DeployPhase(false);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("delivery")));
     }
 
-    /** Han is forfeited from a battle and Light Side starts to place him in Bacta Tank. */
-    private boolean captureOffered(VirtualTableScenario scn, boolean withPrison) {
-        var site = scn.GetDSStartingLocation();
-        var han = scn.GetLSCard("han");
-        var bacta = scn.GetLSCard("bacta");
-        scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("delivery"));
-        scn.MoveCardsToLSSideOfTable(bacta);
-        if (withPrison) {
-            scn.MoveLocationToTable(scn.GetDSCard("tower"));
-        }
-        scn.MoveCardsToLocation(site, han, scn.GetDSCard("vader"));
-        scn.SkipToDSTurn(Phase.BATTLE);
-        scn.EnsureDSForcePile(1);
-        scn.DSInitiateBattle(site);
-        scn.SkipToDamageSegment(false);
-        scn.DrainDSForcePileTo(0);
-        scn.DSPass();
-        scn.LSChooseCard(han);
-        scn.PlayerPass(scn.DS);
-        assertTrue(offered(scn, scn.LS, null, "Stack "));
-        scn.LSChooseAction("Stack ");
-        return offered(scn, scn.DS, scn.GetDSCard("delivery"), "Capture");
-    }
-
-    @Test
-    public void SpecialDeliveryMayImprisonACharacterAboutToLeaveTheLostPileByLosingOneForce() {
-        var scn = GetScenario();
-        var han = scn.GetLSCard("han");
-        assertTrue(captureOffered(scn, true));
-        scn.DSUseCardAction(scn.GetDSCard("delivery"), "Capture");
-        scn.PassAllResponses();
-        scn.DSPayForceLossFromReserveDeck();
-        scn.PassAllResponses();
-        scn.DSChoose("mprison");
-        scn.PassAllResponses();
-        assertTrue(han.isCaptive());
-        assertTrue(han.isImprisoned());
-        assertEquals(1, scn.GetDSLostPileCount());
-        assertEquals(0, scn.GetStackedCards(scn.GetLSCard("bacta")).size());
-    }
-
-    @Test
-    public void SpecialDeliveryMayLetTheCharacterEscape() {
-        var scn = GetScenario();
-        var han = scn.GetLSCard("han");
-        assertTrue(captureOffered(scn, true));
-        scn.DSUseCardAction(scn.GetDSCard("delivery"), "Capture");
-        scn.PassAllResponses();
-        scn.DSPayForceLossFromReserveDeck();
-        scn.PassAllResponses();
-        scn.DSChoose("scape");
-        scn.PassAllResponses();
-        assertTrue(scn.GetLSUsedPile().contains(han));
-    }
-
-    @Test
-    public void SpecialDeliveryMayBeDeclined() {
-        var scn = GetScenario();
-        var han = scn.GetLSCard("han");
-        assertTrue(captureOffered(scn, true));
-        scn.PassAllResponses();
-        assertTrue(scn.IsStackedOn(scn.GetLSCard("bacta"), han));
-    }
-
-    /** Passes optional responses until this response is offered to this player; false if there are none left. */
-    private boolean offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
-        for (int i = 0; i < 80; i++) {
-            var decision = scn.GetCurrentDecision();
-            if (decision == null || !decision.getText().contains("ptional response")) {
-                return false;
-            }
-            if (player.equals(scn.GetDecidingPlayer()) && scn.ActionAvailable(player, card, text)) {
-                return true;
-            }
+    private void PassUntilAvailable(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(player) && scn.ActionAvailable(player, card, null))
+                return;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        fail();
+    }
+
+    /** Your Vader beats the trooper at Marketplace; the forfeited trooper is about to be revived by Old Ben. */
+    private VirtualTableScenario Revived(String... prisons) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("delivery"));
+        for (String prison : prisons)
+            scn.MoveLocationToTable(scn.GetDSCard(prison));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("trooper"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("oldben"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureLSForcePile(2);
+        scn.DrainDSForcePileTo(1);
+        scn.DSInitiateBattle(site);
+        scn.SkipToDamageSegment(false);
+        assertEquals(0, scn.GetDSForcePileCount());
+        for (int i = 0; i < 10 && !scn.AwaitingLSBattleDamagePayment(); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        // Battle damage 5: 3 from Reserve Deck, then the trooper is forfeited for 2
+        for (int i = 0; i < 3; i++) {
+            scn.LSPayBattleDamageFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
+        PassUntilAvailable(scn, scn.LS, scn.GetLSCard("oldben"));
+        scn.LSPlayCard(scn.GetLSCard("oldben"));
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
+        PassUntilAvailable(scn, scn.DS, scn.GetDSCard("delivery"));
+        return scn;
+    }
+
+    private void Capture(VirtualTableScenario scn) {
+        int lost = scn.GetDSLostPileCount();
+        scn.DSUseCardAction(scn.GetDSCard("delivery"), "Capture");
+        scn.PassAllResponses();
+        scn.DSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(lost + 1, scn.GetDSLostPileCount());
+    }
+
+    @Test
+    public void SpecialDeliveryImprisonsCharacterWithoutNeedingUsableForceAndNeverSeizes() {
+        var scn = Revived("corridor");
+        scn.MoveCardsToLocation(scn.GetDSCard("corridor"), scn.GetDSCard("notEffect"));
+        Capture(scn);
+        assertFalse(scn.DSChoiceAvailable("Seize"));
+        scn.DSChooseOption("Imprison");
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSCard("trooper").isCaptive());
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("corridor"), scn.GetLSCard("trooper")));
+    }
+
+    @Test
+    public void SpecialDeliveryLetsYouChooseThePrison() {
+        var scn = Revived("corridor", "tower");
+        Capture(scn);
+        scn.DSChooseCard(scn.GetDSCard("tower"));
+        scn.PassAllResponses();
+        scn.DSChooseOption("Imprison");
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("tower"), scn.GetLSCard("trooper")));
+    }
+
+    @Test
+    public void SpecialDeliveryMayLetCharacterEscape() {
+        var scn = Revived("corridor");
+        Capture(scn);
+        scn.DSChooseOption("Escape");
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("trooper"));
+    }
+
+    @Test
+    public void SpecialDeliveryOnlyLetsCharacterEscapeWithoutPrison() {
+        var scn = Revived();
+        Capture(scn);
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("trooper"));
+    }
+
+    @Test
+    public void SpecialDeliveryCaptureMayBeDeclined() {
+        var scn = Revived("corridor");
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("trooper"));
     }
 }

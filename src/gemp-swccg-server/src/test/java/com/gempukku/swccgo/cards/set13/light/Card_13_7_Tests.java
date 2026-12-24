@@ -34,6 +34,7 @@ public class Card_13_7_Tests {
 					put("eppMaul", "14_77");
 					put("trooper", "1_194");
 					put("liftTube", "1_308");
+					put("scimitar", "223_17"); //Maul In Scimitar
 					put("dsAlter", "1_234");
 				}},
 				40,
@@ -386,5 +387,18 @@ public class Card_13_7_Tests {
 		// Immune to Alter: only this Effect on table => Alter has no legal cancel target
 		assertFalse(scn.DSCardPlayAvailable(dsAlter));
 		assertEquals(Zone.SIDE_OF_TABLE, armament.getZone());
+	}
+
+	@Test
+	public void ArmamentDismantledNotPlayableWithMaulOnlyAsPermanentPilot() {
+		var scn = GetScenario();
+		var site = scn.GetDSStartingLocation();
+
+		scn.StartGame();
+		scn.MoveCardsToLocation(site, scn.GetLSCard("obi"), scn.GetDSCard("scimitar"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("armament"));
+
+		skipToLSDeployWithForce(scn, 5);
+		assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("armament")));
 	}
 }

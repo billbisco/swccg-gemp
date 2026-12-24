@@ -112,9 +112,8 @@ public class Card_1114_005_Tests {
         for (int destiny : new int[]{5, 5, 5}) {
             scn.PrepareLSDestiny(destiny);
         }
-        scn.PassAllResponses();
+        scn.PassAllResponsesUntil("weapons segment action");
         scn.PassWeaponsSegmentActions();
-        scn.PassResponses("BEFORE_BATTLE_DESTINY_DRAWS");
         scn.PassAllResponsesUntil("battle destiny?");
         scn.LSChooseYes();
         passToOpponentsResponseToADrawnDestiny(scn);
@@ -157,5 +156,94 @@ public class Card_1114_005_Tests {
         scn.PassAllResponsesUntil("Choose Force to lose");
         scn.DSPayRemainingForceLossFromReserveDeck();
         assertEquals(lost + 1, scn.GetDSLostPileCount());
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("walex", "1114_5");
+                    put("alderaan", "1_121");
+                    put("tatooine", "1_127");
+                    put("corvette", "1_140");
+                    put("xwing", "1_146");
+                    put("luke", "1_19");
+                    put("strong", "1_116");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("avenger", "4_166");
+                    put("piett", "3_85");
+                    put("attack", "7_248");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** A battle at the Alderaan system (each of the Dark Side's battle destiny draws -1); Walex is at the Tatooine system. */
+    private VirtualTableScenario BattleAtAlderaan(boolean walexPiloting) {
+        var scn = GetScenarioWithOtherCards();
+        var alderaan = scn.GetLSCard("alderaan");
+        var tatooine = scn.GetLSCard("tatooine");
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveLocationToTable(alderaan);
+        scn.MoveCardsToLocation(tatooine, scn.GetLSCard("corvette"));
+        scn.MoveCardsToLocation(alderaan, scn.GetDSCard("avenger"), scn.GetLSCard("xwing"));
+        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("piett"));
+        scn.BoardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke"));
+        if (walexPiloting) {
+            scn.BoardAsPilot(scn.GetLSCard("corvette"), scn.GetLSCard("walex"));
+        }
+        scn.MoveCardsToDSHand(scn.GetDSCard("attack"));
+        scn.EnsureDSForcePile(6);
+        scn.MoveCardsToLSHand(scn.GetLSCard("strong"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(alderaan);
+        scn.PassBattleStartResponses();
+        scn.DSPass();
+        // Two battle destiny draws
+        scn.LSPlayCard(scn.GetLSCard("strong"));
+        scn.PassAllResponses();
+        scn.SkipToPowerSegment();
+        scn.PrepareDSDestiny(3);
+        // Drawn in the opposite order: 5, then 2
+        scn.PrepareLSDestiny(2);
+        scn.PrepareLSDestiny(5);
+        return scn;
+    }
+
+    private void DrawUntilJustDrawn(VirtualTableScenario scn) {
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+    }
+
+    @Test
+    public void GeneralWalexBlissexFirstBattleDestinyDrawInAnyBattleMayNotBeReduced() {
+        var scn = BattleAtAlderaan(true);
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        assertEquals(3, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void GeneralWalexBlissexOpponentLosesNothingForCancelingWhileWalexIsNotPiloting() {
+        var scn = BattleAtAlderaan(false);
+        var attack = scn.GetDSCard("attack");
+        scn.DSChooseNo();
+        scn.PassAllResponses();
+        scn.LSChooseYes();
+        DrawUntilJustDrawn(scn);
+        int lost = scn.GetDSLostPileCount();
+        scn.DSPlayCard(attack);
+        scn.PassAllResponses();
+        assertEquals(lost + 1, scn.GetDSLostPileCount());
+        assertEquals(2, scn.GetLSTotalDestiny());
     }
 }

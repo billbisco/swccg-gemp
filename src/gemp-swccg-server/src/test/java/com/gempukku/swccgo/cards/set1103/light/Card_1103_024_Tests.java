@@ -227,4 +227,82 @@ public class Card_1103_024_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertFalse(scn.LSCardActionAvailable(undercover, "Take Sabotage into hand"));
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("undercover", "1103_24");
+                    put("spy", "1_020");
+                    put("sabotage", "2_056");
+                    put("trooper", "1_28");
+                    put("obi", "1_21");
+                }},
+                new HashMap<>() {{
+                    put("vader", "1_168");
+                    put("fett", "108_5");
+                    put("saber", "1_324");
+                    put("cantina", "1_290");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void FireAtLight(String shooter, String target, String spyAt, int destiny, boolean hit) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var spy = scn.GetLSCard("spy");
+        scn.MoveLocationToTable(scn.GetDSCard("cantina"));
+        scn.MoveCardsToLocation(spyAt.equals("same") ? site : spyAt.equals("related") ? scn.GetDSCard("cantina") : scn.GetLSStartingLocation(), spy);
+        scn.MoveCardsToLocation(site, scn.GetDSCard(shooter), scn.GetLSCard("trooper"), scn.GetLSCard("obi"));
+        scn.AttachCardsTo(spy, scn.GetLSCard("undercover"));
+        if (!target.equals("spy"))
+            scn.MakeCardGoUndercover(spy);
+        if (shooter.equals("vader"))
+            scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.DSActivateForceCheat(3);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        if (shooter.equals("vader"))
+            scn.PrepareDSDestiny(0);
+        scn.PrepareDSDestiny(destiny);
+        scn.DSUseCardAction(shooter.equals("vader") ? scn.GetDSCard("saber") : scn.GetDSCard(shooter), "Fire");
+        scn.DSChooseCard(scn.GetLSCard(target));
+        scn.PassAllResponses();
+        assertEquals(hit, scn.GetLSCard(target).isHit());
+    }
+
+    @Test
+    public void UndercoverStillLetsAHighEnoughPermanentWeaponDestinyHit() {
+        FireAtLight("fett", "trooper", "related", 2, true);
+    }
+
+    @Test
+    public void UndercoverDoesNotReduceDestinyOfLightsaberCard() {
+        FireAtLight("vader", "trooper", "related", 2, true);
+    }
+
+    @Test
+    public void UndercoverMakesDestinyMinusTwoWhenTargetingThisCharacter() {
+        // Defense value 3 (ability): 4 - 2 + 1 is not enough, 5 - 2 + 1 is
+        FireAtLight("fett", "spy", "same", 4, false);
+        FireAtLight("fett", "spy", "same", 5, true);
+    }
+
+    @Test
+    public void UndercoverMayNotDeployOnSpyWhoIsAlreadyUndercoverOrOnNonSpy() {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetLSCard("trooper"));
+        scn.MakeCardGoUndercover(scn.GetLSCard("spy"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("undercover"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("undercover")));
+    }
 }

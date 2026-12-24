@@ -80,7 +80,7 @@ public class Card601_059 extends AbstractNormalEffect {
                     new PlaceCardOutOfPlayFromTableEffect(action, self));
             // Perform result(s)
             action.appendEffect(
-                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.character, true));
+                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.character, false));
             actions.add(action);
         }
 

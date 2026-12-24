@@ -26,7 +26,7 @@ public class Card2_091 extends AbstractImperial {
     public Card2_091() {
         super(Side.DARK, 2, 3, 1, 2, 2, "Imperial Commander", Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.C2);
         setLore("Typical Imperial leader. Uses constant training and crisis simulations to help maintain high performance levels. Commander Daine Jir is known to be bold and outspoken.");
-        setGameText("Adds 1 to forfeit of each of your other Imperials (except leaders) at same site.");
+        setGameText("Other Imperials (except leaders) at same site are forfeit +1.");
         addIcons(Icon.A_NEW_HOPE);
         addKeywords(Keyword.COMMANDER, Keyword.LEADER);
     }

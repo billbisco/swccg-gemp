@@ -71,7 +71,7 @@ public class Card14_079 extends AbstractDarkJediMaster {
                         new LoseForceEffect(action, playerId, 1, true));
                 // Perform result(s)
                 action.appendEffect(
-                        new PlaceCardOutOfPlayFromOffTableEffect(action, cardLost));
+                        new PlaceCardOutOfPlayFromOffTableEffect(action, cardLost, true));
                 return Collections.singletonList(action);
             }
         }

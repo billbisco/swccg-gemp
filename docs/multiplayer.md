@@ -11,6 +11,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - Two teams: odd seats take Dark decks, even seats Light, unless "Deck: same side allowed" is on; then the side is only the usual one. With three teams (`2v2v2`) every seat takes any deck.
 - The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
+- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed) and `trueOutOfPlay` (owner / everyone). The form shows them under "Rules for big games", beside "How big games work" (`HOW_BIG_GAMES_WORK` in `hallUi.js`): change that text with the rules.
 - "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
@@ -104,8 +105,8 @@ A question whose every answer is a player's name ("Force drain at Hoth: whom?") 
 ### Whom the table waits for
 `<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
 
-### Battles with several players (proposed by the page, 24 December 2026)
-Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
+### Battles with several players
+Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.
 
 | Event | Added | Meaning |
 |---|---|---|

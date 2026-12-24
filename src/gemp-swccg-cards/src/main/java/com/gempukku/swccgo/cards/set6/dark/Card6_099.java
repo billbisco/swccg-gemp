@@ -37,7 +37,7 @@ public class Card6_099 extends AbstractAlien {
     public Card6_099() {
         super(Side.DARK, 3, 3, 2, 1, 2, "Chevin", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Most Chevin are mercenaries, gun runners and slavers. Have strong communities on their homeworld. Wear clothing only because others do.");
-        setGameText("Power +2 and forfeit +1 while Ephant Mon is at Audience Chamber. When forfeited at same site as one of your alien leaders, may satisfy all remaining attrition against you.");
+        setGameText("Power +2 and forfeit +1 while Ephant Mon at Audience Chamber. When forfeited at same site as one of your alien leaders, may satisfy all remaining attrition against you.");
         addIcons(Icon.JABBAS_PALACE);
         addKeyword(Keyword.MERCENARY);
         setSpecies(Species.CHEVIN);

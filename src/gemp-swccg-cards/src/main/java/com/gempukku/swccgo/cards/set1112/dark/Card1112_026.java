@@ -58,7 +58,7 @@ public class Card1112_026 extends AbstractImmediateEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.captive, Filters.not(Filters.hasAttached(Filters.any_bounty)));
+        return Filters.and(Filters.captive, Filters.not(Filters.hasAttachedWithRecursiveChecking(Filters.any_bounty)));
     }
 
     @Override
@@ -68,7 +68,7 @@ public class Card1112_026 extends AbstractImmediateEffect {
 
     @Override
     protected List<PlayCardAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.captured(game, effectResult, Filters.and(Filters.character, Filters.not(Filters.hasAttached(Filters.any_bounty))))) {
+        if (TriggerConditions.captured(game, effectResult, Filters.and(Filters.character, Filters.not(Filters.hasAttachedWithRecursiveChecking(Filters.any_bounty))))) {
             PhysicalCard captured = ((CaptureCharacterResult) effectResult).getCapturedCard();
             PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, Filters.sameCardId(captured), null);
             if (action != null) {
