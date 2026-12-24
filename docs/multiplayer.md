@@ -16,7 +16,10 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
 - During the game: a person who concedes or runs out of time is out and may keep watching; the others play on. Clocks run while more than one person is in. A game that is left to bots is called off when nobody is looking.
 - All such games together have at most `multiplayer.maxSeats` (24) seats: three games for 8, or six for 4. A finished game counts until it is removed from memory (5 minutes). Games with nobody but bots left take turns: one is played, the others wait. The next table stays open and its host is told.
-- At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics, achievements or saves.
+- At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics or achievements.
+- **A restart does not end a game** (`SeatSaves`). It is saved as Play now games are, in the table `game_save` under the owner `~seats`: at the first quiet point of each turn, and when the server stops. After the start `HallServer.resumeSeatGames` (every minute, for games that found no room) puts each game back: same table, people, bots, chat room, clocks. Everyone has 5 minutes to come back before time runs. A game with only bots left is not resumed. If the game can't go on after an update, the hall says so.
+  - The save is the start (`GameSaveHeader`: seat plan, decks, skills, options, seed) and a log of everything that changed the game: every answer, the bots' too, so their dice don't matter; and as marked entries (`DecisionLog.Mark`) the server's passes, players who went out, auto-pass settings, and each load from a snapshot. Anything new that changes a game without being an answer needs a mark, or the replay goes another way.
+  - The same build reads the snapshot (under a second); another build replays the log (about 5 seconds for 9 turns of a game for 8). Bots keep their memory only through a snapshot.
 
 ## Engine
 - A two-player game never enters new code paths: `getOpponent`, turn order, loss and winning behave as before.
@@ -91,4 +94,4 @@ A question whose every answer is a player's name ("Choose an opponent") can also
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
 
 ## What a first version leaves out
-Leagues, tournaments, ranked results, bonus abilities, achievements and saved games for more than two seats. Each says so instead of guessing.
+Leagues, tournaments, ranked results, bonus abilities and achievements for more than two seats. Each says so instead of guessing.
