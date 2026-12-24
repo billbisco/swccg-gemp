@@ -427,6 +427,22 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts cards of the other players in the team of the source card's owner (only with more than two
+     * players).
+     * @param sourceCard the source card
+     * @return Filter
+     */
+    public static Filter partners(PhysicalCard sourceCard) {
+        final Integer permSourceCardId = sourceCard.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return gameState.arePartners(gameState.findCardByPermanentId(permSourceCardId).getOwner(), physicalCard.getOwner());
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards owned by the opponent of the specified player.
      *
      * @param yourPlayerId the player
@@ -2939,13 +2955,16 @@ public class Filters {
                 }
 
                 // Count the characters at the location
-                Filter opponentCharacterHere = Filters.and(Filters.character, Filters.opponents(playerId), Filters.here(physicalCard));
                 Filter playersCharactersHere = Filters.and(Filters.character, Filters.owner(playerId), Filters.here(physicalCard));
 
-                int opponentCharacterCount = Filters.countActive(gameState.getGame(), source, opponentCharacterHere);
                 int playerCharacterCount = Filters.countActive(gameState.getGame(), source, playersCharactersHere);
 
-                return playerCharacterCount < opponentCharacterCount;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    Filter opponentsCharactersHere = Filters.and(Filters.character, Filters.owner(opponent), Filters.here(physicalCard));
+                    if (playerCharacterCount < Filters.countActive(gameState.getGame(), source, opponentsCharactersHere))
+                        return true;
+                }
+                return false;
             }
         };
     }
@@ -2969,13 +2988,16 @@ public class Filters {
                 }
 
                 // Count the characters at the location
-                Filter opponentStarshipsHere = Filters.and(Filters.starship, Filters.opponents(playerId), Filters.here(physicalCard));
                 Filter playersStarshipsHere = Filters.and(Filters.starship, Filters.owner(playerId), Filters.here(physicalCard));
 
-                int opponentStarshipCount = Filters.countActive(gameState.getGame(), source, opponentStarshipsHere);
                 int playerStarshipCount = Filters.countActive(gameState.getGame(), source, playersStarshipsHere);
 
-                return playerStarshipCount < opponentStarshipCount;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    Filter opponentsStarshipsHere = Filters.and(Filters.starship, Filters.owner(opponent), Filters.here(physicalCard));
+                    if (playerStarshipCount < Filters.countActive(gameState.getGame(), source, opponentsStarshipsHere))
+                        return true;
+                }
+                return false;
             }
         };
     }

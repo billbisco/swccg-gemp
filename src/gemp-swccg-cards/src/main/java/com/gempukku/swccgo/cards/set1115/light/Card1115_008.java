@@ -54,8 +54,8 @@ public class Card1115_008 extends AbstractAlien {
                 new BaseEvaluator() {
                     @Override
                     public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
-                        int x = gameState.getHand(gameState.getLightPlayer()).size();
-                        int y = gameState.getHand(gameState.getDarkPlayer()).size();
+                        int x = gameState.getCardsInHandsOfSide(Side.LIGHT);
+                        int y = gameState.getCardsInHandsOfSide(Side.DARK);
                         return x - y;
                     }
                 }));
@@ -68,13 +68,13 @@ public class Card1115_008 extends AbstractAlien {
         Condition xLessThanY = new Condition() {
             @Override
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return gameState.getHand(gameState.getLightPlayer()).size() < gameState.getHand(gameState.getDarkPlayer()).size();
+                return gameState.getCardsInHandsOfSide(Side.LIGHT) < gameState.getCardsInHandsOfSide(Side.DARK);
             }
         };
         Condition xEqualsY = new Condition() {
             @Override
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return gameState.getHand(gameState.getLightPlayer()).size() == gameState.getHand(gameState.getDarkPlayer()).size();
+                return gameState.getCardsInHandsOfSide(Side.LIGHT) == gameState.getCardsInHandsOfSide(Side.DARK);
             }
         };
         List<Modifier> modifiers = new LinkedList<Modifier>();
@@ -86,8 +86,8 @@ public class Card1115_008 extends AbstractAlien {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__BRAINIAC_V__RESET_DESTINY;
-        int x = GameConditions.numCardsInHand(game, game.getLightPlayer());
-        int y = GameConditions.numCardsInHand(game, game.getDarkPlayer());
+        int x = game.getGameState().getCardsInHandsOfSide(Side.LIGHT);
+        int y = game.getGameState().getCardsInHandsOfSide(Side.DARK);
         if ((TriggerConditions.isBattleDestinyJustDrawn(game, effectResult) || TriggerConditions.isWeaponDestinyJustDrawn(game, effectResult))
                 && x > y
                 && GameConditions.hasHand(game, playerId)

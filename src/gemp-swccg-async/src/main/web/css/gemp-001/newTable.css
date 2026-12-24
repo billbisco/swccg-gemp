@@ -26,13 +26,15 @@
 .nt-who span, .nt-stat span, .nt-pile span, .nt-out span { display: block; font-size: 12px; line-height: 14px; color: #b9c1ca; font-weight: normal; }
 .nt-numbers { flex: none; display: flex; gap: 14px; }
 .nt-stat { flex: none; text-align: center; } .nt-stat b { font-size: 22px; line-height: 24px; }
-.nt-piles { flex: none; display: flex; gap: 6px; align-items: flex-end; margin: 0 auto; }
+.nt-piles { flex: none; display: flex; gap: 6px; align-items: flex-end; }
 .nt-pile { width: 46px; text-align: center; } .nt-pile b { display: block; font-size: 15px; line-height: 17px; }
 .nt-pilecard { width: 32px; height: 45px; margin: 0 auto; overflow: hidden; } .nt-pilecard img { display: block; width: 100%; height: 100%; }
 .nt-empty { border: 1px dashed #68737f; } .nt-handback { border: 1px solid #68737f; background: #2b333c; }
 #newTable .nt-out { min-height: 0; padding: 2px 6px; } .nt-out b { font-size: 15px; }
-.nt-side { flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; align-items: flex-end; justify-content: flex-end; --nt-w: 62px; }
+.nt-side { flex: 0 1 auto; margin-left: auto; min-width: 0; display: flex; gap: 4px; align-items: flex-end; justify-content: flex-end; --nt-w: 62px; }
 .nt-side .nt-unit { flex: 0 1 var(--nt-w); min-width: 30px; }
+
+.nt-clock { display: block; font: 13px/15px Arial, sans-serif; color: #cdd4db; } .nt-last .nt-clock { display: inline; } .nt-clock.nt-warn { color: #ffe14d; } .nt-clock.nt-danger, .nt-clock.nt-expired { font-weight: bold; color: #ff8d84; }
 
 /* Many players: a short strip that opens over the table when pointed at or tapped */
 .nt-slot { position: relative; flex: 1 1 0; min-width: 0; height: 78px; } .nt-mine .nt-slot { flex: 0 1 140px; height: auto; min-height: 78px; }
@@ -91,7 +93,7 @@
 .nt-topback { height: 4px; min-height: 4px; } /* a face-down stack is a thin edge for each card */
 .nt-sideways .nt-pic { transform: rotate(90deg) scale(.66); } .nt-inverted .nt-pic { transform: rotate(180deg); }
 .nt-v { display: none; position: absolute; z-index: 2; right: 0; top: 0; padding: 0 3px; background: #fff; color: #0d1013; font: bold 11px/14px Arial, sans-serif; pointer-events: none; }
-.nt-show-virtual .nt-v { display: block; } .nt-top .nt-v { font-size: 9px; line-height: 10px; }
+.nt-show-virtual .nt-v { display: block; } .nt-top .nt-v { font-size: clamp(9px, calc(var(--nt-w) * .1), 12px); line-height: 1.1; }
 .nt-note { display: block; background: #58b4f5; color: #0d1013; font: bold 11px/13px Arial, sans-serif; text-align: center; }
 .nt-show-type .nt-card[class*=nt-t-]::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 4px; background: var(--nt-type); }
 .nt-t-character { --nt-type: #a9b4bd; } .nt-t-vehicle { --nt-type: #2f86e0; } .nt-t-weapon { --nt-type: #23a55c; } .nt-t-effect { --nt-type: #e8283f; } .nt-t-shield { --nt-type: #14b4cf; } .nt-t-objective { --nt-type: #8d6be0; }
@@ -100,12 +102,12 @@
 .nt-away .nt-site { width: 74px; padding: 8px 0; border: 2px dashed #ff8d84; text-align: center; font: bold 12px/14px Arial, sans-serif; color: #ff8d84; }
 .nt-icons { display: none; position: absolute; z-index: 2; bottom: 5px; gap: 2px; padding: 2px; background: rgba(13, 16, 19, .85); pointer-events: none; }
 .nt-show-icons .nt-icons { display: flex; } .nt-icons i { width: 3px; height: 9px; } .nt-dark { left: 0; } .nt-light { right: 0; } .nt-dark i { background: #ff5b50; } .nt-light i { background: #58b4f5; }
-.nt-can { outline: 3px solid #5fd068; outline-offset: 0; } .nt-picked { outline: 4px solid #fff; outline-offset: 0; } .nt-quiet { cursor: pointer; }
+.nt-lit { outline: 4px solid #ffe14d; outline-offset: 0; } .nt-can { outline: 3px solid #5fd068; outline-offset: 0; } .nt-picked { outline: 4px solid #fff; outline-offset: 0; } .nt-quiet { cursor: pointer; }
 .nt-top.nt-can, .nt-top.nt-picked { outline-offset: -3px; }
 
 /* A fight: the two sides large, the location between them, the rest of the table beside it */
 .nt-share1 { --share: 34%; --share-phone: 46%; } .nt-share2 { --share: 41%; --share-phone: 50%; } .nt-share3 { --share: 48%; --share-phone: 55%; }
-.nt-fight-panel { flex: 0 0 max(var(--share), 370px); min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; background: #291619; border: 2px solid #a8453f; --nt-w: 90px; }
+.nt-fight-panel { flex: 0 0 max(var(--share), 370px); min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; background: #291619; border: 2px solid #a8453f; --nt-w: var(--nt-fight-w, 90px); }
 #newTable .nt-fight-panel h3 { flex: none; font-size: 15px; line-height: 20px; color: #ffb3ad; } .nt-fight-lightsaber { border-color: #8f6bff; background: #1e1a33; }
 .nt-fbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
 .nt-fside { flex: none; display: flex; flex-direction: column; gap: 5px; } .nt-ffar { justify-content: flex-start; } .nt-fnear { justify-content: flex-end; }
@@ -134,14 +136,15 @@
 #newTable .nt-menu h2 { font-size: 16px; margin-bottom: 8px; } .nt-views { display: flex; gap: 6px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #3a434d; } .nt-views button { flex: 1; }
 .nt-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .nt-choices button { text-align: left; }
 #newTableReader { display: none; position: absolute; z-index: 40; top: 12px; right: 12px; pointer-events: none; box-shadow: 0 0 0 3px #0d1013, 0 8px 30px rgba(0, 0, 0, .7); } #newTableReader.nt-open { display: block; }
-#newTableReader.nt-left { right: auto; left: 12px; } #newTableReader img { display: block; width: 350px; height: 490px; } #newTableReader.nt-wide img { width: 490px; height: 350px; }
+#newTableReader.nt-left { right: auto; left: 12px; } #newTableReader img { display: block; width: auto; height: clamp(490px, 62vh, 700px); aspect-ratio: 350 / 490; } #newTableReader p { margin: 0; padding: 4px; background: #0d1013; text-align: center; } #newTableReader.nt-wide img { width: clamp(490px, 62vh, 700px); height: auto; aspect-ratio: 490 / 350; }
 
 /* The original underneath: its cards and frames hide, its question, chat, dialogs and menus stay */
 body.new-table #main { background: transparent !important; pointer-events: none; }
 body.new-table #main > div:not(.nt-animation):not(.nt-question):not(.replay):not(.watch-play):not(#bottomLeftTabs), body.new-table #main > div:not(.nt-animation):not(.nt-question):not(.replay):not(.watch-play):not(#bottomLeftTabs) * { visibility: hidden !important; }
 body.new-table #main > .nt-animation, body.new-table #main > .nt-animation * { visibility: visible !important; }
 body.new-table #main > .nt-question, body.new-table #main > .replay, body.new-table #main > #bottomLeftTabs, body.new-table #main > .contextMenu, body.new-table #main > .watch-play { visibility: visible !important; pointer-events: auto; }
-body.new-table #main > .contextMenu { z-index: 60; }
+body.new-table #main > .contextMenu { z-index: 60; max-height: calc(100vh - 10px); overflow-y: auto; }
+body.new-table .contextMenu a { height: auto; } body.new-table.nt-phone .contextMenu a { padding: 11px 10px; font-size: 15px; border-bottom: 1px solid #ccc; }
 body.new-table #main > .nt-question { left: auto !important; right: 5px; top: auto !important; bottom: 5px; width: 300px !important; height: auto !important; min-height: 118px; max-height: 60%; z-index: 22; box-sizing: border-box; border: 0 !important; background: #1a1f25; color: #eef1f4; font: 15px/1.3 Arial, sans-serif; padding: 8px 10px; overflow: hidden; display: flex !important; flex-direction: column; justify-content: space-between; gap: 6px; }
 body.new-table.nt-asked #main > .nt-question { background: #ffc767; color: #1b1405; }
 body.new-table .nt-question > div { position: static !important; height: auto !important; width: auto !important; }
@@ -154,6 +157,13 @@ body.new-table #bottomLeftTabs .ui-tabs-panel { position: absolute !important; l
 
 body.new-table #bottomLeftTabs .chatMessages { white-space: normal; overflow-wrap: anywhere; }
 body.new-table #bottomLeftTabs #chatBox > *, body.new-table #bottomLeftTabs .chatMessages { max-width: 100%; box-sizing: border-box; }
+/* The original gives these the width and height of its own chat box; here they fill this one */
+body.new-table #chatBox > .chatMessages { left: 6px !important; right: 6px; top: 4px !important; bottom: 44px; width: auto !important; height: auto !important; }
+body.new-table #chatBox > .chatTalk { left: 6px !important; right: 40px; top: auto !important; bottom: 6px; width: auto !important; height: 32px !important; }
+body.new-table #chatBox > button { left: auto !important; right: 6px; top: auto !important; bottom: 7px; width: 30px !important; height: 30px !important; }
+
+/* Tabs and the two switches beside them in one line: the switches have titles */
+body.new-table #auto-zoom-li > span { display: none !important; }
 
 /* "Which player": the strips and groups of those players are the answers, and the dialog makes room for them */
 .nt-choosing [data-pick] { outline: 3px solid #5fd068; outline-offset: -1px; cursor: pointer; } .nt-choosing [data-pick] * { cursor: pointer; } .nt-choosing [data-pick]:hover { background: #20382a; } .nt-choosing .nt-seat[data-pick] { background: #20382a; }
@@ -186,4 +196,5 @@ body.new-table.nt-phone .ui-dialog { left: 4px !important; width: calc(100vw - 8
 .nt-phone.nt-fighting .nt-middle { overflow-x: hidden; overflow-y: auto; } .nt-phone.nt-fighting .nt-table { flex: 1 0 auto; min-height: 110px; overflow: visible; }
 body.new-table { overflow: hidden; } .nt-table, .nt-middle, .nt-fbody { overscroll-behavior: contain; }
 body.new-table.nt-phone .ui-dialog.nt-choice { left: 4px !important; right: 4px !important; bottom: 52px !important; }
-.nt-phone .nt-grown .nt-fbody { grid-template-rows: auto 1fr 1fr auto; }
+.nt-phone .nt-grown .nt-fight-panel { height: var(--nt-fight-h); } .nt-phone .nt-grown .nt-fbody { grid-template-rows: auto 1fr 1fr auto; }
+.nt-top.nt-can, .nt-top.nt-picked { min-height: 14px; } .nt-phone .nt-top.nt-can, .nt-phone .nt-top.nt-picked { min-height: 22px; } .nt-phone .nt-pile[data-look] { cursor: pointer; } .nt-phone .nt-clock { font-size: 11px; line-height: 12px; }

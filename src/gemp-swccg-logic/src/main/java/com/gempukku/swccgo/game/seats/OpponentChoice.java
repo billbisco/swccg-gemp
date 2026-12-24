@@ -110,8 +110,17 @@ public final class OpponentChoice {
         return effect.getAction() == null ? null : effect.getAction().getPerformingPlayer();
     }
 
-    public static String causedBy(EffectResult effectResult) {
-        return effectResult.getPerformingPlayerId();
+    /** The start and end of a turn or phase belong to the player whose turn it is: "at the end of opponent's turn, opponent..." */
+    public static String causedBy(SwccgGame game, EffectResult effectResult) {
+        switch (effectResult.getType()) {
+            case START_OF_TURN:
+            case START_OF_PHASE:
+            case END_OF_PHASE:
+            case END_OF_TURN:
+                return game.getGameState().getCurrentPlayerId();
+            default:
+                return effectResult.getPerformingPlayerId();
+        }
     }
 
     private static <A extends Action> List<A> actions(SwccgGame game, String playerId, PhysicalCard card, String causedBy, boolean alwaysAskForEach, Supplier<List<A>> gather) {

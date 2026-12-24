@@ -54,13 +54,13 @@ public class Card2_002 extends AbstractAlien {
                             totalDarkIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.DARK_FORCE);
                             totalLightIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.LIGHT_FORCE);
                         }
-                        double value = Math.max(1.0, (3 * (gameState.getHand(gameState.getDarkPlayer()).size() - gameState.getHand(gameState.getLightPlayer()).size())) +
+                        double value = Math.max(1.0, (3 * (gameState.getCardsInHandsOfSide(Side.DARK) - gameState.getCardsInHandsOfSide(Side.LIGHT))) +
                                 (2 * (totalDarkIcons - totalLightIcons)) + Math.PI);
                         return (float) Math.max(1.0, Math.sqrt(value));
                     }
                 }));
-        modifiers.add(new DefinedByGameTextDeployCostModifier(self, new HandSizeEvaluator(game.getLightPlayer())));
-        modifiers.add(new DefinedByGameTextForfeitModifier(self, new HandSizeEvaluator(game.getDarkPlayer())));
+        modifiers.add(new DefinedByGameTextDeployCostModifier(self, new HandSizeEvaluator(Side.LIGHT)));
+        modifiers.add(new DefinedByGameTextForfeitModifier(self, new HandSizeEvaluator(Side.DARK)));
         return modifiers;
     }
 }

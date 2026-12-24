@@ -40,13 +40,12 @@ public class Card1210_029 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_BRIGHT_CENTER_TO_THE_UNIVERSE_V__RETRIEVE_FORCE_DRAIN_BONUSES;
-        String opponent = game.getOpponent(playerId);
 
         if (TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.any)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             int yours = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(playerId)));
-            int theirs = Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(opponent)));
-            if (yours <= theirs) {
+            if (!GameConditions.isTrueForNoOpponent(game, playerId, opponent ->
+                    yours <= Filters.countTopLocationsOnTable(game, Filters.and(Filters.battleground, Filters.controls(opponent))))) {
                 return null;
             }
 
@@ -58,7 +57,7 @@ public class Card1210_029 extends AbstractNormalEffect {
 
             Icon icon = Icon.LIGHT_FORCE;
             int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, icon);
-            float amount = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), location, opponent);
+            float amount = game.getModifiersQuerying().getForceDrainAmount(game.getGameState(), location, game.getOpponent(playerId));
             final int x = (int) amount - icons;
             if (x <= 0) {
                 return null;

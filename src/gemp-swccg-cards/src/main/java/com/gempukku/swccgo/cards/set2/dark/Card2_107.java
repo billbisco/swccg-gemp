@@ -54,9 +54,11 @@ public class Card2_107 extends AbstractDroid {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new AndCondition(new UndercoverCondition(self),
-                new DuringBattleAtCondition(Filters.sameLocation(self))),
-                new PowerEvaluator(self), game.getLightPlayer()));
+        for (String lightPlayer : game.getGameState().getPlayersOnSide(Side.LIGHT)) {
+            modifiers.add(new TotalPowerModifier(self, Filters.battleLocation, new AndCondition(new UndercoverCondition(self),
+                    new DuringBattleAtCondition(Filters.sameLocation(self))),
+                    new PowerEvaluator(self), lightPlayer));
+        }
         return modifiers;
     }
 

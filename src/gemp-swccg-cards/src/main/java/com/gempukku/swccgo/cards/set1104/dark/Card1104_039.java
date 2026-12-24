@@ -43,10 +43,8 @@ public class Card1104_039 extends AbstractNormalEffect {
 
     private boolean occupiesFewerLocationsThanOpponent(SwccgGame game, PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
         int yours = Filters.countTopLocationsOnTable(game, Filters.occupies(playerId));
-        int opps = Filters.countTopLocationsOnTable(game, Filters.occupies(opponent));
-        return yours < opps;
+        return !GameConditions.isTrueForNoOpponent(game, playerId, opponent -> yours < Filters.countTopLocationsOnTable(game, Filters.occupies(opponent)));
     }
 
     @Override
