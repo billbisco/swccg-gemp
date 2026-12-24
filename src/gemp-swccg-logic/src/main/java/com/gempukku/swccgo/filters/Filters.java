@@ -1075,7 +1075,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                PhysicalCard source = gameState.findCardById(permSourceCardId);
+                PhysicalCard source = gameState.findCardByPermanentId(permSourceCardId);
 
                 Collection<PhysicalCard> cards = Filters.filterActive(gameState.getGame(), source, spotOverrides, filters);
                 for (PhysicalCard card : cards) {

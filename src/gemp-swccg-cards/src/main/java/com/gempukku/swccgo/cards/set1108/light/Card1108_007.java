@@ -49,7 +49,7 @@ public class Card1108_007 extends AbstractNormalEffect {
         final PhysicalCard rep = game.getGameState().getRep(playerId);
         Filter repFilter = Filters.none;
         if (rep != null) {
-            repFilter = Filters.sameTitle(rep);
+            repFilter = Filters.and(Filters.your(self), Filters.sameTitle(rep));
         }
 
         Condition fiveDifferentSpeciesCondition = new AtLeastNumberOfAlienSpeciesOnTableCondition(game, self, 5);

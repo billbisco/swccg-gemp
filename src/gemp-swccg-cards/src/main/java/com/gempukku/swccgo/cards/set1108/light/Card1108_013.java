@@ -55,7 +55,7 @@ public class Card1108_013 extends AbstractRebel {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, new CardMatchesEvaluator(4, 7,
-                Filters.presentWith(self, Filters.and(Filters.alien, Filters.leader)))));
+                Filters.with(self, Filters.and(Filters.alien, Filters.leader)))));
         return modifiers;
     }
 
@@ -66,7 +66,7 @@ public class Card1108_013 extends AbstractRebel {
         Filter alienFilter = Filters.and(Filters.opponents(self), Filters.alien, Filters.presentWith(self), Filters.not(Filters.Jabba));
         PhysicalCard oppRep = game.getGameState().getRep(opponent);
         if (oppRep != null) {
-            alienFilter = Filters.and(alienFilter, Filters.not(Filters.sameCardId(oppRep)));
+            alienFilter = Filters.and(alienFilter, Filters.not(Filters.sameTitle(oppRep)));
         }
 
         if (GameConditions.isDuringBattle(game)

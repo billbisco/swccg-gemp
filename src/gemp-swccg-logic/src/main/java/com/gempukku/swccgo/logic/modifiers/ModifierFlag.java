@@ -37,4 +37,7 @@ public enum ModifierFlag {
     MAY_NOT_INITIATE_LIGHTSABER_COMBAT,
     FORCE_DRAIN_LOST_FROM_HAND,
     FORCE_DRAIN_LOST_FROM_LIFE_FORCE,
+
+    /** A card on table responds to repeated [upload] and [download] attempts in a turn */
+    LEGACY__REPORT_REPEATED_RESERVE_DECK_SEARCHES,
 }

@@ -101,7 +101,7 @@ public class ForceDrainEffect extends AbstractSubActionEffect {
                         if (gameState.getForceDrainState().canContinue()) {
 
                             // Automatic and optional responses from Force drain setFulfilledByOtherAction
-                            game.getActionsEnvironment().emitEffectResult(new ForceDrainCompletedResult(subAction, _location));
+                            game.getActionsEnvironment().emitEffectResult(new ForceDrainCompletedResult(subAction, _location, gameState.getForceDrainState().getForceTotal()));
                         }
 
                         game.getGameState().endForceDrain();
