@@ -1,5 +1,10 @@
 package com.gempukku.swccgo.cards.set211.dark;
 
+import java.util.ArrayList;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -111,5 +116,30 @@ public class Card_211_004_Tests {
         TargetCorvetteWithDestiny(scn, 2);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertEquals(6, scn.GetForfeit(scn.GetLSCard("han")));
+    }
+
+    @Test
+    public void LtPoldinLehuseStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("poldin").getBlueprint();
+
+        assertEquals("Lt. Poldin Lehuse", card.getTitle());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(2, card.getPower(), scn.epsilon);
+        assertEquals(2, card.getAbility(), scn.epsilon);
+        assertEquals(4, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.FIRST_ORDER);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.PILOT);
+            add(Icon.EPISODE_VII);
+            add(Icon.FIRST_ORDER);
+            add(Icon.VIRTUAL_SET_11);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 }

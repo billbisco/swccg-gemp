@@ -1,5 +1,10 @@
 package com.gempukku.swccgo.cards.set8.light;
 
+import java.util.ArrayList;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -8,6 +13,7 @@ import org.junit.Test;
 
 import java.util.HashMap;
 
+import static org.junit.Assert.assertEquals;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertTrue;
@@ -95,5 +101,24 @@ public class Card_8_090_Tests {
         var scn = GetDestinyDrawnAfterLostBattle(true, 0);
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("charge"));
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"), scn.GetDSCard("trooper"));
+    }
+
+    @Test
+    public void ExplosiveChargeStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("charge").getBlueprint();
+
+        assertEquals("Explosive Charge", card.getTitle());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(4, card.getDestiny(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.WEAPON);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.ENDOR);
+            add(Icon.WEAPON);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 }
