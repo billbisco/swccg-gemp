@@ -155,6 +155,7 @@ public class Card_204_042_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.PrepareLSDestiny(6);
         scn.LSPlayCard(scn.GetLSCard("sorry"));
+        scn.LSChooseCard(scn.GetLSCard("blaster"));
         Settle(scn);
         return scn;
     }
