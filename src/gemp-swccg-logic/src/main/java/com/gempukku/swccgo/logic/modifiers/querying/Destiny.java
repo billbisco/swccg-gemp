@@ -678,7 +678,9 @@ public interface Destiny extends BaseQuery {
                 cardFiringWeapon = weapon.getAttachedTo();
             }
 
-            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_WEAPON_DESTINY)) {
+            PhysicalCard firedBy = cardFiringWeapon;
+            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_WEAPON_DESTINY, m ->
+                    m.getWeaponDestinyModifier(gameState, query(), firedBy, weapon, permanentWeapon, weaponTargets) != 0)) {
                 if (!mayNotModifyDestinyDraw(gameState, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     result += modifier.getWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets);
                 }
