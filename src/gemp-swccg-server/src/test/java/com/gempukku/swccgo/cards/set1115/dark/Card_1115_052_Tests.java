@@ -163,9 +163,11 @@ public class Card_1115_052_Tests {
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("farmer1"), scn.GetLSCard("farmer2"),
                 scn.GetLSCard("farmer3"), scn.GetLSCard("wedge"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("drazin"), scn.GetDSCard("bewil"));
-        scn.MoveCardsToDSHand(scn.GetDSCard("battleplan"), scn.GetDSCard("support"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("battleplan"), scn.GetDSCard("support"), scn.GetDSCard("delivery"), scn.GetDSCard("gate"),
+                scn.GetDSCard("officer"), scn.GetDSCard("trooper"), scn.GetDSCard("bay"));
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bays"));
-        scn.MoveCardsToLSHand(scn.GetLSCard("vaporator1"), scn.GetLSCard("vaporator2"), scn.GetLSCard("vaporator3"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("vaporator1"), scn.GetLSCard("vaporator2"), scn.GetLSCard("vaporator3"),
+                scn.GetLSCard("slip"));
         return scn;
     }
 
