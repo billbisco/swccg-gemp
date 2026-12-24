@@ -96,6 +96,9 @@ abstract class TakeCardCombinationIntoHandFromPileEffect extends AbstractSubActi
         }
 
         final SubAction subAction = new SubAction(_action);
+        if (!LegacyFreeSearchCost.beginSearch(game, subAction, _playerId, _cardPile, _cardPileOwner))
+            return subAction;
+
         subAction.appendEffect(
                 new ChooseCardCombinationEffect(subAction));
         subAction.appendEffect(
