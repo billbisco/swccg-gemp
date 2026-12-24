@@ -42,12 +42,11 @@ public class Card7_224 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.Asteroid_Sanctuary)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, self.getOwner(), each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -66,7 +65,7 @@ public class Card7_224 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canTargetToCancel(game, self, Filters.Asteroid_Sanctuary)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, self.getOwner(), each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -76,7 +75,7 @@ public class Card7_224 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)
                 && GameConditions.canCancelForceDrain(game, self)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, self.getOwner(), each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force drain");
@@ -87,7 +86,7 @@ public class Card7_224 extends AbstractNormalEffect {
         }
         // Check condition(s)
         if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, self.getOwner(), each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force retrieval");

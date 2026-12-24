@@ -145,6 +145,12 @@ public interface SwccgGame {
     String getWinner();
 
     /**
+     * Gets everyone who won: the winner, or the whole winning team (players still in the game first).
+     * @return the winners, empty until the game is won
+     */
+    List<String> getWinners();
+
+    /**
      * Gets a card by the permanent card ID.
      * @param permanentCardId the permanent card ID
      * @return the card
@@ -310,6 +316,8 @@ public interface SwccgGame {
     void takeSnapshot(String description);
 
     String getDeckString(Side side);
+
+    String getDeckString(String playerId);
 
 
     /**

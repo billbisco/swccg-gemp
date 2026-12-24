@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -787,8 +788,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card) {
-        if (card.getBlueprint().getAlwaysOnModifiers(game, card) != null)
-            _alwaysOnModifiersMap.put(card.getPermanentCardId(), card.getBlueprint().getAlwaysOnModifiers(game, card));
+        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
+        if (modifiers != null)
+            _alwaysOnModifiersMap.put(card.getPermanentCardId(), modifiers);
     }
 
     /**
@@ -801,12 +803,29 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         _untilEndOfTurnModifiers.add(modifier);
     }
 
+    private String nextPlayer() {
+        GameState gameState = _swccgGame.getGameState();
+        return gameState.getNextPlayer(gameState.getCurrentPlayerId());
+    }
+
+    @Override
+    public void passOnNextTurnModifiers(String playerId, String nextPlayerId) {
+        passOn(_untilEndOfPlayersNextTurnModifiers, playerId, nextPlayerId);
+        passOn(_untilStartOfPlayersNextTurnModifiers, playerId, nextPlayerId);
+    }
+
+    private static void passOn(Map<String, List<Modifier>> modifiers, String playerId, String nextPlayerId) {
+        List<Modifier> passedOn = modifiers.remove(playerId);
+        if (passedOn != null)
+            modifiers.computeIfAbsent(nextPlayerId, player -> new LinkedList<Modifier>()).addAll(passedOn);
+    }
+
     /**
      * Adds a modifier that expires when the next turn is finished.
      * @param modifier the modifier
      */
     public void addUntilEndOfNextTurnModifier(Modifier modifier) {
-        addUntilEndOfPlayersNextTurnModifier(modifier, _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId()));
+        addUntilEndOfPlayersNextTurnModifier(modifier, nextPlayer());
     }
 
     /**
@@ -829,8 +848,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      * @param modifier the modifier
      */
     public void addUntilStartOfPlayersNextTurnModifier(Modifier modifier, String playerId) {
-        // if it is the opponent's turn add the modifier to _untilStartOfTurnModifiers
-        if (_swccgGame.getOpponent(playerId).equals(_swccgGame.getGameState().getCurrentPlayerId())) {
+        // if the player's turn is the next one add the modifier to _untilStartOfTurnModifiers
+        if (nextPlayer().equals(playerId)) {
             addUntilStartOfNextTurnModifier(modifier);
         } else {
             modifier.setPersistent(true);
@@ -1172,7 +1191,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
 
         // Move modifiers in "until end of player's next turn" list for the next player
         // to the "until end of turn" list since that player's turn is about to start
-        String nextPlayer = _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId());
+        String nextPlayer = nextPlayer();
         List<Modifier> nextTurnModifiers = _untilEndOfPlayersNextTurnModifiers.get(nextPlayer);
         if (nextTurnModifiers != null) {
             _untilEndOfTurnModifiers.addAll(nextTurnModifiers);
@@ -1189,7 +1208,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
 
         // Move modifiers in "until start of player's next turn" list for the next player
         // to the "until start of turn" list since that player's turn is next
-        String nextPlayer = _swccgGame.getOpponent(_swccgGame.getGameState().getCurrentPlayerId());
+        String nextPlayer = nextPlayer();
         List<Modifier> nextTurnModifiers = _untilStartOfPlayersNextTurnModifiers.get(nextPlayer);
         if (nextTurnModifiers != null) {
             _untilStartOfTurnModifiers.addAll(nextTurnModifiers);
@@ -1802,6 +1821,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      */
     public void forceDrainAttempted(PhysicalCard location) {
         _forceDrainStartedSet.add(location);
+        if (_swccgGame.getGameState().getSeatsInPlay() != null)
+            _swccgGame.getGameState().getSeatsInPlay().forceDrained(location);
     }
 
     /**
@@ -2873,6 +2894,12 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      * Different portions of the same title's game text are different clauses and may both apply.
      */
     private boolean foundCumulativeConflict(GameState gameState, Collection<Modifier> modifierList, Modifier modifier) {
+        if (modifier.getSameLineMark() != null) {
+            for (Modifier liveModifier : modifierList) {
+                if (liveModifier.getSameLineMark() == modifier.getSameLineMark() && java.util.Objects.equals(liveModifier.getForPlayer(), modifier.getForPlayer()))
+                    return true;
+            }
+        }
         if (modifier.isCumulative()) {
             return false;
         }
@@ -3032,9 +3059,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     @Override
     public boolean presenceAt(GameState gameState, String player, PhysicalCard location, boolean forBattle,
             String playerInitiatingBattle, Supplier<Boolean> computation) {
-        String dark = gameState.getDarkPlayer();
-        int side = player.equals(dark) ? 0 : 1;
-        int battle = !forBattle ? 0 : 1 + (playerInitiatingBattle == null ? 0 : playerInitiatingBattle.equals(dark) ? 1 : 2);
+        List<String> players = gameState.getSeatedPlayers();
+        int side = players.indexOf(player);
+        int battle = !forBattle ? 0 : playerInitiatingBattle == null ? 1 : 3 + players.indexOf(playerInitiatingBattle);
         return _queryCache.query(ModifierQueryCache.presenceKey(side, battle, location), gameState, location, null, computation);
     }
 

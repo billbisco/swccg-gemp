@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
 import com.gempukku.swccgo.cards.AbstractStarfighter;
@@ -16,7 +17,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeAboardModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotInitiateBattleAtLocationModifier;
@@ -51,8 +51,8 @@ public class Card1291_030 extends AbstractStarfighter {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String opponent = game.getOpponent(self.getOwner());
         Condition dookuAboard = new HasAboardCondition(self, Filters.Dooku);
-        Condition opponentLacksTwoPilotedStarships = new NotCondition(new HereCondition(self, 2,
-                Filters.and(Filters.owner(opponent), Filters.piloted, Filters.starship)));
+        Condition opponentLacksTwoPilotedStarships = new NoOpponentCondition(game, self.getOwner(), each -> new HereCondition(self, 2,
+                Filters.and(Filters.owner(each), Filters.piloted, Filters.starship)));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeploysFreeAboardModifier(self, Filters.Dooku, self));

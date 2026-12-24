@@ -143,7 +143,7 @@ public class ProvideCoverDuringAttackRunEffect extends AbstractSubActionEffect {
                                             }
                                             // Action was aborted, check with same player again
                                             else {
-                                                _playOrder.getNextPlayer();
+                                                _playOrder.askSamePlayerAgain();
                                                 _subAction.appendEffect(
                                                         new PlayerPlaysNextActionEffect(_subAction, _attackRunState, _playOrder, _consecutivePasses));
                                             }

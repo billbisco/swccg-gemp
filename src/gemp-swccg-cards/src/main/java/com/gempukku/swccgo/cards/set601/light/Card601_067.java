@@ -44,7 +44,7 @@ public class Card601_067 extends AbstractDefensiveShield {
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)
                 && GameConditions.canCancelForceDrain(game, self)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force drain");
@@ -56,7 +56,7 @@ public class Card601_067 extends AbstractDefensiveShield {
         // Check condition(s)
         if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force retrieval");

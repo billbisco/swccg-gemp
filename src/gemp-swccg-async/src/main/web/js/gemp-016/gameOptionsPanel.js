@@ -43,7 +43,9 @@ var GameOptionsPanel = Class.extend({
     },
 
     render: function () {
-        var values = this.form.values(), keys = Object.keys(values), that = this;
+        var values = this.form.values(), that = this;
+        // the number of players is chosen in the main form, not in this panel
+        var keys = Object.keys(values).filter(function (id) { return that.form.rows[id].option.kind !== "MODE"; });
         this.trigger.find(".play-options-status").text(keys.length
             ? keys.length + " custom " + (keys.length === 1 ? "option" : "options") + " active"
             : "Using format defaults");

@@ -23,11 +23,9 @@ public class EndOfTurnGameProcess implements GameProcess {
                         game.getGameState().setCurrentPhase(Phase.END_OF_TURN);
                     }
                 });
-        // Both players recirculate
-        action.appendEffect(
-                new RecirculateEffect(action, game.getGameState().getCurrentPlayerId()));
-        action.appendEffect(
-                new RecirculateEffect(action, game.getOpponent(game.getGameState().getCurrentPlayerId())));
+        // Every player recirculates
+        for (String player : game.getGameState().getPlayersFrom(game.getGameState().getCurrentPlayerId()))
+            action.appendEffect(new RecirculateEffect(action, player));
         // Remove any modifiers that expire at the end of the turn
         action.appendEffect(
                 new PassthruEffect(action) {

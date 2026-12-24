@@ -1,13 +1,17 @@
 package com.gempukku.swccgo.game.state;
 
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.SeatStats;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class EventSerializer {
@@ -63,6 +67,15 @@ public class EventSerializer {
                 first = false;
             }
             eventElem.setAttribute("allParticipantIds", sb.toString());
+        }
+        if (gameEvent.getSeatPlan() != null) {
+            List<String> teams = new ArrayList<>(), sides = new ArrayList<>();
+            for (SeatPlan.Seat seat : gameEvent.getSeatPlan().getSeats()) {
+                teams.add(String.valueOf(seat.getTeam()));
+                sides.add(seat.getDeckSide().name());
+            }
+            eventElem.setAttribute("teams", String.join(",", teams));
+            eventElem.setAttribute("sides", String.join(",", sides));
         }
         if (gameEvent.getPhase() != null)
             eventElem.setAttribute("phase", gameEvent.getPhase());
@@ -152,6 +165,9 @@ public class EventSerializer {
                 for (Map.Entry<Zone, Integer> zoneSizes : playerZoneSizes.getValue().entrySet()) {
                     playerZonesElem.setAttribute(zoneSizes.getKey().name(), zoneSizes.getValue().toString());
                 }
+                SeatStats seat = gameStats.getSeats().get(playerZoneSizes.getKey());
+                if (seat != null)
+                    setSeatAttributes(playerZonesElem, seat);
                 eventElem.appendChild(playerZonesElem);
             }
 
@@ -167,6 +183,13 @@ public class EventSerializer {
             }
             eventElem.appendChild(lightPowerAtLocationsElem);
 
+            for (Map.Entry<String, SeatStats> seat : gameStats.getSeats().entrySet()) {
+                final Element powerAtLocationsElem = doc.createElement("powerAtLocations");
+                powerAtLocationsElem.setAttribute("name", seat.getKey());
+                for (Map.Entry<Integer, Float> power : seat.getValue().powerAtLocations().entrySet())
+                    powerAtLocationsElem.setAttribute("locationIndex" + power.getKey(), number(power.getValue()));
+                eventElem.appendChild(powerAtLocationsElem);
+            }
         }
         if (gameEvent.getAwaitingDecision() != null) {
             AwaitingDecision decision = gameEvent.getAwaitingDecision();
@@ -186,5 +209,32 @@ public class EventSerializer {
         }
 
         return eventElem;
+    }
+
+    /** One player's numbers in a game with more than two players (docs/multiplayer.md). */
+    private static void setSeatAttributes(Element element, SeatStats seat) {
+        element.setAttribute("forceGeneration", number(seat.forceGeneration()));
+        element.setAttribute("raceTotal", number(seat.raceTotal()));
+        element.setAttribute("politicsTotal", number(seat.politicsTotal()));
+        element.setAttribute("sabaccTotal", number(seat.sabaccTotal()));
+        if (seat.outOfGame())
+            element.setAttribute("outOfGame", "true");
+        if (seat.battle() != null) {
+            element.setAttribute("battlePower", number(seat.battle().power()));
+            element.setAttribute("battleNumBattleDestiny", String.valueOf(seat.battle().numBattleDestiny()));
+            element.setAttribute("battleNumDestinyToPower", String.valueOf(seat.battle().numDestinyToPower()));
+            element.setAttribute("battleNumDestinyToAttrition", String.valueOf(seat.battle().numDestinyToAttrition()));
+            element.setAttribute("battleDamageRemaining", number(seat.battle().damageRemaining()));
+            element.setAttribute("battleAttritionRemaining", number(seat.battle().attritionRemaining()));
+            element.setAttribute("immuneToRemainingAttrition", String.valueOf(seat.battle().immuneToRemainingAttrition()));
+        }
+        if (seat.duel() != null) {
+            element.setAttribute("duelOrLightsaberCombatTotal", number(seat.duel().total()));
+            element.setAttribute("duelOrLightsaberCombatNumDestiny", String.valueOf(seat.duel().numDestiny()));
+        }
+    }
+
+    private static String number(float value) {
+        return GuiUtils.formatAsString(value, true);
     }
 }

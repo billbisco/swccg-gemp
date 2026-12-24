@@ -111,7 +111,7 @@ public class TriggerConditions {
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.START_OF_TURN
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
     /**
@@ -174,7 +174,7 @@ public class TriggerConditions {
     public static boolean isStartOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
         return effectResult.getType() == EffectResult.Type.START_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
     /**
@@ -261,7 +261,7 @@ public class TriggerConditions {
     public static boolean isEndOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
         return effectResult.getType() == EffectResult.Type.END_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
     /**
@@ -317,7 +317,7 @@ public class TriggerConditions {
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.END_OF_TURN
-                && !game.getGameState().getCurrentPlayerId().equals(playerId);
+                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
 
@@ -2035,7 +2035,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.VERIFY_CARD_PILE) {
             VerifiedCardPileResult result = (VerifiedCardPileResult) effectResult;
             return playerId.equals(result.getPerformingPlayerId())
-                    && result.getZoneOwner().equals(game.getOpponent(playerId))
+                    && game.getGameState().areOpponents(playerId, result.getZoneOwner())
                     && result.getCardPile() == Zone.RESERVE_DECK;
         }
         return false;
@@ -2652,10 +2652,11 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isAboutToRemoveJustLostCardFromLostPile(SwccgGame game, EffectResult effectResult, Filterable cardFilter) {
-        String lightPlayer = game.getLightPlayer();
-        String darkPlayer = game.getDarkPlayer();
-        return isAboutToRemoveJustLostCardFromLostPile(game, effectResult, lightPlayer, cardFilter) ||
-                isAboutToRemoveJustLostCardFromLostPile(game, effectResult, darkPlayer, cardFilter);
+        for (String player : game.getGameState().getSeatedPlayers()) {
+            if (isAboutToRemoveJustLostCardFromLostPile(game, effectResult, player, cardFilter))
+                return true;
+        }
+        return false;
     }
 
     /**

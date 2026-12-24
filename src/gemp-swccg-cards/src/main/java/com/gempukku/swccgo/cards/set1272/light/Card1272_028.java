@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1272.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractSystem;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
@@ -15,7 +16,6 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -45,9 +45,8 @@ public class Card1272_028 extends AbstractSystem {
 
     @Override
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
-        String opponent = game.getOpponent(playerOnLightSideOfLocation);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotBeTargetedByModifier(self, self, new UnlessCondition(new ControlsCondition(opponent, self)), Filters.Commence_Primary_Ignition));
+        modifiers.add(new MayNotBeTargetedByModifier(self, self, new NoOpponentCondition(game, playerOnLightSideOfLocation, each -> new ControlsCondition(each, self)), Filters.Commence_Primary_Ignition));
         return modifiers;
     }
 

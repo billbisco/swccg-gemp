@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1291.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -13,7 +14,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.MovesFreeFromLocationModifier;
@@ -53,7 +53,7 @@ public class Card1291_061 extends AbstractSite {
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         // The Legacy [Presence Droid] icon is Decipher's [Presence] icon (Icon.PRESENCE; swccg-guild/work#348).
         Filter presenceOrSeparatistCards = Filters.or(Icon.PRESENCE, Icon.SEPARATIST);
-        Condition unlessOpponentControls = new UnlessCondition(new ControlsCondition(game.getOpponent(playerOnDarkSideOfLocation), self));
+        Condition unlessOpponentControls = new NoOpponentCondition(game, playerOnDarkSideOfLocation, each -> new ControlsCondition(each, self));
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MovesFreeToLocationModifier(self, presenceOrSeparatistCards, unlessOpponentControls, self));
         modifiers.add(new MovesFreeFromLocationModifier(self, presenceOrSeparatistCards, unlessOpponentControls, self));

@@ -2404,3 +2404,36 @@ td.gemp-table-empty {
 /* Sabacc is a Beta (swccg-guild/work#1641) */
 .sabacc-beta-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 9px; vertical-align: middle;
     font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1a1208; background: #b388ff; }
+
+/* Tables for more than two players (docs/multiplayer.md): the Players choice, the seats of a waiting table */
+.players-rows { display: flex; flex-direction: column; gap: 8px; }
+.players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
+.invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }
+.invitee-list button { background: none; border: 0; color: #fff; font-size: 16px; min-width: 28px; min-height: 28px; cursor: pointer; }
+.seat-bot-rows { display: flex; flex-direction: column; gap: 12px; }
+.seats-count { font-weight: bold; }
+.seats-button { margin: 0 4px 4px 0; }
+.table-seats-panel .play-form-heading { margin: 0; outline: none; }
+.table-seats-status { margin: 10px 0; }
+.table-seats-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.table-seat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; border: 1px solid #777; border-left: 5px solid #777; border-radius: 4px; background: #2b2b2b; }
+.table-seat--open { border-style: dashed; background: none; }
+.table-seat--team1 { border-left: 5px solid #d9534f; }
+.table-seat--team2 { border-left: 5px solid #5aa2e0; }
+.table-seat--yours { outline: 2px solid #d4af37; }
+.table-seat-number { flex: 0 0 105px; color: #cfcfcf; }
+.table-seat-who { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
+.table-seat-note { display: block; font-size: 12px; color: #cfcfcf; }
+.table-seat-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.table-seats-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 700px) {
+    /* the option chips and the bar fit a phone, so Play and a table's players can be reached */
+    .hall-primary-actions { flex-wrap: nowrap; min-width: 0; }
+    .hall-primary-actions .hall-play-button { flex: 1 1 0; width: auto; min-width: 0; padding-left: 4px; padding-right: 4px; }
+    .hall-primary-actions .hall-play-button .bigger-icon { display: none; }
+    table.tables .game-option-chip { white-space: normal; }
+    .table-seat-number { flex-basis: 100%; }
+    .table-seat-buttons, .table-seats-actions { flex-basis: 100%; }
+    .table-seat-buttons .ui-button, .table-seats-actions .ui-button { flex: 1 1 auto; min-height: 40px; }
+}

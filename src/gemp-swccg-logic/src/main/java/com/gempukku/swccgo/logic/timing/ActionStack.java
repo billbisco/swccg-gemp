@@ -7,6 +7,8 @@ import com.gempukku.swccgo.logic.actions.*;
 import com.gempukku.swccgo.logic.timing.actions.attack.AttackWeaponsSegmentAction;
 import com.gempukku.swccgo.logic.timing.actions.battle.BattleWeaponsSegmentAction;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Stack;
 
 /**
@@ -93,6 +95,11 @@ public class ActionStack implements Snapshotable<ActionStack> {
      */
     public boolean isEmpty() {
         return _actionStack.isEmpty();
+    }
+
+    /** The actions being played, the current one last. */
+    public List<Action> getActions() {
+        return Collections.unmodifiableList(_actionStack);
     }
 
     /** The action currently being played, or null. Does not remove it. */

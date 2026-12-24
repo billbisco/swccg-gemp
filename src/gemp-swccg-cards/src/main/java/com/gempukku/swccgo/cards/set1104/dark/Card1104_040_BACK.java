@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1104.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -19,7 +20,6 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromLostPileEffect;
 import com.gempukku.swccgo.logic.modifiers.CancelEffectsOfRevolutionModifier;
@@ -55,7 +55,6 @@ public class Card1104_040_BACK extends AbstractObjective {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostModifier(self, Filters.AT_AT, -1));
         modifiers.add(new MayNotPlayModifier(self, Filters.title(Title.Colo_Claw_Fish), playerId));
@@ -69,7 +68,7 @@ public class Card1104_040_BACK extends AbstractObjective {
                 new OnTableEvaluator(self, Filters.and(Filters.Imperial, Filters.at(Filters.Hoth_system))),
                 playerId, true));
         modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self,
-                new UnlessCondition(new ControlsCondition(opponent, Filters.Hoth_location)),
+                new NoOpponentCondition(game, playerId, each -> new ControlsCondition(each, Filters.Hoth_location)),
                 Filters.your(playerId)));
         return modifiers;
     }

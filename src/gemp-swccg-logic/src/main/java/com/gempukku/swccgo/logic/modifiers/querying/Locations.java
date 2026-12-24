@@ -537,7 +537,7 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
         // on the Tatooine: Podrace Arena, the adjacent sites are also prohibited from being battlegrounds while
         // either player has a race total > 0
         if (gameState.isDuringPodrace()) {
-            if (getHighestRaceTotal(gameState, gameState.getDarkPlayer()) > 0 || getHighestRaceTotal(gameState, gameState.getLightPlayer()) > 0) {
+            if (getHighestRaceTotalOfAnyPlayer(gameState) > 0) {
                 if (Filters.or(Filters.Podrace_Arena, Filters.adjacentSiteTo(null, Filters.and(Filters.Podrace_Arena,
                         Filters.hasAttached(Filters.Expand_The_Empire)))).accepts(gameState, query(), location)) {
                     return false;

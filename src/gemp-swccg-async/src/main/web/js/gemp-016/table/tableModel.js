@@ -59,7 +59,9 @@ const TableModel = {
             locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
             hand: [], extra: [], sabacc: [], other: [],
             phase: $(".phase").first().text(),
+            last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
+            choice: TableModel.playerChoice(ui),
             spectator: ui.spectatorMode === true,
             fight: null
         };
@@ -78,7 +80,7 @@ const TableModel = {
             else if (/^SIDE_OF_TABLE/.test(card.zone) && player)
                 player.side.push(unit(entry));
             else if (TableModel.PILES[card.zone] && player && !player.piles[TableModel.PILES[card.zone]])
-                player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry), {count: TableModel.pileCount(entry, player, stats)});
+                player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry), {count: TableModel.pileCount(entry, player, stats, ui)});
             else if (card.zone === "HAND")
                 model.hand.push(TableModel.card(entry));
             else if (card.zone === "EXTRA")
@@ -94,6 +96,24 @@ const TableModel = {
 
     /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
     asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
+
+    /**
+     * The players to choose from while the original's dialog asks which player (which opponent to battle, to drain, ...),
+     * or null. Any question whose every answer is a player of this game is one.
+     */
+    playerChoice: function (ui) {
+        const answers = TableModel.playerAnswers(ui).map((answer) => answer.player);
+        return answers.length > 1 && answers.every((id) => ui.allPlayerIds.indexOf(id) >= 0) ? answers : null;
+    },
+
+    /** The answers in that dialog: options of its list, or its buttons. */
+    playerAnswers: function (ui) {
+        const dialog = ui.smallDialog && ui.smallDialog[0];
+        if (!dialog || ui.allPlayerIds.length <= 2 || !ui.smallDialog.dialog("isOpen"))
+            return [];
+        const options = Array.from(dialog.querySelectorAll("#multipleChoiceDecision option"));
+        return (options.length ? options : Array.from(dialog.querySelectorAll("button"))).map((element) => ({player: element.textContent.trim(), element: element}));
+    },
 
     card: function (entry) {
         const card = entry.card, classes = entry.element.classList;
@@ -122,16 +142,8 @@ const TableModel = {
     seatStats: function (ui) {
         if (ui.allPlayerIds.length <= 2)
             return null;
-        const event = ui.lastGameStats, stats = {players: {}, power: {}};
-        if (!event)
-            return stats;
-        const read = (tag, into) => Array.from(event.getElementsByTagName(tag)).forEach((element) => {
-            const values = into[element.getAttribute("name")] = {};
-            Array.from(element.attributes).forEach((a) => values[a.name] = a.value);
-        });
-        read("playerZones", stats.players);
-        read("powerAtLocations", stats.power);
-        return stats;
+        const event = ui.lastGameStats;
+        return event ? {players: TableModel.zones(event), power: TableModel.zones(event, "powerAtLocations")} : {players: {}, power: {}};
     },
 
     /** A number the server sends as -1 (or not at all) does not apply now. */
@@ -147,9 +159,11 @@ const TableModel = {
     players: function (ui, stats) {
         const teams = (ui.playerTeams || "").split(",");
         const known = teams.length === ui.allPlayerIds.length;
+        const sides = (ui.playerSides || "").split(",");
         const players = ui.allPlayerIds.map((id, index) => {
             const player = TableModel.player(ui, id, index, stats);
             player.team = known ? teams[index] : String(index);
+            player.deck = {DARK: "Dark", LIGHT: "Light"}[sides[index]] || "";
             return player;
         });
         const me = players.find((p) => p.mine);
@@ -179,9 +193,22 @@ const TableModel = {
         return box[0] && box[0].style.display && box[0].style.display !== "none" ? box.text() : "";
     },
 
-    pileCount: function (entry, player, stats) {
+    pileCount: function (entry, player, stats, ui) {
         const zone = TableModel.PILE_COUNTS[TableModel.PILES[entry.card.zone]];
-        return stats && zone ? (stats.players[player.id] || {})[zone] || "" : $("> .cardPileCount", entry.element).text();
+        if (stats)
+            return zone ? (stats.players[player.id] || {})[zone] || "" : "";
+        // The original writes the number on a new top card only with the next statistics; until then the last ones count
+        return $("> .cardPileCount", entry.element).text() || (zone && ui.lastGameStats ? (TableModel.zones(ui.lastGameStats)[player.id] || {})[zone] || "" : "");
+    },
+
+    /** The attributes of every element with this name in a statistics event, by the player they are of. */
+    zones: function (event, tag) {
+        const all = {};
+        Array.from(event.getElementsByTagName(tag || "playerZones")).forEach((element) => {
+            const values = all[element.getAttribute("name")] = {};
+            Array.from(element.attributes).forEach((a) => values[a.name] = a.value);
+        });
+        return all;
     },
 
     shown: (div) => div != null && div[0] != null && div[0].style.visibility !== "hidden" ? div.text() : "",
@@ -228,7 +255,8 @@ const TableModel = {
                 : TableModel.shown(ui[TableModel.sideOf(player) + (revealed ? "Revealed" : "") + "SabaccHandTotal"]);
             const sides = TableModel.seated(model.players).reverse().map((p) => side(p, {total: total(p), held: p.sabaccHand}));
             model.sabacc.forEach((card) => (sides.find((s) => s.player.id === card.owner) || sides[0]).cards.push(card));
-            const playing = sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
+            // Both players stay on the panel from the start; with more than two, those who have a hand
+            const playing = !stats ? sides : sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
             model.sabacc = [];
             return {kind: "Sabacc", index: null, revealed: revealed, sides: playing.length ? playing : sides};
         }

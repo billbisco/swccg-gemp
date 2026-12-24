@@ -67,14 +67,15 @@ public class Card1_072 extends AbstractLostInterrupt {
                                             List<StandardEffect> effectsToOrder = new ArrayList<StandardEffect>();
 
                                             int forceToActivateSelf = Math.min(numberOnCard2, game.getGameState().getReserveDeckSize(playerId));
-                                            int forceToActivateOpp = Math.min(numberOnCard2, game.getGameState().getReserveDeckSize(opponent));
+                                            boolean othersActivate = true;
                                             if (game.getModifiersQuerying().hasGameTextModification(game.getGameState(), self,
                                                     ModifyGameTextType.LEGACY__OWEN_LARS_V__OPPONENT_ACTIVATES_NO_FORCE_FROM_BERU_STEW)) {
-                                                forceToActivateOpp = 0;
+                                                othersActivate = false;
                                             }
 
                                             effectsToOrder.add(new ActivateForceEffect(action, playerId, forceToActivateSelf));
-                                            effectsToOrder.add(new ActivateForceEffect(action, opponent, forceToActivateOpp));
+                                            for (String each : game.getGameState().getOtherPlayers(playerId))
+                                                effectsToOrder.add(new ActivateForceEffect(action, each, othersActivate ? Math.min(numberOnCard2, game.getGameState().getReserveDeckSize(each)) : 0));
                                             action.appendEffect(
                                                     new ChooseEffectOrderEffect(action, effectsToOrder));
                                             action.appendEffect(

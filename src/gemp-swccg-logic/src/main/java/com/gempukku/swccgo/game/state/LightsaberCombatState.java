@@ -18,6 +18,8 @@ public class LightsaberCombatState {
     private String _playerInitiatedLightsaberCombat;
     private PhysicalCard _location;
     private Collection<PhysicalCard> _lightsaberCombatParticipants = new ArrayList<PhysicalCard>();
+    private String _darkPlayer;
+    private String _lightPlayer;
     private PhysicalCard _darkSideCharacter;
     private PhysicalCard _lightSideCharacter;
     private Map<String, Float> _totalLightsaberCombatDestinyFromDraws = new HashMap<String, Float>();
@@ -32,6 +34,9 @@ public class LightsaberCombatState {
 
     public LightsaberCombatState(SwccgGame game, String playerId, PhysicalCard location, PhysicalCard darkSideCharacter, PhysicalCard lightSideCharacter, LightsaberCombatDirections lightsaberCombatDirections) {
         _game = game;
+        boolean twoPlayers = game.getGameState().getSeatsInPlay() == null;
+        _darkPlayer = twoPlayers ? game.getDarkPlayer() : darkSideCharacter.getOwner();
+        _lightPlayer = twoPlayers ? game.getLightPlayer() : lightSideCharacter.getOwner();
         _playerInitiatedLightsaberCombat = playerId;
         _location = location;
         _darkSideCharacter = darkSideCharacter;
@@ -45,6 +50,14 @@ public class LightsaberCombatState {
         return _playerInitiatedLightsaberCombat;
     }
 
+    public String getDarkPlayer() {
+        return _darkPlayer;
+    }
+
+    public String getLightPlayer() {
+        return _lightPlayer;
+    }
+
     public PhysicalCard getLocation() {
         return _location;
     }
@@ -54,7 +67,7 @@ public class LightsaberCombatState {
     }
 
     public PhysicalCard getCharacter(String playerId) {
-        if (playerId.equals(_game.getDarkPlayer()))
+        if (playerId.equals(_darkPlayer))
             return _darkSideCharacter;
         else
             return _lightSideCharacter;
@@ -62,10 +75,10 @@ public class LightsaberCombatState {
 
     public float getBaseLightsaberCombatTotal(String playerId) {
         float total = 0;
-        if (playerId.equals(_game.getDarkPlayer()))
-            total += _lightsaberCombatDirections.getBaseLightsaberCombatTotal(_game.getDarkPlayer(), this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _darkSideCharacter);
+        if (playerId.equals(_darkPlayer))
+            total += _lightsaberCombatDirections.getBaseLightsaberCombatTotal(_darkPlayer, this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _darkSideCharacter);
         else
-            total += _lightsaberCombatDirections.getBaseLightsaberCombatTotal(_game.getLightPlayer(), this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _lightSideCharacter);
+            total += _lightsaberCombatDirections.getBaseLightsaberCombatTotal(_lightPlayer, this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _lightSideCharacter);
 
         return total + getTotalLightsaberCombatDestinyFromDraws(playerId);
     }
@@ -81,17 +94,17 @@ public class LightsaberCombatState {
     public void reachedResults() {
         _reachedResults = true;
 
-        float darkSideTotal = getFinalLightsaberCombatTotal(_game.getDarkPlayer());
-        float lightSideTotal = getFinalLightsaberCombatTotal(_game.getLightPlayer());
+        float darkSideTotal = getFinalLightsaberCombatTotal(_darkPlayer);
+        float lightSideTotal = getFinalLightsaberCombatTotal(_lightPlayer);
 
         // Set winner and loser
         if (darkSideTotal > lightSideTotal) {
-            setWinner(_game.getDarkPlayer());
-            setLoser(_game.getLightPlayer());
+            setWinner(_darkPlayer);
+            setLoser(_lightPlayer);
         }
         else if (lightSideTotal > darkSideTotal) {
-            setWinner(_game.getLightPlayer());
-            setLoser(_game.getDarkPlayer());
+            setWinner(_lightPlayer);
+            setLoser(_darkPlayer);
         }
     }
 

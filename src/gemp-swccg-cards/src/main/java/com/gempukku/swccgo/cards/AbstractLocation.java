@@ -30,6 +30,8 @@ import com.gempukku.swccgo.game.PlayCardOption;
 import com.gempukku.swccgo.game.ReactActionOption;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.layout.LocationPlacement;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.InitiateAttackCreatureAction;
@@ -53,6 +55,8 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 
 /**
  * The abstract class providing the common implementation for location cards.
@@ -374,8 +378,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             if (playerOnDarkSideOfLocation.equals(playerId)) {
@@ -517,6 +521,11 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self) {
+        return forEveryReader(game, () -> getRequiredBeforeTriggersOfReader(game, effect, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effect), gameText));
+    }
+
+    private List<TriggerAction> getRequiredBeforeTriggersOfReader(SwccgGame game, Effect effect, PhysicalCard self) {
         List<TriggerAction> actions = new LinkedList<TriggerAction>();
 
         // If location is not in play, or blown away, or has canceled game text, then no actions.
@@ -527,8 +536,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             List<RequiredGameTextTriggerAction> extraDarkSideActions = getGameTextDarkSideRequiredBeforeTriggers(playerOnDarkSideOfLocation, game, effect, self, self.getCardId());
@@ -597,8 +606,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             if (playerOnDarkSideOfLocation.equals(playerId)) {
@@ -669,6 +678,11 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return forEveryReader(game, () -> getRequiredAfterTriggersOfReader(game, effectResult, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
+    }
+
+    private List<TriggerAction> getRequiredAfterTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
         List<TriggerAction> actions = new LinkedList<TriggerAction>();
 
         // If location is not in play, or blown away, or has canceled game text, then no actions.
@@ -679,8 +693,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             List<RequiredGameTextTriggerAction> extraDarkSideActions = getGameTextDarkSideRequiredAfterTriggers(playerOnDarkSideOfLocation, game, effectResult, self, self.getCardId());
@@ -749,8 +763,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             if (playerOnDarkSideOfLocation.equals(playerId)) {
@@ -855,13 +869,18 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getBlownAwayRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return forEveryReader(game, () -> getBlownAwayRequiredTriggersOfReader(game, effectResult, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
+    }
+
+    private List<TriggerAction> getBlownAwayRequiredTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
         List<TriggerAction> actions = new LinkedList<TriggerAction>();
 
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
-        boolean isDarkSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
-        boolean isLightSideTextCanceled = game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
+        boolean isDarkSideTextCanceled = !readsGameText(game, playerOnDarkSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnDarkSideOfLocation);
+        boolean isLightSideTextCanceled = !readsGameText(game, playerOnLightSideOfLocation) || game.getModifiersQuerying().isLocationGameTextCanceledForPlayer(game.getGameState(), self, playerOnLightSideOfLocation);
 
         if (!isDarkSideTextCanceled) {
             List<RequiredGameTextTriggerAction> extraDarkSideActions = getGameTextDarkSideBlownAwayRequiredAfterTriggers(playerOnDarkSideOfLocation, game, effectResult, self, self.getCardId());
@@ -920,13 +939,18 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<Modifier> getWhileInPlayModifiers(SwccgGame game, PhysicalCard self) {
+        return forEveryReader(game, () -> getWhileInPlayModifiersOfReader(game, self),
+                (player, gameText) -> OpponentChoice.modifiers(game, player, gameText));
+    }
+
+    private List<Modifier> getWhileInPlayModifiersOfReader(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
 
         // The rest of the actions are per side of the location, so get the player on each side of location.
         String playerOnDarkSideOfLocation = getPlayerOnSideOfLocation(Side.DARK, game, self);
         String playerOnLightSideOfLocation = getPlayerOnSideOfLocation(Side.LIGHT, game, self);
 
-        List<Modifier> extraDarkSideModifiers = getGameTextDarkSideWhileActiveModifiers(playerOnDarkSideOfLocation, game, self);
+        List<Modifier> extraDarkSideModifiers = !readsGameText(game, playerOnDarkSideOfLocation) ? null : getGameTextDarkSideWhileActiveModifiers(playerOnDarkSideOfLocation, game, self);
         if (extraDarkSideModifiers != null) {
             for (Modifier modifier : extraDarkSideModifiers) {
                 modifier.setLocationSidePlayer(playerOnDarkSideOfLocation);
@@ -934,7 +958,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
             modifiers.addAll(extraDarkSideModifiers);
         }
 
-        List<Modifier> extraLightSideModifiers = getGameTextLightSideWhileActiveModifiers(playerOnLightSideOfLocation, game, self);
+        List<Modifier> extraLightSideModifiers = !readsGameText(game, playerOnLightSideOfLocation) ? null : getGameTextLightSideWhileActiveModifiers(playerOnLightSideOfLocation, game, self);
         if (extraLightSideModifiers != null) {
             for (Modifier modifier : extraLightSideModifiers) {
                 modifier.setLocationSidePlayer(playerOnLightSideOfLocation);
@@ -944,7 +968,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
         // If game text has been expanded from another location, append those actions (need to check for combinations in case either location is rotated)
         PhysicalCard locationExpandedDSToMyDS = getLocationWithExpandedGameText(game, self, Side.DARK, Side.DARK);
-        if (locationExpandedDSToMyDS != null) {
+        if (locationExpandedDSToMyDS != null && readsGameText(game, playerOnDarkSideOfLocation)) {
             List<Modifier> expandedDarkSideModifiers = ((AbstractLocation) locationExpandedDSToMyDS.getBlueprint()).getGameTextDarkSideWhileActiveModifiers(playerOnDarkSideOfLocation, game, self);
             if (expandedDarkSideModifiers != null) {
                 for (Modifier modifier : expandedDarkSideModifiers) {
@@ -956,7 +980,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
         // If game text has been expanded from another location, append those actions (need to check for combinations in case either location is rotated)
         PhysicalCard locationExpandedLSToMyLS = getLocationWithExpandedGameText(game, self, Side.LIGHT, Side.LIGHT);
-        if (locationExpandedLSToMyLS != null) {
+        if (locationExpandedLSToMyLS != null && readsGameText(game, playerOnLightSideOfLocation)) {
             List<Modifier> expandedLightSideModifiers = ((AbstractLocation) locationExpandedLSToMyLS.getBlueprint()).getGameTextLightSideWhileActiveModifiers(playerOnLightSideOfLocation, game, self);
             if (expandedLightSideModifiers != null) {
                 for (Modifier modifier : expandedLightSideModifiers) {
@@ -968,7 +992,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
         // If game text has been expanded from another location, append those actions (need to check for combinations in case either location is rotated)
         PhysicalCard locationExpandedDSToMyLS = getLocationWithExpandedGameText(game, self, Side.DARK, Side.LIGHT);
-        if (locationExpandedDSToMyLS != null) {
+        if (locationExpandedDSToMyLS != null && readsGameText(game, playerOnLightSideOfLocation)) {
             List<Modifier> expandedDarkSideModifiers = ((AbstractLocation) locationExpandedDSToMyLS.getBlueprint()).getGameTextDarkSideWhileActiveModifiers(playerOnLightSideOfLocation, game, self);
             if (expandedDarkSideModifiers != null) {
                 for (Modifier modifier : expandedDarkSideModifiers) {
@@ -980,7 +1004,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
         // If game text has been expanded from another location, append those actions (need to check for combinations in case either location is rotated)
         PhysicalCard locationExpandedLSToMyDS = getLocationWithExpandedGameText(game, self, Side.LIGHT, Side.DARK);
-        if (locationExpandedLSToMyDS != null) {
+        if (locationExpandedLSToMyDS != null && readsGameText(game, playerOnDarkSideOfLocation)) {
             List<Modifier> expandedLightSideModifiers = ((AbstractLocation) locationExpandedLSToMyDS.getBlueprint()).getGameTextLightSideWhileActiveModifiers(playerOnDarkSideOfLocation, game, self);
             if (expandedLightSideModifiers != null) {
                 for (Modifier modifier : expandedLightSideModifiers) {
@@ -1066,6 +1090,17 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
             return game.getOpponent(game.getPlayer(side));
         else
             return game.getPlayer(side);
+    }
+
+    /** With more than two players several players can be on one side of the location: its game text is for each of them. */
+    private static <T> List<T> forEveryReader(SwccgGame game, Supplier<List<T>> gameText, BiFunction<String, Supplier<List<T>>, List<T>> againstOpponents) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        return seats == null ? gameText.get() : seats.forEveryReader(player -> againstOpponents.apply(player, gameText));
+    }
+
+    private static boolean readsGameText(SwccgGame game, String playerId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        return seats == null || seats.readsLocationText(playerId);
     }
 
     //

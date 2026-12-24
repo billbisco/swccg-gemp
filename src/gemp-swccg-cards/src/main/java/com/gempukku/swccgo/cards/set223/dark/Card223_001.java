@@ -111,7 +111,7 @@ public class Card223_001 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (((GameConditions.hasDeployedAtLeastXCardsThisGame(game, opponent, 2, Filters.system)
-                && !GameConditions.hasDeployedAtLeastXCardsThisGame(game, opponent, 1, Filters.battleground_site))
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.hasDeployedAtLeastXCardsThisGame(game, each, 1, Filters.battleground_site)))
                 || GameConditions.canSpot(game, self, LegacyFilters.liberatedSystem))
                 && GameConditions.isOncePerGame(game, self, gameTextActionId1)
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)) {

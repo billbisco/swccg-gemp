@@ -11,6 +11,8 @@ import java.util.Map;
 // Sabacc action within a game of Gemp-Swccg.
 //
 public class SabaccState {
+    private String _darkPlayer;
+    private String _lightPlayer;
     private PhysicalCard _sabaccInterrupt;
     private List<PhysicalCard> _sabaccPlayers = new ArrayList<PhysicalCard>();
     private boolean _initialCardsDrawn;
@@ -18,12 +20,22 @@ public class SabaccState {
     private Map<String, Float> _finalSabaccTotal = new HashMap<String, Float>();
     private boolean _skipToEnd;
 
-    public SabaccState(PhysicalCard sabaccInterrupt, PhysicalCard sabaccPlayer1, PhysicalCard sabaccPlayer2) {
+    public SabaccState(String darkPlayer, String lightPlayer, PhysicalCard sabaccInterrupt, PhysicalCard sabaccPlayer1, PhysicalCard sabaccPlayer2) {
+        _darkPlayer = darkPlayer;
+        _lightPlayer = lightPlayer;
         _sabaccInterrupt = sabaccInterrupt;
         if (sabaccPlayer1 != null)
             _sabaccPlayers.add(sabaccPlayer1);
         if (sabaccPlayer2 != null)
             _sabaccPlayers.add(sabaccPlayer2);
+    }
+
+    public String getDarkPlayer() {
+        return _darkPlayer;
+    }
+
+    public String getLightPlayer() {
+        return _lightPlayer;
     }
 
     public PhysicalCard getSabaccInterrupt() {

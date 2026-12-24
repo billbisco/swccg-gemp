@@ -2,9 +2,12 @@ package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -12,8 +15,7 @@ public class DefaultUserFeedback implements UserFeedback {
     private SwccgGame _game;
     private Map<String, AwaitingDecision> _awaitingDecisionMap = new HashMap<String, AwaitingDecision>();
     private Map<String, String> _warnings = new HashMap<String, String>();
-    private boolean _darkPlayerMadeAtLeastOneDecision;
-    private boolean _lightPlayerMadeAtLeastOneDecision;
+    private Set<String> _playersWhoDecided = new HashSet<String>();
 
     public void setGame(SwccgGame game) {
         _game = game;
@@ -22,11 +24,7 @@ public class DefaultUserFeedback implements UserFeedback {
     public void participantDecided(String playerId) {
         _awaitingDecisionMap.remove(playerId);
         _game.getGameState().playerDecisionFinished(playerId);
-
-        if (_game.getDarkPlayer().equals(playerId))
-            _darkPlayerMadeAtLeastOneDecision = true;
-        else
-            _lightPlayerMadeAtLeastOneDecision = true;
+        _playersWhoDecided.add(playerId);
     }
 
     public AwaitingDecision getAwaitingDecision(String playerId) {
@@ -57,8 +55,11 @@ public class DefaultUserFeedback implements UserFeedback {
         return _warnings.containsKey(playerId);
     }
 
+    /** Whether every player at the table has answered something. Players who are out do not count. */
     public boolean haveBothPlayersMadeAtLeastOneDecision() {
-        return _darkPlayerMadeAtLeastOneDecision && _lightPlayerMadeAtLeastOneDecision;
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+        List<String> players = seats != null ? seats.getPlayersIn() : _game.getGameState().getSeatedPlayers();
+        return !players.isEmpty() && _playersWhoDecided.containsAll(players);
     }
 
     public Set<String> getUsersPendingDecision() {

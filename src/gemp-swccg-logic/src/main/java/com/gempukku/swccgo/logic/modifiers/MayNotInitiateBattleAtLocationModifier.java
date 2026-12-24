@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -66,7 +67,7 @@ public class MayNotInitiateBattleAtLocationModifier extends AbstractModifier {
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         if (_playerId==null)
             return "Neither player may initiate battle";
-        else if (gameState.getDarkPlayer().equals(_playerId))
+        else if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark side may not initiate battle";
         else
             return "Light side may not initiate battle";

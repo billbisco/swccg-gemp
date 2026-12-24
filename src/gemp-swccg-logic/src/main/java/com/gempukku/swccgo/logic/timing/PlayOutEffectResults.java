@@ -56,7 +56,7 @@ public class PlayOutEffectResults extends SystemQueueAction {
             EffectResult effectResult = _effectResults.iterator().next();
             String playerCausingEffectResult = effectResult.getPerformingPlayerId();
             boolean performingPlayerRespondsFirst = effectResult.isPerformingPlayerRespondsFirst();
-            String playerWithFirstResponse = playerCausingEffectResult != null ? (performingPlayerRespondsFirst ? playerCausingEffectResult : game.getOpponent(playerCausingEffectResult)) : game.getGameState().getCurrentPlayerId();
+            String playerWithFirstResponse = playerCausingEffectResult != null ? (performingPlayerRespondsFirst ? playerCausingEffectResult : game.getGameState().getFirstToRespond(playerCausingEffectResult)) : game.getGameState().getCurrentPlayerId();
             appendEffect(new PlayoutOptionalAfterResponsesEffect(this, game.getGameState().getPlayerOrder().getPlayOrder(playerWithFirstResponse, true), 0, _effectResults));
 
             // Remove an modifiers that after responses to the effect results are complete.

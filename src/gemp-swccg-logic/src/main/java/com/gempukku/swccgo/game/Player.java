@@ -112,11 +112,16 @@ public class Player {
         return name != null && name.startsWith(BOT_NAME_PREFIX);
     }
 
+    /** The id of a second, third ... bot with the same name in one game: "~OzzelBot 2" (docs/multiplayer.md). */
+    public static String numberedBot(String botId, int number) {
+        return botId + " " + number;
+    }
+
     /**
-     * Default hall bots that playtesters can sit against in playtesting formats.
+     * Default hall bots that playtesters can sit against in playtesting formats, numbered ones included.
      */
     public static boolean isDefaultHallBot(String name) {
-        return AI_BEGINNER_ID.equals(name) || AI_ADVANCED_ID.equals(name) || AI_ELITE_ID.equals(name);
+        return BotIds.skillOf(name) != null;
     }
 
     public boolean isDefaultHallBot() {

@@ -31,6 +31,11 @@ public class AwaitingTable {
     private final long _createdAt = System.currentTimeMillis();
 
     private int _capacity = 2;
+    /** The seats of a table for more than two players; null for a table for two, which works as it always has. */
+    private TableSeats _seats;
+    private String _tableId;
+    /** Who may join an invite-only table with more than two seats (the host included); null for a table for two. */
+    private List<String> _invitees;
 
     public AwaitingTable(SwccgFormat swccgFormat, CollectionType collectionType, League league, LeagueSeriesData leagueSeries, String tableDesc, boolean isPrivate) {
         this(swccgFormat, collectionType, league, leagueSeries, tableDesc, isPrivate, false, null);
@@ -76,6 +81,12 @@ public class AwaitingTable {
      * description (the create form stores their account name there). Names are compared case-insensitively.
      */
     public boolean isInvitee(String playerName) {
+        if (_invitees != null) {
+            for (String invitee : _invitees)
+                if (playerName != null && invitee.equalsIgnoreCase(playerName.trim()))
+                    return true;
+            return false;
+        }
         return isInvitee(_isInviteOnly, _tableDesc, playerName);
     }
 
@@ -89,25 +100,58 @@ public class AwaitingTable {
         return _gameTimer;
     }
 
+    /** Makes this a table for more than two players. Its people and bots are in the seats, never in {@link #addPlayer}. */
+    public void setSeats(String tableId, TableSeats seats) {
+        _tableId = tableId;
+        _seats = seats;
+    }
+
+    /** The id of a table with seats; null for a table for two. */
+    public String getTableId() {
+        return _tableId;
+    }
+
+    /** The seats, or null for a table for two. */
+    public TableSeats getSeats() {
+        return _seats;
+    }
+
+    public void setInvitees(List<String> invitees) {
+        _invitees = new ArrayList<String>(invitees);
+    }
+
     public boolean addPlayer(SwccgGameParticipant player) {
         _players.put(player.getPlayerId(), player);
         return _players.size() == _capacity;
     }
 
+    /** @return true when nobody is left, so the table closes; a table with only bots left has nobody */
     public boolean removePlayer(String playerId) {
+        if (_seats != null) {
+            _seats.removePerson(playerId);
+            return _seats.getPeople().isEmpty();
+        }
         _players.remove(playerId);
         return _players.isEmpty();
     }
 
+    /** Whether this person sits here. Bots don't count at a table with seats: another table's bot has the same name. */
     public boolean hasPlayer(String playerId) {
+        if (_seats != null)
+            return _seats.getPeople().contains(playerId);
         return _players.containsKey(playerId);
     }
 
     public List<String> getPlayerNames() {
+        if (_seats != null)
+            return _seats.getPeople();
         return new LinkedList<String>(_players.keySet());
     }
 
+    /** Everyone seated; in seat order at a table with seats. */
     public Set<SwccgGameParticipant> getPlayers() {
+        if (_seats != null)
+            return Collections.unmodifiableSet(new LinkedHashSet<SwccgGameParticipant>(_seats.getParticipants()));
         return Collections.unmodifiableSet(new HashSet<SwccgGameParticipant>(_players.values()));
     }
 

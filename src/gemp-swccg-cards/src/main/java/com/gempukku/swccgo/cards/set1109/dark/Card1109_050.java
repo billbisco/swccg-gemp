@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1109.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
@@ -70,7 +71,7 @@ public class Card1109_050 extends AbstractNormalEffect {
                 new NotCondition(new ControlsCondition(playerId, battlegroundSite)),
                 Filters.owner(playerId), -2));
         modifiers.add(new EachWeaponDestinyModifier(self, Icon.PERMANENT_WEAPON,
-                new NotCondition(new ControlsCondition(opponent, battlegroundSite)),
+                new NoOpponentCondition(game, playerId, each -> new ControlsCondition(each, battlegroundSite)),
                 Filters.owner(opponent), -2));
         return modifiers;
     }

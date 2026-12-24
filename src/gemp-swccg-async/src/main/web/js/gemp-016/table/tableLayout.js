@@ -6,6 +6,31 @@
  * picture each allows, and takes the best. The order of the systems never changes: the server's order is the table's.
  */
 const TableLayout = {
+    /**
+     * The hand: n whole cards that never scroll. On one line they overlap when they do not fit side by side, and shrink
+     * only when less than STRIP of each would show. On a phone they stand in lines, as large as fits.
+     * Returns {w, gap}; a negative gap is the overlap.
+     */
+    HAND: {w: 77, gap: 5, strip: 18, phone: 110, ratio: 1.403},
+    hand: function (n, width, height, lines) {
+        const o = TableLayout.HAND;
+        if (n === 0)
+            return {w: o.w, gap: o.gap};
+        if (!lines) {
+            const gap = n === 1 ? o.gap : Math.min(o.gap, Math.floor((width - n * o.w) / (n - 1)));
+            if (o.w + gap >= o.strip)
+                return {w: o.w, gap: gap};
+            const w = Math.max(20, Math.floor(width - (n - 1) * o.strip)); // shows a strip of each and one whole card
+            return {w: Math.min(o.w, w), gap: Math.min(o.gap, Math.floor((width - n * Math.min(o.w, w)) / (n - 1)))};
+        }
+        let best = 20;
+        for (let across = 1; across <= n; across++) {
+            const down = Math.ceil(n / across);
+            best = Math.max(best, Math.floor(Math.min(o.phone, (width - (across - 1) * o.gap) / across, ((height - (down - 1) * o.gap) / down) / o.ratio)));
+        }
+        return {w: best, gap: o.gap};
+    },
+
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,
@@ -67,7 +92,12 @@ const TableLayout = {
         return {w: wide + TableLayout.room(o).column * (places.length - 1), h: far + site + near + 6};
     },
 
+    /** A system folded to a tile: its name, and under it a chip for each player who is there. */
+    tile: (block, o) => ({w: Math.max(block.name.length * 7.5, block.chips * 46) + 14, h: block.chips ? 46 : o.narrow ? 40 : 27}),
+
     block: function (block, o, w) {
+        if (block.folded)
+            return TableLayout.tile(block, o);
         const lines = Math.ceil(block.places.length / o.per), across = TableLayout.across(block.places.length, o.per);
         let wide = block.name.length * 7.5, high = 0;
         for (let i = 0; i < lines; i++) {
@@ -133,7 +163,7 @@ const TableLayout = {
     plan: function (items, space, options, before) {
         if (items.length === 0)
             return {w: TableLayout.WIDEST, fits: true, rows: [], most: 3, per: 99, quiet: 1};
-        const cards = Math.max.apply(null, [1].concat(...items.map((i) => i.blocks.map((b) => Math.max.apply(null, b.places.map((p) => Math.max.apply(null, [0].concat(p.far.concat(p.near).map((g) => g.length)))))))));
+        const cards = Math.max.apply(null, [1].concat(...items.map((i) => i.blocks.map((b) => Math.max.apply(null, [0].concat(b.places.map((p) => Math.max.apply(null, [0].concat(p.far.concat(p.near).map((g) => g.length))))))))));
         const places = Math.max.apply(null, [].concat(...items.map((i) => i.blocks.map((b) => b.places.length))));
         const quiet = Math.max.apply(null, [1].concat(items.map((i) => i.quiet ? i.blocks.length : 1)));
         // The locations of a system belong in one line, as on a real table; two lines must give much larger pictures.
@@ -146,7 +176,7 @@ const TableLayout = {
         };
         for (let most = Math.min(2, cards); most <= Math.min(6, cards); most++)
             [99, 6, 5, 4, 3, 2].filter((per) => per === 99 || per < places).forEach((per) =>
-                [1, 2, 3, quiet].filter((n, i, all) => n <= quiet && all.indexOf(n) === i).forEach((columns) => consider(most, per, columns)));
+                [1, 2, 3, 4, 5, quiet].filter((n, i, all) => n <= quiet && all.indexOf(n) === i).forEach((columns) => consider(most, per, columns)));
         if (!best) // something is wider than the table even at the smallest size: one location to a line, and it scrolls
             best = {w: TableLayout.NARROWEST, fits: false, rows: items.map((item, i) => ({from: i, to: i + 1, h: 1, sizes: [{w: 1, h: 1}]})), most: 2, per: 2, quiet: 1};
         const same = before && before.rows.length && before.rows[before.rows.length - 1].to === items.length && before.fits;

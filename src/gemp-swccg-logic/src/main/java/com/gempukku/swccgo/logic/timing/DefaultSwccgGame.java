@@ -14,7 +14,11 @@ import com.gempukku.swccgo.game.layout.LocationsLayout;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.SeparatelyOrCombinedFiringState;
 import com.gempukku.swccgo.game.state.actions.DefaultActionsEnvironment;
+import com.gempukku.swccgo.game.seats.ForcedAnswers;
+import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
@@ -51,7 +55,10 @@ public class DefaultSwccgGame implements SwccgGame {
     private Map<String, List<String>> _cards;
     private Map<String, List<String>> _outSideOfDeckCards;
     private String _winnerPlayerId;
-    private Map<String, String> _losers = new HashMap<String, String>();
+    private Map<String, String> _losers = new LinkedHashMap<String, String>();
+    private List<String> _winners = Collections.emptyList();
+    // More than two players: who gave up or ran out of time. A revert does not bring them back.
+    private final Map<String, GameEndReason> _gaveUp = new LinkedHashMap<String, GameEndReason>();
     private boolean _cancelled;
     private Set<String> _requestedCancel = new HashSet<String>();
     private Map<String, Integer> _requestedExtendGameTimer = new HashMap<String, Integer>();
@@ -69,6 +76,8 @@ public class DefaultSwccgGame implements SwccgGame {
     private GameSnapshot _snapshotToRestore;
     private List<GameSnapshot> _snapshots = new LinkedList<GameSnapshot>();
     private static final int NUM_PREV_TURN_SNAPSHOTS_TO_KEEPS = 1;
+    // More than two players: a snapshot holds all their cards, so only the last steps can be reverted
+    private static final int MOST_SNAPSHOTS_FOR_SEATS = 20;
 
     private boolean _testEnv = false;
 
@@ -80,6 +89,25 @@ public class DefaultSwccgGame implements SwccgGame {
      * @param library the library of all cards
      */
     public DefaultSwccgGame(SwccgFormat format, Map<String, SwccgDeck> decks, UserFeedback userFeedback, final SwccgCardBlueprintLibrary library, Map<String, Integer> playerClocks, boolean useBonusAbilities) {
+        this(format, null, decks, userFeedback, library, playerClocks, useBonusAbilities);
+    }
+
+    /**
+     * Creates a game for the players of a seat plan (docs/multiplayer.md). With two seats it is the same game as without a
+     * plan: the decks decide who is Dark and who is Light.
+     * @param seatPlan who sits where; null for a game for two players
+     * @param decks the deck of every player in the plan
+     */
+    public DefaultSwccgGame(SwccgFormat format, SeatPlan seatPlan, Map<String, SwccgDeck> decks, UserFeedback userFeedback, final SwccgCardBlueprintLibrary library, Map<String, Integer> playerClocks, boolean useBonusAbilities) {
+        boolean moreThanTwo = seatPlan != null && seatPlan.getSeats().size() > 2;
+        if (seatPlan != null && !decks.keySet().equals(new HashSet<String>(seatPlan.getPlayers())))
+            throw new IllegalArgumentException("Every seat needs a deck, and only the seats: " + seatPlan.getPlayers() + ", decks of " + decks.keySet());
+        if (moreThanTwo) {
+            for (SeatPlan.Seat seat : seatPlan.getSeats()) {
+                if (decks.get(seat.getPlayerId()).getSide(library) != seat.getDeckSide())
+                    throw new IllegalArgumentException("The deck of " + seat.getPlayerId() + " is not a " + seat.getDeckSide().getHumanReadable() + " deck");
+            }
+        }
         _format = format;
         _library = library;
         _allPlayers = decks.keySet();
@@ -127,6 +155,8 @@ public class DefaultSwccgGame implements SwccgGame {
         }
 
         _gameState = new GameState(this);
+        if (moreThanTwo)
+            _gameState.setSeatPlan(seatPlan);
         _gameState.setStartingCredits(format.getDefaultStartingCredits());
         _modifiersLogic = new ModifiersLogic(this);
         _userFeedback = userFeedback;
@@ -162,6 +192,13 @@ public class DefaultSwccgGame implements SwccgGame {
                 _darkPlayerId = _lightPlayerId;
                 _lightPlayerId = dark;
             }
+            if (_gameState.getSeatsInPlay() != null) {
+                String first = _gameState.getSeatsInPlay().getPlan().getPlayers().get(0);
+                _gameState.init(_gameState.getSeatsInPlay().getPlayerOrder(), first, null, _cards, _outSideOfDeckCards, _library);
+                _gameState.setLocationsLayout(new LocationsLayout(_library));
+                _turnProcedure.carryOutPendingActionsUntilDecisionNeeded();
+                return;
+            }
             // Initially set dark side to go first
             List<String> orderedPlayers = new LinkedList<String>();
             orderedPlayers.add(_darkPlayerId);
@@ -185,6 +222,8 @@ public class DefaultSwccgGame implements SwccgGame {
     public void carryOutPendingActionsUntilDecisionNeeded() {
         if (!_cancelled) {
            _turnProcedure.carryOutPendingActionsUntilDecisionNeeded();
+            while (!_finished && answerForLeavingPlayers())
+                _turnProcedure.carryOutPendingActionsUntilDecisionNeeded();
 
             // Restore snapshot if it was requested
             while (_snapshotToRestore != null) {
@@ -196,16 +235,18 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public String getLightPlayer() {
-        return _lightPlayerId;
+        return getPlayer(Side.LIGHT);
     }
 
     @Override
     public String getDarkPlayer() {
-        return _darkPlayerId;
+        return getPlayer(Side.DARK);
     }
 
     @Override
     public String getPlayer(Side side) {
+        if (_gameState != null && _gameState.getSeatsInPlay() != null)
+            return _gameState.getPlayer(side);
         if (side==Side.DARK)
             return _darkPlayerId;
         else
@@ -214,7 +255,9 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public Side getSide(String playerId) {
-        if (playerId.equals(_darkPlayerId))
+        if (_gameState != null && _gameState.getSeatsInPlay() != null)
+            return _gameState.getSide(playerId);
+        if (playerId != null && playerId.equals(_darkPlayerId))
             return Side.DARK;
         else
             return Side.LIGHT;
@@ -222,6 +265,10 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public String getOpponent(String playerId) {
+        if (_gameState != null && _gameState.getSeatsInPlay() != null) {
+            _gameState.getSeatsInPlay().cardAsksForOpponent(playerId);
+            return _gameState.getOpponent(playerId);
+        }
         if (playerId.equals(_darkPlayerId))
             return _lightPlayerId;
         else
@@ -295,8 +342,65 @@ public class DefaultSwccgGame implements SwccgGame {
         return _cancelled;
     }
 
+    @Override
+    public List<String> getWinners() {
+        return _winners;
+    }
+
+    /** More than two players: this player is out. The game goes on until one team is left. */
+    private void playerIsOut(String playerId, GameEndReason reason) {
+        SeatsInPlay seats = _gameState.getSeatsInPlay();
+        if (!seats.isIn(playerId))
+            return;
+        seats.startLeaving(playerId, reason.getHumanReadable());
+        _gameState.sendMessage(playerId + " is out of the game due to: " + reason.getHumanReadable());
+        if (seats.getTeamsIn().size() == 1)
+            teamWon(seats.getTeamsIn().iterator().next(), GameEndReason.getOpponentsReason(reason).getHumanReadable());
+    }
+
+    private void teamWon(int team, String reason) {
+        SeatsInPlay seats = _gameState.getSeatsInPlay();
+        // A teammate who is out wins too; the players still in are named first
+        List<String> winners = seats.getTeam(team);
+        winners.sort(Comparator.comparing(player -> !seats.isIn(player)));
+        _winners = Collections.unmodifiableList(winners);
+        _winnerPlayerId = winners.get(0);
+        _losers.putAll(seats.getLostBecause());
+        _losers.keySet().removeAll(winners);
+        _gameState.sendMessage(String.join(" and ", winners) + (winners.size() == 1 ? " is the winner" : " are the winners") + " due to: " + reason);
+
+        for (GameResultListener gameResultListener : _gameResultListeners)
+            gameResultListener.gameFinishedForSeats(seats.getPlan(), _winners, reason, Collections.unmodifiableMap(_losers));
+
+        for (InGameStatisticsListener gameStatisticsListener : _inGameStatisticsListeners)
+            gameStatisticsListener.writePileCounts(this, true);
+
+        _finished = true;
+    }
+
+    /**
+     * Someone who is out while an action is in progress still has to answer what the action asks: answer for them, so the
+     * others can finish it.
+     * @return true if there was something to answer
+     */
+    private boolean answerForLeavingPlayers() {
+        if (_gameState.getSeatsInPlay() == null || _snapshotToRestore != null)
+            return false;
+        boolean answered = false;
+        for (String playerId : _gameState.getSeatedPlayers()) {
+            AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerId);
+            if (decision == null || _gameState.getSeatsInPlay().isIn(playerId))
+                continue;
+            _userFeedback.participantDecided(playerId);
+            ForcedAnswers.answer(decision);
+            answered = true;
+        }
+        return answered;
+    }
+
     private void gameWon(String winner, String reason) {
         _winnerPlayerId = winner;
+        _winners = Collections.singletonList(winner);
 
         if (_gameState != null)
             _gameState.sendMessage(_winnerPlayerId + " is the winner due to: " + reason);
@@ -320,7 +424,12 @@ public class DefaultSwccgGame implements SwccgGame {
     @Override
     public void playerLost(String playerId, GameEndReason reason) {
         if (!_finished) {
-            if (_losers.get(playerId) == null) {
+            if (_gameState.getSeatsInPlay() != null) {
+                if (reason != GameEndReason.LOSS__FORCE_DEPLETED)
+                    _gaveUp.put(playerId, reason);
+                playerIsOut(playerId, reason);
+            }
+            else if (_losers.get(playerId) == null) {
                 _losers.put(playerId, reason.getHumanReadable());
                 if (_gameState != null) {
                     _gameState.sendMessage(playerId + " lost due to: " + reason.getHumanReadable());
@@ -328,6 +437,13 @@ public class DefaultSwccgGame implements SwccgGame {
                 gameWon(getOpponent(playerId), GameEndReason.getOpponentsReason(reason).getHumanReadable());
             }
         }
+    }
+
+    /** Players who are out do not count. */
+    private boolean isRequestedByAll(Set<String> players) {
+        if (_gameState.getSeatsInPlay() != null)
+            return players.containsAll(_gameState.getSeatsInPlay().getPlayersIn());
+        return players.size() >= _allPlayers.size();
     }
 
     @Override
@@ -338,7 +454,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
         _gameState.sendMessage(playerId + " has requested the game to be canceled. Game will be canceled if requested by all players");
         _requestedCancel.add(playerId);
-        if (_requestedCancel.size() >= _allPlayers.size()) {
+        if (isRequestedByAll(_requestedCancel)) {
             performCancelGameByRequest(false);
         }
     }
@@ -355,7 +471,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public int getGameTimerExtendedInMinutes() {
-        if (_requestedExtendGameTimer.size() >= _allPlayers.size()) {
+        if (isRequestedByAll(_requestedExtendGameTimer.keySet())) {
             return Collections.min(_requestedExtendGameTimer.values());
         }
         return 0;
@@ -369,7 +485,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public boolean isActionTimerDisabled() {
-        return _requestedDisableActionTimer.size() >= _allPlayers.size();
+        return isRequestedByAll(_requestedDisableActionTimer);
     }
 
 
@@ -445,6 +561,13 @@ public class DefaultSwccgGame implements SwccgGame {
             return;
         GameState gameState = getGameState();
         if (gameState != null) {
+            if (gameState.getSeatsInPlay() != null) {
+                for (String playerId : gameState.getSeatsInPlay().getPlayersIn()) {
+                    if (!_finished && gameState.getPlayerLifeForce(playerId) <= 0)
+                        playerLost(playerId, GameEndReason.LOSS__FORCE_DEPLETED);
+                }
+                return;
+            }
             // No remaining life force
             if (gameState.getPlayerLifeForce(_darkPlayerId) <= 0)
                 playerLost(_darkPlayerId, GameEndReason.LOSS__FORCE_DEPLETED);
@@ -526,7 +649,8 @@ public class DefaultSwccgGame implements SwccgGame {
                         getGameState().sendMessage(playerId + " attempts to revert game to a previous state");
 
                         // Confirm with the other player if it is acceptable to revert to the game state
-                        final String opponent = getOpponent(playerId);
+                        List<String> others = getGameState().getPlayersFrom(playerId);
+                        others.remove(playerId);
                         StringBuilder snapshotDescMsg = new StringBuilder("</br>");
                         for (int i=0; i<snapshotDescriptions.size() - 1; ++i) {
                             if (i == index) {
@@ -538,19 +662,33 @@ public class DefaultSwccgGame implements SwccgGame {
                         }
                         snapshotDescMsg.append("</br>");
 
-                        getUserFeedback().sendAwaitingDecision(opponent,
-                                new YesNoDecision("Do you want to allow game to be reverted to the following game state?" + snapshotDescMsg) {
-                                    @Override
-                                    protected void yes() {
-                                        getGameState().sendMessage(opponent + " allows game to revert to a previous state");
-                                        requestRestoreSnapshot(snapshotIdChosen);
-                                    }
-                                    @Override
-                                    protected void no() {
-                                        getGameState().sendMessage(opponent + " denies attempt to revert game to a previous state");
-                                        onRejected.run();
-                                    }
-                                });
+                        askToAllowRevert(others, snapshotDescMsg.toString(), snapshotIdChosen, onRejected);
+                    }
+                });
+    }
+
+    /** Asks one player after the other; the game is reverted when everyone allows it. */
+    private void askToAllowRevert(final List<String> players, final String snapshotDescMsg, final int snapshotId, final Runnable onRejected) {
+        final String player = players.get(0);
+        getUserFeedback().sendAwaitingDecision(player,
+                new YesNoDecision("Do you want to allow game to be reverted to the following game state?" + snapshotDescMsg) {
+                    @Override
+                    protected void yes() {
+                        getGameState().sendMessage(player + " allows game to revert to a previous state");
+                        if (players.size() == 1) {
+                            requestRestoreSnapshot(snapshotId);
+                            if (!isRestoreSnapshotPending()) {
+                                getGameState().sendMessage("That game state is no longer kept, so the game goes on from here");
+                                onRejected.run();
+                            }
+                        }
+                        else
+                            askToAllowRevert(players.subList(1, players.size()), snapshotDescMsg, snapshotId, onRejected);
+                    }
+                    @Override
+                    protected void no() {
+                        getGameState().sendMessage(player + " denies attempt to revert game to a previous state");
+                        onRejected.run();
                     }
                 });
     }
@@ -605,6 +743,8 @@ public class DefaultSwccgGame implements SwccgGame {
             _turnProcedure = _snapshotToRestore.getTurnProcedure();
             _gameState.sendMessage("Reverted to previous game state");
             _snapshotToRestore = null;
+            for (Map.Entry<String, GameEndReason> gaveUp : _gaveUp.entrySet())
+                playerIsOut(gaveUp.getKey(), gaveUp.getValue());
 
             // Send game state to all listeners
             for (GameStateListener gameStateListener : _gameStateListeners) {
@@ -649,6 +789,11 @@ public class DefaultSwccgGame implements SwccgGame {
      * Prunes older snapshots.
      */
     private void pruneSnapshots() {
+        if (_gameState.getSeatsInPlay() != null) {
+            while (_snapshots.size() >= MOST_SNAPSHOTS_FOR_SEATS)
+                _snapshots.remove(0);
+            return;
+        }
         // Remove old snapshots until reaching snapshots to keep
         for (Iterator<GameSnapshot> iterator = _snapshots.iterator(); iterator.hasNext();) {
             GameSnapshot gameSnapshot = iterator.next();
@@ -666,7 +811,14 @@ public class DefaultSwccgGame implements SwccgGame {
         }
     }
 
+    @Override
+    public String getDeckString(String playerId) {
+        return _decks.get(playerId);
+    }
+
     public String getDeckString(Side side) {
+        if (_gameState.getSeatsInPlay() != null)
+            throw new UnsupportedOperationException("With more than two players a side is not one player: use getDeckString(playerId)");
         if(side.equals(Side.DARK)) {
             return _decks.get(_darkPlayerId);
         } else if(side.equals(Side.LIGHT)) {

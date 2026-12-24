@@ -13,6 +13,10 @@ import com.gempukku.swccgo.ai.AiRegistry;
 import com.gempukku.swccgo.chat.ChatCommandErrorException;
 import com.gempukku.swccgo.chat.ChatRoomMediator;
 import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.ai.seats.BotLoopGuard;
+import com.gempukku.swccgo.ai.seats.BotThreads;
+import com.gempukku.swccgo.ai.seats.MultiSeatAi;
+import com.gempukku.swccgo.ai.seats.SafeAnswers;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
@@ -29,8 +33,11 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
+import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
@@ -55,6 +62,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -63,8 +71,16 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class SwccgGameMediator {
     private static final Logger LOG = LogManager.getLogger(SwccgGameMediator.class);
-    private static final int MAX_AI_CHAIN = 50;
-    private int aiChainCounter = 0;
+    private BotLoopGuard _botLoopGuard;
+    /** The players in the order they were given: the order in which bots are asked. */
+    private final List<String> _seatOrder = new ArrayList<String>();
+    /** More than two seats: bots answer on their own threads, one answer at a time (docs/multiplayer-bots.md). */
+    private boolean _manySeats;
+    private final Map<String, SwccgAiController> _manySeatBots = new HashMap<String, SwccgAiController>();
+    private final Set<String> _botsGivenUp = new HashSet<String>();
+    private String _lastBot;
+    private int _botFailures;
+    private boolean _botsScheduled;
     // Any single decision that holds the game's write lock longer than this is logged with
     // enough context (game, player, decision, answer, phase) to find it in the replay.
     private static final long SLOW_ACTION_THRESHOLD_MS = 1000;
@@ -118,6 +134,13 @@ public class SwccgGameMediator {
 
     public SwccgGameMediator(String gameId, SwccgFormat swccgFormat, League league, SwccgGameParticipant[] participants, SwccgCardBlueprintLibrary library, int maxSecondsForGamePerPlayer,
                              boolean allowSpectators, boolean cancelIfNoActions, boolean cancellable, boolean allowExtendGameTimer, int decisionTimeoutSeconds, boolean isPrivate, boolean useBonusAbilities) {
+        this(gameId, swccgFormat, null, league, participants, library, maxSecondsForGamePerPlayer, allowSpectators, cancelIfNoActions,
+                cancellable, allowExtendGameTimer, decisionTimeoutSeconds, isPrivate, useBonusAbilities);
+    }
+
+    /** @param seatPlan who sits where in a game with more than two seats (docs/multiplayer.md); null for a game for two */
+    public SwccgGameMediator(String gameId, SwccgFormat swccgFormat, SeatPlan seatPlan, League league, SwccgGameParticipant[] participants, SwccgCardBlueprintLibrary library, int maxSecondsForGamePerPlayer,
+                             boolean allowSpectators, boolean cancelIfNoActions, boolean cancellable, boolean allowExtendGameTimer, int decisionTimeoutSeconds, boolean isPrivate, boolean useBonusAbilities) {
         _gameId = gameId;
         _maxSecondsForGamePerPlayer = maxSecondsForGamePerPlayer;
         _allowSpectators = allowSpectators;
@@ -139,10 +162,34 @@ public class SwccgGameMediator {
             _playersPlaying.add(participant);
         }
 
+        seatBots(participants);
         _userFeedback = new DefaultUserFeedback();
-        _swccgoGame = new DefaultSwccgGame(swccgFormat, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
+        _swccgoGame = new DefaultSwccgGame(swccgFormat, seatPlan, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
         _userFeedback.setGame(_swccgoGame);
         attachBattleAwards();
+    }
+
+    /** A mediator for a game for more than two players (docs/multiplayer.md): no league, saves, bonus abilities or achievements. */
+    public SwccgGameMediator(String gameId, SwccgFormat swccgFormat, SeatPlan seatPlan, SwccgGameParticipant[] participants, SwccgCardBlueprintLibrary library,
+                             int maxSecondsForGamePerPlayer, boolean allowSpectators, int decisionTimeoutSeconds, boolean isPrivate) {
+        _gameId = gameId;
+        _maxSecondsForGamePerPlayer = maxSecondsForGamePerPlayer;
+        _allowSpectators = allowSpectators;
+        _cancelIfNoActions = true;
+        _cancellable = true;
+        _allowExtendGameTimer = true;
+        _playerDecisionTimeoutPeriod = decisionTimeoutSeconds * 1000;
+        _isPrivate = isPrivate;
+        Map<String, SwccgDeck> decks = new LinkedHashMap<String, SwccgDeck>();
+        for (SwccgGameParticipant participant : participants) {
+            decks.put(participant.getPlayerId(), participant.getDeck());
+            _playerClocks.put(participant.getPlayerId(), 0);
+            _playersPlaying.add(participant);
+        }
+        seatBots(participants);
+        _userFeedback = new DefaultUserFeedback();
+        _swccgoGame = new DefaultSwccgGame(swccgFormat, seatPlan, decks, _userFeedback, library, _playerClocks, false);
+        _userFeedback.setGame(_swccgoGame);
     }
 
     /**
@@ -161,10 +208,23 @@ public class SwccgGameMediator {
         _league = league;
         _isPrivate = isPrivate;
         _playersPlaying.addAll(Arrays.asList(participants));
+        seatBots(participants);
         _userFeedback = root.feedback();
         _swccgoGame = root.game();
         _playerClocks = root.game().getPlayerClocks();
         attachBattleAwards();
+    }
+
+    private void seatBots(SwccgGameParticipant[] participants) {
+        for (SwccgGameParticipant participant : participants)
+            _seatOrder.add(participant.getPlayerId());
+        _manySeats = participants.length > 2;
+        _botLoopGuard = new BotLoopGuard(participants.length);
+    }
+
+    /** Tests: treat this game as one with more than two seats, whatever it has. */
+    void playBotsOnTheirThreads() {
+        _manySeats = true;
     }
 
     /** One watcher per game, only while achievements are switched on (achievements.enabled). */
@@ -377,6 +437,19 @@ public class SwccgGameMediator {
         return _swccgoGame.getWinner();
     }
 
+    /** Everyone who won, as the lists show it: "Leia" or "Leia, Han"; null while there is no winner. */
+    public String getWinnerNames() {
+        return _manySeats && !_swccgoGame.getWinners().isEmpty() ? String.join(", ", _swccgoGame.getWinners()) : getWinner();
+    }
+
+    /** Whether this player plays here and is not out. In a game for more than two, a player who is out may go on watching. */
+    public boolean isPlayerStillIn(String playerId) {
+        if (!isPlayerPlaying(playerId))
+            return false;
+        SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
+        return seats == null || seats.isIn(playerId);
+    }
+
     public String getWinningSideString() {
         if(_swccgoGame.isCancelled()||_swccgoGame.getWinner()==null||_swccgoGame.getSide(_swccgoGame.getWinner())==null)
             return "None";
@@ -483,6 +556,30 @@ public class SwccgGameMediator {
             }
         }
         return false;
+    }
+
+    /** The bots in this game; empty in a game between people. */
+    private List<String> getBots() {
+        List<String> bots = new ArrayList<String>();
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            if (AiRegistry.isAi(_gameId, participant.getPlayerId()))
+                bots.add(participant.getPlayerId());
+        }
+        return bots;
+    }
+
+    /**
+     * Whether nobody is kept waiting by a slow player: a bot game with at most one person in it. A game for more than
+     * two with several people and a bot keeps its clocks while more than one of them is still in (docs/multiplayer.md).
+     */
+    boolean isUntimed() {
+        List<String> bots = getBots();
+        int people = 0;
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            if (!bots.contains(participant.getPlayerId()) && isPlayerStillIn(participant.getPlayerId()))
+                people++;
+        }
+        return !bots.isEmpty() && people <= 1;
     }
 
     /**
@@ -1369,32 +1466,41 @@ public class SwccgGameMediator {
                 }
             }
 
+            if (isLeftToBots()) {
+                for (String bot : getBots())
+                    _swccgoGame.requestCancel(bot);
+                return;
+            }
+
             // Bot games wait for the player indefinitely (like a video game); an idle one is saved and unloaded
             // instead, where saves are on.
-            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isBotGame()) {
+            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isUntimed()) {
                 for (Map.Entry<String, Long> playerDecision : new HashMap<String, Long>(_decisionQuerySentTimes).entrySet()) {
                     String playerId = playerDecision.getKey();
                     long decisionSent = playerDecision.getValue();
+                    // more than two players: someone who went out a moment ago in this loop, or was answered for, has no clock
+                    if (_manySeats && !_decisionQuerySentTimes.containsKey(playerId))
+                        continue;
 
                     // After 3 minutes after start of game, if both players have not made at
                     // least one decision, just cancel the game.
-                    if (!_userFeedback.haveBothPlayersMadeAtLeastOneDecision()
+                    if (someoneNeverShowedUp()
                             && _cancelIfNoActions
                             && (currentTime > decisionSent + (1000 * 60 * 3))) {
                         addTimeSpentOnDecisionToUserClock(playerId);
                         _swccgoGame.performAutoCancelGame();
                     }
                     else if (!_disablePlayerDecisionTimer && (currentTime > decisionSent + _playerDecisionTimeoutPeriod)) {
-                        addTimeSpentOnDecisionToUserClock(playerId);
-                        _swccgoGame.playerLost(playerId, GameEndReason.LOSS__DECISION_TIMEOUT);
+                        playerDropsOut(playerId, GameEndReason.LOSS__DECISION_TIMEOUT);
                     }
                 }
 
                 for (Map.Entry<String, Integer> playerClock : _playerClocks.entrySet()) {
                     String player = playerClock.getKey();
+                    if (_manySeats && !isPlayerStillIn(player))
+                        continue;
                     if (_maxSecondsForGamePerPlayer + _secondsGameTimerExtended - playerClock.getValue() - getCurrentUserPendingTime(player) < 0) {
-                        addTimeSpentOnDecisionToUserClock(player);
-                        _swccgoGame.playerLost(player, GameEndReason.LOSS__GAME_TIMEOUT);
+                        playerDropsOut(player, GameEndReason.LOSS__GAME_TIMEOUT);
                     }
                 }
             }
@@ -1414,6 +1520,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerName)) {
                 _swccgoGame.requestExtendGameTimer(playerName, minutesToExtend);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestExtendGameTimer(bot, minutesToExtend);
+                }
                 _secondsGameTimerExtended = _swccgoGame.getGameTimerExtendedInMinutes() * 60;
                 if (_secondsGameTimerExtended > 0) {
                     _swccgoGame.getGameState().sendMessage("The game timer has been extended by " + minutesToExtend + " minutes, by request of all players");
@@ -1433,6 +1543,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerId)) {
                 _swccgoGame.requestDisableActionTimer(playerId);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestDisableActionTimer(bot);
+                }
                 _disablePlayerDecisionTimer = _swccgoGame.isActionTimerDisabled();
                 if (_disablePlayerDecisionTimer) {
                     _swccgoGame.getGameState().sendMessage("The action timer has been disabled, by request of all players");
@@ -1447,10 +1561,8 @@ public class SwccgGameMediator {
         String playerId = player.getName();
         _writeLock.lock();
         try {
-            if (_swccgoGame.getWinner() == null && isPlayerPlaying(playerId)) {
-                addTimeSpentOnDecisionToUserClock(playerId);
-                _swccgoGame.playerLost(playerId, GameEndReason.LOSS__CONCEDED);
-            }
+            if (_swccgoGame.getWinner() == null && isPlayerStillIn(playerId))
+                playerDropsOut(playerId, GameEndReason.LOSS__CONCEDED);
         } finally {
             _writeLock.unlock();
         }
@@ -1466,9 +1578,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerId)) {
                 if (isBotGame()) {
-                    // Auto-cancel bot games on a single human request
-                    for (SwccgGameParticipant participant : _playersPlaying) {
-                        _swccgoGame.requestCancel(participant.getPlayerId());
+                    // Bots agree to a cancel, so with one person in the game that person's request is enough
+                    _swccgoGame.requestCancel(playerId);
+                    for (String bot : getBots()) {
+                        _swccgoGame.requestCancel(bot);
                     }
                 } else {
                     _swccgoGame.requestCancel(playerId);
@@ -1494,6 +1607,7 @@ public class SwccgGameMediator {
                             try {
                                 _userFeedback.participantDecided(playerName);
                                 awaitingDecision.decisionMade(answer);
+                                _botLoopGuard.personAnswered();
 
                                 // Decision successfully made, add the time to user clock
                                 addTimeSpentOnDecisionToUserClock(playerName);
@@ -1632,14 +1746,17 @@ public class SwccgGameMediator {
         }
     }
 
+    /** Starts the clock of everyone who is asked something now, and lets the bots among them answer. */
     private void startClocksForUsersPendingDecision() {
+        startClocks();
+        letBotsAnswer();
+    }
+
+    private void startClocks() {
         long currentTime = System.currentTimeMillis();
-        // Copy to avoid ConcurrentModification when AI decisions resolve immediately
-        Set<String> users = new HashSet<String>(_userFeedback.getUsersPendingDecision());
-        for (String user : users) {
+        for (String user : _userFeedback.getUsersPendingDecision()) {
             if (!_decisionQuerySentTimes.containsKey(user))
                 _decisionQuerySentTimes.put(user, currentTime);
-            maybeLetAiPlay(user);
         }
     }
 
@@ -1652,65 +1769,214 @@ public class SwccgGameMediator {
         }
     }
 
-    // Let registered AI users answer pending decisions; guards against runawayloops.
-    private void maybeLetAiPlay(String playerId) {
-        if (!AiRegistry.isAi(_gameId, playerId)) {
-            aiChainCounter = 0; // Reset for human player
+    /**
+     * Lets the bots answer until only people are asked something. In a game for two this happens here and now, as part
+     * of the answer or start that led to it. With more seats there can be hundreds of bot answers before a person's
+     * next one, so they are given on {@link BotThreads}, and the game's lock is free
+     * between two of them. Call with the write lock held.
+     */
+    private void letBotsAnswer() {
+        if (_manySeats) {
+            if (!_botsScheduled && nextBotAsked() != null) {
+                _botsScheduled = true;
+                BotThreads.execute(this::oneBotAnswerOnItsThread);
+            }
             return;
         }
-
-        if (++aiChainCounter > MAX_AI_CHAIN) { // simple guard if AI keeps triggering itself
-            return;
+        while (true) {
+            String bot = nextBotAsked();
+            if (bot == null)
+                return;
+            botAnswers(bot);
         }
+    }
 
-        AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerId);
-        if (decision == null) {
-            return;
+    /** One answer of one bot, then back in the queue behind the other games' bots. */
+    private void oneBotAnswerOnItsThread() {
+        _writeLock.lock();
+        try {
+            _botsScheduled = false;
+            String bot = nextBotAsked();
+            if (bot != null)
+                botAnswers(bot);
+            letBotsAnswer();
+        } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+            LOG.error("Error processing a bot's decision in game " + _gameId, e);
+            _swccgoGame.abortGame();
+        } finally {
+            _writeLock.unlock();
         }
+    }
 
+    /** The next bot with something to answer, in turn after the one that answered last; null when there is none. */
+    private String nextBotAsked() {
+        if (_destroyed || _swccgoGame.isFinished())
+            return null;
+        int last = _seatOrder.indexOf(_lastBot);
+        for (int step = 1; step <= _seatOrder.size(); step++) {
+            String player = _seatOrder.get((last + step) % _seatOrder.size());
+            if (_userFeedback.getAwaitingDecision(player) != null && AiRegistry.isAi(_gameId, player) && !_botsGivenUp.contains(player))
+                return player;
+        }
+        return null;
+    }
+
+    /** The bot as it plays this game: with more than two seats it also chooses between opponents. */
+    private SwccgAiController botFor(String playerId) {
         SwccgAiController ai = AiRegistry.get(_gameId, playerId);
-        if (ai == null) {
-            return;
-        }
+        if (!_manySeats)
+            return ai;
+        return _manySeatBots.computeIfAbsent(playerId, id -> new MultiSeatAi(ai));
+    }
 
+    /**
+     * One bot answers one decision and the game runs on to the next one. A bot whose answer is refused, or whose code
+     * fails, passes or takes the first choice that is accepted; a bot that has no answer at all is out.
+     */
+    private void botAnswers(String playerId) {
+        _lastBot = playerId;
+        AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerId);
+        SwccgAiController ai = botFor(playerId);
         long startedAt = System.currentTimeMillis();
         String answer = null;
         try {
-            // Provide the full game reference for advanced AI features (e.g., deploy planning)
-            ai.setGame(_swccgoGame);
-            answer = decision.getDecisionParameters().containsKey("startingCredits") ? ""
-                    : ai.decide(playerId, decision, _swccgoGame.getGameState());
-
-            _userFeedback.participantDecided(playerId);
-            decision.decisionMade(answer);
-            addTimeSpentOnDecisionToUserClock(playerId);
-
-            // Check if AI has any chat messages to send
-            String chatMessage = ai.getChatMessage();
-            if (chatMessage != null && !chatMessage.isEmpty()) {
-                // Prefer chat room for proper player message styling (blue messages)
-                if (_chatRoom != null) {
-                    try {
-                        _chatRoom.sendMessage(playerId, chatMessage, true);
-                    } catch (PrivateInformationException | ChatCommandErrorException e) {
-                        // Fallback to game state message
-                        _swccgoGame.getGameState().sendMessage(playerId + ": " + chatMessage);
-                    }
-                } else {
-                    // Fallback to game state (appears as system message)
-                    _swccgoGame.getGameState().sendMessage(playerId + ": " + chatMessage);
-                }
+            GameState gameState = _swccgoGame.getGameState();
+            String turnOf = gameState.getCurrentPlayerId();
+            String phase = turnOf + ", turn " + (turnOf == null ? 0 : gameState.getPlayersLatestTurnNumber(turnOf)) + ", " + gameState.getCurrentPhase();
+            BotLoopGuard.Advice advice = _botLoopGuard.next(phase);
+            if (advice == BotLoopGuard.Advice.GIVE_UP) {
+                giveUp(playerId, decision, "the bots gave " + _botLoopGuard.getAnswers() + " answers in one phase (" + phase + ")");
+                return;
             }
 
+            List<String> answers = new ArrayList<String>();
+            if (advice == BotLoopGuard.Advice.PLAY) {
+                try {
+                    // Provide the full game reference for advanced AI features (e.g., deploy planning)
+                    ai.setGame(_swccgoGame);
+                    answers.add(decision.getDecisionParameters().containsKey("startingCredits") ? ""
+                            : ai.decide(playerId, decision, gameState));
+                } catch (RuntimeException e) {
+                    // the whole stack once in a while: a bot that fails at every question would fill the log
+                    String failed = "Bot " + playerId + " failed to answer \"" + decision.getText() + "\" in game " + _gameId + "; it passes";
+                    if (_botFailures++ < 3)
+                        LOG.error(failed, e);
+                    else
+                        LOG.error(failed + ": " + e);
+                }
+            } else if (_botLoopGuard.getAnswers() == _botLoopGuard.getMost() + 1) {
+                LOG.error("Bots go round in circles in game " + _gameId + ": " + _botLoopGuard.getMost() + " answers in one phase ("
+                        + phase + "), now " + playerId + " on \"" + decision.getText() + "\". They pass until the phase is over.");
+            }
+
+            answer = firstAccepted(playerId, decision, answers);
+            if (answer == null) {
+                giveUp(playerId, decision, "no answer to \"" + decision.getText() + "\" was accepted");
+                return;
+            }
+            addTimeSpentOnDecisionToUserClock(playerId);
+            sendBotChat(playerId, ai);
             _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
             answered(playerId, answer);
-            startClocksForUsersPendingDecision();
-
-        } catch (DecisionResultInvalidException e) {
-            _userFeedback.sendAwaitingDecision(playerId, decision);
+            startClocks();
         } finally {
             logIfSlow("ai", playerId, decision.getAwaitingDecisionId(), decision.getText(), answer, startedAt);
         }
+    }
+
+    /** Gives the first of these answers, else of the safe ones, that the decision takes; null when it takes none. */
+    private String firstAccepted(String playerId, AwaitingDecision decision, List<String> answers) {
+        boolean safeAdded = false;
+        for (int i = 0; ; i++) {
+            if (i == answers.size()) {
+                if (safeAdded)
+                    return null;
+                safeAdded = true;
+                answers.addAll(SafeAnswers.of(decision));
+            }
+            try {
+                _userFeedback.participantDecided(playerId);
+                decision.decisionMade(answers.get(i));
+                return answers.get(i);
+            } catch (DecisionResultInvalidException e) {
+                _userFeedback.sendAwaitingDecision(playerId, decision);
+                if (i == 0)
+                    LOG.warn("Bot " + playerId + " gave an answer that is not allowed in game " + _gameId + ": " + decision.getDecisionType()
+                            + " \"" + decision.getText() + "\" answer=\"" + answers.get(i) + "\"");
+            }
+        }
+    }
+
+    private void giveUp(String playerId, AwaitingDecision decision, String why) {
+        LOG.error("Bot " + playerId + " leaves game " + _gameId + ": " + why + "; asked: " + decision.getDecisionType() + " \"" + decision.getText() + "\"");
+        _botsGivenUp.add(playerId);
+        _botLoopGuard.gaveUp();
+        addTimeSpentOnDecisionToUserClock(playerId);
+        _swccgoGame.playerLost(playerId, GameEndReason.LOSS__DECISION_TIMEOUT);
+        if (!_swccgoGame.isFinished()) {
+            _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+            startClocks();
+        }
+    }
+
+    /**
+     * A person concedes or runs out of time. In a game for two that ends it. With more seats the game goes on: what was
+     * asked of this player is answered for them, and the others play on.
+     */
+    private void playerDropsOut(String playerId, GameEndReason reason) {
+        addTimeSpentOnDecisionToUserClock(playerId);
+        _swccgoGame.playerLost(playerId, reason);
+        if (!_manySeats || _swccgoGame.isFinished())
+            return;
+        try {
+            _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+            _decisionQuerySentTimes.keySet().retainAll(_userFeedback.getUsersPendingDecision());
+            startClocksForUsersPendingDecision();
+        } catch (RuntimeException | StackOverflowError e) {
+            LOG.error("Error after " + playerId + " went out of game " + _gameId, e);
+            _swccgoGame.abortGame();
+        }
+    }
+
+    /**
+     * Whether the game may be cancelled because a player has not answered anything yet. With more than two seats only
+     * while the starting cards are played: once the game is on, a player who does nothing runs out of time and the others
+     * play on.
+     */
+    private boolean someoneNeverShowedUp() {
+        return !_userFeedback.haveBothPlayersMadeAtLeastOneDecision()
+                && (!_manySeats || _swccgoGame.getGameState().getCurrentPhase() == Phase.PLAY_STARTING_CARDS);
+    }
+
+    /** More than two seats: every person is out and nobody is looking, so the bots need not play on. */
+    private boolean isLeftToBots() {
+        if (!_manySeats || !_communicationChannels.isEmpty() || _swccgoGame.isFinished())
+            return false;
+        boolean anyPerson = false;
+        for (String player : _seatOrder) {
+            if (AiRegistry.isAi(_gameId, player))
+                continue;
+            anyPerson = true;
+            if (isPlayerStillIn(player))
+                return false;
+        }
+        return anyPerson;
+    }
+
+    private void sendBotChat(String playerId, SwccgAiController ai) {
+        String chatMessage = ai.getChatMessage();
+        if (chatMessage == null || chatMessage.isEmpty())
+            return;
+        // Prefer chat room for proper player message styling (blue messages)
+        if (_chatRoom != null) {
+            try {
+                _chatRoom.sendMessage(playerId, chatMessage, true);
+                return;
+            } catch (PrivateInformationException | ChatCommandErrorException e) {
+                // Fallback to game state message
+            }
+        }
+        _swccgoGame.getGameState().sendMessage(playerId + ": " + chatMessage);
     }
 
     private int getCurrentUserPendingTime(String participantId) {
@@ -1727,7 +1993,7 @@ public class SwccgGameMediator {
             String playerClockName = playerClock.getKey();
             secondsLeft.put(playerClockName, _maxSecondsForGamePerPlayer + _secondsGameTimerExtended - playerClock.getValue() - getCurrentUserPendingTime(playerClockName));
         }
-        if (_disablePlayerDecisionTimer || isBotGame()) {
+        if (_disablePlayerDecisionTimer || isUntimed()) {
             secondsLeft.put("decisionLimit", 0);
             secondsLeft.put("decisionClock", 0);
         } else {
@@ -1762,6 +2028,12 @@ public class SwccgGameMediator {
             return "";
 
         StringBuilder stringBuilder = new StringBuilder();
+        if (_manySeats) {
+            for (String player : _seatOrder)
+                stringBuilder.append(stringBuilder.length() == 0 ? "" : ", ")
+                        .append(isPlayerStillIn(player) ? String.valueOf(_swccgoGame.getGameState().getPlayerLifeForce(player)) : "out");
+            return stringBuilder.toString();
+        }
         for (SwccgGameParticipant player : _playersPlaying) {
             stringBuilder.append(_swccgoGame.getGameState().getPlayerLifeForce(player.getPlayerId())).append(", ");
         }

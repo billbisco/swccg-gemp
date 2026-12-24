@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Keyword;
@@ -1170,7 +1171,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
         if (!ignoresLocationDeploymentRestrictions) {
 
             // Check for "Hoth Energy Shield"
-            if (playedCard.getOwner().equals(gameState.getDarkPlayer())
+            if (gameState.getSide(playedCard.getOwner()) == Side.DARK
                     && (cardCategory == CardCategory.CHARACTER || cardCategory == CardCategory.STARSHIP || cardCategory == CardCategory.VEHICLE)) {
                 if (location != null && isLocationUnderHothEnergyShield(gameState, location)) {
                     return true;
