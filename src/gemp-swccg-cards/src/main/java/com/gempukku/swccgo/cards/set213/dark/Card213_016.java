@@ -98,7 +98,7 @@ public class Card213_016 extends AbstractNormalEffect {
             action.setText("Opponent loses 1 Force");
             // Perform result(s)
             action.appendEffect(
-                    new LoseForceEffect(action, game.getOpponent(playerId), 1));
+                    new LoseForceEffect(action, game.getGameState().getCurrentPlayerId(), 1));
             actions.add(action);
         }
         if (TriggerConditions.isEndOfYourTurn(game, effectResult, self)) {

@@ -315,6 +315,11 @@ public abstract class HeuristicAiBase implements SwccgAiController {
             if (recentReassignment || priorReassignment) {
                 continue;
             }
+            // This card's search found nothing earlier in the game: rather pass than search, and have everyone check
+            // the Reserve Deck, again every turn
+            if (failedSearchActionTexts.contains(actionText) && failedSearchCardIds.contains(actionCardId)) {
+                continue;
+            }
             if (!blockText.isEmpty()) {
                 hasPreferredAction = true;
                 break;

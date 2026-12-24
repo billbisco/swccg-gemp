@@ -55,20 +55,18 @@ public class Card6_022 extends AbstractAlien {
         final String playerId = self.getOwner();
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, playerId, Filters.Jawa_Siesta)
-                && GameConditions.canUseForce(game, playerId, 6)
-                && GameConditions.canUseForce(game, game.getOpponent(playerId), 6)) {
+                && game.getGameState().getPlayersFrom(playerId).stream().allMatch(player -> GameConditions.canUseForce(game, player, 6))) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.appendEffect(
                     new PlayoutDecisionEffect(action, playerId,
                             new YesNoDecision("Deploy for 6 force from each player?") {
                                 @Override
                                 protected void yes() {
-                                    action.appendEffect(
-                                            new UseForceEffect(action, playerId, 6)
-                                    );
-                                    action.appendEffect(
-                                            new UseForceEffect(action, game.getOpponent(playerId), 6)
-                                    );
+                                    for (String player : game.getGameState().getPlayersFrom(playerId)) {
+                                        action.appendEffect(
+                                                new UseForceEffect(action, player, 6)
+                                        );
+                                    }
                                 }
                             }
                     ));

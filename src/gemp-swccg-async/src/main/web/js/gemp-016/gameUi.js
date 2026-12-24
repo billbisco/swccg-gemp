@@ -134,6 +134,8 @@ var GempSwccgGameUI = Class.extend({
     decisionLimit: 0,
     lastClockValues: {},
     ownDecisionPending: false,
+    outOfGame: false, // conceded or out of time, while others play on
+    questionCheckNotNeeded: false,
     gameEnded: false,
     // Play now game (game.html?playNow=1); guestMode when the player has no account (&guest=1)
     playNowMode: false,
@@ -1432,7 +1434,7 @@ var GempSwccgGameUI = Class.extend({
             $("#gameOptionsBox").append("<button id='concedeGame'>Concede game</button><br/>");
             $("#concedeGame").button().click(
                 function () {
-                    that.communication.concede();
+                    that.concedeGame();
                 });
             $("#gameOptionsBox").append("<button id='cancelGame'>Request game cancel</button><br/>");
             $("#gameOptionsBox").append("<br/>");
@@ -1467,13 +1469,98 @@ var GempSwccgGameUI = Class.extend({
         this.persistGameSettings();
     },
 
+    /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
+    concedeGame: function () {
+        var that = this;
+        var concede = function () {
+            that.communication.concede(that.gameErrorMap(), function () {
+                that.leaveQuestion(that.allPlayerIds.length > 2);
+            });
+        };
+        if (this.allPlayerIds.length <= 2) {
+            concede();
+            return;
+        }
+        $("<div></div>").text("Concede this game? You are out, and the others play on.").dialog({
+            title: "Concede",
+            modal: true,
+            resizable: false,
+            width: 340,
+            buttons: {
+                "Concede": function () {
+                    $(this).dialog("close");
+                    concede();
+                },
+                "Keep playing": function () {
+                    $(this).dialog("close");
+                }
+            },
+            close: function () {
+                $(this).remove();
+            }
+        });
+    },
+
+    /**
+     * The question on the page is not open any more, although this player did not answer it: they conceded, ran out of
+     * time, or the game ended. Takes it off the page and goes on receiving events; while a question is open the page
+     * does not ask for them, so what happened since is still to come, in its order. After the events that are on their
+     * way to the page, which can hold the question itself.
+     * @param out the others play on without this player: nothing is asked any more
+     */
+    leaveQuestion: function (out) {
+        var that = this;
+        $("#main").queue(function (next) {
+            if (out) {
+                that.outOfGame = true;
+                $("#concedeGame, #cancelGame, #gameTimerExtend30Min, #disableActionTimer").hide();
+            }
+            // No question: it was just answered, or the page is receiving events already
+            if (that.ownDecisionPending && that.pendingDecisionId != null) {
+                that.pendingDecisionId = null;
+                that.ownDecisionPending = false;
+                that.stopDecisionCountdown();
+                that.stopAnimatingTitle();
+                that.stopTimerTick();
+                that.cleanupDecision();
+                $("#arbitraryChoice").html("");
+                $(".contextMenu").remove();
+                that.clickToZoomLocationDisabled = false;
+                that.layoutUI(false);
+                that.updateGameState();
+            }
+            next();
+        });
+    },
+
+    /**
+     * Every 10 seconds while a question is open: does the server still wait for it? An opponent can concede or run out of
+     * time meanwhile. Alone against a bot nothing can end it, and the first answer says not to ask again.
+     */
+    checkQuestion: function () {
+        var that = this;
+        var question = this.pendingDecisionId;
+        if (!this.ownDecisionPending || question == null || this.questionCheckNotNeeded)
+            return;
+        this.communication.getQuestionStatus(function (xml) {
+            var status = xml == null ? null : xml.documentElement;
+            // Anything but a clear answer about the question that is still on the page changes nothing
+            if (status == null || status.tagName != "status" || status.getAttribute("question") == null || that.pendingDecisionId !== question)
+                return;
+            if (status.getAttribute("again") == "false")
+                that.questionCheckNotNeeded = true;
+            if (status.getAttribute("question") != String(question))
+                that.leaveQuestion(status.getAttribute("in") == "false" && that.allPlayerIds.length > 2);
+        });
+    },
+
     /** Play now games have no timers and nobody to ask for a cancel: just Concede and the chat mute. */
     addPlayNowOptions: function () {
         var that = this;
         $("#gameOptionsBox").append("<button id='concedeGame'>Concede game</button><br/><br/>");
         $("#concedeGame").button().click(
             function () {
-                that.communication.concede();
+                that.concedeGame();
             });
         $("#gameOptionsBox").append("<button id='muteObserversBtn'>Mute spectators</button>");
         $("#muteObserversBtn").button().click(
@@ -2296,6 +2383,7 @@ var GempSwccgGameUI = Class.extend({
             function (xml) {
                 that.processXml(xml, false);
                 that.chatBox.beginGameChat();
+                setInterval(function () { that.checkQuestion(); }, 10000);
             }, this.gameErrorMap());
     },
 
@@ -2671,8 +2759,11 @@ var GempSwccgGameUI = Class.extend({
             // Go through all the events
             for (var i = 0; i < gameEvents.length; i++) {
                 var gameEvent = gameEvents[i];
-                this.processGameEvent(gameEvent, animate);
                 var eventType = gameEvent.getAttribute("type");
+                // What a player who is out would be asked, the server answers itself
+                if (eventType == "D" && this.outOfGame)
+                    continue;
+                this.processGameEvent(gameEvent, animate);
                 if (eventType == "D")
                     hasDecision = true;
             }
@@ -2763,6 +2854,15 @@ var GempSwccgGameUI = Class.extend({
                 that.setDecisionTitle();
             }, 500);
         }
+    },
+
+    /** Where a card is on the screen: on the new table when that one is shown, otherwise the card's own place. */
+    shownBox: function (cardElem) {
+        var box = window.gameViews ? window.gameViews.boxOf($(cardElem).data("card").cardId) : null;
+        if (box != null)
+            return box;
+        var pos = $(cardElem).position();
+        return {left: pos.left, top: pos.top, width: $(cardElem).width(), height: $(cardElem).height()};
     },
 
     getPlayerIndex: function (playerId) {

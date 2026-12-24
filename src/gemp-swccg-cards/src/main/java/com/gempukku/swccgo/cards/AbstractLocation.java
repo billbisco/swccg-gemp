@@ -679,7 +679,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
     @Override
     public final List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
         return forEveryReader(game, () -> getRequiredAfterTriggersOfReader(game, effectResult, self),
-                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(game, effectResult), gameText));
     }
 
     private List<TriggerAction> getRequiredAfterTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
@@ -870,7 +870,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
     @Override
     public final List<TriggerAction> getBlownAwayRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
         return forEveryReader(game, () -> getBlownAwayRequiredTriggersOfReader(game, effectResult, self),
-                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(game, effectResult), gameText));
     }
 
     private List<TriggerAction> getBlownAwayRequiredTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {

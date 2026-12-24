@@ -300,10 +300,17 @@ public class WholeSeatsGameTests {
         start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "Luke:light");
         assertTrue(playUntil(() -> turns() >= 3));
         concede("Leia");
+        assertNull("Leia's page need not wait", _game.getQuestionStatus("Leia").question());
         concede("Bill");
         assertFalse(_game.isFinished());
+        Person han = _people.remove("Han"); // does not answer now
+        assertTrue(waitsFor("Han"));
+        assertNotNull(_game.getQuestionStatus("Han").question());
         concede("Luke");
+        _people.put("Han", han);
         assertTrue(_game.isFinished());
+        //test2: Han has a question on the page when the game ends; asking about it tells the page to look
+        assertNull(_game.getQuestionStatus("Han").question());
         assertEquals("Han", _game.getWinnerNames());
         everythingIsPutAway();
     }
@@ -326,6 +333,8 @@ public class WholeSeatsGameTests {
         assertTrue(playUntil(() -> turns() >= 3));
         Person leia = _people.remove("Leia");
         assertTrue("the game waits for Leia", waitsFor("Leia"));
+        //test2: a page that shows the question can ask whether it is still open: yes before, no after
+        assertEquals(Integer.valueOf(_game.getAwaitingDecision("Leia").getAwaitingDecisionId()), _game.getQuestionStatus("Leia").question());
         var field = SwccgGameMediator.class.getDeclaredField("_decisionQuerySentTimes");
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
@@ -337,6 +346,7 @@ public class WholeSeatsGameTests {
         int before = turns();
         assertTrue("the others play on", playUntil(() -> turns() >= before + 2));
         assertNull(_game.getAwaitingDecision("Leia"));
+        assertNull(_game.getQuestionStatus("Leia").question());
         assertNotNull(leia);
         concede("Bill");
         assertEquals("Han", _game.getWinnerNames());

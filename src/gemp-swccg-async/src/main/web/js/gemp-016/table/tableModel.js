@@ -14,7 +14,9 @@
 const TableModel = {
     PILES: {TOP_OF_RESERVE_DECK: "reserve", TOP_OF_FORCE_PILE: "force", TOP_OF_USED_PILE: "used", TOP_OF_LOST_PILE: "lost",
         TOP_OF_UNRESOLVED_DESTINY_DRAW: "destiny"},
-    PILE_COUNTS: {reserve: "RESERVE_DECK", force: "FORCE_PILE", used: "USED_PILE", lost: "LOST_PILE"},
+    // Lies beside its Force Pile with the frozen Force under it (5_23); other frozen Force stays hidden, as on the original
+    FROZEN_ASSETS: "5_23",
+    PILE_COUNTS: {frozen: "FROZEN_PILE", reserve: "RESERVE_DECK", force: "FORCE_PILE", used: "USED_PILE", lost: "LOST_PILE"},
     // Counted by the server, not shown as cards on the table (the original hides them too)
     HIDDEN: ["RESERVE_DECK", "FORCE_PILE", "USED_PILE", "LOST_PILE", "FROZEN_PILE", "UNRESOLVED_DESTINY_DRAW", "OUT_OF_PLAY",
         "ANIMATION", "DESTINY_ANIMATION", "SPECIAL", "VOID", "DISCARD"],
@@ -59,6 +61,7 @@ const TableModel = {
             locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
             hand: [], extra: [], sabacc: [], other: [],
             phase: $(".phase").first().text(),
+            question: TableModel.clock("#clock-1"),
             last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
             choice: TableModel.playerChoice(ui),
@@ -69,7 +72,7 @@ const TableModel = {
 
         cards.forEach((entry) => {
             const card = entry.card;
-            if (under[card.cardId] || TableModel.HIDDEN.indexOf(card.zone) >= 0)
+            if (under[card.cardId] || TableModel.isHidden(card))
                 return;
             const player = playerOf(card);
             const location = card.locationIndex != null ? model.locations[card.locationIndex] : null;
@@ -79,6 +82,8 @@ const TableModel = {
                 location.groups.find((g) => g.player === player).cards.push(unit(entry));
             else if (/^SIDE_OF_TABLE/.test(card.zone) && player)
                 player.side.push(unit(entry));
+            else if (card.zone === "TOP_OF_FROZEN_PILE" && player)
+                player.piles.frozen = Object.assign(TableModel.card(entry), {count: player.frozen || "0"});
             else if (TableModel.PILES[card.zone] && player && !player.piles[TableModel.PILES[card.zone]])
                 player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry), {count: TableModel.pileCount(entry, player, stats, ui)});
             else if (card.zone === "HAND")
@@ -92,6 +97,14 @@ const TableModel = {
         });
         model.fight = TableModel.fight(ui, model, stats);
         return model;
+    },
+
+    isHidden: (card) => TableModel.HIDDEN.indexOf(card.zone) >= 0 || (card.zone === "TOP_OF_FROZEN_PILE" && card.bareBlueprint !== TableModel.FROZEN_ASSETS),
+
+    /** A running clock: its text, and how urgent the original says it is ("", "warn", "danger" or "expired"). */
+    clock: function (selector) {
+        const element = $(selector)[0], classes = element ? element.classList : null;
+        return {text: $(selector).text(), level: classes ? ["expired", "danger", "warn"].find((level) => classes.contains("timer-" + level)) || "" : ""};
     },
 
     /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
@@ -125,6 +138,8 @@ const TableModel = {
             state: classes.contains("selectedCard") ? "picked"
                 : classes.contains("selectableCard") || classes.contains("actionableCard") ? "can"
                 : classes.contains("actionableCardSilent") ? "quiet" : "",
+            // The original flashes the border of a card whose text is used now
+            lit: entry.element.querySelector != null && entry.element.querySelector(".highlightBorderOverlay") != null,
             sideways: card.sideways === true || card.onSide === true, inverted: card.inverted === true || card.upsideDown === true,
             notes: [card.frozen === true && "Frozen", card.suspended === true && "Suspended", card.collapsed === true && "Collapsed"].filter(Boolean),
             inBattle: card.inBattle === true, attacking: card.attackingInAttack === true, defending: card.defendingInAttack === true,
@@ -182,7 +197,8 @@ const TableModel = {
             race: own ? TableModel.number(own.raceTotal) : TableModel.styled("raceTotal", index),
             politics: own ? TableModel.number(own.politicsTotal) : TableModel.styled("politicsTotal", index),
             sabaccHand: own ? own.SABACC_HAND || "0" : text("sabaccHand"),
-            clock: ui.playNowMode ? "" : text("clock"), gone: own ? own.outOfGame === "true" : false,
+            clock: ui.playNowMode ? {text: "", level: ""} : TableModel.clock("#clock" + index),
+            frozen: (own || (ui.lastGameStats ? TableModel.zones(ui.lastGameStats)[id] : null) || {}).FROZEN_PILE || "", gone: own ? own.outOfGame === "true" : false,
             side: [], piles: {}
         };
     },
