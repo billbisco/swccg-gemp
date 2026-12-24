@@ -20,11 +20,15 @@ class TableView {
         this.settings = settings;
         this.actions = actions;
         this.html = null;
+        this.blocksHtml = null;
         this.plan = null;
         this.planFor = null;
         this.menuOpen = false;
         this.handOpen = false;
         this.seatOpen = null;
+        this.seatPointed = null; // the short strip the mouse is over
+        this.reading = null; // the card enlarged now
+        this.pressed = null;
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
         this.systemOpen = {}; // what the player opened or closed by hand
         this.root = $("<div id='newTable'></div>");
@@ -160,20 +164,20 @@ class TableView {
             ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
         const inFight = this.model.fight && this.model.fight.sides.some((s) => s.player === player);
         const cards = player.side.concat(Object.keys(player.piles).map((k) => player.piles[k]));
-        const small = level !== "full", open = small && this.seatOpen === player.id && !this.model.choice; // an open strip would cover its neighbors
+        const small = level !== "full", open = small && (this.seatOpen === player.id || this.seatPointed === player.id) && !this.model.choice; // an open strip would cover its neighbors
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
         const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck, player.clock].filter(Boolean).join(", ");
         const html = "<div" + this.choice(player) + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
-            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + open + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (small ? "</button>" : "</div>")
+            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (small ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
             + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'></div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
             + this.pile(player, "reserve", "Reserve") + this.pile(player, "force", "Force") + this.pile(player, "used", "Used") + this.pile(player, "lost", "Lost")
             + (player.piles.destiny && !inFight ? this.pile(player, "destiny", "Destiny", "1") : "") + out + "</div>"
             + "<div class='nt-side'>" + player.side.map((c) => this.unit(c)).join("") + "</div></div>";
-        return small ? "<div class='nt-slot nt-slot-" + level + "'>" + html + "</div>" : html;
+        return small ? "<div data-key='slot " + player.index + "' class='nt-slot nt-slot-" + level + "'>" + html + "</div>" : html;
     }
 
     /** Fewer players get more room each; mine is always whole, and always at the bottom. */
@@ -195,19 +199,19 @@ class TableView {
         return bars(facts.darkIcons, "dark") + bars(facts.lightIcons, "light");
     }
 
-    group(group, side) {
+    group(group, side, key) {
         const n = group.cards.length, power = group.power === "" || group.power == null ? "" : TableView.esc(group.power);
         const seat = " nt-s" + this.color(group.player);
         const across = [2, 3, 4, 5, 6].map((most) => "--c" + most + ":" + TableLayout.across(n, most)).join(";");
         const cards = "<div class='nt-group' style='" + across + "'>" + group.cards.map((c) => this.unit(c)).join("") + "</div>";
         if (this.many())
-            return n === 0 ? "" : "<div" + this.choice(group.player) + " class='nt-player" + seat + "' title='" + TableView.esc(group.player.name) + "'><div class='nt-chip'>" + this.badge(group.player) + (power ? "<b class='nt-total'>" + power + "</b>" : "") + "</div>" + cards + "</div>";
+            return n === 0 ? "" : "<div" + this.choice(group.player) + " data-key='" + TableView.esc("group " + key + " " + group.player.index) + "' class='nt-player" + seat + "' title='" + TableView.esc(group.player.name) + "'><div class='nt-chip'>" + this.badge(group.player) + (power ? "<b class='nt-total'>" + power + "</b>" : "") + "</div>" + cards + "</div>";
         const total = power === "" ? "" : "<div class='nt-total" + seat + "'>" + power + "</div>";
         return side === "near" ? cards + total : total + cards;
     }
 
     half(place, side) {
-        return "<div class='nt-half nt-half-" + side + "'>" + place.groups.filter((g) => g.near === (side === "near")).map((g) => this.group(g, side)).join("") + "</div>";
+        return "<div class='nt-half nt-half-" + side + "'>" + place.groups.filter((g) => g.near === (side === "near")).map((g) => this.group(g, side, TableView.placeKey(place))).join("") + "</div>";
     }
 
     static isBare(place) {
@@ -225,13 +229,13 @@ class TableView {
         const shown = place.cards.length ? place.cards[place.cards.length - 1] : null;
         // The fight has its own large display, with this location in it; its place in the system stays marked.
         if (this.fought(place))
-            return "<div class='nt-place nt-away'><div class='nt-half'></div><div class='nt-site'>" + TableView.esc(place.fight) + "</div><div class='nt-half'></div></div>";
+            return "<div" + TableView.placeAttr(place) + " class='nt-place nt-away'><div class='nt-half'></div><div class='nt-site'>" + TableView.esc(place.fight) + "</div><div class='nt-half'></div></div>";
         const folded = this.foldsPlace(place, this.crowd), cards = this.half(place, "far") + this.half(place, "near");
         if (folded)
-            return "<div class='nt-place nt-bare nt-place-folded" + (/ nt-(can|picked)['"]/.test(cards) ? " nt-pick" : "") + "'><div class='nt-half'><button type='button' class='nt-tilechips' data-system='" + TableView.esc(TableView.placeKey(place)) + "' aria-expanded='false'>"
+            return "<div" + TableView.placeAttr(place) + " class='nt-place nt-bare nt-place-folded" + (/ nt-(can|picked)['"]/.test(cards) ? " nt-pick" : "") + "'><div class='nt-half'><button type='button' class='nt-tilechips' data-system='" + TableView.esc(TableView.placeKey(place)) + "' aria-expanded='false'>"
                 + this.chips([place]) + "</button><div class='nt-kept'>" + cards + "</div></div><div class='nt-site'>" + this.site(place) + "</div><div class='nt-half'></div></div>";
         const again = this.canFoldAgain(place, this.crowd) ? "<button type='button' class='nt-fold-again' data-system='" + TableView.esc(TableView.placeKey(place)) + "' aria-expanded='true'>Fold</button>" : "";
-        return "<div class='nt-place" + (TableView.isBare(place) ? " nt-bare" : "") + (shown && TableView.isSystem(shown) ? " nt-system" : "") + "'>"
+        return "<div" + TableView.placeAttr(place) + " class='nt-place" + (TableView.isBare(place) ? " nt-bare" : "") + (shown && TableView.isSystem(shown) ? " nt-system" : "") + "'>"
             + this.half(place, "far") + "<div class='nt-site'>" + again + this.site(place) + "</div>" + this.half(place, "near") + "</div>";
     }
 
@@ -289,8 +293,12 @@ class TableView {
         return crowd >= TableView.CROWDED && place.cards.length > 0 && !this.fought(place) && this.systemOpen[TableView.placeKey(place)] === true;
     }
 
+    static placeAttr(place) {
+        return " data-key='" + TableView.esc(TableView.placeKey(place)) + "'";
+    }
+
     static placeKey(place) {
-        return "location " + place.cards[place.cards.length - 1].id;
+        return "location " + (place.cards.length ? place.cards[place.cards.length - 1].id : "at " + place.index);
     }
 
     chips(places) {
@@ -321,10 +329,10 @@ class TableView {
         const folded = this.folds(group, crowd), name = TableView.esc(this.systemName(group));
         const places = "<div class='nt-places'>" + group.places.map((p) => this.location(p)).join("") + "</div>";
         if (crowd === 0)
-            return "<div class='nt-block'><h3>" + name + "</h3>" + places + "</div>";
+            return "<div data-key='" + TableView.esc("system " + group.name) + "' class='nt-block'><h3>" + name + "</h3>" + places + "</div>";
         const pick = folded && / nt-(can|picked)['"]/.test(places);
         const chips = folded ? this.chips(group.places) : "";
-        return "<div class='nt-block" + (folded ? " nt-folded" : "") + (pick ? " nt-pick" : "") + "'" + (folded ? " data-system='" + TableView.esc(group.name) + "' aria-expanded='false'" : "") + "><h3><button type='button' class='nt-fold' data-system='" + TableView.esc(group.name) + "' aria-expanded='" + !folded + "'>"
+        return "<div data-key='" + TableView.esc("system " + group.name) + "' class='nt-block" + (folded ? " nt-folded" : "") + (pick ? " nt-pick" : "") + "'" + (folded ? " data-system='" + TableView.esc(group.name) + "' aria-expanded='false'" : "") + "><h3><button type='button' class='nt-fold' data-system='" + TableView.esc(group.name) + "' aria-expanded='" + !folded + "'>"
             + name + "</button></h3>" + (chips ? "<div class='nt-tilechips'>" + chips + "</div>" : "") + places + "</div>";
     }
 
@@ -404,23 +412,12 @@ class TableView {
         this.model = model;
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
-        this.paint();
-        const crowd = this.wantedCrowd();
-        if (crowd !== this.crowd) {
-            this.crowd = crowd;
-            this.paint();
-        }
-    }
-
-    paint() {
-        const model = this.model, items = this.items(this.crowd);
-        const systems = items.map((item) => item.quiet ? "<div class='nt-quiet-systems'>" + item.groups.map((g) => this.block(g, this.crowd)).join("") + "</div>" : this.block(item.groups[0], this.crowd)).join("");
         const other = model.other.concat(model.sabacc);
         const loose = other.length ? "<div class='nt-loose'><h3>Other cards</h3><div class='nt-group'>" + other.map((c) => this.unit(c)).join("") + "</div></div>" : "";
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
         const seats = this.seats(model);
-        const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks'>" + systems + "</div>" + loose + "</div></div>" + seats.near
+        const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
@@ -428,15 +425,46 @@ class TableView {
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked)
             .toggleClass("nt-choosing", model.choice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
+        const focus = this.focused();
         if (html !== this.html) {
             this.html = html;
-            this.board.html(html);
-            this.planFor = null;
+            TablePatch.patch(this.board[0], html);
         }
         this.fitQuestion();
         this.fitHand();
         this.fitFight();
-        this.fit(items);
+        this.fit();
+        this.keepFocus(focus);
+        this.keepReader();
+    }
+
+    /** What has the keyboard, so that it still has it after the drawing. */
+    focused() {
+        const element = document.activeElement;
+        return element && this.board[0].contains(element) ? {element: element, target: this.target(element)} : null;
+    }
+
+    keepFocus(focus) {
+        if (!focus || document.activeElement === focus.element)
+            return;
+        const element = this.board[0].contains(focus.element) ? focus.element
+            : focus.target ? this.find(focus.target.name, focus.target.value) : null;
+        if (element)
+            element.focus({preventScroll: true});
+    }
+
+    /** The enlarged card goes when its card has left the table, and follows when that card is turned over. */
+    keepReader() {
+        if (this.reading === null)
+            return;
+        if (this.find("data-card", this.reading.id))
+            this.read(this.reading.id, this.reading.x);
+        else
+            this.closeReader();
+    }
+
+    find(name, value) {
+        return Array.from(this.board[0].querySelectorAll("[" + name + "]")).find((e) => e.getAttribute(name) === value) || null;
     }
 
     /** On a phone the question needs as much height as its words and buttons take; the table gives it. */
@@ -448,6 +476,11 @@ class TableView {
         document.body.style.setProperty("--nt-ask", height + "px");
     }
 
+    /** Measured sizes stand on the table's own element, which is never redrawn. */
+    measureTo(name, pixels) {
+        this.root[0].style.setProperty(name, pixels + "px");
+    }
+
     /** The hand never scrolls: see TableLayout.hand. */
     fitHand() {
         const hand = $(".nt-hand", this.board)[0], cards = hand ? hand.querySelectorAll(".nt-handcard").length : 0;
@@ -457,8 +490,8 @@ class TableView {
         const label = extra ? (lines ? 0 : 84) : 0; // "Also possible" and its line
         const height = lines ? Math.floor(window.innerHeight * .62) - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
         const plan = TableLayout.hand(cards, hand.clientWidth - edge - label, height, lines);
-        hand.style.setProperty("--nt-hand-w", plan.w + "px");
-        hand.style.setProperty("--nt-hand-gap", plan.gap + "px");
+        this.measureTo("--nt-hand-w", plan.w);
+        this.measureTo("--nt-hand-gap", plan.gap);
     }
 
     /** The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. */
@@ -489,19 +522,27 @@ class TableView {
 
     fitFight() {
         const panel = $(".nt-fight-panel", this.board)[0];
-        if (!panel)
+        if (!panel) {
+            this.fightFor = null;
             return;
-        const body = $(".nt-fbody", panel)[0];
-        $(panel).removeClass("nt-grown").css("height", "");
+        }
+        const body = $(".nt-fbody", panel)[0], middle = panel.parentNode;
+        const fightFor = JSON.stringify(this.model.fight, (name, value) => name === "player" ? value && value.id : value) + middle.clientWidth + "x" + middle.clientHeight;
+        if (fightFor === this.fightFor)
+            return;
+        this.root.removeClass("nt-grown");
         this.fightWidth = TableView.search(this.fightWidth || 90, 34, this.phone() ? 110 : 150, (w) => {
-            panel.style.setProperty("--nt-w", w + "px");
+            this.measureTo("--nt-fight-w", w);
             return body.scrollHeight <= body.clientHeight && body.scrollWidth <= body.clientWidth;
         });
         // On a small phone the fight gets the height it needs, so that only the board scrolls
         const site = $(".nt-fsite", panel)[0];
         const more = !this.phone() ? 0 : Math.max(body.scrollHeight - body.clientHeight, site ? site.scrollHeight - site.clientHeight : 0);
-        if (more > 0)
-            $(panel).addClass("nt-grown").height(panel.offsetHeight + more);
+        if (more > 0) {
+            this.measureTo("--nt-fight-h", panel.offsetHeight + more);
+            this.root.addClass("nt-grown");
+        }
+        this.fightFor = fightFor;
     }
 
     options() {
@@ -513,42 +554,48 @@ class TableView {
     }
 
     /** As much open as gives readable pictures; to open more again takes some room to spare, so it does not flip. */
-    wantedCrowd() {
-        if (!this.space || this.opening)
-            return 0;
-        const comfort = this.phone() ? TableView.COMFORT.phone : TableView.COMFORT.desktop;
-        const fine = (plan, crowd) => plan.fits && plan.w >= comfort * (crowd < this.crowd ? 1.15 : 1);
-        if (this.crowd === 0 && fine(this.plan, 0))
-            return 0;
-        for (let crowd = 0; crowd < TableView.CROWDED; crowd++) {
-            const plan = crowd === this.crowd ? this.plan : TableLayout.plan(this.measured(this.items(crowd), crowd), this.space, this.options(), null);
-            if (fine(plan, crowd))
-                return crowd;
+    choosePlan(space, options) {
+        const comfort = this.phone() ? TableView.COMFORT.phone : TableView.COMFORT.desktop, now = this.crowd;
+        for (let crowd = 0; ; crowd++) {
+            const plan = TableLayout.plan(this.measured(this.items(crowd), crowd), space, options, crowd === now ? this.plan : null);
+            if (this.opening || crowd === TableView.CROWDED || (plan.fits && plan.w >= comfort * (crowd < now ? 1.15 : 1))) {
+                this.crowd = crowd;
+                return plan;
+            }
         }
-        return TableView.CROWDED;
     }
 
     /** Rows and sizes from TableLayout; then the real page has the last word on the size. */
-    fit(items) {
+    fit() {
         const middle = $(".nt-table", this.board)[0], blocks = $(".nt-blocks", this.board)[0];
         if (!middle || !blocks)
             return;
         // During a fight on a phone the fight and the table scroll as one, so the table's room is what the fight leaves
         const panel = this.phone() ? $(".nt-fight-panel", this.board)[0] : null;
         const room = panel ? Math.max(110, middle.parentNode.clientHeight - panel.offsetHeight - 3) : middle.clientHeight;
-        const space = this.space = {width: middle.clientWidth, height: room - (middle.children[1] ? middle.children[1].offsetHeight + 5 : 0)};
-        const options = this.options(), measured = this.measured(items, this.crowd);
-        const planFor = JSON.stringify([measured, space, options]);
-        if (planFor === this.planFor)
+        const space = {width: middle.clientWidth, height: room - (middle.children[1] ? middle.children[1].offsetHeight + 5 : 0)};
+        const options = this.options();
+        const planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(this.items(this.crowd), this.crowd), this.systemOpen, this.opening, space, options]);
+        const again = planFor === this.planFor;
+        if (!again)
+            this.plan = this.choosePlan(space, options);
+
+        const items = this.items(this.crowd), plan = this.plan;
+        const systems = items.map((item) => item.quiet ? "<div class='nt-quiet-systems'>" + item.groups.map((g) => this.block(g, this.crowd)).join("") + "</div>" : this.block(item.groups[0], this.crowd)).join("");
+        const html = systems + JSON.stringify(plan);
+        if (html !== this.blocksHtml) {
+            this.blocksHtml = html;
+            const next = TablePatch.parse(systems);
+            this.arrange(next, plan, items, this.measured(items, this.crowd));
+            TablePatch.patch(blocks, next);
+        }
+        if (again)
             return;
-        const plan = this.plan = TableLayout.plan(measured, space, options, this.plan);
-        this.planFor = planFor;
-        this.arrange(blocks, plan, items, measured);
-        const root = this.root[0];
         this.width = TableView.search(plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
-            root.style.setProperty("--nt-w", w + "px");
+            this.measureTo("--nt-w", w);
             return blocks.scrollHeight <= space.height && blocks.scrollWidth <= space.width;
         });
+        this.planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(items, this.crowd), this.systemOpen, this.opening, space, options]);
     }
 
     /** Moves the drawn systems, locations and players' groups into the lines the plan gives them. */
@@ -561,7 +608,7 @@ class TableView {
             if (groups.length < 2)
                 return;
             TableLayout.half(sizes[side], plan.most, plan.w, true).lines.forEach((count) => {
-                const line = document.createElement("div");
+                const line = blocks.ownerDocument.createElement("div");
                 line.className = "nt-line";
                 groups.splice(0, count).forEach((g) => line.appendChild(g));
                 half.appendChild(line);
@@ -575,7 +622,7 @@ class TableView {
             const places = Array.from(block.querySelectorAll(".nt-place")), across = TableLayout.across(count, plan.per);
             Array.from(block.querySelectorAll(".nt-places")).forEach((e) => e.remove());
             for (let i = 0; i < places.length; i += across) {
-                const line = document.createElement("div");
+                const line = blocks.ownerDocument.createElement("div");
                 line.className = "nt-places";
                 places.slice(i, i + across).forEach((p) => line.appendChild(p));
                 block.appendChild(line);
@@ -586,7 +633,7 @@ class TableView {
             : lines(part, items[i].groups[0].places.length, measured[i].blocks[0]));
         blocks.textContent = "";
         plan.rows.forEach((row) => {
-            const line = document.createElement("div");
+            const line = blocks.ownerDocument.createElement("div");
             line.className = "nt-row";
             line.style.flexGrow = Math.round(row.h);
             parts.slice(row.from, row.to).forEach((part, i) => { part.style.flexGrow = Math.round(row.sizes[i].w); line.appendChild(part); });
@@ -607,11 +654,15 @@ class TableView {
             return this.closeReader();
         const hidden = found.card.zone === "STACKED_FACE_DOWN" && !found.card.canExamineFaceDown();
         const wide = found.card.previewAsHorizontal();
-        this.reader.html("<img alt='' src='" + TableView.esc(hidden ? found.card.getTableImageUrl() : found.card.imageUrl) + "'>").toggleClass("nt-wide", wide)
-            .toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
+        const image = TableView.esc(hidden ? found.card.getTableImageUrl() : found.card.imageUrl);
+        if (this.reading === null || this.reading.image !== image)
+            this.reader.html("<img alt='' src='" + image + "'>");
+        this.reading = {id: id, x: x, image: image};
+        this.reader.toggleClass("nt-wide", wide).toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
     }
 
     closeReader() {
+        this.reading = null;
         this.reader.removeClass("nt-open");
     }
 
@@ -636,16 +687,13 @@ class TableView {
         this.root.delegate("[data-card]", "mouseleave", function () { if (!that.touching) that.closeReader(); });
         // Pointing at a short strip opens it; a click (or a tap) keeps it open
         let pointed = null;
+        const point = (id) => { if (that.seatPointed !== id) { that.seatPointed = id; that.actions.redraw(); } };
         this.root.delegate(".nt-slot", "mouseenter", function () {
-            const seat = $(this).children(".nt-seat");
+            const id = that.ui.allPlayerIds[Number($("[data-seat]", this).attr("data-seat"))];
             clearTimeout(pointed);
-            if (!that.touching && !that.model.choice) pointed = setTimeout(() => seat.addClass("nt-open"), 250);
+            if (!that.touching && !that.model.choice) pointed = setTimeout(() => point(id), 250);
         });
-        this.root.delegate(".nt-slot", "mouseleave", function () {
-            clearTimeout(pointed);
-            const seat = $(this).children(".nt-seat");
-            if (seat.children("[data-seat]").attr("aria-expanded") !== "true") seat.removeClass("nt-open");
-        });
+        this.root.delegate(".nt-slot", "mouseleave", function () { clearTimeout(pointed); point(null); });
         this.root.delegate("[data-card]", "keydown", function (e) {
             if (e.which === 13 || e.which === 32) {
                 const box = this.getBoundingClientRect();
@@ -661,33 +709,33 @@ class TableView {
             if (target) held = setTimeout(() => { wasHeld = true; that.details(target.getAttribute("data-card")); }, 500);
         }, {passive: true});
         ["touchend", "touchmove", "touchcancel"].forEach((name) => this.root[0].addEventListener(name, () => clearTimeout(held), {passive: true}));
+        // A drawing between pressing and letting go can take the element away, and then the browser sends no click. So what
+        // was pressed is remembered by what it is (this card, this button), and if it is still what the mouse is let go on
+        // and no click comes, it is done anyway. While a click comes it is the click, once.
+        this.root[0].addEventListener("mousedown", (e) => {
+            const target = e.button === 0 ? this.target(e.target, e.shiftKey) : null;
+            this.pressed = target ? {target: target, question: this.ui.pendingDecisionId} : null;
+        }, true);
+        document.addEventListener("mouseup", (e) => {
+            const pressed = this.pressed;
+            if (!pressed || e.button !== 0)
+                return;
+            const target = e.target.nodeType === 1 && this.root[0].contains(e.target) ? this.target(e.target, e.shiftKey) : null;
+            if (!target || target.name !== pressed.target.name || target.value !== pressed.target.value)
+                this.pressed = null;
+            else
+                pressed.later = setTimeout(() => { this.pressed = null; this.act(target, $.event.fix(e), pressed.question); }, 0);
+        }, true);
         this.root.click(function (e) {
-            const at = (name) => $(e.target).closest("[" + name + "]").attr(name);
-            const card = at("data-card"), pick = at("data-pick");
+            const pressed = that.pressed;
+            that.pressed = null;
+            if (pressed)
+                clearTimeout(pressed.later);
             if (wasHeld) { wasHeld = false; return false; }
-            if (pick !== undefined && !e.shiftKey)
-                that.actions.pickPlayer(that.ui.allPlayerIds[Number(pick)]);
-            else if (card !== undefined) {
-                if (e.shiftKey) that.details(card); else that.choose(card, e);
-            } else if (at("data-out") !== undefined)
-                openSizeDialog(that.ui.outOfPlayPileDialogs[that.ui.allPlayerIds[Number(at("data-out"))]]);
-            else if (at("data-system") !== undefined) {
-                const open = $(e.target).closest("[data-system]").attr("aria-expanded") === "true";
-                that.systemOpen[at("data-system")] = !open; that.actions.redraw();
-            } else if (at("data-seat") !== undefined) {
-                const id = that.ui.allPlayerIds[Number(at("data-seat"))];
-                that.seatOpen = that.seatOpen === id ? null : id; that.actions.redraw();
-            } else if (at("data-choice") !== undefined) {
-                that.settings.toggle(at("data-choice")); that.actions.redraw();
-            } else if (at("data-view") !== undefined) {
-                that.menuOpen = false; that.actions.use(at("data-view"));
-            } else if (at("data-tool") === "menu") {
-                that.menuOpen = !that.menuOpen; that.actions.redraw();
-            } else if (at("data-tool") === "log") {
-                that.settings.toggle("log"); that.handOpen = false; that.actions.redraw();
-            } else if (at("data-tool") === "hand") {
-                that.handOpen = !that.handOpen; if (that.phone() && that.settings.get("log")) that.settings.toggle("log"); that.actions.redraw();
-            } else if (that.menuOpen && !$(e.target).closest(".nt-menu").length) {
+            const target = pressed && pressed.later ? pressed.target : that.target(e.target, e.shiftKey);
+            if (target)
+                that.act(target, e, pressed ? pressed.question : that.ui.pendingDecisionId);
+            else if (that.menuOpen && !$(e.target).closest(".nt-menu").length) {
                 that.menuOpen = false; that.actions.redraw();
             } else if (that.seatOpen && !$(e.target).closest(".nt-open").length) {
                 that.seatOpen = null; that.actions.redraw();
@@ -702,6 +750,46 @@ class TableView {
             e.preventDefault(); e.stopPropagation();
             if (target) that.details(target.getAttribute("data-card"));
         });
+    }
+
+    /** What a click here is about, as a name and a value that survive a drawing. */
+    target(node, plain) {
+        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool"]) {
+            const element = plain && name === "data-pick" ? null : node.closest("[" + name + "]");
+            if (element)
+                return {name: name, value: element.getAttribute(name)};
+        }
+        return null;
+    }
+
+    /** question: the one that was asked when the mouse was pressed. A press never answers a question that came after it. */
+    act(target, e, question) {
+        const value = target.value, player = this.ui.allPlayerIds[Number(value)];
+        if ((target.name === "data-pick" || target.name === "data-card") && question !== this.ui.pendingDecisionId)
+            return;
+        switch (target.name) {
+            case "data-pick": return this.actions.pickPlayer(player);
+            case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
+            case "data-out": return openSizeDialog(this.ui.outOfPlayPileDialogs[player]);
+            case "data-system": {
+                const element = this.find("data-system", value);
+                this.systemOpen[value] = !element || element.getAttribute("aria-expanded") !== "true";
+                break;
+            }
+            case "data-seat": this.seatOpen = this.seatOpen === player ? null : player; this.seatPointed = null; break;
+            case "data-choice": this.settings.toggle(value); break;
+            case "data-view": this.menuOpen = false; return this.actions.use(value);
+            default:
+                if (value === "menu")
+                    this.menuOpen = !this.menuOpen;
+                else if (value === "log") {
+                    this.settings.toggle("log"); this.handOpen = false;
+                } else {
+                    this.handOpen = !this.handOpen;
+                    if (this.phone() && this.settings.get("log")) this.settings.toggle("log");
+                }
+        }
+        this.actions.redraw();
     }
 
     details(id) {

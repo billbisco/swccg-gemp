@@ -7,7 +7,9 @@ Opens this checkout's game.html with a replay file (one of the server's, or one 
 and plain stand-in pictures, asks nothing from any network, and checks in the new table, on a desktop and a phone:
   1. the whole replay: every card on the original page is drawn exactly once, no script error, no fallback;
   2. the hand: 8, 12 and 20 cards, at three widths, chat open and closed, never scroll and are never cut off;
-  3. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
+  3. a click counts although the table is drawn again, or its element replaced, between pressing and letting go; the
+     keyboard's place and the enlarged card stay; a redraw that changes nothing replaces nothing;
+  4. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
@@ -44,6 +46,12 @@ PREVIEW = """() => {
   return r.width > 100 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight;
 }"""
 FEED = """(xml) => { Array.from(new DOMParser().parseFromString('<r>' + xml + '</r>', 'text/xml').getElementsByTagName('ge')).forEach((e) => ui.processGameEvent(e, false)); $('#main').queue((next) => { ui.layoutUI(false); next(); }); }"""
+
+
+# Forgets everything drawn, so that every element is a new one: the worst that a drawing can do
+REPLACE = """() => { const v = gameViews.view; v.board[0].innerHTML = ''; v.html = v.blocksHtml = v.fightFor = v.planFor = null; v.draw(TableModel.read(ui)); }"""
+# What the running clock does every second
+TICK = """() => { document.querySelector('#clock1').textContent = String(Math.random()); gameViews.view.draw(TableModel.read(ui)); }"""
 
 
 def read(path):
@@ -94,6 +102,102 @@ class Page:
         self.page.wait_for_timeout(300)
 
 
+def clicks(p, report):
+    three = '<ge type="P" allParticipantIds="you,me,her" participantId="me"/>'
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+    cards = (put % (125, "1", "me", "me", "LOCATIONS")).replace('horizontal="false"', 'horizontal="true" systemName="Tatooine"') + put % (3, "2", "me", "me", "AT_LOCATION") + put % (4, "3", "me", "me", "HAND") \
+        + put % (5, "4", "me", "me", "TOP_OF_FORCE_PILE") + put % (6, "5", "me", "me", "SIDE_OF_TABLE") + put % (7, "6", "you", "you", "AT_LOCATION")
+    many = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
+    ids = ["1", "2", "3", "4", "5"]
+    actions = '<ge type="D" id="%d" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Choose Deploy action or Pass">' + many("cardId", ids) + many("actionId", range(5)) + many("actionText", ["x"] * 5) \
+        + many("blueprintId", ["inPlay"] * 5) + many("testingText", ["null"] * 5) + many("backSideTestingText", ["null"] * 5) + many("horizontal", ["false"] * 5) + many("noPass", ["false"]) + "</ge>"
+    select = '<ge type="D" id="%d" participantId="me" decisionType="CARD_SELECTION" text="Choose a card">' + many("min", [1]) + many("max", [1]) + many("cardId", ids) + "</ge>"
+    who = '<ge type="D" id="%d" participantId="me" decisionType="MULTIPLE_CHOICE" text="Choose an opponent: Initiate battle">' + many("results", ["you", "her"]) + many("defaultIndex", [-1]) + "</ge>"
+    with Page(p, '<gameReplay>' + three + '</gameReplay>', (1440, 860), "new") as t:
+        page = t.page
+        t.feed(three + cards)
+        page.evaluate("ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+        page.wait_for_timeout(300)
+        number = 10
+
+        def ask(question):
+            nonlocal number
+            number += 1
+            page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+            t.feed(question % number)
+
+        def press(selector, between, hold=0):
+            box = page.locator(selector).first.bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+            for script in between:
+                page.evaluate(script)
+                page.wait_for_timeout(hold)
+            page.mouse.up()
+            page.wait_for_timeout(250)
+
+        for name, between in (("nothing", []), ("the clock", [TICK, TICK]), ("every element replaced", [REPLACE]), ("both", [TICK, REPLACE, TICK])):
+            good = True
+            for card in ids:
+                ask(select)
+                press(f"#newTable [data-card='{card}']", between, 30)
+                good = page.evaluate("ANSWERS.join()") == card and good
+            ask(actions)
+            press("#newTable [data-card='2']", between, 30)
+            good = page.locator(".contextMenu:visible").count() == 1 and good
+            page.locator(".contextMenu:visible li a").first.click()
+            page.wait_for_timeout(200)
+            good = page.evaluate("ANSWERS.join()") == "1" and good
+            ask(who)
+            press("#newTable .nt-seat[data-pick='2']", between, 30)
+            good = page.evaluate("ANSWERS.join()") == "1" and good
+            for _ in range(2):  # opens, closes
+                before = page.locator(".nt-menu").count()
+                press("[data-tool=menu]", between, 30)
+                good = page.locator(".nt-menu").count() == 1 - before and good
+            page.mouse.move(700, 850)
+            page.wait_for_timeout(150)
+            press(".nt-who[data-seat='2']", between, 30)
+            good = page.evaluate("gameViews.view.seatOpen") == "her" and good
+            page.evaluate("gameViews.view.seatOpen = null; gameViews.changed()")
+            report(f"one answer for one click, between pressing and letting go: {name}", good)
+
+        ask(select)
+        press("#newTable [data-card='2']", ["ui.pendingDecisionId = 'later'"], 30)
+        report("a press never answers a question that came after it", page.evaluate("ANSWERS.length") == 0)
+        ask(select)
+        press("#newTable [data-card='2']", ["0"])  # and the plain click still works after it
+        report("the next click answers", page.evaluate("ANSWERS.join()") == "2")
+
+        ask(select)
+        page.mouse.move(5, 5)
+        page.evaluate("""() => { window.REPLACED = 0; new MutationObserver((l) => l.forEach((m) => { REPLACED += m.removedNodes.length + m.addedNodes.length; })).observe(document.querySelector('.nt-board'), {childList: true, subtree: true});
+            window.CARDS = [...document.querySelectorAll('#newTable [data-card]')]; }""")
+        for _ in range(5):
+            page.evaluate(TICK)
+        report("the clock replaces nothing", page.evaluate("REPLACED === 0 && CARDS.every((e) => e.isConnected)"))
+        t.feed(put % (8, "7", "me", "me", "AT_LOCATION") + put % (9, "8", "me", "me", "HAND") + '<ge type="MCIP" cardId="5" participantId="me" zoneOwnerId="me" zone="AT_LOCATION" locationIndex="0"/>')
+        page.wait_for_timeout(200)
+        report("new and moved cards leave the others in place", page.evaluate("CARDS.filter((e) => e.getAttribute('data-card') !== '5').every((e) => e.isConnected) && document.querySelectorAll('#newTable [data-card]').length === CARDS.length + 2"))
+
+        page.evaluate("document.querySelector(\"#newTable [data-card='3']\").focus()")
+        page.evaluate(TICK)
+        t.feed('<ge type="MCIP" cardId="3" participantId="me" zoneOwnerId="me" zone="AT_LOCATION" locationIndex="0"/>')
+        report("the keyboard stays on its card, also when it goes from the hand to the table", page.evaluate("document.activeElement.getAttribute('data-card')") == "3")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(200)
+        report("and Enter chooses it", page.evaluate("ANSWERS.join()") == "3")
+        box = page.locator("#newTable [data-card='6']").bounding_box()
+        page.mouse.move(box["x"] + 20, box["y"] + 20)
+        page.wait_for_timeout(200)
+        for script in (TICK, REPLACE):
+            page.evaluate(script)
+        shown = page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')")
+        t.feed('<ge type="RCFP" otherCardIds="6" participantId="you"/>')
+        report("the enlarged card stays while its card does", shown and not page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')"))
+        report("no errors in all this", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
 def main(files):
     failed = 0
 
@@ -136,6 +240,8 @@ def main(files):
                         have = n
                         shown = t.page.evaluate(HAND)
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
+
+        clicks(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):
