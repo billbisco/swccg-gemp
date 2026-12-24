@@ -25,7 +25,10 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - The sides alternate as in a game for two; the attacker's side has the first choice as today.
 - Within the side the players are asked in the side's order. A player may pass to the next one. The last one who is able to must do it. After one card is forfeited (or Force lost to battle damage) the other side is next.
 - Nobody may pass when no teammate after them can satisfy anything: no card left that may be forfeited (all forfeited, Captive Fury and every other card that prevents forfeiting), and for battle damage no Force to lose either.
-- Each time a side is asked, it starts again with the first player of its order. (Proposed to Bill, not decided: whoever paid last is asked first the next time. Keep that as one switch, off.)
+- Who has the first choice each time a side is asked (a table option, `SidePayments.Order`). The first time it is always the drawn order.
+  - `LAST_PAYER_FIRST`, the default (Bill, 07:23): whoever paid last. They can pass, so the others pay in turn.
+  - `FIXED`: the drawn order for the whole battle.
+  - `MOST_PAID_FIRST` (proposed to Bill, not decided): whoever paid most in this battle, forfeit value and Force lost together; of equals who paid last. Whoever paid least has to pay in the end.
 
 **Battle destiny** (Bill, 07:14; this replaces "the player with the most ability")
 - The side adds up its ability to see whether it may draw for ability.
@@ -38,7 +41,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - "If Luke and Leia are in a battle together" (Skywalkers) needs no owner and no side: one may be a teammate's and one an opponent's. Only words such as "your" or "opponent's" restrict it.
 
 **Order and joining** (Bill, 07:14)
-- The order inside a side is drawn once when the battle starts and kept. People always come before bots.
+- The order inside a side is drawn once when the battle starts and kept. People always come before bots. (Bill is thinking about it for free-for-all: whoever was in the battle first before those who joined. Second parameter of `BattleSides.drawOrder`, off; people still come before bots.)
 - Players who were not chosen decide in turn order, openly, and it is final. Joining costs nothing; only the first attacker pays. A card that joined has used its battle for the turn.
 - Allies may target each other's cards exactly where the ordinary rules let a player target their own cards. (The rulebook is being read for this; result below.)
 
@@ -60,7 +63,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 ## Where it lives
 - `BattleSides` (logic, `game/seats`): attackers and defenders in their order, who joined how, `sideOf(player)`, `alliesOf(player)`, `enemiesOf(player)`, `areEnemies(a, b)`; part of `BattleState` and its snapshots; null for two players.
 - `SideTurns` (logic, `game/seats`): the order of asking above, without any game objects, tested by itself: `next()`, `acted()`, `passed()`, `isFinished()`, "same player again", "first two actions".
-- `SidePayments` (logic, `game/seats`): who pays attrition and battle damage next, also without game objects: `next(debt)`, `mayPass(debt)`, `getPassTo(debt)`, `paid()`, `passed()`. `debt.of(player)` says for each player `NOTHING` (nothing due, or nothing to pay it with), `MAY` (only attrition that may be ignored) or `MUST`. The switch "whoever paid last is asked first" is the third argument of its constructor, off.
+- `SidePayments` (logic, `game/seats`): who pays attrition and battle damage next, also without game objects: `next(debt)`, `mayPass(debt)`, `getPassTo(debt)`, `paid(amount)`, `passed()`. `debt.of(player)` says for each player `NOTHING` (nothing due, or nothing to pay it with), `MAY` (only attrition that may be ignored) or `MUST`. `Order` is the third argument of its constructor.
 - People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register).
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z). Forfeiting and battle destiny with several players on the side carry the parameters `choose` (`pay` or `destiny`) and `passTo` (the teammates after this player who can do it, with commas; empty when nobody): choosing no card passes, "No" passes.
