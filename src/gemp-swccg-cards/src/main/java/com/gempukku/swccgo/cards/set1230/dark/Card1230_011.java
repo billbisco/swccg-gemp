@@ -17,7 +17,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfForceDrainModifierEffect;
 import com.gempukku.swccgo.logic.effects.ForceDrainEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainBonusesMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
@@ -65,19 +64,10 @@ public class Card1230_011 extends AbstractImperial {
             action.appendCost(
                     new PayInitiateForceDrainCostEffect(action, location, playerId));
             action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
+                    new ForceDrainEffect(action, location,
                             new ForceDrainsMayNotBeCanceledModifier(self, location, playerId),
-                            "Force drain may not be canceled"));
-            action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
                             new ForceDrainBonusesMayNotBeCanceledModifier(self, self, location),
-                            "Force drain bonuses may not be canceled"));
-            action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
-                            new ResetForceDrainModifier(self, location, resetAmount),
-                            "Force drain = " + resetAmount));
-            action.appendEffect(
-                    new ForceDrainEffect(action, location));
+                            new ResetForceDrainModifier(self, location, resetAmount)));
             return Collections.singletonList(action);
         }
         return null;

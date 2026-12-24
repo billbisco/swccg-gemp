@@ -27,7 +27,20 @@ public abstract class AbstractDefensiveShield extends AbstractNonLocationPlaysTo
      * @param rarity the rarity
      */
     protected AbstractDefensiveShield(Side side, PlayCardZoneOption playCardZoneOption, String title, ExpansionSet expansionSet, Rarity rarity) {
-        super(side, 0f, playCardZoneOption, 0f, title, Uniqueness.UNIQUE, expansionSet, rarity);
+        this(side, 0f, playCardZoneOption, title, expansionSet, rarity);
+    }
+
+    /**
+     * Creates a blueprint for a Defensive Shield card with a printed destiny number.
+     * @param side the side of the Force
+     * @param destiny the destiny value
+     * @param playCardZoneOption the zone option for playing the card, or null if card has multiple play options
+     * @param title the card title
+     * @param expansionSet the expansionSet
+     * @param rarity the rarity
+     */
+    protected AbstractDefensiveShield(Side side, float destiny, PlayCardZoneOption playCardZoneOption, String title, ExpansionSet expansionSet, Rarity rarity) {
+        super(side, destiny, playCardZoneOption, 0f, title, Uniqueness.UNIQUE, expansionSet, rarity);
         setCardCategory(CardCategory.DEFENSIVE_SHIELD);
         addCardType(CardType.DEFENSIVE_SHIELD);
         addIcon(Icon.DEFENSIVE_SHIELD);

@@ -76,14 +76,14 @@ public class Card1230_076 extends AbstractRebel {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Place alien in Force Pile");
-            action.appendCost(
-                    new UseForceEffect(action, playerId, 2));
             final Filter finalAlienFilter = alienFilter;
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose alien", TargetingReason.OTHER, finalAlienFilter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, final PhysicalCard targetedCard) {
                             action.addAnimationGroup(targetedCard);
+                            action.appendCost(
+                                    new UseForceEffect(action, playerId, 2));
                             action.allowResponses("Place " + GameUtils.getCardLink(targetedCard) + " in owner's Force Pile",
                                     new UnrespondableEffect(action) {
                                         @Override

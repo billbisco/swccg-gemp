@@ -651,6 +651,7 @@ public class TriggerConditions {
     public static boolean isPerformingGameTextActionType(SwccgGame game, Effect effect, Filterable cardFilter, GameTextActionId gameTextActionId)
     {
         if (effect.getType() == Effect.Type.RESPONDABLE_EFFECT
+            && effect.getAction().isFromGameText()
             && effect.getAction().getGameTextActionId() == gameTextActionId) {
             if (!effect.isCanceled()) {
                 Action action = effect.getAction();

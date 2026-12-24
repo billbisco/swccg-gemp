@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1115.light;
 
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
@@ -43,7 +44,9 @@ public class Card1115_009 extends AbstractSite {
     @Override
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.character), 1, self));
+        Modifier darkCharacters = new DeployCostToLocationModifier(self, Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.character), 1, self);
+        darkCharacters.setClauseIdentity("dark-side-characters");
+        modifiers.add(darkCharacters);
         modifiers.add(new IconModifier(self, Filters.Dantooine_system, new OnTableCondition(self, Filters.More_Dangerous_Than_You_Realize), Icon.DARK_FORCE, 1));
         modifiers.add(new ModifyGameTextModifier(self, Filters.More_Dangerous_Than_You_Realize, ModifyGameTextType.LEGACY__MORE_DANGEROUS_THAN_YOU_REALIZE__REQUIRES_THREE_SITES_TO_FLIP_BACK));
         return modifiers;
@@ -53,8 +56,10 @@ public class Card1115_009 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayMoveOtherCardsAsReactToLocationModifier(self, "Move a T-47 as a react", playerOnLightSideOfLocation, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.T_47), Filters.Dantooine_site));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Rebel, Filters.not(Filters.leader)), -1, self));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Rebel, Filters.leader), -2, self));
+        Modifier rebels = new DeployCostToLocationModifier(self, Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.Rebel),
+                new CardMatchesEvaluator(-1, -2, Filters.leader), self);
+        rebels.setClauseIdentity("rebels");
+        modifiers.add(rebels);
         modifiers.add(new ImmuneToTitleModifier(self, Title.Revolution));
         return modifiers;
     }

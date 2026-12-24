@@ -173,9 +173,9 @@ public class Card_1261_113_Tests {
         assertEquals(expected,
                 scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), forest, scn.DS), scn.epsilon);
         scn.SkipToDSTurn(Phase.ACTIVATE); int before = scn.GetDSForcePileCount();
-        // 2 from the DS starting site and Forest Depths icons, +1 from the added Kashyyyk site.
-        assertEquals(3 + expected, scn.DSActivateMaxForceAndPass());
-        assertEquals(before + 3 + expected, scn.GetDSForcePileCount());
+        // 2 from the DS starting site and Forest Depths icons, +2 from the printed icons of the added Sacred Forest.
+        assertEquals(4 + expected, scn.DSActivateMaxForceAndPass());
+        assertEquals(before + 4 + expected, scn.GetDSForcePileCount());
     }
     @Test public void KashyyykForestDepthsWithTarffulCancelsContestedDarkSideGeneration() { tarfful_generation(true, true); }
     @Test public void KashyyykForestDepthsWithTarffulKeepsControlledDarkSideGeneration() { tarfful_generation(true, false); }
