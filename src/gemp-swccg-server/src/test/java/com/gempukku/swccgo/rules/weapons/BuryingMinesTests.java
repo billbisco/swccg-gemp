@@ -391,7 +391,7 @@ public class BuryingMinesTests {
 
         scn.StartGame();
         scn.MoveCardsToLocation(site, linLS);
-        // Keyword.MINE but Bill lock: buried Orbital = dud (reveal -> lost, no explode)
+        // Keyword.MINE but buried Orbital = dud (reveal -> lost, no explode)
         stackAsBuriedMine(scn, site, orbital);
         assertTrue(orbital.isBuriedMine());
         assertEquals(Zone.STACKED_FACE_DOWN, orbital.getZone());
