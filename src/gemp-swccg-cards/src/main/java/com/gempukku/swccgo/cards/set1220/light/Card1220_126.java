@@ -14,9 +14,11 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.ResetForfeitEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlayStackedCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardsFromOutsideDeckEffect;
@@ -24,6 +26,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.SpecialFlagModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -65,6 +68,20 @@ public class Card1220_126 extends AbstractStartingEffect {
             action.appendEffect(
                     new StackCardsFromOutsideDeckEffect(action, playerId, 5, 5, self, Filters.any));
             return Collections.singletonList(action);
+        }
+        // Characters hit by [Permanent Weapon] weapons are forfeit = (printed forfeit -3)
+        if (TriggerConditions.justHit(game, effectResult, Filters.character)
+                && ((HitResult) effectResult).getHitByPermanentWeapon() != null) {
+            PhysicalCard characterHit = ((HitResult) effectResult).getCardHit();
+            Float printedForfeit = characterHit.getBlueprint().getForfeit();
+            if (printedForfeit != null) {
+                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+                action.setText("Reset forfeit of " + GameUtils.getFullName(characterHit));
+                action.setActionMsg("Make " + GameUtils.getCardLink(characterHit) + " forfeit = printed forfeit - 3");
+                action.appendEffect(
+                        new ResetForfeitEffect(action, characterHit, Math.max(0, printedForfeit - 3)));
+                return Collections.singletonList(action);
+            }
         }
         return null;
     }

@@ -5,19 +5,18 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -27,11 +26,19 @@ public class Card_1230_090_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("optimism", "1230_90");
+                    put("dune", "1_130");
+                    put("han", "1_11");
+                    put("artoo", "2_14");
+                    put("speeder", "1_149");
+                    put("crawler", "1_150");
+                    put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
+                    put("vader", "1_168");
+                    put("saber", "1_324");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -43,7 +50,7 @@ public class Card_1230_090_Tests {
     }
 
     @Test
-    public void StatsIconsAndKeywordsAreCorrect() {
+    public void LetsKeepALittleOptimismHereStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("optimism").getBlueprint();
         assertEquals("Let's Keep A Little Optimism Here", card.getTitle());
@@ -68,12 +75,111 @@ public class Card_1230_090_Tests {
     }
 
     @Test
-    public void Gameplay() {
+    public void LetsKeepALittleOptimismHereDeploysOnYourNonDroidPresentAtABattlegroundSite() {
         var scn = GetScenario();
-        var card = scn.GetLSCard("optimism");
+        var optimism = scn.GetLSCard("optimism");
+        var han = scn.GetLSCard("han");
+        var rebel = scn.GetLSCard("rebel");
+        var crawler = scn.GetLSCard("crawler");
         scn.StartGame();
-        scn.MoveCardsToLSHand(card);
-        assertEquals("Let's Keep A Little Optimism Here", card.getTitle());
-        assertTrue(card.getBlueprint().hasVirtualSuffix());
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), han, scn.GetLSCard("artoo"), crawler);
+        scn.BoardAsPassenger(crawler, rebel);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.MoveCardsToLSHand(optimism);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(optimism);
+        assertTrue(scn.LSHasCardChoiceAvailable(han));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("artoo")));
+        assertFalse(scn.LSHasCardChoiceAvailable(rebel));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSCard("vader")));
+        scn.LSChooseCard(han);
+        scn.LSChooseCard(scn.GetDSCard("vader"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(han, optimism));
+    }
+
+    /** Deployed on Han at Marketplace, targeting Vader (with his lightsaber) at Chasm Walkway. */
+    private void deployed(VirtualTableScenario scn, boolean hanInLandspeeder) {
+        var optimism = scn.GetLSCard("optimism");
+        var han = scn.GetLSCard("han");
+        var speeder = scn.GetLSCard("speeder");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("dune"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), speeder);
+        if (hanInLandspeeder) {
+            scn.BoardAsPilot(speeder, han);
+        } else {
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), han);
+        }
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.MoveCardsToLSHand(optimism);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(optimism);
+        scn.LSChooseCard(han);
+        scn.LSChooseCard(scn.GetDSCard("vader"));
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereTheCharacterMayNotMove() {
+        var scn = GetScenario();
+        deployed(scn, false);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.EnsureLSForcePile(2);
+        assertFalse(scn.LSMoveAvailable(scn.GetLSCard("han")));
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereTheCharacterMayNotBeCarriedAway() {
+        var scn = GetScenario();
+        deployed(scn, true);
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("speeder"), "Move"));
+    }
+
+    private int forceDrainedByVader(VirtualTableScenario scn, boolean withEffect) {
+        var walkway = scn.GetLSStartingLocation();
+        if (withEffect) {
+            deployed(scn, false);
+        } else {
+            scn.StartGame();
+            scn.MoveCardsToLocation(walkway, scn.GetDSCard("vader"));
+            scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        }
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int lost = scn.GetLSLostPileCount();
+        scn.DSForceDrainAt(walkway);
+        scn.PassAllResponses();
+        while (scn.DSDecisionAvailable("ptional") || scn.LSDecisionAvailable("ptional")) {
+            scn.PassAllResponses();
+        }
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        return scn.GetLSLostPileCount() - lost;
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereYouLoseNoMoreThanOneForceToForceDrainsAtTargetsLocation() {
+        var scn = GetScenario();
+        assertEquals(1, forceDrainedByVader(scn, true));
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereTheFullForceDrainAppliesWithoutIt() {
+        var scn = GetScenario();
+        assertEquals(2, forceDrainedByVader(scn, false));
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereIsCanceledWhenReachedByTarget() {
+        var scn = GetScenario();
+        deployed(scn, false);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"));
+        scn.DSPass();
+        scn.LSPass();
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("optimism")));
     }
 }

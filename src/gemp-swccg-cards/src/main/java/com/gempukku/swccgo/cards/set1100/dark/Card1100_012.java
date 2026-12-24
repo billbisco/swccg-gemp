@@ -34,7 +34,7 @@ import java.util.List;
  */
 public class Card1100_012 extends AbstractDefensiveShield {
     public Card1100_012() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Do_They_Have_A_Code_Clearance, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Do_They_Have_A_Code_Clearance, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Imperial officers are always on the lookout for Rebel espionage.");
         setGameText("Plays on table. If opponent just retrieved Force using an Interrupt or Utinni Effect, you may place that card here. Opponent's Force retrieval is reduced by X, where X = number of cards here.");

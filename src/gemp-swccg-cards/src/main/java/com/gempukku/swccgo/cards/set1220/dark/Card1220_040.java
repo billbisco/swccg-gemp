@@ -16,7 +16,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ShowCardOnScreenEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromHandEffect;
@@ -46,7 +45,13 @@ public class Card1220_040 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new NotUniqueModifier(self, Filters.and(Filters.Imperial, Filters.pilot)));
+        modifiers.add(new NotUniqueModifier(self, Filters.and(Filters.Imperial, Filters.pilot, new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                // only the printed restriction (•••) is lifted; unique (•) pilots stay unique
+                return physicalCard.getBlueprint().getUniqueness() == Uniqueness.RESTRICTED_3;
+            }
+        })));
         return modifiers;
     }
 

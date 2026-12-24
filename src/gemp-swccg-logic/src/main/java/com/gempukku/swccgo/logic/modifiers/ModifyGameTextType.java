@@ -162,6 +162,9 @@ public enum ModifyGameTextType {
     JEDI_TEST_2__MAY_DEPLOY_ON_JEDI_AS_IF_COMPLETED_APPLIES_ONLY_AT_THAT_SITE("May deploy on any Jedi (as if completed), but applies only at that site"),
     OCCUPY_IN_GAME_TEXT_IS_CONTROL("'Occupy' in game text is treated as 'control'"),
     LEGACY__ROYAL_ESCORT_V__EMPEROR_MAY_BE_TREATED_AS_SIDIOUS("'Emperor' may be treated as 'Sidious'"),
+    LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE("Affects Force drains only at his site"),
+    LEGACY__TAWSS_KHAA_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HER_SITE("Affects Force drains only at her site"),
+    LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1("Each '2' treated as '1'"),
     ;
 
 
