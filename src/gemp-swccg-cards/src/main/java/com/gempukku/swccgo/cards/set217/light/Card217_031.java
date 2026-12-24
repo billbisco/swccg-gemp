@@ -59,11 +59,13 @@ public class Card217_031 extends AbstractAlien {
             }
         };
 
+        // In a battle with more than two players: also the cards of who fights beside you
+        final Filter yourSide = Filters.or(Filters.your(self), Filters.and(Filters.participatingInBattle, Filters.not(Filters.opponents(self))));
         Condition opponentHasMoreCharactersThanYouCondition = new Condition() {
             @Override
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                 return (Filters.countActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.here(self)))
-                        > Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.character, Filters.here(self))));
+                        > Filters.countActive(game, self, Filters.and(yourSide, Filters.character, Filters.here(self))));
             }
         };
 

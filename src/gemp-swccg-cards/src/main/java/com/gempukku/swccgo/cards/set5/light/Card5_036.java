@@ -147,7 +147,9 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
         return captives.stream().filter(card -> {
             var location = card.getCardAttachedToAtLocation().getAtLocation();
             var player = card.getOwner();
+            // The battle is against the player who holds the captive
             return !GameConditions.hasParticipatedInBattleThisTurn(game, card) &&
+                    card.getEscort().getOwner().equals(game.getOpponent(player)) &&
                     (
                         GameConditions.canInitiateBattleAtLocation(player, game, location, false, true, true)
                         || GameConditions.canInitiateBattleAtLocation(player, game, location, true, true, true)
