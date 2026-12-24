@@ -48,9 +48,9 @@ public class Card1_270 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        Filter rebelOpponents = Filters.and(Filters.opponents(self), Filters.Rebel_starfighter, Filters.presentAt(Filters.system_or_sector), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
-        Filter independentOrRepublicOpponents = Filters.and(Filters.opponents(self), CardSubtype.STARFIGHTER, Filters.or(Icon.INDEPENDENT, Icon.REPUBLIC), Filters.presentAt(Filters.system_or_sector), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
-        Filter yourTIEBase = Filters.and(Filters.your(self), CardSubtype.STARFIGHTER, Filters.piloted, Filters.TIE_ln);
+        Filter rebelOpponents = Filters.and(Filters.opponents(self), Filters.Rebel_starfighter, Filters.presentAt(getLocationFilter()), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
+        Filter independentOrRepublicOpponents = Filters.and(Filters.opponents(self), CardSubtype.STARFIGHTER, Filters.or(Icon.INDEPENDENT, Icon.REPUBLIC), Filters.presentAt(getLocationFilter()), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
+        Filter yourTIEBase = Filters.and(Filters.your(self), CardSubtype.STARFIGHTER, getYourStarfighterFilter());
         final Filter yourStarfighterFilter = Filters.or(
                 Filters.and(yourTIEBase, Filters.presentWith(self, rebelOpponents)),
                 Filters.and(yourTIEBase, Filters.hasGameTextModification(ModifyGameTextType.LEGACY__TALLON_ROLL__REBEL_MAY_BE_INDEPENDENT_OR_REPUBLIC), Filters.presentWith(self, independentOrRepublicOpponents)));
@@ -196,5 +196,14 @@ public class Card1_270 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getLocationFilter() {
+        return Filters.system_or_sector;
+    }
+
+    protected Filter getYourStarfighterFilter() {
+        return Filters.and(Filters.piloted, Filters.TIE_ln);
     }
 }

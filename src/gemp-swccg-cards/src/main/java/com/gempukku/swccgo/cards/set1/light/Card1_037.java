@@ -69,7 +69,7 @@ public class Card1_037 extends AbstractLocationDevice {
         // Check condition(s)
         if (TriggerConditions.forceActivated(game, effectResult, playerId)
                 && GameConditions.canUseDevice(game, self, self)
-                && GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId)
+                && mayDrawForceActivatedNow(game, playerId)
                 && (GameConditions.forceActivatedThisPhase(game, playerId) == 1
                     || (GameConditions.forceActivatedThisPhase(game, playerId) == 2)
                     && GameConditions.canSpot(game, self, Filters.Vaporator))) {
@@ -88,5 +88,10 @@ public class Card1_037 extends AbstractLocationDevice {
             }
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected boolean mayDrawForceActivatedNow(SwccgGame game, String playerId) {
+        return GameConditions.isPhaseForPlayer(game, Phase.ACTIVATE, playerId);
     }
 }

@@ -62,7 +62,7 @@ public class Card1_271 extends AbstractLostInterrupt {
             final Filter darkSideFilter = game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.DARK);
             // Another participant is only ever granted for an epic duel
             Filter lightSideFilter = Filters.and(Filters.ObiWan, game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.LIGHT));
-            Filter lightSideToTargetFilter = Filters.and(lightSideFilter, Filters.presentAt(Filters.site), Filters.presentWith(self, darkSideFilter));
+            Filter lightSideToTargetFilter = Filters.and(lightSideFilter, getTogetherAtSiteFilter(self, darkSideFilter));
             if (GameConditions.canTarget(game, self, TargetingReason.TO_BE_DUELED, lightSideToTargetFilter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -72,7 +72,7 @@ public class Card1_271 extends AbstractLostInterrupt {
                             @Override
                             protected void cardTargeted(final int targetGroupId1, final PhysicalCard targetedCard1) {
                                 action.appendTargeting(
-                                        new TargetCardOnTableEffect(action, playerId, "Choose Dark Side character", Filters.and(darkSideFilter, Filters.presentWith(targetedCard1))) {
+                                        new TargetCardOnTableEffect(action, playerId, "Choose Dark Side character", Filters.and(darkSideFilter, getTogetherWithFilter(targetedCard1))) {
                                             @Override
                                             protected void cardTargeted(final int targetGroupId2, PhysicalCard targetedCard2) {
                                                 action.addAnimationGroup(targetedCard1, targetedCard2);
@@ -168,5 +168,14 @@ public class Card1_271 extends AbstractLostInterrupt {
             }
         }
         return actions;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getTogetherAtSiteFilter(PhysicalCard self, Filter otherFilter) {
+        return Filters.and(Filters.presentAt(Filters.site), Filters.presentWith(self, otherFilter));
+    }
+
+    protected Filter getTogetherWithFilter(PhysicalCard other) {
+        return Filters.presentWith(other);
     }
 }
