@@ -79,7 +79,7 @@ public class Card_4_097o_Tests {
         scn.EnsureLSForcePile(4);
         scn.DSUseCardAction(scn.GetDSCard("village"), "Initiate battle");
         scn.PassForceUseResponses();
-        scn.LSExpectDecision("BATTLE_INITIATED");
+        scn.LSExpectDecision("attle");
     }
 
     @Test

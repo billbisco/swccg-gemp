@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -1445,19 +1446,19 @@ public class Card_1_188_Tests {
         var juri = scn.GetDSCard("juri");
         var lando = scn.GetLSCard("lando");
         var cantina = scn.GetLSCard("cantina");
-        var jungle = scn.GetLSCard("jungle");
+        var farm = scn.GetLSCard("farm");
         var presence = scn.GetDSFiller(1);
 
         scn.StartGame();
         scn.MoveLocationToTable(cantina);
-        scn.MoveLocationToTable(jungle);
-        scn.MoveCardsToLocation(jungle, lando, presence);
+        scn.MoveLocationToTable(farm);
+        scn.MoveCardsToLocation(farm, lando, presence);
         scn.AttachCardsTo(lando, juri);
         scn.MoveCardsToDSHand(mouse);
 
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(mouse);
-        scn.DSChooseCard(jungle);
+        scn.DSChooseCard(farm);
         scn.PassAllResponses();
 
         scn.SkipToPhase(Phase.CONTROL);
@@ -1465,10 +1466,11 @@ public class Card_1_188_Tests {
         assertTrue(scn.IsAttachedTo(mouse, juri));
         assertEquals(lando, MouseDroidUtinniCarry.getEffectSubjectHost(scn.gameState(), juri));
 
-        // Mouse stays at jungle; alien alone moves to Cantina (not driving) -> Juri cancels.
-        scn.MoveCardsToLocation(cantina, lando);
-        scn.SkipToPhase(Phase.DEPLOY);
+        // Mouse stays at the farm; the alien alone walks to the Cantina (not driving) -> Juri cancels.
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(lando, cantina);
         scn.PassAllResponses();
+        assertAtLocation(cantina, lando);
         assertInZone(Zone.LOST_PILE, juri);
     }
 
