@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,7 +35,7 @@ import java.util.regex.Pattern;
  * How big games go with bots of one strength: when players go out, what they lose Force to, who wins
  * (docs/multiplayer-study/balance.md). Does nothing without balance.modes. Settings: balance.modes (such as ffa3,2v2),
  * balance.games (first-last of each mode), balance.pass, balance.decks (a pattern for deck names), balance.csv (gets one
- * line for each player of each game).
+ * line for each player of each game; the file with .losses at the end gets one for each Force lost).
  */
 public class SeatsBalanceTests {
     private static final Pattern LOSES = Pattern.compile("^(\\S+(?: \\d+)?) loses a Force\\b.* from (Hand|Reserve Deck|Force Pile|Used Pile|[A-Z][a-z ]+)", Pattern.CASE_INSENSITIVE);
@@ -52,8 +53,20 @@ public class SeatsBalanceTests {
 
     private static final class Measure implements MultiSeatBotRunner.Watcher {
         final Map<String, Seat> seats = new LinkedHashMap<>();
+        /** One line for each Force lost: round, who (seat), life before, from the hand, cause, by whom (seats) or which card. */
+        final List<String> losses = new ArrayList<>();
+        BattleState lastBattle;
+        int battles;
         DefaultSwccgGame game;
         int round;
+
+        private String place(String player) {
+            return String.valueOf(new ArrayList<>(seats.keySet()).indexOf(player));
+        }
+
+        private void note(String loser, boolean fromHand, String cause, String by) {
+            losses.add(String.join(",", String.valueOf(round), place(loser), String.valueOf(game.getGameState().getPlayerLifeForce(loser)), fromHand ? "1" : "0", cause, by.replace(',', ' ')));
+        }
 
         @Override
         public void start(DefaultSwccgGame started) {
@@ -80,14 +93,21 @@ public class SeatsBalanceTests {
                 Seat seat = seats.get(loses.group(1));
                 ForceLossState loss = state.getTopForceLossState();
                 BattleState battle = state.getBattleState();
+                boolean fromHand = loses.group(2).equalsIgnoreCase("Hand");
+                if (battle != null && battle != lastBattle) {
+                    lastBattle = battle;
+                    battles++;
+                }
                 boolean drained = loss != null && loss.getLoseForceEffect().isForceDrain();
                 if (drained) {
                     seat.drain++;
                     seat.drainInRound++;
+                    note(loses.group(1), fromHand, "drain", state.getForceDrainState() == null ? "?" : place(state.getForceDrainState().getPlayerId()));
                     seat.attackersInRound.add(state.getForceDrainState() == null ? "?" : state.getForceDrainState().getPlayerId());
                 } else if (loss == null && battle != null && battle.isReachedDamageSegment()) {
                     seat.battle++;
                     seat.battleInRound++;
+                    note(loses.group(1), fromHand, "battle", battles + " by " + (battle.getSides() == null ? 1 : battle.getSides().enemiesOf(loses.group(1)).size()) + (loses.group(1).equals(battle.getPlayerInitiatedBattle()) ? " own" : ""));
                     if (battle.getSides() != null)
                         seat.attackersInRound.addAll(battle.getSides().enemiesOf(loses.group(1)));
                 } else {
@@ -95,9 +115,10 @@ public class SeatsBalanceTests {
                     // Which cards, for the list at the end
                     com.gempukku.swccgo.game.PhysicalCard source = loss == null || loss.getLoseForceEffect().getAction() == null ? null
                             : loss.getLoseForceEffect().getAction().getActionSource() != null ? loss.getLoseForceEffect().getAction().getActionSource() : loss.getLoseForceEffect().getAction().getActionAttachedToCard();
+                    note(loses.group(1), fromHand, "card", source == null ? "no card" : source.getTitle() + (loses.group(1).equals(source.getOwner()) ? " (own)" : ""));
                     CARDS.merge(source == null ? "no card" : source.getTitle() + (loses.group(1).equals(source.getOwner()) ? " (own)" : ""), 1, Integer::sum);
                 }
-                if (loses.group(2).equalsIgnoreCase("Hand"))
+                if (fromHand)
                     seat.fromHand++;
                 seat.lostInRound++;
                 seat.worstRound = Math.max(seat.worstRound, seat.lostInRound);
@@ -212,6 +233,12 @@ public class SeatsBalanceTests {
                     String.valueOf(seat.drainInRound), String.valueOf(seat.battleInRound), String.valueOf(seat.attackersInRound.size()), (seat.drewLast ? "drew their last card: " : "") + seat.out.replace(',', ' '),
                     deal.decks().get(place).getDeckName().replace(',', ' '), String.valueOf(deal.decks().get(place).getCards().size())));
             place++;
+        }
+        // Next to the table: every single loss
+        Path lossesFile = Paths.get(System.getProperty("balance.csv", "target/balance.csv") + ".losses");
+        try (PrintWriter lossesOut = new PrintWriter(Files.newBufferedWriter(lossesFile, StandardOpenOption.CREATE, StandardOpenOption.APPEND))) {
+            for (String loss : measure.losses)
+                lossesOut.println(mode + "," + deal.seed() + "," + loss);
         }
     }
 }
