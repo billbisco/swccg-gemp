@@ -18,7 +18,7 @@ import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedBySpecificWeaponsModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByPermanentWeaponsModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.LinkedList;
@@ -35,8 +35,8 @@ public class Card1117_006 extends AbstractRepublic {
     public Card1117_006() {
         super(Side.LIGHT, 1, 6, 6, 6, 7, "Fallen Jedi", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("With only a few Jedi remaining in the galaxy, each confrontation between them has far reaching consequences.");
-        setGameText("Matching weapon is Elegant Lightsaber, and, if Sai'torr Kal Fas on table, may lose 2 Force to deploy it on her from Reserve Deck; reshuffle. While with Galen or a [Virtual Set 16] Effect, adds one battle destiny. Immune to lightsaber weapons and attrition < 5.");
+        setLore("With only a few Jedi remaing in the galaxy, each confrontation between them has far reaching consequences. Female.");
+        setGameText("Matching weapon is Elegant Lightsaber, and, if Sai'torr Kal Fas on table, may lose 2 Force to deploy it on her from Reserve Deck; reshuffle. While with Galen or a [Virtual Set 16] Effect, adds one battle destiny. Immune to [Permanent Weapon] weapons and attrition < 5.");
         addIcons(Icon.CLOUD_CITY);
         addIcon(Icon.WARRIOR, 2);
         addKeywords(Keyword.FEMALE);
@@ -52,7 +52,7 @@ public class Card1117_006 extends AbstractRepublic {
                 return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_16;
             }
         }))), 1));
-        modifiers.add(new MayNotBeTargetedBySpecificWeaponsModifier(self, self, Filters.lightsaber));
+        modifiers.add(new MayNotBeTargetedByPermanentWeaponsModifier(self));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 5));
         return modifiers;
     }

@@ -51,7 +51,7 @@ public class Card1230_042 extends AbstractImmediateEffect {
             if (drawn != null) {
                 PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, Filters.any, null);
                 if (action != null) {
-                    action.appendEffect(
+                    action.appendAfterEffect(
                             new StackCardFromVoidEffect(action, drawn, self));
                     return Collections.singletonList(action);
                 }

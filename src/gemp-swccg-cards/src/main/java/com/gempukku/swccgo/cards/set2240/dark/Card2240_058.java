@@ -4,9 +4,9 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.set601.dark.Card601_087;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.LegacyVersion;
-import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.SpotOverride;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -53,7 +53,7 @@ public class Card2240_058 extends Card601_087 {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.or(Filters.Galen, Filters.Vader), Filters.at(Filters.battleground_site)))
-                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.at(Filters.battleground_site)))) {
+                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.unique, Filters.character, Filters.abilityMoreThan(3), Filters.presentAt(Filters.battleground_site)))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
@@ -78,7 +78,7 @@ public class Card2240_058 extends Card601_087 {
      * lose Force once (a character that leaves table is no longer hit). A character hit outside battle is also lost by rule
      * in response to the same hit; if that resolves first, opponent loses 2 Force right away (Bill, 2026-11-07).
      */
-    static RequiredGameTextTriggerAction getHitCharacterLeavesTableTrigger(SwccgGame game, EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
+    public static RequiredGameTextTriggerAction getHitCharacterLeavesTableTrigger(SwccgGame game, EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
         if (!TriggerConditions.justHitByEvenIfLeftTable(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER)))
             return null;
         PhysicalCard justHitCard = ((HitResult) effectResult).getCardHit();
@@ -104,19 +104,20 @@ public class Card2240_058 extends Card601_087 {
                     action.appendEffect(new LoseForceTargetingCardEffect(action, game.getOpponent(objective.getOwner()), 2, hitCharacter));
                     return;
                 }
-                final boolean[] done = {false};
+                final EffectResult[] leftTableOn = {null};
                 action.appendEffect(new AddUntilEndOfGameActionProxyEffect(action, new AbstractActionProxy() {
                     @Override
                     public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
                         List<TriggerAction> actions1 = new LinkedList<TriggerAction>();
-                        if (done[0])
+                        // Offered again for the same result: another required response (e.g. the flip) may be resolved first.
+                        if (leftTableOn[0] != null && leftTableOn[0] != effectResult)
                             return actions1;
 
                         PhysicalCard objective = game.findCardByPermanentId(permCardIdSelf);
                         PhysicalCard hitCharacter = game.findCardByPermanentId(permCardIdHitCharacter);
 
                         if (TriggerConditions.leavesTable(game, effectResult, Filters.samePermanentCardId(hitCharacter))) {
-                            done[0] = true;
+                            leftTableOn[0] = effectResult;
                             if (objective == null || !Filters.onTable.accepts(game, objective))
                                 return actions1;
                             RequiredGameTextTriggerAction action1 = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.LEGACY__HUNT_DOWN_V__HIT_CHARACTER_LEAVES_TABLE_LOSE_2_FORCE);

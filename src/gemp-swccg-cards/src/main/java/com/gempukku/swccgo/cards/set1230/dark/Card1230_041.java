@@ -61,12 +61,12 @@ public class Card1230_041 extends AbstractUsedInterrupt {
                 && GameConditions.canTarget(game, self, alien)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Cancel opponent's alien game text");
-            action.appendCost(new UseForceEffect(action, playerId, 2));
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose alien", alien) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                             action.addAnimationGroup(targetedCard);
+                            action.appendCost(new UseForceEffect(action, playerId, 2));
                             action.allowResponses("Cancel " + GameUtils.getCardLink(targetedCard) + "'s game text",
                                     new RespondablePlayCardEffect(action) {
                                         @Override

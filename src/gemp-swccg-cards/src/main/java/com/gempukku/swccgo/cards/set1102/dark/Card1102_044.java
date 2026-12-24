@@ -87,6 +87,7 @@ public class Card1102_044 extends AbstractUtinniEffect {
             final String playerId = self.getOwner();
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
+            action.setPerformingPlayer(playerId);
             action.setText("Relocate to " + GameUtils.getCardLink(target));
             action.setActionMsg("Place " + GameUtils.getCardLink(self) + " on " + GameUtils.getCardLink(target) + " and steal " + GameUtils.getCardLink(host));
             action.appendUsage(

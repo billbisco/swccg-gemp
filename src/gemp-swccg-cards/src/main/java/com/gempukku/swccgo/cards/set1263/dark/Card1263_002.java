@@ -68,7 +68,7 @@ public class Card1263_002 extends AbstractAlien {
                             state.addCardToSpecificPositionInZone(handCard, Zone.LOST_PILE, playerId, position);
                             state.removeCardFromZone(lostCard);
                             state.addCardToZone(lostCard, Zone.HAND, playerId);
-                            game.getActionsEnvironment().emitEffectResult(new ExchangedCardsInCardPileResult(action));
+                            game.getActionsEnvironment().emitEffectResult(new ExchangedCardsInCardPileResult(action, List.of(handCard)));
                         }
                     });
                 }

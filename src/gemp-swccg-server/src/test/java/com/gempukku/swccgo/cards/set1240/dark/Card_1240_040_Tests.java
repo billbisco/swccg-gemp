@@ -12,6 +12,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
@@ -61,8 +62,12 @@ public class Card_1240_040_Tests {
         assertEquals(Side.DARK, card.getSide());
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardCategory.EPIC_EVENT, card.getCardCategory());
-        assertTrue(card.hasIcon(Icon.TATOOINE));
-        assertTrue(card.hasIcon(Icon.LEGACY_BLOCK_4));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.EPIC_EVENT);
+            add(Icon.TATOOINE);
+            add(Icon.LEGACY_BLOCK_4);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
         assertEquals(ExpansionSet.VIRTUAL_BLOCK_4, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
@@ -123,16 +128,11 @@ public class Card_1240_040_Tests {
 
         scn.SkipToPhase(Phase.BATTLE);
         scn.EnsureDSForcePile(2);
-        scn.DSInitiateBattle(site);
-        for (int i = 0; i < 6 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass(); else scn.DSPass();
-        }
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         assertTrue(scn.DSCardActionAvailable(trace, "'Throw' Galen's Lightsaber"));
         scn.PrepareDSDestiny(3);
         scn.DSUseCardAction(trace, "'Throw' Galen's Lightsaber");
-        for (int i = 0; i < 20 && !scn.DSHasCardChoiceAvailable(rebel1); i++) {
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass(); else scn.DSPass();
-        }
+        scn.PassAllResponses();
         assertEquals(Zone.USED_PILE, saber.getZone());
         assertTrue(scn.DSHasCardChoiceAvailable(rebel1));
         assertFalse(scn.DSHasCardChoiceAvailable(luke)); // ability 4

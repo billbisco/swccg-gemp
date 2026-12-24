@@ -36,17 +36,21 @@ public class Card1115_031 extends AbstractCharacterDevice {
         setVirtualSuffix(true);
         setLore("Survival gear, food and tools are stored in small compartments. Made from bantha hide. Used by Luke and other Tatooine inhabitants.");
         setGameText("Deploy on Han or a Lars. Character cannot be targeted by [Permanent Weapon] weapons or be captured. If just lost, place this device in Used Pile. Force loss from ...Or Be Destroyed must come from Reserve Deck (if possible) and may not be reduced below 2.");
-        
+    }
+
+    private Filter hanOrALars(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.character,
+                Filters.or(Filters.Han, Filters.Owen, Filters.Beru, Filters.titleContains("Lars")));
     }
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Owen, Filters.Beru));
+        return hanOrALars(self);
     }
 
     @Override
     protected Filter getGameTextValidToUseDeviceFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Owen, Filters.Beru));
+        return hanOrALars(self);
     }
 
     @Override

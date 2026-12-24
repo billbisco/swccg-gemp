@@ -121,13 +121,30 @@ public class Card_1240_096_Tests {
 
         scn.StartGame();
         scn.MoveLocationToTable(iceplains);
-        scn.MoveCardsToLocation(iceplains, wampa);
         scn.MoveCardsToLSHand(shoo);
         scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(iceplains, wampa, scn.GetLSFiller(1));
         assertFalse(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
 
         scn.SkipToPhase(Phase.MOVE);
         assertTrue(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
+    }
+
+    @Test
+    public void ShooShooVCannotInitiateAttackWithoutYourCardsPresentWithTheCreature() {
+        var scn = GetScenario();
+        var shoo = scn.GetLSCard("shoo");
+        var wampa = scn.GetDSCard("wampa");
+        var iceplains = scn.GetDSCard("iceplains");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(iceplains);
+        scn.MoveCardsToLocation(iceplains, wampa);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSFiller(1));
+        scn.MoveCardsToLSHand(shoo);
+        scn.SkipToLSTurn(Phase.MOVE);
+
+        assertFalse(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
     }
 
     private VirtualTableScenario GetReegeskScenario() {
