@@ -17,8 +17,24 @@ var BigGames = {
         "These games are not recorded and do not count for statistics."
     ],
 
-    /** The options of a table (GameOptions): what each choice means while playing. */
+    /** The options of a table (GameOptions), as they are grouped on the form of a new table. teams: only with teams. */
+    OPTIONS: {
+        partnersJoinAttack: {group: "Battles", label: "Teammates may join an attack", teams: true},
+        battlePayments: {group: "Battles", label: "Who pays for a battle first"},
+        teamForceDrains: {group: "Force", label: "Force drains by a team", teams: true},
+        teamNoDuplicates: {group: "Cards", label: "No duplicates in a team", teams: true},
+        trueOutOfPlay: {group: "Cards", label: "Cards out of play"},
+        insertCards: {group: "Cards", label: "Insert cards"},
+        podraces: {group: "Cards", label: "Podraces"},
+        podraceLosers: {group: "Cards", label: "Podrace losers"}
+    },
+
+    /** What each choice means while playing. The first choice is the usual one. */
     RULES: {
+        partnersJoinAttack: {
+            "false": "Attacks: teammates of the attacker stay out of the battle.",
+            "true": "Attacks: teammates with cards there are asked whether they join."
+        },
         battlePayments: {
             mostPaid: "Attrition and battle damage: whoever of the side paid most so far in the battle chooses first and may pass.",
             lastPayer: "Attrition and battle damage: whoever of the side paid last chooses first and may pass.",
@@ -28,24 +44,43 @@ var BigGames = {
             once: "Force drains: a team can drain the same player once a round from one location.",
             noLimit: "Force drains: every teammate may drain the same player from one location."
         },
-        partnersJoinAttack: {
-            "true": "Attacks: teammates with cards there are asked whether they join.",
-            "false": "Attacks: teammates of the attacker stay out of the battle."
+        teamNoDuplicates: {
+            "false": "Decks: teammates may have the same cards.",
+            "true": "Decks: teammates may not share a unique card or an Objective."
         },
         trueOutOfPlay: {
             owner: "Cards out of play: only their owner cannot play them again.",
             everyone: "Cards out of play: nobody can play them again. Copies already on the table stay."
+        },
+        insertCards: {
+            one: "Insert cards: opponents can put only one of the same name in a Reserve Deck.",
+            eachPlayer: "Insert cards: each opponent can put one of the same name in a Reserve Deck."
+        },
+        podraces: {
+            perGame: "Podraces: one in the whole game.",
+            perPlayer: "Podraces: one for each player who has the card, one at a time.",
+            unlimited: "Podraces: as many as you like, one at a time."
+        },
+        podraceLosers: {
+            one: "Podrace: the player with the lowest total loses, never a teammate of the winner.",
+            everybody: "Podrace: everybody who is not on the winner's team loses."
         }
     },
 
-    /** "battlePayments:mostPaid,trueOutOfPlay:owner" as sentences; what this page does not know is left out. */
-    rulesOf: function (sent) {
+    /**
+     * "battlePayments:mostPaid,trueOutOfPlay:owner" as sentences; what this page does not know is left out.
+     * @param onlyChanged only the rules that are not the usual ones
+     */
+    rulesOf: function (sent, onlyChanged) {
         var lines = [];
         (sent || "").split(",").forEach(function (rule) {
-            var at = rule.indexOf(":"), choices = BigGames.RULES[rule.slice(0, at)];
-            if (choices && choices[rule.slice(at + 1)])
-                lines.push(choices[rule.slice(at + 1)]);
+            var at = rule.indexOf(":"), choices = BigGames.RULES[rule.slice(0, at)], choice = rule.slice(at + 1);
+            if (choices && choices[choice] && !(onlyChanged && choice === Object.keys(choices)[0]))
+                lines.push(choices[choice]);
         });
         return lines;
     }
 };
+
+if (typeof module !== "undefined" && module.exports)
+    module.exports = BigGames;

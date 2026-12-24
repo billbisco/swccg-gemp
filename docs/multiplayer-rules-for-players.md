@@ -58,7 +58,7 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 **18. Cancelling, taking back, more time.** All players still in the game have to agree. *Could:* (a) a majority is enough. *Why:* nobody loses a turn against their will.
 
 ## Special cards
-**19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** Everybody may race, with one race destiny a round. The winner needs more than 24 and more than every opponent. The loser is the opponent with the lowest total, also one who did not race. *Could:* (a) every other racer loses. *Why:* the card names one winner and one loser.
+**19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** There is one Podrace in the whole game, and any player may start it. Everybody may draw one race destiny a round: in the owner's control phase (Dark card), or in the control phase of the next opponent after the owner (Light card). The winner needs more than 24 and more than every opponent. The opponent with the lowest total loses, also one who did not race; if several are lowest, the winner chooses. Your teammates never lose to you. *Table options:* everybody who is not on the winner's team loses; one Podrace for each player with the card; no limit.
 
 **20. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means you pay and choose one other player who pays too; a teammate is allowed. Only players who have enough Force can be chosen. *Decided by Bill.*
 

@@ -333,4 +333,11 @@ public class MultiSeatAiTests {
         _destiny.put("Ann", 5f);
         assertEquals("0", bot.decide("me", destiny("Ann"), _state));
     }
+
+    @Test
+    public void choosesWhoLosesAPodrace() {
+        //test14: the winner of a Podrace picks the one with the least Life Force among the last
+        _lifeForce.put("Cal", 9);
+        assertEquals("1", bot().decide("me", who("You won the Podrace. Choose which player loses it", "Ann", "Cal"), _state));
+    }
 }

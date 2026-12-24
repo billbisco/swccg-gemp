@@ -81,13 +81,12 @@ public final class GameSetup {
                 values.put(option.getId(), normalized);
             }
         }
-        SeatPlan.Mode seats = SeatPlan.Mode.of(values.get(GameOptions.PLAYERS));
-        for (String onlyForTeams : new String[]{GameOptions.TEAM_NO_DUPLICATES, GameOptions.TEAM_FORCE_DRAINS, GameOptions.PARTNERS_JOIN_ATTACK})
-            if (values.containsKey(onlyForTeams) && (seats == null || !seats.isTeams()))
-                throw new IllegalArgumentException("\"" + GameOptions.get(onlyForTeams).getLabel() + "\" is only for games with teams");
-        for (String onlyForMore : new String[]{GameOptions.BATTLE_PAYMENTS, GameOptions.TRUE_OUT_OF_PLAY})
-            if (values.containsKey(onlyForMore) && (seats == null || seats.getSeats() <= 2))
-                throw new IllegalArgumentException("\"" + GameOptions.get(onlyForMore).getLabel() + "\" is only for more than two players");
+        SeatPlan.Mode seats = SeatPlan.Mode.of(values.getOrDefault(GameOptions.PLAYERS, SeatPlan.Mode.ONE_ON_ONE.getId()));
+        for (String id : values.keySet()) {
+            String whyNot = GameOptions.whyNotWith(seats, id);
+            if (whyNot != null)
+                throw new IllegalArgumentException("\"" + GameOptions.get(id).getLabel() + "\" " + whyNot);
+        }
         return new GameSetup(format.getBaseCode(), MODE_1V1, values);
     }
 

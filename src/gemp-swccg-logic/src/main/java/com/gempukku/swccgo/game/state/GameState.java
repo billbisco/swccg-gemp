@@ -76,6 +76,9 @@ public class GameState implements Snapshotable<GameState> {
     private boolean _podraceFinishing;
     private String _podraceWinner;
     private String _podraceLoser;
+    /** With more than two players: everybody who won or lost a Podrace so far. */
+    private Set<String> _podraceWinners = new HashSet<String>();
+    private Set<String> _podraceLosers = new HashSet<String>();
     private float _podraceWinnerRaceTotal;
     private float _podraceLoserRaceTotal;
 
@@ -404,6 +407,8 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._podraceFinishing = _podraceFinishing;
         snapshot._podraceWinner = _podraceWinner;
         snapshot._podraceLoser = _podraceLoser;
+        snapshot._podraceWinners.addAll(_podraceWinners);
+        snapshot._podraceLosers.addAll(_podraceLosers);
         snapshot._podraceWinnerRaceTotal = _podraceWinnerRaceTotal;
         snapshot._podraceLoserRaceTotal = _podraceLoserRaceTotal;
         snapshot._darkSidePlayer = _darkSidePlayer;
@@ -830,6 +835,13 @@ public class GameState implements Snapshotable<GameState> {
         }
         for (Map<String, List<PhysicalCard>> pile : Arrays.asList(_stacked, _hands, _reserveDecks, _forcePiles, _frozenPiles, _usedPiles, _unresolvedDestinyDraws, _sabaccHands))
             cards.addAll(pile.get(playerId));
+        // Locations stay on table, with what others stacked on them (race destinies on the player's Podrace Arena)
+        cards.removeIf(card -> card.getStackedOn() != null && !playerId.equals(card.getOwner()) && card.getStackedOn().getBlueprint().getCardCategory() == CardCategory.LOCATION);
+        // Race destinies of the player are stacked on somebody's Podrace Arena
+        for (List<PhysicalCard> stacked : _stacked.values())
+            for (PhysicalCard card : stacked)
+                if (card.getRaceDestinyForPlayer() != null && playerId.equals(card.getOwner()) && !cards.contains(card))
+                    cards.add(card);
         // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
         for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
             for (PhysicalCard card : reserveDeck.getValue())
@@ -841,6 +853,7 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard card : cards)
                 addCardToTopOfZone(card, Zone.LOST_PILE, card.getOwner());
         }
+        endPodraceOf(playerId);
         _seatsInPlay.left(playerId);
         _playerOrder = _seatsInPlay.getPlayerOrder();
         // Lasting effects against the player who left go; what is left is built for the opponents who are still here
@@ -922,6 +935,24 @@ public class GameState implements Snapshotable<GameState> {
      */
     public boolean isFirstOnTheirSide(String playerId) {
         return _seatsInPlay == null || getPlayersOnSide(getSide(playerId)).indexOf(playerId) == 0;
+    }
+
+    /** The Podrace ends without a winner when the owner of its Boonta Eve Podrace leaves: the card that would finish it is gone. */
+    private void endPodraceOf(String playerId) {
+        if (_podraceInitiatedByCard == null || !playerId.equals(_podraceInitiatedByCard.getOwner()))
+            return;
+        List<PhysicalCard> raceDestinies = new ArrayList<PhysicalCard>();
+        for (List<PhysicalCard> stacked : _stacked.values())
+            for (PhysicalCard card : stacked)
+                if (card.getRaceDestinyForPlayer() != null)
+                    raceDestinies.add(card);
+        if (!raceDestinies.isEmpty()) {
+            removeCardsFromZone(raceDestinies);
+            for (PhysicalCard card : raceDestinies)
+                addCardToTopOfZone(card, Zone.USED_PILE, card.getOwner());
+        }
+        setPodraceFinished();
+        sendMessage("The Podrace ends without a winner");
     }
 
     /** With more than two players: whether this player lost and the others go on. */
@@ -1857,6 +1888,7 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceWinner(String winner) {
         _podraceWinner = winner;
+        _podraceWinners.add(winner);
     }
 
     /**
@@ -1873,6 +1905,7 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceLoser(String loser) {
         _podraceLoser = loser;
+        _podraceLosers.add(loser);
     }
 
     /**
@@ -1881,6 +1914,16 @@ public class GameState implements Snapshotable<GameState> {
      */
     public String getPodraceLoser() {
         return _podraceLoser;
+    }
+
+    /** Whether this player won a Podrace; in a game for two the last one that was finished. */
+    public boolean hasWonPodrace(String playerId) {
+        return _seatsInPlay == null ? playerId.equals(_podraceWinner) : _podraceWinners.contains(playerId);
+    }
+
+    /** Whether this player lost a Podrace. With more than two players not everybody who did not win has lost. */
+    public boolean hasLostPodrace(String playerId) {
+        return _seatsInPlay == null ? _podraceWinner != null && !playerId.equals(_podraceWinner) : _podraceLosers.contains(playerId);
     }
 
     /**

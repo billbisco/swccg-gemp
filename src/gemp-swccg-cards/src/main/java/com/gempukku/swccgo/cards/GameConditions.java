@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.cards.conditions.AllAbilityAtLocationProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityInBattleProvidedByCondition;
@@ -220,12 +221,51 @@ public class GameConditions {
         if (!gameTextActionId.isPerGame())
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
+        if (isPodraceWithNoLimit(game, gameTextActionId))
+            return true;
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(getGameLimitTitle(game, card, title, gameTextActionId), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * What a "once per game" action is counted under. With more than two players each owner's card counts by itself, but
+     * there is one Podrace for the whole table, unless the table has one for each player.
+     */
+    public static String getGameLimitTitle(SwccgGame game, PhysicalCard card, String title, GameTextActionId gameTextActionId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (seats != null && gameTextActionId == GameTextActionId.BOONTA_EVE_PODRACE__INITIATE_PODRACE && seats.getPodraces() != SeatsInPlay.Podraces.ONE_PER_PLAYER)
+            return title;
+        return game.getModifiersQuerying().getLimitTitle(card, title);
+    }
+
+    /** The table option "Unlimited Podracing". */
+    public static boolean isPodraceWithNoLimit(SwccgGame game, GameTextActionId gameTextActionId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        return seats != null && gameTextActionId == GameTextActionId.BOONTA_EVE_PODRACE__INITIATE_PODRACE && seats.getPodraces() == SeatsInPlay.Podraces.UNLIMITED;
+    }
+
+    /**
+     * With more than two players: whether the player may draw race destiny now. Everybody draws in the control phase of one
+     * player: the owner of the card, or the next opponent after them in turn order.
+     * @param ownersPhase true if the card says "your control phase", false for "opponent's control phase"
+     */
+    public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, boolean ownersPhase) {
+        List<String> opponents = game.getGameState().getOpponents(self.getOwner());
+        String whose = ownersPhase || opponents.isEmpty() ? self.getOwner() : opponents.get(0);
+        return isPhaseForPlayer(game, Phase.CONTROL, whose)
+                && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1;
+    }
+
+    /** With more than two players: "when you retrieve Force from Boonta Eve Podrace" is about the owner of the card that says it. */
+    public static boolean isPodraceForceTakenIntoHand(SwccgGame game, PhysicalCard self, String winner) {
+        for (PhysicalCard source : game.getModifiersQuerying().getGameTextModificationSources(game.getGameState(), self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND))
+            if (winner.equals(source.getOwner()))
+                return true;
+        return false;
     }
 
     /**
@@ -5637,7 +5677,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean hasWonPodrace(SwccgGame game, String playerId) {
-        return playerId.equals(game.getGameState().getPodraceWinner());
+        return game.getGameState().hasWonPodrace(playerId);
     }
 
     /**
