@@ -109,9 +109,7 @@ public class Card_1115_038_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(scn.GetDSCard("undercover"));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("arica")));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("garindan"))) {
-            scn.DSChooseCard(scn.GetDSCard("garindan"));
-        }
+        scn.DSChooseCard(scn.GetDSCard("garindan"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("garindan"), scn.GetDSCard("undercover")));
     }

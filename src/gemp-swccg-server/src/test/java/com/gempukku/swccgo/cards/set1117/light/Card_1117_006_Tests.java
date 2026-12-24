@@ -64,7 +64,7 @@ public class Card_1117_006_Tests {
         assertEquals(6, bp.getAbility(), scn.epsilon);
         assertEquals(6, bp.getDeployCost(), scn.epsilon);
         assertEquals(7, bp.getForfeit(), scn.epsilon);
-        assertEquals(2, bp.getIconCount(Icon.WARRIOR));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("fallen"), Icon.WARRIOR));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, bp.getExpansionSet());
         assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{
@@ -172,7 +172,8 @@ public class Card_1117_006_Tests {
         scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("vsaber"));
         scn.DSActivateForceCheat(4);
         scn.SkipToPhase(Phase.BATTLE);
-        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
         scn.DSUseCardAction(scn.GetDSCard("vsaber"), "Fire");
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("fallen")));
         scn.DSChooseCard(scn.GetLSCard("otherLeia"));

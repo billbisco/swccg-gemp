@@ -77,7 +77,7 @@ public class Card1116_031 extends AbstractUsedOrStartingInterrupt {
         // Choose target(s)
         action.appendTargeting(
                 new PlayoutDecisionEffect(action, playerId,
-                        new IntegerAwaitingDecision("Choose number of cards to draw in starting hand", 1, 12, 12) {
+                        new IntegerAwaitingDecision("Choose number of cards to draw in starting hand", 8, 12, 12) {
                             @Override
                             public void decisionMade(final int result) {
                                 // Allow response(s)

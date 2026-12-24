@@ -286,6 +286,7 @@ public class Card_1115_012_Tests {
         scn.LSActivateForceCheat(5);
         scn.SkipToLSTurn(Phase.DEPLOY);
         // Neither the other ability-4 or ability-1 characters nor the aliens the pair forbids
+        scn.MoveCardsToTopOfLSReserveDeck(leia, scn.GetLSCard("biggs"));
         scn.LSUseCardAction(objective, GET_CHARACTER);
         assertTrue(canSelect(scn, leia));
         assertTrue(canSelect(scn, scn.GetLSCard("biggs")));

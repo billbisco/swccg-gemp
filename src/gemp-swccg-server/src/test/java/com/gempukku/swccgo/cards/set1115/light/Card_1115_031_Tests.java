@@ -97,7 +97,8 @@ public class Card_1115_031_Tests {
         }
         scn.DSActivateForceCheat(4);
         scn.SkipToPhase(Phase.BATTLE);
-        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
         return scn;
     }
 
