@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -124,7 +125,7 @@ public class PullUpDuringAttackRunEffect extends AbstractSubActionEffect {
                         new PassthruEffect(_subAction) {
                             @Override
                             protected void doPlayEffect(SwccgGame game) {
-                                if (_playerId.equals(game.getLightPlayer())) {
+                                if (game.getSide(_playerId) == Side.LIGHT) {
                                     if (Filters.canSpot(_game, _attackRun, _lightSideStarfighterFilter)) {
                                         _subAction.appendEffect(
                                                 new PullUpDuringAttackRunEffect.ChooseNextCardToMove(_subAction, game, _lightSideStarfighterFilter));

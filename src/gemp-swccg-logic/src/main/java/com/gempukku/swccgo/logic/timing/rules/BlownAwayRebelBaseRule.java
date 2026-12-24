@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
@@ -54,7 +55,7 @@ public class BlownAwayRebelBaseRule implements Rule {
                             PhysicalCard sourceCard = ((BlownAwayCalculateForceLossStepResult) effectResult).getSourceCard();
                             String losingPlayerId = gameState.isSameSideGame() && sourceCard != null
                                     ? game.getOpponent(sourceCard.getOwner()) : game.getLightPlayer();
-                            Icon forceIcon = losingPlayerId.equals(game.getDarkPlayer()) ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
+                            Icon forceIcon = game.getSide(losingPlayerId) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
                             int iconCount = 0;
                             if (Filters.Hoth_system.accepts(game, blownAwayCard)) {
                                 Collection<PhysicalCard> hothLocations = Filters.filterTopLocationsOnTable(game, Filters.and(Filters.Hoth_location, Filters.not(Filters.generic)));

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
@@ -65,7 +66,7 @@ public class CrossOverCharacterEffect extends AbstractSubActionEffect implements
                         if (!isEffectOnCardPrevented(_characterToCrossOver)) {
                             String oldOwner = _characterToCrossOver.getOwner();
                             String newOwner = game.getOpponent(oldOwner);
-                            String newSide = newOwner.equals(game.getDarkPlayer()) ? "Dark Side" : "Light Side";
+                            String newSide = game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
 
                             // Opponent may not deploy character with persona for remainder of game
                             Persona oldPersona = modifiersQuerying.getPersonas(gameState, _characterToCrossOver).iterator().next();

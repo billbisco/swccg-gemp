@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -121,7 +122,7 @@ public class EnterTrenchDuringAttackRunEffect extends AbstractSubActionEffect {
                     moveCardSubAction.appendEffect(
                             new StackActionEffect(moveCardSubAction, moveCardAction));
                 }
-                final int numToIncrement = _playerId.equals(_game.getLightPlayer()) ? _lightSideStarfighterToMoveIntoTrench.acceptsCount(_game, selectedCard) : _darkSideTIEToMoveIntoTrench.acceptsCount(_game, selectedCard);
+                final int numToIncrement = _game.getSide(_playerId) == Side.LIGHT ? _lightSideStarfighterToMoveIntoTrench.acceptsCount(_game, selectedCard) : _darkSideTIEToMoveIntoTrench.acceptsCount(_game, selectedCard);
                 // Stack sub-action
                 _subAction.stackSubAction(moveCardSubAction);
 
@@ -129,7 +130,7 @@ public class EnterTrenchDuringAttackRunEffect extends AbstractSubActionEffect {
                         new PassthruEffect(_subAction) {
                             @Override
                             protected void doPlayEffect(SwccgGame game) {
-                                if (_playerId.equals(game.getLightPlayer())) {
+                                if (game.getSide(_playerId) == Side.LIGHT) {
                                     _numLightSideEnteredTrench += numToIncrement;
                                     if (_numLightSideEnteredTrench < 3
                                             && Filters.canSpot(_game, _attackRun, _lightSideStarfighterToMoveIntoTrench)) {

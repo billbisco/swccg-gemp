@@ -169,6 +169,13 @@ public interface Podracing extends BaseQuery {
         return Math.max(0, result);
     }
 
+    default float getHighestRaceTotalOfAnyPlayer(GameState gameState) {
+        float highest = 0;
+        for (String player : gameState.getSeatedPlayers())
+            highest = Math.max(highest, getHighestRaceTotal(gameState, player));
+        return highest;
+    }
+
     /**
      * Gets the Podracer cards that are leading the Podrace.
      * @param gameState the game state
@@ -178,7 +185,7 @@ public interface Podracing extends BaseQuery {
         SwccgGame game = gameState.getGame();
         List<PhysicalCard> leadingPodracers = new ArrayList<>();
 
-        float leadingRaceTotal = Math.max(getHighestRaceTotal(gameState, gameState.getDarkPlayer()), getHighestRaceTotal(gameState, gameState.getLightPlayer()));
+        float leadingRaceTotal = getHighestRaceTotalOfAnyPlayer(gameState);
 
         Collection<PhysicalCard> podracers = Filters.filterActive(game, null, Filters.Podracer);
         for (PhysicalCard podracer : podracers) {
@@ -199,7 +206,7 @@ public interface Podracing extends BaseQuery {
         SwccgGame game = gameState.getGame();
         List<PhysicalCard> podracersBehind = new ArrayList<>();
 
-        float leadingRaceTotal = Math.max(getHighestRaceTotal(gameState, gameState.getDarkPlayer()), getHighestRaceTotal(gameState, gameState.getLightPlayer()));
+        float leadingRaceTotal = getHighestRaceTotalOfAnyPlayer(gameState);
 
         Collection<PhysicalCard> podracers = Filters.filterActive(game, null, Filters.Podracer);
         for (PhysicalCard podracer : podracers) {

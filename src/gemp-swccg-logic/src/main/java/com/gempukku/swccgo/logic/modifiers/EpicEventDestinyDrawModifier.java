@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -35,7 +36,7 @@ public class EpicEventDestinyDrawModifier extends AbstractModifier {
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
         String sideText;
-        if (gameState.getDarkPlayer().equals(_playerId))
+        if (gameState.getSide(_playerId) == Side.DARK)
             sideText = "Each dark side";
         else
             sideText = "Each light side";

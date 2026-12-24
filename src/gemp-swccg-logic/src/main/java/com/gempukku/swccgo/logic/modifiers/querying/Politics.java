@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Agenda;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.filters.Filters;
@@ -146,7 +147,7 @@ public interface Politics extends BaseQuery, Attributes {
 
         Collection<PhysicalCard> cardsAtSenate = Filters.filterActive(gameState.getGame(), null, Filters.and(Filters.character, Filters.at(galacticSenate)));
         for (PhysicalCard cardAtSenate : cardsAtSenate) {
-            if (cardAtSenate.getOwner().equals(gameState.getDarkPlayer()))
+            if (gameState.getSide(cardAtSenate.getOwner()) == Side.DARK)
                 dsTotal += getPolitics(gameState, cardAtSenate);
             else
                 lsTotal += getPolitics(gameState, cardAtSenate);

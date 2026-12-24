@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.communication;
 
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -28,6 +29,14 @@ public interface GameStateListener {
     void cardsRemoved(String playerPerforming, Collection<PhysicalCard> cards);
 
     void setPlayerOrder(List<String> playerIds);
+
+    /**
+     * A game with more than two players: who sits where, instead of setPlayerOrder.
+     * @param seatPlan the seats in turn order
+     */
+    default void setSeats(SeatPlan seatPlan) {
+        setPlayerOrder(seatPlan.getPlayers());
+    }
 
     void startBattle(PhysicalCard location, Collection<PhysicalCard> cards);
 

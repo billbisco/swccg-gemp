@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing.actions.attack;
 
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
@@ -48,27 +49,29 @@ class AttackPlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                             attackWeaponsSegmentAction.appendEffect(
                                     new AttackCheckIfWeaponsSegmentFinishedEffect(attackWeaponsSegmentAction));
 
-                            final Action action = getSelectedAction(result);
-                            if (action != null) {
-                                // Take game snapshot before top-level action performed
-                                String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
-                                game.takeSnapshot(playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
+                            final Action picked = getSelectedAction(result);
+                            if (picked != null) {
+                                OpponentChoice.choose(game, playerId, picked, action -> {
+                                    // Take game snapshot before top-level action performed
+                                    String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
+                                    game.takeSnapshot(playerId + " (weapons segment): " + action.getText() + snapshotSourceCardInfo);
 
-                                action.appendAfterEffect(new PassthruEffect(action) {
-                                    @Override
-                                    protected void doPlayEffect(SwccgGame game) {
-                                        if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                            attackWeaponsSegmentAction.setConsecutivePasses(0);
-                                            attackWeaponsSegmentAction.setFirstAction(false);
+                                    action.appendAfterEffect(new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                attackWeaponsSegmentAction.setConsecutivePasses(0);
+                                                attackWeaponsSegmentAction.setFirstAction(false);
+                                            }
+                                            // Action was aborted, check with same player again
+                                            else {
+                                                checkPlayerAgain(attackWeaponsSegmentAction);
+                                            }
                                         }
-                                        // Action was aborted, check with same player again
-                                        else {
-                                            checkPlayerAgain(attackWeaponsSegmentAction);
-                                        }
-                                    }
+                                    });
+                                    // Add the action to the stack
+                                    game.getActionsEnvironment().addActionToStack(action);
                                 });
-                                // Add the action to the stack
-                                game.getActionsEnvironment().addActionToStack(action);
                             } else {
                                 playerPassed(game, playerId, attackWeaponsSegmentAction);
                             }
@@ -97,6 +100,6 @@ class AttackPlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
      * @param attackWeaponsSegmentAction the weapon segment action
      */
     private void checkPlayerAgain(AttackWeaponsSegmentAction attackWeaponsSegmentAction) {
-        attackWeaponsSegmentAction.getPlayOrder().getNextPlayer();
+        attackWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
     }
 }

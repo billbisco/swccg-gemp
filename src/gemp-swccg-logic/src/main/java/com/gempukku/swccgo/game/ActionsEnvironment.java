@@ -163,6 +163,16 @@ public interface ActionsEnvironment extends Snapshotable<ActionsEnvironment> {
     void removeEndOfBlowAwayActionProxies();
 
     /**
+     * A player left the game: what lasts until that player's next turn lasts until the next player's.
+     */
+    void passOnNextTurnActionProxies(String playerId, String nextPlayerId);
+
+    /**
+     * The actions being played, the current one last.
+     */
+    List<Action> getActionsInProgress();
+
+    /**
      * Adds the action to the action stack.
      * @param action the action
      */

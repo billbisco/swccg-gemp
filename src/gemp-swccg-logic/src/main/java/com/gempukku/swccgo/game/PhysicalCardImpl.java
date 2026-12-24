@@ -458,6 +458,11 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     }
 
     @Override
+    public boolean isAffectingGame() {
+        return !_modifierHooks.isEmpty();
+    }
+
+    @Override
     public void stopAffectingGame() {
         for (ModifierHook modifierHook : _modifierHooks) {
             modifierHook.stop();
