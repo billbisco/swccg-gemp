@@ -6,6 +6,7 @@
 Opens this checkout's game.html with a replay file (one of the server's, or one written by the test tool SeatsReplayDump)
 and plain stand-in pictures, asks nothing from any network, and checks in the new table, on a desktop and a phone:
   1. the whole replay: every card on the original page is drawn exactly once, no script error, no fallback;
+     and at up to 120 of its questions everything that can be chosen can be pressed (watchers' files have no questions);
   2. the hand: 8, 12 and 20 cards, at three widths, chat open and closed, never scroll and are never cut off;
   3. a click counts although the table is drawn again, or its element replaced, between pressing and letting go; the
      keyboard's place and the enlarged card stay; a redraw that changes nothing replaces nothing;
@@ -114,6 +115,73 @@ class Page:
     def feed(self, xml):
         self.page.evaluate(FEED, xml)
         self.page.wait_for_timeout(300)
+
+
+# What can be chosen and cannot be pressed anywhere, also after scrolling to it: [card id, what lies on it]
+COVERED = """(hand) => [...document.querySelectorAll('#newTable .nt-can')].filter((e) => !!e.closest('.nt-hand') === hand || innerWidth > 700).map((e) => {
+  e.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  const r = e.getBoundingClientRect(); let on = r.width ? '' : 'not shown';
+  for (const x of [.5, .1, .9, .3, .7]) for (const y of [.5, .1, .9, .3, .7]) {
+    const hit = document.elementFromPoint(r.left + x * r.width, r.top + y * r.height);
+    if (hit && (hit === e || e.contains(hit) || hit.closest('.nt-can') === e)) return null;
+    if (hit && !on) on = hit.className || hit.nodeName;
+  }
+  return [e.dataset.card || e.dataset.pick, String(on)];
+}).filter(Boolean)"""
+
+
+def reachable(page):
+    """Everything that can be chosen now has a point where a press hits it; on a phone the hand is opened for its cards."""
+    covered = page.evaluate(COVERED, False)
+    if page.evaluate("innerWidth <= 700 && !!document.querySelector('#newTable .nt-hand .nt-can')"):
+        page.evaluate("gameViews.view.handOpen = true; gameViews.view.draw(TableModel.read(ui))")
+        page.wait_for_timeout(80)
+        covered += page.evaluate(COVERED, True)
+        page.evaluate("gameViews.view.handOpen = false; gameViews.view.draw(TableModel.read(ui))")
+    return covered
+
+
+def every_question(p, path, xml, size, report, most=120):
+    """The questions of a recorded game, asked again: what can be chosen can be pressed."""
+    events = re.findall(r"<ge\b[^>]*?/>|<ge\b[^>]*?>.*?</ge>", xml, re.S)
+    asked = [i for i, e in enumerate(events) if 'type="D"' in e and 'decisionType="CARD' in e and 'name="cardId"' in e]
+    asked = set(asked[::max(1, len(asked) // most)])
+    with Page(p, xml, size, "new") as t:
+        page, wrong, waiting, chosen = t.page, [], [], 0
+        page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+        for i, event in enumerate(events):
+            if 'type="D"' not in event:
+                waiting.append(event)
+            elif i in asked:
+                page.evaluate(FEED, "".join(waiting) + event)
+                waiting = []
+                page.wait_for_timeout(220)
+                chosen += page.evaluate("document.querySelectorAll('#newTable .nt-can').length")
+                covered = reachable(page)
+                if covered:
+                    wrong.append([i, re.search(r'text="([^"]*)"', event)[1][:50], covered[:3]])
+                page.evaluate("ui.cleanupDecision()")
+        report(f"{os.path.basename(path)} {size[0]}: everything to choose can be pressed, {len(asked)} questions, {chosen} choices", chosen > 0 and not wrong, "" if not wrong else str(wrong[:4]))
+
+
+def sabacc_of_two(p, report):
+    """Two of eight play sabacc; the player asked has a full hand and must choose from it."""
+    ids = [f"p{i}" for i in range(1, 9)]
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Control"%s/>'
+    for total in ("0", "-1"):
+        table = f'<ge type="P" allParticipantIds="{",".join(ids)}" participantId="p8" teams="0,1,0,1,0,1,0,1" sides="{",".join(["DARK", "LIGHT"] * 4)}"/>' + put % (290, "500", "p1", "p1", "LOCATIONS", "true", ' systemName="Tatooine"') \
+            + "".join(put % (3 + i, f"{i}1", n, n, "AT_LOCATION", "false", "") for i, n in enumerate(ids, 1)) + '<ge type="SS"/>' + "".join(put % (20 + i, f"9{i}", "p8", "p8", "SABACC_HAND", "false", "") for i in range(6)) \
+            + '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="4" RESERVE_DECK="20" forceGeneration="5" SABACC_HAND="{3 if n == "p1" else 6 if n == "p8" else 0}" sabaccTotal="{"-2" if n == "p1" else 14 if n == "p8" else total}"/>' for n in ids) + "<darkPowerAtLocations/><lightPowerAtLocations/></ge>"
+        ask = '<ge type="D" id="3" participantId="p8" decisionType="CARD_SELECTION" text="Choose card to place in Used Pile"><parameter name="min" value="1"/><parameter name="max" value="1"/>' + "".join(f'<parameter name="cardId" value="9{i}"/>' for i in range(6)) + "</ge>"
+        for size in ((1280, 860), (1920, 1080), (390, 844), (360, 640)):
+            with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
+                t.page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+                t.feed(table + ask)
+                t.page.wait_for_timeout(600)
+                seen = t.page.evaluate("[document.querySelectorAll('.nt-fight-panel .nt-fside').length, document.querySelectorAll('.nt-fight-panel .nt-can').length]")
+                covered = reachable(t.page)
+                t.page.screenshot(path=f"/tmp/sabacc-{size[0]}.png")
+                report(f"sabacc of two among eight, the hand can be chosen: {size[0]}", seen == [2, 6] and not covered and not t.errors, str([seen, covered, t.errors[:2]]))
 
 
 def clicks(p, report):
@@ -579,6 +647,7 @@ def main(files):
                     seen = t.page.evaluate("SEEN")
                     good = now >= count and seen["draws"] > 0 and not (seen["missing"] or seen["twice"] or seen["fallback"] or seen["errors"] or t.errors)
                     report(f"{os.path.basename(path)} {size[0]}: {now} of {count} events, {seen['draws']} drawings", good, "" if good else str(seen) + str(t.errors[:3]))
+                every_question(p, path, xml, size, report)
 
         start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
         card = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>'
@@ -596,6 +665,7 @@ def main(files):
                         shown = t.page.evaluate(HAND)
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
+        sabacc_of_two(p, report)
         clicks(p, report)
         questions(p, report)
         original_offers(p, report)

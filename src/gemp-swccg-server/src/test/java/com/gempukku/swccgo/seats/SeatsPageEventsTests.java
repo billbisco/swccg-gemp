@@ -46,7 +46,7 @@ public class SeatsPageEventsTests {
         SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_4, "wc96", D, L, D, L);
         table.game.startGame();
         table.playTo("p1", Phase.DEPLOY);
-        PhysicalCard first = table.characterAt("p1", table.site()), second = table.characterAt("p2", table.site());
+        PhysicalCard site = table.site(), first = table.characterAt("p1", site), second = table.characterAt("p2", site);
         table.state().beginSabacc(first, first, second);
         table.state().getSabaccState().setInitialCardsDrawn(true);
         GameStats stats = new GameStats();

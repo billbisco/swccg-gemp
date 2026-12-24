@@ -641,6 +641,7 @@ class TableView {
                 return;
             }
             this.showLifted();
+            this.showChoices();
             this.keepFocus(focus);
             this.keepReader();
         };
@@ -650,6 +651,30 @@ class TableView {
         clearTimeout(this.tableLater);
         if (fight === this.fightShape) table(this.blocksHtml == null);
         else this.tableLater = setTimeout(() => table(true), 0);
+    }
+
+    /**
+     * A new question: when something that can be chosen is outside of what its part of the table shows, that part is
+     * scrolled to it, once for each question. What the closed hand of a phone has is told by its button.
+     */
+    showChoices() {
+        const choices = Array.from(this.board[0].querySelectorAll(".nt-can")).filter((e) => e.offsetParent !== null);
+        const key = choices.map((e) => e.getAttribute("data-card") || e.getAttribute("data-pick") || e.getAttribute("data-enemy")).join() + this.model.asked;
+        if (key === this.choicesShown)
+            return;
+        this.choicesShown = key;
+        const scrolled = (e) => {
+            let moved = false;
+            for (let box = e.parentElement; box && box !== this.root[0]; box = box.parentElement) {
+                if (!/auto|scroll/.test(getComputedStyle(box).overflowY))
+                    continue;
+                const seen = box.getBoundingClientRect(), card = e.getBoundingClientRect();
+                const by = card.bottom > seen.bottom ? Math.min(card.bottom - seen.bottom + 4, card.top - seen.top) : card.top < seen.top ? card.top - seen.top - 4 : 0;
+                if (Math.abs(by) > 1) { box.scrollTop += by; moved = true; }
+            }
+            return moved;
+        };
+        choices.some(scrolled);
     }
 
     /** What has the keyboard, so that it still has it after the drawing. */

@@ -372,7 +372,8 @@ const TableModel = {
             const sides = TableModel.seated(model.players).reverse().map((p) => side(p, {total: total(p), held: p.sabaccHand}));
             model.sabacc.forEach((card) => (sides.find((s) => s.player.id === card.owner) || sides[0]).cards.push(card));
             // Both players stay on the panel from the start; with more than two, those who have a hand
-            const playing = !stats ? sides : sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
+            const holding = sides.filter((s) => s.cards.length || Number(s.held) > 0 || (s.total !== "" && s.total !== "0"));
+            const playing = !stats ? sides : holding.length ? holding : sides.filter((s) => s.total !== "");
             model.sabacc = [];
             return {kind: "Sabacc", index: null, revealed: revealed, sides: playing};
         }
