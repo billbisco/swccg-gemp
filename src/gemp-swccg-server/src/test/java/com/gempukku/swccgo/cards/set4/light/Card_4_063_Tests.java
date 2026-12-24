@@ -71,7 +71,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_StatsAndKeywordsAreCorrect() {
+    public void ThisIsNoCaveStatsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("caveInterrupt").getBlueprint();
 
@@ -97,7 +97,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayPlayWhenStarfighterAtBigOneAndRelatedSiteOnTable() {
+    public void ThisIsNoCaveMayPlayWhenStarfighterAtBigOneAndRelatedSiteOnTable() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -123,7 +123,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayPlayWhenStarfighterAtRelatedSite() {
+    public void ThisIsNoCaveMayPlayWhenStarfighterAtRelatedSite() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -147,7 +147,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayNotPlayIfStarfighterNotAtBigOneOrRelatedSite() {
+    public void ThisIsNoCaveMayNotPlayIfStarfighterNotAtBigOneOrRelatedSite() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -166,7 +166,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayNotPlayIfRelatedSiteNotOnTable() {
+    public void ThisIsNoCaveMayNotPlayIfRelatedSiteNotOnTable() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -184,7 +184,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayNotTargetCapitalStarshipEvenIfMovesLikeStarfighter() {
+    public void ThisIsNoCaveMayNotTargetCapitalStarshipEvenIfMovesLikeStarfighter() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var transport = scn.GetLSCard("transport");
@@ -202,7 +202,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayTargetOpponentsStarfighter() {
+    public void ThisIsNoCaveMayTargetOpponentsStarfighter() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var bigOne = scn.GetLSCard("bigOne");
@@ -245,7 +245,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_OpensMouthIfClosed() {
+    public void ThisIsNoCaveOpensMouthIfClosed() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -273,7 +273,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_LeavesMouthOpenIfAlreadyOpen() {
+    public void ThisIsNoCaveLeavesMouthOpenIfAlreadyOpen() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -299,7 +299,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_SmugglerAboardGrantsImmunityUntilEndOfYourNextTurn() {
+    public void ThisIsNoCaveSmugglerAboardGrantsImmunityUntilEndOfYourNextTurn() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -331,7 +331,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_NoSmugglerAboardNoBuffs() {
+    public void ThisIsNoCaveNoSmugglerAboardNoBuffs() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var xwing = scn.GetLSCard("xwing");
@@ -353,7 +353,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_RelocateRestrictedToRelatedSite() {
+    public void ThisIsNoCaveRelocateRestrictedToRelatedSite() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var falcon = scn.GetLSCard("falcon");
@@ -378,7 +378,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_CancelsCorrosiveDamageOnTable() {
+    public void ThisIsNoCaveCancelsCorrosiveDamageOnTable() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
         var belly = scn.GetLSCard("belly");
@@ -400,14 +400,8 @@ public class Card_4_063_Tests {
         scn.DSPass();
 
         assertTrue("Cancel Corrosive Damage should be playable", scn.LSCardPlayAvailable(caveInterrupt));
-        if (scn.LSCardPlayAvailable(caveInterrupt, "Corrosive")) {
-            scn.LSPlayCard(caveInterrupt, "Corrosive");
-        } else {
-            scn.LSPlayCard(caveInterrupt);
-        }
-        if (scn.LSHasCardChoiceAvailable(corrosive)) {
-            scn.LSChooseCard(corrosive);
-        }
+        scn.LSPlayCard(caveInterrupt, "Corrosive");
+        scn.LSChooseCard(corrosive);
         scn.PassAllResponses();
 
         assertTrue(corrosive.getZone() == Zone.LOST_PILE || scn.GetDSLostPile().contains(corrosive));
@@ -415,7 +409,7 @@ public class Card_4_063_Tests {
     }
 
     @Test
-    public void ThisIsNoCave_4_063_MayNotCancelWhenCorrosiveDamageNotOnTable() {
+    public void ThisIsNoCaveMayNotCancelWhenCorrosiveDamageNotOnTable() {
         var scn = GetScenario();
         var caveInterrupt = scn.GetLSCard("caveInterrupt");
 

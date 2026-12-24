@@ -18,12 +18,15 @@ import com.gempukku.swccgo.logic.effects.LoseInsertCardEffect;
 import com.gempukku.swccgo.logic.effects.PlaceUsedPileFaceUpOnReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.results.EndOfPhaseResult;
+import com.gempukku.swccgo.game.PhysicalCard;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -75,7 +78,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_StatsAndIconsAreCorrect() {
+    public void ThroughTheForceThingsYouWillSeeStatsAndIconsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetLSCard("ttf").getBlueprint();
 
@@ -99,7 +102,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_PlayableAtEndOfOwnerDrawPhase() {
+    public void ThroughTheForceThingsYouWillSeePlayableAtEndOfOwnerDrawPhase() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var luke = scn.GetLSCard("luke");
@@ -119,7 +122,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_OwnerDrawPhase_PlacesUsedFaceUpOnReserve() {
+    public void ThroughTheForceThingsYouWillSeeOwnerDrawPhasePlacesUsedFaceUpOnReserve() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var luke = scn.GetLSCard("luke");
@@ -153,7 +156,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_FaceUpClearsWhenLeavingReserve() {
+    public void ThroughTheForceThingsYouWillSeeFaceUpClearsWhenLeavingReserve() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var luke = scn.GetLSCard("luke");
@@ -184,7 +187,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_PlayableAtEndOfOpponentDrawPhase() {
+    public void ThroughTheForceThingsYouWillSeePlayableAtEndOfOpponentDrawPhase() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var vader = scn.GetDSCard("vader");
@@ -203,7 +206,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_OpponentDrawPhase_AffectsOpponent() {
+    public void ThroughTheForceThingsYouWillSeeOpponentDrawPhaseAffectsOpponent() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var vader = scn.GetDSCard("vader");
@@ -228,7 +231,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_AccessDeniedFaceUpFoundUsesInsertRevealPath() {
+    public void ThroughTheForceThingsYouWillSeeAccessDeniedFaceUpFoundUsesInsertRevealPath() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var access = scn.GetLSCard("accessDenied");
@@ -255,7 +258,7 @@ public class Card_4_064_Tests {
     }
 
     @Test
-    public void ThroughTheForceThingsYouWillSee_ClearingFaceUpDoesNotClearInsertFlag() {
+    public void ThroughTheForceThingsYouWillSeeClearingFaceUpDoesNotClearInsertFlag() {
         var scn = GetScenario();
         var ttf = scn.GetLSCard("ttf");
         var luke = scn.GetLSCard("luke");
@@ -272,5 +275,73 @@ public class Card_4_064_Tests {
         assertTrue(luke.isInserted());
         leia.setFaceUpInReserveDeck(false);
         assertTrue(luke.isInserted());
+    }
+
+    private List<PhysicalCard> FaceUpCards(List<? extends PhysicalCard> cards) {
+        return new ArrayList<PhysicalCard>(cards.stream().filter(PhysicalCard::isFaceUpInReserveDeck).toList());
+    }
+
+    @Test
+    public void ThroughTheForceThingsYouWillSeePlayedAtEndOfYourDrawPhaseTurnsUsedPileFaceUp() {
+        var scn = GetScenario();
+        var ttf = scn.GetLSCard("ttf");
+        var luke = scn.GetLSCard("luke");
+        var leia = scn.GetLSCard("leia");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(ttf);
+        scn.SkipToLSTurn(Phase.DRAW);
+        scn.MoveCardsToTopOfLSUsedPile(luke, leia);
+        List<PhysicalCard> usedPile = new ArrayList<>(scn.GetLSUsedPile());
+        List<PhysicalCard> reserveDeck = new ArrayList<>(scn.GetLSReserveDeck());
+        assertFalse(scn.LSCardPlayAvailable(ttf));
+
+        scn.LSPass();
+        scn.DSPass();
+        if (scn.GetDecidingPlayer().equals(scn.DS)) {
+            scn.DSPass();
+        }
+        scn.LSPlayCard(ttf);
+        scn.PassAllResponses();
+
+        //test1: the Used Pile is in Reserve Deck face up; cards already there stay face down
+        assertInZone(Zone.LOST_PILE, ttf);
+        assertInZone(Zone.RESERVE_DECK, luke, leia);
+        assertEquals(new HashSet<>(usedPile), new HashSet<>(FaceUpCards(scn.GetLSReserveDeck())));
+        assertEquals(reserveDeck.size() + usedPile.size(), scn.GetLSReserveDeckCount());
+
+        //test2: they count as Force, and are normal again once they leave Reserve Deck
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.MoveCardsToTopOfLSReserveDeck(luke);
+        luke.setFaceUpInReserveDeck(true);
+        scn.LSActivateForceCheat(1);
+        assertInZone(Zone.FORCE_PILE, luke);
+        assertFalse(luke.isFaceUpInReserveDeck());
+    }
+
+    @Test
+    public void ThroughTheForceThingsYouWillSeePlayedAtEndOfOpponentsDrawPhaseAffectsOnlyThatPlayer() {
+        var scn = GetScenario();
+        var ttf = scn.GetLSCard("ttf");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(ttf);
+        scn.SkipToPhase(Phase.DRAW);
+        scn.MoveCardsToTopOfDSUsedPile(scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.MoveCardsToTopOfLSUsedPile(scn.GetLSFiller(1));
+        int dsUsedPile = scn.GetDSUsedPileCount();
+        int lsUsedPile = scn.GetLSUsedPileCount();
+
+        scn.DSPass();
+        scn.LSPass();
+        if (scn.GetDecidingPlayer().equals(scn.DS)) {
+            scn.DSPass();
+        }
+        scn.LSPlayCard(ttf);
+        scn.PassAllResponses();
+
+        assertEquals(dsUsedPile, FaceUpCards(scn.GetDSReserveDeck()).size());
+        assertEquals(0, FaceUpCards(scn.GetLSReserveDeck()).size());
+        assertInZone(Zone.LOST_PILE, ttf);
     }
 }
