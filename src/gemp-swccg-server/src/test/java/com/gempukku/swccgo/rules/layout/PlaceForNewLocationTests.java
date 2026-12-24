@@ -25,10 +25,10 @@ import java.util.stream.Stream;
 import static org.junit.Assert.assertEquals;
 
 /**
- * With a related site on table, every place offered for a new site must be next to a card. A site that belonged to two
+ * With a related location on table, every place offered for a new location must be next to a card. A site that belonged to two
  * groups of its planet's layout was also offered a place next to nothing, and deploying it ended the game.
  */
-public class EverySiteHasOnePlaceTests {
+public class PlaceForNewLocationTests {
 
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
@@ -60,26 +60,37 @@ public class EverySiteHasOnePlaceTests {
         return ids;
     }
 
-    /** One card id for each different site title of each planet. */
-    private Map<String, Map<String, String>> sitesByPlanet() throws Exception {
-        Map<String, Map<String, String>> sites = new TreeMap<>();
+    /** One card id for each different title of each planet: its sites and the system itself. */
+    private Map<String, Map<String, String>> locationsByPlanet() throws Exception {
+        Map<String, Map<String, String>> planets = new TreeMap<>();
         for (String id : allCardIds()) {
             SwccgCardBlueprint blueprint = VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(id);
-            if (blueprint != null && blueprint.getCardCategory() == CardCategory.LOCATION
-                    && blueprint.getCardSubtype() == CardSubtype.SITE && blueprint.getSystemName() != null)
-                sites.computeIfAbsent(blueprint.getSystemName(), planet -> new TreeMap<>()).putIfAbsent(blueprint.getTitle(), id);
+            // Systems that orbit another system need that one on table first
+            if (blueprint == null || blueprint.getCardCategory() != CardCategory.LOCATION
+                    || (blueprint.getCardSubtype() == CardSubtype.SYSTEM && blueprint.getDeploysOrbitingSystem() != null))
+                continue;
+            boolean system = blueprint.getCardSubtype() == CardSubtype.SYSTEM;
+            if (!system && blueprint.getCardSubtype() != CardSubtype.SITE)
+                continue;
+            String planet = system ? blueprint.getTitle() : blueprint.getSystemName();
+            if (planet != null)
+                planets.computeIfAbsent(planet, name -> new TreeMap<>()).putIfAbsent(blueprint.getTitle(), id);
         }
-        return sites;
+        return planets;
     }
 
     @Test
-    public void EveryPlacePlanetOffersForANewSiteIsNextToACard() throws Exception {
+    public void EveryPlaceOfferedForALocationIsNextToARelatedLocationOnTable() throws Exception {
         List<String> nextToNothing = new ArrayList<>();
-        for (Map<String, String> planet : sitesByPlanet().values()) {
+        for (Map<String, String> planet : locationsByPlanet().values()) {
             for (String first : planet.values()) {
                 var scn = GetScenario();
                 scn.StartGame();
-                scn.MoveLocationToTable((PhysicalCardImpl) scn.gameState().createPhysicalCard(scn.LS, VirtualTableScenario._cardLibrary, first));
+                var onTable = (PhysicalCardImpl) scn.gameState().createPhysicalCard(scn.LS, VirtualTableScenario._cardLibrary, first);
+                // Some sites need another card on table first
+                if (scn.gameState().getLocationPlacement(scn.game(), onTable, null, null).isEmpty())
+                    continue;
+                scn.MoveLocationToTable(onTable);
                 for (String second : planet.values()) {
                     PhysicalCard site = scn.gameState().createPhysicalCard(scn.LS, VirtualTableScenario._cardLibrary, second);
                     for (LocationPlacement place : scn.gameState().getLocationPlacement(scn.game(), site, null, null))

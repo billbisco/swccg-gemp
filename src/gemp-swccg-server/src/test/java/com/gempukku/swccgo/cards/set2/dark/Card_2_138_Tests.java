@@ -490,7 +490,7 @@ public class Card_2_138_Tests {
         var page = new GameCommunicationChannel(scn.DS, 1);
         scn.game().addGameStateListener(scn.DS, page);
         page.consumeGameEvents();
-        playRearrangeAndChooseOrder(scn, retract, (PhysicalCardImpl) before.get(1), (PhysicalCardImpl) before.get(0));
+        playRearrangeWithTwoSites(scn, retract, (PhysicalCardImpl) before.get(1));
 
         // The page draws each card at the location index it was last told
         var shownAt = new HashMap<Integer, Integer>();
