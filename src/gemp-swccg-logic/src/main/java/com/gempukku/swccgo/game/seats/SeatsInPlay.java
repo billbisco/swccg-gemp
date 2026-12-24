@@ -336,6 +336,11 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         return all;
     }
 
+    /** The player whose turn it is to read a location's text, or whose actions are gathered; else null. */
+    public String getReaderOfLocationText() {
+        return _locationTextReader != null ? _locationTextReader : _facing.isEmpty() ? null : _facing.peek().subject;
+    }
+
     public boolean readsLocationText(String playerId) {
         return _locationTextReader == null || _locationTextReader.equals(playerId);
     }

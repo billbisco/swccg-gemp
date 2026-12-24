@@ -1086,6 +1086,20 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
     }
 
     /**
+     * With more than two players the side a player uses at Tatooine: Bluffs does not follow their deck. Of two players who
+     * use the same side, the one whose text is read has it.
+     */
+    private String getPlayerOnSideOfBluffs(Side side, SwccgGame game, PhysicalCard self) {
+        GameState gameState = game.getGameState();
+        String player = game.getPlayer(side), other = game.getPlayer(side == Side.DARK ? Side.LIGHT : Side.DARK);
+        boolean playerUsesIt = gameState.getSideOfLocation(player, self) == side, otherUsesIt = gameState.getSideOfLocation(other, self) == side;
+        if (playerUsesIt != otherUsesIt)
+            return playerUsesIt ? player : other;
+        boolean otherReads = other.equals(gameState.getSeatsInPlay().getReaderOfLocationText());
+        return playerUsesIt == otherReads ? other : player;
+    }
+
+    /**
      * Gets the player on the specified side of the location.
      * @param side the side of the location
      * @param game the game
@@ -1093,6 +1107,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
      * @return the player
      */
     private String getPlayerOnSideOfLocation(Side side, SwccgGame game, PhysicalCard self) {
+        if (game.getGameState().getSeatsInPlay() != null && isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self))
+            return getPlayerOnSideOfBluffs(side, game, self);
         if (game.getModifiersQuerying().isLocationFacingOppositeSeats(game.getGameState(), self))
             return game.getOpponent(game.getPlayer(side));
         else
