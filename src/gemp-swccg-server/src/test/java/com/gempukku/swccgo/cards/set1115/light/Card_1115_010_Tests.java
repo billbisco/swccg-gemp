@@ -46,7 +46,7 @@ public class Card_1115_010_Tests {
         var scn = GetScenario();
         var bp = scn.GetLSCard("fixer").getBlueprint();
         assertEquals("Fixer", bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
+        assertFalse(bp.hasVirtualSuffix());
         assertEquals("Careful manipulator of funds and Imperial taxation codes. Buys droids from Jawas and sells them to the Alliance.", bp.getLore());
         assertEquals(Side.LIGHT, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());

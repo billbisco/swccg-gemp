@@ -36,7 +36,6 @@ public class Card1115_050 extends AbstractObjective {
     public Card1115_050() {
         super(Side.DARK, 0, "Imperial Entanglements", ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setFrontOfDoubleSidedCard(true);
-        setVirtualSuffix(true);
         setGameText("Deploy Tatooine (with Devastator there) and a non-Jabba's Palace Tatooine battleground site. For remainder of game, you may not deploy systems, non-Imperial characters, non-Imperial starships, or Jabba's Palace sites. While this side up, once per turn, may deploy a Tatooine battleground site from Reserve Deck; reshuffle. Opponent loses no Force to Tatooine Occupation or your Force drains at Tatooine system. Flip this card if you control three Tatooine sites and opponent controls less than three Tatooine sites.");
         addIcons(Icon.SPECIAL_EDITION);
     }

@@ -32,7 +32,6 @@ import java.util.List;
 public class Card1115_050_BACK extends AbstractObjective {
     public Card1115_050_BACK() {
         super(Side.DARK, 7, "No One To Stop Us This Time", ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setGameText("While this side up, wherever you have a trooper riding a dewback, add one battle destiny. [Virtual Set 2] Local Trouble may be played at exterior Tatooine sites. Once during your control phase, may peek at the top X cards of your Reserve Deck, where X = number of Tatooine locations you occupy; take one into hand and reshuffle. Opponent's characters require +1 Force to move from Tatooine sites using their landspeed. Flip this card if opponent controls more Tatooine sites than you.");
         addIcons(Icon.SPECIAL_EDITION);
     }

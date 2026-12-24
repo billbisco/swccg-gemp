@@ -35,7 +35,6 @@ public class Card1115_055 extends AbstractTransportVehicle {
     public Card1115_055() {
         super(Side.DARK, 5, 1, 1, null, 6, 6, 2, "Maul's Sith Speeder", Uniqueness.UNIQUE,
                 ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setLore("Attain speeds of up to 600 kph. 3 meters long. Extremely difficult to control at high speeds. Dengar rode a similar swoop when injured in a race with Han at Agrilat.");
         setGameText("May add Maul as driver. May deploy with Maul as a 'react'. During battle, Maul may disembark (place this vehicle in Used Pile) to cancel the immunity to attrition of a Jedi here. Immune to attrition.");
         addIcons(Icon.SPECIAL_EDITION);

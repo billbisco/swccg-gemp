@@ -50,7 +50,7 @@ public class Card_1115_067_Tests {
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, b.getExpansionSet());
         assertEquals(Rarity.V, b.getRarity());
         assertEquals(5, b.getDestiny(), scn.epsilon);
-        assertTrue(b.hasVirtualSuffix());
+        assertFalse(b.hasVirtualSuffix());
         assertEquals("While Qui-Gon spent years maintaining peace, Maul was sharpening his combat skills. Those years of training came to fruition in one fateful moment.", b.getLore());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.EFFECT)));
         scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.EFFECT, Icon.REFLECTIONS_III,
