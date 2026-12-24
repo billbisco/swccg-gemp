@@ -55,7 +55,7 @@ public class PlaceTwoOtherCardsFromHandActionBuilder {
             PhysicalCard source = result.getAction().getActionSource();
             if (result.getFromZone() == Zone.RESERVE_DECK && source != null
                     && (result.isDrawn()
-                            ? result.getAction().isFromGameText() && Filters.character.accepts(game, source)
+                            ? Filters.character.accepts(game, source)
                             : Filters.character.accepts(game, result.getCard()) && !isMatchingEffect(game, source))
                     && Filters.canSpot(game.getGameState().getHand(opponent), game, Filters.not(result.getCard()))) {
                 return Collections.singletonList(buildAction(game, opponent, self, Filters.not(result.getCard())));

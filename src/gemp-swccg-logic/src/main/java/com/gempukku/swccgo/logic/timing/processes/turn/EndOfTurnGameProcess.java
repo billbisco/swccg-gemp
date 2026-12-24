@@ -25,9 +25,9 @@ public class EndOfTurnGameProcess implements GameProcess {
                 });
         // Both players recirculate
         action.appendEffect(
-                new RecirculateEffect(action, game.getGameState().getCurrentPlayerId()));
+                new RecirculateEffect(action, game.getGameState().getCurrentPlayerId(), game));
         action.appendEffect(
-                new RecirculateEffect(action, game.getOpponent(game.getGameState().getCurrentPlayerId())));
+                new RecirculateEffect(action, game.getOpponent(game.getGameState().getCurrentPlayerId()), game));
         // Remove any modifiers that expire at the end of the turn
         action.appendEffect(
                 new PassthruEffect(action) {

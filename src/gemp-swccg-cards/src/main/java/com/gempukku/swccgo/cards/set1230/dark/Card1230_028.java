@@ -47,8 +47,7 @@ public class Card1230_028 extends AbstractNormalEffect {
     }
 
     private Filter abilityProviders() {
-        Filter imperialStarship = Filters.and(Filters.starship, Icon.IMPERIAL);
-        return Filters.or(Filters.Imperial, Filters.piloting(imperialStarship), Filters.and(imperialStarship, Filters.hasPermanentPilot));
+        return Filters.or(Filters.Imperial, Filters.piloting(Filters.Imperial_starship), Filters.and(Filters.Imperial_starship, Filters.hasPermanentPilot));
     }
 
     @Override
