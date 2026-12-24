@@ -29,8 +29,8 @@ import java.util.List;
 public class Card7_317 extends AbstractCreatureVehicle {
     public Card7_317() {
         super(Side.DARK, 3, 1, 2, null, 2, 1, 4, "URoRRuR'R'R's Bantha", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
-        setLore("Raised by RR'uruurr for personal use by URoRRuR'R'R. Alpha male of his bantha herd. Has trampled many Jawas. Nicknamed 'Rrr'ur'R.");
-        setGameText("May add 2 'riders' (passengers). Ability = 1/2. Adds 1 to power of each of your Tusken Raiders and other banthas present. When ridden by URoRRuR'R'R, adds one battle destiny.");
+        setLore("Raised by RR'uruurr for personal use by URoRRuR'R'R. Alpha male of his bantha herd. Has trampled many Jawas. Nicknamed 'Rrr'ur'R.'");
+        setGameText("May add 2 'riders' (passengers). Ability = 1/2. Adds 1 to power of each of your Tusken Raiders and other banthas present. When 'ridden' by URoRRuR'R'R, adds one battle destiny.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.BANTHA);
         setPassengerCapacity(2);
