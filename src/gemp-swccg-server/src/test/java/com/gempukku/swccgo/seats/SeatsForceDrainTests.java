@@ -5,11 +5,16 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.save.GameSaveCodec;
+import com.gempukku.swccgo.game.save.SaveBuild;
+import com.gempukku.swccgo.game.save.SaveRoot;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -99,6 +104,20 @@ public class SeatsForceDrainTests {
         int before = table.state().getPlayerLifeForce("p2");
         table.answers("p3", "1");
         assertTrue(table.playUntil(() -> table.state().getPlayerLifeForce("p2") < before, 100));
+    }
+
+    @Test
+    public void AGameSavedWhileADrainIsOfferedStillAsksWhom() throws Exception {
+        //test1: stopped and loaded while p1 may pick the Force drain: after the load p1 is asked whom, as without it
+        SeatsTable table = partnersAtASite(false);
+        GameSaveCodec codec = new GameSaveCodec(SeatsTable.LIBRARY, SeatsTable.FORMATS, SaveBuild.current());
+        SaveRoot loaded = codec.read(codec.write(new SaveRoot(table.game, table.feedback, new HashMap<>())));
+        AwaitingDecision offered = loaded.feedback().getAwaitingDecision("p1");
+        int drain = Arrays.asList(offered.getDecisionParameters().get("actionText")).indexOf("Force drain");
+        loaded.feedback().participantDecided("p1");
+        offered.decisionMade(String.valueOf(drain));
+        loaded.game().carryOutPendingActionsUntilDecisionNeeded();
+        assertArrayEquals(new String[]{"p2", "p4"}, loaded.feedback().getAwaitingDecision("p1").getDecisionParameters().get("results"));
     }
 
     @Test

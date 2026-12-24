@@ -155,7 +155,7 @@ public class SeatsSaveTests extends SeatsHallGame {
             newServer();
             everyoneIsBack();
             var seats = _game.getGameState().getSeatsInPlay();
-            assertEquals(List.of("Bill", _game.getPlayersPlaying().get(3).getPlayerId()), seats.getTeam(0));
+            assertEquals(List.of("Bill", seats.getPlan().getPlayers().get(3)), seats.getTeam(0));
             var location = _game.getGameState().getTopLocations().get(0);
             assertTrue("no limit", !drainedAfterADrain(location));
         }

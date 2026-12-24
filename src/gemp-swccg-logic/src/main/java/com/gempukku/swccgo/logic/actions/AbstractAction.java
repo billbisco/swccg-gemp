@@ -35,8 +35,9 @@ public abstract class AbstractAction implements Action {
     private String _performingPlayer;
     private String _chosenOpponent;
     private String _opponentChooser;
-    // Only between offering the action and the player picking it, so not part of a snapshot
-    private transient Map<String, Action> _actionsByOpponent;
+    // Only between offering the action and the player picking it, so not part of a revert snapshot; a saved game can stop
+    // there, so it is written into saves (not transient)
+    private Map<String, Action> _actionsByOpponent;
     private boolean _virtualCardAction;
     private boolean _allowAbort;
     private boolean _choosingTargetsComplete;
@@ -208,7 +209,7 @@ public abstract class AbstractAction implements Action {
     @Override
     public void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
         _opponentChooser = chooser;
-        _actionsByOpponent = actionsByOpponent;
+        _actionsByOpponent = actionsByOpponent.isEmpty() ? null : new LinkedHashMap<>(actionsByOpponent);
     }
 
     /**
