@@ -720,6 +720,8 @@ public class DbPlayerDAO implements PlayerDAO {
                 }
                 for (String[] tc : ERASE_ID_COLUMNS)
                     exec(conn, "UPDATE " + tc[0] + " SET " + tc[1] + "=? WHERE " + tc[2] + "=?", placeholder, playerId);
+                if (DbBigGameDAO.hasTables(conn))
+                    exec(conn, "UPDATE big_game_player SET player_name=? WHERE player_id=?", placeholder, playerId);
                 conn.commit();
                 return null;
             } catch (SQLException e) {
@@ -737,6 +739,17 @@ public class DbPlayerDAO implements PlayerDAO {
              PreparedStatement st = conn.prepareStatement("SELECT COUNT(*) FROM game_history g JOIN player p ON p.id=?"
                      + " WHERE g.winner_id=p.id OR g.loser_id=p.id"
                      + " OR (g.winner_id IS NULL AND g.winner=p.name) OR (g.loser_id IS NULL AND g.loser=p.name)")) {
+            st.setInt(1, playerId);
+            try (ResultSet rs = st.executeQuery()) {
+                return (rs.next() ? rs.getInt(1) : 0) + bigGamesOf(conn, playerId);
+            }
+        }
+    }
+
+    private static int bigGamesOf(Connection conn, int playerId) throws SQLException {
+        if (!DbBigGameDAO.hasTables(conn))
+            return 0;
+        try (PreparedStatement st = conn.prepareStatement("SELECT COUNT(DISTINCT game_id) FROM big_game_player WHERE player_id=?")) {
             st.setInt(1, playerId);
             try (ResultSet rs = st.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : 0;
@@ -772,6 +785,8 @@ public class DbPlayerDAO implements PlayerDAO {
                 // Games: the seat becomes the target (id and name), and the name inside stored setups and saves.
                 exec(conn, "UPDATE game_history SET winner=?, winner_id=? WHERE winner_id=?", toName, toId, fromId);
                 exec(conn, "UPDATE game_history SET loser=?, loser_id=? WHERE loser_id=?", toName, toId, fromId);
+                if (DbBigGameDAO.hasTables(conn))
+                    exec(conn, "UPDATE big_game_player SET player_name=?, player_id=? WHERE player_id=?", toName, toId, fromId);
                 rewriteGames(conn, fromName, toName);
                 // League, Tournament, transfers, saved games: by name. A row the target already has stays with the source.
                 for (String[] tc : RENAME_COLUMNS)
@@ -799,6 +814,18 @@ public class DbPlayerDAO implements PlayerDAO {
      * A saved game whose header can't be read is deleted rather than left holding the name.
      */
     private static void rewriteGames(Connection conn, String oldName, String placeholder) throws SQLException {
+        if (DbBigGameDAO.hasTables(conn)) {
+            try (PreparedStatement st = conn.prepareStatement("SELECT game_id, game_setup FROM big_game WHERE INSTR(game_setup, ?)>0 FOR UPDATE")) {
+                st.setString(1, oldName);
+                try (ResultSet rs = st.executeQuery()) {
+                    while (rs.next()) {
+                        String json = EraseRewriter.setup(rs.getString(2), oldName, placeholder);
+                        if (json != null)
+                            exec(conn, "UPDATE big_game SET game_setup=? WHERE game_id=?", json, rs.getString(1));
+                    }
+                }
+            }
+        }
         try (PreparedStatement st = conn.prepareStatement("SELECT id, game_setup FROM game_history WHERE INSTR(game_setup, ?)>0 FOR UPDATE")) {
             st.setString(1, oldName);
             try (ResultSet rs = st.executeQuery()) {
@@ -854,6 +881,19 @@ public class DbPlayerDAO implements PlayerDAO {
                         String rec = rs.getString(3 + o);
                         if (folder != null && rec != null)
                             out.add(new String[]{folder, rec});
+                    }
+                }
+            }
+            if (DbBigGameDAO.hasTables(conn)) {
+                // The replays of everyone in the games this player sat in: each shows the player's name
+                try (PreparedStatement big = conn.prepareStatement("SELECT player_id, player_name, recording_id FROM big_game_player"
+                        + " WHERE recording_id IS NOT NULL AND game_id IN (SELECT game_id FROM (SELECT game_id FROM big_game_player WHERE player_id=?) mine)")) {
+                    big.setInt(1, playerId);
+                    try (ResultSet rs = big.executeQuery()) {
+                        while (rs.next()) {
+                            int id = rs.getInt(1);
+                            out.add(new String[]{rs.wasNull() ? rs.getString(2) : String.valueOf(id), rs.getString(3)});
+                        }
                     }
                 }
             }

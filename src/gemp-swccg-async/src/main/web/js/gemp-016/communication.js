@@ -94,6 +94,22 @@ var GempSwccgCommunication = Class.extend({
     },
 
     // -> {formats: [...], events: [...]}
+    // the player's games for more than two players: {playerId, total, games: [...]} (GameHistoryRequestHandler)
+    getBigGames:function (start, count, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/gameHistory/big",
+            cache:false,
+            data:{
+                start:start,
+                count:count,
+                participantId:getUrlParam("participantId") },
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
     getGameHistoryFilters:function (callback, errorMap) {
         $.ajax({
             type:"GET",

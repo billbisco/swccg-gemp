@@ -242,9 +242,11 @@ abstract class SeatsHallGame {
             assertTrue(person.player.getName() + " saw the game", person.events > 50);
             assertFalse(_server.hallServer.isAtTable(person.player.getName()));
         }
-        //nothing was recorded
+        //it counts for nothing: not recorded as a game for two, no statistics of bots or of cards, no league result
         verify(_server.gameRecorder, never()).recordGame(any(), any(), any(), any());
-        verifyNoInteractions(_server.botStatsDAO);
+        verify(_server.gameRecorder, never()).recordGame(any(), any(), any(), any(), any());
+        verifyNoInteractions(_server.botStatsDAO, _server.inGameStatisticsDAO);
+        verify(_server.leagueService, never()).reportLeagueGameResult(any(), any(), any(), any(), any(), any());
         //when its time is up, the game, its bots, its chat room and its table in the hall are gone
         var field = SwccgoServer.class.getDeclaredField("_finishedGamesTime");
         field.setAccessible(true);
