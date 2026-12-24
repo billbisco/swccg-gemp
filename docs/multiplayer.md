@@ -114,6 +114,19 @@ The `P` event has `tableRules="battlePayments:mostPaid,teamForceDrains:once,part
 ### Whom the table waits for
 `<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
 
+### A Podrace with more than two players
+`playerZones` has everybody's `raceTotal` as before. During the race `GS` has one more child (`PodraceStats`); without it the page shows the totals only:
+`<podrace racers="p1,p2,p4" controlOf="p3" winner="p2" losers="p4"/>`
+
+| Attribute | Meaning |
+|---|---|
+| `racers` | Who has a Podracer or race destiny |
+| `controlOf` | Whose control phase brings the next race destiny ("opponent's control phase": the next opponent after the owner of the card who is still in) |
+| `winner`, `losers` | Only while the race is being finished, `losers` once they are known; several with the table option "Multiple Podrace losers". |
+
+### Bluff cards
+Nothing new: each bluff card is a stacked face-down card with its own owner. With cards of several players on one location the page shows a stack for each, with the player's number and how many.
+
 ### Battles with several players
 Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.
 

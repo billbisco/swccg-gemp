@@ -79,6 +79,19 @@ var BigGames = {
                 lines.push(choices[choice]);
         });
         return lines;
+    },
+    GROUPS: ["Battles", "Force", "Cards"],
+
+    /** The same as html: the rules that are not the usual ones, and all of them by group behind "Show all rules". */
+    rulesHtml: function (sent) {
+        var list = function (lines) { return "<ul>" + lines.map(function (line) { return "<li>" + line + "</li>"; }).join("") + "</ul>"; };
+        var parts = (sent || "").split(","), changed = BigGames.rulesOf(sent, true);
+        if (!BigGames.rulesOf(sent).length)
+            return "";
+        return (changed.length ? list(changed) : "<p>The usual rules.</p>") + "<details><summary>Show all rules</summary>" + BigGames.GROUPS.map(function (group) {
+            var lines = BigGames.rulesOf(parts.filter(function (part) { return (BigGames.OPTIONS[part.split(":")[0]] || {}).group === group; }).join(","));
+            return lines.length ? "<h4>" + group + "</h4>" + list(lines) : "";
+        }).join("") + "</details>";
     }
 };
 
