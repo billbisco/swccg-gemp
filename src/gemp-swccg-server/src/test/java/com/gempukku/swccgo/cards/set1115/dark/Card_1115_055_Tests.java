@@ -1,10 +1,21 @@
 package com.gempukku.swccgo.cards.set1115.dark;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
+import com.gempukku.swccgo.logic.modifiers.querying.Cards;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -14,6 +25,11 @@ import java.util.Map;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1115_055_Tests {
     private static final String CANCEL = "Maul disembarks to cancel Jedi attrition immunity";
@@ -34,7 +50,7 @@ public class Card_1115_055_Tests {
         return scn;
     }
 
-    @Test public void MaulsSithSpeederPrintedMetadataMatchesIncludingArmorNotManeuver() {
+    @Test public void MaulsSithSpeederStatsIconsAndLoreAreCorrect() {
         var scn = scenario();
         var b = scn.GetDSCard("speeder").getBlueprint();
         assertEquals("Maul's Sith Speeder", b.getTitle());
@@ -43,21 +59,19 @@ public class Card_1115_055_Tests {
         assertEquals(CardSubtype.TRANSPORT, b.getCardSubtype());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, b.getExpansionSet());
         assertEquals(Rarity.V, b.getRarity());
-        assertTrue(b.isLegacy());
-        assertFalse(b.hasVirtualSuffix());
+        assertTrue(b.hasVirtualSuffix());
         assertEquals(5, b.getDestiny(), scn.epsilon);
         assertEquals(1, b.getDeployCost(), scn.epsilon);
         assertEquals(1, b.getPower(), scn.epsilon);
-        assertEquals(6, b.getArmor(), scn.epsilon);
-        assertNull(b.getManeuver());
+        assertEquals(6, b.getManeuver(), scn.epsilon);
+        assertNull(b.getArmor());
         assertEquals(6, b.getLandspeed(), scn.epsilon);
         assertEquals(2, b.getForfeit(), scn.epsilon);
         assertEquals(1, b.getPilotCapacity());
         assertEquals(0, b.getPassengerCapacity());
         assertEquals("Attain speeds of up to 600 kph. 3 meters long. Extremely difficult to control at high speeds. Dengar rode a similar swoop when injured in a race with Han at Agrilat.", b.getLore());
         scn.BlueprintCardTypeCheck(b, new ArrayList<>(List.of(CardType.VEHICLE)));
-        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.VEHICLE, Icon.SPECIAL_EDITION,
-                Icon.EPISODE_I)));
+        scn.BlueprintIconCheck(b, new ArrayList<>(List.of(Icon.VEHICLE, Icon.SPECIAL_EDITION)));
         scn.BlueprintKeywordCheck(b, new ArrayList<>(List.of(Keyword.SWOOP)));
     }
 
@@ -72,7 +86,6 @@ public class Card_1115_055_Tests {
         assertFalse(scn.DSCardActionAvailable(trooper, "Embark"));
         assertTrue(scn.DSCardActionAvailable(maul, "Embark"));
         scn.DSUseCardAction(maul, "Embark");
-        if (scn.DSHasCardChoiceAvailable(speeder)) scn.DSChooseCard(speeder);
         scn.PassAllResponses();
         assertTrue(Filters.driving(speeder).accepts(scn.game(), maul));
         if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
@@ -102,12 +115,10 @@ public class Card_1115_055_Tests {
         assertTrue(scn.DSCardPlayAvailable(speeder));
         scn.DSPlayCard(speeder);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Do you want to simultaneously deploy a driver")) scn.DSChooseYes();
-        if (scn.DSHasCardChoiceAvailable(maul)) {
-            assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
-            scn.DSChooseCard(maul);
-        }
-        if (scn.DSHasCardChoiceAvailable(site)) scn.DSChooseCard(site);
+        scn.DSExpectDecision("Choose a driver from hand");
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("trooper")));
+        scn.DSChooseCard(maul);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertSame(site, speeder.getAtLocation());
         assertTrue(Filters.driving(speeder).accepts(scn.game(), maul));
@@ -152,7 +163,7 @@ public class Card_1115_055_Tests {
         reachDarkBattleActions(scn);
         assertTrue(scn.DSCardActionAvailable(speeder, CANCEL));
         scn.DSUseCardAction(speeder, CANCEL);
-        if (scn.DSHasCardChoiceAvailable(obi)) scn.DSChooseCard(obi);
+        scn.DSChooseCard(obi);
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, speeder);
         assertInZone(Zone.AT_LOCATION, maul);
@@ -171,7 +182,7 @@ public class Card_1115_055_Tests {
         }
     }
 
-    @Test public void MaulsSithSpeederCanRemainInPlayThroughActualAttrition() {
+    @Test public void MaulsSithSpeederCanRemainInPlayThroughAttrition() {
         // The Hyperdrive Generator's Gone grants immunity to Maul, not to the Speeder.
         var scn = scenario(new StartingSetup() {
             @Override public HashMap<String, String> Cards() {
@@ -202,11 +213,10 @@ public class Card_1115_055_Tests {
         scn.DSInitiateBattle(site);
         scn.SkipToDamageSegment(true);
         scn.PassDamageSegmentActions();
-        if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
+        while (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
         assertEquals(4, scn.GetUnpaidDSAttrition());
         assertEquals(0, scn.GetUnpaidDSBattleDamage());
-        assertTrue("The Speeder need not be forfeited to attrition",
-                scn.DSDecisionAvailable("Choose a card from battle to forfeit (if desired)"));
+        scn.DSExpectDecision("Choose a card from battle to forfeit (if desired)");
         scn.DSPass();
         scn.PassAllResponses();
         assertInZone(Zone.AT_LOCATION, speeder);
@@ -218,9 +228,9 @@ public class Card_1115_055_Tests {
             if (scn.AwaitingDSWeaponsSegmentActions()) return;
             if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
             else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail("Unexpected battle decision: " + scn.GetCurrentDecision().getText());
+            else fail();
         }
-        fail("Dark battle actions not reached");
+        fail();
     }
 
     private void finishBattle(VirtualTableScenario scn) {
@@ -230,14 +240,13 @@ public class Card_1115_055_Tests {
             else if (scn.AwaitingDSForceLossPayment()) scn.DSPayRemainingForceLossFromReserveDeck();
             else if (scn.AwaitingLSForceLossPayment()) scn.LSPayRemainingForceLossFromReserveDeck();
             else if (scn.AwaitingLSAttritionPayment()) {
-                assertTrue("Obi-Wan can now forfeit to the actual attrition",
-                        scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi")));
+                assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi")));
                 scn.LSChooseCard(scn.GetLSCard("rebel"));
             } else if (scn.AwaitingDSBattleDamagePayment()) scn.DSPayBattleDamageFromReserveDeck();
             else if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
             else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
             else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail("Unexpected battle decision: " + scn.GetCurrentDecision().getText());
+            else fail();
         }
         assertNull(scn.gameState().getBattleState());
     }

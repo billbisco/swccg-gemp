@@ -1,16 +1,35 @@
 package com.gempukku.swccgo.cards.set1114.light;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.communication.GameStateListener;
 import org.junit.Test;
+
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
 import static com.gempukku.swccgo.framework.Assertions.*;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1114_009_Tests {
     private VirtualTableScenario scenario() {
@@ -27,7 +46,7 @@ public class Card_1114_009_Tests {
     }
 
     @Test
-    public void OurOnlyHopeStatsIconsKeywordsAndHostLoreAreCorrect() {
+    public void OurOnlyHopeStatsIconsAndLoreAreCorrect() {
         var s = scenario(); var c = s.GetLSCard("hope").getBlueprint();
         assertEquals("Our Only Hope", c.getTitle()); assertTrue(c.hasVirtualSuffix());
         assertEquals(4, c.getDestiny(), s.epsilon); assertEquals(Side.LIGHT, c.getSide());
@@ -84,8 +103,8 @@ public class Card_1114_009_Tests {
         assertTrue(s.LSCardPlayAvailable(s.GetLSCard("hope"), "Relocate Luke"));
         int force = s.GetLSForcePileCount();
         s.LSPlayCard(s.GetLSCard("hope"), "Relocate Luke");
-        if (s.LSHasCardChoiceAvailable(s.GetLSCard("luke"))) s.LSChooseCard(s.GetLSCard("luke"));
-        if (s.LSHasCardChoiceAvailable(s.GetDSStartingLocation())) s.LSChooseCard(s.GetDSStartingLocation());
+        s.LSChooseCard(s.GetLSCard("luke"));
+        s.LSChooseCard(s.GetDSStartingLocation());
         s.PassAllResponses();
         assertAtLocation(s.GetDSStartingLocation(), s.GetLSCard("luke"));
         assertEquals(force, s.GetLSForcePileCount()); assertInZone(Zone.USED_PILE, s.GetLSCard("hope"));
@@ -115,7 +134,7 @@ public class Card_1114_009_Tests {
             if (s.LSDecisionAvailable("optional response") && s.LSCardPlayAvailable(s.GetLSCard("hope"), "Take a card into hand")) return;
             if (s.LSAnyDecisionsAvailable()) s.LSPass(); else s.DSPass();
         }
-        fail("Our Only Hope winning response was not offered");
+        fail();
     }
 
     private void takeCard(VirtualTableScenario s) {
@@ -169,7 +188,7 @@ public class Card_1114_009_Tests {
     public void OurOnlyHopeUsedDeploysLukeDuringOpponentsControlPhase() {
         var s = scenario(); setup(s, "objective"); s.SkipToDSTurn(Phase.CONTROL);
         s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("luke"));
-        if (s.DSAnyDecisionsAvailable()) s.DSPass();
+        s.DSPass();
         int force = s.GetLSForcePileCount();
         s.LSPlayCard(s.GetLSCard("hope"), "Deploy Luke from Reserve Deck"); s.PassAllResponses();
         s.LSChooseCard(s.GetLSCard("luke")); s.LSChooseCard(s.GetLSStartingLocation()); s.PassAllResponses();
@@ -215,6 +234,31 @@ public class Card_1114_009_Tests {
     }
 
     @Test
+    public void OurOnlyHopeLostDoesNotTriggerWhenOpponentWins() {
+        var s = scenario(); setup(s, "objective");
+        s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetLSCard("luke"), s.GetDSCard("maul"));
+        s.LSStartBattleAndSkipToWeaponsSegment(s.GetLSStartingLocation());
+        s.SkipToEndOfPowerSegment(false);
+        for (int i = 0; i < 24 && s.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (s.LSAnyDecisionsAvailable()) {
+                assertFalse(s.LSCardPlayAvailable(s.GetLSCard("hope"), "Take a card into hand")); s.LSPass();
+            } else s.DSPass();
+        }
+        assertTrue(s.gameState().getBattleState().isWinner(s.DS));
+        assertInHand(s.GetLSCard("hope"));
+    }
+
+    @Test
+    public void OurOnlyHopeRelocatesOnlyYourLukeAndNotAnotherRebel() {
+        var s = scenario(); setup(s, "objective");
+        s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetLSCard("han"));
+        s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("tech"));
+        s.SkipToLSTurn(Phase.MOVE);
+        assertTrue(s.AwaitingLSMovePhaseActions());
+        assertFalse(s.LSCardPlayAvailable(s.GetLSCard("hope"), "Relocate Luke"));
+    }
+
+    @Test
     public void OurOnlyHopeLostRequiresYourDeathStarIIObjectiveEvenAfterLukeWins() {
         for (String objective : new String[]{null, "otherObjective"}) {
             var s = battleReady("luke", objective, false); assertNoWinningResponse(s);
@@ -228,7 +272,7 @@ public class Card_1114_009_Tests {
     }
 
     @Test
-    public void OurOnlyHopeLostAfterActualDuelTakesACardAndOffersLukeRetrieval() {
+    public void OurOnlyHopeLostAfterLukeWinsDuelTakesACardAndOffersRetrieval() {
         var s = scenario(); setup(s, "objective");
         s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetLSCard("luke"), s.GetDSCard("maul"));
         s.MoveCardsToTopOfLSLostPile(s.GetLSCard("lost1"), s.GetLSCard("lost2"));

@@ -1,13 +1,27 @@
 package com.gempukku.swccgo.cards.set1114.dark;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
-import static org.junit.Assert.*;
+
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1114_033_Tests {
     private VirtualTableScenario scenario() {
@@ -17,7 +31,7 @@ public class Card_1114_033_Tests {
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
-    @Test public void WhereAreThoseDroidekasStatsIconsAndKeywordsMatchPrintedImage() {
+    @Test public void WhereAreThoseDroidekasStatsIconsAndLoreAreCorrect() {
         var scn = scenario(); var bp = scn.GetDSCard("effect").getBlueprint();
         assertEquals("Where Are Those Droidekas?!", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Side.DARK, bp.getSide()); assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
@@ -33,7 +47,7 @@ public class Card_1114_033_Tests {
         if (effect) scn.MoveCardsToDSSideOfTable(scn.GetDSCard("effect"));
         return scn;
     }
-    @Test public void WhereAreThoseDroidekasActuallyDeploysOnTableWithoutForceCost() {
+    @Test public void WhereAreThoseDroidekasDeploysOnTableWithoutForceCost() {
         var scn = active(false); var effect = scn.GetDSCard("effect");
         scn.MoveCardsToDSHand(effect); scn.SkipToDSTurn(Phase.DEPLOY); int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(effect); scn.PassAllResponses(); assertInZone(Zone.SIDE_OF_TABLE, effect); assertEquals(before, scn.GetDSForcePileCount());
@@ -99,38 +113,32 @@ public class Card_1114_033_Tests {
         scn.MoveCardsToLocation(site, droid, luke); scn.SkipToDSTurn(Phase.BATTLE); scn.DSInitiateBattle(site); scn.PassAllResponses();
         scn.PrepareDSDestiny(destiny); scn.DSUseCardAction(droid, "Fire"); scn.DSChooseCard(luke);
         scn.PassForceUseResponses(); scn.PassWeaponFireWithDestinyDraw(); assertEquals(hit, luke.isHit());
-        if (scn.AwaitingLSForceLossPayment()) scn.LSPayForceLossFromReserveDeck();
     }
-    @Test public void WhereAreThoseDroidekasActualWeaponMissesBelowReducedDefense() { weapon(true, 2, false); }
-    @Test public void WhereAreThoseDroidekasActualWeaponMissesEqualToReducedDefense() { weapon(true, 3, false); }
-    @Test public void WhereAreThoseDroidekasActualWeaponHitsAboveReducedDefense() { weapon(true, 4, true); }
+    @Test public void WhereAreThoseDroidekasWeaponMissesBelowReducedDefense() { weapon(true, 2, false); }
+    @Test public void WhereAreThoseDroidekasWeaponMissesEqualToReducedDefense() { weapon(true, 3, false); }
+    @Test public void WhereAreThoseDroidekasWeaponHitsAboveReducedDefense() { weapon(true, 4, true); }
     @Test public void WhereAreThoseDroidekasAbsentLeavesOriginalWeaponThreshold() { weapon(false, 4, false); }
     private void resolveScum(VirtualTableScenario scn) {
-        for (int i = 0; i < 10; i++) {
-            scn.PassAllResponses();
-            if (scn.DSDecisionAvailable("Required responses")) scn.DSChooseAction("Cancel Scum And Villainy");
-            else if (scn.DSDecisionAvailable("Target card to cancel")) scn.DSChooseCard(scn.GetDSCard("scum"));
-            else return;
-        }
-        fail("Scum cancellation did not resolve");
+        scn.PassAllResponses();
+        assertFalse(scn.IsAttachedTo(scn.GetDSCard("audience"), scn.GetDSCard("scum")));
     }
-    @Test public void WhereAreThoseDroidekasActuallyCancelsExistingScumWhenDeployed() {
+    @Test public void WhereAreThoseDroidekasCancelsScumAndVillainyAlreadyOnTable() {
         var scn = active(false); var effect = scn.GetDSCard("effect");
         scn.MoveLocationToTable(scn.GetDSCard("audience")); scn.AttachCardsTo(scn.GetDSCard("audience"), scn.GetDSCard("scum"));
         scn.MoveCardsToDSHand(effect); scn.SkipToDSTurn(Phase.DEPLOY); scn.DSDeployCard(effect); resolveScum(scn);
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("scum")); assertInZone(Zone.SIDE_OF_TABLE, effect);
     }
-    @Test public void WhereAreThoseDroidekasCancelsNewScumBeforeItDeploys() {
+    @Test public void WhereAreThoseDroidekasCancelsScumAndVillainyAsItDeploys() {
         var scn = active(true); var scum = scn.GetDSCard("scum");
         scn.MoveLocationToTable(scn.GetDSCard("audience")); scn.MoveCardsToDSHand(scum); scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scum); scn.DSChooseCard(scn.GetDSCard("audience")); resolveScum(scn); assertInZone(Zone.LOST_PILE, scum);
     }
-    @Test public void WhereAreThoseDroidekasAbsentAllowsActualScumDeployment() {
+    @Test public void WhereAreThoseDroidekasAbsentAllowsScumAndVillainyToDeploy() {
         var scn = active(false); var scum = scn.GetDSCard("scum");
         scn.MoveLocationToTable(scn.GetDSCard("audience")); scn.MoveCardsToDSHand(scum); scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(scum); scn.DSChooseCard(scn.GetDSCard("audience")); scn.PassAllResponses(); assertEquals(scn.GetDSCard("audience"), scum.getAttachedTo());
     }
-    @Test public void WhereAreThoseDroidekasCannotBeChosenByActualAlter() {
+    @Test public void WhereAreThoseDroidekasMayNotBeTargetedByAlter() {
         var scn = active(true); scn.MoveCardsToLSSideOfTable(scn.GetLSCard("controlEffect")); scn.MoveCardsToDSSideOfTable(scn.GetDSCard("controlEffect"));
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke")); scn.MoveCardsToLSHand(scn.GetLSCard("alter"));
         scn.SkipToLSTurn(Phase.CONTROL); scn.LSPlayCard(scn.GetLSCard("alter"));

@@ -11,23 +11,30 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1112_036_Tests {
     protected VirtualTableScenario GetScenario() {
+        return GetScenario("other", "1_28");
+    }
+
+    private VirtualTableScenario GetScenario(String extraName, String extraLightCard) {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put(extraName, extraLightCard);
                     put("luke", "1_19");
                     put("leia", "1_17");
                     put("lifttube", "1_148");
-                    put("landspeeder", "1_151");
+                    put("rifle", "1_153");
                 }},
                 new HashMap<>() {{
                     put("gate", "1112_36");
@@ -49,7 +56,7 @@ public class Card_1112_036_Tests {
     }
 
     @Test
-    public void LaserGateVStatsAndIconsAreCorrect() {
+    public void LaserGateStatsAndIconsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("gate").getBlueprint();
 
@@ -58,6 +65,7 @@ public class Card_1112_036_Tests {
         assertEquals(Uniqueness.RESTRICTED_2, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals("Security corridors are guarded by a grid of laser emplacements which can be activated upon demand to seal off sensitive areas from intrusion.", card.getLore());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.DEVICE);
         }});
@@ -73,7 +81,7 @@ public class Card_1112_036_Tests {
     }
 
     @Test
-    public void LaserGateVDeploysBetweenTwoInteriorDeathStarSites() {
+    public void LaserGateDeploysBetweenTwoInteriorDeathStarSites() {
         var scn = GetScenario();
         var gate = scn.GetDSCard("gate");
         var corridor = scn.GetDSCard("corridor");
@@ -96,7 +104,7 @@ public class Card_1112_036_Tests {
     }
 
     @Test
-    public void LaserGateVOpponentsCharactersDeployPlusTwoToAdjacentSitesOnly() {
+    public void LaserGateOpponentsCharactersDeployPlusTwoToAdjacentSitesOnly() {
         var scn = GetScenario();
         var gate = scn.GetDSCard("gate");
         var corridor = scn.GetDSCard("corridor");
@@ -120,7 +128,7 @@ public class Card_1112_036_Tests {
     }
 
     @Test
-    public void LaserGateVOpponentLosesOneForceToPassCharacterAcrossGate() {
+    public void LaserGateOpponentLosesOneForceToPassCharacterAcrossGate() {
         var scn = GetScenario();
         var gate = scn.GetDSCard("gate");
         var corridor = scn.GetDSCard("corridor");
@@ -138,9 +146,8 @@ public class Card_1112_036_Tests {
         int lostBefore = scn.GetLSLostPileCount();
         scn.LSMoveCard(luke, military);
         scn.PassAllResponses();
-        if (scn.AwaitingLSForceLossPayment()) {
-            scn.LSPayRemainingForceLossFromReserveDeck();
-        }
+        assertTrue(scn.AwaitingLSForceLossPayment());
+        scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();
 
         assertEquals(military.getCardId(), scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), luke).getCardId());
@@ -148,7 +155,7 @@ public class Card_1112_036_Tests {
     }
 
     @Test
-    public void LaserGateVDoesNotChargeYourOwnCharacters() {
+    public void LaserGateDoesNotChargeYourOwnCharacters() {
         var scn = GetScenario();
         var gate = scn.GetDSCard("gate");
         var corridor = scn.GetDSCard("corridor");
@@ -173,42 +180,147 @@ public class Card_1112_036_Tests {
         assertEquals(lsLostBefore, scn.GetLSLostPileCount());
     }
 
-    /** Emits a "moving using landspeed" result for the LS vehicle from corridor to military (across the gate). */
-    private int lsForceLostWhenVehicleCrossesGate(String vehicleKey) {
+    @Test
+    public void LaserGateCharacterAboardLiftTubePassesFree() {
         var scn = GetScenario();
         var gate = scn.GetDSCard("gate");
         var corridor = scn.GetDSCard("corridor");
         var military = scn.GetDSCard("military");
-        var vehicle = scn.GetLSCard(vehicleKey);
+        var lifttube = scn.GetLSCard("lifttube");
         var luke = scn.GetLSCard("luke");
 
         scn.StartGame();
         scn.MoveLocationToTable(corridor);
         scn.MoveLocationToTable(military);
         scn.PlaceBetweenSites(corridor, military, gate);
-        scn.MoveCardsToLocation(corridor, vehicle);
-        scn.BoardAsPassenger(vehicle, luke);
+        scn.MoveCardsToLocation(corridor, lifttube);
+        scn.BoardAsPassenger(lifttube, luke);
 
         scn.SkipToLSTurn(Phase.MOVE);
-        int lifeBefore = scn.GetLSLifeForceRemaining();
-        scn.LSExecuteAdHocEffect(vehicle, new com.gempukku.swccgo.logic.effects.TriggeringResultEffect(
-                new com.gempukku.swccgo.logic.actions.TopLevelGameTextAction(vehicle, scn.LS, vehicle.getCardId()),
-                new com.gempukku.swccgo.logic.timing.results.MovingUsingLandspeedResult(vehicle, scn.LS, corridor, military, false, false, null)));
-        com.gempukku.swccgo.cards.set1240.dark.Block4DarkTestSupport.advanceUntil(scn, scn::AwaitingLSForceLossPayment, 10);
-        if (scn.AwaitingLSForceLossPayment()) {
-            scn.LSPayRemainingForceLossFromReserveDeck();
-        }
+        int lostBefore = scn.GetLSLostPileCount();
+        scn.LSMoveCard(lifttube, military);
         scn.PassAllResponses();
-        return lifeBefore - scn.GetLSLifeForceRemaining();
+
+        assertFalse(scn.AwaitingLSForceLossPayment());
+        assertAtLocation(military, lifttube);
+        assertTrue(scn.IsAboard(lifttube, luke));
+        assertEquals(lostBefore, scn.GetLSLostPileCount());
     }
 
     @Test
-    public void LaserGateVCharacterAboardOtherVehicleMustLoseOneForceToPass() {
-        assertEquals(1, lsForceLostWhenVehicleCrossesGate("landspeeder"));
+    public void LaserGateCannotDeployNextToAnExteriorSite() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("gate");
+        var corridor = scn.GetDSCard("corridor");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(corridor);
+        scn.MoveCardsToHand(gate);
+        scn.SkipToPhase(Phase.DEPLOY);
+
+        //test1: the only other sites on table are the (exterior) starting sites
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
+        assertFalse(scn.DSDeployAvailable(gate)); //test1
     }
 
     @Test
-    public void LaserGateVCharacterAboardLiftTubePassesFree() {
-        assertEquals(0, lsForceLostWhenVehicleCrossesGate("lifttube"));
+    public void LaserGateLeavingTableEndsTheDeployCostIncrease() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("gate");
+        var corridor = scn.GetDSCard("corridor");
+        var military = scn.GetDSCard("military");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(corridor);
+        scn.MoveLocationToTable(military);
+        scn.PlaceBetweenSites(corridor, military, gate);
+        assertEquals(5, deployCostTo(scn, luke, corridor));
+        scn.MoveCardsToHand(gate);
+        assertEquals(3, deployCostTo(scn, luke, corridor));
+    }
+
+    @Test
+    public void LaserGateDoesNotRaiseDeployCostOfYourOwnCharacters() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("gate");
+        var corridor = scn.GetDSCard("corridor");
+        var military = scn.GetDSCard("military");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(corridor);
+        scn.MoveLocationToTable(military);
+        scn.PlaceBetweenSites(corridor, military, gate);
+        assertEquals(1, deployCostTo(scn, scn.GetDSCard("trooper"), corridor));
+    }
+
+    private int deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl site) {
+        return (int) scn.game().getModifiersQuerying().getDeployCost(scn.gameState(), card, card, site, false, null, false, 0, null, false);
+    }
+
+    /** Luke fires a Blaster Rifle (destiny +1) at a Stormtrooper (defense value 1), drawing destiny 1. */
+    private boolean rifleHitsAt(String siteName) {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var rifle = scn.GetLSCard("rifle");
+        var trooper = scn.GetDSCard("trooper");
+        var corridor = scn.GetDSCard("corridor");
+        var military = scn.GetDSCard("military");
+        var site = scn.GetDSCard(siteName);
+
+        scn.StartGame();
+        scn.MoveLocationToTable(corridor);
+        scn.MoveLocationToTable(military);
+        scn.MoveLocationToTable(scn.GetDSCard("warroom"));
+        scn.PlaceBetweenSites(corridor, military, scn.GetDSCard("gate"));
+        scn.MoveCardsToLocation(site, luke, trooper);
+        scn.AttachCardsTo(luke, rifle);
+        scn.LSActivateForceCheat(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+
+        scn.PrepareLSDestiny(1);
+        scn.LSUseCardAction(rifle, "Fire");
+        scn.LSChooseCard(trooper);
+        scn.PassForceUseResponses();
+        scn.PassWeaponFireWithDestinyDraw();
+        return trooper.isHit();
+    }
+
+    @Test
+    public void LaserGateReducesWeaponDestinyByOneAtBothAdjacentSites() {
+        assertFalse(rifleHitsAt("corridor"));
+        assertFalse(rifleHitsAt("military"));
+    }
+
+    @Test
+    public void LaserGateDoesNotReduceWeaponDestinyAtOtherSites() {
+        assertTrue(rifleHitsAt("warroom"));
+    }
+
+    @Test
+    public void LaserGateYourForceGenerationAtAdjacentSitesMayNotBeLimited() {
+        var scn = GetScenario("objective", "10_26");
+        var gate = scn.GetDSCard("gate");
+        var corridor = scn.GetDSCard("corridor");
+        var military = scn.GetDSCard("military");
+        var warroom = scn.GetDSCard("warroom");
+        var objective = scn.GetLSCard("objective");
+
+        scn.MoveOutOfPlay(objective);
+        scn.StartGame();
+        scn.MoveLocationToTable(corridor);
+        scn.MoveLocationToTable(military);
+        scn.MoveLocationToTable(warroom);
+        // The back of the objective limits Dark Side's Force generation to 1 at each non-battleground location
+        scn.MoveCardsToLSSideOfTable(objective);
+        scn.gameState().flipCard(scn.game(), objective, true);
+
+        assertEquals(1, generationAt(scn, warroom));
+        scn.PlaceBetweenSites(military, warroom, gate);
+        assertEquals(2, generationAt(scn, warroom));
+    }
+
+    private int generationAt(VirtualTableScenario scn, PhysicalCardImpl site) {
+        return (int) scn.game().getModifiersQuerying().getForceGenerationFromLocation(scn.gameState(), site, scn.DS);
     }
 }

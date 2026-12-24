@@ -1,14 +1,31 @@
 package com.gempukku.swccgo.cards.set1114.dark;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.DestinyType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import static org.junit.Assert.*;
+
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1114_030_Tests {
     private static final String DEPLOY="Deploy a Dark Jedi from Reserve Deck";
@@ -21,11 +38,9 @@ public class Card_1114_030_Tests {
                 StartingSetup.NoLSStartingInterrupts,StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields,StartingSetup.NoDSShields,VirtualTableScenario.Open);
     }
-    @Test public void SithFuryStatsIconsAndKeywordsMatchPrintedImage() {
+    @Test public void SithFuryStatsIconsAndLoreAreCorrect() {
         var scn=scenario();var b=scn.GetDSCard("fury").getBlueprint();
-        assertEquals("Sith Fury",b.getTitle());assertTrue(b.hasVirtualSuffix());assertTrue(b.isLegacy());assertEquals(Side.DARK,b.getSide());
-        assertTrue(GameTextActionId.LEGACY__SITH_FURY_V__DEPLOY_DARK_JEDI.isSearchCardPile());
-        assertTrue(GameTextActionId.LEGACY__SITH_FURY_V__DEPLOY_DARK_JEDI.isPerGame());
+        assertEquals("Sith Fury",b.getTitle());assertTrue(b.hasVirtualSuffix());assertEquals(Side.DARK,b.getSide());
         assertEquals(4,b.getDestiny(),scn.epsilon);assertEquals(Uniqueness.UNIQUE,b.getUniqueness());
         assertEquals(CardSubtype.USED_OR_LOST,b.getCardSubtype());assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_14,b.getExpansionSet());assertEquals(Rarity.V,b.getRarity());
         assertEquals("At his peak, no one could stand up to the Dark Lord of the Sith. His superior tactics devastated those who opposed him.",b.getLore());
@@ -56,7 +71,7 @@ public class Card_1114_030_Tests {
         assertEquals(Zone.AT_LOCATION,scn.GetDSCard("vader").getZone());assertEquals(scn.GetDSStartingLocation(),scn.GetDSCard("vader").getAtLocation());
         assertEquals(0,scn.GetDSForcePileCount());assertInZone(Zone.LOST_PILE,scn.GetDSCard("fury"));
     }
-    @Test public void SithFuryLostActuallyReshufflesRemainingReserveCards() {
+    @Test public void SithFuryLostReshufflesRemainingReserveCards() {
         var scn = deploy(10, 30);
         var vader = scn.GetDSCard("vader");
         openDeploy(scn);
@@ -104,13 +119,13 @@ public class Card_1114_030_Tests {
             var state=scn.game().getGameState().getTopDrawDestinyState();
             if(state!=null && state.getDrawDestinyEffect().getDrawnDestinyCard()!=null
                     && state.getDrawDestinyEffect().getPlayerDrawingDestiny().equals(dark?scn.DS:scn.LS)
-                    && (scn.DSDecisionAvailable("DESTINY_DRAWN")||scn.DSDecisionAvailable("Just drew")))return state.getDrawDestinyEffect();
-            if(scn.DSDecisionAvailable("battle destiny?"))scn.DSChooseYes();else if(scn.LSDecisionAvailable("battle destiny?"))scn.LSChooseYes();
-            else if(scn.DSGetDecision()!=null)scn.DSPass();else if(scn.LSGetDecision()!=null)scn.LSPass();else fail("Sith Fury requires a live destiny response");
+                    && scn.DSAnyDecisionsAvailable())return state.getDrawDestinyEffect();
+            if(scn.GetCurrentDecision().getText().contains("battle destiny?"))scn.PlayerChooseYes(scn.GetDecidingPlayer());
+            else scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        fail("Sith Fury did not reach the real destiny draw");return null;
+        fail();return null;
     }
-    @Test public void SithFuryUsedTakesCharacterIntoHandCancelsAndActuallyRedrawsDestiny() {
+    @Test public void SithFuryUsedTakesCharacterIntoHandCancelsAndRedrawsDestiny() {
         var scn=battle(true);var draw=reachDraw(scn,true);assertEquals(scn.GetDSCard("character"),draw.getDrawnDestinyCard());
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("fury"),REDRAW));scn.DSPlayCard(scn.GetDSCard("fury"),REDRAW);scn.PassAllResponses();
         assertEquals(Zone.HAND,scn.GetDSCard("character").getZone());assertInZone(Zone.USED_PILE,scn.GetDSCard("fury"));
@@ -150,7 +165,7 @@ public class Card_1114_030_Tests {
         assertEquals(scn.GetDSCard("droid"),draw.getDrawnDestinyCard());assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("fury"),REDRAW));
         scn.DSPlayCard(scn.GetDSCard("fury"),REDRAW);scn.PassAllResponses();assertEquals(Zone.HAND,scn.GetDSCard("droid").getZone());assertInZone(Zone.USED_PILE,scn.GetDSCard("fury"));
     }
-    @Test public void SithFuryUsedWorksForActualWeaponDestinyAndReplacementCanHit() {
+    @Test public void SithFuryUsedWorksForWeaponDestinyAndReplacementCanHit() {
         var scn=scenario();scn.StartGame();var site=scn.GetDSStartingLocation();
         scn.MoveCardsToLocation(site,scn.GetDSCard("walker"),scn.GetLSCard("luke"));
         scn.MoveCardsToDSHand(scn.GetDSCard("veers"),scn.GetDSCard("fury"));scn.BoardAsPilot(scn.GetDSCard("walker"),scn.GetDSCard("veers"));

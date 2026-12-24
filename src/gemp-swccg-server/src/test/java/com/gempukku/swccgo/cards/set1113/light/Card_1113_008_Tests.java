@@ -1,6 +1,12 @@
 package com.gempukku.swccgo.cards.set1113.light;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -10,13 +16,16 @@ import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1113_008_Tests {
     private static final String CHOOSE = "Draw two battle destiny and choose one";
 
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(new HashMap<>() {{
-            put("williams", "1113_8"); put("radiant", "12_92"); put("tantive", "2_73"); put("luke", "1_19");
+            put("williams", "1113_8"); put("radiant", "12_92"); put("tantive", "2_73"); put("luke", "1_19"); put("red1", "1_144");
         }}, new HashMap<>() {{ put("devastator", "1_301"); }}, 35, 35,
                 StartingSetup.DefaultLSSpaceSystem, StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -24,13 +33,14 @@ public class Card_1113_008_Tests {
     }
 
     @Test
-    public void FinalWilliamsHasPrintedRepublicStatsAndIcons() {
+    public void LieutenantWilliamsStatsAndIconsAreCorrect() {
         var s = scenario(); var bp = s.GetLSCard("williams").getBlueprint();
         assertEquals(Title.Williams, bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, bp.getExpansionSet());
         assertEquals(3, bp.getDestiny(), s.epsilon); assertEquals(2, bp.getDeployCost(), s.epsilon);
         assertEquals(2, bp.getPower(), s.epsilon); assertEquals(2, bp.getAbility(), s.epsilon);
         assertEquals(4, bp.getForfeit(), s.epsilon);
+        assertEquals("Pilot of the Radiant VII. Was personally requested by Captain Madakor to assist in the transportation of the Jedi ambassadors.", bp.getLore());
         s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.REPUBLIC)));
         s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REPUBLIC, Icon.CORUSCANT, Icon.EPISODE_I,
                 Icon.PILOT, Icon.WARRIOR)));
@@ -38,7 +48,7 @@ public class Card_1113_008_Tests {
     }
 
     @Test
-    public void ActualPilotSlotAddsTwoPowerButPassengerDoesNot() {
+    public void LieutenantWilliamsAddsTwoToPowerOfStarshipHePilotsButNotAsPassenger() {
         var piloted = battle("radiant", true, false);
         assertEquals(7, piloted.GetPower(piloted.GetLSCard("radiant")));
 
@@ -61,7 +71,7 @@ public class Card_1113_008_Tests {
     }
 
     @Test
-    public void ActualRadiantPilotDrawsOneBelowNormalAbilityWithoutAddingWhenEligible() {
+    public void LieutenantWilliamsPilotingRadiantVIIDrawsOneBattleDestinyOnlyIfUnableToOtherwise() {
         assertEquals(1, battle("radiant", true, false).GetLSBattleDestinyCount());
         assertEquals(1, battle("radiant", true, true).GetLSBattleDestinyCount());
     }
@@ -79,7 +89,7 @@ public class Card_1113_008_Tests {
     }
 
     @Test
-    public void ActualReplacementAtOwnSystemDrawsTwoAndUsesSelectedPhysicalDestiny() {
+    public void LieutenantWilliamsAtYourSystemDrawsTwoAndChoosesOneButMayNotTakeOtherIntoHand() {
         var s = battle("radiant", true, false); var high = s.GetLSDestiny(5); var low = s.GetLSDestiny(2);
         s.MoveCardsToTopOfLSReserveDeck(high, low); s.SkipToPowerSegment();
         assertTrue(s.LSDecisionAvailable("battle destiny?")); s.LSChooseYes(); passUntilChooseOffered(s);
@@ -121,16 +131,32 @@ public class Card_1113_008_Tests {
     }
 
     @Test
-    public void AtOpponentsSystemMayTakeTheOtherActualDestinyIntoHand() { drawTwoAtOpponentsSystem(true); }
+    public void LieutenantWilliamsAtOpponentsSystemMayTakeOtherDestinyIntoHand() { drawTwoAtOpponentsSystem(true); }
 
     @Test
-    public void AtOpponentsSystemMayDeclineAndTheOtherDestinyIsHandledAsNormal() { drawTwoAtOpponentsSystem(false); }
+    public void LieutenantWilliamsAtOpponentsSystemMayDeclineToTakeOtherDestiny() { drawTwoAtOpponentsSystem(false); }
 
     @Test
-    public void WilliamsAtAnotherSystemCannotReplaceActualBattleDestiny() {
+    public void LieutenantWilliamsAtAnotherSystemDoesNotReplaceBattleDestiny() {
         var s = battle("radiant", false, true); s.PrepareLSDestiny(3); s.SkipToPowerSegment();
         assertTrue(s.LSDecisionAvailable("battle destiny?")); s.LSChooseYes(); passUntilChooseOffered(s);
         assertFalse(chooseOffered(s));
         s.PassAllResponses(); s.SkipBattleDestinyDraws(false); assertEquals(3, s.GetLSTotalDestiny());
+    }
+
+    @Test
+    public void LieutenantWilliamsPilotingAnotherStarshipDrawsNoBattleDestinyOnHisOwn() {
+        assertEquals(0, battle("red1", true, false).GetLSBattleDestinyCount());
+    }
+
+    @Test
+    public void LieutenantWilliamsMayDeclineToDrawTwo() {
+        var s = battle("radiant", true, false); var next = s.GetLSDestiny(5); var top = s.GetLSDestiny(2);
+        s.MoveCardsToTopOfLSReserveDeck(next, top); s.SkipToPowerSegment();
+        s.LSExpectDecision("battle destiny?"); s.LSChooseYes(); passUntilChooseOffered(s);
+        assertTrue(chooseOffered(s)); s.LSPass();
+        s.PassAllResponses(); s.SkipBattleDestinyDraws(false);
+        assertEquals(2, s.GetLSTotalDestiny());
+        assertTrue(s.GetLSReserveDeck().contains(next));
     }
 }

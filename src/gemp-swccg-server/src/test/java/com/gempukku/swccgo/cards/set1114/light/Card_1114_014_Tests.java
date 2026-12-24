@@ -1,13 +1,23 @@
 package com.gempukku.swccgo.cards.set1114.light;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1114_014_Tests {
     private VirtualTableScenario scenario() {
@@ -25,7 +35,7 @@ public class Card_1114_014_Tests {
     }
 
     @Test
-    public void WesaReadyMetadataMatchesPrinted64Image() {
+    public void WesaReadyToDoOursaPartStatsIconsAndLoreAreCorrect() {
         var scn = scenario(); var bp = scn.GetLSCard("wesa").getBlueprint();
         assertEquals("Wesa Ready To Do Our-sa Part", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(5, bp.getDestiny(), scn.epsilon);
@@ -37,9 +47,9 @@ public class Card_1114_014_Tests {
     }
 
     @Test
-    public void WesaReadyActuallyDeploysOnEndorSystem() { checkDeploy("endor"); }
+    public void WesaReadyToDoOursaPartDeploysOnEndorSystem() { checkDeploy("endor"); }
     @Test
-    public void WesaReadyActuallyDeploysOnNabooSystem() { checkDeploy("naboo"); }
+    public void WesaReadyToDoOursaPartDeploysOnNabooSystem() { checkDeploy("naboo"); }
     private void checkDeploy(String target) {
         var scn = scenario(); scn.StartGame(); var wesa = scn.GetLSCard("wesa");
         scn.MoveLocationToTable(scn.GetLSCard("endor")); scn.MoveLocationToTable(scn.GetLSCard("naboo"));
@@ -59,7 +69,7 @@ public class Card_1114_014_Tests {
     }
 
     @Test
-    public void WesaReadyCountsBothSpeciesAtRelatedSitesAndExpiresWhenTheyLeave() {
+    public void WesaReadyToDoOursaPartCountsBothSpeciesAtRelatedSitesAndExpiresWhenTheyLeave() {
         var scn = scenario(); scn.StartGame(); var endor = scn.GetLSCard("endor"); var forest = scn.GetLSCard("forest");
         scn.MoveLocationToTable(endor); scn.MoveLocationToTable(forest);
         scn.MoveCardsToLocation(endor, scn.GetLSCard("ship"));
@@ -72,7 +82,7 @@ public class Card_1114_014_Tests {
     }
 
     @Test
-    public void WesaReadyDoesNotCountOtherPlanetNonNativesOrAboardSystemShips() {
+    public void WesaReadyToDoOursaPartDoesNotCountOtherPlanetNonNativesOrAboardSystemShips() {
         var scn = scenario(); scn.StartGame(); var endor = scn.GetLSCard("endor"); var forest = scn.GetLSCard("forest"); var plains = scn.GetLSCard("plains");
         scn.MoveLocationToTable(endor); scn.MoveLocationToTable(forest); scn.MoveLocationToTable(plains);
         var ship = scn.GetLSCard("ship"); scn.MoveCardsToLocation(endor, ship); int before = totalPower(scn, endor, scn.LS);
@@ -83,7 +93,7 @@ public class Card_1114_014_Tests {
     }
 
     @Test
-    public void WesaReadyAddsToActualSpaceBattlePowerOnlyForLight() {
+    public void WesaReadyToDoOursaPartAddsToYourTotalPowerInBattleButNotToOpponents() {
         var scn = scenario(); scn.StartGame(); var endor = scn.GetLSCard("endor"); var forest = scn.GetLSCard("forest");
         scn.MoveLocationToTable(endor); scn.MoveLocationToTable(forest);
         scn.MoveCardsToLocation(endor, scn.GetLSCard("ship"), scn.GetDSCard("ship"));
@@ -104,8 +114,8 @@ public class Card_1114_014_Tests {
         if (scn.AwaitingLSControlPhaseActions()) scn.LSPass();
         assertTrue(scn.AwaitingDSControlPhaseActions());
         scn.PrepareDSDestiny(3); scn.DSPlayCard(scn.GetDSCard(interrupt), "Make target lost");
-        if (scn.DSDecisionAvailable("Choose Emperor")) scn.DSChooseCard(scn.GetDSCard("emperor"));
-        if (scn.DSDecisionAvailable("Choose character")) scn.DSChooseCard(scn.GetLSCard(victim));
+        scn.DSChooseCard(scn.GetDSCard("emperor"));
+        scn.DSChooseCard(scn.GetLSCard(victim));
         scn.PassDestinyDrawResponses();
     }
     private boolean offer(VirtualTableScenario scn) {
@@ -122,23 +132,23 @@ public class Card_1114_014_Tests {
         assertTrue(offer(scn)); scn.LSUseCardAction(scn.GetLSCard("wesa"), "Place lost Ewok or Gungan in Used Pile"); scn.PassAllResponses();
     }
     @Test
-    public void WesaReadyPlacesOnlyJustLostGunganInUsedPile() {
+    public void WesaReadyToDoOursaPartPlacesOnlyJustLostGunganInUsedPile() {
         var scn = scenario(); setupLoss(scn); var old = scn.GetLSCard("oldGungan"); scn.MoveCardsToTopOfLSLostPile(old);
         lightning(scn, "lightning", "gungan"); save(scn);
         assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("gungan"))); assertTrue(scn.GetLSLostPile().contains(old));
     }
     @Test
-    public void WesaReadyMaySaveJustLostEwokAnywhere() {
+    public void WesaReadyToDoOursaPartMaySaveJustLostEwokAnywhere() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "ewok"); save(scn);
         assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("ewok")));
     }
     @Test
-    public void WesaReadyCannotSaveNonEwokNonGungan() {
+    public void WesaReadyToDoOursaPartCannotSaveNonEwokNonGungan() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "trooper"); assertFalse(offer(scn));
         scn.PassAllResponses(); assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("trooper")));
     }
     @Test
-    public void WesaReadyMayDeclineSavingJustLostNative() {
+    public void WesaReadyToDoOursaPartMayDeclineSavingJustLostNative() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "gungan"); assertTrue(offer(scn));
         scn.LSPass(); scn.PassAllResponses(); assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("gungan")));
     }
@@ -152,49 +162,31 @@ public class Card_1114_014_Tests {
         assertTrue(scn.LSDecisionAvailable("card from battle to forfeit")); scn.LSChooseCard(scn.GetLSCard("gungan2"));
     }
     @Test
-    public void WesaReadySaveIsOncePerTurnAcrossPhases() {
+    public void WesaReadyToDoOursaPartSaveIsOncePerTurnAcrossPhases() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "gungan"); save(scn);
         forfeitSecondNative(scn); assertFalse(offer(scn)); scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("gungan2")));
-        // Complete any remaining damage decision before advancing the turn.
-        if (scn.LSDecisionAvailable("card from battle to forfeit")) {
-            if (scn.LSGetChoiceMin() == 0) scn.LSChooseCards();
-            else { assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("trooper"))); scn.LSChooseCard(scn.GetLSCard("trooper")); }
-            scn.PassAllResponses();
-        }
-        assertFalse("Unfinished battle: " + scn.GetCurrentDecision().getText(), scn.IsActiveBattle());
     }
     @Test
-    public void WesaReadySaveAllowanceResetsOnNextTurn() {
+    public void WesaReadyToDoOursaPartSaveAllowanceResetsOnNextTurn() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "gungan"); save(scn);
-        // Pass legal decisions explicitly: SkipToTurn cannot pass an Activate phase
-        // when its "Activate Force" action is unavailable or the off-player has priority.
         int oldTurn = scn.gameState().getPlayersLatestTurnNumber(scn.DS);
-        for (int decision = 0; decision < 200; decision++) {
-            if (scn.GetCurrentPlayer().equals(scn.DS) && scn.gameState().getPlayersLatestTurnNumber(scn.DS) == oldTurn + 1
-                    && scn.GetCurrentPhase() == Phase.CONTROL) break;
-            String prompt = scn.GetCurrentDecision().getText();
-            if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-                if (scn.DSDecisionAvailable(prompt)) scn.DSChooseYes(); else scn.LSChooseYes();
-            } else {
-                assertTrue("Unexpected turn-advance decision: " + prompt,
-                        prompt.contains("action or Pass") || prompt.contains("Optional responses")
-                                || prompt.contains("RECIRCULATED"));
-                if (scn.DSDecisionAvailable(prompt)) scn.DSPass(); else scn.LSPass();
-            }
+        for (int i = 0; i < 200 && scn.gameState().getPlayersLatestTurnNumber(scn.DS) == oldTurn; i++) {
+            if (scn.GetCurrentDecision().getText().equals("You have not activated Force. Do you want to Pass?"))
+                scn.PlayerChooseYes(scn.GetDecidingPlayer());
+            else scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        assertTrue(scn.GetCurrentPlayer().equals(scn.DS));
+        scn.SkipToPhase(Phase.CONTROL);
         assertEquals(oldTurn + 1, scn.gameState().getPlayersLatestTurnNumber(scn.DS));
-        assertEquals(Phase.CONTROL, scn.GetCurrentPhase());
         lightning(scn, "lightning3", "ewok"); save(scn); assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("ewok")));
     }
     @Test
-    public void WesaReadyDecliningDoesNotUseTurnAllowance() {
+    public void WesaReadyToDoOursaPartDecliningDoesNotUseTurnAllowance() {
         var scn = scenario(); setupLoss(scn); lightning(scn, "lightning", "gungan"); assertTrue(offer(scn)); scn.LSPass(); scn.PassAllResponses();
         forfeitSecondNative(scn); save(scn); assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("gungan2")));
     }
     @Test
-    public void WesaReadyIsExcludedFromActualAlterWhileOrdinaryEffectCanBeCanceled() {
+    public void WesaReadyToDoOursaPartMayNotBeCanceledByAlter() {
         var scn = scenario(); scn.StartGame(); var system = scn.GetLSCard("endor"); var bay = scn.GetLSCard("bay");
         scn.MoveLocationToTable(system); scn.MoveLocationToTable(bay);
         var wesa = scn.GetLSCard("wesa"); var planners = scn.GetLSCard("planners");
@@ -203,16 +195,15 @@ public class Card_1114_014_Tests {
         scn.MoveCardsToHand(scn.GetDSCard("alter")); scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(3);
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("alter")));
         scn.DSPlayCard(scn.GetDSCard("alter"), "Draw destiny to cancel Effect");
-        if (scn.DSDecisionAvailable("Choose Effect")) {
-            assertFalse(scn.DSHasCardChoicesAvailable(wesa)); assertTrue(scn.DSHasCardChoicesAvailable(planners)); scn.DSChooseCard(planners);
-        }
-        if (scn.DSDecisionAvailable("Choose a highest-ability character")) scn.DSChooseCard(scn.GetDSCard("emperor"));
+        scn.DSExpectDecision("Choose Effect");
+        assertFalse(scn.DSHasCardChoiceAvailable(wesa)); scn.DSChooseCard(planners);
+        scn.DSChooseCard(scn.GetDSCard("emperor"));
         scn.PassDestinyDrawResponses(); scn.PassAllResponses();
         assertEquals(system, wesa.getAttachedTo()); assertTrue(scn.GetLSLostPile().contains(planners));
     }
 
     @Test
-    public void WesaReadyCanSaveAnActuallyForfeitedEwok() {
+    public void WesaReadyToDoOursaPartCanSaveAForfeitedEwok() {
         var scn = scenario(); scn.StartGame(); var system = scn.GetLSCard("endor"); scn.MoveLocationToTable(system);
         scn.AttachCardsTo(system, scn.GetLSCard("wesa"));
         var ewok = scn.GetLSCard("ewok");

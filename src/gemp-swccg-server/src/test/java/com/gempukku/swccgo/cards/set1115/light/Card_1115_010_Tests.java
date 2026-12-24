@@ -1,14 +1,30 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1115_010_Tests {
     private static final String UNSTACK = "Place a card from Crash Site Memorial in Used Pile";
@@ -27,11 +43,12 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerPrintedAlienIdentityStatsIconsAndKeywordsAreCorrect() {
+    public void FixerStatsIconsAndLoreAreCorrect() {
         var scn = GetScenario();
         var bp = scn.GetLSCard("fixer").getBlueprint();
         assertEquals("Fixer", bp.getTitle());
-        assertFalse(bp.hasVirtualSuffix());
+        assertTrue(bp.hasVirtualSuffix());
+        assertEquals("Careful manipulator of funds and Imperial taxation codes. Buys droids from Jawas and sells them to the Alliance.", bp.getLore());
         assertEquals(Side.LIGHT, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(3, bp.getDestiny(), scn.epsilon);
@@ -66,7 +83,7 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerActuallyDeploysForTwoWithoutCamieAtDestination() {
+    public void FixerDeploysForTwoWithoutCamieAtDestination() {
         var scn = Ready(true, Phase.ACTIVATE);
         LeaveActivateWithForce(scn, true, 2);
         scn.SkipToPhase(Phase.DEPLOY);
@@ -85,7 +102,7 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerActuallyDeploysForOneToSameSiteAsCamie() {
+    public void FixerDeploysForOneToSameSiteAsCamie() {
         var scn = Ready(true, Phase.ACTIVATE);
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("camie"));
         LeaveActivateWithForce(scn, true, 1);
@@ -93,7 +110,7 @@ public class Card_1115_010_Tests {
         DeployFixer(scn);
         assertEquals(0, scn.GetLSForcePileCount());
         assertEquals(scn.GetDSStartingLocation(), scn.GetLSCard("fixer").getAtLocation());
-        assertEquals(4, scn.GetForfeit(scn.GetLSCard("camie"))); // Original Camie recognizes the renamed Fixer.
+        assertEquals(4, scn.GetForfeit(scn.GetLSCard("camie")));
     }
 
     @Test
@@ -135,7 +152,7 @@ public class Card_1115_010_Tests {
         var scn = Ready(true, Phase.CONTROL);
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("rogue"));
         scn.BoardAsPilot(scn.GetLSCard("rogue"), scn.GetLSCard("fixer"));
-        assertEquals(5, scn.GetPower(scn.GetLSCard("rogue"))); // Printed3 + Fixer2.
+        assertEquals(5, scn.GetPower(scn.GetLSCard("rogue")));
     }
 
     @Test
@@ -149,7 +166,7 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerPilotBonusCreatesTwoActualBattleDamagePaidFromOpponentsLifeForce() {
+    public void FixerPilotBonusCreatesTwoBattleDamageForOpponent() {
         var scn = Ready(true, Phase.CONTROL);
         var system = scn.GetDSCard("system");
         scn.MoveLocationToTable(system);
@@ -158,7 +175,7 @@ public class Card_1115_010_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(system);
         scn.SkipToDamageSegment(false);
-        assertEquals(2, scn.GetUnpaidDSBattleDamage()); // Corvette5+Fixer2 versus original Dreadnaught5.
+        assertEquals(2, scn.GetUnpaidDSBattleDamage());
         assertEquals(0, scn.GetUnpaidDSAttrition());
         int lost = scn.GetDSLostPileCount();
         int reserve = scn.GetDSReserveDeckCount();
@@ -194,14 +211,10 @@ public class Card_1115_010_Tests {
         int force = scn.GetLSForcePileCount();
         int reserve = scn.GetLSReserveDeckCount();
         int used = scn.GetLSUsedPileCount();
+        boolean severalStacked = scn.GetStackedCards(scn.GetLSCard("memorial")).size() > 1;
         scn.LSUseCardAction(scn.GetLSCard("fixer"), UNSTACK);
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard(card))) {
-            scn.LSChooseCard(scn.GetLSCard(card));
-        } else {
-            // With one eligible card and a paid cost, native stacked-card selection is automatic.
-            assertInZone(Zone.USED_PILE, scn.GetLSCard(card));
-        }
+        if (severalStacked) scn.LSChooseCard(scn.GetLSCard(card)); // a single stacked card is selected automatically
         scn.PassAllResponses();
         assertEquals(force - 1, scn.GetLSForcePileCount());
         assertEquals(reserve, scn.GetLSReserveDeckCount());
@@ -330,7 +343,7 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerSavesAllMemorialCardsInUsedWhenOpponentActuallyCancelsIt() {
+    public void FixerSavesAllMemorialCardsInUsedWhenOpponentCancelsIt() {
         var scn = MemorialReady(false);
         scn.DrainLSForcePileTo(0);
         PlayAlter(scn, false, "memorial");
@@ -344,7 +357,6 @@ public class Card_1115_010_Tests {
 
     @Test
     public void FixerDoesNotSaveMemorialCardsWhenYourOwnCardCancelsIt() {
-        // Mandatory regression for integration182 request6701550090: source owner, not performing player.
         var scn = MemorialReady(true);
         PlayAlter(scn, true, "memorial");
         ResolvePileOrder(scn);
@@ -388,7 +400,7 @@ public class Card_1115_010_Tests {
     }
 
     @Test
-    public void FixerDoesNotMoveCardsIfOpponentAlterIsActuallyCanceledBeforeItsResult() {
+    public void FixerDoesNotMoveCardsIfOpponentAlterIsCanceledBeforeItsResult() {
         var scn = MemorialReady(false);
         scn.MoveCardsToLSHand(scn.GetLSCard("control"));
         PlayAlter(scn, false, "memorial");

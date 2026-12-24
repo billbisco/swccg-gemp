@@ -1,9 +1,7 @@
 package com.gempukku.swccgo.cards.set1115.dark;
 
-import com.gempukku.swccgo.cards.set1240.dark.Block4DarkTestSupport;
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardCategory;
-import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -18,9 +16,10 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.cards.set1240.dark.Block4DarkTestSupport.advanceUntil;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1115_053_Tests {
@@ -53,8 +52,9 @@ public class Card_1115_053_Tests {
         var card = scn.GetDSCard("letspass").getBlueprint();
 
         assertEquals("Let's Pass On That", card.getTitle());
-        assertFalse(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals("'Uu a'kingsa riika pagh bagla bis kachata weenow con bantha poodoo.'", card.getLore());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         assertEquals(CardCategory.INTERRUPT, card.getCardCategory());
@@ -84,13 +84,11 @@ public class Card_1115_053_Tests {
         assertTrue(scn.DSCardPlayAvailable(letspass, "Retrieve a creature"));
         scn.DSPlayCard(letspass, "Retrieve a creature");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(womp)) {
-            scn.DSChooseCard(womp);
-            scn.PassAllResponses();
-        }
+        scn.DSChooseCard(womp);
+        scn.PassAllResponses();
 
         assertEquals(forceBefore - 3, scn.GetDSForcePileCount());
-        assertFalse(scn.GetDSLostPile().contains(womp));
+        assertInZone(Zone.USED_PILE, womp);
         assertTrue(scn.GetDSLostPile().contains(trooper));
     }
 
@@ -123,10 +121,9 @@ public class Card_1115_053_Tests {
         scn.DSPlayCard(letspass, "Have ferocious creature attack");
         scn.DSChooseCard(womp);
         scn.DSChooseCard(luke);
-        Block4DarkTestSupport.advanceUntil(scn, () -> scn.gameState().isDuringAttack(), 10);
-        assertTrue(Block4DarkTestSupport.describe(scn), scn.gameState().isDuringAttack());
-        Block4DarkTestSupport.advanceUntil(scn, () -> !scn.gameState().isDuringAttack(), 60);
-        assertFalse(Block4DarkTestSupport.describe(scn), scn.gameState().isDuringAttack());
+        scn.PassResponses("optional");
+        assertTrue(scn.gameState().isDuringAttack());
+        assertTrue(advanceUntil(scn, () -> !scn.gameState().isDuringAttack(), 60));
     }
 
     @Test
@@ -155,11 +152,11 @@ public class Card_1115_053_Tests {
 
         int lsLifeBefore = scn.GetLSLifeForceRemaining();
         int dsLostBefore = scn.GetDSLostPileCount();
-        assertTrue(Block4DarkTestSupport.describe(scn), Block4DarkTestSupport.advanceUntil(scn, scn::AwaitingLSForceLossPayment, 80));
+        assertTrue(advanceUntil(scn, scn::AwaitingLSForceLossPayment, 80));
         scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();
 
-        assertTrue(scn.GetLSLifeForceRemaining() <= lsLifeBefore - 1);
+        assertEquals(lsLifeBefore - 1, scn.GetLSLifeForceRemaining());
         assertEquals(dsLostBefore - 1, scn.GetDSLostPileCount());
     }
 

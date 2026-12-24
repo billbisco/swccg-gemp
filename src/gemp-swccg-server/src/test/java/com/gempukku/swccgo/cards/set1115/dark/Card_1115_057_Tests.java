@@ -52,7 +52,8 @@ public class Card_1115_057_Tests {
         var card = scn.GetDSCard("raider").getBlueprint();
 
         assertEquals("Raider Craft", card.getTitle());
-        assertFalse(card.hasVirtualSuffix());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals("Modified light freighter. Length 20 meters. Heavily armored for a landing craft. Has ion cannon mounts. Often carries speeder bikes for reconnaissance purposes.", card.getLore());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(2, card.getDestiny(), scn.epsilon);
@@ -67,6 +68,7 @@ public class Card_1115_057_Tests {
         }});
         scn.BlueprintModelTypeCheck(card, new ArrayList<>() {{
             add(ModelType.SENTINEL_CLASS_LANDING_CRAFT);
+            add(ModelType.MODIFIED_LIGHT_FREIGHTER);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INDEPENDENT);
