@@ -1,12 +1,15 @@
 package com.gempukku.swccgo.cards.set8.light;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertTrue;
 
 public class Card_8_090_Tests {
@@ -58,5 +61,39 @@ public class Card_8_090_Tests {
         //Dark Side player's turn, although Explosive Charge is Light Side's card
         assertTrue(scn.DSDecisionAvailable("Choose card to be lost"));
         assertTrue(scn.DSHasCardChoicesAvailable(luke, vader, trooper));
+    }
+
+    /** Dark Side wins a battle it initiated at Explosive Charge's site, and Light Side then draws destiny for Explosive Charge. */
+    private VirtualTableScenario GetDestinyDrawnAfterLostBattle(boolean emptyReserveDeck, int destiny) {
+        var scn = GetScenario();
+        var charge = scn.GetLSCard("charge");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"), scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(site, charge);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.SkipToDamageSegment();
+        if (emptyReserveDeck) scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        else scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(charge, "Draw destiny");
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void ExplosiveChargeIsLostAloneIfDestinyIsFour() {
+        var scn = GetDestinyDrawnAfterLostBattle(false, 4);
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("charge"));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"), scn.GetDSCard("trooper"));
+    }
+
+    @Test
+    public void ExplosiveChargeIsLostAloneIfDestinyDrawFails() {
+        var scn = GetDestinyDrawnAfterLostBattle(true, 0);
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetLSCard("charge"));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"), scn.GetDSCard("trooper"));
     }
 }
