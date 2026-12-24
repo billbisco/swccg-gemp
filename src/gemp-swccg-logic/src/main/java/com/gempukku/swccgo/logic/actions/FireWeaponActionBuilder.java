@@ -5938,7 +5938,7 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponByCharacterPresentWithHitAction(final int numDestiny, final int plusOrMinus) {
-        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, 0, Statistic.DEFENSE_VALUE, Filters.none, 0);
+        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, plusOrMinus, Statistic.DEFENSE_VALUE, Filters.none, 0);
     }
 
     /**

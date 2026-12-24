@@ -15,6 +15,7 @@ import com.gempukku.swccgo.logic.modifiers.MayEscortAnyNumberOfCaptivesModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToLeaveTableResult;
 import com.gempukku.swccgo.logic.timing.results.StolenResult;
 import com.gempukku.swccgo.logic.timing.results.TransferredDeviceOrWeaponResult;
 
@@ -53,6 +54,10 @@ public class Card5_106 extends AbstractCharacterDevice {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isAboutToLeaveTable(game, effectResult, self)) {
+            // The device leaves table along with its bearer, so no captive can remain
+            if (((AboutToLeaveTableResult) effectResult).isAllCardsSituation()) {
+                return null;
+            }
             return Collections.singletonList(releaseExtraCaptives(game, self, self.getAttachedTo(), gameTextSourceCardId));
         }
         else if (TriggerConditions.justTransferredDeviceOrWeaponToTarget(game, effectResult, self, Filters.any)) {
