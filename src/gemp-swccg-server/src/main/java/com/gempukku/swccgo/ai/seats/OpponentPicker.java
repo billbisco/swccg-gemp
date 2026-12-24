@@ -29,6 +29,19 @@ public interface OpponentPicker {
     boolean isBeatable(String player, String opponent, PhysicalCard location, TableFacts table);
 
     /**
+     * Whom to battle when several players may be battled at once.
+     * @param choices the opponents of each choice; a team is battled as a whole
+     * @return the index of a choice, or -1 for no battle
+     */
+    int chooseBattle(String player, List<List<String>> choices, PhysicalCard location, TableFacts table);
+
+    /**
+     * Others battle where the player has cards too: help one side or stay out.
+     * @return 0 to stay out, 1 to help the attackers, 2 to help the defenders
+     */
+    int chooseSide(String player, List<String> attackers, List<String> defenders, PhysicalCard location, TableFacts table);
+
+    /**
      * Whether a card is well placed here when any of the opponents may battle there: seen for all of them, not for one.
      * @param added the power the card brings along
      */

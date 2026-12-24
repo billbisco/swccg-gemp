@@ -25,6 +25,7 @@ public class MultiSeatAiTests {
     private final List<String> _players = Arrays.asList("me", "Ann", "Ben", "Cal");
     private List<String> _teammates = Collections.emptyList();
     private final Map<String, PhysicalCard> _cards = new HashMap<>();
+    private final Map<String, List<String>> _partnersOf = new HashMap<>();
     private String _botAnswer = "0";
     private AwaitingDecision _botWasAsked;
 
@@ -42,7 +43,9 @@ public class MultiSeatAiTests {
             @Override
             List<String> getPlayers() { return _players; }
             @Override
-            List<String> getTeammates(String player) { return _teammates; }
+            List<String> getTeammates(String player) { return player.equals("me") ? _teammates : _partnersOf.getOrDefault(player, Collections.emptyList()); }
+            @Override
+            PhysicalCard locationAt(int index) { return _cards.get(String.valueOf(index)); }
             @Override
             List<String> getOpponents(String player) {
                 List<String> opponents = new ArrayList<>(_players);
@@ -210,5 +213,74 @@ public class MultiSeatAiTests {
                 "cardId", new String[]{"10", "20"}, "min", "1", "max", "1");
         bot.decide("me", onlyBad, _state);
         assertSame("nothing better is left, so the bot decides", onlyBad, _botWasAsked);
+    }
+
+    private static AwaitingDecision whom(String... players) {
+        return decision(AwaitingDecisionType.MULTIPLE_CHOICE, "Battle at 10: whom?", "results", players.clone(), "choose", "battle", "locationIndex", "10", "players", players);
+    }
+
+    private static AwaitingDecision join(String attackers, String defenders) {
+        return decision(AwaitingDecisionType.MULTIPLE_CHOICE, attackers + " attacks " + defenders + " at 10: join?", "results", new String[]{"Stay out", "Help " + attackers, "Help " + defenders},
+                "choose", "join", "locationIndex", "10", "side", new String[]{"", "attackers", "defenders"}, "attackers", attackers, "defenders", defenders);
+    }
+
+    @Test
+    public void choosesWhomToBattle() {
+        //test9: everybody when far stronger, else the choice with the best odds, nobody when all are too strong; then not here again this turn
+        card("10", "me", Zone.LOCATIONS);
+        _power.put("me@10", 12f);
+        _power.put("Ann@10", 3f);
+        _power.put("Ben@10", 4f);
+        MultiSeatAi bot = bot();
+        assertEquals("both together are no match", "2", bot.decide("me", whom("Ann", "Ben", "Ann,Ben", ""), _state));
+        _power.put("Ben@10", 9f);
+        assertEquals("the easy one", "0", bot.decide("me", whom("Ann", "Ben", "Ann,Ben", ""), _state));
+        _power.put("Ann@10", 11f);
+        assertEquals("the better odds", "1", bot.decide("me", whom("Ann", "Ben", "Ann,Ben", ""), _state));
+        AwaitingDecision action = decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Battle action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"10"}, "actionText", new String[]{"Initiate battle"}, "noPass", "false");
+        assertEquals("0", bot.decide("me", action, _state));
+        _power.put("me@10", 2f);
+        assertEquals("nobody: cancel", "3", bot.decide("me", whom("Ann", "Ben", "Ann,Ben", ""), _state));
+        _power.put("me@10", 12f);
+        assertEquals("no second look in the same turn", "", bot.decide("me", action, _state));
+    }
+
+    @Test
+    public void countsAWholeTeamAsOneEnemy() {
+        //test10: two partners are battled together, so both count
+        card("10", "me", Zone.LOCATIONS);
+        _partnersOf.put("Ann", Collections.singletonList("Cal"));
+        _partnersOf.put("Cal", Collections.singletonList("Ann"));
+        _teammates = Collections.singletonList("Ben");
+        _power.put("me@10", 6f);
+        _power.put("Ann@10", 6f);
+        AwaitingDecision action = decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Battle action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"10"}, "actionText", new String[]{"Initiate battle"}, "noPass", "false");
+        assertEquals("0", bot().decide("me", action, _state));
+        _power.put("Cal@10", 6f);
+        assertEquals("", bot().decide("me", action, _state));
+    }
+
+    @Test
+    public void joinsAgainstTheStrongerRivalWhenThatWins() {
+        //test11: helps the side that wins with it against the rival with more Life Force; stays out when weak or nearly out
+        card("10", "me", Zone.LOCATIONS);
+        _power.put("me@10", 5f);
+        _power.put("Ann@10", 6f);
+        _power.put("Ben@10", 7f);
+        _lifeForce.put("Ann", 20);
+        _lifeForce.put("Ben", 40);
+        assertEquals("Ben is the stronger rival", "1", bot().decide("me", join("Ann", "Ben"), _state));
+        _lifeForce.put("Ann", 50);
+        assertEquals("2", bot().decide("me", join("Ann", "Ben"), _state));
+        _power.put("Ann@10", 11f);
+        assertEquals("even together it would be lost", "0", bot().decide("me", join("Ann", "Ben"), _state));
+        _power.put("Ann@10", 6f);
+        _power.put("me@10", 2f);
+        assertEquals("too weak to matter", "0", bot().decide("me", join("Ann", "Ben"), _state));
+        _power.put("me@10", 5f);
+        _lifeForce.put("me", 4);
+        assertEquals("nearly out", "0", bot().decide("me", join("Ann", "Ben"), _state));
     }
 }

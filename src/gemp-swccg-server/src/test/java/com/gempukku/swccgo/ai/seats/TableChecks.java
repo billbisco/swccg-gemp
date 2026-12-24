@@ -6,6 +6,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.ForceDrainState;
@@ -43,6 +44,13 @@ final class TableChecks {
     private final Set<String> _chose = new HashSet<>();
     /** How it was clear who loses Force, and how often. */
     private final Map<String, Integer> _why = new java.util.TreeMap<>();
+    private BattleState _battle;
+    private boolean _bigBattle;
+    private int _battles;
+    private final Map<String, Integer> _lifeAtStart = new HashMap<>();
+    /** Who was asked for weapons segment actions in this battle, in order, and who acted in this go of a side. */
+    private final List<String> _asks = new ArrayList<>();
+    private final Set<String> _actedInGo = new HashSet<>();
     private int _turns, _drains, _losses, _affected;
 
     TableChecks(SwccgGame game) {
@@ -51,7 +59,7 @@ final class TableChecks {
 
     /** Kind and card, with where it was first seen. */
     String getCounts() {
-        return _turns + " turns, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+        return _turns + " turns, " + _battles + " battles" + (_bigBattle ? " (some with more than two players), " : ", ") + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -85,6 +93,7 @@ final class TableChecks {
         BattleState battle = state.getBattleState();
         if (battle != null && !seats.areOpponents(battle.getDarkPlayer(), battle.getLightPlayer()))
             breach("a battle between partners", battle.getBattleLocation(), battle.getDarkPlayer() + " and " + battle.getLightPlayer());
+        inBattle(state, seats, battle, asked, decision, actions);
         ForceDrainState drain = state.getForceDrainState();
         if (drain != null && drain != _drain) {
             _drains++;
@@ -119,10 +128,53 @@ final class TableChecks {
             atTurn(state, seats);
     }
 
+    /** A battle with sides (docs/multiplayer-battles.md): what each question must respect. */
+    private void inBattle(GameState state, SeatsInPlay seats, BattleState battle, String asked, AwaitingDecision decision, List<Action> actions) {
+        if (battle != _battle) {
+            _battle = battle;
+            _lifeAtStart.clear();
+            _asks.clear();
+            _actedInGo.clear();
+            if (battle != null) {
+                _battles++;
+                for (String player : seats.getPlayersIn())
+                    _lifeAtStart.put(player, state.getPlayerLifeForce(player));
+            }
+        }
+        BattleSides sides = battle == null ? null : battle.getSides();
+        if (sides == null)
+            return;
+        if (sides.getPlayers().size() > 2)
+            _bigBattle = true;
+        for (Map.Entry<String, Integer> life : _lifeAtStart.entrySet())
+            if (!sides.isIn(life.getKey()) && state.getPlayerLifeForce(life.getKey()) < life.getValue()) {
+                PhysicalCard card = null;
+                for (Action action : actions)
+                    if (cardOf(action) != null)
+                        card = cardOf(action);
+                breach("somebody outside a battle loses Force during it", card, life.getKey() + ", battle of " + sides.getAttackers() + " against " + sides.getDefenders());
+            }
+        if (decision.getText() == null || !decision.getText().startsWith("Choose weapons segment action"))
+            return;
+        if (!sides.isIn(asked)) {
+            breach("somebody outside a battle is asked for a weapons segment action", battle.getBattleLocation(), asked);
+            return;
+        }
+        String before = _asks.isEmpty() ? null : _asks.get(_asks.size() - 1);
+        if (before != null && !sides.sideOf(before).contains(asked))
+            _actedInGo.clear();
+        // The same player twice in a row: an action that came to nothing, or the first two actions
+        if (_actedInGo.contains(asked) && !asked.equals(before))
+            breach("asked again in a go after acting in it", battle.getBattleLocation(), asked + " after " + _asks);
+        _asks.add(asked);
+    }
+
     /** A player answered: remembers who chose a player or a card since nothing was being played. */
     void answered(String player, AwaitingDecision decision, String answer) {
         if (answer == null || answer.isEmpty())
             return;
+        if (decision.getText() != null && decision.getText().startsWith("Choose weapons segment action"))
+            _actedInGo.add(player);
         AwaitingDecisionType type = decision.getDecisionType();
         if (type == AwaitingDecisionType.CARD_SELECTION)
             _chose.add(player);

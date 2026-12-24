@@ -49,6 +49,14 @@ class GameTable implements OpponentPicker.TableFacts {
         return _game.getGameState().getPlayerLifeForce(player);
     }
 
+    /** The location with this number on the page, or null. */
+    PhysicalCard locationAt(int index) {
+        for (PhysicalCard location : _game.getGameState().getTopLocations())
+            if (location.getLocationZoneIndex() == index)
+                return location;
+        return null;
+    }
+
     /** The location this card is or is at, or null. */
     PhysicalCard locationOf(PhysicalCard card) {
         return card == null || card.getZone() == Zone.LOCATIONS ? card

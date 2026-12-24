@@ -46,3 +46,8 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - `SideTurns` (logic, `game/seats`): the order of asking above, without any game objects, tested by itself: `next()`, `acted()`, `passed()`, `isFinished()`, "same player again", "first two actions".
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition for the player's own share.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z).
+
+## What bots do
+- **Whom to battle**: everybody they have one and a half times the power of, the most players at once; else the choice with the best odds, if their power plus 3 is at least the enemy's; else nobody, and they do not look at that location again in the turn. A team counts as a whole.
+- **Join**: the side that wins with them (their power added, 3 ahead), when the strongest rival by Life Force is on the other side. They stay out with less than a third of the stronger side's power, or with 6 Life Force or less.
+- The rules are in `WeakestFirst` (`chooseBattle`, `chooseSide`); `MultiSeatAi` reads the questions by their parameters `choose`, `players`, `side`, `attackers`, `defenders`, `locationIndex`, not by their text.

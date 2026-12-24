@@ -14,6 +14,7 @@ import java.util.Map;
 public final class WeakestFirst implements OpponentPicker {
     /** We start a battle with at most this much less power: about what one battle destiny draw brings. */
     static final float DESTINY = 3;
+    private static final int TOO_LITTLE_LIFE_FORCE = 6;
 
     private final Map<String, Integer> _timesChosen = new HashMap<>();
 
@@ -45,6 +46,71 @@ public final class WeakestFirst implements OpponentPicker {
     @Override
     public boolean isBeatable(String player, String opponent, PhysicalCard location, TableFacts table) {
         return table.getPower(player, location) + DESTINY >= table.getPower(opponent, location);
+    }
+
+    /**
+     * Everybody we outnumber by half again: the most of them, for they share our attrition and nobody of them can come to
+     * help later. Nobody like that: the choice with the best odds, if we can win it at all; equal odds, the one with the
+     * least Life Force.
+     */
+    @Override
+    public int chooseBattle(String player, List<List<String>> choices, PhysicalCard location, TableFacts table) {
+        float own = table.getPower(player, location);
+        int best = -1;
+        for (int i = 0; i < choices.size(); i++) {
+            float power = power(choices.get(i), location, table);
+            if (choices.get(i).isEmpty() || own + DESTINY < power)
+                continue;
+            if (best < 0) {
+                best = i;
+                continue;
+            }
+            float bestPower = power(choices.get(best), location, table);
+            boolean easy = own >= 1.5f * power, bestEasy = own >= 1.5f * bestPower;
+            if (easy != bestEasy ? easy : power != bestPower ? power > bestPower == easy
+                    : leastLifeForce(choices.get(i), table) < leastLifeForce(choices.get(best), table))
+                best = i;
+        }
+        return best;
+    }
+
+    /**
+     * Helps a side that wins with us, when the enemy is the stronger rival (the most Life Force of anybody on the two
+     * sides). Stays out when it would hardly matter, or with little Life Force left.
+     */
+    @Override
+    public int chooseSide(String player, List<String> attackers, List<String> defenders, PhysicalCard location, TableFacts table) {
+        float own = table.getPower(player, location);
+        float attack = power(attackers, location, table), defense = power(defenders, location, table);
+        if (own <= 0 || own * 3 < Math.max(attack, defense) || table.getLifeForce(player) <= TOO_LITTLE_LIFE_FORCE)
+            return 0;
+        int attackersRank = mostLifeForce(attackers, table), defendersRank = mostLifeForce(defenders, table);
+        if (defendersRank >= attackersRank && attack + own >= defense + DESTINY)
+            return 1;
+        if (attackersRank >= defendersRank && defense + own >= attack + DESTINY)
+            return 2;
+        return 0;
+    }
+
+    private static float power(List<String> players, PhysicalCard location, TableFacts table) {
+        float power = 0;
+        for (String player : players)
+            power += table.getPower(player, location);
+        return power;
+    }
+
+    private static int leastLifeForce(List<String> players, TableFacts table) {
+        int least = Integer.MAX_VALUE;
+        for (String player : players)
+            least = Math.min(least, table.getLifeForce(player));
+        return least;
+    }
+
+    private static int mostLifeForce(List<String> players, TableFacts table) {
+        int most = 0;
+        for (String player : players)
+            most = Math.max(most, table.getLifeForce(player));
+        return most;
     }
 
     /** Each battle is against one opponent, so the strongest counts; but not against twice our power in all. */
