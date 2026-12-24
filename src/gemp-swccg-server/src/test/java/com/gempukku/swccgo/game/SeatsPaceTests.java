@@ -24,8 +24,8 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * How long a round takes, in real time, at a table with two people and bots, through the server's own turn taking
- * (docs/multiplayer-bots.md). Settings: pace.modes (default ffa4), pace.rounds (2), pace.decks (open40), pace.think
- * (how long a person takes to answer, ms, default 20), pace.nothing (how long the page takes to pass when there is
+ * (docs/multiplayer-bots.md). Settings: pace.modes (default ffa4), pace.rounds (2), pace.decks (open40), 
+ * pace.before (true: people are asked questions without a choice, as it was), pace.think (how long a person takes to answer, ms, default 20), pace.nothing (how long the page takes to pass when there is
  * nothing to choose, ms, default 5; the real page takes 250 and the way to the server).
  */
 public class SeatsPaceTests {
@@ -55,6 +55,8 @@ public class SeatsPaceTests {
         }
         SwccgGameMediator mediator = new SwccgGameMediator(gameId, formats.getFormat(large ? "premiere_anh" : "open"), SeatPlan.of(mode, players, sides),
                 null, participants, library, 36000, true, false, true, false, 3000, false, false);
+        if (Boolean.getBoolean("pace.before"))
+            mediator.stopAtEveryPhase();   // also asks people who have no choice, as before
         mediator.setRandomSeed(Long.getLong("pace.seed", 1));
         for (String player : players)
             if (Player.isBot(player))
@@ -69,8 +71,16 @@ public class SeatsPaceTests {
             person.start();
             people.add(person);
         }
-        for (Thread person : people)
-            person.join(600_000);
+        long started = System.nanoTime();
+        int round = 0;
+        StringBuilder starts = new StringBuilder();
+        while (people.stream().anyMatch(Thread::isAlive)) {
+            int now = mediator.readSabaccTable(() -> mediator.getGameState().getSeatsInPlay().getRound());
+            if (now != round)
+                starts.append(String.format(java.util.Locale.ROOT, " round %d at %.1f s;", round = now, (System.nanoTime() - started) / 1e9));
+            Thread.sleep(20);
+        }
+        System.out.println("[pace] " + mode.getId() + (Boolean.getBoolean("pace.before") ? " as before:" : ":") + starts);
         System.out.println("[pace] " + mode.getId() + ": " + mediator.getPace());
         asked.entrySet().stream().sorted((one, other) -> other.getValue() - one.getValue()).limit(14)
                 .forEach(entry -> System.out.println("[pace]    asked " + entry.getValue() + " times: " + entry.getKey()));

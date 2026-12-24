@@ -41,12 +41,12 @@ public final class SeatPace {
     }
 
     /** One line for the log. */
-    public String summary(int rounds) {
+    public String summary(int round) {
         double all = seconds(System.nanoTime() - _started);
-        return String.format(Locale.ROOT, "%.1f s, %d rounds, %.1f s a round; bots: %d answers (%d with nothing to choose), "
+        return String.format(Locale.ROOT, "%.1f s, now in round %d; bots: %d answers (%d with nothing to choose), "
                         + "waited %.1f s, thought %.1f s, engine %.1f s; people: %d answers in %.1f s (%d with nothing to choose in %.1f s, "
                         + "%d more not asked), engine %.1f s",
-                all, rounds, rounds == 0 ? 0 : all / rounds, _bots, _botsNothing, seconds(_botWaits), seconds(_botThinks), seconds(_botEngine),
+                all, round, _bots, _botsNothing, seconds(_botWaits), seconds(_botThinks), seconds(_botEngine),
                 _people, seconds(_peopleTake), _peopleNothing, seconds(_peopleNothingTake), _peopleSkipped, seconds(_peopleEngine));
     }
 
