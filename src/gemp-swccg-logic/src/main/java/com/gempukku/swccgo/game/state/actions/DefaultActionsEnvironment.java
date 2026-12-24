@@ -388,7 +388,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponent's cards
         GatherOpponentsCardOptionalBeforeTriggers gatherOpponentsActions = new GatherOpponentsCardOptionalBeforeTriggers(playerId, effect);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, false);
         actionList.addAll(gatherOpponentsActions.getActions());
 
         return actionList;
@@ -516,7 +516,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponents cards
         GatherOpponentsCardOptionalAfterTriggers gatherOpponentsActions = new GatherOpponentsCardOptionalAfterTriggers(playerId, effectResults);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, true);
 
         Map<TriggerAction, EffectResult> allActions = new LinkedHashMap<TriggerAction, EffectResult>();
         allActions.putAll(gatherActions.getActions());
@@ -679,7 +679,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
 
         // Gather actions from opponents cards
         GatherOpponentsCardPhaseActionsVisitor gatherOpponentsActions = new GatherOpponentsCardPhaseActionsVisitor(playerId);
-        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId);
+        _swccgGame.getGameState().iterateOpponentsCardsWithOptionalActions(gatherOpponentsActions, playerId, true);
         allActions.addAll(gatherOpponentsActions.getActions());
 
         // Gather actions from card piles

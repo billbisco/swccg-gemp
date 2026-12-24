@@ -38,7 +38,7 @@ public class FlipOverBluffCardEffect extends AbstractSubActionEffect {
         final SubAction subAction = new SubAction(_action);
 
         subAction.appendEffect(
-                new ChooseStackedCardEffect(subAction, _action.getPerformingPlayer(), _location, Filters.bluffCard, true) {
+                new ChooseStackedCardEffect(subAction, _action.getPerformingPlayer(), _location, Filters.bluffCardToFlip, true) {
                     @Override
                     protected void cardSelected(final PhysicalCard selectedCard) {
                         // Flip over 'bluff card'

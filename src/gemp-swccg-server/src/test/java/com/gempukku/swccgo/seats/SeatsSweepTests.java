@@ -41,6 +41,34 @@ public class SeatsSweepTests {
     private static final String DARK_HELP = "1_168,1_179,5_91,8_102,8_169,1_293,1_295,1_181,1_302,1_304,1_303";
     private static final String LIGHT_HELP = "1_19,1_11,2_23,8_83,1_17,1_143,1_146,1_147";
 
+    // What some cards need on table: "place player cards", where the place is a location, "site" for a new one or "here" for
+    // the one where everybody is; cards are joined by +, ">" attaches a card and "@" is the card being tried
+    private static final Map<String, String> SCENES = new HashMap<>();
+    static {
+        scene("1_121 p3 1_304+1_304", "1_74", "1_74o");
+        scene("site p1 1_175>@", "3_97");
+        scene("site p1 2_14>@", "4_9");
+        scene("4_84;4_81>@ p1 1_146", "4_17");
+        scene("4_84;4_81 p1 1_146", "1105_1", "1220_114");
+        scene("site p1 1_11+1_17", "8_62");
+        scene("1_139 p1 1_10", "9_49");
+        scene("here p1 1_30", "9_52");
+        scene("here p1 1_10", "9_54");
+        scene("here p1 1_11", "213_50");
+        scene("here p1 2_14+1_5", "6_60");
+        scene("site p1 1_30>1_152", "200_34", "601_232", "12_66");
+        scene("1_123 p3 1_168", "200_40", "601_235", "1103_9");
+        scene("stack", "200_39", "701_39", "1110_2", "1220_121", "2220_121", "2220_1121");
+        scene("site p1 1283_15>@", "1283_29");
+        scene("3_148 p1 1_168", "222_14_BACK", "222_30_BACK");
+        scene("site p1 1_11", "110_4_BACK");
+    }
+
+    private static void scene(String scene, String... ids) {
+        for (String id : ids)
+            SCENES.put(id, scene);
+    }
+
     @Test
     public void EveryCardWhosePlayerChoosesAnOpponent() throws Exception {
         //test1: by hand only; writes one line for each action of each card
@@ -278,7 +306,38 @@ public class SeatsSweepTests {
         }
         if (id.endsWith("_BACK"))
             table.state().flipCard(table.game, card, true);
+        if (SCENES.containsKey(id)) {
+            for (String part : SCENES.get(id).split(";"))
+                setScene(table, part.split(" "), card, site);
+        }
         return card;
+    }
+
+    private static void setScene(SeatsTable table, String[] part, PhysicalCard card, PhysicalCard here) {
+        if (part[0].equals("stack")) {
+            for (int i = 0; i < 2; i++)
+                table.state().stackCard(table.create("p1", "1_30"), card, false, false, false);
+            return;
+        }
+        String[] place = part[0].split(">");
+        PhysicalCard location = place[0].equals("here") ? here : place[0].equals("site") ? table.site() : table.newLocation("p1", place[0]);
+        if (place.length > 1)
+            attach(table, card, location);
+        if (part.length < 3)
+            return;
+        for (String each : part[2].split("\\+")) {
+            String[] both = each.split(">");
+            PhysicalCard someone = table.create(part[1], both[0]);
+            table.state().playCardToLocation(someone, location, part[1]);
+            if (both.length > 1)
+                attach(table, both[1].equals("@") ? card : table.create(part[1], both[1]), someone);
+        }
+    }
+
+    private static void attach(SeatsTable table, PhysicalCard card, PhysicalCard to) {
+        if (card.getZone() != null)
+            table.state().removeCardsFromZone(Collections.singleton(card));
+        table.state().attachCard(card, to);
     }
 
     private static String tryAction(SeatsTable table, PhysicalCard card, Set<String> done, List<String> results, boolean response) throws Exception {

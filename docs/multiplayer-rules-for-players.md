@@ -66,7 +66,7 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 
 **22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds power for the Light player in the battle. When the cover is broken in a battle, that player may steal the droid. *Could:* (a) you choose the Light player. *Why:* the player in the battle is the one it concerns.
 
-**23. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every Dark player has their own; they are not added together. *Could:* (a) one pile for all. *Why:* otherwise one player could use what another put there.
+**23. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every player alone: only who played the site places bluff cards, and everybody else uses the Light side there and may turn one over in that player's deploy phase. Teams: your teammates place cards of their own too; they are not added together. *Decided by Bill.*
 
 **24. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. *Could:* (a) one for each opponent. *Why:* there is only one card.
 
