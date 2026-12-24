@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1220_039 extends AbstractNormalEffect {
     public Card1220_039() {
-        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Imperial_Domination, Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_039(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Imperial_Domination, Uniqueness.RESTRICTED_2, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("When Vader's forces impose the New Order upon a region, Rebel resources and lifelines are quickly eliminated.");
         setGameText("Deploy on table. If your non-Imperial character (or [Independent Starship] starship) on table, this Effect lost. Unless you occupy fewer locations than opponent: if you initiate or win a battle, retrieve an Imperial; and, during battle, may take an Imperial just drawn for destiny into hand to cancel and redraw that destiny. (Immune to Alter.)");

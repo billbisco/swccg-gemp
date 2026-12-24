@@ -40,7 +40,12 @@ import java.util.List;
  */
 public class Card1210_142 extends AbstractNormalEffect {
     public Card1210_142() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_142(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Alliance Intelligence expends considerable resources to infiltrate the Imperial military bureaucracy, but the ISB's security sweeps make these shadowy operations dangerous.");
         setGameText("Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Sabotage into hand from Reserve Deck; reshuffle. At same and related sites, opponent's [Permanent Weapon] weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)");

@@ -35,10 +35,10 @@ import java.util.List;
  */
 public class Card1100_013 extends AbstractDefensiveShield {
     public Card1100_013() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Fanfare", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE,"Fanfare", ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Boonta Eve crowds are always looking for new and exciting developments at every Podrace.");
-        setGameText("Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.");
+        setGameText("Plays on table. Once per game, may take an Immediate Effect into hand from Reserve Deck; reshuffle. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.");
     }
 
     @Override

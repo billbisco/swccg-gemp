@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_080 extends AbstractAlien {
     public Card1230_080() {
-        super(Side.LIGHT, 1, 3, 3, 3, 6, Title.Tamtel_Skreej, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_080(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 1, 3, 3, 3, 6, Title.Tamtel_Skreej, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Gambler. Lando Calrissian posed as a guard for Jabba in order to spy on the Hutt. Feared that he would be recognized by some of Jabba's companions.");
         setGameText("Deploys only to a Tatooine site as an Undercover spy. Once during each control phase, if Undercover, may relocate your character at a related site to Lando's site (for free). Once per game, may deploy Vibro-Ax on Lando from Reserve Deck for free; reshuffle.");
@@ -58,7 +63,8 @@ public class Card1230_080 extends AbstractAlien {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
         GameTextActionId relocateId = GameTextActionId.LEGACY__TAMTEL_V__RELOCATE;
-        Filter characterAtRelatedSite = Filters.and(Filters.your(self), Filters.character, Filters.at(Filters.relatedSite(self)));
+        Filter characterAtRelatedSite = Filters.and(Filters.your(self), Filters.character, Filters.at(Filters.relatedSite(self)),
+                Filters.canBeRelocatedToLocation(Filters.sameSite(self), true, 0));
 
         if (GameConditions.isOnceDuringEitherPlayersPhase(game, self, playerId, gameTextSourceCardId, relocateId, Phase.CONTROL)
                 && GameConditions.isUndercover(game, self)
