@@ -6,13 +6,13 @@ import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.ai.models.AdvancedAi;
 import com.gempukku.swccgo.ai.models.BeginnerAi;
 import com.gempukku.swccgo.ai.seats.MultiSeatAi;
-import com.gempukku.swccgo.ai.seats.SeatPace;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -108,7 +108,7 @@ public class SeatsPaceTests {
                     continue;
                 }
                 question[0] = null;
-                boolean empty = SeatPace.isNothingToChoose(now);
+                boolean empty = DefaultUserFeedback.hasNoChoice(now);
                 String what = (empty ? "(nothing to choose) " : "") + now.getText().replaceAll("<[^>]*>", "").replaceAll("\\d+", "#");
                 synchronized (asked) {
                     asked.merge(what.length() > 90 ? what.substring(0, 90) : what, 1, Integer::sum);

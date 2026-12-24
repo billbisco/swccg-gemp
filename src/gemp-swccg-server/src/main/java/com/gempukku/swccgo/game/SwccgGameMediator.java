@@ -82,6 +82,7 @@ public class SwccgGameMediator {
     private String _lastBot;
     private int _botFailures;
     private boolean _botsScheduled;
+    private static final long BOTS_TURN_NANOS = 15_000_000L;
     /** Real time spent on bots and people, only with more than two seats. */
     private SeatPace _pace;
     private long _botsScheduledAt;
@@ -169,6 +170,7 @@ public class SwccgGameMediator {
 
         seatBots(participants);
         _userFeedback = new DefaultUserFeedback();
+        _userFeedback.setPassWithoutChoice(_manySeats);
         _swccgoGame = new DefaultSwccgGame(swccgFormat, seatPlan, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
         _userFeedback.setGame(_swccgoGame);
         attachBattleAwards();
@@ -193,6 +195,7 @@ public class SwccgGameMediator {
         }
         seatBots(participants);
         _userFeedback = new DefaultUserFeedback();
+        _userFeedback.setPassWithoutChoice(_manySeats);
         _swccgoGame = new DefaultSwccgGame(swccgFormat, seatPlan, decks, _userFeedback, library, _playerClocks, false);
         _userFeedback.setGame(_swccgoGame);
     }
@@ -231,6 +234,7 @@ public class SwccgGameMediator {
     /** Tests: treat this game as one with more than two seats, whatever it has. */
     void playBotsOnTheirThreads() {
         _manySeats = true;
+        _pace = new SeatPace();
     }
 
     /** One watcher per game, only while achievements are switched on (achievements.enabled). */
@@ -430,6 +434,7 @@ public class SwccgGameMediator {
     /** Asks the players in every phase, whatever their own auto-pass settings: a look check must not run past the moment to look at. */
     public void stopAtEveryPhase() {
         _stopsAtEveryPhase = true;
+        _userFeedback.setPassWithoutChoice(false);
     }
 
     public void sendMessageToPlayers(String message) {
@@ -1810,7 +1815,7 @@ public class SwccgGameMediator {
      */
     private void letBotsAnswer() {
         if (_manySeats) {
-            if (!_botsScheduled && nextBotAsked() != null) {
+            if (!_botsScheduled && (nextBotAsked() != null || nextToBePassed() != null)) {
                 _botsScheduled = true;
                 _botsScheduledAt = System.nanoTime();
                 BotThreads.execute(this::oneBotAnswerOnItsThread);
@@ -1825,14 +1830,26 @@ public class SwccgGameMediator {
         }
     }
 
-    /** One answer of one bot, then back in the queue behind the other games' bots. */
+    /**
+     * A few answers of bots, for at most {@link #BOTS_TURN_NANOS} (a slow answer is finished), then back in the queue
+     * behind the other games' bots. Passes for people who have no choice, too.
+     */
     private void oneBotAnswerOnItsThread() {
         _writeLock.lock();
         try {
             _botsScheduled = false;
-            String bot = nextBotAsked();
-            if (bot != null)
-                botAnswers(bot);
+            long until = System.nanoTime() + BOTS_TURN_NANOS;
+            do {
+                String person = nextToBePassed();
+                String bot = person == null ? nextBotAsked() : null;
+                if (person != null)
+                    passFor(person);
+                else if (bot != null)
+                    botAnswers(bot);
+                else
+                    break;
+                _botsScheduledAt = 0;
+            } while (System.nanoTime() < until);
             letBotsAnswer();
         } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
             LOG.error("Error processing a bot's decision in game " + _gameId, e);
@@ -1840,6 +1857,30 @@ public class SwccgGameMediator {
         } finally {
             _writeLock.unlock();
         }
+    }
+
+    /** A person whose question has no choice, or null. */
+    private String nextToBePassed() {
+        if (_destroyed || _swccgoGame.isFinished())
+            return null;
+        for (String player : _seatOrder)
+            if (_userFeedback.isToBePassed(player) && !AiRegistry.isAi(_gameId, player))
+                return player;
+        return null;
+    }
+
+    private void passFor(String playerId) {
+        AwaitingDecision decision = _userFeedback.takeToBePassed(playerId);
+        _askedAt.remove(playerId);
+        _decisionQuerySentTimes.remove(playerId);
+        _pace.personPassed();
+        try {
+            decision.decisionMade("");
+        } catch (DecisionResultInvalidException e) {
+            throw new IllegalStateException("No pass for " + playerId + " on " + decision.getText(), e);
+        }
+        _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+        startClocks();
     }
 
     /** The next bot with something to answer, in turn after the one that answered last; null when there is none. */
