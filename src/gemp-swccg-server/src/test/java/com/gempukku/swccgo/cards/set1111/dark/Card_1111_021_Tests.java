@@ -28,12 +28,15 @@ public class Card_1111_021_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("luke", "1_19");
                     put("artoo", "6_3");
                     put("hero", "5_33");
                     put("speak", "1108_8");
                     put("farm", "1_132");
                 }},
                 new HashMap<>() {{
+                    put("dooku", "200_76");
+                    put("lightning", "9_136");
                     put("landing2", "1111_21");
                     put("feeling", "1105_28");
                     put("epic", "5_129");
@@ -129,5 +132,22 @@ public class Card_1111_021_Tests {
         assertFalse(scn.LSCardActionAvailable(speak));
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.LSCardActionAvailable(speak));
+    }
+
+    @Test
+    public void ForcedLandingDoesNotStopAResponseOutsideTheDeployPhase() {
+        var scn = GetScenario();
+        var dooku = scn.GetDSCard("dooku");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("landing"));
+        scn.MoveCardsToLocation(site, dooku, scn.GetLSCard("luke"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(1);
+        scn.LSInitiateBattle(site);
+        for (int i = 0; i < 6 && !(scn.DSDecisionAvailable("Optional responses") && scn.DSCardActionAvailable(dooku)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.DSCardActionAvailable(dooku));
     }
 }

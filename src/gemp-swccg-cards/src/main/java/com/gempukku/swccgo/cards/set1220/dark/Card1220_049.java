@@ -52,7 +52,7 @@ public class Card1220_049 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new SpecialFlagModifier(self, new AndCondition(new DuringDuelCondition(), new OnTableCondition(self, Filters.Epic_Duel)),
+        modifiers.add(new SpecialFlagModifier(self, new AndCondition(new DuringDuelCondition(), new OnTableCondition(self, Filters.and(Filters.Epic_Duel, Icon.LEGACY_BLOCK_6))),
                 ModifierFlag.FORCE_RETRIEVED_OR_LOST_DURING_DUEL_MAY_NOT_BE_REDUCED_OR_CANCELED));
         return modifiers;
     }

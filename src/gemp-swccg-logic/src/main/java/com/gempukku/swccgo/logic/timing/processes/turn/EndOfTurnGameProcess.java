@@ -24,8 +24,17 @@ public class EndOfTurnGameProcess implements GameProcess {
                     }
                 });
         // Both players recirculate
+        final String currentPlayerId = game.getGameState().getCurrentPlayerId();
+        final RecirculateEffect recirculateEffect = new RecirculateEffect(action, currentPlayerId);
         action.appendEffect(
-                new RecirculateEffect(action, game.getGameState().getCurrentPlayerId()));
+                new PassthruEffect(action) {
+                    @Override
+                    public void doPlayEffect(SwccgGame game) {
+                        // Only ask for responses when the player holds a card that may be played now
+                        recirculateEffect.setRespondable(!game.getActionsEnvironment().getOptionalBeforeActions(currentPlayerId, recirculateEffect).isEmpty());
+                    }
+                });
+        action.appendEffect(recirculateEffect);
         action.appendEffect(
                 new RecirculateEffect(action, game.getOpponent(game.getGameState().getCurrentPlayerId())));
         // Remove any modifiers that expire at the end of the turn
