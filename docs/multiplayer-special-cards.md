@@ -9,7 +9,7 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 - Table options: (1) "Multiple Podrace losers": everybody who is not on the winner's team loses. (2) "One Podrace per player": another player with their own copy may start one too. (3) "Unlimited Podracing": no once-per-game limit. In all cases only one Podrace at a time.
 
 **"Force from each player's Force Pile"** (Jawa 1_12, 1_182, 12_9, 12_108; Jawa Siesta and Jawa Pack 1_51, 1_169, 1_219, 2_9 and the like; Kalit 6_22, Wittin 6_135: "for 6 Force from each player")
-- The player pays, and chooses ONE other player whose Force is used too. Allies may be chosen.
+- The player pays, and chooses ONE other player whose Force is used too. Allies may be chosen. Only players who have that much Force are offered; if nobody has, the card cannot be deployed. All cards with this wording: Jawa 1_12, 1_182, 12_9, 12_108; Jawa Siesta 1_51 and Jawa Pack 1_219 (3 Force); Dathcha 1_169 and Het Nkik 2_9, 2_9o (2 Force); Kalit 6_22 and Wittin 6_135 (6 Force).
 
 **Brainiac** (2_2, 1115_8, 1210_90)
 - Two players on the same side of the Force: "Dark Side / Light Side" is read as "yours / your opponent's" (hand cards, icons). Which of the two letters is "yours" follows the side of the card.
@@ -18,9 +18,9 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
   - 1115_8, 1210_90 (virtual): X is the owner's hand, Y the opponent's. Power X - Y: the opponent with the fewest cards. The three benefits (X < Y: Force generation +1; X = Y: a battle destiny; X > Y: the destiny of π once per turn) are looked at one by one, and one opponent who makes it true is enough. So several can be on at once. The alternative, one opponent for the whole text, is not built; Bill to confirm.
 - Icons (2_2): "yours" are the icons of the sides your team plays; the icons of a side nobody of your team plays are the others'. A teammate's hand never counts.
 
-**Beggar** (1_44): you choose one opponent, never a teammate, whose Force you use; only that player's Force may be used with this card.
+**Beggar** (1_44): you choose one opponent, never a teammate, whose Force you use; only that player's Force may be used with this card. Built: chosen the first time Beggar is used, and kept while Beggar is on table; a new choice only when that player is out of the game. The same holds for the combo card 15_24. One payment takes Force from one opponent only, also with other cards of this kind (11_80, 200_89, 1281_6).
 
-**U-3PO** (2_107): same side against same side and more players: adds his power to the side opposing his owner. After "cover broken" the opponent in the battle may steal him.
+**U-3PO** (2_107): same side against same side and more players: adds his power to the side opposing his owner. After "cover broken" the opponent in the battle may steal him. With several they are asked in turn; without a battle it is the opponent who broke his cover. When neither his owner nor a teammate is in the battle, his power goes to the Light Side as printed, and to nobody when both sides of the battle are the same side of the Force (default, Bill to confirm).
 
 **Tatooine: Bluffs**
 - Free-for-all: one orientation only: the Dark player who played it. Everybody else, other Dark players too, uses the other ("Light") side. One set of bluff cards.

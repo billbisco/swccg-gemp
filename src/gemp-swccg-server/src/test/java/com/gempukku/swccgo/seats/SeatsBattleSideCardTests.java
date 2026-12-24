@@ -84,6 +84,8 @@ public class SeatsBattleSideCardTests extends SeatsCardScenario {
         table.giveForce("p1", 5);
         table.playTo("p1", Phase.BATTLE);
         table.picks("p1", "LOST: Initiate battle with escorted captives");
+        if (asked("p1", "Choose location"))
+            table.answers("p1", ids(site));
         if (asked("p1", "Choose escorted captives"))
             table.answers("p1", ids(captive));
         assertTrue(table.pending(), table.playUntil(() -> table.state().isDuringBattle(), 50));

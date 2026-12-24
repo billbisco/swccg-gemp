@@ -83,7 +83,10 @@ public class Card2_107 extends AbstractDroid {
         return self.isStolen() ? Collections.singletonList(self.getOwner()) : gameState.getOpponents(self.getOwner());
     }
 
-    /** The side of the battle that U-3PO helps: against his player, or a partner of that player. Nobody when neither fights. */
+    /**
+     * The side of the battle that U-3PO helps: against his player, or a partner of that player. When
+     * neither fights it is Light Side against Dark Side, as printed; nobody when both sides are the same.
+     */
     private static List<String> getSideHelped(GameState gameState, BattleSides sides, PhysicalCard self) {
         String owner = self.getOwner();
         if (self.isStolen())
@@ -92,6 +95,9 @@ public class Card2_107 extends AbstractDroid {
             if (sides.isIn(owner) ? player.equals(owner) : gameState.arePartners(owner, player))
                 return sides.enemiesOf(player);
         }
+        String defender = sides.getDefenders().get(0);
+        if (gameState.getSide(sides.getAttacker()) != gameState.getSide(defender))
+            return gameState.getSide(defender) == Side.LIGHT ? sides.getDefenders() : sides.getAttackers();
         return Collections.emptyList();
     }
 

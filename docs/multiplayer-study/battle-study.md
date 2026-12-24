@@ -56,7 +56,8 @@ Seen in balance: the same card from several allies counts once; "defending alone
 | Brief Loss Of Control 5_133, with Imperial Supply 15_225 | Every player with a character in the battle targets one |
 | CB-23 223_33 | Works for an ally of the battle too |
 | Intensify The Forward Batteries 9_95, Taking Them With Us (3), CB-23 | "Each player may": **a teammate of the card's owner is not offered it**, because the engine offers such text on opponents' cards only (`GameState.iterateOpponentsCardsWithOptionalActions`) |
-| U-3PO 2_107, Credits Will Do Fine 15_32 | Right as they are: power counts once for the side; "your cards" are the owner's own |
+| U-3PO 2_107 | See [special cards](../multiplayer-special-cards.md) |
+| Credits Will Do Fine 15_32 | Right as it is: "your cards" are the owner's own |
 
 Still open in the engine: "Initiate a battle for free" (Don't Underestimate Our Chances, You Overestimate Their Chances, 5 classes) is an ordinary battle, but one that a card starts is only against one opponent and their team: the player is not asked for several, and nobody can join.
 
