@@ -178,11 +178,11 @@ public class Card_2240_1058_Tests {
         scn.PassAllResponses();
         assertTrue(target.isHit());
         // Two required responses to the hit: the objective's 'hit character leaves table' trigger and the rule that
-        // loses a character hit outside battle (no action text). Dark Side chooses the order.
+        // loses a character hit outside battle. Dark Side chooses the order.
         var requiredResponses = scn.GetDSAvailableActions();
         assertEquals(2, requiredResponses.size());
-        assertTrue(requiredResponses.contains(null));
-        int ruleIndex = requiredResponses.indexOf(null);
+        assertTrue(requiredResponses.stream().anyMatch(text -> text.startsWith("Make \'hit\'")));
+        int ruleIndex = requiredResponses.get(0).startsWith("Make 'hit'") ? 0 : 1;
         scn.DSDecided(ruleFirst ? ruleIndex : 1 - ruleIndex);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, target);
