@@ -14,10 +14,12 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -32,9 +34,14 @@ public class Card_1106_006_Tests {
                     put("barrier", "1_105");
                     put("palpatine", "12_28");
                     put("luke", "1_19");
+                    put("mara", "200_10");
+                    put("fett", "13_9");
+                    put("trooper", "1_28");
+                    put("combat", "1_4");
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
+                    put("dsCombat", "1_194");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -64,7 +71,8 @@ public class Card_1106_006_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.CLOUD_CITY);
-            add(Icon.EFFECT);        }});
+            add(Icon.EFFECT);
+        }});
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_6, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
@@ -116,17 +124,110 @@ public class Card_1106_006_Tests {
         scn.MoveCardsToTopOfLSLostPile(luke);
         scn.MoveCardsToLocation(site, scn.GetLSFiller(1), vader);
         scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(site);
+        scn.LSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        while (scn.LSGetDecision() == null)
+            scn.DSPass();
+        scn.LSUseCardAction(disorder, "Retrieve topmost character");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Retrieve topmost character")) {
-            scn.LSChooseYes();
-            scn.PassAllResponses();
-            assertInZone(Zone.USED_PILE, luke);
-        }
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, luke);
     }
 
     private float deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void CivilDisorderRetrievesTopmostCharacterWithoutPermanentWeaponOrMaintenance() {
+        for (boolean take : List.of(true, false)) {
+            var scn = GetScenario();
+            var disorder = scn.GetLSCard("disorder");
+            var trooper = scn.GetLSCard("trooper");
+            var barrier = scn.GetLSCard("barrier");
+            var mara = scn.GetLSCard("mara");
+            var fett = scn.GetLSCard("fett");
+            var deeper = scn.GetLSFiller(1);
+            var site = scn.GetLSStartingLocation();
+            scn.StartGame();
+            scn.MoveCardsToLSSideOfTable(disorder);
+            scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+            for (var card : List.of(deeper, trooper, fett, mara, barrier))
+                scn.MoveCardsToTopOfLSLostPile(card);
+            scn.SkipToLSTurn(Phase.BATTLE);
+            scn.LSUseCardAction(site, "Initiate battle");
+            scn.PassForceUseResponses();
+            while (scn.LSGetDecision() == null)
+                scn.DSPass();
+            assertTrue(scn.LSCardActionAvailable(disorder, "Retrieve topmost character"));
+            if (take)
+                scn.LSUseCardAction(disorder, "Retrieve topmost character");
+            scn.PassAllResponses();
+            if (take && scn.LSHasCardChoiceAvailable(trooper))
+                scn.LSChooseCard(trooper);
+            scn.PassAllResponses();
+            assertEquals(!take, scn.GetLSLostPile().contains(trooper));
+            for (var card : List.of(deeper, fett, mara, barrier))
+                assertTrue(scn.GetLSLostPile().contains(card));
+        }
+    }
+
+    @Test
+    public void CivilDisorderDoesNotRetrieveWhenOpponentInitiatesTheBattle() {
+        var scn = GetScenario();
+        var disorder = scn.GetLSCard("disorder");
+        var trooper = scn.GetLSCard("trooper");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(disorder);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.MoveCardsToTopOfLSLostPile(trooper);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        for (int i = 0; i < 6; i++) {
+            assertFalse(scn.LSGetDecision() != null && scn.LSCardActionAvailable(disorder, "Retrieve"));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.GetLSLostPile().contains(trooper));
+    }
+
+    @Test
+    public void CivilDisorderTradesTopReserveCardForAnyCombatCard() {
+        for (boolean own : List.of(true, false)) {
+            var scn = GetScenario();
+            var disorder = scn.GetLSCard("disorder");
+            var luke = scn.GetLSCard("luke");
+            var vader = scn.GetDSCard("vader");
+            var combat = scn.GetLSCard("combat");
+            var dsCombat = scn.GetDSCard("dsCombat");
+            var chosen = own ? combat : dsCombat;
+            scn.StartGame();
+            scn.MoveCardsToLSSideOfTable(disorder);
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), luke, vader);
+            scn.SkipToLSTurn(Phase.CONTROL);
+            assertFalse(scn.LSCardActionAvailable(disorder, "Place a combat card"));
+            stackCombatCard(scn, luke, combat);
+            stackCombatCard(scn, vader, dsCombat);
+            scn.SkipToPhase(Phase.DEPLOY);
+            var top = scn.GetTopOfLSReserveDeck();
+            scn.LSUseCardAction(disorder, "Place a combat card");
+            scn.PassAllResponses();
+            assertTrue(scn.LSHasCardChoiceAvailable(combat));
+            assertTrue(scn.LSHasCardChoiceAvailable(dsCombat));
+            scn.LSChooseCard(chosen);
+            scn.PassAllResponses();
+            assertTrue(scn.GetLSLostPile().contains(top));
+            assertTrue((own ? scn.GetLSLostPile() : scn.GetDSLostPile()).contains(chosen));
+            assertEquals(own ? vader : luke, (own ? dsCombat : combat).getStackedOn());
+        }
+    }
+
+    private void stackCombatCard(VirtualTableScenario scn, PhysicalCardImpl on, PhysicalCardImpl card) {
+        scn.RemoveCardZone(card);
+        scn.gameState().stackCard(card, on, true, false, false);
+        card.setCombatCard(true);
     }
 }
