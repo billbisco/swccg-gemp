@@ -34,7 +34,7 @@ import java.util.List;
  */
 public class Card1240_085 extends AbstractNormalEffect {
     public Card1240_085() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, "Eyes In The Dark", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, "Eyes In The Dark", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
         setVirtualSuffix(true);
         setLore("'I don't like the look of this.'");
         setGameText("Deploy on a holosite. [Virtual Block] Wipe Them Out, All Of Them ignores this site. 'Effect' on Alter may be treated as 'Mantellian Savrip.' The game text of your Effects here may not be suspended. Except during battles here, may play your Interrupts here as if from hand.");

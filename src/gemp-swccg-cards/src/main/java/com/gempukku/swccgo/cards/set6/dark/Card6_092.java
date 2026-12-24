@@ -40,7 +40,7 @@ public class Card6_092 extends AbstractAlien {
     public Card6_092() {
         super(Side.DARK, 2, 4, 3, 1, 2, "Amanaman", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Male Amanin. Hangs the heads of his victims on his staff. Nicknamed Amanaman; his real name is unknown on Tatooine.");
-        setGameText("Once per battle, may use 2 Force to 'behead' (place out of play) one opposing non-droid character lost or forfeited where present. Adds X to attrition in battles at same site where X = the number of 'beheaded' victims.");
+        setGameText("Once per battle, may use 2 Force to 'behead' (place out of play) one opposing non-droid character lost or forfeited where present. Adds X to attrition against opponent in battles at same site, where X = number of 'beheaded' victims.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.AMANIN);
     }

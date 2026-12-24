@@ -13,6 +13,8 @@ public class RunningTable {
     private League _league;
     private LeagueSeriesData _leagueSerie;
     private SeatPlan _seatPlan;
+    private AwaitingTable _startedFrom;
+    private String _againTableId;
     private final long _startedAt = System.currentTimeMillis();
 
     public RunningTable(SwccgGameMediator swccgGameMediator, String formatName, String tournamentName, String tableDesc, League league, LeagueSeriesData leagueSerie) {
@@ -55,6 +57,24 @@ public class RunningTable {
 
     public void setSeatPlan(SeatPlan seatPlan) {
         _seatPlan = seatPlan;
+    }
+
+    /** The table for more than two players this game was started from: its settings, decks and bots, for another game. */
+    public AwaitingTable getStartedFrom() {
+        return _startedFrom;
+    }
+
+    public void setStartedFrom(AwaitingTable startedFrom) {
+        _startedFrom = startedFrom;
+    }
+
+    /** The table somebody opened with "Play again"; the others sit down there. */
+    public String getAgainTableId() {
+        return _againTableId;
+    }
+
+    public void setAgainTableId(String tableId) {
+        _againTableId = tableId;
     }
 
     public long getStartedAt() {

@@ -30,9 +30,11 @@ public class Card_1210_135_Tests {
                     put("luke", "1_19");
                     put("c3po", "1_5");
                     put("lukesBack", "1_95");
+                    put("han", "1_11");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
+                    put("feeling", "4_116"); // Bad Feeling Have I (Han deploys +2)
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -156,6 +158,30 @@ public class Card_1210_135_Tests {
         scn.PassAllResponses();
         assertTrue(lukesBack.getZone() == Zone.USED_PILE || lukesBack.getZone() == Zone.TOP_OF_USED_PILE);
         assertTrue(luke.getZone() == Zone.USED_PILE || luke.getZone() == Zone.TOP_OF_USED_PILE || luke.getZone() == Zone.HAND);
+    }
+
+    private int HanDeployCostWithBadFeeling(boolean armorOnTable) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("feeling"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"));
+        if (armorOnTable) scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("armor"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("han"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSActivateForceCheat(6);
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(scn.GetLSCard("han"));
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.PassAllResponses();
+        assertEquals(Zone.AT_LOCATION, scn.GetLSCard("han").getZone());
+        return force - scn.GetLSForcePileCount();
+    }
+
+    @Test
+    public void PlastoidArmorStopsBadFeelingHaveIFromRaisingDeployCostOfYourCharacters() {
+        assertEquals(3 + 2, HanDeployCostWithBadFeeling(false));
+        assertEquals(3, HanDeployCostWithBadFeeling(true));
     }
 
     @Test

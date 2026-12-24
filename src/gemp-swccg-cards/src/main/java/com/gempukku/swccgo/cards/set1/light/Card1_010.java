@@ -42,7 +42,7 @@ public class Card1_010 extends AbstractRebel {
         setLore("Skilled tactician and natural leader. Planned attack on Death Star after analyzing technical readouts provided by Princess Leia. Star Destroyer captain during Old Republic.");
         setGameText("Increases Rebel Planners by 1, doubles if at same site. May use 1 Force to cancel Wrong Turn. Each Rebel present with him at a Yavin 4 site is power +1.");
         addIcons(Icon.WARRIOR);
-        addKeywords(Keyword.GENERAL, Keyword.LEADER);
+        addKeywords(Keyword.GENERAL, Keyword.LEADER, Keyword.CAPTAIN);
     }
 
     @Override

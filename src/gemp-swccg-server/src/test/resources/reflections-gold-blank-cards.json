@@ -563,7 +563,9 @@
     "cardTypes": [
       "REBEL"
     ],
-    "keywords": [],
+    "keywords": [
+      "CAPTAIN"
+    ],
     "personas": [
       "HAN"
     ],

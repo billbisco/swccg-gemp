@@ -53,7 +53,7 @@ public class Card214_003 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.or(Filters.Gideon, Filters.Maul, Filters.Mandalorian);
+        return Filters.or(Filters.Gideon, Filters.and(Icon.VIRTUAL_SET_13, Filters.Maul), Filters.Mandalorian);
     }
 
     @Override

@@ -37,7 +37,7 @@ public class Card210_015 extends AbstractSite {
         setLocationDarkSideGameText("Your movement to or from here requires +1 Force. If \"blown away,\" Light Side loses 8 Force.");
         setLocationLightSideGameText("'Hoth Energy Shield Rules' in effect. Your artillery weapons on Hoth are powered.");
         addIcon(Icon.LIGHT_FORCE, 2);
-        addIcons(Icon.VIRTUAL_SET_10, Icon.EXTERIOR_SITE, Icon.PLANET);
+        addIcons(Icon.HOTH, Icon.VIRTUAL_SET_10, Icon.EXTERIOR_SITE, Icon.PLANET);
         addKeywords(Keyword.MARKER_1);
         setVirtualSuffix(true);
     }

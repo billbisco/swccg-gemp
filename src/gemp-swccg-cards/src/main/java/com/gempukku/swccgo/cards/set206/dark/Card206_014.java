@@ -75,7 +75,7 @@ public class Card206_014 extends AbstractStarfighter {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        final Filter targetFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.aboardAsPassenger(Filters.any), Filters.and(Filters.pilot, Filters.abilityLessThan(4))), Filters.here(self), Filters.aboard(Filters.any));
+        final Filter targetFilter = Filters.and(Filters.or(Filters.aboardAsPassenger(Filters.any), Filters.and(Filters.pilot, Filters.abilityLessThan(4))), Filters.here(self), Filters.aboard(Filters.any));
 
         // Check condition(s)
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)

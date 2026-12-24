@@ -2480,3 +2480,26 @@ td.gemp-table-empty {
     .play-form-actions { position: sticky; bottom: -18px; z-index: 2; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
     .play-form-actions .play-submit-button, #join-table-popup .play-form-actions .play-submit-button { flex: 1 1 100%; min-height: 46px; font-size: 16px !important; background: #7a4a1c; border-color: #d4af37; color: #fff; }
 }
+
+/* games for more than two players in My Game History */
+.game-history-big {
+    margin-top: 1.6em;
+}
+
+.game-history-big h3 {
+    margin: 0 0 0.2em;
+}
+
+.game-history-big > p {
+    margin: 0 0 0.5em;
+}
+
+.gh-mode {
+    min-width: 8em;
+}
+
+.gh-order {
+    margin: 0;
+    padding-left: 1.7em;
+    min-width: 11em;
+}

@@ -491,6 +491,44 @@ COLLATE=utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Tables `gemp-swccg`.`big_game` and `gemp-swccg`.`big_game_player`
+-- Finished games for more than two players; no statistics read them (docs/multiplayer.md).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`big_game` (
+  `game_id` VARCHAR(64) NOT NULL ,
+  `mode` VARCHAR(16) NOT NULL ,
+  `format_name` VARCHAR(255) NULL ,
+  `event` VARCHAR(255) NULL ,
+  `start_date` BIGINT NOT NULL ,
+  `end_date` BIGINT NOT NULL ,
+  `game_setup` TEXT NULL ,
+  PRIMARY KEY (`game_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`big_game_player` (
+  `game_id` VARCHAR(64) NOT NULL ,
+  `seat` INT(11) NOT NULL ,
+  `player_name` VARCHAR(45) NOT NULL ,
+  `player_id` INT(11) NULL ,
+  `team` INT(11) NOT NULL ,
+  `place` INT(11) NOT NULL ,
+  `side` VARCHAR(8) NULL ,
+  `deck_name` VARCHAR(255) NULL ,
+  `bot` TINYINT(1) NOT NULL DEFAULT 0 ,
+  `out_because` VARCHAR(255) NULL ,
+  `recording_id` VARCHAR(45) NULL ,
+  PRIMARY KEY (`game_id`, `seat`) ,
+  INDEX `idx_big_game_player_id` (`player_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
 -- Table `gemp-swccg`.`metrics_event`
 -- Guest/play metrics. Never stores IP, username, email, user agent, location,
 -- chat or decklists. Raw rows are deleted after 90 days.

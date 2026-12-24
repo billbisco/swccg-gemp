@@ -88,7 +88,7 @@ public class Card13_070 extends AbstractUsedInterrupt {
                                     new RefreshPrintedDestinyValuesEffect(action, revealedCombatCard) {
                                         @Override
                                         protected void refreshedPrintedDestinyValues() {
-                                            float destiny = revealedCombatCard.getDestinyValueToUse();
+                                            float destiny = revealedCombatCard.getDestinyNumberToUse();
                                             game.getGameState().sendMessage("Revealed " + GameUtils.getCardLink(revealedCombatCard)
                                                 + " (destiny " + GuiUtils.formatAsString(destiny) + ")");
 

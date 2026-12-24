@@ -46,6 +46,25 @@ public class SeatPlanTests {
     }
 
     @Test
+    public void TheOrderOfFinish() {
+        //test1: alone: the winner, then who stayed longest
+        SeatPlan alone = SeatPlan.of(SeatPlan.Mode.FREE_FOR_ALL_4, Arrays.asList("a", "b", "c", "d"), Arrays.asList(D, L, D, L));
+        assertEquals("[[c], [a], [d], [b]]", places(alone, Arrays.asList("c"), Arrays.asList("b", "d", "a")));
+        //test2: a team has the place of its last player; the winners' teammate who was out is named after the one left
+        SeatPlan teams = SeatPlan.of(SeatPlan.Mode.THREE_TEAMS_OF_TWO, Arrays.asList("a1", "b1", "c1", "a2", "b2", "c2"), Arrays.asList(D, L, D, L, D, L));
+        assertEquals("[[b2, b1], [a1, a2], [c2, c1]]", places(teams, Arrays.asList("b2", "b1"), Arrays.asList("b1", "c1", "a2", "c2", "a1")));
+    }
+
+    private static String places(SeatPlan plan, java.util.List<String> winners, java.util.List<String> left) {
+        java.util.List<java.util.List<String>> places = new java.util.ArrayList<>();
+        for (FinishOrder.Place place : FinishOrder.of(plan, winners, left)) {
+            places.add(place.players());
+            assertEquals(places.size(), place.place());
+        }
+        return places.toString();
+    }
+
+    @Test
     public void EverySeatNeedsItsOwnPlayer() {
         //test3
         assertThrows(IllegalArgumentException.class, () -> SeatPlan.of(SeatPlan.Mode.ONE_ON_ONE, Arrays.asList("a", "a"), Arrays.asList(D, L)));

@@ -26,6 +26,7 @@ import com.gempukku.swccgo.logic.modifiers.ResetDefenseValueModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public class Card211_051 extends AbstractUsedOrLostInterrupt {
         super(Side.LIGHT, 5, "Force Projection", Uniqueness.UNIQUE, ExpansionSet.SET_11, Rarity.V);
         setLore("");
         setGameText("USED: If [Episode VII] Luke at a site, target all your characters at one other site. They are defense value = 5 this turn. LOST: Once per game, if opponent just drew battle destiny and Luke is out of play, draw destiny and subtract that amount from opponent's total battle destiny.");
-        addIcons(Icon.JABBAS_PALACE, Icon.VIRTUAL_SET_11);
+        addIcons(Icon.EPISODE_VII, Icon.VIRTUAL_SET_11);
     }
 
     @Override
@@ -99,7 +100,7 @@ public class Card211_051 extends AbstractUsedOrLostInterrupt {
 
 
     @Override
-    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
+    protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
@@ -108,8 +109,8 @@ public class Card211_051 extends AbstractUsedOrLostInterrupt {
 
         Filter ep7LukeAtSite = Filters.and(Filters.Luke, Icon.EPISODE_VII, Filters.at(Filters.site));
 
-        Filter yourCharacters = Filters.and(Filters.character, Filters.your(self));
-        Filter otherSites = Filters.and(Filters.site, Filters.not(Filters.sameSiteAs(self, Filters.Luke)));
+        final Filter yourCharacters = Filters.and(Filters.your(self), Filters.character, Filters.canBeTargetedBy(self));
+        Filter otherSites = Filters.and(Filters.site, Filters.not(Filters.sameSiteAs(self, ep7LukeAtSite)));
         final Filter otherSitesWithYourCharacters = Filters.and(otherSites, Filters.sameSiteAs(self, yourCharacters));
 
         // Check condition(s)
@@ -120,42 +121,30 @@ public class Card211_051 extends AbstractUsedOrLostInterrupt {
             action.setText("Make characters defense value = 5");
             action.setActionMsg("Make your characters at another site defense value = 5");
 
-            // Allow Responses
-            action.allowResponses(
-                    new RespondablePlayCardEffect(action) {
+            // Choose target(s)
+            action.appendTargeting(
+                    new ChooseCardOnTableEffect(action, playerId, "Choose other site", otherSitesWithYourCharacters) {
                         @Override
-                        protected void performActionResults(Action targetingAction) {
-
-                            // Choose target(s)
-                            action.appendTargeting(
-                                    new ChooseCardOnTableEffect(action, playerId, "Choose other site", otherSitesWithYourCharacters) {
+                        protected void cardSelected(final PhysicalCard otherSite) {
+                            // Only the characters targeted now are affected, wherever they are later this turn
+                            final Collection<PhysicalCard> charactersAtSite = Filters.filterActive(game, self, Filters.and(yourCharacters, Filters.atSameSite(otherSite)));
+                            action.addAnimationGroup(charactersAtSite);
+                            // Allow response(s)
+                            action.allowResponses("Make " + GameUtils.getAppendedNames(charactersAtSite) + " defense value = 5",
+                                    new RespondablePlayCardEffect(action) {
                                         @Override
-                                        protected void cardSelected(final PhysicalCard otherSite) {
-                                            if (otherSite != null) {
-
-                                                // Your characters at the targeted site
-                                                Filter charactersAtSite = Filters.and(
-                                                        Filters.your(self),
-                                                        Filters.character,
-                                                        Filters.atSameSite(otherSite)
-                                                );
-
-                                                String actionMsg = "Force Projection makes characters at " + GameUtils.getCardLink(otherSite) + " defense value = 5";
-
-                                                // Apply Effect
-                                                action.appendEffect(
-                                                        new AddUntilEndOfTurnModifierEffect(action,
-                                                                new ResetDefenseValueModifier(self, charactersAtSite, 5), actionMsg)
-                                                );
-                                            }
+                                        protected void performActionResults(Action targetingAction) {
+                                            // Perform result(s)
+                                            action.appendEffect(
+                                                    new AddUntilEndOfTurnModifierEffect(action,
+                                                            new ResetDefenseValueModifier(self, Filters.in(charactersAtSite), 5),
+                                                            "Makes " + GameUtils.getAppendedNames(charactersAtSite) + " defense value = 5"));
                                         }
                                     }
                             );
-
                         }
-                    });
-
-
+                    }
+            );
             actions.add(action);
         }
 

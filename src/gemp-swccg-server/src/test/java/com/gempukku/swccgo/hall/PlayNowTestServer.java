@@ -33,6 +33,8 @@ public class PlayNowTestServer {
     public final PlayerDAO playerDAO = mock(PlayerDAO.class);
     public final BotStatsDAO botStatsDAO = mock(BotStatsDAO.class);
     public final GameRecorder gameRecorder = mock(GameRecorder.class);
+    public final InGameStatisticsDAO inGameStatisticsDAO = mock(InGameStatisticsDAO.class);
+    public final LeagueService leagueService = mock(LeagueService.class);
     public final ChatServer chatServer = new ChatServer();
     public final SwccgoServer swccgoServer;
     public final HallServer hallServer;
@@ -49,14 +51,14 @@ public class PlayNowTestServer {
     /** @param created runs on each new game for more than two players before it starts (to set its random seed), or null */
     public PlayNowTestServer(MultiSeatEngine engine, java.util.function.Consumer<SwccgGameMediator> created) {
         swccgoServer = new SwccgoServer(mock(DeckDAO.class), VirtualTableScenario._cardLibrary, chatServer,
-                gameRecorder, mock(InGameStatisticsDAO.class));
-        hallServer = engine == null && created == null ? new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+                gameRecorder, inGameStatisticsDAO);
+        hallServer = engine == null && created == null ? new HallServer(swccgoServer, chatServer, leagueService,
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
                 mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
                 new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
                 mock(LeagueScheduleService.class))
-                : new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+                : new HallServer(swccgoServer, chatServer, leagueService,
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
                 mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),

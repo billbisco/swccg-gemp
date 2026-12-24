@@ -14,7 +14,7 @@ var BigGames = {
         "A side adds up its power, and pays attrition and battle damage together. Whoever paid most so far chooses first and may pass; the last one has to pay.",
         "When your card says \"opponent\", you pick one. A lasting effect counts for all your opponents.",
         "Unique cards: each player may have their own, and a card out of play is out for its owner only.",
-        "These games are not recorded and do not count for statistics."
+        "These games do not count for ratings, leagues or statistics. You find them, with your replay, in My Game History."
     ],
 
     /** The options of a table (GameOptions), as they are grouped on the form of a new table. teams: only with teams. */
