@@ -97,9 +97,8 @@ public class Card_1116_066_Tests {
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(card);
         scn.DSChooseCard(scn.GetDSCard("shuttle"));
-        for (int i = 0; i < 2 && scn.DSDecisionAvailable("capacity"); i++) {
-            scn.DSChoose("Pilot");
-        }
+        scn.DSExpectDecision("capacity");
+        scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(scn.GetDSCard("shuttle"), card));
         return before - scn.GetDSForcePileCount();
