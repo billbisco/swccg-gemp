@@ -1,153 +1,241 @@
 package com.gempukku.swccgo.cards.set1117.light;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.filters.Filters;
-import com.gempukku.swccgo.game.PhysicalCard;
-import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
-import com.gempukku.swccgo.logic.modifiers.CancelImmunityToAttritionModifier;
-import org.junit.Test;
-
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.game.state.WhileInPlayData;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-
-import static org.junit.Assert.*;
+import org.junit.Test;
 
 public class Card_1117_001_Tests {
-    private VirtualTableScenario scenario() {
+    private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(new HashMap<>() {{
-            put("cunning", "1117_1"); put("luke", "1_19"); put("jedi", "1_21"); put("guard", "1_26");
-            put("ordinary", "1_60"); put("oldholo", "9_49"); put("leia", "1_17");
+            put("cunning", "1117_1");
+            put("luke", "1_19");
+            put("obiwan", "1_21");
+            put("jediLuke", "9_24");
+            put("leia", "1_17");
+            put("guard", "1_26");
+            put("yaddle", "227_28");
+            put("ordinary", "1_60");
+            put("oldHologram", "9_49");
+            put("falcon", "1_143");
         }}, new HashMap<>() {{
-            put("vader", "1_168"); put("sidious", "9_109"); put("holo", "12_139"); put("alter", "1_234");
+            put("kyneugh", "9_118");
+            put("officer", "7_203");
+            put("deathStarTrooper", "1_170");
+            put("pike", "9_179");
+            put("vader", "1_168");
+            put("sidious", "9_109");
+            put("hologram", "12_139");
+            put("remembered", "7_219");
+            put("alter", "1_234");
+            put("system", "1_289");
+            put("devastator", "1_301");
         }}, 35, 35, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
     @Test
-    public void CunningHasFinalCloudCityMetadataAndDeploysOnTable() {
-        var s = scenario(); var card = s.GetLSCard("cunning"); var bp = card.getBlueprint();
-        assertEquals("A Jedi's Cunning", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, bp.getExpansionSet());
-        assertEquals(5, bp.getDestiny(), s.epsilon);
-        assertEquals("Luke's sudden reversal of fortune allowed him to turn the tables on Vader.", bp.getLore());
-        s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.EFFECT)));
-        s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.EFFECT, Icon.CLOUD_CITY)));
-        s.BlueprintKeywordCheck(bp, new ArrayList<>());
-        s.StartGame(); s.MoveCardsToHand(card); s.SkipToLSTurn(Phase.DEPLOY);
-        s.LSDeployCard(card); s.PassAllResponses(); assertEquals(Zone.SIDE_OF_TABLE, card.getZone());
+    public void AJedisCunningStatsAndIconsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("cunning").getBlueprint();
+        assertEquals("A Jedi's Cunning", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(5, card.getDestiny(), scn.epsilon);
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
+        assertEquals("Luke's sudden reversal of fortune allowed him to turn the tables on Vader.", card.getLore());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{ add(CardType.EFFECT); }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.EFFECT);
+            add(Icon.CLOUD_CITY);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 
-    private VirtualTableScenario startBattle(String fighter, String condition) {
-        var s = scenario(); s.StartGame(); var site = s.GetDSStartingLocation();
-        s.MoveCardsToLSSideOfTable(s.GetLSCard("cunning"));
-        s.MoveCardsToLocation(site, s.GetLSCard(fighter), s.GetDSCard("vader"));
-        if (fighter.equals("guard")) s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetLSCard("jedi"));
-        if ("sidious".equals(condition)) s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetDSCard("sidious"));
-        if ("holo".equals(condition)) s.MoveCardsToDSSideOfTable(s.GetDSCard("holo"));
-        if ("oldholo".equals(condition)) s.MoveCardsToLSSideOfTable(s.GetLSCard("oldholo"));
-        s.DSActivateForceCheat(3); s.SkipToDSTurn(Phase.BATTLE);
-        s.DSInitiateBattle(site); s.PassAllResponses();
-        // The draw-count fixture supplies two extra native battle destinies; the real power segment resolves them.
-        s.game().getModifiersEnvironment().addUntilEndOfBattleModifier(new AddsBattleDestinyModifier(s.GetDSCard("vader"), 2));
-        return s;
+    @Test
+    public void AJedisCunningDeploysOnTable() {
+        var scn = GetScenario();
+        var cunning = scn.GetLSCard("cunning");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(cunning);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(cunning);
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, cunning);
     }
 
-    private void draw(VirtualTableScenario s, int count) {
-        assertEquals(3, s.GetDSBattleDestinyCount());
-        assertEquals(count == 2 ? 2 : Integer.MAX_VALUE, s.GetDSBattleDestinyLimit());
-        s.PrepareDSDestiny(3); s.PrepareDSDestiny(4); s.PrepareDSDestiny(5); s.PrepareLSDestiny(0);
-        s.SkipToPowerSegment();
-        assertTrue(s.GetCurrentDecision().getText(), s.DSDecisionAvailable("battle destiny"));
-        s.DSChooseYes();
-        for (int i = 0; i < 35 && s.GetCurrentDecision().getText().contains("Optional responses"); i++) {
-            if (s.GetDSTotalDestiny() > 0) break;
-            s.PlayerPass(s.GetDecidingPlayer());
+    /** Dark battles at a site with two Royal Guards who each add one battle destiny (three draws unless limited). */
+    private VirtualTableScenario DarkBattlesWithThreeBattleDestiny(String defender, String condition) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("cunning"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard(defender), scn.GetDSCard("kyneugh"),
+                scn.GetDSCard("officer"), scn.GetDSCard("deathStarTrooper"));
+        scn.AttachCardsTo(scn.GetDSCard("kyneugh"), scn.GetDSCard("pike"));
+        switch (condition) {
+            case "sidious" -> scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("sidious"));
+            case "hologram" -> scn.MoveCardsToDSSideOfTable(scn.GetDSCard("hologram"));
+            case "oldHologram" -> scn.MoveCardsToLSSideOfTable(scn.GetLSCard("oldHologram"));
+            default -> { }
         }
-        // Premiere Vader adds one to each of the actual drawn values (5, 4, and, if legal, 3).
-        assertEquals(count == 2 ? 11 : 15, s.GetDSTotalDestiny());
-        assertTrue(s.GetDSUsedPile().containsAll(List.of(s.GetDSDestiny(5), s.GetDSDestiny(4))));
-        assertEquals(count == 3, s.GetDSUsedPile().contains(s.GetDSDestiny(3)));
+        if (defender.equals("guard")) scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("obiwan"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassBattleStartResponses();
+        assertEquals(3, scn.GetDSBattleDestinyCount());
+        return scn;
+    }
+
+    private void DarkDrawsTotaling(VirtualTableScenario scn, int total) {
+        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(2);
+        scn.PrepareDSDestiny(4);
+        scn.SkipToPowerSegment();
+        scn.PassResponses("BEFORE_BATTLE_DESTINY_DRAWS");
+        scn.DSChooseYes();
+        while (scn.GetDSTotalDestiny() == 0) scn.PassResponses();
+        assertEquals(total, scn.GetDSTotalDestiny());
     }
 
     @Test
-    public void SidiousAnywhereCapsActualOpponentDrawsAtFriendlyJediSite() { draw(startBattle("jedi", "sidious"), 2); }
-
-    @Test
-    public void EpisodeOneHologramAloneAlsoCapsActualDraws() { draw(startBattle("jedi", "holo"), 2); }
-
-    @Test
-    public void NonEpisodeOneHologramDoesNotCapActualDraws() { draw(startBattle("jedi", "oldholo"), 3); }
-
-    @Test
-    public void SidiousDoesNotCapBattleAtAnotherSiteWithoutTheJedi() { draw(startBattle("guard", "sidious"), 3); }
-
-    @Test
-    public void LukePresentCapsActualDrawsWithoutSidiousOrHologram() { draw(startBattle("luke", null), 2); }
-
-    @Test
-    public void WithoutEitherConditionNonLukeJediDoesNotCapDraws() { draw(startBattle("jedi", null), 3); }
-
-    @Test
-    public void ActualAlterCannotCancelCunningButCancelsOrdinaryEffect() {
-        var s = scenario(); s.StartGame(); var cunning = s.GetLSCard("cunning"); var ordinary = s.GetLSCard("ordinary");
-        s.MoveCardsToLSSideOfTable(cunning); s.AttachCardsTo(s.GetLSStartingLocation(), ordinary);
-        s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("vader"));
-        var alter = s.GetDSCard("alter"); s.MoveCardsToHand(alter); s.SkipToDSTurn(Phase.CONTROL); s.PrepareDSDestiny(3);
-        s.DSPlayCard(alter, "cancel Effect");
-        if (s.DSDecisionAvailable("Choose Effect")) {
-            assertFalse(s.DSHasCardChoiceAvailable(cunning)); s.DSChooseCard(ordinary);
-        }
-        if (s.DSDecisionAvailable("Choose a highest-ability character")) s.DSChooseCard(s.GetDSCard("vader"));
-        s.PassDestinyDrawResponses(); s.PassAllResponses();
-        assertTrue(s.GetLSLostPile().contains(ordinary)); assertEquals(Zone.SIDE_OF_TABLE, cunning.getZone());
-    }
-
-    /** Obi-Wan (Jedi, immune < 5) and Leia (non-Jedi, immune < 2) with a cancel-immunity modifier from the given card. */
-    private float[] immunityAfterCancel(boolean sidious, boolean cancelFromOpponent) {
-        var s = scenario(); s.StartGame(); var site = s.GetLSStartingLocation();
-        var obiWan = s.GetLSCard("jedi"); var leia = s.GetLSCard("leia");
-        s.MoveCardsToLSSideOfTable(s.GetLSCard("cunning"));
-        s.MoveCardsToLocation(site, obiWan, leia);
-        if (sidious) s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("sidious"));
-        PhysicalCard canceler = cancelFromOpponent ? s.GetDSCard("vader") : s.GetLSCard("ordinary");
-        // The canceling card must be active on table for its modifier to apply.
-        if (cancelFromOpponent) s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("vader"));
-        else s.MoveCardsToLSSideOfTable(s.GetLSCard("ordinary"));
-        s.ApplyAdHocModifier(new CancelImmunityToAttritionModifier(canceler, Filters.or(Filters.sameCardId(obiWan), Filters.sameCardId(leia))));
-        // Let the game loop pick up the ad hoc modifier.
-        s.SkipToLSTurn(Phase.CONTROL);
-        var q = s.game().getModifiersQuerying();
-        return new float[] {q.getImmunityToAttritionLessThan(s.gameState(), obiWan), q.getImmunityToAttritionLessThan(s.gameState(), leia)};
+    public void AJedisCunningLimitsOpponentToTwoBattleDestinyAtYourJedisSiteWhileSidiousOnTable() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("obiwan", "sidious"), 6);
     }
 
     @Test
-    public void WithSidiousOpponentMayNotCancelYourJedisImmunity() {
-        var immunity = immunityAfterCancel(true, true);
-        assertEquals(5, immunity[0], 0.01);
-        // Leia is not a Jedi, so the opponent's cancel still applies to her.
-        assertEquals(0, immunity[1], 0.01);
+    public void AJedisCunningLimitsOpponentToTwoBattleDestinyWhileEpisodeOneHologramOnTable() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("obiwan", "hologram"), 6);
     }
 
     @Test
-    public void WithoutSidiousOrHologramOpponentStillCancelsJediImmunity() {
-        assertEquals(0, immunityAfterCancel(false, true)[0], 0.01);
+    public void AJedisCunningIgnoresHologramWithoutEpisodeOneIcon() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("obiwan", "oldHologram"), 7);
     }
 
     @Test
-    public void YourOwnCardsMayStillCancelYourJedisImmunity() {
-        assertEquals(0, immunityAfterCancel(true, false)[0], 0.01);
+    public void AJedisCunningDoesNotLimitAtYourJedisSiteWithoutSidiousOrHologram() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("obiwan", "none"), 7);
     }
 
     @Test
-    public void WithoutAnyCancelJediKeepsImmunity() {
-        var s = scenario(); s.StartGame(); var obiWan = s.GetLSCard("jedi");
-        s.MoveCardsToLSSideOfTable(s.GetLSCard("cunning"));
-        s.MoveCardsToLocation(s.GetLSStartingLocation(), obiWan);
-        s.SkipToLSTurn(Phase.CONTROL);
-        assertEquals(5, s.game().getModifiersQuerying().getImmunityToAttritionLessThan(s.gameState(), obiWan), 0.01);
+    public void AJedisCunningDoesNotLimitAtASiteWhereYourJediIsNot() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("guard", "sidious"), 7);
+    }
+
+    @Test
+    public void AJedisCunningLimitsOpponentWhereLukePresentWithoutSidiousOrHologram() {
+        DarkDrawsTotaling(DarkBattlesWithThreeBattleDestiny("luke", "none"), 6);
+    }
+
+    @Test
+    public void AJedisCunningDoesNotLimitYourOwnBattleDestiny() {
+        var scn = DarkBattlesWithThreeBattleDestiny("luke", "none");
+        assertEquals(2, scn.GetDSBattleDestinyLimit());
+        assertEquals(Integer.MAX_VALUE, scn.GetLSBattleDestinyLimit());
+    }
+
+    private VirtualTableScenario ObiWanAboardFalconInBattleAtSystem(String pilot) {
+        var scn = GetScenario();
+        var system = scn.GetDSCard("system");
+        scn.StartGame();
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("cunning"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("hologram"));
+        scn.MoveCardsToLocation(system, scn.GetLSCard("falcon"), scn.GetDSCard("devastator"));
+        scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard(pilot));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(system);
+        return scn;
+    }
+
+    @Test
+    public void AJedisCunningJediClauseDoesNotApplyAtASystem() {
+        var scn = ObiWanAboardFalconInBattleAtSystem("obiwan");
+        assertEquals(Integer.MAX_VALUE, scn.GetDSBattleDestinyLimit());
+    }
+
+    @Test
+    public void AJedisCunningLukeClauseNeedsLukePresentNotAboardAStarship() {
+        var scn = ObiWanAboardFalconInBattleAtSystem("luke");
+        assertEquals(Integer.MAX_VALUE, scn.GetDSBattleDestinyLimit());
+    }
+
+    private float ImmunityOf(VirtualTableScenario scn, String card) {
+        return scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard(card));
+    }
+
+    /** A Day Long Remembered on Light's side of table cancels the immunity of every Rebel (Jedi Luke and Leia included). */
+    private VirtualTableScenario OpponentCancelsImmunity(boolean sidiousOnTable) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("cunning"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("jediLuke"), scn.GetLSCard("leia"));
+        if (sidiousOnTable) scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("sidious"));
+        assertEquals(5, ImmunityOf(scn, "jediLuke"), scn.epsilon);
+        assertEquals(2, ImmunityOf(scn, "leia"), scn.epsilon);
+        PhysicalCardImpl remembered = scn.GetDSCard("remembered");
+        scn.MoveCardsToSideOfTable(scn.LS, remembered);
+        remembered.setWhileInPlayData(new WhileInPlayData());
+        return scn;
+    }
+
+    @Test
+    public void AJedisCunningStopsOpponentCancelingImmunityOfYourJediOnlyWhileSidiousOnTable() {
+        //test1: your Jedi keeps immunity
+        //test2: your non-Jedi does not
+        var scn = OpponentCancelsImmunity(true);
+        assertEquals(5, ImmunityOf(scn, "jediLuke"), scn.epsilon); //test1
+        assertEquals(0, ImmunityOf(scn, "leia"), scn.epsilon); //test2
+    }
+
+    @Test
+    public void AJedisCunningDoesNotProtectImmunityWithoutSidiousOrHologram() {
+        var scn = OpponentCancelsImmunity(false);
+        assertEquals(0, ImmunityOf(scn, "jediLuke"), scn.epsilon);
+    }
+
+    @Test
+    public void AJedisCunningDoesNotStopYourOwnCardCancelingImmunityOfYourJedi() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("cunning"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("jediLuke"), scn.GetLSCard("leia"), scn.GetDSCard("sidious"));
+        assertEquals(5, ImmunityOf(scn, "jediLuke"), scn.epsilon);
+        scn.MoveCardsToLocation(site, scn.GetLSCard("yaddle"));
+        assertEquals(0, ImmunityOf(scn, "jediLuke"), scn.epsilon);
+    }
+
+    @Test
+    public void AJedisCunningIsImmuneToAlter() {
+        var scn = GetScenario();
+        var cunning = scn.GetLSCard("cunning");
+        var ordinary = scn.GetLSCard("ordinary");
+        var vader = scn.GetDSCard("vader");
+        var alter = scn.GetDSCard("alter");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(cunning);
+        scn.AttachCardsTo(scn.GetLSStartingLocation(), ordinary);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
+        scn.MoveCardsToDSHand(alter);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSPlayCard(alter, "cancel Effect");
+        assertTrue(scn.DSHasCardChoiceAvailable(ordinary));
+        assertFalse(scn.DSHasCardChoiceAvailable(cunning));
     }
 }

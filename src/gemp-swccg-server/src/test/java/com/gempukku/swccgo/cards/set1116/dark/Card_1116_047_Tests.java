@@ -15,19 +15,18 @@ public class Card_1116_047_Tests {
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{ put("amidala", "12_22"); put("senator", "12_8"); put("obiwan", "1_21"); put("luke", "1_19"); }},
-                new HashMap<>() {{ put("bounty", "1116_47"); put("bossk", "110_5"); put("ig88", "4_101"); put("trooper", "1_194"); }},
+                new HashMap<>() {{ put("bounty", "1116_47"); put("bossk", "110_5"); put("ig88", "4_101"); put("trooper", "1_194"); put("ownSenator", "12_110"); }},
                 10, 10, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
     @Test
-    public void NuteGunraysBountyStatsAndIdentityMatchPrintedCard() {
+    public void NuteGunraysBountyStatsAndIconsAreCorrect() {
         var scn = scenario();
         var bp = scn.GetDSCard("bounty").getBlueprint();
         assertEquals("Nute Gunray's Bounty", bp.getTitle());
-        assertFalse(bp.hasVirtualSuffix());
-        assertTrue(bp.isLegacy());
+        assertEquals("Palpatine suggested to the Queen that she acquiesce to the Trade Federation, just for the time being.", bp.getLore());
         assertEquals(Side.DARK, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(4, bp.getDestiny(), scn.epsilon);
@@ -35,6 +34,7 @@ public class Card_1116_047_Tests {
         assertEquals(Rarity.V, bp.getRarity());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.EFFECT); }});
         scn.BlueprintIconCheck(bp, new ArrayList<>() {{ add(Icon.EFFECT); add(Icon.EPISODE_I); add(Icon.CORUSCANT); }});
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>());
     }
 
     @Test
@@ -43,7 +43,7 @@ public class Card_1116_047_Tests {
         var site = scn.GetLSStartingLocation();
         var bounty = scn.GetDSCard("bounty");
         scn.StartGame();
-        scn.MoveCardsToLocation(site, scn.GetLSCard("amidala"), scn.GetLSCard("senator"), scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("amidala"), scn.GetLSCard("senator"), scn.GetLSCard("luke"), scn.GetDSCard("trooper"), scn.GetDSCard("ownSenator"));
         scn.MoveCardsToHand(bounty);
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSActivateForceCheat(2);
@@ -52,6 +52,7 @@ public class Card_1116_047_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetLSCard("senator")));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke")));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("ownSenator")));
         scn.DSChooseCard(scn.GetLSCard("senator"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("senator"), bounty));
@@ -125,10 +126,11 @@ public class Card_1116_047_Tests {
         assertTrue(scn.DSCardActionAvailable(bounty, "Make opponent lose 1 Force"));
         scn.DSUseCardAction(bounty, "Make opponent lose 1 Force");
         scn.PassAllResponses();
-        if (scn.AwaitingLSForceLossPayment()) scn.LSPayForceLossFromReserveDeck();
+        scn.LSPayForceLossFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(life - 1, scn.GetLSLifeForceRemaining());
-        if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(bounty, "Make opponent lose 1 Force"));
     }
 
@@ -136,5 +138,81 @@ public class Card_1116_047_Tests {
     public void NuteGunraysBountyNoForceLossWhenNotEscorted() {
         var scn = onSenator("bossk", false, Phase.CONTROL);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "Make opponent lose 1 Force"));
+    }
+
+    @Test
+    public void NuteGunraysBountyForceLossIsNotOptionalWhenOwnerPassesTheControlPhase() {
+        var scn = onSenator("bossk", false, Phase.MOVE);
+        capture(scn);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int life = scn.GetLSLifeForceRemaining();
+        scn.DSPass();
+        scn.LSPass();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSForceLossPayment());
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(life - 1, scn.GetLSLifeForceRemaining());
+    }
+
+    @Test
+    public void NuteGunraysBountyNoForceLossWhileEscortedByNonAlien() {
+        var scn = onSenator("trooper", false, Phase.ACTIVATE);
+        scn.CaptureCardWith(scn.GetDSCard("trooper"), scn.GetLSCard("senator"));
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(Filters.escortedBy(scn.GetDSCard("trooper")).accepts(scn.game(), scn.GetLSCard("senator")));
+        assertEquals(scn.GetLSCard("senator"), scn.GetDSCard("bounty").getAttachedTo());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "Make opponent lose 1 Force"));
+    }
+
+    @Test
+    public void NuteGunraysBountyNoForceLossDuringOpponentsControlPhase() {
+        var scn = onSenator("bossk", false, Phase.MOVE);
+        capture(scn);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "Make opponent lose 1 Force"));
+    }
+
+    @Test
+    public void NuteGunraysBountyCapturesAmidalaToo() {
+        var scn = scenario();
+        var amidala = scn.GetLSCard("amidala");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), amidala, scn.GetDSCard("bossk"));
+        scn.AttachCardsTo(amidala, scn.GetDSCard("bounty"));
+        scn.SkipToDSTurn(Phase.MOVE);
+        capture(scn);
+        assertTrue(Filters.escortedBy(scn.GetDSCard("bossk")).accepts(scn.game(), amidala));
+    }
+
+    @Test
+    public void NuteGunraysBountyMayDeclineToCapture() {
+        var scn = onSenator("bossk", false, Phase.MOVE);
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "Capture and seize"));
+        scn.DSPass();
+        assertFalse(Filters.captive.accepts(scn.game(), scn.GetLSCard("senator")));
+        assertEquals(scn.GetLSCard("senator"), scn.GetDSCard("bounty").getAttachedTo());
+    }
+
+    @Test
+    public void NuteGunraysBountyStaysOnTheCharacterWhenTheCaptiveIsReleased() {
+        var scn = onSenator("bossk", false, Phase.MOVE);
+        capture(scn);
+        var senator = scn.GetLSCard("senator");
+        var site = scn.GetLSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.EnsureLSForcePile(3);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PrepareLSDestiny(6);
+        scn.SkipToDamageSegment(true);
+        scn.DSPayBattleDamageFromCardInPlay(scn.GetDSCard("bossk"));
+        scn.PassAllResponses();
+        scn.LSChooseOption("Rally");
+        scn.PassAllResponses();
+        assertFalse(Filters.captive.accepts(scn.game(), senator));
+        assertEquals(senator, scn.GetDSCard("bounty").getAttachedTo());
     }
 }

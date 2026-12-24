@@ -61,9 +61,9 @@ public class Card_1117_021_Tests {
         var card = scn.GetDSCard("facility").getBlueprint();
         assertEquals("TIE Fighter Construction Facility", card.getTitle());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
-        assertFalse(card.hasVirtualSuffix());
+        assertTrue(card.hasVirtualSuffix());
         assertEquals(Side.DARK, card.getSide());
-        assertTrue(card.getCardTypes().contains(CardType.EFFECT));
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.EFFECT)));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
         assertEquals(4, card.getDestiny(), scn.epsilon);
@@ -113,24 +113,22 @@ public class Card_1117_021_Tests {
 
     @Test
     public void TieFighterConstructionFacilityAddsThreeAttritionOnlyAgainstOpponentWithThePrintedPair() {
-        assertEquals(3, attrition(true, Pair.PRESENT) - attrition(false, Pair.PRESENT), scn0().epsilon);
+        assertEquals(3, attrition(true, Pair.PRESENT) - attrition(false, Pair.PRESENT), 0.01);
     }
 
     @Test
     public void TieFighterConstructionFacilityDoesNotCountSquadronRemoteOrAboardTies() {
         for (Pair pair : List.of(Pair.SQUADRON, Pair.REMOTE, Pair.ABOARD)) {
-            assertEquals(pair.name(), 0, attrition(true, pair) - attrition(false, pair), scn0().epsilon);
+            assertEquals(0, attrition(true, pair) - attrition(false, pair), 0.01);
         }
     }
 
     @Test
     public void TieFighterConstructionFacilityDoesNotCountOpponentsCapitalShip() {
-        assertEquals(0, attrition(true, Pair.ENEMY_CAPITAL) - attrition(false, Pair.ENEMY_CAPITAL), scn0().epsilon);
+        assertEquals(0, attrition(true, Pair.ENEMY_CAPITAL) - attrition(false, Pair.ENEMY_CAPITAL), 0.01);
     }
 
     private enum Pair { PRESENT, SQUADRON, REMOTE, ABOARD, ENEMY_CAPITAL }
-
-    private VirtualTableScenario scn0() { return scenario(); }
 
     /** Attrition against the Light Side in an identical battle, with or without the Facility on table. */
     private float attrition(boolean facilityOnTable, Pair pair) {
@@ -162,7 +160,7 @@ public class Card_1117_021_Tests {
                     scn.RemoveCardZone(fighter);
                     scn.gameState().attachCardInStarfighterOrTIECapacitySlot(fighter, capital);
                 }
-                default -> throw new AssertionError(pair);
+                case ENEMY_CAPITAL -> { }
             }
         }
         scn.DSActivateForceCheat(2);
@@ -183,7 +181,7 @@ public class Card_1117_021_Tests {
     }
 
     @Test
-    public void TieFighterConstructionFacilityIsImmuneToOriginalAlter() {
+    public void TieFighterConstructionFacilityIsImmuneToAlter() {
         var scn = scenario();
         var facility = scn.GetDSCard("facility");
         var normal = scn.GetDSCard("blastDoors");
@@ -206,7 +204,7 @@ public class Card_1117_021_Tests {
     }
 
     @Test
-    public void TieFighterConstructionFacilityPreservesFinalWatchYourBackSystemDownload() {
+    public void TieFighterConstructionFacilityDoesNotChangeOtherWatchYourBackSystemDownload() {
         verifyWatchYourBack(false);
         verifyWatchYourBack(true);
     }
@@ -236,12 +234,12 @@ public class Card_1117_021_Tests {
     }
 
     @Test
-    public void WithoutFacilityCoruscantWatchYourBackTakesOnlyUniqueStarfighters() {
+    public void TieFighterConstructionFacilityNotOnTableLeavesWatchYourBackTakingOnlyUniqueStarfighters() {
         verifyCoruscantWatchYourBack(false);
     }
 
     @Test
-    public void FacilityMakesCoruscantWatchYourBackIgnoreUnique() {
+    public void TieFighterConstructionFacilityMakesWatchYourBackTakeNonUniqueStarfighters() {
         verifyCoruscantWatchYourBack(true);
     }
 

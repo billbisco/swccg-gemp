@@ -26,25 +26,24 @@ public class Card_1116_065_Tests {
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(new HashMap<>(Map.of(
                 "luke", "9_24", "han", "108_1", "obi", "108_4", "system", "1_126", "elsewhere", "1_133",
-                "indoor", "1_128")),
-                new HashMap<>(Map.of("ysalamir", "1116_65", "trooper", "1_194", "garindan", "1_177",
-                        "vader", "108_6", "localRat", "7_215", "otherRat", "7_215", "blizzard", "3_154")),
+                "indoor", "1_128", "yoda", "12_35")),
+                new HashMap<>(Map.of("pet", "1116_65", "trooper", "1_194", "garindan", "1_177",
+                        "vader", "108_6", "emperor", "9_109", "localRat", "7_215", "otherRat", "7_215", "blizzard", "3_154")),
                 10, 10, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.DeclineLSStartingInterrupt, StartingSetup.DeclineDSStartingInterrupt,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
     @Test
-    public void ThrawnsYsalamirHasPrintedNameStatsAndParasiteCharacteristic() {
+    public void ThrawnsPetStatsAndIconsAreCorrect() {
         var scn = scenario();
-        var card = scn.GetDSCard("ysalamir").getBlueprint();
-        assertEquals("Thrawn's Ysalamir", card.getTitle());
-        assertTrue(card.getCardTypes().contains(CardType.CREATURE));
+        var card = scn.GetDSCard("pet").getBlueprint();
+        assertEquals("Thrawn's Pet", card.getTitle());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.CREATURE)));
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
-        assertFalse(card.hasVirtualSuffix());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         assertEquals(2, card.getDeployCost(), scn.epsilon);
         assertEquals(3, card.getFerocity(), scn.epsilon);
@@ -55,41 +54,41 @@ public class Card_1116_065_Tests {
     }
 
     @Test
-    public void ThrawnsYsalamirDeploysForTwoToSitesAndNotASystem() {
+    public void ThrawnsPetDeploysForTwoToSitesAndNotASystem() {
         var scn = scenario();
         scn.StartGame();
-        var ysalamir = scn.GetDSCard("ysalamir");
+        var pet = scn.GetDSCard("pet");
         var indoor = scn.GetLSCard("indoor");
         var system = scn.GetLSCard("system");
         scn.MoveLocationToTable(indoor);
         scn.MoveLocationToTable(system);
-        scn.MoveCardsToDSHand(ysalamir);
+        scn.MoveCardsToDSHand(pet);
         scn.EnsureDSForcePile(2);
         scn.SkipToPhase(Phase.DEPLOY);
         int force = scn.GetDSForcePileCount();
-        scn.DSDeployCard(ysalamir);
+        scn.DSDeployCard(pet);
         assertFalse(scn.DSHasCardChoiceAvailable(system));
         assertTrue(scn.DSHasCardChoiceAvailable(indoor));
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
         scn.DSChooseCard(indoor);
         passOptional(scn);
-        assertTrue(scn.CardsAtLocation(indoor, ysalamir));
+        assertTrue(scn.CardsAtLocation(indoor, pet));
         assertEquals(force - 2, scn.GetDSForcePileCount());
     }
 
     @Test
-    public void ThrawnsYsalamirCannotAttachToNonImperialCharacters() {
+    public void ThrawnsPetCannotAttachToNonImperialCharacters() {
         var scn = scenario();
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
         scn.MoveCardsToLocation(site, scn.GetDSCard("garindan"), scn.GetLSCard("luke"));
-        deployCreature(scn, scn.GetDSCard("ysalamir"), site);
+        deployCreature(scn, scn.GetDSCard("pet"), site);
         scn.SkipToPhase(Phase.BATTLE);
-        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("ysalamir"), "Initiate attack"));
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("pet"), "Initiate attack"));
     }
 
     @Test
-    public void NativeParasiteAttachmentCancelsBothPlayersGenerationAndReducesOnlyLocalJediDefense() {
+    public void ThrawnsPetCancelsBothPlayersGenerationAndReducesOnlyJediDefenseHereWhileAttached() {
         var scn = scenario();
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
@@ -111,14 +110,14 @@ public class Card_1116_065_Tests {
         float hanBefore = query.getDefenseValue(state, han);
         float vaderBefore = query.getDefenseValue(state, vader);
         float obiBefore = query.getDefenseValue(state, obi);
-        var ysalamir = scn.GetDSCard("ysalamir");
+        var pet = scn.GetDSCard("pet");
         var host = scn.GetDSCard("trooper");
         scn.MoveCardsToLocation(site, host);
-        deployCreature(scn, ysalamir, site);
+        deployCreature(scn, pet, site);
         assertEquals(lukeBefore, query.getDefenseValue(state, luke), scn.epsilon);
         assertEquals(1, query.getForceGenerationFromLocation(state, site, scn.LS), scn.epsilon);
         assertEquals(1, query.getForceGenerationFromLocation(state, site, scn.DS), scn.epsilon);
-        attachParasite(scn, ysalamir, host);
+        attachParasite(scn, pet, host);
 
         assertEquals(0, query.getForceGenerationFromLocation(state, site, scn.LS), scn.epsilon);
         assertEquals(0, query.getForceGenerationFromLocation(state, site, scn.DS), scn.epsilon);
@@ -133,7 +132,7 @@ public class Card_1116_065_Tests {
     }
 
     @Test
-    public void AttachedYsalamirStopsCreatureAttacksAtItsSite() {
+    public void ThrawnsPetStopsAttacksAtItsSiteOnly() {
         var scn = scenario();
         PhysicalCardImpl site, other, localRat, otherRat;
         // Examine the Dark creature's genuine action window.
@@ -154,12 +153,12 @@ public class Card_1116_065_Tests {
     }
 
     @Test
-    public void AttachedYsalamirStopsAffectingTheSiteWhenItsHostBoardsAnEnclosedVehicle() {
+    public void ThrawnsPetHasNoEffectWhileAttachedButNotPresent() {
         var scn = scenario();
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
         var host = scn.GetDSCard("trooper");
-        var ysalamir = scn.GetDSCard("ysalamir");
+        var pet = scn.GetDSCard("pet");
         var vehicle = scn.GetDSCard("blizzard");
         attachAtStartingSite(scn);
         var query = scn.game().getModifiersQuerying();
@@ -167,26 +166,26 @@ public class Card_1116_065_Tests {
         scn.MoveCardsToLocation(site, vehicle);
         scn.BoardAsPilot(vehicle, host);
         assertTrue(scn.IsAttachedTo(vehicle, host));
-        assertTrue(scn.IsAttachedTo(host, ysalamir));
+        assertTrue(scn.IsAttachedTo(host, pet));
         assertEquals(1, query.getForceGenerationFromLocation(scn.gameState(), site, scn.LS), scn.epsilon);
         assertEquals(1, query.getForceGenerationFromLocation(scn.gameState(), site, scn.DS), scn.epsilon);
     }
 
     @Test
-    public void AttachedYsalamirReducesEachNativeLightJediWeaponDestiny() {
+    public void ThrawnsPetReducesEachWeaponDestinyOfAJediAtSameSite() {
         fireOriginalLightsaber(true, true, true);
         fireOriginalLightsaber(true, false, false);
         fireOriginalLightsaber(true, true, false);
     }
 
     @Test
-    public void AttachedYsalamirReducesEachNativeDarkJediWeaponDestiny() {
+    public void ThrawnsPetReducesEachWeaponDestinyOfADarkJediAtSameSite() {
         fireOriginalLightsaber(false, true, true);
         fireOriginalLightsaber(false, false, false);
     }
 
     @Test
-    public void AttachedYsalamirDoesNotReduceNativeNonJediWeaponDestiny() {
+    public void ThrawnsPetDoesNotReduceWeaponDestinyOfANonJedi() {
         var scn = scenario();
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
@@ -238,31 +237,31 @@ public class Card_1116_065_Tests {
 
     private void attachAtStartingSite(VirtualTableScenario scn) {
         var site = scn.GetDSStartingLocation();
-        var ysalamir = scn.GetDSCard("ysalamir");
+        var pet = scn.GetDSCard("pet");
         var host = scn.GetDSCard("trooper");
         scn.MoveCardsToLocation(site, host);
-        deployCreature(scn, ysalamir, site);
-        attachParasite(scn, ysalamir, host);
+        deployCreature(scn, pet, site);
+        attachParasite(scn, pet, host);
     }
 
-    private void deployCreature(VirtualTableScenario scn, PhysicalCardImpl ysalamir, PhysicalCardImpl site) {
-        scn.MoveCardsToDSHand(ysalamir);
+    private void deployCreature(VirtualTableScenario scn, PhysicalCardImpl pet, PhysicalCardImpl site) {
+        scn.MoveCardsToDSHand(pet);
         scn.EnsureDSForcePile(2);
         scn.SkipToPhase(Phase.DEPLOY);
-        scn.DSDeployCard(ysalamir);
+        scn.DSDeployCard(pet);
         scn.DSChooseCard(site);
         passOptional(scn);
     }
 
-    private void attachParasite(VirtualTableScenario scn, PhysicalCardImpl ysalamir, PhysicalCardImpl host) {
+    private void attachParasite(VirtualTableScenario scn, PhysicalCardImpl pet, PhysicalCardImpl host) {
         scn.SkipToPhase(Phase.BATTLE);
-        assertTrue(scn.DSCardActionAvailable(ysalamir, "Initiate attack"));
-        scn.DSUseCardAction(ysalamir, "Initiate attack");
+        assertTrue(scn.DSCardActionAvailable(pet, "Initiate attack"));
+        scn.DSUseCardAction(pet, "Initiate attack");
         assertFalse(scn.DSDecisionAvailable("Choose whose non-creature to attack"));
         passOptional(scn);
         scn.PassWeaponsSegmentActions();
         passOptional(scn);
-        assertTrue(scn.IsAttachedTo(host, ysalamir));
+        assertTrue(scn.IsAttachedTo(host, pet));
     }
 
     /** Passes every pending optional-response window (PassAllResponses stops after 20), then any remaining responses. */
@@ -272,5 +271,63 @@ public class Card_1116_065_Tests {
             if (decision == null || !decision.getText().toLowerCase().contains("optional response")) break;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
+    }
+
+    @Test
+    public void ThrawnsPetDoesNotCancelForceFromJediMastersAtItsSite() {
+        var scn = scenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("yoda"), scn.GetDSCard("emperor"));
+        var query = scn.game().getModifiersQuerying();
+        float light = query.getTotalForceGeneration(scn.gameState(), scn.LS);
+        float dark = query.getTotalForceGeneration(scn.gameState(), scn.DS);
+        attachAtStartingSite(scn);
+        assertEquals(light - 1, query.getTotalForceGeneration(scn.gameState(), scn.LS), scn.epsilon);
+        assertEquals(dark - 1, query.getTotalForceGeneration(scn.gameState(), scn.DS), scn.epsilon);
+    }
+
+    @Test
+    public void ThrawnsPetStopsAffectingTheSiteWhenItsHostLeaves() {
+        var scn = scenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var other = scn.GetLSCard("elsewhere");
+        scn.MoveLocationToTable(other);
+        attachAtStartingSite(scn);
+        var query = scn.game().getModifiersQuerying();
+        float otherDark = query.getForceGenerationFromLocation(scn.gameState(), other, scn.DS);
+        assertTrue(otherDark > 0);
+        scn.MoveCardsToLocation(other, scn.GetDSCard("trooper"));
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("trooper"), scn.GetDSCard("pet")));
+        assertEquals(1, query.getForceGenerationFromLocation(scn.gameState(), site, scn.DS), scn.epsilon);
+        assertEquals(0, query.getForceGenerationFromLocation(scn.gameState(), other, scn.DS), scn.epsilon);
+    }
+
+    private VirtualTableScenario battlePhaseWithWampaRatsBesideRebels(boolean petAttached) {
+        var scn = scenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var other = scn.GetLSCard("elsewhere");
+        scn.MoveLocationToTable(other);
+        if (petAttached) attachAtStartingSite(scn);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("localRat"), scn.GetLSCard("luke"));
+        scn.MoveCardsToLocation(other, scn.GetDSCard("otherRat"), scn.GetLSCard("han"));
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("otherRat"), "Initiate attack"));
+        return scn;
+    }
+
+    @Test
+    public void ThrawnsPetPreventsACreatureFromAttackingAtItsSite() {
+        var scn = battlePhaseWithWampaRatsBesideRebels(true);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("localRat"), "Initiate attack"));
+    }
+
+    @Test
+    public void ThrawnsPetNotAttachedLetsACreatureAttack() {
+        var scn = battlePhaseWithWampaRatsBesideRebels(false);
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("localRat"), "Initiate attack"));
     }
 }

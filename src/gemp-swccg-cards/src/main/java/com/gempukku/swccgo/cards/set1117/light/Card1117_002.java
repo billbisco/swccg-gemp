@@ -27,9 +27,6 @@ import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -41,65 +38,65 @@ public class Card1117_002 extends AbstractNormalEffect {
     public Card1117_002() {
         super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, "A Jedi's Plans", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("");
+        setLore("The guidance of experienced Jedi allowed Luke to confront Vader.");
         setGameText("Deploy on a site. Nightfall is canceled. While you have 8 or fewer cards in hand, non-unique characters (except clones), vehicles, starships, weapons, and devices are immune to Monnok. Once per turn, may use 2 Force to deploy Jedi Archives or a battleground planet location (except a sector) not on table from Reserve Deck; reshuffle. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }
 
     @Override
-    protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
+    protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self,
+            PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.site;
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ImmuneToTitleModifier(self, Filters.and(Filters.non_unique, Filters.or(Filters.and(Filters.character, Filters.except(Filters.clone)), Filters.vehicle, Filters.starship, Filters.weapon, Filters.device)),
+    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+        Filter protectedCards = Filters.and(Filters.non_unique,
+                Filters.or(Filters.and(Filters.character, Filters.not(Filters.clone)),
+                        Filters.vehicle, Filters.starship, Filters.weapon, Filters.device));
+        return List.of(new ImmuneToTitleModifier(self, protectedCards,
                 new CardsInHandEqualToOrFewerThanCondition(self.getOwner(), 8), Title.Monnok));
-        return modifiers;
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.Nightfall)
-                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
-            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
-            return Collections.singletonList(action);
-        }
-        return null;
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect,
+            PhysicalCard self, int gameTextSourceCardId) {
+        if (!TriggerConditions.isPlayingCard(game, effect, Filters.Nightfall)
+                || !GameConditions.canCancelCardBeingPlayed(game, self, effect)) return null;
+
+        RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+        CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
+        return List.of(action);
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canTargetToCancel(game, self, Filters.Nightfall)) {
-            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardAction(action, Filters.Nightfall, Title.Nightfall);
-            return Collections.singletonList(action);
-        }
-        return null;
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult result,
+            PhysicalCard self, int gameTextSourceCardId) {
+        if (!TriggerConditions.isTableChanged(game, result)
+                || !GameConditions.canTargetToCancel(game, self, Filters.Nightfall)) return null;
+
+        RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+        CancelCardActionBuilder.buildCancelCardAction(action, Filters.Nightfall, Title.Nightfall);
+        return List.of(action);
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.OVS__A_JEDIS_PLANS__DEPLOY_LOCATION;
-        Filter notOnTable = Filters.not(Filters.sameTitleAs(self, Filters.onTable));
-        Filter location = Filters.and(notOnTable, Filters.or(
-                Filters.title("Coruscant: Jedi Archives"),
-                Filters.and(Filters.not(Filters.sector), Filters.planet_location, Filters.battleground)));
+    protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game,
+            PhysicalCard self, int gameTextSourceCardId) {
+        GameTextActionId id = GameTextActionId.OVS__A_JEDIS_PLANS__DEPLOY_LOCATION;
+        if (!GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, id)
+                || !GameConditions.canDeployCardFromReserveDeck(game, playerId, self, id)
+                || !GameConditions.canUseForce(game, playerId, 2)) return null;
 
-        if (GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)
-                && GameConditions.canUseForce(game, playerId, 2)) {
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
-            action.setText("Deploy a location");
-            action.appendUsage(new OncePerTurnEffect(action));
-            action.appendCost(new UseForceEffect(action, playerId, 2));
-            action.appendEffect(new DeployCardFromReserveDeckEffect(action, location, true));
-            return Collections.singletonList(action);
-        }
-        return null;
+        Filter eligible = Filters.and(Filters.not(Filters.sameTitleAs(self, Filters.onTable)),
+                Filters.canBeTargetedBy(self), Filters.or(Filters.title("Coruscant: Jedi Archives"),
+                        Filters.and(Filters.planet_location, Filters.battleground, Filters.not(Filters.sector))));
+        TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, id);
+        action.setText("Deploy Jedi Archives or a battleground planet location");
+        action.appendUsage(new OncePerTurnEffect(action));
+        action.appendCost(new UseForceEffect(action, playerId, 2));
+        action.appendEffect(new DeployCardFromReserveDeckEffect(action, eligible, true));
+        return List.of(action);
     }
 }
