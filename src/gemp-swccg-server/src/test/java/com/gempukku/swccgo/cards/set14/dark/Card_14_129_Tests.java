@@ -18,6 +18,7 @@ public class Card_14_129_Tests {
                 new HashMap<>() {{
                     put("luke", "1_19"); // Luke Skywalker
                     put("trooper", "1_28"); // Rebel Trooper
+                    put("speeder", "1_149"); // Lukes X34 Landspeeder
                 }},
                 new HashMap<>() {{
                     put("cannons", "14_129");
@@ -112,6 +113,26 @@ public class Card_14_129_Tests {
         scn.PassAllResponses();
         assertEquals(force, scn.GetDSForcePileCount());
         return luke.isHit();
+    }
+
+    @Test
+    public void STAPBlasterCannonsMayTargetAVehicle() {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var speeder = scn.GetLSCard("speeder");
+        var cannons = scn.GetDSCard("cannons");
+        var stap = scn.GetDSCard("stap");
+        var tarkin = scn.GetDSCard("tarkin");
+        var dstart = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(dstart, stap, speeder);
+        scn.BoardAsPilot(stap, tarkin);
+        scn.BoardAsPilot(speeder, luke);
+        scn.AttachCardsTo(stap, cannons);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(dstart);
+        scn.DSUseCardAction(cannons);
+        assertTrue(scn.DSHasCardChoiceAvailable(speeder));
     }
 
     @Test

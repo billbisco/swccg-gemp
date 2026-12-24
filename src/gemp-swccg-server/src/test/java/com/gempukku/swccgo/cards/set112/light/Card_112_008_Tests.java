@@ -26,6 +26,8 @@ public class Card_112_008_Tests {
                     put("vader", "1_168"); // Darth Vader
                     put("saber", "1_324"); // Vader's Lightsaber
                     put("dianoga", "2_110"); // Dianoga
+                    put("sarlacc", "107_5"); // Sarlacc
+                    put("pit", "6_170"); // Great Pit Of Carkoon
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -158,5 +160,27 @@ public class Card_112_008_Tests {
         scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(luke, stunBlaster)); //test1
+    }
+
+    @Test
+    public void StunBlasterMayNotTargetTheSarlacc() {
+        var scn = GetScenario();
+        var stunBlaster = scn.GetLSCard("stunBlaster");
+        var luke = scn.GetLSCard("luke");
+        var sarlacc = scn.GetDSCard("sarlacc");
+        var pit = scn.GetDSCard("pit");
+        scn.StartGame();
+        scn.MoveLocationToTable(pit);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(pit, luke, sarlacc);
+        scn.AttachCardsTo(luke, stunBlaster);
+        scn.EnsureLSForcePile(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSUseCardAction(pit, "Initiate attack");
+        scn.PassAllResponses();
+        while (!(scn.LSDecisionAvailable("weapons segment action"))) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertFalse(scn.LSCardActionAvailable(stunBlaster));
     }
 }
