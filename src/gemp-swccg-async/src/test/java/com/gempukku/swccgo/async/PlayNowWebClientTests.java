@@ -52,7 +52,9 @@ public class PlayNowWebClientTests {
         int end = js.indexOf("showPlayNowEnd: function", start);
         assertTrue(start > 0 && end > start);
         String options = js.substring(start, end);
-        assertTrue(options.contains("concede()"));
+        assertTrue(options.contains("that.concedeGame()"));
+        int concede = js.indexOf("concedeGame: function");
+        assertTrue(concede > 0 && js.substring(concede, js.indexOf("\n    },", concede)).contains("that.communication.concede("));
         assertTrue(options.contains("PlayNow.mute("));
         assertFalse(options.contains("cancel()"));
         assertFalse(options.contains("extendGameTimer"));
