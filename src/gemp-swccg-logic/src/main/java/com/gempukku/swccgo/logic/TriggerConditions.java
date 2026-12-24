@@ -3184,7 +3184,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.BATTLE_INITIATED) {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }
@@ -3202,7 +3202,7 @@ public class TriggerConditions {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             return playerId.equals(initiateBattleResult.getPerformingPlayerId())
                     && game.getGameState().getBattleState().canContinue(game)
-                    && Filters.and(locationFilter).accepts(game.getGameState(), game.getModifiersQuerying(), initiateBattleResult.getLocation());
+                    && game.getGameState().getBattleState().isBattleAt(game, initiateBattleResult.getLocation(), Filters.and(locationFilter));
         }
         return false;
     }

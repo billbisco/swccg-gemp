@@ -1668,8 +1668,8 @@ public class GameConditions {
      */
     public static boolean isDuringBattleAt(SwccgGame game, Filterable locationFilter) {
         BattleState battleState = game.getGameState().getBattleState();
-        return battleState != null &&
-                Filters.and(locationFilter).accepts(game, battleState.getBattleLocation());
+        return battleState != null
+                && battleState.isBattleAt(game, battleState.getBattleLocation(), Filters.and(locationFilter));
     }
 
     /**
