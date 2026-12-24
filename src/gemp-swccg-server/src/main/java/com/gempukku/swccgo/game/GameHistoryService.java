@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.db.BigGameDAO;
 import com.gempukku.swccgo.db.GameHistoryDAO;
 import com.gempukku.swccgo.db.GameHistoryFilter;
 import com.gempukku.swccgo.db.LeagueDecklistEntry;
@@ -33,10 +34,33 @@ public class GameHistoryService {
     }
 
     private GameHistoryDAO _gameHistoryDAO;
+    private BigGameDAO _bigGameDAO;
     private Map<String, Integer> _playerGameCount = new ConcurrentHashMap<String, Integer>();
 
     public GameHistoryService(GameHistoryDAO gameHistoryDAO) {
         _gameHistoryDAO = gameHistoryDAO;
+    }
+
+    /** Where finished games for more than two players go; without it they are not kept. */
+    public void setBigGameDAO(BigGameDAO bigGameDAO) {
+        _bigGameDAO = bigGameDAO;
+    }
+
+    public boolean keepsBigGames() {
+        return _bigGameDAO != null && _bigGameDAO.isAvailable();
+    }
+
+    public void addBigGame(BigGameDAO.Game game) {
+        _bigGameDAO.add(game);
+    }
+
+    /** The player's games for more than two players, newest first. */
+    public List<BigGameDAO.Game> getBigGames(Player player, int start, int count) {
+        return _bigGameDAO == null ? List.of() : _bigGameDAO.gamesOf(player.getId(), start, count);
+    }
+
+    public int getBigGameCount(Player player) {
+        return _bigGameDAO == null ? 0 : _bigGameDAO.countOf(player.getId());
     }
 
     public int addGameHistory(String winner, String loser, String winReason, String loseReason, String winRecordingId, String loseRecordingId, String formatName, String tournament, String winnerDeckName, String loserDeckName, String winnerDeckArchetype, String loserDeckArchetype, String winningSide, String darkDeckString, String lightDeckString, String leagueType, String sealedLeagueType, Date startDate, Date endDate) {
@@ -74,7 +98,8 @@ public class GameHistoryService {
 
     /** The account id behind a replay (swccg-guild/work#264), or null. */
     public Integer getRecordingOwnerId(String tableName, String recordingId) {
-        return _gameHistoryDAO.getRecordingOwnerId(tableName, recordingId);
+        Integer owner = _gameHistoryDAO.getRecordingOwnerId(tableName, recordingId);
+        return owner != null || _bigGameDAO == null ? owner : _bigGameDAO.getRecordingOwnerId(tableName, recordingId);
     }
 
     public int getActivePlayersCount() {

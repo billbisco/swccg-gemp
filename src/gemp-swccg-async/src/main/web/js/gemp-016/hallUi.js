@@ -628,6 +628,9 @@ var GempSwccgHallUI = Class.extend({
         this.buildJoinOverlay();
         // tables for more than two players (docs/multiplayer.md)
         this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
+        // "Play again" in a finished game leads here
+        if (this.seatsPanel != null && getUrlParam("seats"))
+            this.seatsPanel.openNew(getUrlParam("seats"));
 
         this.adminTab = $("#admin-tab");
         this.adminTab.hide();

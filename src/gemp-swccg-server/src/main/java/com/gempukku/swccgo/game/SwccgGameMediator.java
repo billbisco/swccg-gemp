@@ -525,6 +525,16 @@ public class SwccgGameMediator {
         return _manySeats && !_swccgoGame.getWinners().isEmpty() ? String.join(", ", _swccgoGame.getWinners()) : getWinner();
     }
 
+    /** Who came in which place, once a game for more than two players is won. */
+    public List<com.gempukku.swccgo.game.seats.FinishOrder.Place> getFinishOrder() {
+        return _swccgoGame.getGameState().getSeatsInPlay().getFinishOrder(_swccgoGame.getWinners());
+    }
+
+    /** Why this player went out of a game for more than two players; null while they are in. */
+    public String getOutBecause(String playerId) {
+        return _swccgoGame.getGameState().getSeatsInPlay().getLostBecause().get(playerId);
+    }
+
     /** Whether this player plays here and is not out. In a game for more than two, a player who is out may go on watching. */
     public boolean isPlayerStillIn(String playerId) {
         if (!isPlayerPlaying(playerId))

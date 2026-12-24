@@ -1,7 +1,7 @@
 # Games for more than two players: the rules in use
 
 For 2 against 2 and for free-for-all with 3 to 8 players. Two-player games are not touched by any of this.
-Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rules marked as decided, the choice in rule 5 and rules 7 to 10c are Bill's (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "16b".
+Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rules marked as decided, the choice in rule 5, rules 7 to 10c and rules 19 to 24 are Bill's (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "16b".
 
 ## Turns, opponents, partners
 **1. Turns.** Players take turns in seat order; in 2 against 2 the teams alternate. A round is one turn for everybody still in the game. The first seat begins, whatever a card says about which side goes first.
@@ -58,17 +58,28 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 **18. Cancelling, taking back, more time.** All players still in the game have to agree. *Could:* (a) a majority is enough. *Why:* nobody loses a turn against their will.
 
 ## Special cards
-**19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** There is one Podrace in the whole game, and any player may start it. Everybody may draw one race destiny a round: in the owner's control phase (Dark card), or in the control phase of the next opponent after the owner (Light card). The winner needs more than 24 and more than every opponent. The opponent with the lowest total loses, also one who did not race; if several are lowest, the winner chooses. Your teammates never lose to you. *Table options:* everybody who is not on the winner's team loses; one Podrace for each player with the card; no limit.
+Rules 19 to 24 are decided by Bill (24 December 2026).
 
-**20. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means you pay and choose one other player who pays too; a teammate is allowed. Only players who have enough Force can be chosen. *Decided by Bill.*
+**19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** There is one Podrace in the whole game, and any player may start it. Everybody may draw one race destiny a round: in the owner's control phase (Dark card), or in the control phase of the next opponent after the owner (Light card). The winner needs more than 24 and more than every opponent. One player loses: the winner's opponent with the lowest total, also one who did not race; if several are lowest, the winner chooses. Your teammates never lose to you. *Table options:* everybody who is not on the winner's team loses; one Podrace for each player with the card; no limit. There is never more than one Podrace at a time.
 
-**21. [Brainiac](https://wiki.swccg.com/Brainiac).** Compares your hand with the hand of the opponent that is best for you; nobody is asked. A teammate's hand does not count. *Decided by Bill.*
+**20. "Force from each player": [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** You pay, and you choose one other player who pays too. That may be your partner. The rest of the table pays nothing.
 
-**22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds his power to the side that fights against his owner. When his cover is broken in a battle, an opponent in that battle may steal him. *Decided by Bill.*
+**20a. [Beggar](https://wiki.swccg.com/Beggar).** You choose one opponent, never a partner. With this card you may use the Force of that player only.
 
-**23. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every player alone: only who played the site places bluff cards, and everybody else uses the Light side there and may turn one over in that player's deploy phase. Teams: your teammates place cards of their own too; they are not added together. *Decided by Bill.*
+**21. [Brainiac](https://wiki.swccg.com/Brainiac).** Compares your hand with the hand of one opponent. The game takes the opponent whose hand is best for you, by itself, whenever it counts. For the Force icons it compares your team's with those of all others. It works the same when both of you play the same side.
 
-**24. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. *Could:* (a) one for each opponent. *Why:* there is only one card.
+**22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds its power to the side that fights against its owner, whichever side their decks are. When its cover is broken in a battle, the opponent in that battle may steal it.
+
+**23. Bluff cards at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs).** In a free-for-all only the Dark player who deployed the site places bluff cards; everybody else, other Dark players too, uses the site as the Light Side does. In a team game each partner of that player may place bluff cards there as well, in a stack of their own, and every player of the other team may reveal them in their own deploy phase.
+
+**24. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. A Reserve Deck holds one insert card of the same name from its owner's opponents, whoever put it there. *Table option:* each opponent may have one of that name there; the same player still only one.
+
+## After the game
+**25. Order of finish.** The winner or winning team is first; then whoever stayed in longest. A team has one place and stays in as long as its last player. Everybody at the table sees the order with the round and the reason each player went out, and can start a new game with the same people and options ("Play again"). If you are out you may watch to the end, leave, or join another table.
+
+**26. My Game History** lists these games with your place and your own replay. They count for nothing: no rating, no league, no statistics, no achievements.
+
+**27. Watching.** Everybody may watch a game that is not private, from any moment on, and read and write in its chat. They see what lies open on the table, never a hand or a deck.
 
 ## Not in the first version
 Leagues, tournaments, rankings and achievements stay for two players.

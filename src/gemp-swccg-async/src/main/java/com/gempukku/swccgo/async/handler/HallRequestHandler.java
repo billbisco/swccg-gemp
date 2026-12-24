@@ -116,6 +116,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             leaveTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (SEAT_URI.matcher(uri).matches() && request.method() == HttpMethod.POST) {
             changeSeat(request, SEAT_URI.matcher(uri), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/again") && request.method() == HttpMethod.POST) {
+            playAgain(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/start") && request.method() == HttpMethod.POST) {
             startTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && request.method() == HttpMethod.POST) {
@@ -362,6 +364,26 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             try {
                 _hallServer.startTable(tableId, resourceOwner);
                 responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** {@code POST /hall/<game>/again}: a table like that of a finished game for more than two players; answers with its id. */
+    private void playAgain(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                String tableId = _hallServer.playAgain(gameId, resourceOwner);
+                Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+                Element response = doc.createElement("response");
+                response.setAttribute("tableId", tableId);
+                doc.appendChild(response);
+                responseWriter.writeXmlResponse(doc);
             } catch (HallException e) {
                 responseWriter.writeXmlResponse(marshalException(e));
             }

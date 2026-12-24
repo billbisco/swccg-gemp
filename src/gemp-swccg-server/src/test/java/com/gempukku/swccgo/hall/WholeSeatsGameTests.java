@@ -73,6 +73,70 @@ public class WholeSeatsGameTests extends SeatsHallGame {
     }
 
     @Test
+    public void AfterTheGameEverybodyCanPlayAgain() throws Exception {
+        //test1: the log ends with the order of finish; Leia, who was out early, may open another table while the game goes on
+        _options = Map.of("trueOutOfPlay", "everyone");
+        start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "BEGINNER:light");
+        assertTrue(playUntil(() -> turns() >= 4));
+        Player leia = _people.get("Leia").player, bill = _people.get("Bill").player, han = _people.get("Han").player;
+        assertRefused("still going on", () -> _server.hallServer.playAgain(_gameId, bill));
+        concede("Leia");
+        AwaitingTable other = _server.hallServer.createNewTable("open", leia, "light", false, "", false, null, false, null, null, false, false,
+                Map.of("players", "ffa3", "deckSize", "40"));
+        assertTrue(other.hasPlayer("Leia"));
+        _server.hallServer.leaveAwaitingTable(leia, other.getTableId());
+        concede("Han");
+        concede("Bill");
+        assertTrue(_game.isFinished());
+        String order = _game.getGameState().getLastMessages().get(_game.getGameState().getLastMessages().size() - 1);
+        assertTrue(order, order.matches("Order of finish: 1\\. ~OzzelBot; 2\\. Bill \\(out in round \\d+: Conceded\\); 3\\. Han \\(.*\\); 4\\. Leia \\(.*\\)"));
+        //test2: Bill asks first: the same rules, the bot in its seat, open for those who played, each in their old seat
+        String tableId = _server.hallServer.playAgain(_gameId, bill);
+        AwaitingTable table = waiting(tableId);
+        assertTrue(table.isInviteOnly() && table.isInvitee("Leia") && table.isInvitee("han") && !table.isInvitee("Onlooker"));
+        assertTrue(table.getSeats().isHost("Bill"));
+        assertEquals("everyone", table.getGameSetup().getChosen("trueOutOfPlay"));
+        assertEquals(tableId, _server.hallServer.playAgain(_gameId, han));
+        assertEquals(tableId, _server.hallServer.playAgain(_gameId, han));
+        assertEquals("Bill,-,Han,~OzzelBot", seated(table));
+        assertRefused("Only those who played", () -> _server.hallServer.playAgain(_gameId, _server.member(50, "Onlooker")));
+        //test3: with everybody back the host starts, and it is a new game with the same options
+        _server.hallServer.playAgain(_gameId, leia);
+        String next = _server.hallServer.startTable(tableId, bill);
+        assertNotEquals(_gameId, next);
+        assertTrue(_server.swccgoServer.getGameById(next).getGameState().getSeatsInPlay().isTrueOutOfPlay());
+        //test4: once that game began, asking again opens another table
+        assertNotEquals(tableId, _server.hallServer.playAgain(_gameId, han));
+    }
+
+    private AwaitingTable waiting(String tableId) throws Exception {
+        var field = HallServer.class.getDeclaredField("_awaitingTables");
+        field.setAccessible(true);
+        return (AwaitingTable) ((Map<?, ?>) field.get(_server.hallServer)).get(tableId);
+    }
+
+    private static String seated(AwaitingTable table) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < table.getSeats().size(); i++)
+            names.add(table.getSeats().get(i).isOpen() ? "-" : table.getSeats().get(i).getPlayerId());
+        return String.join(",", names);
+    }
+
+    private interface Refused {
+        void run() throws Exception;
+    }
+
+    private static void assertRefused(String why, Refused what) throws Exception {
+        try {
+            what.run();
+        } catch (HallException refusal) {
+            assertTrue(refusal.getMessage(), refusal.getMessage().contains(why));
+            return;
+        }
+        throw new AssertionError("not refused: " + why);
+    }
+
+    @Test
     public void TwoPeopleAndTwoBots() throws Exception {
         //test1: two people and two bots; both people have pages, and nobody waits for a person who is not asked
         start("2v2", "Bill:dark", "Leia:light", "BEGINNER:dark", "BEGINNER:light");
