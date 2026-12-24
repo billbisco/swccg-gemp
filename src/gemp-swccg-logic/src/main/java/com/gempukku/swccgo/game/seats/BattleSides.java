@@ -23,7 +23,7 @@ public final class BattleSides implements Snapshotable<BattleSides> {
     /** The most battle destinies a side draws; there is no limit. */
     public static final int MOST_BATTLE_DESTINY = Integer.MAX_VALUE;
     /** Whether the player who paid last for damage or attrition is asked first the next time; otherwise always the first of the order. */
-    public static final boolean LAST_PAYER_IS_ASKED_FIRST = false;
+    public static final boolean LAST_PAYER_IS_ASKED_FIRST = true;
 
     // In the order they came in: the attacker or the first defender chosen, the others, then who joined
     private final List<String> _attackers = new ArrayList<>();

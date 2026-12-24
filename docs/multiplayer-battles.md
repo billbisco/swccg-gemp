@@ -34,6 +34,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - The side adds up its ability to see whether it may draw for ability.
 - The question "Do you want to draw 1 battle destiny?" goes to the first player of the side's order. Yes: that player draws from their own deck, for the side. No: the next player is asked the same.
 - Cards that add battle destiny add it for the player who has the card: that player draws those, in addition, from their own deck. All draws count for the side's total.
+- As in a game for two, the attacker's side draws all of its battle destiny first, and a player draws all of theirs or none.
 - "Draws X battle destiny if unable to otherwise" (The Mandalorian & Grogu): only if nobody of the side can draw otherwise, by ability or by an added destiny.
 - No limit on the number of draws for a side (keep the constant, set to "none").
 
@@ -43,7 +44,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 **Order and joining** (Bill, 07:14)
 - The order inside a side is drawn once when the battle starts and kept. People always come before bots. (Bill is thinking about it for free-for-all: whoever was in the battle first before those who joined. Second parameter of `BattleSides.drawOrder`, off; people still come before bots.)
 - Players who were not chosen decide in turn order, openly, and it is final. Joining costs nothing; only the first attacker pays. A card that joined has used its battle for the turn.
-- Allies may target each other's cards exactly where the ordinary rules let a player target their own cards. (The rulebook is being read for this; result below.)
+- Allies may target each other's cards exactly where the ordinary rules let a player target their own cards. What the rulebooks say ([study with links](multiplayer-study/battle-rules-for-allies.md)): **weapons only at an opponent's cards**, so allies cannot shoot each other; a card that names no owner (Force Lightning, Overload) can be used on an ally's card; "all cards" hits allies too; a Dark ally can never be captured. An ally's card does not count as "your" card (default, Bill to confirm).
 
 ## Defaults until Bill decides
 | Question | Default |
