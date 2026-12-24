@@ -1054,7 +1054,11 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
                 }
             };
 
-            modifiers.add(new ForceDrainModifier(self, bluffRulesCondition, new StackedEvaluator(self, Filters.Bluffs, Filters.bluffCard), game.getDarkPlayer()));
+            boolean severalDarkPlayers = game.getGameState().getSeatsInPlay() != null;
+            for (String darkPlayer : game.getGameState().getPlayersOnSide(Side.DARK)) {
+                Filter bluffCards = severalDarkPlayers ? Filters.and(Filters.bluffCard, Filters.owner(darkPlayer)) : Filters.bluffCard;
+                modifiers.add(new ForceDrainModifier(self, bluffRulesCondition, new StackedEvaluator(self, Filters.Bluffs, bluffCards), darkPlayer));
+            }
         }
 
         return modifiers;

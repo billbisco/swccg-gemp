@@ -114,6 +114,60 @@ public class SeatsOwnershipTests {
             assertEquals(player, player.equals("p2") ? light : dark, table.game.getModifiersQuerying().getForceGenerationFromLocation(table.state(), site, player), 0);
     }
 
+    @Test
+    public void EachDarkPlayersBluffCardsHelpTheirOwnDrains() {
+        //test5: Tatooine: Bluffs: a 'bluff card' of p1 adds 1 to p1's Force drain there, not to that of the other Dark player
+        Map<String, String> cards = new HashMap<>();
+        cards.put("p1", "2_150");
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", cards, Side.DARK, Side.LIGHT, Side.DARK);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard bluffs = table.location("p1", "2_150");
+        Map<String, Float> before = drains(table, bluffs);
+        for (String player : Arrays.asList("p1", "p3", "p3")) {
+            PhysicalCard bluff = table.state().getReserveDeck(player).get(0);
+            table.state().removeCardsFromZone(java.util.Collections.singleton(bluff));
+            table.state().stackCard(bluff, bluffs, true, false, false);
+            bluff.setBluffCard(true);
+        }
+        Map<String, Float> after = drains(table, bluffs);
+        assertEquals(before.get("p1") + 1, after.get("p1"), 0);
+        assertEquals(before.get("p3") + 2, after.get("p3"), 0);
+        assertEquals(before.get("p2"), after.get("p2"));
+    }
+
+    private static Map<String, Float> drains(SeatsTable table, PhysicalCard location) {
+        Map<String, Float> amounts = new HashMap<>();
+        for (String player : table.plan.getPlayers()) {
+            float amount = table.game.getModifiersQuerying().getForceDrainAmount(table.state(), location, player);
+            amounts.put(player, amount);
+        }
+        return amounts;
+    }
+
+    @Test
+    public void AnUnattendedCaptiveStaysWhenAPlayerLeaves() {
+        //test6: You Can Either Profit By This starts with Han frozen in the Audience Chamber, on an opponent's side
+        Map<String, String> cards = new HashMap<>();
+        cards.put("p1", "110_4,1_11,6_81,7_131");
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", cards, Side.LIGHT, Side.DARK, Side.DARK);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard han = Filters.findFirstFromAllOnTable(table.game, Filters.and(Filters.Han, Filters.owner("p1")));
+        assertTrue(han.isCaptive() && han.isFrozen());
+        PhysicalCard location = han.getAtLocation();
+        String side = han.getZoneOwner();
+        assertTrue(table.state().areOpponents("p1", side));
+        assertFalse(Filters.occupies("p1").accepts(table.game, location));
+        table.game.playerLost(side, GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isLeaving(side), 100));
+        assertTrue(han.isCaptive() && han.isFrozen());
+        assertEquals(location, han.getAtLocation());
+        assertEquals("p1", han.getOwner());
+        assertTrue(table.state().getSeatsInPlay().isIn(han.getZoneOwner()));
+    }
+
     private static float power(SeatsTable table, PhysicalCard site, String player) {
         return table.game.getModifiersQuerying().getTotalPowerAtLocation(table.state(), site, player, false, false);
     }

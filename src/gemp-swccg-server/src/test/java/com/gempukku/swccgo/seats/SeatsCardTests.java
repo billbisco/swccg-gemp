@@ -119,7 +119,7 @@ public class SeatsCardTests {
         table.state().playCardToLocation(vader, battleground, "p1");
         assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getSeatsInPlay().getRound() == 2, 2000));
         int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
-        assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().startsWith("Choose an opponent: "));
+        assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().matches("Choose an opponent for .*Your Destiny.*: .*"));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.ACTIVATE, 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));
