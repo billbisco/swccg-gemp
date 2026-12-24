@@ -56,6 +56,11 @@
 
 .nt-mine .nt-slot ~ .nt-seat { gap: 9px; } .nt-mine .nt-slot ~ .nt-seat .nt-pile { width: 40px; } .nt-mine .nt-slot ~ .nt-seat .nt-piles { gap: 3px; }
 
+/* The end of the game, or of mine */
+.nt-news { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid #5fd068; background: #20382a; } .nt-news div { flex: 1; min-width: 0; } .nt-news b { font-size: 18px; line-height: 22px; } .nt-news span { margin-left: 10px; color: #cdd4db; }
+.nt-show-log:not(.nt-phone) .nt-news { margin-right: 305px; } .nt-phone .nt-news { padding: 4px 6px; gap: 5px; } .nt-phone .nt-news b { display: block; font-size: 16px; line-height: 19px; } .nt-phone .nt-news span { display: block; margin: 0; font-size: 12px; line-height: 14px; } .nt-phone #newTable .nt-news button { min-height: 44px; padding: 0 7px; }
+[data-watch] { cursor: pointer; } #newTable .nt-lv-full .nt-who:is(button) { padding: 0; border: 0; background: none; text-align: left; font-weight: normal; } [data-watch]:hover { box-shadow: inset 0 0 0 2px var(--nt-seat); }
+
 /* The table: rows of systems, see tableLayout.js */
 .nt-middle { flex: 1; min-height: 0; display: flex; gap: 5px; }
 .nt-table { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
@@ -189,7 +194,7 @@ body.new-table .ui-dialog.nt-choice { left: auto !important; right: 5px !importa
 .nt-phone .nt-stat b, .nt-phone .nt-pile b, .nt-phone .nt-out b { font-size: 15px; line-height: 16px; } .nt-phone .nt-stat span, .nt-phone .nt-pile span, .nt-phone .nt-out span { font-size: 11px; line-height: 12px; }
 .nt-phone .nt-numbers, .nt-phone .nt-piles { gap: 6px; margin: 0; align-items: center; } .nt-phone .nt-pile { width: auto; } .nt-phone #newTable .nt-out { padding: 0 3px; border-width: 1px; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard { display: none; } .nt-phone .nt-pile { position: relative; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard.nt-can, .nt-phone .nt-seat:not(.nt-open) .nt-pilecard.nt-picked { display: block; position: absolute; inset: -5px -3px; width: auto; height: auto; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard img { opacity: 0; }
 .nt-phone .nt-side { flex: 1 1 100%; justify-content: flex-start; --nt-w: 50px; }
-.nt-phone .nt-seats { gap: 3px; flex-wrap: wrap; } .nt-phone .nt-slot { flex: 1 1 22%; height: 50px; min-height: 0; } .nt-phone .nt-n1 .nt-slot, .nt-phone .nt-n2 .nt-slot { height: 34px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) :is(.nt-numbers, .nt-piles) { gap: 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) { gap: 1px 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) span { font-size: 10px; }  .nt-phone .nt-n1 .nt-slot-small .nt-who { flex-basis: 60px !important; } .nt-phone .nt-n2 .nt-slot, .nt-phone .nt-n4 .nt-slot { flex-basis: 40%; } .nt-phone .nt-n3 .nt-slot, .nt-phone .nt-n5 .nt-slot, .nt-phone .nt-n6 .nt-slot { flex-basis: 30%; }
+.nt-phone .nt-seats { gap: 3px; flex-wrap: wrap; } .nt-phone .nt-slot { flex: 1 1 22%; height: 57px; min-height: 0; } .nt-phone .nt-n1 .nt-slot, .nt-phone .nt-n2 .nt-slot { height: 34px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) :is(.nt-numbers, .nt-piles) { gap: 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) { gap: 1px 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) span { font-size: 10px; }  .nt-phone .nt-n1 .nt-slot-small .nt-who { flex-basis: 60px !important; } .nt-phone .nt-n2 .nt-slot, .nt-phone .nt-n4 .nt-slot { flex-basis: 40%; } .nt-phone .nt-n3 .nt-slot, .nt-phone .nt-n5 .nt-slot, .nt-phone .nt-n6 .nt-slot { flex-basis: 30%; }
 .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-more, .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-pile:not(.nt-p-hand):not(.nt-p-force):not(.nt-p-destiny):not(:has(.nt-can)), .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-out { display: none; }
 .nt-phone .nt-slot .nt-seat:not(.nt-open) { padding: 2px 4px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-side > .nt-unit:not(:has(.nt-can, .nt-picked)) { display: none; } .nt-phone .nt-slot .nt-open { position: fixed; left: 3px !important; right: 3px; top: 3px; bottom: auto; width: auto; max-width: none; }
 .nt-phone .nt-team .nt-slot .nt-open { top: auto; bottom: calc(60px + var(--nt-ask, 52px)); }
@@ -222,7 +227,7 @@ body.new-table.nt-phone .ui-dialog:has(.card-info-stacked) { top: 4px !important
  * cards and hand cards grow in it. The table keeps its size. The opponents' strip starts where mine does.
  */
 .nt-large { --nt-line: max(190px, 17.6vh); --nt-pile: calc((var(--nt-line) - 10px) * .345); }
-.nt-large .nt-board { display: grid; grid-template: auto minmax(0, 1fr) var(--nt-line) / 104px minmax(600px, 34%) minmax(0, 1fr) 300px; }
+.nt-large .nt-news { grid-column: 1 / 5; } .nt-large .nt-board:has(.nt-news) { --nt-low: 4; grid-template-rows: auto auto minmax(0, 1fr) var(--nt-line) !important; } .nt-large .nt-board { display: grid; grid-template: auto minmax(0, 1fr) var(--nt-line) / 104px minmax(600px, 34%) minmax(0, 1fr) 300px; }
 .nt-large .nt-board > .nt-seats:first-child, .nt-large .nt-middle { grid-column: 1 / 5; } .nt-large .nt-foot { display: contents; }
 .nt-large .nt-tools, .nt-large .nt-mine, .nt-large .nt-hand, .nt-large .nt-asking { grid-row: var(--nt-low, 3); } .nt-large .nt-tools { grid-column: 1; } .nt-large .nt-hand { grid-column: 3; } .nt-large .nt-asking { grid-column: 4; } .nt-large .nt-seats.nt-mine { grid-column: 2; margin-right: 0 !important; }
 .nt-large .nt-mine .nt-seat { display: grid; grid-template-columns: minmax(70px, 170px) auto auto; align-content: space-between; justify-content: start; gap: 4px 14px; } .nt-large .nt-mine .nt-side { grid-column: 1 / 4; margin-left: 0; justify-content: flex-start; }

@@ -72,6 +72,7 @@ const TableModel = {
             asked: TableModel.asked(ui),
             choice: TableModel.playerChoice(ui),
             spectator: ui.spectatorMode === true,
+            result: TableModel.result(ui),
             fight: null
         };
         const playerOf = (card) => model.players.find((p) => p.id === card.owner);

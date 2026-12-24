@@ -30,6 +30,8 @@ class TableView {
         this.reading = null; // the card enlarged now
         this.pressed = null;
         this.turned = false; // the enlarged card shows its other side
+        this.result = null; // how the game ended
+        this.watchesOn = false; // I am out, and chose to watch on
         this.lifted = null; // the card under a finger
         this.moved = false; // a card was dragged: letting go is no click
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
@@ -424,6 +426,27 @@ class TableView {
             + "<div class='nt-choices'>" + choices + "</div></div>";
     }
 
+    /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
+    news(model) {
+        this.result = model.result || this.result; // the log grows on; the result stays
+        const me = model.spectator ? null : model.players.find((p) => p.mine), many = model.players.length > 2;
+        const name = (id) => TableView.esc((model.players.find((p) => p.id === id) || {name: id}).name);
+        const hall = this.ui.replayMode ? "" : "<button type='button' data-tool='hall'>Back to the hall</button>";
+        let title, more, buttons = hall;
+        if (this.result) {
+            const winners = this.result.winners, won = me != null && winners.indexOf(me.id) >= 0;
+            const who = winners.map(name).join(" and ");
+            title = won && !this.ui.replayMode ? (winners.length > 1 ? "Your team won" : "You won") : who + (winners.length > 1 ? " win" : " wins") + " the game";
+            more = (won && !this.ui.replayMode && winners.length > 1 ? who + ": " : "") + TableView.esc(this.result.reason.charAt(0).toLowerCase() + this.result.reason.slice(1));
+        } else if (many && me && me.gone && !this.watchesOn && !this.ui.replayMode) {
+            title = "You are out of the game";
+            more = model.players.some((p) => p.near && !p.mine && !p.gone) ? "Your team plays on; if it wins, you win too." : "The others play on.";
+            buttons = "<button type='button' data-tool='watch'>Watch on</button>" + hall;
+        } else
+            return "";
+        return "<div class='nt-news' data-key='news' role='status'><div><b>" + title + "</b><span>" + more + "</span></div>" + buttons + "</div>";
+    }
+
     draw(model) {
         this.model = model;
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
@@ -433,7 +456,7 @@ class TableView {
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
         const seats = this.seats(model);
-        const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
+        const html = seats.far + this.news(model) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
@@ -935,6 +958,10 @@ class TableView {
             default:
                 if (value === "menu")
                     this.menuOpen = !this.menuOpen;
+                else if (value === "hall")
+                    return this.actions.hall();
+                else if (value === "watch")
+                    this.watchesOn = true;
                 else if (value === "log") {
                     this.settings.toggle("log"); this.handOpen = false;
                 } else {
