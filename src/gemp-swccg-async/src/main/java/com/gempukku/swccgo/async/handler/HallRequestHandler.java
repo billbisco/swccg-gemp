@@ -114,6 +114,10 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             dropFromTournament(request, uri.substring(12, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/leave") && request.method() == HttpMethod.POST) {
             leaveTable(request, uri.substring(1, uri.length() - 6), responseWriter);
+        } else if (SEAT_URI.matcher(uri).matches() && request.method() == HttpMethod.POST) {
+            changeBotSeat(request, SEAT_URI.matcher(uri), responseWriter);
+        } else if (uri.startsWith("/") && uri.endsWith("/start") && request.method() == HttpMethod.POST) {
+            startTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && request.method() == HttpMethod.POST) {
             joinTable(request, uri.substring(1), responseWriter);
         } else {
@@ -302,18 +306,64 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             String deckName = getFormParameterSafely(postDecoder, "deckName");
             String sampleDeckVal = getFormParameterSafely(postDecoder, "sampleDeck");
             boolean sampleDeck = sampleDeckVal != null ? Boolean.valueOf(sampleDeckVal) : false;
+            // the chosen seat, from 1, at a table for more than two players
+            String seatVal = getFormParameterSafely(postDecoder, "seat");
+            Integer seat = seatVal != null && seatVal.matches("[1-8]") ? Integer.valueOf(seatVal) : null;
 
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
             Player librarian = sampleDeck ? getLibrarian() : null;
 
             try {
-                _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian);
+                _hallServer.joinTableAsPlayer(tableId, resourceOwner, deckName, sampleDeck, librarian, seat);
                 responseWriter.writeXmlResponse(null);
             } catch (HallException e) {
                 responseWriter.writeXmlResponse(marshalException(e));
             }
         }
         finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** {@code /<table>/seat/<number>/bot} puts a bot in a seat, {@code .../removeBot} takes it out (docs/multiplayer.md). */
+    private static final java.util.regex.Pattern SEAT_URI = java.util.regex.Pattern.compile("/([^/]+)/seat/([1-8])/(bot|removeBot)");
+
+    private void changeBotSeat(HttpRequest request, java.util.regex.Matcher uri, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            uri.matches();
+            String tableId = uri.group(1);
+            int seat = Integer.parseInt(uri.group(2));
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                if ("removeBot".equals(uri.group(3))) {
+                    _hallServer.removeBotFromSeat(tableId, resourceOwner, seat);
+                } else {
+                    boolean sampleDeck = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "sampleDeck"));
+                    _hallServer.addBotToSeat(tableId, resourceOwner, seat, getFormParameterSafely(postDecoder, "aiSkill"),
+                            getFormParameterSafely(postDecoder, "deckName"), sampleDeck, sampleDeck ? getLibrarian() : null);
+                }
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
+            postDecoder.destroy();
+        }
+    }
+
+    /** The host's Start button at a table for more than two players. The hall then opens the game for everyone in it. */
+    private void startTable(HttpRequest request, String tableId, ResponseWriter responseWriter) throws Exception {
+        HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
+        try {
+            Player resourceOwner = getResourceOwnerSafely(request, getFormParameterSafely(postDecoder, "participantId"));
+            try {
+                _hallServer.startTable(tableId, resourceOwner);
+                responseWriter.writeXmlResponse(null);
+            } catch (HallException e) {
+                responseWriter.writeXmlResponse(marshalException(e));
+            }
+        } finally {
             postDecoder.destroy();
         }
     }
@@ -491,6 +541,16 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
                     doc.appendChild(response);
                     responseWriter.writeXmlResponse(doc);
 
+                    return;
+                }
+
+                // a table for more than two waits for its seats to fill; the hall page opens its seats
+                if (table.getSeats() != null) {
+                    var doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+                    Element response = doc.createElement("response");
+                    response.setAttribute("tableId", table.getTableId());
+                    doc.appendChild(response);
+                    responseWriter.writeXmlResponse(doc);
                     return;
                 }
 

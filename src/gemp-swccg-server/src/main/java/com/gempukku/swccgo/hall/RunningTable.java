@@ -2,6 +2,7 @@ package com.gempukku.swccgo.hall;
 
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.league.LeagueSeriesData;
 
 public class RunningTable {
@@ -11,6 +12,7 @@ public class RunningTable {
     private String _tableDesc;
     private League _league;
     private LeagueSeriesData _leagueSerie;
+    private SeatPlan _seatPlan;
     private final long _startedAt = System.currentTimeMillis();
 
     public RunningTable(SwccgGameMediator swccgGameMediator, String formatName, String tournamentName, String tableDesc, League league, LeagueSeriesData leagueSerie) {
@@ -44,6 +46,15 @@ public class RunningTable {
 
     public LeagueSeriesData getLeagueSerie() {
         return _leagueSerie;
+    }
+
+    /** Who sits where in a game for more than two players; null in a game for two. */
+    public SeatPlan getSeatPlan() {
+        return _seatPlan;
+    }
+
+    public void setSeatPlan(SeatPlan seatPlan) {
+        _seatPlan = seatPlan;
     }
 
     public long getStartedAt() {

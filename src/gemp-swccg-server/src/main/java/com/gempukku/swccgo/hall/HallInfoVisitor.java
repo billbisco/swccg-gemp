@@ -19,6 +19,14 @@ public interface HallInfoVisitor {
 
     void visitTable(String tableId, String gameId, boolean watchable, TableStatus status, String statusDescription, String formatName, String formatCode, String collectionCode, String tournamentName, String tableDesc, List<SwccgGameParticipant> playerIds, Map<String, String> deckArchetypeMap, boolean playing, String winner, boolean hidePlayer, SwccgCardBlueprintLibrary library, boolean hideDesc, boolean hideDecks, boolean hideWinner, long ageAt, String setupChips, boolean isInviteOnly, boolean invitedYou);
 
+    /**
+     * The seats of a table for more than two players, right after {@link #visitTable} for it; never called for a table
+     * for two.
+     * @param seatsJson see {@link HallServer} (seatsJson)
+     */
+    default void visitTableSeats(String tableId, String seatsJson) {
+    }
+
     void visitTournamentQueue(String tournamentQueueKey, int cost, String collectionName, String formatName, String tournamentQueueName, String tournamentPrizes,
                                      String pairingDescription, String startCondition, int playerCount, boolean playerSignedUp, boolean joinable,
                                      String formatCode, boolean playerMade, boolean isHost, boolean startable, boolean canCancel,
