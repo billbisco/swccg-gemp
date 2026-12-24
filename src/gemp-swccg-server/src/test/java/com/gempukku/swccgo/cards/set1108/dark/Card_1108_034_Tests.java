@@ -1,15 +1,6 @@
 package com.gempukku.swccgo.cards.set1108.dark;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -17,22 +8,28 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1108_034_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("blaster", "1_152");
+                    put("xwing", "1_146");
+                    put("cannon", "7_162");
+                    put("leia", "1_17");
                 }},
                 new HashMap<>() {{
                     put("gela", "1108_34");
+                    put("jabba", "6_109");
+                    put("trooper", "1_194");
+                    put("black3", "1_300");
+                    put("system", "1_282");
                 }},
-                10,
-                10,
+                20,
+                20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -75,4 +72,85 @@ public class Card_1108_034_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
+    @Test
+    public void GelaYeensAddsThreeToPowerOfWhatHePilots() {
+        var scn = GetScenario();
+        var black3 = scn.GetDSCard("black3");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveCardsToLocation(scn.GetDSCard("system"), black3);
+        scn.BoardAsPilot(black3, scn.GetDSCard("gela"));
+        assertEquals(4, scn.GetPower(black3));
+    }
+
+    @Test
+    public void GelaYeensMayNotBeTargetedByOpponentsWeapons() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var blaster = scn.GetLSCard("blaster");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("gela"), scn.GetDSCard("trooper"), scn.GetDSCard("jabba"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), blaster);
+        scn.LSActivateForceCheat(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.LSUseCardAction(blaster, "Fire");
+        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("trooper"), scn.GetDSCard("jabba")));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetDSCard("gela")));
+    }
+
+    private VirtualTableScenario SpaceBattle(String pilot) {
+        var scn = GetScenario();
+        var system = scn.GetDSCard("system");
+        scn.StartGame();
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLocation(system, scn.GetLSCard("xwing"), scn.GetDSCard("black3"));
+        scn.BoardAsPilot(scn.GetDSCard("black3"), scn.GetDSCard(pilot));
+        scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("cannon"));
+        scn.LSActivateForceCheat(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(system);
+        return scn;
+    }
+
+    @Test
+    public void GelaYeensProtectsStarshipHePilotsFromWeapons() {
+        var scn = SpaceBattle("gela");
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("cannon"), "Fire"));
+    }
+
+    @Test
+    public void GelaYeensDoesNotProtectStarshipPilotedByAnother() {
+        var scn = SpaceBattle("trooper");
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("cannon"), "Fire"));
+    }
+
+    private VirtualTableScenario BattleWith(String partner) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("gela"), scn.GetDSCard(partner));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"));
+        assertEquals(3, scn.GetPower(scn.GetLSCard("luke")));
+        assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        return scn;
+    }
+
+    @Test
+    public void GelaYeensInBattleWithJabbaWeakensOpponentsCharactersThere() {
+        var scn = BattleWith("jabba");
+        assertEquals(1, scn.GetPower(scn.GetLSCard("luke")));
+        assertEquals(5, scn.GetForfeit(scn.GetLSCard("luke")));
+        assertEquals(3, scn.GetPower(scn.GetLSCard("leia")));
+        assertEquals(6, scn.GetForfeit(scn.GetLSCard("leia")));
+        assertEquals(3, scn.GetPower(scn.GetDSCard("jabba")));
+        assertEquals(7, scn.GetForfeit(scn.GetDSCard("jabba")));
+    }
+
+    @Test
+    public void GelaYeensInBattleWithoutJabbaWeakensNobody() {
+        var scn = BattleWith("trooper");
+        assertEquals(3, scn.GetPower(scn.GetLSCard("luke")));
+        assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
+    }
 }

@@ -65,9 +65,7 @@ public class Card1230_026 extends AbstractNormalEffect {
                     new UseForceEffect(search, playerId, 3));
             search.appendEffect(
                     new TakeCardIntoHandFromReserveDeckEffect(search, playerId,
-                            Filters.and(Filters.Effect, Filters.not(Filters.title(Title.Expand_The_Empire)),
-                                    Filters.or(Filters.gameTextContains("Deploy on a"), Filters.gameTextContains("Deploy on your"),
-                                            Filters.gameTextContains("Deploy on opponent"))), true));
+                            Filters.and(Filters.Effect, Filters.deploys_on_location, Filters.not(Filters.title(Title.Expand_The_Empire))), true));
             actions.add(search);
         }
 

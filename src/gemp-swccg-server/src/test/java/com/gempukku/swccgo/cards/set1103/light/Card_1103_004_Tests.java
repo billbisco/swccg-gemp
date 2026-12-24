@@ -1,14 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.light;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -16,8 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1103_004_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -27,11 +19,14 @@ public class Card_1103_004_Tests {
                     put("falcon", "1_143");
                     put("tatooine", "1_127");
                     put("hindsight", "5_26");
+                    put("luke", "1_19");
+                    put("fillerA", "1_52");
+                    put("atst", "1109_2");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -106,5 +101,29 @@ public class Card_1103_004_Tests {
         scn.LSChooseCard(hindsight);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, hindsight.getZone());
+    }
+
+    @Test
+    public void ChewbaccaTakesOnlyCardWithChewieOrWookieeInGameTextOncePerTurnForOneForce() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var chewie = scn.GetLSCard("chewie");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), chewie);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("luke"), scn.GetLSCard("fillerA"), scn.GetLSCard("atst"));
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(chewie, "Take a card into hand");
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("atst")));
+        scn.LSChooseCard(scn.GetLSCard("atst"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("atst"));
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(chewie));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(chewie));
     }
 }

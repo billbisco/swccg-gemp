@@ -1,15 +1,6 @@
 package com.gempukku.swccgo.cards.set1103.dark;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -17,21 +8,26 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1103_050_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("leia", "108_2");
+                    put("obiSaber", "1_157");
+                    put("obi", "1_21");
                 }},
                 new HashMap<>() {{
                     put("undercover", "1103_50");
                     put("spy", "1_163");
                     put("informant", "2_134");
+                    put("cantina", "1_290");
+                    put("trooper", "1_194");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -111,5 +107,42 @@ public class Card_1103_050_Tests {
         scn.PassAllResponses();
 
         assertEquals(Zone.HAND, informant.getZone());
+    }
+
+    private void FireAtDark(String shooter, String target, boolean related, int destiny, boolean hit) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var spy = scn.GetDSCard("spy");
+        scn.MoveLocationToTable(scn.GetDSCard("cantina"));
+        scn.MoveCardsToLocation(related ? scn.GetDSCard("cantina") : scn.GetLSStartingLocation(), spy);
+        scn.MoveCardsToLocation(site, scn.GetLSCard(shooter), scn.GetDSCard(target));
+        scn.AttachCardsTo(spy, scn.GetDSCard("undercover"));
+        scn.MakeCardGoUndercover(spy);
+        if (shooter.equals("obi"))
+            scn.AttachCardsTo(scn.GetLSCard("obi"), scn.GetLSCard("obiSaber"));
+        scn.LSActivateForceCheat(3);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareLSDestiny(0);
+        scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(shooter.equals("obi") ? scn.GetLSCard("obiSaber") : scn.GetLSCard(shooter), "Fire");
+        scn.LSChooseCard(scn.GetDSCard(target));
+        scn.PassAllResponses();
+        assertEquals(hit, scn.GetDSCard(target).isHit());
+    }
+
+    @Test
+    public void UndercoverMakesOpponentsPermanentWeaponDestinyMinusOneAtRelatedSite() {
+        FireAtDark("leia", "trooper", true, 1, false);
+    }
+
+    @Test
+    public void UndercoverDoesNotReducePermanentWeaponDestinyAtUnrelatedSite() {
+        FireAtDark("leia", "trooper", false, 1, true);
+    }
+
+    @Test
+    public void UndercoverDoesNotReduceDestinyOfLightsaberCard() {
+        FireAtDark("obi", "trooper", true, 2, true);
     }
 }

@@ -84,9 +84,9 @@ public class Card_1240_015_Tests {
 
         scn.StartGame();
         scn.MoveCardsToLocation(site, bike);
-        int base = scn.GetPower(bike);
         scn.BoardAsPilot(bike, merc);
-        assertEquals(base + 3, scn.GetPower(bike));
+        // printed power 1
+        assertEquals(4, scn.GetPower(bike));
     }
 
     @Test

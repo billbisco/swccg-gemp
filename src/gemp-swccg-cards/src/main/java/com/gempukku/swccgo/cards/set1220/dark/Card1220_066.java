@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1220_066 extends AbstractUsedInterrupt {
     public Card1220_066() {
-        super(Side.DARK, 5, Title.Shocking_Revelation, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_066(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, Title.Shocking_Revelation, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Well, don't blame me. I'm an interpreter. I'm not supposed to know a power socket from a computer terminal.'");
         setGameText("Unless you have a senate majority, if opponent just [upload] or [download] a character (except with an Effect with 'matching' in game text) or just drew a card from Reserve Deck using a character's game text, they must place 2 other cards from hand on Used Pile (if possible).");
@@ -62,7 +67,7 @@ public class Card1220_066 extends AbstractUsedInterrupt {
                     @Override
                     protected void performActionResults(Action targetingAction) {
                         action.appendEffect(
-                                new PutCardsFromHandOnUsedPileEffect(action, opponent, 0, 2, excludeFilter, false));
+                                new PutCardsFromHandOnUsedPileEffect(action, opponent, 2, 2, excludeFilter, false));
                     }
                 }
         );
@@ -86,8 +91,17 @@ public class Card1220_066 extends AbstractUsedInterrupt {
 
         if (effectResult.getType() == EffectResult.Type.PUT_TO_HAND_FROM_OFF_TABLE
                 && opponent.equals(effectResult.getPerformingPlayerId())) {
-            PhysicalCard card = ((PutCardToHandFromOffTableResult) effectResult).getCard();
-            if (card != null && Filters.character.accepts(game, card) && GameConditions.hasHand(game, opponent)) {
+            PutCardToHandFromOffTableResult result = (PutCardToHandFromOffTableResult) effectResult;
+            PhysicalCard card = result.getCard();
+            PhysicalCard source = result.getAction().getActionSource();
+            if (card == null || source == null || result.getFromZone() != Zone.RESERVE_DECK) {
+                return null;
+            }
+            boolean tookCharacter = !result.isDrawn() && Filters.character.accepts(game, card)
+                    && !Filters.and(Filters.Effect, Filters.gameTextContains("matching")).accepts(game, source);
+            boolean drewWithCharacter = result.isDrawn() && result.getAction().isFromGameText() && Filters.character.accepts(game, source);
+            if ((tookCharacter || drewWithCharacter)
+                    && !Filters.filter(game.getGameState().getHand(opponent), game, Filters.not(card)).isEmpty()) {
                 return Collections.singletonList(placeTwoCardsAction(game, opponent, self, Filters.not(card)));
             }
         }

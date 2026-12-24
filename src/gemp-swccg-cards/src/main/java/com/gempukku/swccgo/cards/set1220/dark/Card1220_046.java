@@ -37,7 +37,12 @@ import java.util.List;
  */
 public class Card1220_046 extends AbstractStartingEffect {
     public Card1220_046() {
-        super(Side.DARK, 3, Title.Sudden_Impact, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_046(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, Title.Sudden_Impact, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("An asteroid looming in one's path can force a quick decision. One must choose, but choose wisely. This pilot chose poorly.");
         setGameText("Deploy on table with 5 cards from outside your deck face-down under here. Three times per game, may play a Defensive Shield from here (as if from hand). [Permanent Weapon] weapons may not reset forfeit to 0. Characters hit by [Permanent Weapon] weapons are forfeit = (printed forfeit -3).");

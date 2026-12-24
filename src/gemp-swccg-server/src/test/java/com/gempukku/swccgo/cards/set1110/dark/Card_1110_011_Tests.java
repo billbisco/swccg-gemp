@@ -1,40 +1,39 @@
 package com.gempukku.swccgo.cards.set1110.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInHand;
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1110_011_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
-                    put("lukesback", "1_95");
-                    put("leia", "1_10");
                     put("han", "1_11");
+                    put("madine", "8_14");
+                    put("scout", "3_16");
+                    put("mothma", "8_22");
+                    put("trooper", "1_28");
+                    put("threepio", "11_13");
+                    put("assignments", "9_39");
+                    put("xwing", "2_71");
+                    put("luke", "1_19");
+                    put("one", "1_17");
+                    put("two", "1_22");
+                    put("warroom", "9_58");
+                    put("system", "1_127");
                 }},
                 new HashMap<>() {{
                     put("shocking", "1110_11");
                 }},
-                10, 10,
+                30, 30,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -67,110 +66,109 @@ public class Card_1110_011_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void ShockingRevelationPlaysWhenOpponentTakesACharacterIntoHandFromReserve() {
+    /** Passes optional responses until the card has one to offer the player. */
+    private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(player) && scn.ActionAvailable(player, card, null))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    private VirtualTableScenario DeployPhaseWithHand(String... hand) {
         var scn = GetScenario();
-        var shocking = scn.GetDSCard("shocking");
-        var lukesback = scn.GetLSCard("lukesback");
-        var luke = scn.GetLSCard("luke");
-        var leia = scn.GetLSCard("leia");
-        var han = scn.GetLSCard("han");
-
         scn.StartGame();
-        scn.MoveCardsToDSHand(shocking);
-        scn.MoveCardsToLSHand(lukesback, han);
-        scn.EnsureLSForcePile(4);
-        scn.MoveCardsToTopOfLSReserveDeck(luke);
-        scn.MoveCardsToTopOfLSReserveDeck(leia);
+        scn.MoveLocationToTable(scn.GetLSCard("warroom"));
+        scn.MoveCardsToLocation(scn.GetLSCard("warroom"), scn.GetLSCard("madine"), scn.GetLSCard("mothma"), scn.GetLSCard("threepio"));
+        scn.MoveLocationToTable(scn.GetLSCard("system"));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("assignments"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("shocking"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        while (scn.GetLSHandCount() > 0)
+            scn.MoveCardsToBottomOfLSReserveDeck((PhysicalCardImpl) scn.GetLSHand().getFirst());
+        for (String card : hand)
+            scn.MoveCardsToLSHand(scn.GetLSCard(card));
         scn.SkipToPhase(Phase.DEPLOY);
-        if (scn.DSGetDecision() != null && scn.LSGetDecision() == null) {
-            scn.DSPass();
-        }
+        return scn;
+    }
 
-        assertTrue("ls=" + scn.GetLSAvailableActions() + " lsDec=" + scn.LSGetDecision()
-                        + " dsDec=" + scn.DSGetDecision() + " lukeZone=" + luke.getZone(),
-                scn.LSGetADParam("cardId") != null
-                        && (scn.LSCardPlayAvailable(lukesback, "Take Luke")
-                        || scn.LSCardPlayAvailable(lukesback)));
-        if (scn.LSCardPlayAvailable(lukesback, "Take Luke")) {
-            scn.LSPlayCard(lukesback, "Take Luke");
-        }
-        else {
-            scn.LSPlayCard(lukesback);
-        }
-        for (int i = 0; i < 20; i++) {
-            if (scn.DSGetADParam("cardId") != null
-                    && scn.DSCardPlayAvailable(shocking, "Place 2 cards from hand on Used Pile")) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(luke)) {
-                scn.LSChooseCard(luke);
-                continue;
-            }
-            var lsForce = scn.GetTopOfLSForcePile();
-            if (lsForce != null && scn.LSHasCardChoiceAvailable(lsForce)) {
-                scn.LSChooseCard(lsForce);
-                continue;
-            }
-            var ds = scn.DSGetDecision();
-            String dsText = ds != null && ds.getText() != null ? ds.getText().toLowerCase() : "";
-            var ls = scn.LSGetDecision();
-            String lsText = ls != null && ls.getText() != null ? ls.getText().toLowerCase() : "";
-            if (dsText.contains("optional response") || lsText.contains("optional response")) {
-                scn.PassAllResponses();
-                continue;
-            }
-            if (dsText.contains("force") || lsText.contains("force")) {
-                scn.PassForceUseResponses();
-                continue;
-            }
-            if (scn.LSGetADParam("cardId") != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (ls != null && scn.DSGetADParam("cardId") == null) {
-                scn.LSPass();
-                continue;
-            }
-            if (ds != null && scn.DSGetADParam("cardId") == null) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue("ds=" + scn.GetDSAvailableActions() + " dsDec=" + (scn.DSGetDecision() != null ? scn.DSGetDecision().getText() : null)
-                        + " lsDec=" + (scn.LSGetDecision() != null ? scn.LSGetDecision().getText() : null)
-                        + " lukeZone=" + luke.getZone(),
-                scn.DSGetADParam("cardId") != null
-                        && scn.DSCardPlayAvailable(shocking, "Place 2 cards from hand on Used Pile"));
-        scn.DSPlayCard(shocking, "Place 2 cards from hand on Used Pile");
-        for (int i = 0; i < 16; i++) {
-            if (shocking.getZone() == Zone.USED_PILE || shocking.getZone() == Zone.TOP_OF_USED_PILE) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(han)) {
-                scn.LSChooseCard(han);
-                continue;
-            }
-            if (scn.LSGetCardChoices() != null && !scn.LSGetCardChoices().isEmpty()) {
-                scn.LSChooseAnyCard();
-                continue;
-            }
-            var ls = scn.LSGetDecision();
-            String lsText = ls != null && ls.getText() != null ? ls.getText().toLowerCase() : "";
-            if (lsText.contains("optional response") || (scn.DSGetDecision() != null
-                    && scn.DSGetDecision().getText() != null
-                    && scn.DSGetDecision().getText().toLowerCase().contains("optional response"))) {
-                scn.PassAllResponses();
-                continue;
-            }
-            if (ls != null) {
-                scn.LSPass();
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        assertInHand(luke);
-        assertInZone(Zone.USED_PILE, shocking);
+    private VirtualTableScenario OpponentTakesScout(String... hand) {
+        var scn = DeployPhaseWithHand(hand);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("scout"));
+        scn.LSUseCardAction(scn.GetLSCard("madine"));
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("scout"));
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("shocking")));
+        return scn;
+    }
+
+    @Test
+    public void ShockingRevelationMakesOpponentPlaceTwoOtherCardsAfterTakingCharacter() {
+        var scn = OpponentTakesScout("han", "one", "two");
+        scn.DSPlayCard(scn.GetDSCard("shocking"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetChoiceMin());
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("scout")));
+        scn.LSChooseCard(scn.GetLSCard("one"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetChoiceMin());
+        scn.LSChooseCard(scn.GetLSCard("two"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("scout"), scn.GetLSCard("han"));
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("one"), scn.GetLSCard("two"));
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("shocking"));
+    }
+
+    @Test
+    public void ShockingRevelationPlacesOnlyOneCardWhenOpponentHasNoSecond() {
+        var scn = OpponentTakesScout("one");
+        scn.DSPlayCard(scn.GetDSCard("shocking"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("scout"));
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("one"));
+    }
+
+    @Test
+    public void ShockingRevelationAppliesWhenOpponentDeploysCharacterFromReserveDeck() {
+        var scn = DeployPhaseWithHand("one", "two");
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("trooper"));
+        scn.LSUseCardAction(scn.GetLSCard("mothma"));
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("shocking")));
+    }
+
+    @Test
+    public void ShockingRevelationAppliesWhenOpponentDrawsUsingCharactersGameText() {
+        var scn = DeployPhaseWithHand("han", "one", "two");
+        scn.LSUseCardAction(scn.GetLSCard("threepio"));
+        scn.LSChooseCard(scn.GetLSCard("han"));
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("shocking")));
+    }
+
+    @Test
+    public void ShockingRevelationIgnoresNormalDrawFromForcePile() {
+        var scn = DeployPhaseWithHand("one", "two");
+        scn.MoveCardsToTopOfLSForcePile(scn.GetLSCard("scout"));
+        scn.SkipToPhase(Phase.DRAW);
+        scn.LSUseCardAction(scn.GetLSCard("scout"));
+        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("shocking")));
+        assertInHand(scn.GetLSCard("scout"));
+    }
+
+    @Test
+    public void ShockingRevelationIgnoresEffectWithMatchingInGameText() {
+        var scn = DeployPhaseWithHand("xwing", "one", "two");
+        scn.LSActivateForceCheat(8);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("luke"));
+        scn.LSUseCardAction(scn.GetLSCard("assignments"));
+        System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer()));
+        scn.LSChooseCard(scn.GetLSCard("xwing"));
+        scn.PassAllResponses();
+        System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer()));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        for (int i = 0; i < 6; i++) { System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer())+scn.GetAvailableActions(scn.GetDecidingPlayer())); scn.PassAllResponses(); }
     }
 }

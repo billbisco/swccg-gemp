@@ -1,16 +1,6 @@
 package com.gempukku.swccgo.cards.set1110.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -19,8 +9,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1110_002_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -28,11 +18,12 @@ public class Card_1110_002_Tests {
                 new HashMap<>() {{
                     put("evac", "1110_2");
                     put("luke", "1_19");
+                    put("han", "108_1");
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -146,5 +137,32 @@ public class Card_1110_002_Tests {
                 scn.gameState(), scn.LS, true, false));
         assertEquals(1, scn.game().getModifiersQuerying().getNumBattleDestinyDraws(
                 scn.gameState(), scn.DS, true, false));
+    }
+
+    @Test
+    public void EvacuationControlLimitsEachPlayerToOneUnmodifiedBattleDestiny() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetLSStartingLocation();
+        var evac = scn.GetLSCard("evac");
+        scn.MoveCardsToLSSideOfTable(evac);
+        scn.StackCardsOn(evac, scn.GetLSFiller(1));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetDSCard("vader"));
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        assertEquals(2, scn.GetLSBattleDestinyCount());
+        scn.LSUseCardAction(evac, "Take stacked card");
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSFiller(1));
+        assertEquals(1, scn.GetLSBattleDestinyLimit());
+        assertEquals(1, scn.GetDSBattleDestinyLimit());
+        scn.PrepareDSDestiny(4);
+        scn.PrepareLSDestiny(3);
+        scn.SkipToPowerSegment();
+        System.out.println("DBGz "+scn.DescribeDecision(scn.GetDecidingPlayer()));
+        scn.SkipToEndOfPowerSegment(true);
+        System.out.println("DBGz "+scn.DescribeDecision(scn.GetDecidingPlayer()));
+        assertEquals(3, scn.GetLSTotalDestiny());
+        // Vader's +1 to battle destiny does not apply
+        assertEquals(4, scn.GetDSTotalDestiny());
     }
 }

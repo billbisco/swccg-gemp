@@ -1,16 +1,6 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -18,10 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1106_001_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -29,12 +17,14 @@ public class Card_1106_001_Tests {
                 new HashMap<>() {{
                     put("denied", "1106_1");
                     put("luke", "1_19");
+                    put("leia", "108_2");
+                    put("han", "1_11");
                 }},
                 new HashMap<>() {{
                     put("stunning", "2_140");
                     put("vader", "1_168");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -83,7 +73,7 @@ public class Card_1106_001_Tests {
     }
 
     @Test
-    public void AccessDeniedMakesNonLightsaberRebelsOfAbilityMoreThanThreeImmuneToAttritionLessThanFourAtCloudCitySites() {
+    public void AccessDeniedMakesNonPermanentWeaponRebelsOfAbilityMoreThanThreeImmuneToAttritionLessThanFourAtCloudCitySites() {
         var scn = GetScenario();
         var denied = scn.GetLSCard("denied");
         var luke = scn.GetLSCard("luke");
@@ -104,5 +94,16 @@ public class Card_1106_001_Tests {
         scn.StartGame();
         scn.MoveCardsToLSSideOfTable(denied);
         assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), site, Title.Stunning_Leader));
+    }
+
+    @Test
+    public void AccessDeniedDoesNotProtectPermanentWeaponOrLowAbilityRebels() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("denied"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"), scn.GetLSCard("han"));
+        var querying = scn.game().getModifiersQuerying();
+        assertEquals(0, querying.getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("leia")), scn.epsilon);
+        assertEquals(0, querying.getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("han")), scn.epsilon);
     }
 }

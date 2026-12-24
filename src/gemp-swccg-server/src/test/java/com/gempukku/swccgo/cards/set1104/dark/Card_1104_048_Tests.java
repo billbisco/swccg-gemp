@@ -1,14 +1,6 @@
 package com.gempukku.swccgo.cards.set1104.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -16,9 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1104_048_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -31,8 +22,10 @@ public class Card_1104_048_Tests {
                     put("probe", "1104_43");
                     put("hoth", "3_143");
                     put("ice", "3_148");
+                    put("other", "3_90");
+                    put("system", "1_289");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -114,5 +107,43 @@ public class Card_1104_048_Tests {
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfDSReserveDeck(probe);
         assertFalse(scn.DSCardActionAvailable(stalker, "Deploy [Virtual] Probe Droid from Reserve Deck"));
+    }
+
+    @Test
+    public void StalkerDoesNotDeployProbeDroidWithoutVirtualIcon() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("hoth"));
+        scn.MoveLocationToTable(scn.GetDSCard("ice"));
+        scn.MoveCardsToLocation(scn.GetDSCard("hoth"), scn.GetDSCard("stalker"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.EnsureDSForcePile(5);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("probe"), scn.GetDSCard("other"));
+        scn.DSUseCardAction(scn.GetDSCard("stalker"), "Probe Droid");
+        scn.PassAllResponses();
+        assertEquals(1, scn.DSGetSelectableCount());
+        scn.DSChooseCard(scn.GetDSCard("probe"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("ice"), scn.GetDSCard("probe"));
+    }
+
+    @Test
+    public void StalkerPermanentPilotProvidesAbilityTwo() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveCardsToLocation(scn.GetDSCard("system"), scn.GetDSCard("stalker"));
+        assertEquals(8, scn.GetPower(scn.GetDSCard("stalker")));
+        assertEquals(2, scn.GetDSAbilityAtLocation(scn.GetDSCard("system")));
+    }
+
+    @Test
+    public void StalkerHoldsSixPilotsEightPassengersTwoVehiclesAndFourTies() {
+        var scn = GetScenario();
+        var card = scn.GetDSCard("stalker").getBlueprint();
+        assertEquals(6, card.getPilotCapacity());
+        assertEquals(8, card.getPassengerCapacity());
+        assertEquals(2, card.getVehicleCapacity());
+        assertEquals(4, card.getStarfighterOrTIECapacity());
     }
 }

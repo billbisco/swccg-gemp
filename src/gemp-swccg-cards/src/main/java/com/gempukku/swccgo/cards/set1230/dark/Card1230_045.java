@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_045 extends AbstractUsedOrLostInterrupt {
     public Card1230_045() {
-        super(Side.DARK, 4, Title.Imperial_Tyranny, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_045(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, Title.Imperial_Tyranny, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Empire considers alien species to be inferior.");
         setGameText("USED: [download] Empire's New Order. OR If Vader just won a battle at same site as an alien, place that alien out of play. LOST: If a battle was just initiated where you have a character weapon card, place the top card of your Lost Pile on top of Reserve Deck.");
@@ -71,7 +76,7 @@ public class Card1230_045 extends AbstractUsedOrLostInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         if (TriggerConditions.wonBattleAt(game, effectResult, playerId, Filters.and(Filters.site, Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self))))
                 && GameConditions.canSpot(game, self, Filters.and(InterruptPersonaReferences.vader(game, self), Filters.participatingInBattle))) {
-            Filter alienAtSite = Filters.and(Filters.alien, Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self)));
+            Filter alienAtSite = Filters.and(Filters.alien, Filters.at(Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self))));
             if (GameConditions.canTarget(game, self, alienAtSite)) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
                 action.setText("Place alien out of play");

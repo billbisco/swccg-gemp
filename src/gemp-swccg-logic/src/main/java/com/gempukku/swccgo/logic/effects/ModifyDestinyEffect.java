@@ -90,6 +90,7 @@ public class ModifyDestinyEffect extends AbstractSuccessfulEffect {
                     drawDestinyEffect.modifyDestiny(_action.getActionSource().getTitles(), _action.getGameTextActionId(), _modifierAmount, _cumulative);
                 }
 
+                drawDestinyEffect.setDrawnDestinyModifiedBy(playerId);
                 if (_modifierAmount > 0) {
                     gameState.sendMessage(playerId + " adds " + GuiUtils.formatAsString(_modifierAmount)
                             + " to make the " + drawDestinyEffect.getDestinyType().getHumanReadable() + " " + GuiUtils.formatAsString(drawDestinyEffect.getDestinyDrawValue()));
