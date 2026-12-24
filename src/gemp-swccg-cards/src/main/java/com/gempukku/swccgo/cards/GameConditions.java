@@ -5162,7 +5162,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddDestinyDrawsToPower(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().mayAddAnotherDestinyToPower(game.getGameState(), playerId);
+        return !game.getGameState().isBystanderOfBattle(playerId) && game.getModifiersQuerying().mayAddAnotherDestinyToPower(game.getGameState(), playerId);
     }
 
     /**
@@ -5173,7 +5173,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddDestinyDrawsToAttrition(SwccgGame game, String playerId) {
-        return game.getModifiersQuerying().mayAddAnotherDestinyToAttrition(game.getGameState(), playerId);
+        return !game.getGameState().isBystanderOfBattle(playerId) && game.getModifiersQuerying().mayAddAnotherDestinyToAttrition(game.getGameState(), playerId);
     }
 
     /**
@@ -5183,7 +5183,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canAddBattleDestinyDraws(SwccgGame game, PhysicalCard card) {
-        return !game.getModifiersQuerying().mayNotAddBattleDestinyDraws(game.getGameState(), card);
+        return !game.getGameState().isBystanderOfBattle(card.getOwner()) && !game.getModifiersQuerying().mayNotAddBattleDestinyDraws(game.getGameState(), card);
     }
 
     /**

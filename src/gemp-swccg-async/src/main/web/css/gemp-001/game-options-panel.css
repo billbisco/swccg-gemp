@@ -32,7 +32,7 @@
 @media (prefers-reduced-motion: reduce) { .play-options-panel { animation: none; } }
 @media (max-width: 1080px) {
     .play-options-workspace.play-options-active { width: min(620px, calc(100vw - 24px)); display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: auto; border-radius: 8px; }
-    .play-options-active > .play-flow-panel { flex: none; max-height: none; }
+    .play-options-active > .play-flow-panel { flex: none; max-height: none; overflow: visible; } /* the workspace scrolls, so that Create Table stays in sight */
     .play-options-body { overflow: visible; }
     .play-options-panel { overflow: visible; }
 }

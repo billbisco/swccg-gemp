@@ -13,6 +13,8 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   5. what else the original offers: ordering the hand by dragging, a menu of actions that closes with a click elsewhere,
      the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks; with a finger:
      ordering the hand, details by holding, the other side, a face-down stack; background and foil; a large window;
+     whom?: strips glow, the list of the players asked about, with their numbers; the marks explained; the keyboard;
+     a battle with several players on a side, whom to battle and whether to help (made-up events, docs/multiplayer.md);
      the words on cards (Hit, Missing, ...), the end of a big game, being out of it early, a watcher who changes places;
   6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
@@ -422,6 +424,98 @@ def words_and_ends(p, report):
                 report(f"no errors: {where}", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+def whom_help_keys(p, report):
+    start = '<ge type="P" allParticipantIds="you,me,her,him" participantId="me" teams="0,1,0,1" sides="DARK,LIGHT,DARK,LIGHT"/>'
+    put = '<ge type="PCIP" blueprintId="%s" cardId="%s" participantId="me" zoneOwnerId="me" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+    stats = '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="{h}" RESERVE_DECK="{20 + h}" forceGeneration="5"/>' for n, h in (("you", 3), ("me", 4), ("her", 5), ("him", 6))) + "<darkPowerAtLocations/><lightPowerAtLocations/></ge>"
+    piles = "".join(f'<ge type="PCIP" blueprintId="-1_1" cardId="{90 + i}" participantId="{n}" zoneOwnerId="{n}" zone="TOP_OF_RESERVE_DECK" horizontal="false" phase="Deploy"/>' for i, n in enumerate(("you", "me", "her", "him")))
+    who = '<ge type="D" id="4" participantId="me" decisionType="MULTIPLE_CHOICE" text="&lt;div class=\'cardHint\' value=\'4_141\'&gt;Fear&lt;/div&gt; \u2013 Make opponent lose Force \u2013 whom?"><parameter name="results" value="you"/><parameter name="results" value="her"/><parameter name="defaultIndex" value="-1"/></ge>'
+    for size in ((1280, 860), (1920, 1080), (390, 844)):
+        with Page(p, '<gameReplay>' + start + '</gameReplay>', size, "new") as t:
+            page = t.page
+            page.evaluate("ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            t.feed(start + piles + "".join(put % c for c in (("1_3", "1", "HAND"), ("1_4", "2", "HAND"), ("1_5", "3", "SIDE_OF_TABLE"))) + stats)
+            for choose in (".nt-answer >> nth=1", ".nt-seat[data-pick='2']"):
+                page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+                t.feed(who)
+                asks = page.evaluate("""() => { const inside = (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
+                    return [document.querySelector('.nt-what').textContent, [...document.querySelectorAll('.nt-answer')].map((e) => e.textContent.replace(/\\s+/g, ' ')), [...document.querySelectorAll('.nt-seat[data-pick]')].map((e) => e.dataset.pick).join(), inside(document.querySelector('.nt-whom'))]; }""")
+                page.locator(choose).click(position={"x": 12, "y": 12})
+                page.wait_for_timeout(200)
+                good = asks[0] == "Fear \u2013 Make opponent lose Force \u2013 whom?" and len(asks[1]) == 2 and "23 Life3 Hand23 Reserve" in asks[1][0] and asks[2] == "0,2" and asks[3]
+                report(f"whom? {size[0]}, {choose[:8]}", good and page.evaluate("ANSWERS.join()") == "1" and page.locator(".nt-whom").count() == 0, str(asks))
+            page.locator("[data-tool=menu]").click()
+            page.wait_for_timeout(150)
+            page.locator("[data-tool=help]").click()
+            page.wait_for_timeout(150)
+            report(f"the marks explained on one screen: {size[0]}", page.evaluate("(() => { const h = document.querySelector('.nt-help'), r = h.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && h.scrollHeight <= h.clientHeight; })()"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(150)
+            report("Esc closes it", page.locator(".nt-menu").count() == 0)
+            if size[0] == 1280:
+                focus = "document.querySelector(\"#newTable [data-card='1']\").focus({focusVisible: true})"
+                page.evaluate(focus)
+                page.keyboard.press("Shift+ArrowRight")
+                page.wait_for_timeout(200)
+                report("the keyboard moves a card", page.evaluate("[...document.querySelectorAll('.nt-hand [data-card]')].map((e) => e.dataset.card).join()") == "2,1" and page.evaluate("document.activeElement.dataset.card") == "1")
+                page.keyboard.press("Shift+Enter")
+                page.wait_for_timeout(300)
+                report("and shows its details", page.locator(".ui-dialog:visible").count() == 1)
+            report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
+def battles_of_several(p, report):
+    """Events by docs/multiplayer.md, "Battles with several players"."""
+    ids = [f"p{i}" for i in range(1, 9)]
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Battle"%s/>'
+    board = f'<ge type="P" allParticipantIds="{",".join(ids)}" participantId="p1" teams="0,1,2,3,4,5,6,7" sides="{",".join(["DARK", "LIGHT"] * 4)}"/>' + put % (290, "500", "p1", "p1", "LOCATIONS", "true", ' systemName="Tatooine"') \
+        + "".join(put % (3 + 2 * i + j, f"{i}{j}", n, n, "AT_LOCATION", "false", "") for i, n in enumerate(ids, 1) for j in (1, 2))
+    power = lambda each: "".join(f'<powerAtLocations name="{n}" locationIndex0="{each * i}"/>' for i, n in enumerate(ids, 1))
+    stats = lambda more="", inside="": '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="4" RESERVE_DECK="20" forceGeneration="5"{inside}/>' for n in ids) + "<darkPowerAtLocations/><lightPowerAtLocations/>" + power(2) + more + "</ge>"
+    side = lambda name, players, total, more="": f'<battleSide side="{name}" players="{players}" power="{total}" numBattleDestiny="1" {more}/>'
+    battle = '<ge type="SB" participantId="p1" locationIndex="0" otherCardIds="' + ",".join(f"{i}{j}" for i in range(1, 9) if i != 7 for j in (1, 2)) + '"/>' \
+        + stats(side("attackers", "p1,p3,p5", 18, 'joined="p5" go="true" turn="p5" acted="p1" passed="p3"') + side("defenders", "p2,p4,p6,p8", 40, 'joined="p8"'), ' battlePower="6" battleDamageRemaining="3" battleAttritionRemaining="2"')
+    parameters = lambda **all: "".join(f'<parameter name="{name}" value="{v}"/>' for name, values in all.items() for v in (values if isinstance(values, list) else [values]))
+    options = ["p2", "p3", "p2,p3", ""]
+    whom = '<ge type="D" id="%d" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Battle at Cantina: whom?">' + parameters(results=[o.replace(",", " and ") or "Cancel" for o in options], choose="battle", locationIndex="0", players=options, defaultIndex="-1") + "</ge>"
+    join = '<ge type="D" id="7" participantId="p1" decisionType="MULTIPLE_CHOICE" text="p2 attacks p3 at Cantina: join?">' + parameters(results=["Stay out", "Help p2", "Help p3"], choose="join", asButtons="true", locationIndex="0", attackers="p2", defenders="p3", side=["", "attackers", "defenders"]) + "</ge>"
+    for size in ((1280, 860), (1920, 1080), (390, 844)):
+        with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
+            page = t.page
+            page.evaluate("ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            t.feed(board + stats())
+            t.feed(whom % 5)
+            closed = page.evaluate("document.querySelector('.nt-decide button').disabled && !document.querySelector('.nt-toggle[aria-pressed=true]')")
+            page.locator(".nt-player[data-enemy='1'] .nt-chip").click()
+            page.locator(".nt-toggle[data-enemy='2']").click()
+            page.wait_for_timeout(150)
+            sums = page.evaluate("[...document.querySelectorAll('.nt-sumline .nt-sums b')].map((e) => e.textContent).join()")
+            page.locator(".nt-decide button").first.click()
+            page.wait_for_timeout(200)
+            report(f"whom to battle, two of them: {size[0]}", closed and sums == "2,10" and page.evaluate("ANSWERS.join()") == "2", str([closed, sums, page.evaluate("ANSWERS")]))
+            page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+            t.feed(whom % 6)
+            empty = page.evaluate("!document.querySelector('.nt-toggle[aria-pressed=true]')")
+            page.locator(".nt-decide button").nth(1).click()
+            page.wait_for_timeout(200)
+            report(f"a new question starts with nobody; Cancel: {size[0]}", empty and page.evaluate("ANSWERS.join()") == "3")
+            page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+            t.feed(join)
+            sums = page.evaluate("[...document.querySelectorAll('.nt-answer .nt-sums b')].map((e) => e.textContent).join()")
+            page.locator(".nt-answer").nth(1).click()
+            page.wait_for_timeout(200)
+            report(f"whether to help: {size[0]}", sums == "4,6,6,6,4,8" and page.evaluate("ANSWERS.join()") == "1", sums)
+            page.evaluate("ui.cleanupDecision()")
+            t.feed(battle)
+            page.wait_for_timeout(400)
+            seen = page.evaluate("""() => { const body = document.querySelector('.nt-fbody'), r = body.getBoundingClientRect();
+                return [[...body.querySelectorAll('.nt-fside')].map((s) => [...s.querySelectorAll('.nt-party')].map((e) => e.querySelector('.nt-num').textContent + [...e.querySelectorAll('em')].map((m) => m.textContent[0]).join('') + e.querySelectorAll('[data-card]').length).join()),
+                    [...body.querySelectorAll('.nt-fmain b')].map((e) => e.textContent).join(), document.querySelector('.nt-whosego').textContent, document.querySelectorAll('.nt-frest [data-card]').length,
+                    [...body.querySelectorAll('.nt-party, .nt-fhead')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }), document.querySelector('.nt-share-left').textContent]; }""")
+            report(f"three against four, everybody whole on the panel: {size[0]}", seen == [["22,42,62,8H2", "1A2,3P2,5HN2"], "40,18", "p5's move", 2, True, "Left: 3 damage, 2 attrition"], str(seen))
+            report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
 def main(files):
     failed = 0
 
@@ -470,6 +564,8 @@ def main(files):
         original_offers(p, report)
         fingers_and_sizes(p, report)
         words_and_ends(p, report)
+        whom_help_keys(p, report)
+        battles_of_several(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

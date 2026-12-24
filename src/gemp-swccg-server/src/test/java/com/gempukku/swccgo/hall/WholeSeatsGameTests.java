@@ -79,7 +79,17 @@ public class WholeSeatsGameTests extends SeatsHallGame {
         _people.get("Bill").lookAtThePage();
         assertTrue("Bill still sees the game", _people.get("Bill").events > seen);
         assertEquals("Bill is asked nothing", answered, _people.get("Bill").answers);
-        //test2: conceding twice changes nothing
+        //test2: back in the hall, Bill is offered to watch and the page does not open the game again; Leia's page does
+        List<String> toOpen = new ArrayList<>();
+        Map<String, String> row = row(_people.get("Bill").player, toOpen);
+        if (!_game.isFinished()) {
+            assertEquals("[]", toOpen.toString());
+            assertEquals("false", row.get("playing"));
+            assertEquals("true", row.get("watchable"));
+            assertEquals("true", row(_people.get("Leia").player, toOpen).get("playing"));
+            assertEquals(List.of(_gameId), toOpen);
+        }
+        //test3: conceding twice changes nothing
         concede("Bill");
         playToTheEnd("ffa3, one person conceded");
         assertNotEquals("Bill", _game.getWinnerNames());
