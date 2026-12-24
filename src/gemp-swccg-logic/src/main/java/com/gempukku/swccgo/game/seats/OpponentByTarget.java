@@ -4,6 +4,8 @@ import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.AbstractAction;
+import com.gempukku.swccgo.logic.actions.AbstractFireWeaponAction;
+import com.gempukku.swccgo.logic.actions.PlayEpicEventAction;
 import com.gempukku.swccgo.logic.decisions.CardsSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -111,9 +113,29 @@ final class OpponentByTarget {
             _byOpponent.keySet().retainAll(Collections.singleton(owner));
         else
             _byOpponent.entrySet().removeIf(against -> !selectable(against.getKey(), nextChoice(against.getValue())).contains(card));
+        if (_byOpponent.size() == 1 || hasStateOfItsOwn()) {
+            // The action itself takes the step when it gets there: what follows the choice can change the game
+            for (Action action : _byOpponent.values())
+                nextChoice(action).rememberChoice(Collections.singleton(card));
+            // A shot at a card that is no opponent's is not about any of them
+            if (_byOpponent.size() == 1 || any() instanceof AbstractFireWeaponAction)
+                _againstOpponent.accept(_byOpponent.keySet().iterator().next());
+            else
+                noTargetTells();
+            return;
+        }
         for (Map.Entry<String, Action> against : new LinkedHashMap<>(_byOpponent).entrySet())
             choose(against.getKey(), against.getValue(), Collections.singleton(card));
         nextStep();
+    }
+
+    /** Firing a weapon and an Epic Event keep a state of their own from their start on, so no step can be taken before it. */
+    private boolean hasStateOfItsOwn() {
+        return any() instanceof AbstractFireWeaponAction || any() instanceof PlayEpicEventAction;
+    }
+
+    private Action any() {
+        return _byOpponent.values().iterator().next();
     }
 
     /** The action starts and ends at once, as when its player cancels while it is played. */
