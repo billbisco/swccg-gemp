@@ -564,9 +564,9 @@ class TableView {
 
     /** "How big games work", the same words as in the hall, after the rules this table has chosen. */
     bigGames() {
-        const list = (title, lines) => lines.length ? "<h3>" + title + "</h3><ul>" + lines.map((line) => "<li>" + TableView.esc(line) + "</li>").join("") + "</ul>" : "";
+        const list = (title, lines) => lines.length ? (title ? "<h3>" + title + "</h3>" : "") + "<ul>" + lines.map((line) => "<li>" + TableView.esc(line) + "</li>").join("") + "</ul>" : "";
         return "<div class='nt-menu nt-help' role='dialog' aria-label='How big games work'><div class='nt-menuhead'><h2>How big games work</h2><button type='button' data-tool='big'>Back</button></div>"
-            + list("Rules of this table", this.model.tableRules) + list(this.model.tableRules.length ? "In general, unless the table has other rules" : "In general", BigGames.HOW) + "</div>";
+            + list("Rules of this table", this.model.changedRules) + (this.model.tableRules.length ? "<details class='nt-allrules'><summary>Show all rules of this table</summary>" + list("", this.model.tableRules) + "</details>" : "") + list(this.model.tableRules.length ? "In general, unless the table has other rules" : "In general", BigGames.HOW) + "</div>";
     }
 
     menu() {

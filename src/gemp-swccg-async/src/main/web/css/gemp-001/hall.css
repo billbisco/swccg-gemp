@@ -2410,6 +2410,8 @@ td.gemp-table-empty {
 .players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
 .players-help summary { cursor: pointer; padding: 6px 0; color: #ffd76a; }
 .players-help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
+.players-rule-group { margin: 0 0 10px; padding: 4px 10px 6px; border: 1px solid #666; border-radius: 4px; min-width: 0; }
+.players-rule-group legend { padding: 0 6px; font-weight: bold; }
 .players-help .play-form-row { margin-bottom: 8px; }
 .invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }

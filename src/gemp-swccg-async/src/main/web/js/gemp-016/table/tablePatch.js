@@ -72,7 +72,8 @@ const TablePatch = {
             return;
         }
         Array.from(node.attributes).forEach((a) => { if (element.getAttribute(a.name) !== a.value) element.setAttribute(a.name, a.value); });
-        Array.from(element.attributes).forEach((a) => { if (!node.hasAttribute(a.name)) element.removeAttribute(a.name); });
+        // what somebody opened stays open
+        Array.from(element.attributes).forEach((a) => { if (!node.hasAttribute(a.name) && !(a.name === "open" && element.nodeName === "DETAILS")) element.removeAttribute(a.name); });
         if (!node.hasAttribute("data-keep"))
             TablePatch.children(element, node, keyed);
     }

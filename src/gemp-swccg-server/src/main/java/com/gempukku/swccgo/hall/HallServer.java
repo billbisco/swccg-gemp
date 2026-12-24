@@ -1973,12 +1973,12 @@ public class HallServer extends AbstractServer {
 
     /**
      * What the hall page is told about the seats of a waiting table for more than two players, as this viewer sees them:
-     * <pre>{"mode","label","teams","total","taken","host","youAreHost","yourSeat","removedBy","noDuplicates","canStart",
+     * <pre>{"mode","label","teams","total","taken","host","youAreHost","yourSeat","removedBy","noDuplicates","rules","canStart",
      *  "seats":[{"seat","team","state":"open|person|bot","needs","usual","name","deckSide","skill","deck"}]}</pre>
      * Seats and teams count from 1; {@code team} is 0 where every player is alone. A deck's name is only told to its
-     * player, and a bot's to the host.
+     * player, and a bot's to the host. {@code rules}: {@link GameOptions#getTableRules}.
      */
-    private String seatsJson(TableSeats seats, String viewer) {
+    private String seatsJson(TableSeats seats, String viewer, String rules) {
         SeatPlan.Mode mode = seats.getMode();
         Map<String, Object> root = new LinkedHashMap<String, Object>();
         root.put("mode", mode.getId());
@@ -1992,6 +1992,7 @@ public class HallServer extends AbstractServer {
         if (seats.getRemovedBy(viewer) != null)
             root.put("removedBy", seats.getRemovedBy(viewer));
         root.put("noDuplicates", seats.isNoDuplicates());
+        root.put("rules", rules);
         root.put("canStart", seats.isHost(viewer) && seats.isFull());
         List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         for (int i = 0; i < seats.size(); i++) {
@@ -2256,7 +2257,8 @@ public class HallServer extends AbstractServer {
                         table.isInviteOnly(), table.isInvitee(player.getName())
                                 && (table.getSeats() == null || !table.hasPlayer(player.getName())));
                 if (table.getSeats() != null)
-                    visitor.visitTableSeats(tableInformation.getKey(), seatsJson(table.getSeats(), player.getName()));
+                    visitor.visitTableSeats(tableInformation.getKey(), seatsJson(table.getSeats(), player.getName(),
+                            GameOptions.getTableRules(table.getGameSetup(), optionFormat(_formatLibrary, table.getSwccgoFormat()))));
             }
 
             // Then non-finished
@@ -2893,6 +2895,11 @@ public class HallServer extends AbstractServer {
             seats.setPaymentOrder("fixed".equals(payments) ? SidePayments.Order.FIXED
                     : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.DEFAULT);
             seats.setTrueOutOfPlay("everyone".equals(gameSetup.get(GameOptions.TRUE_OUT_OF_PLAY, optionFormat)));
+            seats.setInsertCardFromEachPlayer("eachPlayer".equals(gameSetup.get(GameOptions.INSERT_CARDS, optionFormat)));
+            String podraces = gameSetup.get(GameOptions.PODRACES, optionFormat);
+            seats.setPodraces("unlimited".equals(podraces) ? SeatsInPlay.Podraces.UNLIMITED
+                    : "perPlayer".equals(podraces) ? SeatsInPlay.Podraces.ONE_PER_PLAYER : SeatsInPlay.Podraces.ONE_PER_GAME);
+            seats.setEverybodyElseLosesPodrace("everybody".equals(gameSetup.get(GameOptions.PODRACE_LOSERS, optionFormat)));
             seats.setPartnersMayJoinAttack("true".equals(gameSetup.get(GameOptions.PARTNERS_JOIN_ATTACK, optionFormat)));
         }
         gameState.setOperativeRuleEnabled(gameSetup == null

@@ -84,6 +84,13 @@ public class PlayersOptionTests {
         assertEquals("Players: 3 against 3", GameSetup.of(OPEN, Map.of("players", "3v3", "teamForceDrains", "once"), Scope.CASUAL).chipsText());
         //test3: teammates join attacks only in teams; who pays first is for every table with more than two players
         assertTrue(refusal(Map.of("players", "ffa4", "partnersJoinAttack", "true"), Scope.CASUAL).contains("only for games with teams"));
+        for (String id : List.of("podraces:unlimited", "podraceLosers:everybody", "insertCards:eachPlayer"))
+            assertTrue(refusal(Map.of(id.split(":")[0], id.split(":")[1]), Scope.CASUAL).contains("only for more than two players"));
+        //test4: what the seats window lists: every rule that counts with these seats, the usual ones too
+        assertEquals("battlePayments:mostPaid,trueOutOfPlay:owner,insertCards:one,podraces:unlimited,podraceLosers:one",
+                GameOptions.getTableRules(GameSetup.of(OPEN, Map.of("players", "ffa3", "podraces", "unlimited"), Scope.CASUAL), OPEN));
+        assertTrue(GameOptions.getTableRules(GameSetup.of(OPEN, Map.of("players", "2v2"), Scope.CASUAL), OPEN).startsWith("teamNoDuplicates:false,teamForceDrains:once,"));
+        assertEquals("", GameOptions.getTableRules(GameSetup.defaults("open"), OPEN));
         assertTrue(refusal(Map.of("trueOutOfPlay", "everyone"), Scope.CASUAL).contains("only for more than two players"));
         assertEquals("Players: 3, every player alone · Players: true out of play",
                 GameSetup.of(OPEN, Map.of("players", "ffa3", "trueOutOfPlay", "everyone", "battlePayments", "mostPaid"), Scope.CASUAL).chipsText());
