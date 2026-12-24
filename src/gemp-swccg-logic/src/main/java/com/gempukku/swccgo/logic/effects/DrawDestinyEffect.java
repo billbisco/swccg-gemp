@@ -79,6 +79,8 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     private boolean _reset;
     private boolean _canceled;
     private boolean _redrawn;
+    private String _canceledByPlayer;
+    private String _lastModifiedByPlayer;
     private boolean _skipped;
     private boolean _choseY;
     private boolean _costToDrawFailed;
@@ -293,6 +295,47 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Sets the current destiny draw as canceled by the player, and specifies if redrawn.
+     * @param playerId the player canceling the destiny
+     * @param redrawn true if canceled and redrawn, otherwise just canceled
+     */
+    public void cancelDestiny(String playerId, boolean redrawn) {
+        cancelDestiny(redrawn);
+        _canceledByPlayer = playerId;
+    }
+
+    /**
+     * Gets the player that canceled the current destiny draw.
+     * @return the player, or null
+     */
+    public String getCanceledByPlayer() {
+        return _canceledByPlayer;
+    }
+
+    /**
+     * Remembers which player last modified the current destiny draw after it was drawn.
+     * @param playerId the player
+     */
+    public void setLastModifiedByPlayer(String playerId) {
+        _lastModifiedByPlayer = playerId;
+    }
+
+    /**
+     * Gets the player that last modified the current destiny draw after it was drawn (e.g. by an Interrupt).
+     * @return the player, or null
+     */
+    public String getLastModifiedByPlayer() {
+        return _lastModifiedByPlayer;
+    }
+
+    /**
+     * Gets the number of destiny drawn so far by this effect (a draw that is canceled and redrawn is not counted again).
+     */
+    public int getNumDrawnSoFar() {
+        return _numDrawnSoFar;
+    }
+
+    /**
      * Determines if the current destiny draw is canceled.
      * @return true if canceled, otherwise false
      */
@@ -371,6 +414,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     public void resetDestiny(float resetValue) {
         _reset = true;
         _canceled = false;
+        _redrawn = false;
         _drawnDestinyValue = resetValue;
         _drawnDestinyValueModification = 0;
         _modifierSourceTitleMap.clear();
@@ -1081,6 +1125,8 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             _reset = false;
                             _canceled = false;
                             _redrawn = false;
+                            _canceledByPlayer = null;
+                            _lastModifiedByPlayer = null;
                             _skipped = false;
                             _choseY = false;
                             _costToDrawFailed = false;

@@ -134,8 +134,6 @@ public class Card_1104_040_Tests {
         assertTrue(scn.DSCardPlayAvailable(garrison, "Take an AT-AT"));
         scn.DSPlayCard(garrison, "Take an AT-AT");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose Force to lose"))
-            scn.DSChooseCard(scn.GetTopOfDSForcePile());
         scn.PassAllResponses();
         scn.DSChooseCard(walker);
         scn.PassAllResponses();
@@ -170,7 +168,8 @@ public class Card_1104_040_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (int step = 0; step < 12; step++) {
-                if (scn.DSDecisionAvailable("On which side")) {
+                boolean placing = scn.DSDecisionAvailable("On which side");
+                if (placing) {
                     scn.DSChoose("Left");
                     continue;
                 }
@@ -314,8 +313,7 @@ public class Card_1104_040_Tests {
             scn.SkipToLSTurn(Phase.DEPLOY);
             scn.EnsureLSForcePile(8);
             scn.LSDeployCard(revolution);
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()))
-                scn.LSChooseCard(scn.GetLSStartingLocation());
+            scn.LSChooseCard(scn.GetLSStartingLocation());
             scn.PassAllResponses();
             assertTrue(scn.GetLSLostPile().contains(revolution));
             assertEquals(back, scn.GetDSCard("objective").isFlipped());
@@ -488,10 +486,7 @@ public class Card_1104_040_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(ridge);
         scn.DSUseCardAction(objective, text);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(ridge))
-            scn.DSChooseCard(ridge);
-        if (scn.DSDecisionAvailable("On which side"))
-            scn.DSChoose("Left");
+        scn.DSChooseCard(ridge);
         scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, ridge.getZone());
         scn.LSPass();

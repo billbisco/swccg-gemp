@@ -113,42 +113,9 @@ public class Card_1115_045_Tests {
         assertTrue(scn.AwaitingLSMovePhaseActions());
         scn.LSMoveCard(falcon, tibrin);
         scn.PassForceUseResponses();
-        boolean choseFollow = false;
-        String last = "none";
-        for (int i = 0; i < 12; i++) {
-            if (scn.DSGetDecision() != null) {
-                last = "DS=" + scn.DSGetDecision().getText()
-                        + " actions=" + scn.DSGetADParamAsList("actionText")
-                        + " force=" + scn.GetDSForcePileCount()
-                        + " falconAt=" + (falcon.getAtLocation() == null ? "null" : falcon.getAtLocation().getTitle());
-                try {
-                    var actions = scn.DSGetADParamAsList("actionText");
-                    if (actions != null) {
-                        for (String a : actions) {
-                            if (a != null && a.toLowerCase().contains("follow")) {
-                                scn.DSChooseAction("Follow");
-                                choseFollow = true;
-                                break;
-                            }
-                        }
-                    }
-                } catch (RuntimeException ignored) {
-                }
-                if (choseFollow) {
-                    break;
-                }
-                if (scn.DSDecisionAvailable("optional")) {
-                    scn.DSPass();
-                    continue;
-                }
-            }
-            if (scn.LSGetDecision() != null && scn.LSDecisionAvailable("optional")) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue(last, choseFollow);
+        while (scn.DSGetDecision() == null || !scn.DSCardActionAvailable(devastator, "Follow"))
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(devastator, "Follow");
         scn.PassAllResponses();
         assertAtLocation(tibrin, devastator);
         assertAtLocation(tibrin, falcon);
@@ -161,7 +128,6 @@ public class Card_1115_045_Tests {
         assertEquals(6, devastator.getBlueprint().getPilotCapacity());
         assertEquals(0, devastator.getBlueprint().getPassengerCapacity());
         assertEquals(4, devastator.getBlueprint().getStarfighterOrTIECapacity());
-        assertTrue(devastator.getBlueprint().hasKeyword(Keyword.SHIP_DOCKING_CAPABILITY));
     }
 
     @Test

@@ -160,8 +160,6 @@ public class Card_1104_008_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(survival, golan, trooper);
         scn.LSUseCardAction(rieekan, "Deploy card from Reserve Deck");
         chooseFromSearch(scn, survival);
-        if (scn.LSHasCardChoiceAvailable(rieekan))
-            scn.LSChooseCard(rieekan);
         scn.PassAllResponses();
         assertEquals(rieekan, survival.getAttachedTo());
         scn.DSPass();
