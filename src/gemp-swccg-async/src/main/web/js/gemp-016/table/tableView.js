@@ -411,7 +411,7 @@ class TableView {
         const seats = this.seats(model);
         const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks'>" + systems + "</div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
-            + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand' aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
+            + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
@@ -423,6 +423,7 @@ class TableView {
             this.planFor = null;
         }
         this.fitQuestion();
+        this.fitHand();
         this.fitFight();
         this.fit(items);
     }
@@ -434,6 +435,19 @@ class TableView {
             return;
         const height = this.phone() && box && box[0] ? box[0].offsetHeight : 0;
         document.body.style.setProperty("--nt-ask", height + "px");
+    }
+
+    /** The hand never scrolls: see TableLayout.hand. */
+    fitHand() {
+        const hand = $(".nt-hand", this.board)[0], cards = hand ? hand.querySelectorAll(".nt-handcard").length : 0;
+        if (!cards || hand.offsetParent === null)
+            return;
+        const extra = hand.querySelector(".nt-extra"), lines = this.phone(), edge = lines ? 20 : 8;
+        const label = extra ? (lines ? 0 : 84) : 0; // "Also possible" and its line
+        const height = lines ? Math.floor(window.innerHeight * .62) - edge - (extra ? 40 : 0) : hand.clientHeight - edge;
+        const plan = TableLayout.hand(cards, hand.clientWidth - edge - label, height, lines);
+        hand.style.setProperty("--nt-hand-w", plan.w + "px");
+        hand.style.setProperty("--nt-hand-gap", plan.gap + "px");
     }
 
     /** The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. */
