@@ -35,7 +35,7 @@ public class Card209_026 extends AbstractSite {
         setLocationLightSideGameText("Your docking bay transit to or from here requires +1 Force (+4 Force if Shield Gate on table).");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);
-        addIcons(Icon.PLANET, Icon.EXTERIOR_SITE, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_9);
+        addIcons(Icon.ENDOR, Icon.PLANET, Icon.EXTERIOR_SITE, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_9);
         addKeywords(Keyword.DOCKING_BAY);
     }
 
