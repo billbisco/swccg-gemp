@@ -194,14 +194,18 @@ The expected sums of power on the page come from `powerAtLocations`, so they are
 Do this in this order. Nothing here changes games for two players.
 
 1. **The tables first.** Run `src/db-scripts/update_add_big_games.sql` on Play's database. It makes `big_game` and `big_game_player`, touches nothing else and may run twice. Without them big games work, but none is kept in the history, and games played before the script has run are not added later. The table `game_save` (`update_add_game_save.sql`) must be there too: it lets a game go on after a restart, and Play now already uses it. On Play the database `gemp-swccg` is in the container `swccg_wiki_db`, not in the stopped `gemp_swccg_db_1`; on Test it is `gemp_swccg_db_2`, where the tables exist since 24 December 2026.
-2. **Switch on.** Set `MULTIPLAYER_ENABLED=true` in the `.env` of the server's `src` folder and make the container anew (`docker compose up -d --force-recreate build`): a plain restart of the container keeps the old values, and the server reads the setting once, at its start. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
+2. **Switch on.** Done on 24 December 2026: `MULTIPLAYER_ENABLED=true` and `MULTIPLAYER_MAX_SEATS=24` stand in the `.env` of Play's `src` folder. The server reads them once, at its start, and a plain restart keeps the old values: the container has to be made anew. **Always with all of Play's compose files**; with `docker-compose.yml` alone Play would lose its database, its heap size and the sign-in:
+   ```
+   cd /opt/gemp-swccg/src && docker compose -p gemp_swccg_1 -f docker-compose.yml -f /root/playnow-play/override.yml -f /root/playnow-play/db-override.yml -f /root/playnow-play/ports-override.yml -f /root/playnow-play/swccg-login-override.yml up -d --no-deps --no-build --force-recreate build
+   ```
+   Do it when nobody plays, hold `/root/.vps-deploy.lock`, and copy `/root/.m2` out of the old container and into the new one, or the next deploy loads all of Maven's files again. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
 3. **Look.** The Play form offers "Players". Open a table for 3 with two bots, play a turn, concede. The end shows the order of finish, and My Game History lists the game with a replay that opens.
 
 | Setting | Test | Play |
 |---|---|---|
 | `TEST_ACCOUNTS_ENABLED` | `true`; this alone switches big games on | never set |
-| `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
-| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
+| `MULTIPLAYER_ENABLED` | not needed | `true` since 24 December 2026 (Bill) |
+| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 |
 
 **How many at once: three games for 8, that is `MULTIPLAYER_MAX_SEATS=24`, the default.** Neither memory nor processor stands in the way. Look at the "Pace of game" lines of the first evenings; if they are calm, raise it in small steps (32, then 48) and look at the heap each time: more than three games at once were never measured, and Play's heap is 2 GB. The setting counts the seats of all big games in memory, finished ones too for 5 minutes. When it is full, the next table stays open and its host is told.
 
