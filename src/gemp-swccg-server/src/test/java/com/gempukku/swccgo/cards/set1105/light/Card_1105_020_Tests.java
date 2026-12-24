@@ -143,6 +143,7 @@ public class Card_1105_020_Tests {
     protected VirtualTableScenario GetFullScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("luke", "1_19");
                     put("shoo", "1105_20");
                 }},
                 new HashMap<>() {{
@@ -215,13 +216,28 @@ public class Card_1105_020_Tests {
 
         scn.StartGame();
         scn.MoveLocationToTable(iceplains);
-        scn.MoveCardsToLocation(iceplains, wampa);
         scn.MoveCardsToLSHand(shoo);
         scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(iceplains, scn.GetLSCard("luke"), wampa);
         assertFalse(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
 
         scn.SkipToPhase(Phase.MOVE);
         assertTrue(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
+    }
+
+    @Test
+    public void ShooShooVMayNotInitiateAttackWhereYouHaveNoPresence() {
+        var scn = GetFullScenario();
+        var shoo = scn.GetLSCard("shoo");
+        var wampa = scn.GetDSCard("wampa");
+        var iceplains = scn.GetDSCard("iceplains");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(iceplains);
+        scn.MoveCardsToLocation(iceplains, wampa);
+        scn.MoveCardsToLSHand(shoo);
+        scn.SkipToLSTurn(Phase.MOVE);
+        assertFalse(scn.LSCardActionAvailable(shoo, "Initiate an attack against a creature"));
     }
 
 
