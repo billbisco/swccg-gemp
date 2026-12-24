@@ -22,8 +22,6 @@ import java.util.Random;
 public final class BattleSides implements Snapshotable<BattleSides> {
     /** The most battle destinies a side draws; there is no limit. */
     public static final int MOST_BATTLE_DESTINY = Integer.MAX_VALUE;
-    /** Whether the player who paid last for damage or attrition is asked first the next time; otherwise always the first of the order. */
-    public static final boolean LAST_PAYER_IS_ASKED_FIRST = true;
 
     // In the order they came in: the attacker or the first defender chosen, the others, then who joined
     private final List<String> _attackers = new ArrayList<>();
@@ -72,17 +70,20 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         drawOrder(random, false);
     }
 
-    /** @param joinedLast among people, and among bots, those who were in the battle first come before those who joined */
+    /**
+     * @param joinedLast the attacker and the chosen defenders come before those who joined, also a bot before a person who
+     *                   joined it: the rule in free-for-all
+     */
     public void drawOrder(Random random, boolean joinedLast) {
         for (List<String> side : Arrays.asList(_attackersAsked, _defendersAsked)) {
             // A side of one draws nothing, so that such battles use the same random numbers as before
             if (side.size() < 2)
                 continue;
             Collections.shuffle(side, random);
-            // Sorting keeps the drawn order among equals
+            // Sorting keeps the drawn order among equals; the last one counts most
+            side.sort(Comparator.comparing(Player::isBot));
             if (joinedLast)
                 side.sort(Comparator.comparing(this::hasJoined));
-            side.sort(Comparator.comparing(Player::isBot));
         }
     }
 
