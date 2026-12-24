@@ -3953,7 +3953,7 @@ var GempSwccgGameUI = Class.extend({
         this.opponentSideOfLocationGroups.splice(index, 0, newGrp1);
 
         var newGrp2 = new TableCardGroup($("#main"), function (card) {
-            return (card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex && card.owner != that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
+            return ((card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex || card.battlesFromAboard && that.battleLocationIndex == this.locationIndex) && card.owner != that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
         }, false, index, null);
         this.opponentInBattleGroups.splice(index, 0, newGrp2);
 
@@ -3973,7 +3973,7 @@ var GempSwccgGameUI = Class.extend({
         this.playerInDuelOrLightsaberCombatGroups.splice(index, 0, newGrp5);
 
         var newGrp6 = new TableCardGroup($("#main"), function (card) {
-            return (card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex && card.owner == that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
+            return ((card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex || card.battlesFromAboard && that.battleLocationIndex == this.locationIndex) && card.owner == that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
         }, false, index, null);
         this.playerInBattleGroups.splice(index, 0, newGrp6);
 

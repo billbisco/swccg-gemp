@@ -338,8 +338,9 @@ var TableCardGroup = CardGroup.extend({
     */
     getAttachedCardsHeight:function (cardData, columnWidth, totalHeightNotAboveSoFar) {
         var result = 0;
-        for (var i = 0; i < cardData.attachedCards.length; i++) {
-            var attachedCardData = cardData.attachedCards[i].data("card");
+        var attachedCards = cardData.getCardsDrawnWithThis();
+        for (var i = 0; i < attachedCards.length; i++) {
+            var attachedCardData = attachedCards[i].data("card");
             var attachedCardHeight = attachedCardData.getHeightForColumnWidth(columnWidth);
             var attachedCardHeightAbove = Math.min(attachedCardHeight, (columnWidth * this.columnWidthToAttachedHeightAboveRatio));
             result += attachedCardHeightAbove;
@@ -487,8 +488,9 @@ var TableCardGroup = CardGroup.extend({
     * @param {Object} the layout variables
     */
     layoutAttached:function (cardData, columnWidth, layoutVars) {
-        for (var i = 0; i < cardData.attachedCards.length; i++) {
-            var attachedCardData = cardData.attachedCards[i].data("card");
+        var attachedCards = cardData.getCardsDrawnWithThis();
+        for (var i = 0; i < attachedCards.length; i++) {
+            var attachedCardData = attachedCards[i].data("card");
             var attachedCardHeight = attachedCardData.getHeightForColumnWidth(columnWidth);
             var attachedCardWidth = attachedCardData.getWidthForHeight(attachedCardHeight);
 
@@ -496,7 +498,7 @@ var TableCardGroup = CardGroup.extend({
             this.layoutAttached(attachedCardData, columnWidth, layoutVars);
 
             // Layout the card
-            this.layoutCard(cardData.attachedCards[i], this.x + layoutVars.x, this.y + layoutVars.y, attachedCardWidth, attachedCardHeight, layoutVars.index, attachedCardData);
+            this.layoutCard(attachedCards[i], this.x + layoutVars.x, this.y + layoutVars.y, attachedCardWidth, attachedCardHeight, layoutVars.index, attachedCardData);
 
             // Update layout variables
             layoutVars.index++;
