@@ -41,6 +41,7 @@ public class Card200_090 extends AbstractDroid {
     public Card200_090() {
         super(Side.DARK, 3, 1, 1, 2, "DRK-1 (Dark Eye Probe Droid)", Uniqueness.UNIQUE, ExpansionSet.SET_0, Rarity.V);
         setManeuver(3);
+        setLore("Patrol droids utilized by the Sith. Each droid has several multispectral imaging devices and a communications package. Used by Maul to track down Amidala.");
         setGameText("Nabrun Leids may not transport to or from here. During your move phase, may use 2 Force to relocate a Dark Jedi (with any captives they are escorting), your Mara, or an Inquisitor from here to same site as a Dark Jedi or Jedi; place this droid in Used Pile.");
         addIcons(Icon.DEATH_STAR_II, Icon.VIRTUAL_SET_0);
         addModelTypes(ModelType.PROBE, ModelType.RECON);

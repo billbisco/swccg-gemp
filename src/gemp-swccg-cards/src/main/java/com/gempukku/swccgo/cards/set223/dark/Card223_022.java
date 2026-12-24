@@ -28,6 +28,8 @@ import com.gempukku.swccgo.logic.modifiers.CancelsGameTextOnSideOfLocationModifi
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.timing.results.CanceledGameTextResult;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -73,9 +75,20 @@ public class Card223_022 extends AbstractUsedInterrupt {
 
                                         // Perform result(s)
                                         action.appendEffect(
-                                            new AddUntilEndOfTurnModifierEffect(action, 
-                                                new CancelsGameTextOnSideOfLocationModifier(self, finalTarget, opponent), 
-                                            "Game text canceled."));
+                                                new AddUntilEndOfTurnModifierEffect(action,
+                                                        new CancelsGameTextOnSideOfLocationModifier(self, finalTarget, opponent),
+                                                        "Cancels " + opponent + "'s game text on " + GameUtils.getCardLink(finalTarget)));
+                                        // The game text stops working at once, not only when the table next changes
+                                        action.appendEffect(
+                                                new PassthruEffect(action) {
+                                                    @Override
+                                                    protected void doPlayEffect(SwccgGame game) {
+                                                        if (!game.getModifiersQuerying().getCardsMarkingGameTextCanceledForPlayer(game.getGameState(), finalTarget, opponent).isEmpty()) {
+                                                            finalTarget.setLocationGameTextCanceledForPlayer(true, opponent);
+                                                            game.getActionsEnvironment().emitEffectResult(new CanceledGameTextResult(playerId, finalTarget));
+                                                        }
+                                                    }
+                                                });
                                     }
                                 }
                         );
