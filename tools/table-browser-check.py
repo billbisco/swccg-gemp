@@ -184,6 +184,30 @@ def sabacc_of_two(p, report):
                 report(f"sabacc of two among eight, the hand can be chosen: {size[0]}", seen == [2, 6] and not covered and not t.errors, str([seen, covered, t.errors[:2]]))
 
 
+def big_log_and_strips(p, report):
+    """More than two players: a series of activated Force is one line that opens; the cards on a small strip are a count."""
+    ids = [f"p{i}" for i in range(1, 9)]
+    say = lambda who, n, more=" from Force generation": f'<ge type="M" message="{who} activated 1 Force ({n} total Force activated{more})"/>'
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="p2" zoneOwnerId="p2" zone="SIDE_OF_TABLE" locationIndex="0" horizontal="false" phase="Control"/>'
+    log = "".join(say("p2", n) for n in range(1, 10)) + say("p2", 1, "") + say("p3", 1) + say("p3", 2) + '<ge type="M" message="p3 draws a card"/>' + say("p3", 3)
+    for count in (8, 2):
+        with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', (1280, 860), "new") as t:
+            t.page.evaluate("$('.gameMessage').remove()")
+            t.feed(f'<ge type="P" allParticipantIds="{",".join(ids[:count])}" participantId="p1"/>' + "".join(put % (30 + i, 700 + i) for i in range(5)) + log)
+            t.page.wait_for_timeout(300)
+            seen = t.page.evaluate("[$('.gameMessage').map((i, e) => $(e).find('summary').text() || $(e).text()).get(), $('.gameMessage details > div').length, $('.nt-last').attr('title')]")
+            if count == 2:
+                report("the log of a game for two is as before", len(seen[0]) == 14 and seen[1] == 0, str(seen))
+                continue
+            report("activated Force in a big game is one line, with its history", seen[0] == ["p2 activated 9 Force from Force generation", "p2 activated 1 Force (1 total Force activated)", "p3 activated 2 Force from Force generation", "p3 draws a card", "p3 activated 1 Force (3 total Force activated from Force generation)"] and seen[1] == 11 and seen[2] == seen[0][4], str(seen))
+            strip = "[...document.querySelectorAll('.nt-slot .nt-side .nt-unit')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect().bottom <= e.closest('.nt-seat').getBoundingClientRect().bottom + 1)"
+            closed = t.page.evaluate(f"[{strip}.length, $('.nt-sidecount:visible').text()]")
+            t.page.locator(".nt-who[data-seat='1']").click()
+            t.page.wait_for_timeout(200)
+            opened = t.page.evaluate(strip)
+            report("the cards on a small strip: a count, whole when opened", closed == [0, "5 cards"] and opened == [True] * 5, str([closed, opened]))
+
+
 def clicks(p, report):
     three = '<ge type="P" allParticipantIds="you,me,her" participantId="me"/>'
     put = '<ge type="PCIP" blueprintId="1_%d" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
@@ -666,6 +690,7 @@ def main(files):
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
         sabacc_of_two(p, report)
+        big_log_and_strips(p, report)
         clicks(p, report)
         questions(p, report)
         original_offers(p, report)

@@ -2499,6 +2499,34 @@ var GempSwccgGameUI = Class.extend({
         }
     },
 
+    /**
+     * A line of the game's log. With more than two players most lines were "p1 activated 1 Force (9 total Force activated ...)";
+     * such a series is one line, "p1 activated 9 Force", that opens to show each of them.
+     */
+    logMessage: function (message) {
+        var one = this.allPlayerIds != null && this.allPlayerIds.length > 2 ? /^(.+) activated 1 Force \((\d+) total Force activated( from Force generation)?\)$/.exec(message) : null;
+        if (one == null) {
+            this.logSeries = null;
+            this.chatBox.appendMessage(message, "gameMessage");
+            return;
+        }
+        var who = one[1] + "|" + (one[3] || ""), total = Number(one[2]), series = this.logSeries, box = this.chatBox.chatMessagesDiv;
+        var last = box.children(".message").last();
+        if (series == null || series.who !== who || series.total + 1 !== total || series.line !== last[0]) {
+            this.chatBox.appendMessage(message, "gameMessage");
+            var line = box.children(".message").last()[0]; // the one before when this message is muted
+            this.logSeries = line === last[0] ? null : {who: who, total: total, count: 1, first: message, line: line};
+            return;
+        }
+        if (series.count === 1)
+            last.empty().append($("<details></details>").append("<summary></summary>").append($("<div></div>").html(series.first)));
+        series.total = total;
+        series.count += 1;
+        last.children("details").append($("<div></div>").html(message)).children("summary").html(one[1] + " activated " + series.count + " Force" + (one[3] || ""));
+        if (!this.chatBox.lockChat)
+            box.prop({scrollTop: box.prop("scrollHeight")});
+    },
+
     /** More than two players: the rules this table has chosen, as sentences on top of the Options tab. The new table's help has them too. */
     showTableRules: function (sent) {
         if (!sent)
