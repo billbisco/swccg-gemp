@@ -278,12 +278,22 @@ public class SwccgGameMediator {
         }
     }
 
-    /** The id of the question the game waits for from this player; null when there is none or the game is over. */
-    public Integer getOpenQuestion(String playerName) {
-        _readLock.lock();
+    /**
+     * What a page with an open question asks about it.
+     * @param question the id of the question the game waits for from this player; null when there is none or the game is over
+     * @param in whether the player is still in the game
+     * @param mayEndWithoutThem whether somebody else can end the question: another person, or a clock
+     */
+    public record QuestionStatus(Integer question, boolean in, boolean mayEndWithoutThem) {
+    }
+
+    /** The status of this player's question, or null when the game is busy just now: never waits for it. */
+    public QuestionStatus getQuestionStatus(String playerName) {
+        if (!_readLock.tryLock())
+            return null;
         try {
             AwaitingDecision decision = _swccgoGame.isFinished() ? null : _userFeedback.getAwaitingDecision(playerName);
-            return decision == null ? null : decision.getAwaitingDecisionId();
+            return new QuestionStatus(decision == null ? null : decision.getAwaitingDecisionId(), isPlayerStillIn(playerName), _manySeats || !isUntimed());
         } finally {
             _readLock.unlock();
         }

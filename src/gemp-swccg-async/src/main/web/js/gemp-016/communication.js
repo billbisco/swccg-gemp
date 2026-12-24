@@ -344,7 +344,7 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    /** Whether the question on the page is still open: <status question="id or empty" in="true|false"/>. Takes no events. */
+    /** Whether the question on the page is still open: <status question="id or empty" in="true|false" again="true|false"/>. Takes no events. */
     getQuestionStatus:function (callback) {
         $.ajax({
             type:"GET",

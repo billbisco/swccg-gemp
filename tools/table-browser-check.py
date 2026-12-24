@@ -213,7 +213,7 @@ def questions(p, report):
     dialog = '<ge type="D" id="7" participantId="me" decisionType="MULTIPLE_CHOICE" text="Choose"><parameter name="defaultIndex" value="-1"/><parameter name="results" value="Yes"/><parameter name="results" value="No"/></ge>'
     put = "".join(f'<ge type="PCIP" blueprintId="1_{i}" cardId="{i}" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>' for i in ids)
     stuck = "[document.querySelectorAll('.selectableCard, .nt-can').length, [...document.querySelectorAll('.ui-dialog')].filter((d) => d.offsetHeight).length, ui.alertText.text(), ui.pendingDecisionId]"
-    for players, view, question, how in (("you,me,her", "new", ask(7), "concede"), ("you,me,her", "new", dialog, "concede"), ("you,me", "original", ask(7), "concede"), ("you,me,her", "new", ask(7), "server"), ("you,me", "original", ask(7), "clock"), ("you,me,her", "new", ask(7), "open")):
+    for players, view, question, how in (("you,me,her", "new", ask(7), "concede"), ("you,me,her", "new", dialog, "concede"), ("you,me", "original", ask(7), "concede"), ("you,me,her", "new", ask(7), "server"), ("you,me", "original", ask(7), "clock"), ("you,me", "new", ask(7), "server"), ("you,me", "new", ask(7), "open"), ("you,me,her", "new", ask(7), "open")):
         log, state = [], {"question": "7", "in": "true", "later": ""}
         many = players.count(",") > 1
 
@@ -222,7 +222,7 @@ def questions(p, report):
             if what == "/start":
                 return f'<gameState cn="1"><ge type="P" allParticipantIds="{players}" participantId="me"/>{put}{question}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>'
             if what == "/question":
-                return f'<status question="{state["question"]}" in="{state["in"]}"/>'
+                return f'<status question="{state["question"]}" in="{state["in"]}" again="true"/>'
             if what == "/concede":
                 state["later"] = '<ge type="M" message="me lost due to: Conceded"/>' + (ask(8) + '<ge type="M" message="you is the winner"/>' if many else '<ge type="M" message="you is the winner"/>')
                 return ""
@@ -244,11 +244,6 @@ def questions(p, report):
                 good = asked == many and silent == many
             else:
                 good = True
-                if how == "clock":
-                    page.evaluate("ui.checkQuestion()")
-                    page.wait_for_timeout(200)
-                    good = "/question" not in log  # two players: only when the own clock has run out
-                    page.evaluate("ui.ownClockRanOut = true")
                 if how != "open":
                     state.update(question="", later='<ge type="M" message="you is the winner"/>', **{"in": "false" if how == "clock" else "true"})
                 page.evaluate("ui.checkQuestion()")
