@@ -41,6 +41,12 @@ public final class MultiSeatBotRunner {
         public List<String> skills = List.of(BotIds.BEGINNER);
         /** "open40" (40-card beginner decks, Open) or "wc96" (60-card 1996 championship decks, Premiere to A New Hope). */
         public String decks = HeadlessBotVsBotRunner.DECK_OPEN40;
+        /** A deck for every seat instead of {@link #decks}; the game is played as Open. */
+        public List<SwccgDeck> seatDecks;
+        /** A {@link ScriptedPerson} called Ann sits in this seat, counted from 0; -1 for nobody. */
+        public int personSeat = -1;
+        /** Looks at the game while it is played, or null. */
+        public Watcher watcher;
         public long seed = 1;
         public int maxDecisions = 60_000;
         public long maxMillis = 300_000L;
@@ -48,6 +54,15 @@ public final class MultiSeatBotRunner {
         public int maxDecisionsInPhase = 3000;
         /** Measure the memory the game holds (runs the garbage collector, slow). */
         public boolean memory = false;
+    }
+
+    /** Looks at a game while it is played. */
+    public interface Watcher {
+        void start(DefaultSwccgGame game);
+
+        void atQuestion(String asked, AwaitingDecision decision) throws Exception;
+
+        void answered(String player, AwaitingDecision decision, String answer);
     }
 
     /** How a game went. */
@@ -163,17 +178,20 @@ public final class MultiSeatBotRunner {
         result.mode = config.mode;
         result.seed = config.seed;
         List<String> players = players(config.mode, config.skills);
+        if (config.personSeat >= 0)
+            players.set(config.personSeat, "Ann");
         result.skills = String.join(" ", players);
         Map<String, SwccgAiController> bots = new LinkedHashMap<>();
         Map<String, SwccgDeck> decks = new LinkedHashMap<>();
         List<Side> sides = new ArrayList<>();
         for (int seat = 0; seat < players.size(); seat++) {
             boolean dark = seat % 2 == 0;
-            sides.add(dark ? Side.DARK : Side.LIGHT);
-            decks.put(players.get(seat), DeckSerialization.buildDeckFromContents(config.decks + (dark ? " Dark" : " Light"),
-                    contents(config.decks, dark), library));
+            SwccgDeck deck = config.seatDecks != null ? config.seatDecks.get(seat) : DeckSerialization.buildDeckFromContents(
+                    config.decks + (dark ? " Dark" : " Light"), contents(config.decks, dark), library);
+            sides.add(deck.getSide(library));
+            decks.put(players.get(seat), deck);
             SwccgAiController bot = newBot(config.skills.get(seat % config.skills.size()));
-            bots.put(players.get(seat), players.size() > 2 ? new MultiSeatAi(bot) : bot);
+            bots.put(players.get(seat), seat == config.personSeat ? new ScriptedPerson(config.seed) : players.size() > 2 ? new MultiSeatAi(bot) : bot);
         }
 
         long heapBefore = config.memory ? usedHeap() : 0;
@@ -183,9 +201,11 @@ public final class MultiSeatBotRunner {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             DefaultUserFeedback feedback = new DefaultUserFeedback();
-            game = newGame(SeatPlan.of(config.mode, players, sides), decks, feedback, formats.getFormat(isWc96(config.decks) ? "premiere_anh" : "open"), library);
+            game = newGame(SeatPlan.of(config.mode, players, sides), decks, feedback, formats.getFormat(config.seatDecks == null && isWc96(config.decks) ? "premiere_anh" : "open"), library);
             feedback.setGame(game);
             game.getGameState().setRandomSeed(config.seed);
+            if (config.watcher != null)
+                config.watcher.start(game);
             game.startGame();
             loop(config, result, game, feedback, bots, digest, started);
             result.fingerprint = hex(digest.digest());
@@ -247,6 +267,8 @@ public final class MultiSeatBotRunner {
 
             AwaitingDecision decision = feedback.getAwaitingDecision(asked);
             result.lastDecision = asked + ": " + decision.getDecisionType() + " " + decision.getText();
+            if (config.watcher != null)
+                config.watcher.atQuestion(asked, decision);
             long askedAt = System.nanoTime();
             SwccgAiController bot = bots.get(asked);
             bot.setGame(game);
@@ -257,6 +279,8 @@ public final class MultiSeatBotRunner {
             result.latest.add(result.lastDecision + " -> " + answer + chosenText(decision, answer));
             if (result.latest.size() > 40)
                 result.latest.remove();
+            if (config.watcher != null)
+                config.watcher.answered(asked, decision, answer);
             feedback.participantDecided(asked);
             try {
                 decision.decisionMade(answer);
