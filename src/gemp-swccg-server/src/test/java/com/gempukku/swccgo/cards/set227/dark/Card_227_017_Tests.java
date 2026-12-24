@@ -156,7 +156,8 @@ public class Card_227_017_Tests {
         scn.DSInitiateBattle(system);
         for (int i = 0; i < 60 && scn.IsActiveBattle() && !scn.IsReachedDamageSegment(); i++) {
             assertFalse(scn.DSDecisionAvailable(COST));
-            if (scn.LSDecisionAvailable(COST)) return scn;
+            boolean asked = scn.DescribeDecision(VirtualTableScenario.LS).contains(COST);
+            if (asked) return scn;
             Step(scn);
         }
         assertTrue(scn.GetLSTotalDestiny() > 0);
@@ -228,6 +229,10 @@ public class Card_227_017_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecision(decider).getDecisionType() == AwaitingDecisionType.MULTIPLE_CHOICE) scn.PlayerDecided(decider, "0");
+        else if (scn.GetAwaitingDecision(decider).getDecisionType() == AwaitingDecisionType.CARD_SELECTION && !scn.GetADParamAsList(decider, "min").getFirst().equals("0"))
+            scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionType() == AwaitingDecisionType.ARBITRARY_CARDS && !scn.GetADParamAsList(decider, "min").getFirst().equals("0"))
+            scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").get(scn.GetADParamAsList(decider, "selectable").indexOf("true")));
         else scn.PlayerPass(decider);
     }
 }

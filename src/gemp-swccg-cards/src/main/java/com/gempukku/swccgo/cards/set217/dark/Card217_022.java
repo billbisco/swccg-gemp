@@ -54,7 +54,7 @@ public class Card217_022 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.Sidious;
+        return Filters.and(Icon.EPISODE_I, Filters.Sidious);
     }
 
     @Override

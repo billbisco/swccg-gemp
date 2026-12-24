@@ -28,6 +28,7 @@ public class Card_1115_006_Tests {
                 new HashMap<>() {{
                     put("stew", "1115_6");
                     put("owen", "1_22");
+                    put("cliegg", "217_32"); // Cliegg Lars
                     put("farm", "1_132");
                     put("hydro", "1210_117");
                     put("crop", "1_12");
@@ -87,6 +88,16 @@ public class Card_1115_006_Tests {
 
         assertEquals(force + 1, scn.GetLSForcePileCount());
         assertInZone(Zone.USED_PILE, stew);
+    }
+
+    @Test
+    public void BeruStewUsedCountsClieggAsALars() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("cliegg"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("stew"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("stew"), "Activate 2"));
     }
 
     @Test

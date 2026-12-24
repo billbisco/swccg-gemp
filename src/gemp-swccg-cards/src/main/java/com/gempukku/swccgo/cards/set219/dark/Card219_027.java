@@ -56,7 +56,7 @@ public class Card219_027 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.Vader;
+        return Filters.and(Icon.EPISODE_I, Filters.Vader);
     }
 
     @Override
