@@ -98,28 +98,22 @@ LookCheckPanel.prototype.waitInEveryPhase = function () {
     };
 };
 
-/** Notes the answers given by hand, so the panel knows which step is next. */
+/** Notes the answers given by hand, and looks up which step is next whenever the game asks something new. */
 LookCheckPanel.prototype.listen = function () {
     var that = this;
-    var last = null;
     this.usualAnswer = this.ui.decisionFunction;
     this.ui.decisionFunction = function (decisionId, result) {
         if (that.ui.pendingDecisionId == null || String(decisionId) !== String(that.ui.pendingDecisionId))
             return;
-        // Two decisions in a row can have the same id, so every answer makes the panel look again
-        var go = function () {
-            last = null;
-            that.usualAnswer.call(that.ui, decisionId, result);
-        };
+        var go = function () { that.usualAnswer.call(that.ui, decisionId, result); };
         that.ask("POST", "/answering", { answer: String(result) }, go, go);
     };
-    setInterval(function () {
-        var now = that.ui.pendingDecisionId;
-        if (now == null || now === last || that.playing)
-            return;
-        last = now;
-        that.ask("GET", "/game", null, function (check) { that.setStep(check.step); });
-    }, 700);
+    var usualTitle = this.ui.startAnimatingTitle;
+    this.ui.startAnimatingTitle = function () {
+        usualTitle.call(that.ui);
+        if (!that.playing)
+            that.ask("GET", "/game", null, function (check) { that.setStep(check.step); });
+    };
 };
 
 LookCheckPanel.prototype.setStep = function (step) {
