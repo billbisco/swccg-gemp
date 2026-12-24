@@ -171,6 +171,16 @@ public final class SideTurns implements Snapshotable<SideTurns>, Serializable {
             _firstTwo = null;
     }
 
+    /** Who of the side has done an action in this go. */
+    public Set<String> getActed() {
+        return new HashSet<>(_acted);
+    }
+
+    /** Who of the side has passed since its last action in this go. */
+    public Set<String> getPassed() {
+        return new HashSet<>(_passed);
+    }
+
     public boolean isFinished() {
         return next() == null;
     }

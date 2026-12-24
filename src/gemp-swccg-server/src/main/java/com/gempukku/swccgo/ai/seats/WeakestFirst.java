@@ -93,9 +93,14 @@ public final class WeakestFirst implements OpponentPicker {
         return 0;
     }
 
-    /** Only when it costs a teammate less. Equal cost is no reason to pass, so two bots never push it back and forth. */
+    /**
+     * To a partner only when it costs them less: the team should lose as little as it can. To a rival who helps in this
+     * battle always: whoever paid most is asked first and may pass, so in the end everybody pays about the same.
+     */
     @Override
-    public boolean passesPayment(String player, List<String> passTo, TableFacts table) {
+    public boolean passesPayment(String player, List<String> passTo, boolean partners, TableFacts table) {
+        if (!partners)
+            return true;
         float own = table.getLossPerPoint(player);
         for (String teammate : passTo)
             if (table.getLossPerPoint(teammate) < own)

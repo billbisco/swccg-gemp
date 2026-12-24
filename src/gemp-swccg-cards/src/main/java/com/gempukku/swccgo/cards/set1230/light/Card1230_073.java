@@ -39,7 +39,12 @@ import java.util.List;
  */
 public class Card1230_073 extends AbstractAlien {
     public Card1230_073() {
-        super(Side.LIGHT, 3, 2, 1, 2, 3, Title.Leslomy_Tacema, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_073(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, 2, 1, 2, 3, Title.Leslomy_Tacema, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Female Duros. Expert pilot. Helps run the docking facilities in Mos Eisley. Friends with Ellorrs Madak. Approves all cargo manifests. Forgiving of minor transgressions.");
         setGameText("Adds 3 to power of anything she pilots. While on Tatooine, your docking bay transit to and from Tatooine is free. Power +2 at Cantina, Mos Eisley, or a docking bay. During your deploy phase, may deploy one Bo Shuda, Ellorrs Madak, or Yerka Mig on table from Reserve Deck; reshuffle.");

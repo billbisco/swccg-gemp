@@ -84,6 +84,9 @@ public class PlayersOptionTests {
         assertEquals("Players: 3 against 3", GameSetup.of(OPEN, Map.of("players", "3v3", "teamForceDrains", "once"), Scope.CASUAL).chipsText());
         //test3: teammates join attacks only in teams; who pays first is for every table with more than two players
         assertTrue(refusal(Map.of("players", "ffa4", "partnersJoinAttack", "true"), Scope.CASUAL).contains("only for games with teams"));
+        assertTrue(refusal(Map.of("trueOutOfPlay", "everyone"), Scope.CASUAL).contains("only for more than two players"));
+        assertEquals("Players: 3, every player alone · Players: true out of play",
+                GameSetup.of(OPEN, Map.of("players", "ffa3", "trueOutOfPlay", "everyone", "battlePayments", "mostPaid"), Scope.CASUAL).chipsText());
         assertTrue(refusal(Map.of("battlePayments", "fixed"), Scope.CASUAL).contains("only for more than two players"));
         assertEquals("Players: 4, every player alone · Players: battles paid in a fixed order",
                 GameSetup.of(OPEN, Map.of("players", "ffa4", "battlePayments", "fixed"), Scope.CASUAL).chipsText());

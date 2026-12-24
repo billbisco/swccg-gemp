@@ -401,4 +401,24 @@ public class SeatsRulesTests {
         }
         assertEquals(Zone.SIDE_OF_TABLE, elsewhere.getZone());
     }
+
+    @Test
+    public void CardsOfAPlayerWhoIsOutThatComeBackAreLost() {
+        //test: a card that would go to the Used Pile or hand of somebody who left (race destinies after the race) goes to their Lost Pile; others' cards go on as always
+        SeatsTable table = twoAgainstTwo();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard late = table.state().getReserveDeck("p1").get(0), other = table.state().getReserveDeck("p2").get(0);
+        table.game.playerLost("p1", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getPlayerOrder().getAllPlayers().contains("p1"), 50));
+        for (Zone zone : Arrays.asList(Zone.USED_PILE, Zone.HAND, Zone.RESERVE_DECK)) {
+            table.state().removeCardFromZone(late);
+            table.state().addCardToTopOfZone(late, zone, "p1");
+            assertTrue(zone + ": " + late.getZone(), table.state().getLostPile("p1").contains(late));
+            assertEquals(0, table.state().getPlayerLifeForce("p1") + table.state().getHand("p1").size());
+        }
+        table.state().removeCardFromZone(other);
+        table.state().addCardToTopOfZone(other, Zone.USED_PILE, "p2");
+        assertTrue(table.state().getUsedPile("p2").contains(other));
+    }
 }

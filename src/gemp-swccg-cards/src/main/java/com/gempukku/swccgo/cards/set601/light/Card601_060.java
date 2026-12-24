@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set601.light;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
+import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -61,6 +62,9 @@ public class Card601_060 extends AbstractSite {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
                 action.setText("Deploy an Effect from Reserve Deck");
                 action.setActionMsg("Deploy an Effect with 'Rebel' in title from Reserve Deck");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.titleContains("Rebel")), true));

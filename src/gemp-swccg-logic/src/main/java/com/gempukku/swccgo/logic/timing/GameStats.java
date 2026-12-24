@@ -55,6 +55,7 @@ public class GameStats {
     private Map<Integer, Float> _lightPowerAtLocations = new HashMap<Integer, Float>();
     private Map<Integer, String> _cardStates = Collections.emptyMap();
     private Map<String, SeatStats> _seats = Collections.emptyMap(); // only with more than two players
+    private List<BattleSideStats> _battleSides = Collections.emptyList(); // only in a battle with several players on a side
 
     /**
      * Updates game stats.
@@ -79,6 +80,12 @@ public class GameStats {
         if (!newSeats.equals(_seats)) {
             changed = true;
             _seats = newSeats;
+        }
+
+        List<BattleSideStats> newBattleSides = BattleSideStats.ofBattle(game);
+        if (!newBattleSides.equals(_battleSides)) {
+            changed = true;
+            _battleSides = newBattleSides;
         }
 
         float newLightForceGenerationTotal = calculateForceGeneration(game, lightPlayer);
@@ -341,6 +348,11 @@ public class GameStats {
         return Collections.unmodifiableMap(_seats);
     }
 
+    /** The attackers and the defenders of a battle with several players on a side; empty otherwise. */
+    public List<BattleSideStats> getBattleSides() {
+        return _battleSides;
+    }
+
     public Float getLightForceGeneration() {
         return _lightForceGeneration;
     }
@@ -537,6 +549,7 @@ public class GameStats {
         }
 
         copy._cardStates = _cardStates;
+        copy._battleSides = _battleSides;
         copy._zoneSizes = _zoneSizes;
         copy._darkPowerAtLocations = _darkPowerAtLocations;
         copy._lightPowerAtLocations = _lightPowerAtLocations;

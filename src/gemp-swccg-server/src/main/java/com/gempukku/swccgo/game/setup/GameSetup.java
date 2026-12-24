@@ -85,8 +85,9 @@ public final class GameSetup {
         for (String onlyForTeams : new String[]{GameOptions.TEAM_NO_DUPLICATES, GameOptions.TEAM_FORCE_DRAINS, GameOptions.PARTNERS_JOIN_ATTACK})
             if (values.containsKey(onlyForTeams) && (seats == null || !seats.isTeams()))
                 throw new IllegalArgumentException("\"" + GameOptions.get(onlyForTeams).getLabel() + "\" is only for games with teams");
-        if (values.containsKey(GameOptions.BATTLE_PAYMENTS) && (seats == null || seats.getSeats() <= 2))
-            throw new IllegalArgumentException("\"" + GameOptions.get(GameOptions.BATTLE_PAYMENTS).getLabel() + "\" is only for more than two players");
+        for (String onlyForMore : new String[]{GameOptions.BATTLE_PAYMENTS, GameOptions.TRUE_OUT_OF_PLAY})
+            if (values.containsKey(onlyForMore) && (seats == null || seats.getSeats() <= 2))
+                throw new IllegalArgumentException("\"" + GameOptions.get(onlyForMore).getLabel() + "\" is only for more than two players");
         return new GameSetup(format.getBaseCode(), MODE_1V1, values);
     }
 

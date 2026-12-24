@@ -10,6 +10,10 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.game.layout.LocationPlacement;
+import com.gempukku.swccgo.common.LocationPlacementDirection;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -27,7 +31,8 @@ public class Card_8_117_Tests {
                     put("luke", "1_19");
                     put("trooper", "1_28");
                     put("farm", "1_132");
-                    put("alter", "1_69");
+                    put("alter", "1_71");
+                    put("nabrun", "1_97");
                 }},
                 new HashMap<>() {{
                     put("aratech", "8_117");
@@ -37,6 +42,10 @@ public class Card_8_117_Tests {
                     put("scout", "8_92");
                     put("scout2", "8_92");
                     put("ship", "1_301");
+                    put("db94", "1_291"); //transit from here: 2 Force for the Light Side
+                    put("spaceportBay", "7_289");
+                    put("yavinBay", "1_297");
+                    put("cantina", "1_290"); //interior
                 }},
                 10,
                 10,
@@ -73,7 +82,6 @@ public class Card_8_117_Tests {
         assertEquals(ExpansionSet.ENDOR, card.getExpansionSet());
         assertEquals(Rarity.R, card.getRarity());
     }
-
 
     /** Aratech Corporation is on Carida; two speeder bikes stand at Marketplace, the first with a biker scout aboard. */
     private void SetupSpeederBikes(VirtualTableScenario scn) {
@@ -181,5 +189,208 @@ public class Card_8_117_Tests {
         scn.PassAllResponses();
         assertTrue(scn.AwaitingLSMovePhaseActions());
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("bike"));
+    }
+
+    /** The biker scout's bike stands at Docking Bay 94 with an opponent's character. */
+    private VirtualTableScenario bikeAtDockingBay(String... locations) {
+        var scn = GetScenario();
+        var db94 = scn.GetDSCard("db94");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("carida"));
+        scn.MoveLocationToTable(db94);
+        for (String location : locations) {
+            var card = scn.GetDSCard(location);
+            if (location.equals("yavinBay")) {
+                scn.MoveLocationToTable(card);
+            }
+            else {
+                scn.MoveLocationToTable(card, new LocationPlacement(Title.Tatooine, null, null, db94, LocationPlacementDirection.RIGHT_OF));
+            }
+        }
+        scn.AttachCardsTo(scn.GetDSCard("carida"), scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(db94, scn.GetDSCard("bike"), scn.GetLSCard("trooper"));
+        scn.BoardAsPilot(scn.GetDSCard("bike"), scn.GetDSCard("scout"));
+        scn.EnsureLSForcePile(5);
+        scn.EnsureDSForcePile(5);
+        return scn;
+    }
+
+    private boolean followOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 12 && !scn.AwaitingDSMovePhaseActions() && !scn.AwaitingLSMovePhaseActions()
+                && !scn.AwaitingDSDeployPhaseActions() && !scn.AwaitingLSDeployPhaseActions(); i++) {
+            if (scn.DSAnyDecisionsAvailable() && scn.DSActionAvailable("follow")) {
+                return true;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    private void transit(VirtualTableScenario scn, String toDockingBay) {
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(scn.GetDSCard("db94"), "transit");
+        scn.LSChooseCard(scn.GetDSCard(toDockingBay));
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
+    }
+
+    private void transport(VirtualTableScenario scn, PhysicalCardImpl toSite) {
+        var nabrun = scn.GetLSCard("nabrun");
+        scn.MoveCardsToHand(nabrun);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.PrepareLSDestiny(1); //Force to use for the transport
+        scn.LSPlayCard(nabrun);
+        scn.LSChooseCard(scn.GetDSCard("db94"));
+        scn.LSChooseCard(toSite);
+        scn.LSChooseCard(scn.GetLSCard("trooper"));
+        scn.PassAllResponses();
+        scn.LSChooseYes(); //use 1 Force to transport
+    }
+
+    @Test
+    public void AratechCorporationDoesNotFollowDockingBayTransitToAnotherSystem() {
+        var scn = bikeAtDockingBay("yavinBay");
+        transit(scn, "yavinBay");
+        assertFalse(followOffered(scn));
+        assertAtLocation(scn.GetDSCard("yavinBay"), scn.GetLSCard("trooper"));
+        assertAtLocation(scn.GetDSCard("db94"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationFollowsDockingBayTransitWithinLandspeed() {
+        var scn = bikeAtDockingBay("spaceportBay");
+        transit(scn, "spaceportBay");
+        assertTrue(followOffered(scn));
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(scn.GetDSCard("aratech"), "Have speeder bike follow");
+        scn.DSChooseCard(scn.GetDSCard("bike"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("spaceportBay"), scn.GetLSCard("trooper"), scn.GetDSCard("bike"));
+        assertEquals(force, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void AratechCorporationFollowsNabrunLeids() {
+        var scn = bikeAtDockingBay();
+        var marketplace = scn.GetDSStartingLocation();
+        transport(scn, marketplace);
+        assertTrue(followOffered(scn));
+        scn.DSUseCardAction(scn.GetDSCard("aratech"), "Have speeder bike follow");
+        scn.DSChooseCard(scn.GetDSCard("bike"));
+        scn.PassAllResponses();
+        assertAtLocation(marketplace, scn.GetLSCard("trooper"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationDoesNotFollowToInteriorSite() {
+        var scn = bikeAtDockingBay("cantina");
+        transport(scn, scn.GetDSCard("cantina"));
+        assertFalse(followOffered(scn));
+        assertAtLocation(scn.GetDSCard("cantina"), scn.GetLSCard("trooper"));
+        assertAtLocation(scn.GetDSCard("db94"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationImmuneToAlterOnlyWhileYouOccupyCarida() {
+        var scn = GetScenario();
+        var alter = scn.GetLSCard("alter");
+        var carida = scn.GetDSCard("carida");
+        scn.StartGame();
+        scn.MoveLocationToTable(carida);
+        scn.AttachCardsTo(carida, scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToHand(alter);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardPlayAvailable(alter));
+
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.MoveCardsToLocation(carida, scn.GetDSCard("ship"));
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.LSCardPlayAvailable(alter));
+    }
+
+    private VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19"); // Luke Skywalker
+                    put("alter", "1_71"); // Alter
+                    put("obi", "1_21"); // Obi-Wan Kenobi
+                    put("cruiser", "9_79"); // Mon Calamari Star Cruiser
+                }},
+                new HashMap<>() {{
+                    put("aratech", "8_117"); // Aratech Corporation
+                    put("carida", "8_156"); // Carida
+                    put("forest", "8_162"); // Endor: Dense Forest
+                    put("clearing", "8_164"); // Endor: Forest Clearing
+                    put("endor", "8_157"); // Endor
+                    put("bike", "8_169"); // Speeder Bike
+                    put("bike2", "8_169"); // Speeder Bike
+                    put("bike3", "8_169"); // Speeder Bike
+                    put("scout", "8_92"); // Biker Scout Trooper
+                    put("scout2", "8_92"); // Biker Scout Trooper
+                    put("pilot", "1_180"); // Imperial Pilot
+                    put("tie", "1_304"); // TIE Fighter
+                    put("tatooine", "1_289"); // Tatooine
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+    }
+
+    /** A biker scout on a speeder bike and Luke at the Dense Forest. */
+    private VirtualTableScenario GetEndorScenario() {
+        var scn = GetScenarioWithOtherCards();
+        var forest = scn.GetDSCard("forest");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("carida"));
+        scn.MoveLocationToTable(forest);
+        scn.MoveLocationToTable(scn.GetDSCard("clearing"));
+        scn.AttachCardsTo(scn.GetDSCard("carida"), scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(forest, scn.GetDSCard("bike"), scn.GetDSCard("bike2"), scn.GetDSCard("bike3"), scn.GetLSCard("luke"));
+        scn.BoardAsPilot(scn.GetDSCard("bike"), scn.GetDSCard("scout"));
+        scn.BoardAsPilot(scn.GetDSCard("bike2"), scn.GetDSCard("pilot"));
+        return scn;
+    }
+
+    /** Passes until the player may respond to the move; false if the action is over first. */
+    private boolean mayFollow(VirtualTableScenario scn) {
+        boolean offered = false;
+        for (int i = 0; i < 10 && !offered && !scn.AwaitingDSMovePhaseActions(); ++i) {
+            offered = scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetDSCard("aratech"), "follow");
+            if (!offered)
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return offered;
+    }
+
+    @Test
+    public void AratechCorporationBikeMayStayBehind() {
+        var scn = GetEndorScenario();
+        scn.LSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(scn.GetLSCard("luke"), scn.GetDSCard("clearing"));
+        assertTrue(mayFollow(scn));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("clearing"), scn.GetLSCard("luke"));
+        assertAtLocation(scn.GetDSCard("forest"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationBikeDoesNotFollowFromAnotherSiteOrYourOwnCard() {
+        var scn = GetEndorScenario();
+        scn.MoveCardsToLocation(scn.GetDSCard("clearing"), scn.GetDSCard("bike"));
+        scn.LSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(scn.GetLSCard("luke"), scn.GetDSCard("clearing"));
+        assertFalse(mayFollow(scn));
+
+        var own = GetEndorScenario();
+        own.MoveCardsToLocation(own.GetDSCard("forest"), own.GetDSFiller(1));
+        own.DSActivateForceCheat(2);
+        own.SkipToPhase(Phase.MOVE);
+        own.DSMoveCard(own.GetDSFiller(1), own.GetDSCard("clearing"));
+        assertFalse(own.DSAnyDecisionsAvailable() && own.DSCardActionAvailable(own.GetDSCard("aratech")));
     }
 }

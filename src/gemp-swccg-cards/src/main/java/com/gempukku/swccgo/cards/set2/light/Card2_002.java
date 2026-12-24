@@ -33,7 +33,7 @@ public class Card2_002 extends AbstractAlien {
     public Card2_002() {
         super(Side.LIGHT, Math.PI, null, null, 3, null, "Brainiac", Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.R1);
         setLore("BoShek nicknamed this male Siniteen 'Brainiac' due to his ability to calculate hyperspace coordinates in his head. 'He's the brains, sweetheart!'");
-        setGameText("* Power = v(3(X-Y)+2(A-B)+ p) (minimum power=1). X = Dark Side hand cards; Y = Light Side hand cards; A = total number of Dark icons in play; B = total number of Light icons in play; p?= 3.141592653589793238462643383...");
+        setGameText("* Power = √(3(X-Y)+2(A-B)+π) (minimum power=1). X = Dark Side hand cards; Y = Light Side hand cards; A = total number of Dark icons in play; B = total number of Light icons in play; π = 3.141592653589793238462643383...");
         addIcons(Icon.A_NEW_HOPE, Icon.NAV_COMPUTER);
         setSpecies(Species.SINITEEN);
     }

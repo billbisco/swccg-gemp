@@ -2916,7 +2916,8 @@ var GempSwccgHallUI = Class.extend({
         teamNoDuplicates: {label: "No duplicates in a team", teams: true},
         teamForceDrains: {label: "Force drains by a team", teams: true},
         partnersJoinAttack: {label: "Teammates may join an attack", teams: true},
-        battlePayments: {label: "Who pays for a battle first"}
+        battlePayments: {label: "Who pays for a battle first"},
+        trueOutOfPlay: {label: "Cards out of play"}
     },
 
     /** What a player should know before the first big game (docs/multiplayer.md, docs/multiplayer-battles.md). */
@@ -2926,10 +2927,10 @@ var GempSwccgHallUI = Class.extend({
         "Everybody shares the locations. You control one if you have presence there and no opponent has.",
         "Force drain: you choose which opponent loses the Force. A team can drain the same player only once a round from one location.",
         "Battle: you choose whom to battle. A team defends together; your own teammates stay out of your attack.",
-        "Without teams, others at that location may join either side or stay out.",
-        "A side adds up its power, and pays attrition and battle damage together.",
+        "Without teams, others at that location may join either side or stay out. The original attacker and defenders are asked first, players who joined after them.",
+        "A side adds up its power, and pays attrition and battle damage together. Whoever paid most so far chooses first and may pass; the last one has to pay.",
         "When your card says \"opponent\", you pick one. A lasting effect counts for all your opponents.",
-        "Unique cards: each player may have their own.",
+        "Unique cards: each player may have their own, and a card out of play is out for its owner only.",
         "These games are not recorded and do not count for statistics."
     ],
 

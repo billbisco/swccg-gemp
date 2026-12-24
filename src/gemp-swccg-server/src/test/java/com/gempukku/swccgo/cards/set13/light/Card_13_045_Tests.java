@@ -18,6 +18,8 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filters;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -226,5 +228,73 @@ public class Card_13_045_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("cantina"));
         ForfeitLukeWithHisLightsaber(scn, scn.GetLSCard("obiwan"), scn.GetLSCard("cantina"));
         assertFalse(scn.LSDecisionAvailable("Optional responses") && scn.LSCardPlayAvailable(scn.GetLSCard("woafm"))); //test2
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("woafm", "13_045");
+                    put("obi", "13_33");
+                    put("luke", "1_19");
+                    put("saber", "1_155");
+                    put("rebel", "1_28");
+                    put("blaster", "1_152");
+                }},
+                new HashMap<>() {{
+                    put("vader", "1_168");
+                    put("tarkin", "1_179");
+                    put("levitation", "5_160");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void loseLuke(VirtualTableScenario scn, PhysicalCardImpl weapon, PhysicalCardImpl friend) {
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("woafm"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), friend, scn.GetDSCard("vader"), scn.GetDSCard("tarkin"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), weapon);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.SkipToDamageSegment(false);
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        scn.LSChooseCard(weapon);
+    }
+
+    @Test
+    public void WeaponOfAFallenMentorIgnoresAWeaponThatIsNotALightsaber() {
+        var scn = GetScenarioWithOtherCards();
+        var woafm = scn.GetLSCard("woafm");
+        var obi = scn.GetLSCard("obi");
+        var blaster = scn.GetLSCard("blaster");
+        loseLuke(scn, blaster, obi);
+        assertFalse(scn.LSAnyActionsAvailable() && scn.LSCardPlayAvailable(woafm));
+    }
+
+    @Test
+    public void WeaponOfAFallenMentorKeepsTheLightsaberFromBeingStolenAndLetsItsCharacterUseIt() {
+        var scn = GetScenarioWithOtherCards();
+        var woafm = scn.GetLSCard("woafm");
+        var obi = scn.GetLSCard("obi");
+        var luke = scn.GetLSCard("luke");
+        var saber = scn.GetLSCard("saber");
+        var vader = scn.GetDSCard("vader");
+        var levitation = scn.GetDSCard("levitation");
+        loseLuke(scn, saber, obi);
+        scn.DSPass();
+        scn.LSPlayCard(woafm);
+        scn.LSChooseCard(obi);
+        scn.PassAllResponses();
+        assertFalse(Filters.canBeStolenBy(vader, Filters.sameCardId(vader)).accepts(scn.game(), saber));
+        assertTrue(scn.game().getModifiersQuerying().isImmuneToCardTitle(scn.gameState(), woafm, Title.Control));
     }
 }

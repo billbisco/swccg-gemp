@@ -135,7 +135,7 @@ public final class MultiSeatAi implements SwccgAiController {
     /** Forfeit a card or lose Force for the side, or leave it to a teammate: choosing nothing passes. */
     private String payOrPass(String player, AwaitingDecision decision, GameState gameState) {
         String[] cards = decision.getDecisionParameters().get("cardId");
-        if (cards == null || cards.length == 0 || _choice.passesPayment(player, passTo(decision), _table))
+        if (cards == null || cards.length == 0 || _choice.passesPayment(player, passTo(decision), _table.getTeammates(player).containsAll(passTo(decision)), _table))
             return "";
         List<Integer> all = new ArrayList<>();
         for (int i = 0; i < cards.length; i++)

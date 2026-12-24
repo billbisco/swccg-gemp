@@ -614,6 +614,19 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, changeInCost, skipPhaseCheck, asAdditionalMove, false, moveTargetFilter);
+    }
+
+    /**
+     * Gets the action to follow another card. A following card may only use landspeed, hyperspeed, sector movement, landing,
+     * taking off, movement between a mobile system and the system it orbits, or entering or exiting a starship or vehicle site.
+     */
+    @Override
+    public Action getFollowMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, 0, true, false, true, moveTargetFilter);
+    }
+
+    private Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, boolean asFollow, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -656,25 +669,25 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         }
 
         // Start Bombing Run
-        Action startBombingRunAction = getMoveToStartBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove);
-        if (startBombingRunAction != null) {
+        Action startBombingRunAction = getMoveToStartBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
+        if (!asFollow && startBombingRunAction != null) {
             regularMoveActions.add(startBombingRunAction);
         }
 
         // End Bombing Run
-        Action endBombingRunAction = getMoveToEndBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove);
-        if (endBombingRunAction != null) {
+        Action endBombingRunAction = getMoveToEndBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
+        if (!asFollow && endBombingRunAction != null) {
             regularMoveActions.add(endBombingRunAction);
         }
 
         // Move to related starship/vehicle
-        Action moveToRelatedStarshipOrVehicleAction = getMoveToRelatedStarshipOrVehicleAction(playerId, game, self, skipPhaseCheck, asAdditionalMove);
+        Action moveToRelatedStarshipOrVehicleAction = getMoveToRelatedStarshipOrVehicleAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
         if (moveToRelatedStarshipOrVehicleAction != null) {
             regularMoveActions.add(moveToRelatedStarshipOrVehicleAction);
         }
 
         // Move to related starship/vehicle site
-        Action moveToRelatedStarshipOrVehicleSiteAction = getMoveToRelatedStarshipOrVehicleSiteAction(playerId, game, self, skipPhaseCheck, asAdditionalMove);
+        Action moveToRelatedStarshipOrVehicleSiteAction = getMoveToRelatedStarshipOrVehicleSiteAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
         if (moveToRelatedStarshipOrVehicleSiteAction != null) {
             regularMoveActions.add(moveToRelatedStarshipOrVehicleSiteAction);
         }
@@ -693,18 +706,18 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
 
         // Shuttle
         Action shuttleAction = getShuttleAction(playerId, game, self, forFree, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
-        if (shuttleAction != null) {
+        if (!asFollow && shuttleAction != null) {
             regularMoveActions.add(shuttleAction);
         }
 
         // Start of Attack Run (Light starfighter into Death Star: Trench) is a regular move.
-        Action startAttackRunAction = getMoveAtStartOfAttackRunAction(playerId, game, self);
-        if (startAttackRunAction != null) {
+        Action startAttackRunAction = getMoveAtStartOfAttackRunAction(playerId, game, self, moveTargetFilter);
+        if (!asFollow && startAttackRunAction != null) {
             regularMoveActions.add(startAttackRunAction);
         }
 
         // Docking bay transit and movement using location text (during the move phase, these are actions of the location instead)
-        if (skipPhaseCheck) {
+        if (skipPhaseCheck && !asFollow) {
             Action dockingBayTransitAction = DockingBayTransitAction.forSingleCard(
                     playerId, game, self, forFree, changeInCost, moveTargetFilter);
             if (dockingBayTransitAction != null) {
@@ -1100,6 +1113,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveToStartBombingRunAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove) {
+        return getMoveToStartBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, Filters.any);
+    }
+
+    private Action getMoveToStartBombingRunAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -1115,7 +1132,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
 
-        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToLocationToStartBombingRun(playerId, self, false, 0));
+        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToLocationToStartBombingRun(playerId, self, false, 0), moveTargetFilter);
 
         // Check that a valid location to move to can be found
         if (Filters.canSpotFromTopLocationsOnTable(game, completeTargetFilter)) {
@@ -1136,6 +1153,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveToEndBombingRunAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove) {
+        return getMoveToEndBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, Filters.any);
+    }
+
+    private Action getMoveToEndBombingRunAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -1143,7 +1164,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
 
-        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToLocationToEndBombingRun(playerId, self));
+        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToLocationToEndBombingRun(playerId, self), moveTargetFilter);
 
         // Check that a valid location to move to can be found
         if (Filters.canSpotFromTopLocationsOnTable(game, completeTargetFilter)) {
@@ -1162,6 +1183,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveAtStartOfAttackRunAction(String playerId, SwccgGame game, PhysicalCard self) {
+        return getMoveAtStartOfAttackRunAction(playerId, game, self, Filters.any);
+    }
+
+    private Action getMoveAtStartOfAttackRunAction(String playerId, SwccgGame game, PhysicalCard self, Filter moveTargetFilter) {
         if (game.getSide(self.getOwner()) == Side.LIGHT) {
             if (!checkRegularMoveRequirements(playerId, game, self, false)) {
                 return null;
@@ -1181,7 +1206,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
 
-        Filter completeTargetFilter = Filters.and(Filters.Death_Star_Trench, getValidMoveTargetFilter(playerId, game, self, true), Filters.canMoveToLocationAtStartOfAttackRun(playerId, self));
+        Filter completeTargetFilter = Filters.and(Filters.Death_Star_Trench, getValidMoveTargetFilter(playerId, game, self, true), Filters.canMoveToLocationAtStartOfAttackRun(playerId, self), moveTargetFilter);
 
         // Check that a valid location to move to can be found
         PhysicalCard trench = Filters.findFirstFromTopLocationsOnTable(game, completeTargetFilter);
@@ -1235,6 +1260,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveToRelatedStarshipOrVehicleAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove) {
+        return getMoveToRelatedStarshipOrVehicleAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, Filters.any);
+    }
+
+    private Action getMoveToRelatedStarshipOrVehicleAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -1247,7 +1276,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
 
-        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToRelatedStarshipOrVehicle(playerId, self));
+        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToRelatedStarshipOrVehicle(playerId, self), Filters.or(moveTargetFilter, Filters.at(moveTargetFilter)));
 
         // Check that a valid starship/vehicle to move to can be found
         if (Filters.canSpot(game, null, completeTargetFilter)) {
@@ -1268,6 +1297,10 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveToRelatedStarshipOrVehicleSiteAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove) {
+        return getMoveToRelatedStarshipOrVehicleSiteAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, Filters.any);
+    }
+
+    private Action getMoveToRelatedStarshipOrVehicleSiteAction(String playerId, SwccgGame game, PhysicalCard self, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -1280,7 +1313,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
 
-        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToRelatedStarshipOrVehicleSite(playerId, self));
+        Filter completeTargetFilter = Filters.and(getValidMoveTargetFilter(playerId, game, self, false), Filters.canMoveToRelatedStarshipOrVehicleSite(playerId, self), moveTargetFilter);
 
         // Check that a valid starship/vehicle site to move to can be found
         if (Filters.canSpotFromTopLocationsOnTable(game, completeTargetFilter)) {

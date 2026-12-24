@@ -34,7 +34,7 @@ public class Card2_024 extends AbstractAlien {
     public Card2_024() {
         super(Side.LIGHT, 2, 3, 2, 2, 2, Title.Zutton, Uniqueness.UNIQUE, ExpansionSet.A_NEW_HOPE, Rarity.C1);
         setLore("Snivvian also known as 'Snaggletooth.' A tortured artist who, like most Snivvians, is driven to live out the stories he creates.");
-        setGameText("Where present, just before opponent draws battle destiny, you may use 1 Force to reduce opponent's total battle destiny by 1.");
+        setGameText("Where present, just before opponent draws battle destiny, you may use 1 Force to reduce opponent's total battle destiny by 1. (Total battle destiny cannot fall below zero.)");
         addIcons(Icon.A_NEW_HOPE);
         setSpecies(Species.SNIVVIAN);
     }

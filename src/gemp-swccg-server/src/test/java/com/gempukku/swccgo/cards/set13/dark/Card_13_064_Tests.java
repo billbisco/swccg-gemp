@@ -17,10 +17,12 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class Card_13_064_Tests {
@@ -31,11 +33,14 @@ public class Card_13_064_Tests {
                     put("combat1", "1_3");
                     put("combat2", "1_4");
                     put("sense", "1_109");
+                    put("luke", "1_19");
+                    put("duel", "11_41");
                 }},
                 new HashMap<>() {{
                     put("rage", "13_64");
                     put("hatred", "13_65");
                     put("maul", "11_54");
+                    put("vader", "1_168");
                     put("dscombat", "1_174");
                 }},
                 10,
@@ -151,5 +156,42 @@ public class Card_13_064_Tests {
         StackCombatCard(scn, quigon, scn.GetLSCard("combat1"));
         scn.SkipToPhase(Phase.CONTROL);
         assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("rage"), "combat card to Used Pile"));
+    }
+
+    private VirtualTableScenario lightStartsDuel(int darkForce) {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToHand(scn.GetDSCard("rage"), scn.GetLSCard("duel"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.DrainDSForcePileTo(darkForce);
+        scn.LSPlayCard(scn.GetLSCard("duel"));
+        scn.LSChooseCard(scn.GetDSCard("vader"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
+        for (int i = 0; i < 10 && !(scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toUpperCase().startsWith("DUEL")); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn;
+    }
+
+    @Test
+    public void DarkRageCancelsDuelOpponentInitiated() {
+        var scn = lightStartsDuel(3);
+        var rage = scn.GetDSCard("rage");
+        scn.DSPlayCard(rage, "Cancel duel");
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSActionAvailable("Sense"));
+        scn.PassAllResponses();
+
+        assertEquals(0, scn.GetDSForcePileCount());
+        assertInZone(Zone.LOST_PILE, rage);
+        assertNull(scn.gameState().getDuelState());
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+    }
+
+    @Test
+    public void DarkRageCannotCancelDuelWithLessThanThreeForce() {
+        var scn = lightStartsDuel(2);
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("rage"), "Cancel duel"));
     }
 }

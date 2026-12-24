@@ -47,7 +47,7 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
         /** Whoever paid most in this battle comes first, so whoever paid least has to pay in the end. Equal: who paid last. */
         MOST_PAID_FIRST;
 
-        public static final Order DEFAULT = LAST_PAYER_FIRST;
+        public static final Order DEFAULT = MOST_PAID_FIRST;
     }
 
     /** Looked at anew for each question, because every payment changes it. */
@@ -118,6 +118,11 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
             }
         }
         return _asked;
+    }
+
+    /** Who of the side has passed since it was last asked to pay. */
+    public Set<String> getPassed() {
+        return new HashSet<>(_passed);
     }
 
     /** Whether the player who is asked may pass. */

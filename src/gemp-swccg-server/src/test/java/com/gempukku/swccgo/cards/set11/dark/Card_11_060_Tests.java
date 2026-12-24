@@ -22,6 +22,7 @@ public class Card_11_060_Tests {
                 new HashMap<>() {{
                     put("ls_podracer","11_047"); //anakin's
                     put("bay","11_045");
+                    put("neck","11_038"); //Neck And Neck
                 }},
                 new HashMap<>() {{
                     put("pitdroid1", "11_060");
@@ -387,6 +388,83 @@ public class Card_11_060_Tests {
 
     //other tests to consider:
     //test with Neck And Neck to ensure drawing is prevented (this should probably be under Neck And Neck card test, though)
+
+    private VirtualTableScenario podraceWithStackedDestiny(int destiny) {
+        var scn = GetScenario();
+        var podracer1 = scn.GetDSCard("podracer1");
+        var arena = scn.GetDSCard("arena");
+        var boonta = scn.GetDSCard("boonta");
+        var bay = scn.GetLSCard("bay");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(bay);
+        scn.MoveLocationToTable(arena);
+        scn.MoveCardsToLocation(bay, scn.GetDSCard("pitdroid1"));
+        scn.MoveCardsToLocation(arena, podracer1, boonta);
+
+        scn.DSActivateMaxForceAndPass();
+        scn.DSUseCardAction(boonta); //start podrace
+        scn.PassAllResponses();
+        scn.LSPass();
+        scn.SkipToPhase(Phase.CONTROL);
+
+        scn.PrepareDSDestiny(destiny);
+        scn.DSPlayCard(boonta);
+        scn.PassAllResponses();
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        assertEquals(1, scn.gameState().getStackedCards(podracer1).size());
+        return scn;
+    }
+
+    @Test
+    public void PitDroidStillRemovesTheRaceDestinyWhenNoCardIsLeftToDraw() {
+        var scn = podraceWithStackedDestiny(1);
+        var podracer1 = scn.GetDSCard("podracer1");
+        var pitdroid1 = scn.GetDSCard("pitdroid1");
+
+        scn.LSPass();
+        while (scn.GetDSReserveDeckCount() > 1) {
+            scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
+        }
+        int lost = scn.GetDSLostPileCount();
+
+        scn.DSUseCardAction(pitdroid1, action1);
+        scn.DSChooseCard(podracer1);
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetTopOfDSReserveDeck()); //the last card of the Reserve Deck pays the cost
+        scn.PassCardLeavingTable();
+        scn.PassAllResponses();
+
+        assertEquals(0, scn.GetDSReserveDeckCount());
+        assertEquals(lost + 2, scn.GetDSLostPileCount());
+        assertEquals(0, scn.gameState().getStackedCards(podracer1).size());
+        assertFalse(scn.DSDecisionAvailable("destiny"));
+    }
+
+    @Test
+    public void PitDroidDrawsNoRaceDestinyWhileNeckAndNeckPreventsIt() {
+        var scn = podraceWithStackedDestiny(1);
+        var podracer1 = scn.GetDSCard("podracer1");
+        var pitdroid1 = scn.GetDSCard("pitdroid1");
+
+        scn.MoveCardsToLSHand(scn.GetLSCard("neck"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSPlayCard(scn.GetLSCard("neck"));
+        scn.PassAllResponses();
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int reserve = scn.GetDSReserveDeckCount();
+        scn.DSUseCardAction(pitdroid1, action1);
+        scn.DSChooseCard(podracer1);
+        scn.PassAllResponses();
+        scn.DSPayForceLossFromReserveDeck();
+        scn.PassCardLeavingTable();
+        scn.PassAllResponses();
+
+        assertEquals(0, scn.gameState().getStackedCards(podracer1).size());
+        assertEquals(reserve - 1, scn.GetDSReserveDeckCount()); //only the cost left the Reserve Deck
+    }
 }
-
-

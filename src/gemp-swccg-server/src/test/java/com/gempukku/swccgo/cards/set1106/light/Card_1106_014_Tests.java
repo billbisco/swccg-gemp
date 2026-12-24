@@ -112,7 +112,6 @@ public class Card_1106_014_Tests {
         );
     }
 
-
     @Test
     public void LeiaOfAlderaanDeploysOnLeiaButNotOnAnotherFemale() {
         var scn = GetFullScenario();
@@ -137,7 +136,6 @@ public class Card_1106_014_Tests {
         assertEquals(before, scn.GetPower(leia));
     }
 
-
     @Test
     public void LeiaOfAlderaanYourUniqueRebelsDeployMinusOneToSameLocationOnly() {
         var scn = GetFullScenario();
@@ -158,7 +156,6 @@ public class Card_1106_014_Tests {
         assertEquals(pilotBase, deployCostTo(scn, pilot, site), scn.epsilon);
         assertEquals(lukeOther, deployCostTo(scn, luke, other), scn.epsilon);
     }
-
 
     @Test
     public void LeiaOfAlderaanAddsOneToImmunityOfYourUniqueRebelsAtSameLocation() {
@@ -183,7 +180,6 @@ public class Card_1106_014_Tests {
         scn.MoveCardsToLocation(other, scout);
         assertEquals(before, immunity(scn, scout), scn.epsilon);
     }
-
 
     @Test
     public void LeiaOfAlderaanDarkSideRepublicCharactersAreDeployPlusTwoAndForfeitMinusTwo() {
@@ -210,7 +206,6 @@ public class Card_1106_014_Tests {
         assertEquals(mottiDeployBase, scn.GetDeployCost(motti), scn.epsilon);
     }
 
-
     @Test
     public void LeiaOfAlderaanHasNoLeaderCancelAction() {
         var scn = GetFullScenario();
@@ -228,14 +223,65 @@ public class Card_1106_014_Tests {
         assertFalse(scn.LSCardActionAvailable(alderaan, "Cancel a leader's game text"));
     }
 
-
     private float deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
     }
 
-
     private float immunity(VirtualTableScenario scn, PhysicalCardImpl card) {
         return scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), card);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("leiaof", "1106_14");
+                    put("leia", "1_17");
+                    put("dodonna", "1_10");
+                    put("obiwan", "1_21");
+                    put("momaw", "1_20");
+                    put("padme", "11_8");
+                }},
+                new HashMap<>() {{
+                    put("vader", "1_168");
+                    put("moe", "12_97");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario withLeiaOfAlderaanAtYourSite() {
+        var scn = GetScenarioWithOtherCards();
+        var leia = scn.GetLSCard("leia");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), leia);
+        scn.AttachCardsTo(leia, scn.GetLSCard("leiaof"));
+        return scn;
+    }
+
+    @Test
+    public void LeiaOfAlderaanOtherCharactersDoNotDeployForLess() {
+        var scn = withLeiaOfAlderaanAtYourSite();
+        scn.MoveCardsToLSHand(scn.GetLSCard("momaw"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(1);
+        scn.DrainLSForcePileTo(1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("momaw")));
+    }
+
+    @Test
+    public void LeiaOfAlderaanDoesNotAffectDarkImperials() {
+        var scn = withLeiaOfAlderaanAtYourSite();
+        var vader = scn.GetDSCard("vader");
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
+        assertEquals(vader.getBlueprint().getForfeit(), scn.GetForfeit(vader), scn.epsilon);
     }
 }

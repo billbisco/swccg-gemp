@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1220_144 extends AbstractLostInterrupt {
     public Card1220_144() {
-        super(Side.LIGHT, 4, Title.Gamblers_Luck, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_144(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, Title.Gamblers_Luck, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Works every time.");
         setGameText("During opponent's control phase, if your gambler on table, use 1 Force. Both players draw three destiny. Winner (higher total destiny) may target one opponent's character with a printed power matching one of the winner's destiny draws. Target is lost.");

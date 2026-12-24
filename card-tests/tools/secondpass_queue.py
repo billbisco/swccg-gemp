@@ -10,9 +10,10 @@ score = 3 * audit + complexity
   complexity  lines / 40 + actions + triggers + modifiers + filters / 2, from the card class (and its _BACK class)
 Play deck usage and open bug reports are not scored yet (no agreed source); the columns say so with '-'.
 
---group decipher ranks the Decipher sets (1-14, 101-112) instead, into card-tests/queue-decipher.tsv.
+--group decipher ranks the Decipher sets (1-14, 101-112) instead, into card-tests/queue-decipher.tsv; --group pc
+ranks the Players Committee virtual sets (200-229, 601), into card-tests/queue-pc.tsv.
 
-Usage: secondpass_queue.py [--group ours|decipher] [--print N]
+Usage: secondpass_queue.py [--group ours|decipher|pc] [--print N]
 """
 import argparse, csv, os, re, sys
 
@@ -32,7 +33,8 @@ NO_TEST = 20
 SHARED = 10
 ID = re.compile(r'"(\d+_\d+)\w*"')
 GROUPS = {"ours": (r"^set1[12]\d\d$", "queue-second-pass.tsv"),
-          "decipher": (r"^set(\d|1[0-4]|10[1-9]|11[0-2])$", "queue-decipher.tsv")}
+          "decipher": (r"^set(\d|1[0-4]|10[1-9]|11[0-2])$", "queue-decipher.tsv"),
+          "pc": (r"^set(2[01]\d|22\d|601)$", "queue-pc.tsv")}
 CLASS = re.compile(r"^Card(\d+)_(\d+)(\w*)\.java$")
 TITLE = re.compile(r"super\((?:.|\n)*?(?:Title\.(\w+)|\"((?:[^\"\\]|\\.)+)\")")
 

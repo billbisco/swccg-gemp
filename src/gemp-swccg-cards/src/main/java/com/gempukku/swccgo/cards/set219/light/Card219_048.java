@@ -158,8 +158,8 @@ public class Card219_048 extends AbstractObjective {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
 
-        // Track if you have force drained this turn
-        if (TriggerConditions.forceDrainCompleted(game, effectResult, playerId)) {
+        // Track if you have Force drained at a battleground this turn
+        if (TriggerConditions.forceDrainCompleted(game, effectResult, playerId, Filters.battleground)) {
             self.setWhileInPlayData(new WhileInPlayData(true));
         }
 

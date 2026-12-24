@@ -36,7 +36,12 @@ import java.util.List;
  */
 public class Card1230_046 extends AbstractUsedInterrupt {
     public Card1230_046() {
-        super(Side.DARK, 6, Title.Outflank, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_046(ExpansionSet expansionSet) {
+        super(Side.DARK, 6, Title.Outflank, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Commander Igar's defense of Endor called for the use of speeder bikes to harass any attacking Rebels.");
         setGameText("If opponent just initiated battle at a site where their total power is greater than yours, may use 1 Force (or cause opponent to use 1 Force) to relocate one of your characters or vehicles to that site from a related location.");
@@ -54,7 +59,8 @@ public class Card1230_046 extends AbstractUsedInterrupt {
             float theirPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, sides == null ? opponent : sides.getAttacker(), sides != null, false);
             float yourPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, sides == null ? playerId : sides.getDefenders().get(0), sides != null, false);
             if (theirPower > yourPower) {
-                Filter relocatable = Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.vehicle), Filters.at(Filters.relatedLocationTo(self, Filters.sameCardId(battleLocation))));
+                Filter relocatable = Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.vehicle), Filters.at(Filters.relatedLocationTo(self, Filters.sameCardId(battleLocation))),
+                        Filters.canBeRelocatedToLocation(Filters.sameCardId(battleLocation), true, 0));
                 if (GameConditions.canTarget(game, self, relocatable)
                         && (GameConditions.canUseForce(game, playerId, 1) || GameConditions.canUseForce(game, opponent, 1))) {
                     final PhysicalCard site = battleLocation;

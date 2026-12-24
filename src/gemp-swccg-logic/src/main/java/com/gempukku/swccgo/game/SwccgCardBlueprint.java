@@ -929,6 +929,19 @@ public interface SwccgCardBlueprint {
     Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter);
 
     /**
+     * Gets the action for the card to follow another card to a location accepted by the move target filter.
+     * @param playerId the player
+     * @param game the game
+     * @param self the card
+     * @param forFree true if moving for free, otherwise false
+     * @param moveTargetFilter the filter for where the card can move
+     * @return the action, or null
+     */
+    default Action getFollowMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, 0, true, false, moveTargetFilter);
+    }
+
+    /**
      * Gets the move using landspeed action for the card if it can move using landspeed.
      * @param playerId the player
      * @param game the game

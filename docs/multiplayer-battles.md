@@ -26,9 +26,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - Within the side the players are asked in the side's order. A player may pass to the next one. The last one who is able to must do it. After one card is forfeited (or Force lost to battle damage) the other side is next.
 - Nobody may pass when no teammate after them can satisfy anything: no card left that may be forfeited (all forfeited, Captive Fury and every other card that prevents forfeiting), and for battle damage no Force to lose either.
 - Who has the first choice each time a side is asked (a table option, `SidePayments.Order`). The first time it is always the drawn order.
-  - `LAST_PAYER_FIRST`, the default (Bill, 07:23): whoever paid last. They can pass, so the others pay in turn.
   - `FIXED`: the drawn order for the whole battle.
-  - `MOST_PAID_FIRST` (proposed to Bill, not decided): whoever paid most in this battle, forfeit value and Force lost together; of equals who paid last. Whoever paid least has to pay in the end.
+  - `LAST_PAYER_FIRST`: whoever paid last. They can pass, so the others pay in turn.
+  - `MOST_PAID_FIRST`, the default (Bill, 08:06): whoever paid most in this battle, forfeit value and Force lost together; of equals who paid last. Whoever paid least has to pay in the end.
 
 **Battle destiny** (Bill, 07:14; this replaces "the player with the most ability")
 - The side adds up its ability to see whether it may draw for ability.

@@ -22,6 +22,7 @@ import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardAndOrCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.Collections;
@@ -51,9 +52,13 @@ public class Card1230_077 extends AbstractRebel {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.opponents(self), Filters.weapon, Filters.here(self)),
-                new AndCondition(new AloneCondition(self), new AtCondition(self, Filters.exterior_site)), -2));
+                weaponDestinyCondition(self), -2));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         return modifiers;
+    }
+
+    protected Condition weaponDestinyCondition(PhysicalCard self) {
+        return new AndCondition(new AloneCondition(self), new AtCondition(self, Filters.exterior_site));
     }
 
     @Override

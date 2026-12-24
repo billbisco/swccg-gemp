@@ -37,7 +37,7 @@ public class Card14_009 extends AbstractAlien {
         super(Side.LIGHT, 3, 1, 1, 2, 4, "Dams Denna", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setManeuver(4);
         setLore("Knowledgable animal trainer and herd-master. Collector of Linn'con memorabilia.");
-        setGameText("Once during your deploy phase, you may deploy a Kaadu, Fambaa or Eopie to same site from Reserve Deck; reshuffle. If you just lost a creature vehicle from same site, you may place that creature in your Used Pile.");
+        setGameText("Once during your deploy phase, you may deploy a Kaadu, Fambaa or Eopie to same site from Reserve Deck; reshuffle. If you just lost a creature vehicle from same site, you may place that creature vehicle in your Used Pile.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
     }
 

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 
 public class Card_1115_028_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -172,5 +173,58 @@ public class Card_1115_028_Tests {
         assertEquals(force - 3, scn.GetLSForcePileCount());
         assertTrue(snake.getZone() == Zone.USED_PILE || snake.getZone() == Zone.TOP_OF_USED_PILE);
         assertTrue(tauntaun.getZone() == Zone.LOST_PILE || tauntaun.getZone() == Zone.TOP_OF_LOST_PILE);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("skull", "1115_28");
+                    put("snake1", "4_7");
+                    put("snake2", "4_7");
+                    put("tauntaun", "3_70");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("ridge", "8_158");
+                    put("ridge2", "8_161");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void SkullVPackMayThenMoveToAnAdjacentSite() {
+        var scn = GetScenarioWithOtherCards();
+        var skull = scn.GetLSCard("skull");
+        var snake1 = scn.GetLSCard("snake1");
+        var snake2 = scn.GetLSCard("snake2");
+        var trooper = scn.GetDSCard("trooper");
+        var forest = scn.GetDSCard("ridge");
+        var forest2 = scn.GetDSCard("ridge2");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(forest);
+        scn.MoveLocationToTable(forest2);
+        scn.MoveCardsToLSHand(skull);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToLocation(forest, snake1, snake2, trooper);
+        scn.DSPass();
+        scn.LSUseCardAction(skull, "Your pack attacks");
+        scn.LSChooseCard(snake1);
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
+        scn.PassWeaponsSegmentActions();
+        scn.PassAllResponsesUntil("Choose adjacent site to move pack to");
+        assertTrue(scn.LSHasCardChoiceAvailable(forest2));
+        scn.LSChooseCard(forest2);
+        scn.PassAllResponses();
+        assertAtLocation(forest2, snake1, snake2);
     }
 }

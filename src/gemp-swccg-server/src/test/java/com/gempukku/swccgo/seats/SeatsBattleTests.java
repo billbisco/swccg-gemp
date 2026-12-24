@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.modifiers.AbilityRequiredForBattleDestinyModifi
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeForfeitedInBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
+import com.gempukku.swccgo.logic.timing.BattleSideStats;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -372,7 +373,7 @@ public class SeatsBattleTests {
         return decision != null && decision.getText().matches("Choose (Force to lose or )?a card from battle to forfeit.*");
     }
 
-    private static final String LEAVE_IT = ", or click 'Done' to leave it to ";
+    private static final String LEAVE_IT = ", or pass to ";
 
     @Test
     public void AttritionMayBeLeftToATeammateWhoIsAble() throws Exception {
@@ -445,6 +446,23 @@ public class SeatsBattleTests {
     }
 
     @Test
+    public void ALatePartnerIsAskedBeforeTheBots() {
+        //test22: somebody who 'reacts' after the order was drawn comes after the people and before the bots of the side
+        for (int seed = 0; seed < 20; seed++) {
+            BattleSides sides = new BattleSides("a", List.of("~b", "c"));
+            sides.drawOrder(new Random(seed));
+            sides.join("d", false);
+            assertEquals(List.of("c", "d", "~b"), sides.getDefendersInAskingOrder());
+            // In a free-for-all who was there first comes first, bot or not
+            sides = new BattleSides("a", List.of("~b", "c"));
+            sides.join("~e", false);
+            sides.drawOrder(new Random(seed), true);
+            sides.join("d", false);
+            assertEquals(List.of("c", "~b", "d", "~e"), sides.getDefendersInAskingOrder());
+        }
+    }
+
+    @Test
     public void AnEffectOnOpponentCountsOnceForTheSide() throws Exception {
         //test19: "opponent's total power -1", made for each opponent, is -1 for the defenders together; what each of them adds to battle destiny adds up
         setUp(SeatPlan.Mode.FREE_FOR_ALL_3, "p1", "p2", "p3");
@@ -494,6 +512,48 @@ public class SeatsBattleTests {
         assertTrue(battle.canContinue(table.game));
         leaves("p3");
         assertFalse(battle.canContinue(table.game));
+    }
+
+    /** What the page is told about a side: "p2,p3 now p3 acted p2". */
+    private String told(boolean attackers) {
+        table.game.getGameStats().updateGameStats(table.game);
+        BattleSideStats side = table.game.getGameStats().getBattleSides().get(attackers ? 0 : 1);
+        return String.join(",", side.players()) + (side.turn() == null ? "" : " now " + side.turn()) + (side.acted().isEmpty() ? "" : " acted " + String.join(",", side.acted()))
+                + (side.passed().isEmpty() ? "" : " passed " + String.join(",", side.passed()));
+    }
+
+    @Test
+    public void ThePageIsToldWhoIsAskedForTheSide() throws Exception {
+        //test22: weapons segment, battle destiny and paying; one number of damage for the side, added destinies at their player
+        List<String> order = battleOf(STORMTROOPER, POPS, JEK);
+        String first = order.get(0), second = order.get(1), both = first + "," + second;
+        table.game.getModifiersEnvironment().addUntilEndOfBattleModifier(new AddsBattleDestinyModifier(
+                table.state().getBattleState().getCardsParticipating(second).iterator().next(), 2, second));
+        assertTrue(table.pending(), table.playUntil(() -> table.pending().contains("weapons segment action") && table.feedback.getAwaitingDecision("p1") != null, 40));
+        assertEquals("p1 now p1", told(true));
+        assertEquals(both, told(false));
+        assertEquals(0, table.game.getGameStats().getSeats().get(first).battle().addedBattleDestiny());
+        assertEquals(2, table.game.getGameStats().getSeats().get(second).battle().addedBattleDestiny());
+        assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision(second) != null && table.feedback.getAwaitingDecision(second).getText().contains("weapons segment action"), 10));
+        assertEquals(both + " now " + second + " passed " + first, told(false));
+        assertEquals("p1", told(true));
+        assertTrue(destinyQuestion("p2", "p3").startsWith(first));
+        assertEquals(both + " now " + first, told(false));
+        table.answers(first, "1");
+        assertTrue(destinyQuestion("p2", "p3").startsWith(second));
+        assertEquals(both + " now " + second + " passed " + first, told(false));
+        strikes(8);
+        assertEquals(both + " now " + first, told(false));
+        assertEquals("p1", told(true));
+        BattleSideStats defenders = table.game.getGameStats().getBattleSides().get(1);
+        assertEquals(table.state().getBattleState().getBattleDamageRemaining(table.game, first), defenders.damageRemaining(), 0);
+        table.answers(first, "");
+        assertTrue(table.playUntil(() -> isPaying(second), 10));
+        assertEquals(both + " now " + second + " passed " + first, told(false));
+        //test23: a battle of one against one has no sides on the page
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 200));
+        table.game.getGameStats().updateGameStats(table.game);
+        assertTrue(table.game.getGameStats().getBattleSides().isEmpty());
     }
 
     private void leaves(String player) {

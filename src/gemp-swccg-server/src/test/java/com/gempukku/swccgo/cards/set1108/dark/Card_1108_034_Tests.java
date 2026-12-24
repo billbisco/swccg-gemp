@@ -7,9 +7,20 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1108_034_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -152,5 +163,55 @@ public class Card_1108_034_Tests {
         var scn = BattleWith("trooper");
         assertEquals(3, scn.GetPower(scn.GetLSCard("luke")));
         assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("ywing", "1_147");
+                    put("ion", "2_81");
+                    put("han", "1_11");
+                    put("blaster", "1_152");
+                    put("leia", "1_17");
+                }},
+                new HashMap<>() {{
+                    put("gela", "1108_34");
+                    put("ship", "1_301");
+                    put("other", "1_300");
+                    put("pilot", "1_174");
+                    put("dantooine", "1_282");
+                    put("jabba", "6_109");
+                    put("stormtrooper", "1_194");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void GelaYeensAsAPassengerDoesNotProtectTheStarship() {
+        var scn = GetScenarioWithOtherCards();
+        var gela = scn.GetDSCard("gela");
+        var ship = scn.GetDSCard("ship");
+        var dantooine = scn.GetDSCard("dantooine");
+        var ywing = scn.GetLSCard("ywing");
+        var ion = scn.GetLSCard("ion");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, ship, ywing);
+        scn.BoardAsPassenger(ship, gela);
+        scn.AttachCardsTo(ywing, ion);
+        scn.LSActivateForceCheat(4);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSStartBattleAndSkipToWeaponsSegment(dantooine);
+        scn.LSUseCardAction(ion, "Fire");
+        assertTrue(scn.LSHasCardChoiceAvailable(ship));
     }
 }

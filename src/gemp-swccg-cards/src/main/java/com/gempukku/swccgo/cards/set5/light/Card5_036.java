@@ -46,6 +46,8 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(String playerId, SwccgGame game, final PhysicalCard self) {
 
+        List<PlayInterruptAction> actions = new LinkedList<>();
+
         Filter itoFilter = Filters.and(Filters.opponents(self), Filters.title(Title.IT0));
         if (GameConditions.canTarget(game, self, itoFilter)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
@@ -79,14 +81,14 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                     }
             );
 
-            return Collections.singletonList(action);
+            actions.add(action);
         }
 
         if (GameConditions.isDuringYourPhase(game, self, Phase.BATTLE)) {
             final var yourEscortedCaptive = Filters.and(Filters.escortedCaptive, Filters.your(playerId), Filters.not(Filters.frozenCaptive));
             var validCaptives = getBattleEligibleEscortedCaptives(game, self, yourEscortedCaptive);
             if(validCaptives == null || validCaptives.isEmpty())
-                return null;
+                return actions;
 
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
@@ -136,9 +138,9 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                         }
                     }
             );
-            return Collections.singletonList(action);
+            actions.add(action);
         }
-        return null;
+        return actions;
     }
 
     private List<PhysicalCard> getBattleEligibleEscortedCaptives(SwccgGame game, PhysicalCard self, Filter filter) {
