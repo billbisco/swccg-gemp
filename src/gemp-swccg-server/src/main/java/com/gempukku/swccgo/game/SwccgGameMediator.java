@@ -504,24 +504,23 @@ public class SwccgGameMediator {
         return false;
     }
 
-    /**
-     * Whether nobody but bots waits for a slow player: then there is no clock. With several people at the table the
-     * clocks run, bots or not. (A game for two with a bot has one person.)
-     */
-    private boolean isWithoutClock() {
-        return isBotGame() && countPeople() < 2;
-    }
-
-    private int countPeople() {
-        return _seatOrder.size() - getBots().size();
-    }
-
+    /** The bots in this game; empty in a game between people. */
     private List<String> getBots() {
         List<String> bots = new ArrayList<String>();
-        for (String player : _seatOrder)
-            if (AiRegistry.isAi(_gameId, player))
-                bots.add(player);
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            if (AiRegistry.isAi(_gameId, participant.getPlayerId()))
+                bots.add(participant.getPlayerId());
+        }
         return bots;
+    }
+
+    /**
+     * Whether nobody is kept waiting by a slow player: a bot game with at most one person in it. A game for more than
+     * two with several people and a bot keeps its clocks (docs/multiplayer.md).
+     */
+    boolean isUntimed() {
+        int bots = getBots().size();
+        return bots > 0 && _playersPlaying.size() - bots <= 1;
     }
 
     /**
@@ -1410,7 +1409,7 @@ public class SwccgGameMediator {
 
             // Bot games wait for the player indefinitely (like a video game); an idle one is saved and unloaded
             // instead, where saves are on.
-            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isWithoutClock()) {
+            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isUntimed()) {
                 for (Map.Entry<String, Long> playerDecision : new HashMap<String, Long>(_decisionQuerySentTimes).entrySet()) {
                     String playerId = playerDecision.getKey();
                     long decisionSent = playerDecision.getValue();
@@ -1453,8 +1452,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerName)) {
                 _swccgoGame.requestExtendGameTimer(playerName, minutesToExtend);
-                for (String bot : _manySeats ? getBots() : Collections.<String>emptyList())
-                    _swccgoGame.requestExtendGameTimer(bot, minutesToExtend);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestExtendGameTimer(bot, minutesToExtend);
+                }
                 _secondsGameTimerExtended = _swccgoGame.getGameTimerExtendedInMinutes() * 60;
                 if (_secondsGameTimerExtended > 0) {
                     _swccgoGame.getGameState().sendMessage("The game timer has been extended by " + minutesToExtend + " minutes, by request of all players");
@@ -1474,8 +1475,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerId)) {
                 _swccgoGame.requestDisableActionTimer(playerId);
-                for (String bot : _manySeats ? getBots() : Collections.<String>emptyList())
-                    _swccgoGame.requestDisableActionTimer(bot);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestDisableActionTimer(bot);
+                }
                 _disablePlayerDecisionTimer = _swccgoGame.isActionTimerDisabled();
                 if (_disablePlayerDecisionTimer) {
                     _swccgoGame.getGameState().sendMessage("The action timer has been disabled, by request of all players");
@@ -1508,10 +1511,15 @@ public class SwccgGameMediator {
         _writeLock.lock();
         try {
             if (isPlayerPlaying(playerId)) {
-                // Bots always agree, so with one person at the table that person's request is enough
-                _swccgoGame.requestCancel(playerId);
-                for (String bot : getBots())
-                    _swccgoGame.requestCancel(bot);
+                if (isBotGame()) {
+                    // Bots agree to a cancel, so with one person in the game that person's request is enough
+                    _swccgoGame.requestCancel(playerId);
+                    for (String bot : getBots()) {
+                        _swccgoGame.requestCancel(bot);
+                    }
+                } else {
+                    _swccgoGame.requestCancel(playerId);
+                }
             }
         } finally {
             _writeLock.unlock();
@@ -1875,7 +1883,7 @@ public class SwccgGameMediator {
             String playerClockName = playerClock.getKey();
             secondsLeft.put(playerClockName, _maxSecondsForGamePerPlayer + _secondsGameTimerExtended - playerClock.getValue() - getCurrentUserPendingTime(playerClockName));
         }
-        if (_disablePlayerDecisionTimer || isWithoutClock()) {
+        if (_disablePlayerDecisionTimer || isUntimed()) {
             secondsLeft.put("decisionLimit", 0);
             secondsLeft.put("decisionClock", 0);
         } else {
