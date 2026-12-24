@@ -33,6 +33,7 @@ public class Card_205_002_Tests {
                     put("vader", "1_168");
                     put("gun", "1_317"); // Imperial Blaster
                     put("back", "3_126"); // He Hasn't Come Back Yet
+                    put("ig88", "109_11"); // IG-88 With Riot Gun (permanent weapon)
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -206,6 +207,17 @@ public class Card_205_002_Tests {
         scn.DSUseCardAction(scn.GetDSCard("gun2"), "Fire");
         Pick(scn, VirtualTableScenario.DS, scn.GetLSCard("luke"));
         assertFalse(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("chad"), "Subtract", scn::AwaitingLSWeaponsSegmentActions));
+    }
+
+    @Test
+    public void EnsignChadHilseMaySubtractFromDestinyOfPermanentWeapon() {
+        var scn = Start();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("chad"), scn.GetLSCard("luke"), scn.GetDSCard("ig88"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
+        scn.DSUseCardAction(scn.GetDSCard("ig88"), "Fire");
+        Pick(scn, VirtualTableScenario.DS, scn.GetLSCard("luke"));
+        assertTrue(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("chad"), "Subtract", scn::AwaitingLSWeaponsSegmentActions));
     }
 
     private void Pick(VirtualTableScenario scn, String player, PhysicalCardImpl card) {

@@ -74,8 +74,8 @@ public class Card_204_030_Tests {
             add(Icon.PLANET);
             add(Icon.VIRTUAL_SET_4);
         }});
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("graveyard"), Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("graveyard"), Icon.DARK_FORCE));
         assertEquals("If you just deployed a scavenger here, may retrieve a device, droid, or weapon.", card.getLocationLightSideGameText());
         assertEquals("Unless you occupy, your non-scavenger characters deploy and move to here for +1 Force.", card.getLocationDarkSideGameText());
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
