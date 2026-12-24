@@ -93,7 +93,7 @@ public class GameConditions {
             return false;
 
         for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, gameTextActionId).getUsedLimit() >= count) {
+            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= count) {
                 return false;
             }
         }
@@ -247,7 +247,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -267,7 +267,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 2) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 2) {
                 return false;
             }
         }
@@ -311,7 +311,7 @@ public class GameConditions {
             return true;
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 3) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 3) {
                 return false;
             }
         }
@@ -333,7 +333,7 @@ public class GameConditions {
             return true;
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= 4) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 4) {
                 return false;
             }
         }
@@ -355,7 +355,7 @@ public class GameConditions {
 
         List<String> titles = card.getTitles();
         for (String title : titles) {
-            if (game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(title, gameTextActionId, captive).getUsedLimit() >= 1)
+            if (game.getModifiersQuerying().getUntilEndOfCaptivityLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId, captive).getUsedLimit() >= 1)
                 return false;
         }
         return true;
@@ -374,7 +374,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per Force drain action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -395,7 +395,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per race total action");
 
         for (String title : card.getTitles()) {
-            if (game.getModifiersQuerying().getPerRaceTotalLimitCounter(title, gameTextActionId, raceTotal).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getPerRaceTotalLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId, raceTotal).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -411,7 +411,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per game action");
 
         for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(title, gameTextActionId).getUsedLimit() >= count) {
+            if (game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= count) {
                 return false;
             }
         }
@@ -424,7 +424,7 @@ public class GameConditions {
             throw new UnsupportedOperationException(gameTextActionId + " is not a per Force drain action");
 
         for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, gameTextActionId).getUsedLimit() >= 1) {
+            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= 1) {
                 return false;
             }
         }
@@ -554,7 +554,7 @@ public class GameConditions {
 
         List<String> titles = card.getTitles();
         for (String title : titles) {
-            if (game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(title, gameTextActionId).getUsedLimit() >= 1)
+            if (game.getModifiersQuerying().getUntilEndOfTurnForCardTitleLimitCounter(game.getModifiersQuerying().getLimitTitle(card, title), gameTextActionId).getUsedLimit() >= 1)
                 return false;
         }
         return true;

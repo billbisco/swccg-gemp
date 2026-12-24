@@ -42,7 +42,11 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
 | Control | You have presence and no opponent has. Partners do not block each other |
-| Unique cards | One for each player |
+| Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
+| "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
+| Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
+| Podrace, Jawas and Kalit/Wittin paid by "each player" | Between two players: the one who acts and the opponent they face |
+| Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
@@ -71,7 +75,9 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
 
-The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page.
+The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page. `FightsReplayDump` does the same for an attack, a duel, a lightsaber combat and a hand of sabacc.
+
+A question whose every answer is a player's name ("Choose an opponent") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
 ## Switched on where
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.

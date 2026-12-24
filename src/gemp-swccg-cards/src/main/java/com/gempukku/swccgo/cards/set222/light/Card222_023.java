@@ -86,8 +86,6 @@ public class Card222_023 extends AbstractUsedOrLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
-
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         final PlayInterruptAction action1 = new PlayInterruptAction(game, self, CardSubtype.USED);
@@ -104,10 +102,12 @@ public class Card222_023 extends AbstractUsedOrLostInterrupt {
                                 new AddUntilEndOfTurnModifierEffect(action1,
                                         new MayNotBeFiredModifier(self, additionalWeaponsAfterOneFiredAtSite(game, playerId, siteFilter)),
                                         "You may not fire more than one weapon"));
-                        action1.appendEffect(
-                                new AddUntilEndOfTurnModifierEffect(action1,
-                                        new MayNotBeFiredModifier(self, additionalWeaponsAfterOneFiredAtSite(game, opponent, siteFilter)),
-                                        "Opponent may not fire more than one weapon"));
+                        for (String opponent : game.getGameState().getOtherPlayers(playerId)) {
+                            action1.appendEffect(
+                                    new AddUntilEndOfTurnModifierEffect(action1,
+                                            new MayNotBeFiredModifier(self, additionalWeaponsAfterOneFiredAtSite(game, opponent, siteFilter)),
+                                            "Opponent may not fire more than one weapon"));
+                        }
                     }
                 }
         );

@@ -139,7 +139,7 @@ public class Card2_112 extends AbstractCharacterDevice {
     }
 
     private boolean canUseHypo(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId) {
-        return playerId.equals(game.getDarkPlayer())
+        return game.getSide(playerId) == Side.DARK
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.CONTROL)
                 && GameConditions.canUseDevice(game, self)
                 && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE,

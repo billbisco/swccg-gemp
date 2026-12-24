@@ -97,7 +97,7 @@ public class Card7_025 extends AbstractAlien {
                             new PassthruEffect(action) {
                                 @Override
                                 protected void doPlayEffect(SwccgGame game) {
-                                    modifiersQuerying.getUntilEndOfGameLimitCounter(self.getTitle(), oncePerGameActionId).incrementToLimit(1, 1);
+                                    modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(self, self.getTitle()), oncePerGameActionId).incrementToLimit(1, 1);
                                 }
                             }
                     );

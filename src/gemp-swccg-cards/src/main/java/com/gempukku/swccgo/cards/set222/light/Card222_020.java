@@ -71,11 +71,12 @@ public class Card222_020 extends AbstractRebel {
         }
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-        String opponent = game.getOpponent(playerId);
+        List<String> playersToReveal = new LinkedList<>(game.getGameState().getPlayersFrom(playerId));
+        playersToReveal.removeIf(player -> !GameConditions.hasReserveDeck(game, player));
 
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.hasReserveDeck(game, playerId)
-                && GameConditions.hasReserveDeck(game, opponent)) {
+                && playersToReveal.contains(playerId)
+                && playersToReveal.size() > 1) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Reveal top card of Reserve Decks");
@@ -85,10 +86,10 @@ public class Card222_020 extends AbstractRebel {
                     new OncePerTurnEffect(action));
 
             List<StandardEffect> effects = new LinkedList<>();
-            effects.add(
-                    new RevealTopCardOfReserveDeckEffect(action, playerId, playerId));
-            effects.add(
-                    new RevealTopCardOfReserveDeckEffect(action, playerId, opponent));
+            for (String player : playersToReveal) {
+                effects.add(
+                        new RevealTopCardOfReserveDeckEffect(action, playerId, player));
+            }
 
             action.appendEffect(
                     new ChooseEffectOrderEffect(action, effects));
