@@ -13,6 +13,7 @@ import com.gempukku.swccgo.game.state.CombinedAttackFiringState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.SeparatelyOrCombinedFiringState;
+import com.gempukku.swccgo.game.state.WeaponFiringState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.AbstractAction;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -20,22 +21,21 @@ import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
-import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import com.gempukku.swccgo.logic.modifiers.SetInitialCalculationVariableModifier;
+import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
-import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
-import com.gempukku.swccgo.game.state.WeaponFiringState;
 import com.gempukku.swccgo.logic.timing.results.AboutToCompleteDrawingDestinyResult;
 import com.gempukku.swccgo.logic.timing.results.AboutToDrawDestinyCardResult;
 import com.gempukku.swccgo.logic.timing.results.CostToDrawDestinyCardResult;
@@ -74,6 +74,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     private PhysicalCard _drawnDestinyCard;
     private Float _drawnDestinyValue;
     private float _drawnDestinyValueModification;
+    private final Set<String> _playersModifyingDrawnDestiny = new HashSet<String>();
     private float _totalDestinyValueModification;
     private Map<String, Float> _totalModifierSourceTitleMap = new HashMap<>();
     private boolean _reset;
@@ -309,6 +310,23 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
     }
 
     /**
+     * Records that a player just modified the drawn destiny.
+     * @param playerId the player
+     */
+    public void setDrawnDestinyModifiedBy(String playerId) {
+        _playersModifyingDrawnDestiny.add(playerId);
+    }
+
+    /**
+     * Determines if the player modified the drawn destiny.
+     * @param playerId the player
+     * @return true or false
+     */
+    public boolean isDrawnDestinyModifiedBy(String playerId) {
+        return _playersModifyingDrawnDestiny.contains(playerId);
+    }
+
+    /**
      * Modifies the current destiny draw value by the specified amount.
      * @param amount the amount to modify
      */
@@ -373,6 +391,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
         _canceled = false;
         _drawnDestinyValue = resetValue;
         _drawnDestinyValueModification = 0;
+        _playersModifyingDrawnDestiny.clear();
         _modifierSourceTitleMap.clear();
     }
 
@@ -1077,6 +1096,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                             _drawnDestinyCard = null;
                             _drawnDestinyValue = null;
                             _drawnDestinyValueModification = 0;
+                            _playersModifyingDrawnDestiny.clear();
                             _modifierSourceTitleMap.clear();
                             _reset = false;
                             _canceled = false;
@@ -1139,6 +1159,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                 _substitutedDestinyInitially = true;
                                                 _drawnDestinyValue = _substitutedDestiny;
                                                 _drawnDestinyValueModification = 0;
+                                                _playersModifyingDrawnDestiny.clear();
                                                 _modifierSourceTitleMap.clear();
                                                 // Increment number drawn (but not against limit)
                                                 _numDrawnSoFar++;
@@ -1214,6 +1235,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             if (getSubstituteDestiny() != null && !_substitutedDestinyInitially) {
                                                 _drawnDestinyValue = _substitutedDestiny;
                                                 _drawnDestinyValueModification = 0;
+                                                _playersModifyingDrawnDestiny.clear();
                                                 _modifierSourceTitleMap.clear();
                                                 // Decrement number drawn so far against limit if substituted after drawn
                                                 // (only if that draw counted against the limit under draw-X-choose-Y rules)
@@ -1252,6 +1274,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                             // Make sure not less than zero
                                             _drawnDestinyValue = Math.max(0, getDestinyDrawValue());
                                             _drawnDestinyValueModification = 0;
+                                            _playersModifyingDrawnDestiny.clear();
 
                                             // Add to choices for choose Y
                                             if (isDrawAndChoose()) {

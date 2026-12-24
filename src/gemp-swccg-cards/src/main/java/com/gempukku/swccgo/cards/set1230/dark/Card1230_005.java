@@ -16,7 +16,9 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
@@ -34,7 +36,12 @@ import java.util.List;
  */
 public class Card1230_005 extends AbstractAlien {
     public Card1230_005() {
-        super(Side.DARK, 2, 2, 1, 1, 3, Title.Fozec, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_005(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, 2, 1, 1, 3, Title.Fozec, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Spy for the Empire. Keeping tabs on Jabba's activities for the ISB. Secretly hoping to leave the Empire and pursue lucrative opportunities in the underworld.");
         setGameText("[Pilot] 2. While Undercover, opponent's Force drains at related locations are -1. Once during battle, if with an ISB agent, may cause opponent to draw destiny; may retrieve 2 Force if destiny > 2.");
@@ -71,7 +78,14 @@ public class Card1230_005 extends AbstractAlien {
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                             if (totalDestiny != null && totalDestiny > 2) {
                                 action.appendEffect(
-                                        new RetrieveForceEffect(action, playerId, 2));
+                                        new PlayoutDecisionEffect(action, playerId,
+                                                new YesNoDecision("Do you want to retrieve 2 Force?") {
+                                                    @Override
+                                                    protected void yes() {
+                                                        action.appendEffect(
+                                                                new RetrieveForceEffect(action, playerId, 2));
+                                                    }
+                                                }));
                             }
                         }
                     });

@@ -21,7 +21,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardsIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.TakeCardAndOrCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -40,7 +40,7 @@ public class Card1112_017 extends AbstractRebel {
     public Card1112_017() {
         super(Side.LIGHT, 1, 5, 4, 4, 4, Title.Orrimaarko, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Dresselian Scout and resistance leader. Worked tirelessly to combat the subjugation of his homeworld before Bothans brought him into contact with the Alliance.");
+        setLore("Dresselian scout and resistance leader. Worked tirelessly to combat the subjugation of his homeworld before Bothans brought him into contact with the Alliance.");
         setGameText("Once per game, may take a rifle and/or an Interrupt with 'scout' in game text into hand from Reserve Deck; reshuffle. Unless Undercover, while alone at an exterior site, opponent's weapon destiny draws here are -2. Immune to attrition < 4.");
         addIcons(Icon.WARRIOR, Icon.ENDOR);
         setSpecies(Species.DRESSELIAN);
@@ -69,8 +69,8 @@ public class Card1112_017 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 1, 2,
-                            Filters.or(Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout"))), true));
+                    new TakeCardAndOrCardIntoHandFromReserveDeckEffect(action, playerId,
+                            Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout")), true));
             return Collections.singletonList(action);
         }
         return null;

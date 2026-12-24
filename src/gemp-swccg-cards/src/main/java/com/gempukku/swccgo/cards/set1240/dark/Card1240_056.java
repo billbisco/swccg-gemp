@@ -41,7 +41,12 @@ import java.util.List;
  */
 public class Card1240_056 extends AbstractSite {
     public Card1240_056() {
-        super(Side.DARK, "Kessel: Spice Mines - Prison", Title.Kessel, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1240_056(ExpansionSet expansionSet) {
+        super(Side.DARK, "Kessel: Spice Mines - Prison", Title.Kessel, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setLocationLightSideGameText("If you control, may release any captives imprisoned here (may retrieve 1 Force for each).");
         setLocationDarkSideGameText("Whenever a droid is imprisoned here, may retrieve 3 Force (once per captive).");
         addIcon(Icon.LIGHT_FORCE, 1);
