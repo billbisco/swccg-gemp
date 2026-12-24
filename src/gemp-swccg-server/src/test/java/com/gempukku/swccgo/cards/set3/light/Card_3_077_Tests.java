@@ -41,6 +41,7 @@ public class Card_3_077_Tests {
                     put("destiny1","1_028"); //rebel trooper
                     put("destiny1b","1_028");
                     put("destiny2","202_007");
+                    put("destiny2b","202_007");
                     put("sandcrawler","1_150"); //enclosed
                     put("landspeeder","1_151"); //open
                     put("generator","4_013"); //portable fusion generator
@@ -1040,7 +1041,7 @@ public class Card_3_077_Tests {
     @Test
     public void MRBCHitsACreature() {
         //test1: only one creature takes part in an attack, so no option for two targets
-        //test2: total destiny (2 + 1) + (1 + 1) hits defense value 4
+        //test2: total destiny (2 + 1) + (2 + 1) hits defense value 5, which 2 + 2 would not
         var scn = GetScenario();
         var cantina = scn.GetLSCard("cantina");
         var bubo = scn.GetDSCard("bubo");
@@ -1061,12 +1062,12 @@ public class Card_3_077_Tests {
 
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertFalse(scn.LSCardActionAvailable(mrbc, "at 2 targets")); //test1
-        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("destiny2"), scn.GetLSCard("destiny1"));
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("destiny2"), scn.GetLSCard("destiny2b"));
         scn.LSUseCardAction(mrbc, "Fire");
         scn.LSChooseCard(trooper);
         scn.LSChooseCard(bubo);
         scn.PassAllResponses();
-        assertEquals(4, scn.GetDefense(bubo));
+        assertEquals(5, scn.GetDefense(bubo));
         assertTrue(bubo.isHit()); //test2
     }
 

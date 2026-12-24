@@ -776,8 +776,12 @@ public class Card_3_042_Tests {
         scn.MoveLocationToTable(ridge);
         scn.MoveLocationToTable(scn.GetDSCard("hothsite4"));
         scn.MoveCardsToLocation(ridge, scn.GetLSFiller(1), scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.MoveCardsToLocation(ridge, scn.GetDSFiller(4), scn.GetDSFiller(5), scn.GetDSFiller(6));
         for (String name : darkCards) {
-            scn.MoveCardsToLocation(ridge, scn.GetDSCard(name), scn.GetLSCard("guard"));
+            scn.MoveCardsToLocation(ridge, scn.GetDSCard(name));
+        }
+        if (scn.GetDSCard("asajj").getAtLocation() != null) {
+            scn.MoveCardsToLocation(ridge, scn.GetLSCard("guard"));
         }
         if (scn.GetDSCard("saxon").getAtLocation() != null) {
             scn.AttachCardsTo(scn.GetDSCard("saxon"), scn.GetDSCard("rifle"));
@@ -806,7 +810,7 @@ public class Card_3_042_Tests {
         }
         scn.DSPlayCard(sense);
         scn.PrepareDSDestiny(0);
-        scn.DSChooseAnyCard();
+        scn.DSChooseCard(scn.GetDSFiller(1));
         scn.PassAllResponses();
 
         assertEquals(Zone.TOP_OF_LOST_PILE, fallback.getZone());
@@ -822,6 +826,9 @@ public class Card_3_042_Tests {
 
         scn.LSPlayCard(scn.GetLSCard("fallback"));
         scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Choose next card to move away");
+        scn.LSChooseCard(trooper);
         scn.PassAllResponses();
 
         assertAtLocation(scn.GetDSCard("hothsite4"), trooper);
@@ -854,6 +861,9 @@ public class Card_3_042_Tests {
         int force = scn.GetLSForcePileCount();
         scn.LSPlayCard(scn.GetLSCard("fallback"));
         scn.LSChooseCard(scn.GetDSCard("hothsite4"));
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Choose next card to move away");
+        scn.LSChooseCard(trooper);
         scn.PassAllResponses();
 
         assertAtLocation(scn.GetDSCard("hothsite4"), trooper);
