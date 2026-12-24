@@ -42,6 +42,7 @@ public class Card11_001 extends AbstractAlien {
         super(Side.LIGHT, 2, 3, 2, 2, 3, "Caldera Righim", Uniqueness.UNIQUE, ExpansionSet.TATOOINE, Rarity.C);
         setLore("Male Talz. Somewhat of a pacifist, Caldera has always been an opponent to violence in the cantina. Personal friend of Wuher.");
         setGameText("Unless Great Warrior on table, opponent must have total ability < 8 to initiate a battle at same site. Also, whenever a battle is initiated at same site both players may draw up to 2 cards from top of their Reserve Deck.");
+        setForEveryPlayer();
         addIcons(Icon.TATOOINE);
         setSpecies(Species.TALZ);
     }

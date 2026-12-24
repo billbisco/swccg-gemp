@@ -2,8 +2,10 @@ package com.gempukku.swccgo.logic.actions;
 
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleStart;
 import com.gempukku.swccgo.logic.effects.BattleEffect;
 import com.gempukku.swccgo.logic.effects.PayInitiateBattleCostEffect;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -22,6 +24,7 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
     private boolean _free;
     private List<String> _defenders;
     private boolean _canceled;
+    private boolean _askedWhom;
 
     /**
      * Needed to generate snapshot.
@@ -40,6 +43,7 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
         snapshot._free = _free;
         snapshot._defenders = _defenders;
         snapshot._canceled = _canceled;
+        snapshot._askedWhom = _askedWhom;
     }
 
     /**
@@ -83,6 +87,16 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
     public Effect nextEffect(SwccgGame game) {
         if (_canceled)
             return null;
+        // A card starts this battle: nobody was asked yet whom it is against
+        if (_defenders == null && !_askedWhom && game.getGameState().getSeatsInPlay() != null) {
+            _askedWhom = true;
+            return new PassthruEffect(this) {
+                @Override
+                protected void doPlayEffect(SwccgGame game) {
+                    BattleStart.askWhom(game, getPerformingPlayer(), _location, defenders -> _defenders = defenders);
+                }
+            };
+        }
         if (!isAnyCostFailed()) {
             Effect cost = getNextCost();
             if (cost != null)

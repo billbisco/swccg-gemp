@@ -42,6 +42,7 @@ public class Card1220_041 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("'Mudhole? Slimy? My home this is!'");
         setGameText("Deploy on table. Your locations are destiny +1. During their deploy phase, players may use 2 Force to deploy a battleground planet site (except a War Room) not on table from Reserve Deck; reshuffle. (Immune to Alter.)");
+        setForEveryPlayer();
         addIcons(Icon.DAGOBAH);
         addImmuneToCardTitle(Title.Alter);
     }
