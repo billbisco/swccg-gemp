@@ -7,6 +7,7 @@ import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
@@ -15,6 +16,8 @@ import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -149,11 +152,20 @@ public final class RandomPlayFuzzer {
         DefaultUserFeedback feedback = new DefaultUserFeedback();
         String lastAction = "";
         String step = "setup";
-        java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
+        ArrayDeque<String> recent = new ArrayDeque<>();
         int decisions = 0;
         try {
             DefaultSwccgGame game = new DefaultSwccgGame(formats.getFormat("open"), decks, feedback, library, clocks, false);
             feedback.setGame(game);
+            if (detailFolder != null)
+                game.addGameStateListener(DS, (GameStateListener) Proxy.newProxyInstance(getClass().getClassLoader(),
+                        new Class<?>[]{GameStateListener.class}, (proxy, method, arguments) -> {
+                            if (method.getName().equals("sendMessage") && arguments != null)
+                                remember(recent, "    " + String.valueOf(arguments[0]).replaceAll("<[^>]*>", ""));
+                            return method.getName().equals("equals") ? proxy == arguments[0]
+                                    : method.getName().equals("hashCode") ? 0
+                                    : method.getReturnType() == boolean.class ? false : null;
+                        }));
             game.startGame();
             int cardCount = game.getGameState().getAllPermanentCards().size();
             String previous = "";
@@ -179,9 +191,7 @@ public final class RandomPlayFuzzer {
                     try {
                         decision.decisionMade(choice.answer);
                         accepted = true;
-                        recent.add(player + ": " + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
-                        if (recent.size() > 12)
-                            recent.remove();
+                        remember(recent, player + ": " + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
                         if (!choice.description.isEmpty()) {
                             lastAction = choice.description;
                             count(game, choice.cardId);
@@ -218,6 +228,12 @@ public final class RandomPlayFuzzer {
         } catch (java.io.IOException ignored) {
             // the summary row is still written
         }
+    }
+
+    private static void remember(ArrayDeque<String> recent, String line) {
+        recent.add(line);
+        if (recent.size() > 30)
+            recent.remove();
     }
 
     private void count(DefaultSwccgGame game, String cardId) {

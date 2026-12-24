@@ -130,7 +130,7 @@ public class Card1240_096 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringEitherPlayersPhase(game, Phase.MOVE)
                 && !GameConditions.isDuringAttack(game)
                 && !GameConditions.isDuringBattle(game)) {
-            Filter attackable = Filters.and(Filters.creature, Filters.canBeTargetedBy(self));
+            Filter attackable = Filters.and(Filters.creatureCanBeAttackedByPlayer(playerId), Filters.canBeTargetedBy(self));
             if (GameConditions.canTarget(game, self, attackable)) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Initiate an attack against a creature");
