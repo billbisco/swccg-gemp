@@ -12,6 +12,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -33,6 +35,10 @@ public class Card_215_024_Tests {
                 }},
                 new HashMap<>() {{
                     put("dannik", "215_024");
+                    put("rifle", "1_312");
+                    put("trooper", "1_194");
+                    put("crawler", "1_309");
+                    put("vader", "1_168");
                 }},
                 10,
                 10,
@@ -182,5 +188,89 @@ public class Card_215_024_Tests {
         scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertInHand(luke);
+    }
+
+    @Test
+    public void DannikJerrikoVAddsOneBattleDestinyWhileArmedWithABlaster() {
+        assertEquals(0, DarkSideBattleDestinyCount(GetScenario(), false));
+        assertEquals(1, DarkSideBattleDestinyCount(GetScenario(), true));
+    }
+
+    private int DarkSideBattleDestinyCount(VirtualTableScenario scn, boolean armed) {
+        var dannik = scn.GetDSCard("dannik");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, dannik, scn.GetLSCard("luke"));
+        if (armed)
+            scn.AttachCardsTo(dannik, scn.GetDSCard("rifle"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        return scn.GetDSBattleDestinyCount();
+    }
+
+    @Test
+    public void DannikJerrikoVMakesCardsHeHitsPowerAndForfeitMinusTwo() {
+        var scn = GetScenario();
+        //test1: Luke hit by Dannik is power and forfeit -2
+        //test2: hit by a stormtrooper beside him he is not
+
+        var dannik = scn.GetDSCard("dannik");
+        var rifle = scn.GetDSCard("rifle");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+
+        HitLuke(scn, dannik);
+        assertTrue(luke.isHit());
+        assertEquals(3 - 2, scn.GetPower(luke)); //test1
+        assertEquals(7 - 2, scn.GetForfeit(luke)); //test1
+
+        scn = GetScenario();
+        HitLuke(scn, scn.GetDSCard("trooper"));
+        assertTrue(scn.GetLSCard("luke").isHit());
+        assertEquals(3, scn.GetPower(scn.GetLSCard("luke"))); //test2
+        assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke"))); //test2
+    }
+
+    private void HitLuke(VirtualTableScenario scn, PhysicalCardImpl shooter) {
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("dannik"), scn.GetDSCard("trooper"), luke);
+        scn.AttachCardsTo(shooter, scn.GetDSCard("rifle"));
+        scn.EnsureDSForcePile(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(scn.GetDSCard("rifle"), "Fire");
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void DannikJerrikoVAlsoGuardsLostPileFromInsideAnEnclosedVehicle() {
+        // "from here" does not ask for Dannik to be present, only for the character to be lost from his location
+        var scn = GetScenario();
+
+        var tooonebee = scn.GetLSCard("tooonebee");
+        var trooper = scn.GetLSFiller(1);
+        var crawler = scn.GetDSCard("crawler");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, tooonebee, trooper, crawler, scn.GetDSCard("vader"));
+        scn.BoardAsPilot(crawler, scn.GetDSCard("trooper"));
+        scn.BoardAsPassenger(crawler, scn.GetDSCard("dannik"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.SkipToDamageSegment();
+        scn.LSChooseCard(trooper);
+        scn.DSPass();
+        assertInZone(Zone.LOST_PILE, trooper);
+        scn.LSUseCardAction(tooonebee, "Place");
+        scn.PassAllResponses();
+
+        assertInZone(Zone.LOST_PILE, trooper);
     }
 }
