@@ -55,6 +55,7 @@ public class PlayersOptionTests {
         assertTrue(refusal(Map.of("players", "ffa9"), Scope.CASUAL).contains("no choice"));
         //test4: the lists show it
         assertEquals("Players: 2 against 2", GameSetup.of(OPEN, Map.of("players", "2v2"), Scope.CASUAL).chipsText());
+        assertEquals("Players: 5, every player alone", GameSetup.of(OPEN, Map.of("players", "ffa5"), Scope.CASUAL).chipsText());
     }
 
     @Test

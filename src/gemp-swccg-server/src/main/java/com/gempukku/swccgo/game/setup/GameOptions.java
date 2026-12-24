@@ -54,7 +54,7 @@ public final class GameOptions {
                 .availableWhen(f -> Multiplayer.enabled())
                 .defaultValue(f -> SeatPlan.Mode.ONE_ON_ONE.getId());
         for (SeatPlan.Mode mode : SeatPlan.Mode.values())
-            players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel());
+            players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel().replace(" players", ""));
         register(players.build());
         register(GameOption.builder(TEAM_NO_DUPLICATES, Kind.MODE, Type.BOOLEAN, "Players: no duplicates in a team")
                 .help("In 2 against 2, teammates' decks may not share a unique card or an Objective.")

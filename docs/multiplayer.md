@@ -6,6 +6,15 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 ## The one shared idea: a seat plan
 `SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
 
+## Hall
+- A table for two is untouched: `AwaitingTable.getSeats()` is null and it takes the old path. A bigger table keeps its people and bots in `TableSeats`.
+- 2 against 2: seats 1 and 3 take Dark decks, 2 and 4 Light, unless "Deck: same side allowed" is on; then the side is only the usual one.
+- The first person is the host: adds, changes and removes bots, and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
+- A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
+- "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards (locations and Defensive Shields too, and each half of a combo card) and Objectives.
+- Invite-only: the names, comma separated, in the table description; the host counts as invited.
+- The start stops at one method, `HallServer.createMultiSeatMediator`: the engine is connected there. Bots, chat, game options, start and the tables list around it are done.
+
 ## Engine
 - A two-player game never enters new code paths: `getOpponent`, turn order, loss and winning behave as before.
 - About 1,800 files ask `getOpponent(player)`. In a bigger game that method answers **the opponent this player is facing now** (the focus), so existing cards work without being rewritten:

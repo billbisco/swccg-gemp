@@ -45,7 +45,13 @@ public class PlayNowTestServer {
     public PlayNowTestServer(MultiSeatEngine engine) {
         swccgoServer = new SwccgoServer(mock(DeckDAO.class), VirtualTableScenario._cardLibrary, chatServer,
                 gameRecorder, mock(InGameStatisticsDAO.class));
-        hallServer = new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+        hallServer = engine == null ? new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+                mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
+                mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
+                botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
+                new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
+                mock(LeagueScheduleService.class))
+                : new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
                 mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
@@ -53,9 +59,8 @@ public class PlayNowTestServer {
                 mock(LeagueScheduleService.class)) {
             @Override
             SwccgGameMediator createMultiSeatMediator(SeatPlan plan, SwccgGameParticipant[] participants, SwccgFormat format,
-                    String tournamentName, boolean isPrivate, HallGameTimer timer) throws HallException {
-                return engine != null ? engine.create(plan, participants, format, timer)
-                        : super.createMultiSeatMediator(plan, participants, format, tournamentName, isPrivate, timer);
+                    String tournamentName, boolean isPrivate, HallGameTimer timer) {
+                return engine.create(plan, participants, format, timer);
             }
         };
     }
