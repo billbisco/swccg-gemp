@@ -102,6 +102,7 @@ public class Card_216_006_Tests {
             add(Icon.WARRIOR);
             add(Icon.EPISODE_I);
             add(Icon.SITH);
+            add(Icon.EPISODE_I);
             add(Icon.VIRTUAL_SET_16);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{

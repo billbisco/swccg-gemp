@@ -8,6 +8,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -47,6 +48,7 @@ public class Card207_026 extends AbstractNormalEffect {
         setLore("'I think I got it.'");
         setGameText("Deploy on a location. Your Force generation is +1 here. Once per game, you may restore a just 'hit' starship to normal. Unless opponent occupies a battleground site, Corellian Engineering Corporation is suspended. [Immune to Alter.]");
         addIcons(Icon.ENDOR, Icon.VIRTUAL_SET_7);
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         addImmuneToCardTitle(Title.Alter);
     }
 

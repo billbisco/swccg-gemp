@@ -75,7 +75,7 @@ public class Card7_139_BACK extends AbstractObjective {
                 action.setActionMsg("Place " + GameUtils.getCardLink(cardLost) + " out of play");
                 // Perform result(s)
                 action.appendEffect(
-                        new PlaceCardOutOfPlayFromOffTableEffect(action, cardLost));
+                        new PlaceCardOutOfPlayFromOffTableEffect(action, cardLost, true));
                 actions.add(action);
             }
         }

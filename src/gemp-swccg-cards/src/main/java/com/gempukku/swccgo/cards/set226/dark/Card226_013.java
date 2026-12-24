@@ -38,7 +38,7 @@ public class Card226_013 extends AbstractLostInterrupt {
         super(Side.DARK, 6, "Welcome Home, Lord Tyranus", Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setLore("");
         setGameText("If Dooku is your apprentice, choose: [Upload] Petranaki Arena or The Works. OR If Dooku and Sidious on table, cancel Sense. OR Once per game, if Darth Tyranus in battle at a site and you are about to draw a card for battle destiny, instead use his ability number.");
-        addIcons(Icon.VIRTUAL_SET_26);
+        addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_26);
     }
     
     private boolean isDookuYourApprentice(SwccgGame game, PhysicalCard self) {

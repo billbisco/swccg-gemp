@@ -574,6 +574,13 @@ public interface ModifiersState {
 
     List<Modifier> getModifiers(GameState gameState, ModifierType modifierType);
 
+    /**
+     * Gets the modifiers of a type that apply to what is being calculated. Use this for modifiers that affect no card but
+     * check a weapon, target or starship themselves: a copy of a card that does not apply here must not count as the copy
+     * that keeps another one from adding up.
+     */
+    List<Modifier> getModifiers(GameState gameState, ModifierType modifierType, java.util.function.Predicate<Modifier> applies);
+
     List<Modifier> getModifiersAffectingCard(GameState gameState, ModifierType modifierType, PhysicalCard card);
 
     List<Modifier> getKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card);

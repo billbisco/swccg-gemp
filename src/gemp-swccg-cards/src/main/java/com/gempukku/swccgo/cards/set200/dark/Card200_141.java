@@ -34,7 +34,7 @@ public class Card200_141 extends AbstractCharacterWeapon {
         super(Side.DARK, 3, "Blaster Rifle", Uniqueness.UNRESTRICTED, ExpansionSet.SET_0, Rarity.V);
         setVirtualSuffix(true);
         setLore("Stormtrooper BlasTech E-11 blaster rifle. Can convert from a pistol to a rifle configuration by using extendable stock. Carries 100 shots. Military issue only.");
-        setGameText("Deploy on your Imperial warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny; add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.");
+        setGameText("Deploy on your Imperial warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny. Add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.");
         addKeywords(Keyword.BLASTER_RIFLE);
         addIcons(Icon.VIRTUAL_SET_0);
     }

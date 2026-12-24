@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import java.util.HashSet;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -242,5 +243,45 @@ public class Card_6_001_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertTrue(condition.getAsBoolean());
+    }
+
+    /**
+     * 8D8 draws destiny 4 with Leia imprisoned and Luke escorted at the Dungeon; returns the captive released. The shuffles
+     * move a fixed random seed along.
+     */
+    private PhysicalCardImpl ReleasedOfTwoCaptives(int shuffles) {
+        var scn = GetScenario();
+        var leia = scn.GetLSCard("leia");
+        var luke = scn.GetLSCard("luke");
+        var vader = scn.GetDSCard("vader");
+        var dungeon = scn.GetDSCard("dungeon");
+        scn.StartGame();
+        scn.MoveLocationToTable(dungeon);
+        ImprisonedInDungeon(scn, leia, dungeon);
+        scn.MoveCardsToLocation(dungeon, vader, luke);
+        scn.CaptureCardWith(vader, luke);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        for (int i = 0; i < shuffles; i++) scn.ShuffleLSReserveDeck();
+        LSUses8D8(scn, 4);
+        //an escorted captive may escape or rally; an imprisoned one rallies
+        PassResponsesUntil(scn, () -> !leia.isCaptive() || scn.LSDecisionAvailable("Choose release option"));
+        if (!leia.isCaptive()) {
+            assertTrue(luke.isCaptive());
+            return leia;
+        }
+        scn.LSChooseEscape();
+        scn.PassAllResponses();
+        assertFalse(luke.isCaptive());
+        assertTrue(leia.isCaptive());
+        return luke;
+    }
+
+    @Test
+    public void EightDEightReleasesOneOfAnImprisonedAndAnEscortedCaptiveAtRandom() {
+        var released = new HashSet<String>();
+        for (int i = 0; i < 40 && released.size() < 2; i++) {
+            released.add(ReleasedOfTwoCaptives(i).getTitle());
+        }
+        assertEquals(2, released.size());
     }
 }

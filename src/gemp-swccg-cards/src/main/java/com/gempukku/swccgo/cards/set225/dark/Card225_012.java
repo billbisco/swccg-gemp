@@ -63,7 +63,7 @@ public class Card225_012 extends AbstractSith {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy card from Reserve Deck");
-            action.setActionMsg("Deploy a card with 'merenary' in lore (or a lightsaber on Baylan) from Reserve Deck");
+            action.setActionMsg("Deploy a card with 'mercenary' in lore (or a lightsaber on Baylan) from Reserve Deck");
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerGameEffect(action));

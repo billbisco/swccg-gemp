@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set109.dark;
 
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -55,6 +56,11 @@ public class Card_109_012_Tests {
                     put("devastator", "1_302");
                     put("tie", "1_304");
                     put("marketplace", "12_176");
+                    put("ignition", "2_130");
+                    put("deathstar", "2_143");
+                    put("laser", "2_161");
+                    put("warroom", "1_287");
+                    put("core", "1_283");
                 }},
                 30, 30,
                 StartingSetup.DefaultLSGroundLocation,
@@ -378,5 +384,35 @@ public class Card_109_012_Tests {
         scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(8, scn.GetLSLostPileCount() - lost);
+    }
+
+    @Test
+    public void PrayIDontAlterItAnyFurtherFlipsBackIfBespinIsBlownAway() {
+        var scn = flippedObjective();
+        var deathstar = scn.GetDSCard("deathstar");
+        var ignition = scn.GetDSCard("ignition");
+        scn.MoveLocationToTable(deathstar);
+        scn.MoveLocationToTable(scn.GetDSCard("warroom"));
+        scn.MoveLocationToTable(scn.GetDSCard("core"));
+        scn.AttachCardsTo(deathstar, scn.GetDSCard("laser"));
+        deathstar.setSystemOrbited(Title.Bespin);
+        scn.MoveCardsToDSHand(ignition);
+        scn.EnsureDSForcePile(10);
+        scn.SkipToLSTurn();
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertTrue(flipped(scn));
+        scn.PrepareDSDestiny(7);
+        scn.PrepareDSDestiny(7);
+        scn.DSPlayCard(ignition);
+        scn.PassAllResponsesUntil("Choose value for Z");
+        scn.LSChoose("Total sites at Yavin 4");
+        scn.PassAllResponses();
+        //cards at Bespin go to their owner's Lost Pile one at a time
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().contains("Choose card to put on Lost Pile"); i++) {
+            scn.PlayerDecided(scn.GetDecidingPlayer(), "temp0");
+            scn.PassAllResponses();
+        }
+        assertTrue(scn.GetDSCard("bespin").isBlownAway());
+        assertFalse(flipped(scn));
     }
 }

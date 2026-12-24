@@ -82,7 +82,7 @@ public class Card2_084 extends AbstractAlien {
                             protected void doPlayEffect(SwccgGame game) {
                                 final float ability = game.getModifiersQuerying().getAbility(game.getGameState(), lostCard);
                                 action.appendEffect(
-                                        new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard) {
+                                        new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard, true) {
                                             @Override
                                             protected void cardPlacedOutOfPlay(PhysicalCard card) {
                                                 lostCard.setSoupEaten(ability);

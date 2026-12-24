@@ -76,7 +76,7 @@ public class Card_223_009_Tests {
             add(Icon.CLOUD_CITY);
             add(Icon.VIRTUAL_SET_23);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{ add(Keyword.DEPLOYS_ON_LOCATION); }});
     }
 
     private VirtualTableScenario Start(String bespin, boolean withEffect) {

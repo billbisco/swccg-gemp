@@ -99,7 +99,7 @@ public class Card223_032 extends AbstractRebel {
         }
 
         GameTextActionId gameTextActionId2 = GameTextActionId.OTHER_CARD_ACTION_1;
-        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId2)
                 && GameConditions.isInBattleWith(game, self, Filters.Chewie)
                 && GameConditions.canAddDestinyDrawsToAttrition(game, playerId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId2);

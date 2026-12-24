@@ -58,6 +58,11 @@ public class Card1109_010 extends AbstractNormalEffect {
     }
 
     @Override
+    public boolean isActiveWhileAttachedToCaptive() {
+        return true;
+    }
+
+    @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.or(Filters.Luke, NON_EPISODE_I_THRONE_ROOM);
     }
@@ -90,7 +95,7 @@ public class Card1109_010 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__IM_WITH_YOU_TOO_V__CANCEL_BATTLE_DESTINY;
-        Filter locations = Filters.or(Filters.sameOrRelatedLocation(self), Filters.sameOrRelatedLocationAs(self, Filters.Luke));
+        Filter locations = Filters.or(Filters.sameOrRelatedLocation(self), Filters.sameOrRelatedLocationAs(self, SpotOverride.INCLUDE_CAPTIVE, Filters.Luke));
 
         if (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)

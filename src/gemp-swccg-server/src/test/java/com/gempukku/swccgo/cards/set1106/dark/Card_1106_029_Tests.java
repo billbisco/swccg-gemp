@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1106_029_Tests {
@@ -162,5 +163,26 @@ public class Card_1106_029_Tests {
         scn.DSChooseCard(bounty);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, bounty.getZone());
+    }
+
+    @Test
+    public void BobaFettTakesOnlyOneBountyCardIntoHandInEachControlPhase() {
+        var scn = GetScenario();
+        var boba = scn.GetDSCard("boba");
+        var bounty = scn.GetDSCard("bounty");
+        String take = "Take a 'Bounty' card into hand from Reserve Deck";
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), boba);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(bounty);
+        scn.DSUseCardAction(boba, take);
+        scn.PassAllResponses();
+        scn.DSChooseCard(bounty);
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(boba, take));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertTrue(scn.DSCardActionAvailable(boba, take));
     }
 }

@@ -33,6 +33,7 @@ import java.util.List;
 public class Card219_043 extends AbstractNormalEffect {
     public Card219_043() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Phoenix Squadron Operations", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
+        setLore("The heroes of the Rebellion know that where there is life, there is hope.");
         setGameText("If Lothal on table, deploy on table. Chopper, Sabine, and Zeb are deploy -1. " +
                     "Once per turn, may [download] Malachor, Mandalore, or Seelos (or Chopper, Wedge, Zeb, or an A-wing to a Lothal location). [Immune to Alter.]");
         addIcons(Icon.VIRTUAL_SET_19);

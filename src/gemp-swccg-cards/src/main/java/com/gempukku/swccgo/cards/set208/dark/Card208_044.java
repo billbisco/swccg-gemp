@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -82,14 +83,15 @@ public class Card208_044 extends AbstractUsedOrStartingInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
-                            if (GameConditions.hasInReserveDeck(game, playerId, Filters.and(Filters.Superlaser, Filters.deployable(self, null, true, 0)))
-                                    && GameConditions.hasInReserveDeck(game, playerId, Filters.and(Filters.Effect, Filters.always_immune_to_Alter,
-                                    Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))))) {
+                            Filter effectFilter = Filters.and(Filters.Effect, Filters.always_immune_to_Alter,
+                                    Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table")));
+                            if (GameConditions.hasInReserveDeck(game, playerId, Filters.and(Filters.Superlaser, Filters.deployable(self, null, true, 0)))) {
                                 action.appendEffect(
                                         new DeployCardFromReserveDeckEffect(action, Filters.Superlaser, true, false));
-                                action.appendEffect(
-                                        new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter,
-                                                Filters.or(Filters.gameTextContains("deploy on table"), Filters.gameTextContains("deploy on your side of table"))), 1, 2, true, false));
+                                if (GameConditions.hasInReserveDeck(game, playerId, effectFilter)) {
+                                    action.appendEffect(
+                                            new DeployCardsFromReserveDeckEffect(action, effectFilter, 1, 2, true, false));
+                                }
                             }
                             else {
                                 action.appendEffect(
