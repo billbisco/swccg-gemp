@@ -124,7 +124,8 @@ public class Card9_061 extends AbstractObjective {
         if (TriggerConditions.isTableChanged(game, effectResult)) {
             final PhysicalCard luke = Filters.findFirstActive(game, self, Filters.and(Filters.Luke, Filters.at(Filters.site)));
             if (luke != null) {
-                Filter imperialFilter = Filters.and(Filters.Imperial, Filters.atSameSite(luke), Filters.canEscortCaptive(luke, true));
+                // With more than two players: the opponent who has the Imperial
+                Filter imperialFilter = Filters.and(game.getGameState().getSeatsInPlay() != null ? Filters.owner(opponent) : Filters.any, Filters.Imperial, Filters.atSameSite(luke), Filters.canEscortCaptive(luke, true));
                 if (GameConditions.canSpot(game, self, imperialFilter)) {
 
                     final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

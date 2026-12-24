@@ -151,7 +151,6 @@ public class Card9_151_BACK extends AbstractObjective {
             actions.add(action);
         }
 
-        final String opponent = game.getOpponent(playerId);
         Filter presentAtThroneRoom = Filters.presentAt(Filters.Throne_Room);
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
@@ -165,6 +164,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard leia = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Leia, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (leia != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, leia);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Leia/Vader duel");
@@ -282,6 +283,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard kanan = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Kanan, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (kanan != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, kanan);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Kanan/Vader duel");
@@ -399,6 +402,8 @@ public class Card9_151_BACK extends AbstractObjective {
                     final PhysicalCard luke = Filters.findFirstActive(game, self, SpotOverride.INCLUDE_CAPTIVE,
                             Filters.and(Filters.Luke, Filters.not(Filters.frozenCaptive), presentAtThroneRoom, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_DUELED)));
                     if (luke != null) {
+                        // With more than two players: whoever has the character that Vader duels
+                        final String opponent = game.getGameState().getOpponentWithCard(playerId, luke);
 
                         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                         action.setText("Initiate a Luke/Vader duel");
