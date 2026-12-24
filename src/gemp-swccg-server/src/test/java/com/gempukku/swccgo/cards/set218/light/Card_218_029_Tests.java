@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -152,10 +153,11 @@ public class Card_218_029_Tests {
         var scn = WonBattle(true, "chewie", "storm");
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("luke"));
         scn.LSUseCardAction(scn.GetLSCard("sagwa"), "Retrieve");
-        for (int i = 0; i < 12 && scn.GetLSLostPile().contains(scn.GetLSCard("wookiee")); i++) {
-            if (scn.LSDecisionAvailable("Choose") && !scn.GetADParamAsList(VirtualTableScenario.LS, "cardId").isEmpty()) scn.LSChooseCard(scn.GetLSCard("wookiee"));
-            else Step(scn);
-        }
+        scn.PassAllResponses();
+        assertTrue(LSMayChoose(scn, "wookiee"));
+        assertTrue(LSOnlySees(scn, "luke"));
+        scn.LSChooseCard(scn.GetLSCard("wookiee"));
+        scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, scn.GetLSCard("wookiee"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("luke"));
     }
@@ -165,6 +167,15 @@ public class Card_218_029_Tests {
         for (var battle : List.of(WonBattle(false, "chewie", "storm"), WonBattle(true, "luke", "storm"), WonBattle(true, "chewie", "vader"))) {
             assertFalse(Offered(battle, VirtualTableScenario.LS, battle.GetLSCard("sagwa"), "Retrieve"));
         }
+    }
+
+    private boolean LSOnlySees(VirtualTableScenario scn, String card) {
+        return !mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard(card))
+                && scn.GetADParamAsList(VirtualTableScenario.LS, "blueprintId").contains(scn.GetLSCard(card).getBlueprintId(true));
+    }
+
+    private boolean LSMayChoose(VirtualTableScenario scn, String card) {
+        return mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard(card));
     }
 
     private void DSReady(VirtualTableScenario scn, int force) {

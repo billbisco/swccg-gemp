@@ -167,7 +167,7 @@ public class Card_226_009_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("hit"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("ommni"), function);
-        if (scn.DSDecisionAvailable("Choose card pile")) scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
+        if (function.equals("Shuffle")) scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
         scn.LSExpectDecision("Playing");
         return scn;
     }

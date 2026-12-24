@@ -155,7 +155,7 @@ public class Card_601_007_Tests {
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "power 0")); //test3
         for (int i = 0; i < 60 && scn.GetCurrentPhase() == Phase.BATTLE && !scn.LSDecisionAvailable("Choose Battle action"); i++) {
             assertEquals(0, scn.GetPower(scn.GetLSCard("luke")));
-            if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseNo(); // no attrition against Luke
+            if (scn.DescribeDecision(VirtualTableScenario.DS).contains("battle destiny?")) scn.DSChooseNo(); // no attrition against Luke
             else Step(scn);
         }
         assertEquals(scn.GetLSCard("luke").getBlueprint().getPower(), scn.GetPower(scn.GetLSCard("luke")), scn.epsilon); //test4

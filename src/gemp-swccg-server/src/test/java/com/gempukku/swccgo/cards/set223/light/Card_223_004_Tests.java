@@ -117,7 +117,7 @@ public class Card_223_004_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("trample"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("trample"));
-        if (scn.DSDecisionAvailable("Choose")) scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         scn.PrepareDSDestiny(destiny);
         boolean offered = false;
         for (int i = 0; i < 20 && !scn.AwaitingLSControlPhaseActions(); i++) {
