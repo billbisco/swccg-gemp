@@ -10,7 +10,9 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   3. a click counts although the table is drawn again, or its element replaced, between pressing and letting go; the
      keyboard's place and the enlarged card stay; a redraw that changes nothing replaces nothing;
   4. a question that ends without its answer (conceding, out of time, the game is over) leaves the page, which goes on;
-  5. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
+  5. what else the original offers: ordering the hand by dragging, a menu of actions that closes with a click elsewhere,
+     the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks;
+  6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
@@ -28,7 +30,7 @@ WATCH = """() => {
     document.querySelectorAll('#newTable [data-card]').forEach((e) => { const id = e.getAttribute('data-card'); drawn[id] = (drawn[id] || 0) + 1; });
     document.querySelectorAll('.card').forEach((e) => {
       const card = $(e).data('card');
-      if (card && TableModel.HIDDEN.indexOf(card.zone) < 0 && !drawn[card.cardId]) seen.missing[card.zone + ' ' + card.blueprintId] = 1;
+      if (card && !TableModel.isHidden(card) && !drawn[card.cardId]) seen.missing[card.zone + ' ' + card.blueprintId] = 1;
     });
     if (Object.values(drawn).some((n) => n > 1)) seen.twice++;
     seen.draws++;
@@ -256,6 +258,59 @@ def questions(p, report):
             report(f"a question that ended: {how}, {players.count(',') + 1} players, {'dialog' if question is dialog else 'cards'}, {view} table", good and not t.errors, "" if good else str([opened, now, log, t.errors[:2]]))
 
 
+def original_offers(p, report):
+    put = '<ge type="PCIP" blueprintId="%s" cardId="%s" participantId="me" zoneOwnerId="me" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+    many = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
+    start = '<ge type="P" allParticipantIds="you,me" participantId="me"/>'
+    with Page(p, '<gameReplay>' + start + '</gameReplay>', (1280, 860), "new") as t:
+        page = t.page
+        opened = lambda: page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')")
+        t.feed(start + "".join(put % c for c in (("1_3", "1", "HAND"), ("1_4", "2", "HAND"), ("1_5", "3", "HAND"), ("7_300", "4", "SIDE_OF_TABLE"), ("5_23", "5", "TOP_OF_FROZEN_PILE"))))
+        report("Frozen Assets is a pile", page.locator(".nt-p-frozen [data-card='5']").count() == 1)
+        page.evaluate("ui.replayMode = false; ui.settingsAutoAccept = true; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+        t.feed('<ge type="D" id="5" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Choose">' + many("cardId", "1" * 9) + many("actionId", range(9)) + many("actionText", [f"{word}: a long line of words that says what this action of the card does" for word in "abcdefghi"])
+               + many("blueprintId", ["inPlay"] * 9) + many("testingText", ["null"] * 9) + many("backSideTestingText", ["null"] * 9) + many("horizontal", ["false"] * 9) + many("noPass", ["false"]) + "</ge>")
+        order = "[...document.querySelectorAll('.nt-hand [data-card]')].map((e) => e.dataset.card).join()"
+        before, first, last = page.evaluate(order), page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
+        page.mouse.move(first["x"] + 30, first["y"] + 50)
+        page.mouse.down()
+        page.mouse.move(last["x"] + last["width"] * .9, last["y"] + 50, steps=20)
+        page.mouse.up()
+        page.wait_for_timeout(200)
+        after, menus = page.evaluate(order), page.locator(".contextMenu:visible").count()
+        report("dragging orders the hand and answers nothing", after == before[2:] + "," + before[0] and menus == 0 and page.evaluate("ANSWERS.length") == 0, after)
+        page.locator("#newTable [data-card='1']").click()
+        opens = page.locator(".contextMenu:visible").count()
+        report("all of a long menu on a card of the hand is inside the window", page.evaluate("[...document.querySelectorAll('.contextMenu a')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && e.scrollHeight <= e.clientHeight; })"))
+        page.locator(".nt-blocks").click(position={"x": 3, "y": 3})
+        page.wait_for_timeout(400)
+        closes = page.locator(".contextMenu").count()
+        page.locator("#newTable [data-card='1']").click()
+        page.locator(".contextMenu:visible li a").nth(1).click()
+        page.wait_for_timeout(200)
+        report("a menu of actions opens, closes with a click elsewhere, and answers", [opens, closes, page.evaluate("ANSWERS.join()")] == [1, 0, "1"])
+        page.locator("#newTable [data-card='4']").hover()
+        sides = []
+        for _ in range(3):
+            sides.append(page.evaluate("document.querySelector('#newTableReader img').src"))
+            page.keyboard.press("Shift")
+        report("Shift shows a card's other side and turns it back", sides[0] != sides[1] and sides[0] == sides[2], str(sides))
+        page.mouse.move(700, 600)
+        page.evaluate("ui.autoZoom.showPreviewImage = false")
+        page.locator("#newTable [data-card='4']").hover()
+        off = not opened()
+        page.mouse.move(700, 600)
+        page.evaluate("ui.autoZoom.showPreviewImage = true")
+        page.locator("#newTable [data-card='4']").hover()
+        report("the auto-zoom switch counts", off and opened())
+        page.evaluate("$('#clock-1').text('0:20').addClass('timer-danger'); gameViews.draw()")
+        report("the question's clock shows, and that it is urgent", page.evaluate("document.querySelector('.nt-last .nt-danger').textContent") == "0:20")
+        page.evaluate("window.LIT = 0; new MutationObserver(() => { LIT += document.querySelectorAll(\".nt-lit[data-card='4']\").length; }).observe(document.querySelector('.nt-board'), {subtree: true, attributes: true, childList: true}); ui.animations.replaySpeed = 1; ui.processGameEvent(new DOMParser().parseFromString('<ge type=\"CA\" cardId=\"4\" participantId=\"me\"/>', 'text/xml').documentElement, true)")
+        page.wait_for_timeout(1500)
+        report("a card whose text is used flashes", page.evaluate("LIT") > 0)
+        report("no errors in all this either", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
 def main(files):
     failed = 0
 
@@ -301,6 +356,7 @@ def main(files):
 
         clicks(p, report)
         questions(p, report)
+        original_offers(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

@@ -21,7 +21,7 @@ class GameViews {
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), pickPlayer: (id) => this.pickPlayer(id)
+            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), pickPlayer: (id) => this.pickPlayer(id), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
@@ -73,6 +73,21 @@ class GameViews {
             this.ui.smallDialog.closest(".ui-dialog").find(".ui-dialog-buttonpane button").first().click();
         } else
             $(answer.element).click();
+    }
+
+    /** Where the new table shows this card, or null while the original is the one on the screen. */
+    boxOf(cardId) {
+        const element = this.current === "new" ? this.view.find("data-card", String(cardId)) : null;
+        return element && element.offsetWidth ? element.getBoundingClientRect() : null;
+    }
+
+    /** Puts a card before or after another one of the same group, as dragging does on the original table. */
+    moveCard(id, targetId, after) {
+        const card = this.view.cardOf(id), target = this.view.cardOf(targetId);
+        if (card && target && card.card.zone === target.card.zone && card.card.owner === target.card.owner) {
+            target.element[after ? "after" : "before"](card.element);
+            this.draw();
+        }
     }
 
     /** The original tells how many players there are, at the start and after every revert. */

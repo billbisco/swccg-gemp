@@ -29,6 +29,8 @@ class TableView {
         this.seatPointed = null; // the short strip the mouse is over
         this.reading = null; // the card enlarged now
         this.pressed = null;
+        this.turned = false; // the enlarged card shows its other side
+        this.moved = false; // a card was dragged: letting go is no click
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
         this.systemOpen = {}; // what the player opened or closed by hand
         this.root = $("<div id='newTable'></div>");
@@ -91,7 +93,7 @@ class TableView {
     attrs(card, facts, classes) {
         const name = facts ? facts.title + (facts.virtual ? " (V)" : "") : card.faceDown ? "Face-down card" : "Card";
         return " data-card='" + TableView.esc(card.id) + "' tabindex='0' role='button' aria-label='" + TableView.esc(name) + "' class='" + classes
-            + (card.state ? " nt-" + card.state : "") + "'";
+            + (card.state ? " nt-" + card.state : "") + (card.lit ? " nt-lit" : "") + "'";
     }
 
     mark(facts) {
@@ -143,13 +145,20 @@ class TableView {
 
     // ---- a player's strip
 
+    /** The back of this player's cards, once one is seen, for the hand. */
+    back(player) {
+        const card = Object.keys(player.piles).map((key) => player.piles[key]).find((c) => c.faceDown);
+        return card && Number(player.handSize) > 0 ? "<img alt='' src='" + TableView.esc(card.image) + "'>" : "";
+    }
+
     pile(player, key, label, count) {
         const card = player.piles[key];
         const number = card ? card.count || count || "" : count || "0";
         const face = card
             ? "<div" + this.attrs(card, card.faceDown ? null : this.facts.get(card.blueprintId), "nt-pilecard") + "><img alt='' src='" + TableView.esc(card.image) + "'></div>"
             : "<div class='nt-pilecard nt-empty'></div>";
-        return "<div class='nt-pile nt-p-" + key + "'>" + face + "<b>" + TableView.esc(number) + "</b><span>" + label + "</span></div>";
+        // Where the pile's top card is not drawn (a phone), its number shows it
+        return "<div class='nt-pile nt-p-" + key + "'" + (card && !card.faceDown ? " data-look='" + TableView.esc(card.id) + "'" : "") + ">" + face + "<b>" + TableView.esc(number) + "</b><span>" + label + "</span></div>";
     }
 
     /**
@@ -158,7 +167,8 @@ class TableView {
      */
     seat(player, level) {
         const number = (key) => parseInt((player.piles[key] || {}).count, 10) || 0;
-        const life = number("reserve") + number("force") + number("used");
+        // As the rules count it: also frozen Force, destiny being drawn and a sabacc hand
+        const life = number("reserve") + number("force") + number("used") + (parseInt(player.frozen, 10) || 0) + (player.piles.destiny ? 1 : 0) + (parseInt(player.sabaccHand, 10) || 0);
         const stat = (value, label, more) => "<div class='nt-stat" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const out = player.outOfPlay && player.outOfPlay !== "0"
             ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
@@ -168,13 +178,13 @@ class TableView {
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
-        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck, player.clock].filter(Boolean).join(", ");
+        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
         const html = "<div" + this.choice(player) + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
-            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (small ? "</button>" : "</div>")
+            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (small ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
-            + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'></div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
-            + this.pile(player, "reserve", "Reserve") + this.pile(player, "force", "Force") + this.pile(player, "used", "Used") + this.pile(player, "lost", "Lost")
+            + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'>" + this.back(player) + "</div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
+            + this.pile(player, "reserve", "Reserve") + (player.piles.frozen ? this.pile(player, "frozen", "Frozen") : "") + this.pile(player, "force", "Force") + this.pile(player, "used", "Used") + this.pile(player, "lost", "Lost")
             + (player.piles.destiny && !inFight ? this.pile(player, "destiny", "Destiny", "1") : "") + out + "</div>"
             + "<div class='nt-side'>" + player.side.map((c) => this.unit(c)).join("") + "</div></div>";
         return small ? "<div data-key='slot " + player.index + "' class='nt-slot nt-slot-" + level + "'>" + html + "</div>" : html;
@@ -420,7 +430,7 @@ class TableView {
         const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked)
@@ -654,14 +664,26 @@ class TableView {
             return this.closeReader();
         const hidden = found.card.zone === "STACKED_FACE_DOWN" && !found.card.canExamineFaceDown();
         const wide = found.card.previewAsHorizontal();
-        const image = TableView.esc(hidden ? found.card.getTableImageUrl() : found.card.imageUrl);
+        const other = hidden ? null : TableView.otherSide(found.card), turned = this.turned && other !== null;
+        const image = TableView.esc(hidden ? found.card.getTableImageUrl() : turned ? other : found.card.imageUrl);
         if (this.reading === null || this.reading.image !== image)
-            this.reader.html("<img alt='' src='" + image + "'>");
+            this.reader.html("<img alt='' src='" + image + "'>" + (other === null || this.touching ? "" : "<p>Tap <b>Shift</b> for the other side</p>"));
         this.reading = {id: id, x: x, image: image};
         this.reader.toggleClass("nt-wide", wide).toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
     }
 
+    /** The picture of a double-sided card's other side, or null. A card back is no side. */
+    static otherSide(card) {
+        let image = card.backSideImageUrl;
+        if (!image || /(dark|light)cardback/.test(image)) {
+            const back = typeof Card === "undefined" ? null : Card.getBackSideBlueprintId(card.bareBlueprint);
+            image = back && back.charAt(0) !== "-" ? Card.getImageUrl(back) : null;
+        }
+        return image || null;
+    }
+
     closeReader() {
+        this.turned = false;
         this.reading = null;
         this.reader.removeClass("nt-open");
     }
@@ -676,15 +698,34 @@ class TableView {
         if (can && !this.ui.replayMode && this.ui.selectionFunction) {
             this.closeReader();
             this.ui.selectionFunction(found.card.cardId, event);
+            this.keepMenuInside();
         } else
             this.read(id, event.pageX || 0);
+    }
+
+    /** The original opens a card's menu of actions below the mouse; my hand is at the bottom here, and a phone is narrow. */
+    keepMenuInside() {
+        const menu = $("#main > .contextMenu").last();
+        if (!menu.length)
+            return;
+        const place = menu.position(), inside = (at, size, room) => Math.max(5, Math.min(at, room - size - 5));
+        menu.css({left: inside(place.left, menu.outerWidth(), window.innerWidth), top: inside(place.top, menu.outerHeight(), window.innerHeight)});
     }
 
     bind() {
         const that = this;
         let held = null, wasHeld = false;
-        this.root.delegate("[data-card]", "mouseenter", function (e) { if (!that.touching) that.read($(this).attr("data-card"), e.pageX); });
+        // "Auto-zoom" in the chat box's header switches the picture under the mouse on and off, as on the original
+        const zoom = () => !that.touching && that.ui.autoZoom.showPreviewImage !== false;
+        this.root.delegate("[data-card]", "mouseenter", function (e) { if (zoom()) that.read($(this).attr("data-card"), e.pageX); });
         this.root.delegate("[data-card]", "mouseleave", function () { if (!that.touching) that.closeReader(); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Shift" && !e.repeat && this.reading !== null) {
+                this.turned = !this.turned;
+                this.read(this.reading.id, this.reading.x);
+            }
+        });
+        this.bindMoving();
         // Pointing at a short strip opens it; a click (or a tap) keeps it open
         let pointed = null;
         const point = (id) => { if (that.seatPointed !== id) { that.seatPointed = id; that.actions.redraw(); } };
@@ -732,6 +773,8 @@ class TableView {
             if (pressed)
                 clearTimeout(pressed.later);
             if (wasHeld) { wasHeld = false; return false; }
+            $(document).triggerHandler("click"); // an open menu of actions closes, as with a click anywhere on the original
+            if (that.moved) { that.moved = false; return false; }
             const target = pressed && pressed.later ? pressed.target : that.target(e.target, e.shiftKey);
             if (target)
                 that.act(target, e, pressed ? pressed.question : that.ui.pendingDecisionId);
@@ -752,9 +795,37 @@ class TableView {
         });
     }
 
+    /** Dragging a card sideways puts it elsewhere in the same hand or group. Pictures are not dragged out of the page. */
+    bindMoving() {
+        let from = null;
+        this.root[0].addEventListener("dragstart", (e) => e.preventDefault());
+        this.root[0].addEventListener("mousedown", (e) => {
+            const card = e.button === 0 ? e.target.closest(".nt-hand [data-card], .nt-group [data-card], .nt-side [data-card]") : null;
+            this.moved = false;
+            from = card ? {id: card.getAttribute("data-card"), x: e.clientX} : null;
+        }, true);
+        document.addEventListener("mousemove", (e) => {
+            if (from === null || !(e.buttons & 1) || (!this.moved && Math.abs(e.clientX - from.x) < 20))
+                return;
+            const mine = this.find("data-card", from.id), over = e.target.nodeType === 1 ? e.target.closest("#newTable [data-card]") : null;
+            const list = (card) => card ? card.closest(".nt-hand, .nt-group, .nt-side") : null;
+            if (!mine || !over || over === mine || list(over) !== list(mine) || over.classList.contains("nt-top"))
+                return;
+            const box = over.getBoundingClientRect(), after = e.clientX > box.left + box.width / 2;
+            const place = Array.from(list(mine).querySelectorAll("[data-card]")), order = place.indexOf(over) - place.indexOf(mine);
+            // Only once the mouse is over the far half: otherwise the two would change places back and forth
+            if ((order > 0) !== after)
+                return;
+            this.moved = true;
+            this.closeReader();
+            this.actions.moveCard(from.id, over.getAttribute("data-card"), after);
+        }, true);
+        document.addEventListener("mouseup", () => { from = null; if (this.moved) this.pressed = null; }, true);
+    }
+
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool"]) {
+        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look"]) {
             const element = plain && name === "data-pick" ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
@@ -770,6 +841,7 @@ class TableView {
         switch (target.name) {
             case "data-pick": return this.actions.pickPlayer(player);
             case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
+            case "data-look": return this.read(value, e.pageX || 0);
             case "data-out": return openSizeDialog(this.ui.outOfPlayPileDialogs[player]);
             case "data-system": {
                 const element = this.find("data-system", value);
