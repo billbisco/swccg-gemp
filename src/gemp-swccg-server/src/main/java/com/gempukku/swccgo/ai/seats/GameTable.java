@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.ai.seats;
 
+import com.gempukku.swccgo.ai.common.DrawLimit;
 import com.gempukku.swccgo.ai.common.AiBoardAnalyzer;
 import com.gempukku.swccgo.ai.common.AiCardHelper;
 import com.gempukku.swccgo.common.Zone;
@@ -86,6 +87,10 @@ class GameTable implements OpponentPicker.TableFacts {
             weaker += getLifeForce(opponent) < getLifeForce(player) ? 1 : 0;
         int visages = Filters.filterActive(_game, null, Filters.Visage_Of_The_Emperor).size();
         return Math.round(weaker == 0 ? drains : drains / 2) + visages * state.getSeatsInPlay().getPlayersIn().size();
+    }
+
+    boolean isEndless(String player) {
+        return DrawLimit.isEndless(_game.getGameState(), player);
     }
 
     int getHandSize(String player) {

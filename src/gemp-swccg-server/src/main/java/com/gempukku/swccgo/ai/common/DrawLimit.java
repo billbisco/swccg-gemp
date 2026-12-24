@@ -9,6 +9,8 @@ import com.gempukku.swccgo.game.state.GameState;
 public final class DrawLimit {
     /** In any game: no draw that leaves less Life Force than this. */
     public static final int LEAST = 3;
+    /** From this turn of a player on nothing holds them back: two bots that both only keep their cards would never end. */
+    public static final int LAST_TURN = 30;
     private static final String DRAW = "draw card into hand from force pile";
 
     private DrawLimit() {
@@ -20,7 +22,12 @@ public final class DrawLimit {
     }
 
     public static boolean leavesTooLittle(GameState gameState, String playerId) {
-        return gameState != null && playerId != null && leavesTooLittle(gameState.getPlayerLifeForce(playerId), LEAST);
+        return gameState != null && playerId != null && !isEndless(gameState, playerId) && leavesTooLittle(gameState.getPlayerLifeForce(playerId), LEAST);
+    }
+
+    /** Whether the game has gone on so long that it has to come to an end. */
+    public static boolean isEndless(GameState gameState, String playerId) {
+        return gameState.getPlayersLatestTurnNumber(playerId) >= LAST_TURN;
     }
 
     /** @param reserve the Life Force to keep */

@@ -21,10 +21,15 @@ import static org.mockito.Mockito.when;
 /** Bots in a game for two do not draw their last Life Force into the hand. */
 public class DrawLimitTests {
     private static String answer(SwccgAiController bot, int lifeForce, String... actions) {
+        return answer(bot, 5, lifeForce, actions);
+    }
+
+    private static String answer(SwccgAiController bot, int turn, int lifeForce, String... actions) {
         GameState state = mock(GameState.class, RETURNS_DEEP_STUBS);
         when(state.getSeatsInPlay()).thenReturn(null);
         when(state.getCurrentPhase()).thenReturn(Phase.DRAW);
         when(state.getPlayerLifeForce(anyString())).thenReturn(lifeForce);
+        when(state.getPlayersLatestTurnNumber(anyString())).thenReturn(turn);
         Map<String, String[]> params = new HashMap<>();
         String[] ids = new String[actions.length];
         for (int i = 0; i < ids.length; i++)
@@ -53,5 +58,14 @@ public class DrawLimitTests {
     public void otherActionsAreStillDone() {
         //test2: with something else to do that is done instead
         assertEquals("1", answer(new AdvancedAi(), 2, "Draw card into hand from Force Pile", "Retrieve 1 Force"));
+    }
+
+    @Test
+    public void anEndlessGameComesToAnEnd() {
+        //test3: two bots that both keep 3 Life Force would pass for ever; from turn 30 on they draw
+        for (SwccgAiController bot : new SwccgAiController[]{new BeginnerAi(), new AdvancedAi()}) {
+            assertEquals("", answer(bot, 29, 3, "Draw card into hand from Force Pile"));
+            assertEquals("0", answer(bot, 30, 3, "Draw card into hand from Force Pile"));
+        }
     }
 }

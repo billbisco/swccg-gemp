@@ -178,7 +178,7 @@ public class DrawEvaluator extends ActionEvaluator {
         int forceGeneration = calculateForceGeneration(context);
 
         // === The last cards of Life Force stay where they are, whatever the hand ===
-        if (DrawLimit.leavesTooLittle(remainingLifeForce, DrawLimit.LEAST)) {
+        if (!DrawLimit.isEndless(gameState, playerId) && DrawLimit.leavesTooLittle(remainingLifeForce, DrawLimit.LEAST)) {
             action.addReasoning("Drawing the last Life Force (" + remainingLifeForce + ") loses the game", VERY_BAD_DELTA * 10);
             return;
         }

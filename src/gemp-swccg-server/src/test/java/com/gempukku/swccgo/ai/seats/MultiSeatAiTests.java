@@ -69,6 +69,11 @@ public class MultiSeatAiTests {
             @Override
             int getThreat(String player) { return _threat; }
             @Override
+            boolean isEndless(String player) {
+                return false;
+            }
+
+            @Override
             int getHandSize(String player) { return _hand; }
             @Override
             PhysicalCard locationOf(PhysicalCard card) { return card; }

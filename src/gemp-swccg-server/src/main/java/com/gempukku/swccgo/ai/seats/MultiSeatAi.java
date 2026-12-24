@@ -329,7 +329,7 @@ public final class MultiSeatAi implements SwccgAiController {
      * of what the opponents can do now, and stops at a full hand. Nearly without cards: one round is enough.
      */
     private boolean drawsTooMuch(String player) {
-        if (_drawsFreely)
+        if (_drawsFreely || _table.isEndless(player))
             return false;
         int hand = _table.getHandSize(player), threat = _table.getThreat(player);
         return hand >= FULL_HAND || DrawLimit.leavesTooLittle(_table.getLifeForce(player), LEAST_LIFE_FORCE + (hand <= 2 ? threat : 2 * threat));
