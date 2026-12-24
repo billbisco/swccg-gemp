@@ -27,6 +27,7 @@ public final class BattleSides implements Snapshotable<BattleSides> {
     private final List<String> _attackers = new ArrayList<>();
     private final List<String> _defenders = new ArrayList<>();
     private final List<String> _joined = new ArrayList<>();
+    private final List<String> _stayedOut = new ArrayList<>();
     private final List<String> _attackersAsked = new ArrayList<>();
     private final List<String> _defendersAsked = new ArrayList<>();
     private boolean _drawn;
@@ -51,6 +52,7 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         snapshot._attackers.addAll(_attackers);
         snapshot._defenders.addAll(_defenders);
         snapshot._joined.addAll(_joined);
+        snapshot._stayedOut.addAll(_stayedOut);
         snapshot._attackersAsked.addAll(_attackersAsked);
         snapshot._defendersAsked.addAll(_defendersAsked);
         snapshot._drawn = _drawn;
@@ -69,6 +71,15 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         _joined.add(playerId);
         if (_drawn)
             sort(attackersSide ? _attackersAsked : _defendersAsked);
+    }
+
+    /** A player who was asked to join and said no; that is final for this battle, also when a partner joined. */
+    public void stayOut(String playerId) {
+        _stayedOut.add(playerId);
+    }
+
+    public boolean hasStayedOut(String playerId) {
+        return _stayedOut.contains(playerId);
     }
 
     /**

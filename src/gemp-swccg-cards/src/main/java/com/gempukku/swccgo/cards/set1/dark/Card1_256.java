@@ -77,9 +77,11 @@ public class Card1_256 extends AbstractLostInterrupt {
     }
 
     private PlayInterruptAction createLocalTroubleAction(final String playerId, final SwccgGame game, final PhysicalCard self) {
+        // The one the battle is against
+        final String opponent = game.getOpponent(playerId);
         List<PhysicalCard> playableLocations = new LinkedList<PhysicalCard>();
         for (PhysicalCard location : Filters.filterTopLocationsOnTable(game, localTroubleLocationFilter(game, self))) {
-            if (isLocalTroublePlayableAt(playerId, game, self, location)) {
+            if (isLocalTroublePlayableAt(playerId, opponent, game, self, location)) {
                 playableLocations.add(location);
             }
         }
@@ -87,7 +89,7 @@ public class Card1_256 extends AbstractLostInterrupt {
             return null;
         }
         if (playableLocations.size() == 1) {
-            return createLocalTroubleActionAt(playerId, game, self, playableLocations.get(0));
+            return createLocalTroubleActionAt(playerId, opponent, game, self, playableLocations.get(0));
         }
 
         final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -96,13 +98,13 @@ public class Card1_256 extends AbstractLostInterrupt {
                 new TargetCardOnTableEffect(action, playerId, "Choose location", Filters.in(playableLocations)) {
                     @Override
                     protected void cardTargeted(final int locationTargetGroupId, PhysicalCard targetedLocation) {
-                        appendLocalTroubleBattle(action, playerId, game, self, targetedLocation);
+                        appendLocalTroubleBattle(action, playerId, opponent, game, self, targetedLocation);
                     }
                 });
         return action;
     }
 
-    private boolean isLocalTroublePlayableAt(String playerId, SwccgGame game, PhysicalCard self, PhysicalCard location) {
+    private boolean isLocalTroublePlayableAt(String playerId, String opponent, SwccgGame game, PhysicalCard self, PhysicalCard location) {
         // Local Trouble still initiates a battle, so Caldera / "may not initiate battle" apply.
         if (game.getModifiersQuerying().mayNotInitiateBattleAtLocation(game.getGameState(), location, playerId)) {
             return false;
@@ -115,7 +117,7 @@ public class Card1_256 extends AbstractLostInterrupt {
         }
 
         return GameConditions.canSpot(game, self, 2, localTroubleStormtrooperFilter(self, playerId, location))
-                && GameConditions.canTarget(game, self, localTroubleOpponentFilter(self, playerId, location));
+                && GameConditions.canTarget(game, self, localTroubleOpponentFilter(self, playerId, opponent, location));
     }
 
     private Filter localTroubleStormtrooperFilter(PhysicalCard self, String playerId, PhysicalCard location) {
@@ -123,7 +125,7 @@ public class Card1_256 extends AbstractLostInterrupt {
                 Filters.canParticipateInBattleAt(location, playerId), Filters.canBeTargetedBy(self));
     }
 
-    private Filter localTroubleOpponentFilter(PhysicalCard self, String playerId, PhysicalCard location) {
+    private Filter localTroubleOpponentFilter(PhysicalCard self, String playerId, String opponent, PhysicalCard location) {
         // Same as normal battle initiation: presence (ability or [Presence] icon) or MayBeBattled,
         // and not MayNotBeBattled. Forum 79090: a normal droid without presence cannot.
         final Filter notMayNotBeBattled = new Filter() {
@@ -132,23 +134,23 @@ public class Card1_256 extends AbstractLostInterrupt {
                 return !modifiersQuerying.mayNotBeBattled(gameState, physicalCard);
             }
         };
-        return Filters.and(Filters.opponents(self), Filters.character, Filters.at(location),
+        return Filters.and(Filters.owner(opponent), Filters.character, Filters.at(location),
                 Filters.or(Filters.mayBeBattled, Filters.hasAbility, Filters.icon(Icon.PRESENCE)),
                 notMayNotBeBattled,
                 Filters.canParticipateInBattleAt(location, playerId), Filters.canBeTargetedBy(self));
     }
 
-    private PlayInterruptAction createLocalTroubleActionAt(final String playerId, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
+    private PlayInterruptAction createLocalTroubleActionAt(final String playerId, final String opponent, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
         final PlayInterruptAction action = new PlayInterruptAction(game, self);
         action.setText("Initiate Local Trouble battle");
-        appendLocalTroubleBattle(action, playerId, game, self, battleLocation);
+        appendLocalTroubleBattle(action, playerId, opponent, game, self, battleLocation);
         return action;
     }
 
-    private void appendLocalTroubleBattle(final PlayInterruptAction action, final String playerId, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
+    private void appendLocalTroubleBattle(final PlayInterruptAction action, final String playerId, final String opponent, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
         final int battleLocationPermId = battleLocation.getPermanentCardId();
         final Filter stormtrooperFilter = localTroubleStormtrooperFilter(self, playerId, battleLocation);
-        final Filter opponentFilter = localTroubleOpponentFilter(self, playerId, battleLocation);
+        final Filter opponentFilter = localTroubleOpponentFilter(self, playerId, opponent, battleLocation);
 
         // Choose target(s) before paying so Sense/Derlin/I Have A Bad Feeling About This can respond
         action.appendTargeting(

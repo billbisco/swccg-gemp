@@ -113,6 +113,7 @@ public final class BattleStart {
             @Override
             protected void validDecisionMade(int index, String result) {
                 if (index == 0) {
+                    sides.stayOut(playerId);
                     game.getGameState().sendMessage(playerId + " stays out of the battle");
                     return;
                 }

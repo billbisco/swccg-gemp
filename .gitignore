@@ -71,3 +71,6 @@ database/*
 /.vs
 .local/*
 .vscode/*
+
+# Python
+__pycache__/

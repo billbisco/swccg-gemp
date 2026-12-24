@@ -9,6 +9,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.BattleThisTurnRecord;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.modifiers.AbilityRequiredForBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
@@ -37,7 +38,7 @@ public class SeatsBattleTests {
     private static final Side D = Side.DARK, L = Side.LIGHT;
     // Ability 1, 1, 2, 2, 4, 6 and 4
     private static final String STORMTROOPER = "1_194", TROOPER = "1_28", POPS = "1_23", JEK = "1_13", LUKE = "1_19", OBI_WAN = "1_21", MANDALORIAN = "227_26";
-    private static final String GIFT = "1_82";
+    private static final String GIFT = "1_82", SOMETHING_HIT_US = "4_148";
 
     private SeatsTable table;
     private PhysicalCard site;
@@ -235,7 +236,7 @@ public class SeatsBattleTests {
     /** These cards at the site, p1 Dark and the others Light; p1 battles p2 and p3 together. Gives the defenders in their order. */
     private List<String> battleOf(String first, String second, String third) throws Exception {
         Map<String, String> cards = new HashMap<>();
-        cards.put("p1", first);
+        cards.put("p1", first + "," + SOMETHING_HIT_US);
         cards.put("p2", second + "," + GIFT);
         cards.put("p3", third + "," + GIFT);
         table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", cards, D, L, L);
@@ -338,11 +339,49 @@ public class SeatsBattleTests {
     }
 
     @Test
+    public void LeavingTheDrawForAbilityKeepsTheOwnOnes() throws Exception {
+        //test23: the first has added two; they leave the draw for ability to the next one and still draw their two
+        List<String> order = battleOf(STORMTROOPER, LUKE, OBI_WAN);
+        playsGift(order.get(0));
+        assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(0), "1");
+        assertEquals(order.get(1) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(1), "0");
+        assertEquals(order.get(0) + ": Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
+        assertEquals("", parameter(order.get(0), "passTo")[0]);
+        table.answers(order.get(0), "0");
+        BattleState battle = table.state().getBattleState();
+        assertTrue(table.playUntil(() -> battle.getNumBattleDestinyDrawn("p2") == 3, 80));
+        assertNull(destinyQuestion("p2", "p3"));
+    }
+
+    @Test
+    public void ACardOfAnOutsiderIsAboutThoseWhoFight() throws Exception {
+        //test24: First Strike of p3, "the attacker retrieves 1 Force and the defender loses 1", in a battle of p1 and p2
+        table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", Map.of("p3", "7_229"), D, L, D);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        site = table.site();
+        table.characterAt("p1", site);
+        table.characterAt("p2", site);
+        table.state().addCardToZone(table.take("p3", "7_229"), Zone.SIDE_OF_TABLE, "p3");
+        table.giveForce("p1", 5);
+        table.playTo("p1", Phase.BATTLE);
+        int second = table.state().getLostPile("p2").size(), third = table.state().getLostPile("p3").size();
+        table.picks("p1", "Initiate battle");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().getLostPile("p2").size() > second || table.state().getLostPile("p3").size() > third, 60));
+        assertEquals(second + 1, table.state().getLostPile("p2").size());
+        assertEquals(third, table.state().getLostPile("p3").size());
+    }
+
+    @Test
     public void IfUnableToOtherwiseAddsNothingToOtherDraws() throws Exception {
         //test13: Bill's example: Gift Of The Mentor and ability make 3 draws; The Mandalorian & Grogu on that side add nothing
         List<String> order = battleOf(STORMTROOPER, LUKE + "," + OBI_WAN, MANDALORIAN);
         playsGift(order.get(0));
-        assertEquals(order.get(0) + ": Do you want to draw 3 battle destiny?", destinyQuestion("p2", "p3"));
+        assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(0), "0");
+        assertEquals(order.get(0) + ": Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
         table.answers(order.get(0), "0");
         BattleState battle = table.state().getBattleState();
         assertTrue(table.playUntil(() -> battle.getNumBattleDestinyDrawn("p2") == 3, 80));
@@ -357,6 +396,48 @@ public class SeatsBattleTests {
         for (String player : List.of("p2", "p3"))
             table.game.getModifiersEnvironment().addUntilEndOfBattleModifier(new AbilityRequiredForBattleDestinyModifier(source, Filters.sameLocation(source), 20, player));
         assertEquals("p3: Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
+    }
+
+    @Test
+    public void IfUnableToOtherwiseTakesTheLargerNumber() throws Exception {
+        //test25: 6 ability give the side 1 draw; The Mandalorian & Grogu's player draws 2 instead, not both, and nobody else is asked
+        battleOf(STORMTROOPER, POPS, MANDALORIAN);
+        assertEquals("p3: Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers("p3", "0");
+        BattleState battle = table.state().getBattleState();
+        assertTrue(table.playUntil(() -> battle.getNumBattleDestinyDrawn("p2") == 2, 80));
+        assertNull(destinyQuestion("p2", "p3"));
+        //test26: with a "No" the ordinary draw is left
+        List<String> order = battleOf(STORMTROOPER, POPS, MANDALORIAN);
+        assertEquals("p3: Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers("p3", "1");
+        assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+    }
+
+    @Test
+    public void NobodyIsAskedWhoseAttritionItIs() throws Exception {
+        //test27: Something Hit Us, "adds 1 to attrition against opponent": attrition is the side's, so p1 is not asked which defender
+        battleOf(STORMTROOPER, POPS, JEK);
+        table.inHand("p1", SOMETHING_HIT_US);
+        assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision("p1") != null
+                && table.actions("p1").contains("Add 1 to attrition against opponent"), 200));
+        table.picks("p1", "Add 1 to attrition against opponent");
+        for (int i = 0; i < 10; i++) {
+            assertFalse(table.pending(), table.pending().contains("whom?"));
+            table.playUntil(() -> false, 1);
+        }
+    }
+
+    @Test
+    public void EverybodyOfTheLosingSideLostTheBattle() throws Exception {
+        //test28: also in the record of the turn's battles, for cards that ask later
+        battleOf(STORMTROOPER, POPS, JEK);
+        strikes(8);
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 300));
+        BattleThisTurnRecord record = table.game.getModifiersQuerying().getBattlesThisTurn().get(0);
+        assertTrue(record.wasWonBy("p1") && record.wasLostBy("p2") && record.wasLostBy("p3"));
+        assertFalse(record.wasLostBy("p1") || record.wasWonBy("p2") || record.wasWonBy("p3"));
+        assertEquals(5, record.getBattleDamageFor("p3"), 0);
     }
 
     /** The attacker has a total battle destiny of this value, and nobody draws another. Plays until the defenders pay. */

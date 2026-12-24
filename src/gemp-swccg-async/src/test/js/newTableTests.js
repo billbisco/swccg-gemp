@@ -121,6 +121,14 @@ const seated = (n, teams, more) => Object.assign({
     lastGameStats: event(...names.slice(0, n).map((name, i) => xml('playerZones', Object.assign({name, HAND: i, RESERVE_DECK: 30 + i, LOST_PILE: 2, OUT_OF_PLAY: 0, SABACC_HAND: 0, forceGeneration: 5 + i, raceTotal: -1, politicsTotal: i === 2 ? 4 : -1, outOfGame: i === 3}, i === 1 || i === 2 ? {battlePower: 7 + i, battleNumBattleDestiny: i, battleDamageRemaining: 0} : {}))),
         ...names.slice(0, n).map((name, i) => xml('powerAtLocations', {name, locationIndex0: i === 0 ? -1 : 10 + i})))
 }, more);
+// Sabacc between two of four: the others have no total and are left out
+all = [make('30', 'SABACC_HAND', 'me')];
+{
+    const four = seated(4, null, {showSabaccHand: true}), zones = four.lastGameStats.getElementsByTagName('playerZones');
+    zones.forEach((zone, i) => zone.attributes.push({name: 'sabaccTotal', value: i === 1 ? '5' : i === 3 ? '-2' : '-1'}));
+    assert.deepStrictEqual(plain(TableModel.read(four).fight.sides.map((s) => [s.player.id, s.total])), [['dan', '?'], ['me', '5']]);
+}
+
 [3, 4, 8].forEach((n) => {
     all = [make('L', 'LOCATIONS', 'me', {locationIndex: 0})];
     names.slice(0, n).forEach((name, i) => all.push(make('at' + i, 'AT_LOCATION', name, {locationIndex: 0, inBattle: i === 1 || i === 2}), make('side' + i, 'SIDE_OF_TABLE', name), make('pile' + i, 'TOP_OF_RESERVE_DECK', name, {count: 'wrong'}), make('lost' + i, 'TOP_OF_LOST_PILE', name)));
@@ -191,7 +199,7 @@ assert.deepStrictEqual([...TableView.systems([{system: 'B'}, {system: 'A'}, {sys
 const size = (card, known) => { const f = TableView.frame(card, known); return ((f[2] - f[0]) / (f[3] - f[1])).toFixed(2); };
 [[{zone: 'SIDE_OF_TABLE'}, {category: 'OBJECTIVE', title: 'x'}], [{zone: 'AT_LOCATION'}, {category: 'CHARACTER', title: 'a & b'}], [{zone: 'LOCATIONS'}, {category: 'LOCATION', subtype: 'SYSTEM', title: 'x'}], [{zone: 'LOCATIONS', horizontal: true}, {category: 'LOCATION', title: 'x'}]]
     .forEach(([card, known]) => assert.strictEqual(size(card, null), size(card, known), card.zone + ' has the same shape before and after its facts'));
-assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 150]].map(([guess, least, most]) => [35, 77, 150, 999, 20].map((right) => TableView.search(guess, least, most, (w) => w <= right)).join()),
+assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 150]].map(([guess, least, most]) => [35, 77, 150, 999, 20].map((right) => { const steps = TableView.search(guess, least, most); let step = steps.next(); while (!step.done) step = steps.next(step.value <= right); return step.value; }).join()),
     Array(4).fill('35,77,150,150,34'), 'the largest size is found from any first guess');
 
 // Strips and colors: a seat keeps its color and number for everybody, mine is the whole strip, names are escaped

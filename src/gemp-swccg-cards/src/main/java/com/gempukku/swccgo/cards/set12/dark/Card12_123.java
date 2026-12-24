@@ -62,6 +62,7 @@ public class Card12_123 extends AbstractRepublic {
             if (numToAdd > 0) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setAboutSideOfBattle();
                 action.setText("Add " + numToAdd + " to attrition");
                 // Update usage limit(s)
                 action.appendUsage(

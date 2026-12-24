@@ -25,11 +25,11 @@ P = {
  'DESTINY_DRAWN': (r'isBattleDestinyJustDrawn\w*|isAboutToDrawBattleDestiny|isBattleDestinyDraw\w*|isCheckingCostsToDrawBattleDestiny|justBeforePlayersDrawBattleDestiny|CancelPreviousBattleDestinyDrawsEffect|canCancelOpponentsPreviouslyDrawnBattleDestiny|MayNot(Cancel|Substitute)BattleDestiny\w*|FirstBattleDestinyBeingDrawnCondition', 'side', '"Your" and "opponent\'s" draw is the draw of that side; the card drawn stays with the player whose deck it came from'),
  'BOTH_DRAW': (r'didBothPlayersDrawOneBattleDestiny|SwitchBattleDestinyNumbersEffect|SwitchTotalPowerInBattleEffect', 'side', 'Compares or swaps the two sides'),
  'POWER': (r'TotalPowerModifier|ModifyTotalPowerUntilEndOfBattleEffect|TotalPowerDuringBattleModifier|SubtractFromOpponentsTotalPower\w*|DoublePowerPresentInBattleEffect|AddDestiny(Drawn)?ToTotalPower\w*|AddsDestinyToPowerModifier|MayNotAddDestinyDrawsToPowerModifier|canAddDestinyDrawsToPower|CanAddDestinyToPowerCondition|getBattlePower|hasLessPowerInBattleThanOpponent|isDestinyJustAddedToTotalPowerOrAttritionBy', 'side', 'One total for the side; a copy of the same line against each opponent counts once for the side'),
- 'ATTRITION': (r'(Reset)?AttritionModifier|AddsDestinyToAttritionModifier|AddDestinyToAttritionEffect|AddToAttritionEffect|ReduceAttritionEffect|ResetAttritionEffect|SubtractFromOpponents(TotalPowerAnd)?AttritionEffect|isInitialAttritionJustCalculated|canModifyAttritionAgainst|canAddDestinyDrawsToAttrition|MayNotAdd\w*DestinyT?\w*Attrition\w*', 'side', 'One total against the side, changed before it is split'),
+ 'ATTRITION': (r'(Reset)?AttritionModifier|AddsDestinyToAttritionModifier|AddDestinyToAttritionEffect|AddToAttritionEffect|ReduceAttritionEffect|ResetAttritionEffect|SubtractFromOpponents(TotalPowerAnd)?AttritionEffect|isInitialAttritionJustCalculated|canModifyAttritionAgainst|canAddDestinyDrawsToAttrition|MayNotAdd\w*DestinyT?\w*Attrition\w*', 'side', 'One total against the side'),
  'IMMUNE': (r'ImmuneToAttrition\w*|ImmunityToAttrition\w*|CancelImmunityToAttrition\w*|SetImmunityToAttrition\w*|hasAnyImmunityToAttrition|alreadyHasImmunityToAttrition', 'owner', 'Belongs to the card; compared with the whole attrition against the side, not with a share'),
- 'DAMAGE': (r'SatisfyAll\w*Effect|ReduceBattleDamageEffect|NoBattleDamageModifier|BattleDamage(Limit|Multiplier)?Modifier|isResolvingBattleDamageAndAttrition|is(Battle|About)\w*DamageRemaining|isBattleDamageRemaining|isAttritionRemaining|getAttritionRemaining|isAboutToLoseForceFromBattleDamage|justLostForceFromBattleDamage|canForfeitToSatisfy\w*|HitCardAndMayNotBeUsedToSatisfy\w*|SatisfiesAll\w*WhenForfeitedModifier|M(ust|ayNot)Be(ForfeitedInBattle|UsedToSatisfy\w*)Modifier|MayNotBeUsedToSatisfy\w*', 'owner', 'A player\'s own share of damage and attrition only; "opponent" is the player who is paying'),
+ 'DAMAGE': (r'SatisfyAll\w*Effect|ReduceBattleDamageEffect|NoBattleDamageModifier|BattleDamage(Limit|Multiplier)?Modifier|isResolvingBattleDamageAndAttrition|is(Battle|About)\w*DamageRemaining|isBattleDamageRemaining|isAttritionRemaining|getAttritionRemaining|isAboutToLoseForceFromBattleDamage|justLostForceFromBattleDamage|canForfeitToSatisfy\w*|HitCardAndMayNotBeUsedToSatisfy\w*|SatisfiesAll\w*WhenForfeitedModifier|M(ust|ayNot)Be(ForfeitedInBattle|UsedToSatisfy\w*)Modifier|MayNotBeUsedToSatisfy\w*', 'side', 'One total of damage and of attrition for the side; the cards and Force of any player of it count'),
  'DEFENDING': (r'(Filters\.)?defendingBattle|DefendingBattle(At)?Condition', 'side', 'Everybody on the defending side defends, also a player who joined it'),
- 'INITIATED': (r'battleInitiated(At)?|DuringBattleInitiatedByCondition|isDuringBattleInitiatedBy|InBattleInitiatedByOwnerCondition|participatingInBattleInitiatedByOwner|isSecondBattleInitiatedThisTurnBy|getNumBattlesInitiatedThisTurn|hasInitiatedBattleThisTurn', 'owner', '"You initiate" is the attacker alone, not who joined; "opponent initiates" is true for the defending side'),
+ 'INITIATED': (r'battleInitiated(At)?|mayReactToBattle(At)?|DuringBattleInitiatedByCondition|isDuringBattleInitiatedBy|InBattleInitiatedByOwnerCondition|participatingInBattleInitiatedByOwner|isSecondBattleInitiatedThisTurnBy|getNumBattlesInitiatedThisTurn|hasInitiatedBattleThisTurn', 'owner', '"You initiate" is the attacker alone, not who joined; "opponent initiates" is true for the defending side'),
  'INIT_RULE': (r'(Reset)?InitiateBattleCost\w*Modifier|InitiateBattlesForFreeModifier|MayInitiateBattlesForFreeModifier|MayNotInitiateBattle\w*Modifier|MayInitiateBattleAtLocationModifier|IgnoresObjectiveRestrictionsWhenInitiating\w*|MayInitiateBattleModifier', 'owner', 'Rule for the player who initiates'),
  'STARTS': (r'new (BattleEffect|InitiateBattleAction|InitiateUnusualBattleEffect)|appendLocalTroubleBattle|PayInitiateBattleCostEffect', 'chosen', 'Makes a battle by itself'),
  'CANCELS': (r'CancelBattleEffect|MayNotCancelBattleModifier|battleCanceled\w*', 'none', 'Ends the battle for everybody'),
@@ -44,36 +44,36 @@ PRE = {k: (re.compile(r'(?<!\w)(' + rx + r')(?!\w)'), m, n) for k, (rx, m, n) in
 PLAIN = re.compile(r'(?<!\w)(isDuringBattle(At)?|isInBattle(At)?|InBattle(At)?Condition|DuringBattle(At)?Condition|InBattleCondition|participatingInBattle|presentInBattle|battleLocation|isDamageSegmentOfBattle|In(LocalTrouble|Besieged|BombingRun)BattleCondition|\w+UntilEndOfBattle\w*)(?!\w)')
 TEXT = re.compile(r'\b(battl(e|es|ing|ed)|attrition|reacts?)\b(?!\s+(droid|plan|order|formation))', re.I)
 ALONE = re.compile(r'(?<!\w)(Filters\.alone|AloneCondition|isAlone|AbilityAloneCondition)(?!\w)')
-BATTLE_ONLY = re.compile(r'(?<!\w)(isDuringBattle\w*|isInBattle\w*|isOncePerBattle|isNumTimesPerBattle|battleInitiated\w*|wonBattle\w*|lostBattle\w*|battleEnd\w*|isBattleDestiny\w*|isInitialAttrition\w*|isResolvingBattle\w*|justAfterWeaponsSegment\w*|justExcludedFromBattle\w*|battleCanceled\w*|DuringBattleInitiatedByCondition)(?!\w)')
+BATTLE_ONLY = re.compile(r'(?<!\w)(isDuringBattle\w*|isInBattle\w*|isOncePerBattle|isNumTimesPerBattle|battleInitiated\w*|mayReactToBattle\w*|wonBattle\w*|lostBattle\w*|battleEnd\w*|isBattleDestiny\w*|isInitialAttrition\w*|isResolvingBattle\w*|justAfterWeaponsSegment\w*|justExcludedFromBattle\w*|battleCanceled\w*|DuringBattleInitiatedByCondition)(?!\w)')
 # Where the engine or a shared builder does the work, the card's code names nothing; then the text decides
 BY_TEXT = {'REACT': r'as an? .react', 'IMMUNE': r'immunity to attrition|immune to attrition', 'DAMAGE': r'battle damage|satisfy attrition',
            'WHO_FIGHTS': r'excluded? [^.]{0,40}from (the |that )?battle|excluded from battle', 'CANCELS': r'cancel (a|any|that|the) battle(?! d)',
            'DEFENDING': r'defending (a |the )?battle|battle[^.]{0,20} defending'}
 # Effects on a person: Force, hand, deck. Their player argument is the opponent.
-PERSON = re.compile(r'new (LoseForceEffect|LoseForceAndStackFaceDownEffect|\w*LoseForce\w*Effect|\w*(Lose|Discard|Place|Put|Stack|Take|Peek|Reveal|Look|Choose|Use|Activate|Retrieve|Draw|Return)\w*(Force|Hand|ReserveDeck|LostPile|UsedPile|ForcePile|CardPile)\w*Effect)$')
+PERSON = re.compile(r'new (LoseForceEffect|OneOfPlayersLosesForceEffect|LoseForceAndStackFaceDownEffect|\w*LoseForce\w*Effect|\w*(Lose|Discard|Place|Put|Stack|Take|Peek|Reveal|Look|Choose|Use|Activate|Retrieve|Draw|Return)\w*(Force|Hand|ReserveDeck|LostPile|UsedPile|ForcePile|CardPile)\w*Effect)$')
 
 # Read by hand: central changes do not repair these. (title, pattern) -> why; the pattern only picks the row that is marked
 SINGLE = {
- ('Local Trouble', 'STARTS'): 'Two Stormtroopers (Imperials) against one character: the owner of that character is the only defender, nobody may join',
- ('Besieged', 'STARTS'): 'Only the players with characters aboard the captured ship are defenders; nobody may join',
- ('Captive Fury', 'STARTS'): 'The captives\' owner attacks, the player who holds them defends; captives of an ally at the site are not in it',
- ('Here We Go Again', 'STARTS'): 'The same players again with roles swapped, nobody new; it clears "has battled" for every card at the location, also of players who stayed out',
- ('Counterattack', 'STARTS'): 'The same players again with roles swapped, nobody new; it clears "has battled" for every card at the location, also of players who stayed out',
- ('E Chu Ta', 'STARTS'): 'Needs droids of the attacker and of each player chosen; "both sides add one battle destiny" is one for each side',
- ('Draw Their Fire', 'INITIATED'): '"Defender loses 1 Force": takes the one player getOpponent names; one defender, chosen by the attacker',
- ('First Strike', 'INITIATED'): '"Defender loses 1 Force": takes the one player getOpponent names; one defender, chosen by the attacker',
- ('Outflank', 'INITIATED'): 'Compares power with getTotalPowerAtLocation for two players; use the total power of the two sides',
- ('Meditation', 'DESTINY_ADD'): 'Counts all characters of the other side against the owner\'s only; count the owner\'s side',
- ('Desperate Times', None): 'Counts all characters of the other side against the owner\'s only; count the owner\'s side',
- ('Boba', 'DESTINY_ADD'): 'Counts all characters of the opponents there against the owner\'s only; in a battle count the two sides',
- ('Brief Loss Of Control', None): '"Each player targets one": asks the owner and one opponent; must ask everybody in the battle',
- ('Imperial Supply', None): '"Each player targets one": asks the owner and one opponent; must ask everybody in the battle',
- ('No Disintegrations!', 'PERSON'): 'The owner of the bounty hunter loses the Force, not a player of choice',
- ('CB-23', None): '"Each player": the owner and opponents are offered it, a partner is not',
- ('Intensify The Forward Batteries', None): '"Each player": the owner and opponents are offered it, a partner is not',
- ('Taking Them With Us', None): '"One from each player": one of the player\'s own and one of the other side; a partner is not offered it',
- ('U-3PO (Yoo-Threepio)', None): 'Adds power for "the Light player": with several on the side it must be the side, counted once',
- ('Credits Will Do Fine', 'DAMAGE'): '"All your cards that participated" must read the owner\'s own cards, not the side\'s',
+ ('Local Trouble', 'STARTS'): 'Done: against the owner of the character; nobody joins',
+ ('Besieged', 'STARTS'): 'Done: against the owners of the characters aboard; nobody joins',
+ ('Captive Fury', 'STARTS'): 'Done: against the player who holds the captives',
+ ('Here We Go Again', 'STARTS'): 'Done: a defender of the battle that ended attacks its attackers; others there are still asked to join',
+ ('Counterattack', 'STARTS'): 'Done: a defender of the battle that ended attacks its attackers; others there are still asked to join',
+ ('E Chu Ta', 'STARTS'): 'Done: against a player with a droid there',
+ ('Draw Their Fire', 'INITIATED'): 'Done: the attacker chooses which defender loses the Force',
+ ('First Strike', 'INITIATED'): 'Done: the attacker chooses which defender loses the Force',
+ ('Outflank', 'INITIATED'): 'Done: compares the power of the two sides',
+ ('Meditation', 'DESTINY_ADD'): "Done: counts the characters of the owner's side",
+ ('Desperate Times', None): "Done: counts the characters of the owner's side",
+ ('Boba', 'DESTINY_ADD'): "Done: counts the characters of the owner's side",
+ ('Brief Loss Of Control', None): 'Done: asks everybody in the battle who has a character',
+ ('Imperial Supply', None): 'Done: asks everybody in the battle who has a character',
+ ('No Disintegrations!', 'PERSON'): 'Done: the owner of the bounty hunter loses the Force',
+ ('CB-23', None): 'Done for an ally of the battle; open: a teammate of the owner is not offered it',
+ ('Intensify The Forward Batteries', None): 'Open: a teammate of the owner is not offered it (engine)',
+ ('Taking Them With Us', None): 'Open: a teammate of the owner is not offered it (engine)',
+ ('U-3PO (Yoo-Threepio)', None): 'Right: the power counts once for the side',
+ ('Credits Will Do Fine', 'DAMAGE'): "Right: reads the owner's own cards",
 }
 OTHER_CARD = {'7_71'}                                     # same title, other text
 def single(cid, title, got):
@@ -165,6 +165,7 @@ def finer(pattern, code, text):
         calls = [marked[m.end():lib['close'](marked, m.end() - 1)] for m in re.finditer(r'(?:battleInitiated(?:At)?|\w*InitiatedBy(?:Condition)?|hasInitiatedBattleThisTurn|get\w*InitiatedThisTurn)\s*\(', marked)]
         if re.search(r'ByOwner', code) or any(re.search(r'(?<![\w.])(playerId|player|_playerId|you)(?!\w)|getOwner\(\)', c) for c in calls): return None
         if any('\x01OPP' in c for c in calls): return 'side', '"Opponent initiates" is true for every player of the defending side; what follows is against the attacker'
+        if 'mayReactToBattle' in code: return 'side', '"Opponent initiates" is true for every player of the defending side; what follows is against the attacker'
         return 'none', 'Any battle, whoever starts it'
     return None
 
@@ -179,6 +180,7 @@ def rows():
         # Total power at a location and "alone" count here only where the card has to do with battles
         if ALONE.search(code) and (got or plain or says): got.append('ALONE')
         person = person_effects(ms) or (person_effects(methods(other)) if not pats['RESULT'] and says and other else set())
+        if 'OneOfPlayersLosesForceEffect' in code: person = person or {'OneOfPlayersLosesForceEffect'}
         if person: got.append('PERSON')
         if not got and says: got = [k for k in PRE if PRE[k][0].search(other)]
         if not got and (plain or says and PLAIN.search(other)): got = ['ONLY_WHEN']

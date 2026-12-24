@@ -61,6 +61,7 @@ public class Card211_051 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Draw destiny to subtract");
             action.setActionMsg("Draw destiny and subtract it from opponent's total battle destiny");
 

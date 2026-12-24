@@ -74,6 +74,7 @@ public class Card223_001 extends AbstractUsedOrLostInterrupt {
 
         if (GameConditions.isDuringBattle(game)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.USED);
+            action.setAboutSideOfBattle();
             action.setText("Prevent players from drawing power or attrition destinies");
             // Allow response(s)
             action.allowResponses("Prevent players from drawing power or attrition destinies",

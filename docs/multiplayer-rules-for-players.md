@@ -32,7 +32,7 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 
 **10a. Taking turns.** The order inside a side is drawn once for each battle: who was in it first comes before who joined, people before bots. The attacker's side begins. When it is your side's turn, each of you may do one thing or pass; whoever passed is asked again if a teammate does something after that.
 
-**10b. Battle destiny.** With enough ability together, the first player of the side is asked whether to draw; if they say no, the next one is. Destiny that a card adds is drawn by the player of that card, in addition. "If unable to otherwise" only counts when nobody of the side can draw.
+**10b. Battle destiny.** With enough ability together, the first player of the side is asked whether to draw; if they say no, the next one is. Destiny that a card adds is drawn by the player of that card, in addition. "Draws two if unable to otherwise" counts when the side would draw fewer than two without it, and replaces those draws.
 
 **10c. Attrition and battle damage.** One total for each side, and the sides take turns forfeiting as always. You may leave it to a teammate, unless none of them is able to: then you must. Whoever paid the most so far in this battle is asked first. *Could (a table option):* whoever paid last, or always the drawn order.
 

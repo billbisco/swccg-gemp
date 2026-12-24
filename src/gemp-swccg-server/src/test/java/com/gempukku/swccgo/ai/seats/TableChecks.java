@@ -55,6 +55,7 @@ final class TableChecks {
     private final Set<String> _actedInGo = new HashSet<>();
     /** After a pass in the damage segment: one of them is asked next. */
     private List<String> _passedTo;
+    private float _dueAtPass;
     private int _payments, _passes;
     private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
@@ -205,7 +206,8 @@ final class TableChecks {
         boolean damage = battle.getBattleDamageRemaining(_game, asked) > 0;
         if (!damage && battle.getAttritionRemaining(_game, asked) <= 0 && !hasCard(asked, Filters.mustBeForfeited))
             breach("asked to pay when nothing is due", battle.getBattleLocation(), asked);
-        if (_passedTo != null && !_passedTo.contains(asked))
+        // Another card may have paid for the teammate (Inconsequential Losses): then less is due than at the pass
+        if (_passedTo != null && !_passedTo.contains(asked) && due(battle, _passedTo.get(0)) >= _dueAtPass)
             for (String player : _passedTo)
                 if (canPay(battle, player))
                     breach("passed to a teammate who is not asked", battle.getBattleLocation(), "passed to " + _passedTo + ", asked is " + asked + ", messages " + _messages);
@@ -247,6 +249,11 @@ final class TableChecks {
                 || battle.getBattleDamageRemaining(_game, player) > 0 && state.getPlayerLifeForce(player) + state.getHand(player).size() > 0;
     }
 
+    /** Attrition and battle damage left for this player's side. */
+    private float due(BattleState battle, String player) {
+        return battle.getBattleDamageRemaining(_game, player) + battle.getAttritionRemaining(_game, player);
+    }
+
     private static List<String> passTo(AwaitingDecision decision) {
         String[] passTo = decision.getDecisionParameters().get("passTo");
         return passTo == null || passTo.length == 0 || passTo[0].isEmpty() ? List.of() : List.of(passTo[0].split(","));
@@ -265,6 +272,7 @@ final class TableChecks {
         if ((answer == null || answer.isEmpty()) && battle != null && isPayment(battle, decision) && !passTo(decision).isEmpty()) {
             _passes++;
             _passedTo = passTo(decision);
+            _dueAtPass = due(battle, player);
         }
         if (answer == null || answer.isEmpty())
             return;
