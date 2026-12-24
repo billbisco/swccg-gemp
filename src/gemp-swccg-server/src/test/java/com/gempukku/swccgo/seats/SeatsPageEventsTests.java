@@ -36,7 +36,7 @@ public class SeatsPageEventsTests {
             assertEquals("p1,p2,p3,p4", seats.getAttribute("allParticipantIds"));
             assertEquals("0,1,0,1", seats.getAttribute("teams"));
             assertEquals("DARK,LIGHT,DARK,LIGHT", seats.getAttribute("sides"));
-            assertEquals("battlePayments:mostPaid,teamForceDrains:once,partnersJoinAttack:false,trueOutOfPlay:owner", seats.getAttribute("tableRules"));
+            assertEquals("battlePayments:mostPaid,teamForceDrains:once,partnersJoinAttack:false,trueOutOfPlay:owner,insertCards:one,podraces:perGame,podraceLosers:one", seats.getAttribute("tableRules"));
         }
     }
 

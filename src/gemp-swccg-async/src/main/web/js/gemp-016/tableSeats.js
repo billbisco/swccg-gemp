@@ -140,12 +140,13 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         header.append($("<button type='button' class='play-close-button' aria-label='Close'>×</button>").click(function () { that.close(); }));
         this.subtitle = $("<div class='play-subtitle'></div>");
         this.rules = $("<div class='play-subtitle table-seats-rules'></div>");
+        this.allRules = $("<details class='players-help'><summary>Show all rules</summary><ul></ul></details>");
         this.status = $("<p class='table-seats-status' role='status'></p>");
         this.list = $("<ol class='table-seats-list'></ol>");
         this.error = $("<div class='join-result' role='alert' style='display:none'></div>");
         this.startButton = $("<button type='button' class='play-submit-button'>Start game</button>").button().click(function () { that.start(); });
         this.leaveButton = $("<button type='button'>Leave table</button>").button().click(function () { that.leave(); });
-        this.panel.append(header, this.subtitle, this.rules, this.status, this.list, hall.howBigGamesWork(), this.error,
+        this.panel.append(header, this.subtitle, this.rules, this.status, this.list, this.allRules, hall.howBigGamesWork(), this.error,
             $("<div class='table-seats-actions'></div>").append(this.startButton, this.leaveButton));
         this.overlay.append(backdrop, this.panel);
         this.overlay.keydown(function (event) {
@@ -221,6 +222,8 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         this.subtitle.text(info.formatName + " · " + table.label);
         var rules = TableSeats.rules(info.options, table.label);
         this.rules.text("Rules: " + rules).toggle(rules !== "");
+        var all = typeof BigGames === "undefined" ? [] : BigGames.rulesOf(table.rules);
+        this.allRules.toggle(all.length > 0).children("ul").empty().append($.map(all, function (line) { return $("<li></li>").text(line)[0]; }));
         this.status.text(TableSeats.count(table) + " seated. " + TableSeats.status(table, playerNameText));
         this.list.empty();
         $.each(table.seats, function (i, seat) {

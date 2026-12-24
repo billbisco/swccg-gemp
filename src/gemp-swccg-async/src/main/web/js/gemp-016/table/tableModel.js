@@ -71,7 +71,7 @@ const TableModel = {
             last: TableModel.lastLine($("#chatBox .gameMessage").last()),
             asked: TableModel.asked(ui),
             boxed: TableModel.boxed(ui),
-            tableRules: ui.tableRules || [],
+            tableRules: ui.tableRules || [], changedRules: ui.changedRules || [],
             choice: TableModel.playerChoice(ui),
             choiceText: TableModel.choiceText(ui),
             battleChoice: TableModel.battleChoice(ui),

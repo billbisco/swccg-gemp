@@ -227,7 +227,8 @@ public class SeatsSaveTests extends SeatsHallGame {
     @Test
     public void ThreeTeamsAndTheirForceDrainOption() throws Exception {
         //test1: 2 against 2 against 2, stopped twice: the teams and the option on Force drains come back both ways
-        _options = Map.of("teamForceDrains", "noLimit", "battlePayments", "fixed", "partnersJoinAttack", "true", "trueOutOfPlay", "everyone");
+        _options = Map.of("teamForceDrains", "noLimit", "battlePayments", "fixed", "partnersJoinAttack", "true", "trueOutOfPlay", "everyone",
+                "insertCards", "eachPlayer", "podraces", "perPlayer", "podraceLosers", "everybody");
         start("2v2v2", "Bill:dark", "BEGINNER:light", "Leia:dark", "ADVANCED:dark", "BEGINNER:light", "BEGINNER:dark");
         for (boolean snapshots : new boolean[]{true, false}) {
             int next = turns() + 3;
@@ -241,7 +242,7 @@ public class SeatsSaveTests extends SeatsHallGame {
             var location = _game.getGameState().getTopLocations().get(0);
             assertEquals(com.gempukku.swccgo.game.seats.SidePayments.Order.FIXED, seats.getPaymentOrder());
             assertTrue(seats.isPartnersMayJoinAttack());
-            assertTrue(seats.isTrueOutOfPlay());
+            assertEquals("fixed,noLimit,true,everyone,eachPlayer,perPlayer,everybody", String.join(",", seats.getTableRules().values()));
             assertTrue("no limit", !drainedAfterADrain(location));
         }
         playToTheEnd("2v2v2 after two restarts");
