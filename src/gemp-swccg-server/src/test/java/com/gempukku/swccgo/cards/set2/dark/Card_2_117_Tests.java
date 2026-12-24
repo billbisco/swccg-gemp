@@ -741,6 +741,7 @@ public class Card_2_117_Tests {
                     put("gun", "1_152");
                     put("solo", "8_015");
                     put("scout", "8_010");
+                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("besieged", "2_117");
@@ -1054,5 +1055,42 @@ public class Card_2_117_Tests {
         assertEquals(1, scn.GetDSTotalPower());
         assertEquals(7, scn.game().getModifiersQuerying().getTotalAbilityAtLocation(scn.gameState(), scn.LS, launchBay,
                 false, false, false, null, true, false, null), scn.epsilon);
+    }
+
+    @Test
+    public void BesiegedUnderAStarDestroyerDoesNotUseUpTheBattleAtTheSystem() {
+        var scn = GetDeathStarScenario();
+        var besieged = scn.GetDSCard("besieged");
+        var vcsd = scn.GetDSCard("vcsd");
+        var isd = scn.GetDSCard("isd");
+        var trooper = scn.GetDSCard("trooper");
+        var pilot = scn.GetDSCard("pilot");
+        var xwing = scn.GetLSCard("xwing");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        setupCapturedUnderStarDestroyer(scn);
+        scn.MoveCardsToLocation(system, isd, xwing);
+        scn.BoardAsPassenger(vcsd, trooper);
+        scn.BoardAsPilot(vcsd, pilot);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.DSCanInitiateBattle(system));
+        initiateBesiegedBattle(scn, besieged, trooper, pilot);
+        scn.SkipToDamageSegment(false);
+        scn.PassDamageSegmentActions();
+        scn.PassAllResponses();
+        if (scn.AwaitingLSBattlePhaseActions()) scn.LSPass();
+        assertTrue(scn.AwaitingDSBattlePhaseActions());
+
+        //test1: only one Besieged battle per turn, but the system may still be battled at
+        assertFalse(scn.DSCardActionAvailable(besieged)); //test1
+        assertTrue(scn.DSCanInitiateBattle(system)); //test1
+        //test2: those who fought aboard are not in the battle at the system
+        scn.EnsureDSForcePile(3);
+        scn.DSInitiateBattle(system);
+        assertTrue(scn.IsParticipatingInBattle(isd, xwing)); //test2
+        assertFalse(scn.IsParticipatingInBattle(pilot)); //test2
+        assertFalse(scn.IsParticipatingInBattle(trooper)); //test2
     }
 }

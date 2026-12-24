@@ -245,4 +245,27 @@ public class Card_1291_028_Tests {
         scn.SkipToEndOfPowerSegment(true);
         assertEquals(3, scn.GetDSTotalDestiny());
     }
+
+    @Test
+    public void RallyToOurCauseFailsWhenNoDestinyCanBeDrawn() {
+        var scn = GetScenario();
+        var rally = scn.GetDSCard("rally");
+        var tatooine = scn.GetLSCard("tatooine");
+        scn.StartGame();
+        var host = MissionTestSupport.putOnTable(scn, 9600, scn.DS, MissionTestSupport.warHasBegun());
+        scn.AttachCardsTo(host, rally);
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("dooku"));
+        scn.MoveCardsToTopOfOwnLostPile(scn.GetDSCard("junk"));
+        // The bonus alone is more than 7
+        scn.ApplyAdHocModifier(new com.gempukku.swccgo.logic.modifiers.AlignAttemptModifier(rally, com.gempukku.swccgo.filters.Filters.any, 9));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        while (scn.GetDSReserveDeckCount() > 0) {
+            scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
+        }
+        scn.DSUseCardAction(rally, "Draw destiny to align a system");
+        scn.DSChooseCard(tatooine);
+        scn.PassAllResponses();
+        assertTrue(scn.GetStackedCards(tatooine).isEmpty());
+    }
 }

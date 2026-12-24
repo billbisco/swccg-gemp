@@ -178,7 +178,7 @@ public class Card_1240_079_Tests {
         scn.MoveCardsToLSSideOfTable(cec);
         scn.MoveCardsToLocation(city, commander);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, trooper);
+        scn.MoveCardsToLocation(dsStart, trooper);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
@@ -227,7 +227,7 @@ public class Card_1240_079_Tests {
         scn.MoveOutOfPlay(falcon);
         scn.MoveOutOfPlay(han);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, trooper);
+        scn.MoveCardsToLocation(dsStart, trooper);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
@@ -336,11 +336,11 @@ public class Card_1240_079_Tests {
         scn.MoveCardsToLSSideOfTable(bones);
         scn.MoveCardsToLocation(city, commander);
         scn.MoveCardsToLocation(dsStart, luke);
-        scn.MoveCardsToOpponentLocation(dsStart, vader);
+        scn.MoveCardsToLocation(dsStart, vader);
 
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(dsStart);
-        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(0); // Vader adds 1
         scn.SkipToEndOfPowerSegment(true);
         scn.PassResponses("optional");
         scn.PassResponses("FORCE_LOSS_INITIATED");
