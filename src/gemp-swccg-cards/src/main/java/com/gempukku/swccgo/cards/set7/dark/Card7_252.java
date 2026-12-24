@@ -36,7 +36,7 @@ public class Card7_252 extends AbstractUsedInterrupt {
     public Card7_252() {
         super(Side.DARK, 7, "Hunting Party", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Sometimes a missing person is found by the wrong search party.");
-        setGameText("During your control phase, form a search party for an opponent's missing character at same site. Add 1 to search party destiny draw for each bounty hunter in search party. If successful, capture the character found.");
+        setGameText("During your control phase, form a search party to search for an opponent's missing character at same site. Add 1 to search party destiny draw for each bounty hunter in search party. If successful, capture the character found.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
