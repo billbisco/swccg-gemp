@@ -41,8 +41,8 @@ public class Card224_006 extends AbstractImperial {
         setLore("Female Inquisitor.");
         setGameText("Padawans are power -2 here. " +
                 "Once per game, may place a 'Hatred' card here in owner's Lost Pile to choose: " +
-                "Take any card into hand from Used Pile; reshuffle. " +
-                "OR Deploy a lightsaber on this character from Lost Pile. " +
+                "Deploy a lightsaber on Second Sister from Lost Pile, " +
+                "or take any card into hand from Used Pile; reshuffle. " +
                 "Unless Vader here, immune to attrition < 4.");
         addKeywords(Keyword.INQUISITOR, Keyword.FEMALE);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_24);

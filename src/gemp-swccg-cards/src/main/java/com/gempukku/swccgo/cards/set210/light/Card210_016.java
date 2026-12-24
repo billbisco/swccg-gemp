@@ -111,6 +111,7 @@ public class Card210_016 extends AbstractImmediateEffect {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
 
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
+        final String opponent = game.getOpponent(self.getOwner());
 
         // If opponent just played an Interrupt, use 2 Force to deploy on table and stack that card here. (part 2)
 
@@ -137,20 +138,19 @@ public class Card210_016 extends AbstractImmediateEffect {
         // If opponent just drew destiny with the same card title as card here, they lose 1 Force.
 
         // Check condition(s)
-        if (TriggerConditions.isDestinyJustDrawn(game, effectResult)) {
+        if (TriggerConditions.isDestinyJustDrawnBy(game, effectResult, opponent)) {
             DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
             final PhysicalCard cardDrawn = destinyDrawnResult.getCard();
             if ((cardDrawn != null)
                     && Filters.sameTitleAsStackedOn(self).accepts(game, cardDrawn)) {
 
-                final String cardOwner = cardDrawn.getOwner();
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Make opponent lose 1 force");
                 action.setActionMsg("Make opponent lose 1 force");
 
                 // Perform result(s)
                 action.appendEffect(
-                        new LoseForceEffect(action, cardOwner, 1));
+                        new LoseForceEffect(action, opponent, 1));
 
                 actions.add(action);
             }

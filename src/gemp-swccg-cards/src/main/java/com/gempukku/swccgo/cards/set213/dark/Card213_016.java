@@ -45,6 +45,7 @@ public class Card213_016 extends AbstractNormalEffect {
         setLore("Palpatine's hologram. Imposing. Ominous. Intimidating. Instrument for the evil Emperor's sinister reach across the galaxy. Used on a secret frequency of the Imperial HoloNet.");
         setGameText("Lose 2 Force to deploy on Vader's Castle. Your Force generation here may not be limited. Each player loses 1 Force at the end of their own turn. Once per game, may [upload] a lightsaber. [Immune to Alter].");
         addIcons(Icon.DAGOBAH, Icon.VIRTUAL_SET_13);
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addKeywords(Keyword.HOLOGRAM);
         addImmuneToCardTitle(Title.Alter);
     }

@@ -143,13 +143,22 @@ public class Card_1230_089_Tests {
 
     /** Vader and Obi-Wan battle at Cantina, on Tatooine; stops when Vader's battle destiny may be canceled, if ever. */
     private boolean mayCancelVadersBattleDestiny(VirtualTableScenario scn, boolean lukeRelated) {
+        return mayCancelVadersBattleDestiny(scn, lukeRelated, false, true);
+    }
+
+    private boolean mayCancelVadersBattleDestiny(VirtualTableScenario scn, boolean lukeRelated, boolean lukeCaptive, boolean withYouOnLuke) {
         var cantina = scn.GetDSCard("cantina");
         var withYou = scn.GetLSCard("withYou");
         scn.StartGame();
         scn.MoveLocationToTable(cantina);
+        if (!withYouOnLuke) scn.MoveLocationToTable(scn.GetLSCard("throne"));
         scn.MoveCardsToLocation(cantina, scn.GetDSCard("vader"), scn.GetLSCard("obi"));
         scn.MoveCardsToLocation(lukeRelated ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
-        scn.AttachCardsTo(scn.GetLSCard("luke"), withYou);
+        if (lukeCaptive) {
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("boba"));
+            scn.CaptureCardWith(scn.GetDSCard("boba"), scn.GetLSCard("luke"));
+        }
+        scn.AttachCardsTo(withYouOnLuke ? scn.GetLSCard("luke") : scn.GetLSCard("throne"), withYou);
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.DrainLSForcePileTo(0);
         scn.DSInitiateBattle(cantina);
@@ -181,5 +190,18 @@ public class Card_1230_089_Tests {
     @Test
     public void ImWithYouTooCannotCancelABattleDestinyAtAnUnrelatedLocation() {
         assertFalse(mayCancelVadersBattleDestiny(GetScenario(), false));
+    }
+
+    @Test
+    public void ImWithYouTooMayCancelABattleDestinyAtALocationRelatedToACaptiveLuke() {
+        //test1: on the captive Luke
+        //test2: on a Throne Room, with a captive Luke elsewhere
+        assertTrue(mayCancelVadersBattleDestiny(GetScenario(), true, true, true)); //test1
+        assertTrue(mayCancelVadersBattleDestiny(GetScenario(), true, true, false)); //test2
+    }
+
+    @Test
+    public void ImWithYouTooOnAThroneRoomCannotCancelABattleDestinyIfNothingIsRelated() {
+        assertFalse(mayCancelVadersBattleDestiny(GetScenario(), false, false, false));
     }
 }

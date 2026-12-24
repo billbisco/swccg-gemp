@@ -88,7 +88,7 @@ public class Card207_024 extends AbstractAlien {
                                     protected void no() {
                                         gameState.sendMessage(opponent + " chooses to not lose " + numForceToLose + " Force instead of having " + GameUtils.getCardLink(lostCard) + " placed out of play");
                                         action.appendEffect(
-                                                new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard));
+                                                new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard, true));
                                     }
                                 }
                         ));

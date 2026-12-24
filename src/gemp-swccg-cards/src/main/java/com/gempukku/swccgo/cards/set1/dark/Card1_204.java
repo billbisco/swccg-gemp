@@ -58,7 +58,7 @@ public class Card1_204 extends AbstractLocationDevice {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.isOncePerBattle(game, self, gameTextSourceCardId)
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattle(game, self)) {
             final Filter filter = Filters.and(Filters.your(playerId), Filters.character, Filters.canUseDevice(self), Filters.at(Filters.and(Filters.adjacentSite(self), Filters.controls(playerId))));
             if (GameConditions.canSpot(game, self, filter)) {

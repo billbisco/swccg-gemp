@@ -65042,6 +65042,7 @@
       }
     ],
     "keywords": [
+      "DEPLOYS_ON_SITE",
       "HOLOGRAM"
     ],
     "hasVirtualSuffix": true
@@ -65282,6 +65283,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -66711,7 +66715,7 @@
     ],
     "cardSubtype": "CHARACTER",
     "lore": "Stormtrooper BlasTech E-11 blaster rifle. Can convert from a pistol to a rifle configuration by using extendable stock. Carries 100 shots. Military issue only.",
-    "gameText": "Deploy on your Imperial warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny; add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.",
+    "gameText": "Deploy on your Imperial warrior; warrior is power +1. May target a character, creature, or vehicle for free. Draw destiny. Add 1 if targeting a character, 2 if a vehicle. Target hit, and may not be used to satisfy attrition, if total destiny > defense value.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -68206,6 +68210,7 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
+    "lore": "'He is mired by baseless accusations of corruption.'",
     "gameText": "Plays on table. While you have 14 or fewer cards in hand, opponent may not remove cards from your hand. Once per turn (even at start of turn), may suspend a [Coruscant] Political Effect for remainder of turn. If Grimtaash just played, may place a card from hand in Used Pile.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -68911,7 +68916,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Turn it off! Turn it off! Off! TURN IT OFF!",
+    "lore": "'Turn it off! Turn it off! Off! TURN IT OFF!'",
     "gameText": "Play a Defensive Shield from under your Starting Effect. OR If opponent just deployed a [Maintenance] card, it may not battle for remainder of turn. OR Cancel Out Of Commission (if attempting to place a card out of play). [Immune to Sense]",
     "destiny": 5.0,
     "credits": 0,
@@ -72659,6 +72664,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -72698,6 +72706,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ],
     "hasVirtualSuffix": true
   },
@@ -73272,7 +73283,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Royal guard leader. Remembers nothing of his past other than serving his Emperor. Early instructor of Kir Kanos and Carnor Jax.",
+    "lore": "Royal Guard leader. Remembers nothing of his past other than serving his Emperor. Early instructor of Kir Kanos and Carnor Jax.",
     "gameText": "When deployed, may play a Defensive Shield from under your Starting Effect (as if from hand). While at opponent's battleground, Force drains here may not be reduced. Once per game, may use 1 Force to place opponent's just-played Interrupt out of play.",
     "deployCost": 3.0,
     "destiny": 4.0,
@@ -74535,7 +74546,7 @@
       "ALIEN"
     ],
     "lore": "Female information broker, spy, and thief. Trade Federation.",
-    "gameText": "[Pilot]1. Deploys free to an unoccupied site. Your droids are deploy -1 here. When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand).",
+    "gameText": "[Pilot] 1. Deploys free to an unoccupied site. Your droids are deploy -1 here. When deployed, may search your Lost Pile and move one card there to the top of that pile (if that card is a droid, may retrieve it into hand).",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -77517,6 +77528,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -78121,6 +78135,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ]
   },
   {
@@ -78196,6 +78213,7 @@
       }
     ],
     "keywords": [
+      "DEPLOYS_ON_SITE",
       "HOLOGRAM"
     ],
     "hasVirtualSuffix": true
@@ -82370,7 +82388,7 @@
       "IMPERIAL"
     ],
     "lore": "Able leader and captain of the Avenger. Was given his command by Admiral Ozzel. Treated with suspicion by Darth Vader and the Emperor, who distrust Ozzel's close advisors.",
-    "gameText": "Adds 2 to power of anything he pilots (3 if Avenger). Once per game, may take Apology Accepted into hand from Reserve Deck; reshuffle. While out of play, your total battle destiny is +1 where you have an Imperial captain. If just lost, place him out of play.",
+    "gameText": "[Pilot] 2, 3: Avenger. Once per game, may [upload] Apology Accepted. While out of play, your total battle destiny is +1 where you have an Imperial captain. If just lost, place him out of play.",
     "deployCost": 3.0,
     "destiny": 1.0,
     "credits": 0,
@@ -83401,6 +83419,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
+    "lore": "Those who can use the Force are able to manipulate the objects around them to their advantage.",
     "gameText": "USED: During battle, target a character present with [Set 13] Dooku. Target is power -3. LOST: If lightsaber combat was just initiated, add one destiny to your total. OR If [Set 13] Dooku on table, deploy Dooku's Lightsaber from Lost Pile.",
     "destiny": 4.0,
     "credits": 0,
@@ -84468,6 +84487,7 @@
     "cardTypes": [
       "DEFENSIVE_SHIELD"
     ],
+    "lore": "Anakin had to heed Qui-Gon's advice to avoid the rapidly approaching storm.",
     "gameText": "Plays on table. At end of a turn, if opponent has 15 or more cards in hand, may use 3 Force to shuffle all but 9 (random selection) into Used Pile. If Grimtaash or Thrown Back just targeted your hand, may reveal 3 cards from hand; they cannot be removed or checked for duplicates.",
     "deployCost": 0.0,
     "destiny": 0.0,
@@ -92074,7 +92094,7 @@
       "WEAPON"
     ],
     "cardSubtype": "VEHICLE",
-    "lore": "Laser cannons mounted on the head of an Imperial walker provide devastating coordinated firepower. Effective against a wide variety of targets.",
+    "lore": "Laser cannons mounted on the head of an Imperial walker provide devastating, coordinated firepower. Effective against a wide variety of targets.",
     "gameText": "Deploy on your non-[Maintenance] AT-AT. May target a character or vehicle at same or adjacent site using 2 Force. Draw destiny. Add 1 if targeting a vehicle. Target hit if total destiny +1 > defense value. When fired by Target The Main Generator, adds 1 to total. Immune to Sabotage.",
     "destiny": 3.0,
     "credits": 0,
@@ -92416,7 +92436,7 @@
     "cardSubtype": "NORMAL",
     "lore": "",
     "gameText": "Deploy on table. If your IG-88 or MagnaGuard was just lost, may place it here. Once per turn, may deploy a droid from here to same site as Insidious Prisoner as if from hand. While two MagnaGuards aboard Invisible Hand, Menace Fades is suspended. [Immune to Alter.]",
-    "destiny": 4.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -94999,6 +95019,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Before an AT-AT's troops can disembark to engage the enemy, the walker must first destroy the Rebel traitors' defensive emplacements.",
     "gameText": "Deploy on table. Once per turn, if Main Power Generators on table, may place a card from hand under Reserve Deck to activate 1 Force; reshuffle. Once per turn, if 1st Marker 'blown away,' may take any one [Hoth] card into hand from Force Pile; reshuffle. [Immune to Alter.]",
     "destiny": 4.0,
     "credits": 0,
@@ -95135,7 +95156,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Abyssin gambler and information broker",
+    "lore": "Abyssin gambler and information broker.",
     "gameText": "Your mercenaries are power +1 here. Opponent may not cancel your battle destiny draws where you have a gangster or non-[Maintenance] bounty hunter. When deployed, may deploy a mercenary here from Reserve Deck; reshuffle.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -95185,6 +95206,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
+    "lore": "'Evacuate? In our moment of triumph?'",
     "gameText": "When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force pile. OR During battle, add 2 to your total power.",
     "destiny": 3.0,
     "credits": 0,
@@ -95856,6 +95878,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "'With the blast shield down, I can't even see. How am I supposed to fight?'",
     "gameText": "Deploy on table. If C-3PO at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.",
     "destiny": 5.0,
     "credits": 0,
@@ -96107,6 +96130,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION"
     ],
     "hasVirtualSuffix": true
   },
@@ -99407,7 +99433,7 @@
       "IMPERIAL"
     ],
     "lore": "Female Inquisitor.",
-    "gameText": "Padawans are power -2 here. Once per game, may place a 'Hatred' card here in owner's Lost Pile to choose: Take any card into hand from Used Pile; reshuffle. OR Deploy a lightsaber on this character from Lost Pile. Unless Vader here, immune to attrition < 4.",
+    "gameText": "Padawans are power -2 here. Once per game, may place a 'Hatred' card here in owner's Lost Pile to choose: Deploy a lightsaber on Second Sister from Lost Pile, or take any card into hand from Used Pile; reshuffle. Unless Vader here, immune to attrition < 4.",
     "deployCost": 5.0,
     "destiny": 2.0,
     "credits": 0,
@@ -99459,6 +99485,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
+    "lore": "Star Tours.",
     "gameText": "May add 6 passengers. Has ship-docking capability. Permanent pilot provides no ability. May deploy to exterior sites. Once per game, during your move phase, may use 2 Force to relocate (even if landed).",
     "deployCost": 2.0,
     "destiny": 4.0,
@@ -101826,7 +101853,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Only Imperial stormtroopers are so precise.",
+    "lore": "'Only Imperial stormtroopers are so precise.'",
     "gameText": "[Upload] Ghhhk or Hyperwave Scan. OR If you just won a battle, cancel Cloud City Celebration or Tatooine Celebration. OR If opponent just looked at one or more cards in their Force Pile or Used Pile, peek at the top 2 cards of your Reserve Deck; take one into hand.",
     "destiny": 5.0,
     "credits": 0,
@@ -101976,7 +102003,7 @@
       "REPUBLIC"
     ],
     "lore": "Leader. Trade Federation.",
-    "gameText": "While alone on Coruscant, your apprentice is immune to attrition. Once per game, may [upload] Hyperwave Scan, Unlimited Power! or Young Fool. During your move phase, if on Coruscant, may use 1 Force to relocate to your apprentice's site. Immune to attrition.",
+    "gameText": "While alone on Coruscant, your apprentice is immune to attrition. During your move phase, if on Coruscant, may use 1 Force to relocate to your apprentice's site. Once per game, may [upload] Hyperwave Scan, Unlimited Power!, or Young Fool. Immune to attrition.",
     "deployCost": 6.0,
     "destiny": 1.0,
     "credits": 0,
@@ -102830,6 +102857,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
     ]
   },
   {
@@ -106805,6 +106835,10 @@
       {
         "icon": "INTERRUPT",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ]
   },
@@ -106912,7 +106946,7 @@
       "IMPERIAL"
     ],
     "lore": "Long-nosed, male Kubaz from Kubindi. Spy. Squealed on Obi-Wan and Luke outside Docking Bay 94. Works for Jabba the Hutt or the highest bidder. Not particularly brave.",
-    "gameText": "Imperials move to here for free using landspeed. If present at a site and not 'hit,' may place Garindan in Used Pile to cancel a just drawn weapon destiny targeting your other character here (or to make an Undercover spy here lost).",
+    "gameText": "Imperials move to here using landspeed for free. If present at a site and not 'hit,' may place Garindan in Used Pile to cancel a just drawn weapon destiny targeting your other character here (or to make an Undercover spy here lost).",
     "deployCost": 2.0,
     "destiny": 4.0,
     "credits": 0,
@@ -106963,7 +106997,7 @@
       "DROID"
     ],
     "lore": "Human-replica droid. Programmed to function as Xizor's personal bodyguard and assassin. Black Sun agent. Cost 9 million credits. Worth every decicred.",
-    "gameText": "[Pilot] 2. While Guri and Xizor present at same site, Force drain +1 here and Xizor may not be targeted by weapons (unless Guri 'hit'). While your [Reflections II] objective on table, draws one battle destiny if unable to otherwise and immune to attrition < 5",
+    "gameText": "[Pilot] 2. While Guri and Xizor present at same site, Force drain +1 here and Xizor may not be targeted by weapons (unless Guri 'hit'). While your [Reflections II] objective on table, draws one battle destiny if unable to otherwise and immune to attrition < 5.",
     "deployCost": 4.0,
     "destiny": 2.0,
     "credits": 0,
@@ -107075,7 +107109,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Chisa nyooda ishaley. Kun Jabba neguda len malta.' 'Ikkit ui! Yobbit, yobbit. Nelan tui ke bada.'",
-    "gameText": "Deploy on table. Black Sun agents are defense value +1 and forfeit +1. Once per turn, if you just deployed an information broker, may exchange the top card of Force Pile with any one card in hand. [Reflections II] Emperor deploys -1 and moves for free. [Immune to Alter.]",
+    "gameText": "Deploy on table. Black Sun agents are forfeit and defense value +1. Once per turn, if you just deployed an information broker, may exchange the top card of Force Pile with any one card in hand. [Reflections II] Emperor deploys -1 and moves for free. [Immune to Alter.]",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -111664,6 +111698,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
+    "lore": "Tactical support starfighter that utilizes learning subroutines to maximize the effectiveness of droid starfighter offensive strategies.",
     "gameText": "* Power = number of [Separatist] systems on table. While alone, you may not Force drain here. If just lost, may stack on Droid Racks. Immune to Short-range Fighters.",
     "deployCost": 1.0,
     "destiny": 0.0,
@@ -131303,7 +131338,7 @@
       "ALIEN"
     ],
     "lore": "Smugglers. Candidates who resent authority often abandon Imperial academies to sell their piloting skills to criminals. Will work for any high paying crime syndicate.",
-    "gameText": "[Pilot] 2. Adds 2 to power of anything he drives. When driving a transport vehicle, adds one battle destiny. Once per turn, while piloting at a cloud sector, adds one battle destiny during battle at a related exterior site. [Reflection III] Another Pathetic Lifeform ignores your non-unique aliens.",
+    "gameText": "[Pilot] 2. Adds 2 to power of anything he drives. When driving a transport vehicle, adds one battle destiny. Once per turn, while piloting at a cloud sector, adds one battle destiny during battle at a related exterior site. [Reflections III] Another Pathetic Lifeform ignores your non-unique aliens.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -134198,6 +134233,9 @@
         "icon": "EFFECT",
         "count": 1
       }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_SITE"
     ]
   },
   {
@@ -142511,7 +142549,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Jabba the Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.",
+    "lore": "Jabba The Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.",
     "gameText": "Deploy on your Hutt. Once during each of your deploy phases, may deploy one Jabba's Influence or Death Mark from Reserve Deck; reshuffle. While at Audience Chamber, no battles or Force drains may take place here unless a Rebel present. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
