@@ -109,7 +109,8 @@ public class ActionStack implements Snapshotable<ActionStack> {
 
         gameState.sendMessage("Action stack size: " + _actionStack.size());
         for (Action action : _actionStack) {
-            gameState.sendMessage("Action " + (actionNum++) + ": " + action.getClass().getSimpleName() + (action.getActionSource() != null ? " Source: " + GameUtils.getFullName(action.getActionSource()) : ""));
+            gameState.sendMessage("Action " + (actionNum++) + ": " + action.getClass().getSimpleName() + (action.getActionSource() != null ? " Source: " + GameUtils.getFullName(action.getActionSource()) : "")
+                    + (action.getText() != null ? " Text: " + action.getText() : ""));
         }
     }
 }
