@@ -26,10 +26,13 @@ public class Card_1104_026_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("forest", "8_69");
                 }},
                 new HashMap<>() {{
                     put("darkTime", "1104_26");
                     put("cave", "3_150");
+                    put("endor", "8_157");
+                    put("hoth", "3_143");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -92,4 +95,25 @@ public class Card_1104_026_Tests {
         assertTrue(darkTime.getZone() == Zone.USED_PILE || darkTime.getZone() == Zone.TOP_OF_USED_PILE || darkTime.getZone() == Zone.VOID);
     }
 
+    @Test
+    public void ADarkTimeForTheRebellionDeploysLocationRelatedToPlanetSiteJustDeployedByOpponent() {
+        var scn = GetScenario();
+        var forest = scn.GetLSCard("forest");
+        var darkTime = scn.GetDSCard("darkTime");
+        var endor = scn.GetDSCard("endor");
+        var hoth = scn.GetDSCard("hoth");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(darkTime);
+        scn.MoveCardsToLSHand(forest);
+        scn.MoveCardsToBottomOfDSReserveDeck(endor, hoth);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployLocation(forest);
+        scn.DSPlayCard(darkTime, "Deploy a related location");
+        scn.PassAllResponses();
+        assertEquals(1, scn.DSGetSelectableCount());
+        scn.DSChooseCard(endor);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOCATIONS, endor);
+    }
 }
