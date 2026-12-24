@@ -54,13 +54,14 @@ public class Card7_117 extends AbstractMobileSystem {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextLightSideRequiredAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)) {
+        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)
+                && game.getGameState().isFirstOnTheirSide(playerOnLightSideOfLocation)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.skipInitialMessageAndAnimation();
             // Perform result(s)
             action.appendEffect(
-                    new AddToBlownAwayForceLossEffect(action, game.getDarkPlayer(), 8));
+                    new AddToBlownAwayForceLossEffect(action, game.getGameState().getPlayerWhoLoses(Side.DARK, self), 8));
             return Collections.singletonList(action);
         }
         return null;

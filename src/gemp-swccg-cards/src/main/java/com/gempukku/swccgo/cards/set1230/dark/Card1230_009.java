@@ -76,7 +76,7 @@ public class Card1230_009 extends AbstractAlien {
 
         if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
-            int num = Filters.countActive(game, self, Filters.and(Filters.character, Filters.owner(game.getLightPlayer()), Filters.present(self)));
+            int num = Filters.countActive(game, self, Filters.and(Filters.character, Filters.Light_Side, Filters.present(self)));
             if (num > 0) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Opponent loses " + num + " Force");

@@ -193,7 +193,7 @@ public class Card9_135 extends AbstractEpicEventDeployable {
                                                                                         new BlowAwayEffect(action, deathStarII) {
                                                                                             @Override
                                                                                             protected List<Modifier> getBlowAwayModifiers(SwccgGame game, BlowAwayState blowAwayState) {
-                                                                                                Modifier modifier = new BlownAwayForceLossMultiplierModifier(self, blowAwayState.getId(), 2, game.getDarkPlayer());
+                                                                                                Modifier modifier = new BlownAwayForceLossMultiplierModifier(self, blowAwayState.getId(), 2, game.getGameState().getPlayerWhoLoses(Side.DARK, deathStarII));
                                                                                                 return Collections.singletonList(modifier);
                                                                                             }
                                                                                         }

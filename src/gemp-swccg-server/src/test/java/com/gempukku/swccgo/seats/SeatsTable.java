@@ -215,6 +215,14 @@ class SeatsTable {
         answers(player, String.valueOf(index));
     }
 
+    /** Picks the action of this card. */
+    void picksCard(String player, PhysicalCard card) throws DecisionResultInvalidException {
+        String[] cards = feedback.getAwaitingDecision(player).getDecisionParameters().get("cardId");
+        int index = Arrays.asList(cards).indexOf(String.valueOf(card.getCardId()));
+        assertTrue(card.getTitle() + " cannot be used now", index >= 0);
+        answers(player, String.valueOf(index));
+    }
+
     List<String> messages() {
         return state().getLastMessages();
     }
