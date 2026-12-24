@@ -21,8 +21,8 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfBattleEffect;
-import com.gempukku.swccgo.logic.effects.choose.DeployCardFromHandEffect;
-import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromHandEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.ManeuverModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -41,7 +41,7 @@ import java.util.List;
 public class Card223_035 extends AbstractRebel {
     public Card223_035() {
         super(Side.LIGHT, 1, 5, 4, 6, 6, "Corran Horn, Jedi", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
-        setLore("Corellian.  Former counter-intelligence agent for CorSec (Corellian Security). Gifted tactician. One of Wedge Antilles' best pilots. Member of Rogue Squadron.");
+        setLore("Corellian. Former counter-intelligence agent for CorSec (Corellian Security). Gifted tactician. One of Wedge Antilles' best pilots. Member of Rogue Squadron.");
         setGameText("Adds 1 to maneuver of anything he pilots. Once per game, during battle, may deploy a blaster on Corran from hand (or Reserve Deck; reshuffle). During battle, may subtract 1 from a just drawn blaster weapon destiny; Corran is power +2. Immune to attrition < 5.");
         addPersona(Persona.CORRAN_HORN);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_23);
@@ -73,13 +73,13 @@ public class Card223_035 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.blaster, false, false, true));
+                    new DeployCardToTargetFromReserveDeckEffect(action, Filters.blaster, Filters.sameCardId(self), true));
             actions.add(action);
         }
 
         if (GameConditions.isDuringBattleWithParticipant(game, self)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId2)
-                && GameConditions.hasInHand(game, playerId, Filters.blaster)) {
+                && GameConditions.hasInHand(game, playerId, Filters.and(Filters.blaster, Filters.deployableToTarget(self, Filters.sameCardId(self), false, 0)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId2);
             action.setText("Deploy blaster from hand");
@@ -87,7 +87,7 @@ public class Card223_035 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new DeployCardFromHandEffect(action, playerId, Filters.blaster, 0));
+                    new DeployCardToTargetFromHandEffect(action, playerId, Filters.blaster, Filters.sameCardId(self)));
             actions.add(action); 
         }
 

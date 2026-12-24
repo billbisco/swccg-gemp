@@ -1,12 +1,14 @@
 package com.gempukku.swccgo.cards.set200.dark;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -17,11 +19,13 @@ public class Card_200_138_Tests {
                 new HashMap<>() {{
                     put("fury", "5_29"); // Uncontrollable Fury
                     put("obiwan", "1_21");
+                    put("confront", "9_55"); // You Must Confront Vader
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("shuttle", "200_138");
                     put("vader", "1_168");
-                    put("tarkin", "1_187");
+                    put("tarkin", "1_179");
                     put("motti", "1_164");
                     put("piett", "3_85"); // Captain Piett (pilot)
                     put("dantooine", "1_282");
@@ -151,6 +155,23 @@ public class Card_200_138_Tests {
         assertEquals(2, LostToFury("eriadu"));
     }
 
+    private int LostToYouMustConfrontVader(String system) {
+        var scn = Piloted("vader", system);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("confront"));
+        scn.GetLSCard("confront").setTargetedCard(TargetId.JEDI_TEST_APPRENTICE, null, scn.GetLSCard("luke"), Filters.sameCardId(scn.GetLSCard("luke")));
+        scn.SkipToPhase(Phase.DRAW);
+        int lost = scn.GetDSLostPileCount();
+        StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
+        return scn.GetDSLostPileCount() - lost;
+    }
+
+    @Test
+    public void VadersPersonalShuttleStopsForceLossToYouMustConfrontVaderWhileVaderPilotingAtBattleground() {
+        assertEquals(0, LostToYouMustConfrontVader("dantooine"));
+        assertEquals(2, LostToYouMustConfrontVader("eriadu"));
+    }
+
     private void Settle(VirtualTableScenario scn) {
         for (int i = 0; i < 60 && !scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("ction or Pass")
                 && !scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("segment action"); i++) Step(scn);
@@ -185,6 +206,11 @@ public class Card_200_138_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 }

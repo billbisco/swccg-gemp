@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -71,8 +72,8 @@ public class Card_213_055_Tests {
             add(Icon.PLANET);
             add(Icon.VIRTUAL_SET_13);
         }});
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("corellia"), Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetLSCard("corellia"), Icon.DARK_FORCE));
         assertEquals("Your Corellians and freighters deploy -1 here. Your starships are hyperspeed +1 when moving to or from here.", card.getLocationLightSideGameText());
         assertEquals("If This Place Can Be A Little Rough on table, Force drain -1 here.", card.getLocationDarkSideGameText());
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
@@ -198,6 +199,11 @@ public class Card_213_055_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 }

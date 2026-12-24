@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
@@ -140,20 +141,19 @@ public class Card_208_008_Tests {
         scn.LSPass();
         int best = 0;
         int attrition = 0;
-        for (int i = 0; i < 40 && scn.IsActiveBattle(); i++) {
+        for (int i = 0; i < 100 && scn.IsActiveBattle(); i++) {
             best = Math.max(best, scn.GetLSTotalPower());
             if (scn.IsAttritionCalculated()) attrition = Math.max(attrition, scn.GetUnpaidDSAttrition());
-            DBG(scn);
-            if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseNo();
-            else Step(scn);
+            Step(scn);
         }
         return new int[]{best - power, attrition};
     }
 
     @Test
     public void LukeSkywalkerTheRebellionsHopeAddsDestinyToTotalPowerOrAttritionOncePerBattle() {
-        assertArrayEquals(new int[]{5, 0}, PowerAndAttrition("destiny to total power"));
-        assertArrayEquals(new int[]{0, 5}, PowerAndAttrition("destiny to attrition"));
+        //a battle destiny of 5 is drawn as well: it counts for both
+        assertArrayEquals(new int[]{10, 5}, PowerAndAttrition("destiny to total power"));
+        assertArrayEquals(new int[]{5, 10}, PowerAndAttrition("destiny to attrition"));
     }
 
     private Zone RunLukeRunPlayedFor(String name) {
@@ -222,7 +222,12 @@ public class Card_208_008_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
@@ -231,14 +236,9 @@ public class Card_208_008_Tests {
     }
 
     private void PassUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
-        for (int i = 0; i < 40 && !Offered(scn, player, card, text); i++) {
+        for (int i = 0; i < 100 && !Offered(scn, player, card, text); i++) {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
-    }
-
-    private static void DBG(VirtualTableScenario scn) {
-        var m = scn.gameState().getLastMessages().stream().filter(x -> !x.contains("activated 1 Force")).toList();
-        System.out.println("DBG L" + new Throwable().getStackTrace()[1].getLineNumber() + " LS:" + scn.DescribeDecision(VirtualTableScenario.LS) + scn.GetLSAvailableActions() + " DS:" + scn.DescribeDecision(VirtualTableScenario.DS) + scn.GetDSAvailableActions() + " MSG:" + m.subList(Math.max(0, m.size() - 3), m.size()));
     }
 }

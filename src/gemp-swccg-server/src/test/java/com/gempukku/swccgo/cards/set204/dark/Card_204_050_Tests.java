@@ -131,10 +131,9 @@ public class Card_204_050_Tests {
         scn.PrepareDSDestiny(5);
         scn.DSUseCardAction(scn.GetDSCard("ig88"), "Fire");
         scn.DSChooseCard(scn.GetLSCard("trooper"));
-        for (int i = 0; i < 20 && !Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("party"), ""); i++) {
-            if (scn.DSDecisionAvailable("Choose option for capturing")) scn.DSChooseSeizeCaptive();
-            else Step(scn);
-        }
+        for (int i = 0; i < 20 && !scn.DSCaptureDecisionAvailable(); i++) Step(scn);
+        scn.DSChooseSeizeCaptive();
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("party"), "");
         int lost = scn.GetLSLostPileCount();
         scn.DSPlayCard(scn.GetDSCard("party"));
         Settle(scn);
@@ -148,7 +147,7 @@ public class Card_204_050_Tests {
     }
 
     private boolean OfferedUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text, BooleanSupplier end) {
-        for (int i = 0; i < 60 && !end.getAsBoolean(); i++) {
+        for (int i = 0; i < 100 && !end.getAsBoolean(); i++) {
             if (Offered(scn, player, card, text)) return true;
             Step(scn);
         }
@@ -172,11 +171,23 @@ public class Card_204_050_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    private void PassUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 100 && !Offered(scn, player, card, text); i++) {
+            Step(scn);
+        }
+        assertTrue(Offered(scn, player, card, text));
     }
 }

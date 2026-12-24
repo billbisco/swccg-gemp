@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -218,6 +219,11 @@ public class Card_215_003_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 }

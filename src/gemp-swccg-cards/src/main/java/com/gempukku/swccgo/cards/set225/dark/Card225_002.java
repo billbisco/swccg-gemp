@@ -22,7 +22,6 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.LookedAtCardsInCardPileResult;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -97,28 +96,25 @@ public class Card225_002 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if ((TriggerConditions.justLookedAtCardsInCardPile(game, effectResult, opponent, Zone.USED_PILE)
+        if (opponent.equals(effectResult.getPerformingPlayerId())
+                && (TriggerConditions.justLookedAtCardsInCardPile(game, effectResult, opponent, Zone.USED_PILE)
                 || TriggerConditions.justLookedAtCardsInCardPile(game, effectResult, opponent, Zone.FORCE_PILE)) 
                 && GameConditions.hasReserveDeck(game, playerId)) {
 
-            PhysicalCard source = ((LookedAtCardsInCardPileResult)effectResult).getSource();
-            if (source.getOwner() == opponent)
-            {
-                final PlayInterruptAction action = new PlayInterruptAction(game, self);
-                action.setText("Peek at top two cards of Reserve Deck");
-                // Allow response(s)
-                action.allowResponses("Peek at top two cards of Reserve Deck and take one into hand",
-                        new RespondablePlayCardEffect(action) {
-                            @Override
-                            protected void performActionResults(Action targetingAction) {
-                                // Perform result(s)
-                                action.appendEffect(
-                                        new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, 2, 1, 1));
-                            }
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Peek at top two cards of Reserve Deck");
+            // Allow response(s)
+            action.allowResponses("Peek at top two cards of Reserve Deck and take one into hand",
+                    new RespondablePlayCardEffect(action) {
+                        @Override
+                        protected void performActionResults(Action targetingAction) {
+                            // Perform result(s)
+                            action.appendEffect(
+                                    new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, 2, 1, 1));
                         }
-                );
-                actions.add(action);
-            }
+                    }
+            );
+            actions.add(action);
         }
         return actions;
     }

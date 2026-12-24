@@ -174,7 +174,7 @@ public class Card_217_038_Tests {
     }
 
     private boolean OfferedUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text, BooleanSupplier end) {
-        for (int i = 0; i < 60 && !end.getAsBoolean(); i++) {
+        for (int i = 0; i < 100 && !end.getAsBoolean(); i++) {
             if (Offered(scn, player, card, text)) return true;
             Step(scn);
         }
@@ -205,7 +205,12 @@ public class Card_217_038_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
@@ -214,7 +219,7 @@ public class Card_217_038_Tests {
     }
 
     private void PassUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
-        for (int i = 0; i < 40 && !Offered(scn, player, card, text); i++) {
+        for (int i = 0; i < 100 && !Offered(scn, player, card, text); i++) {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));

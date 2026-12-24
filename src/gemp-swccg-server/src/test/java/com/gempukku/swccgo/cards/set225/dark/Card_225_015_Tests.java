@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
@@ -64,8 +65,8 @@ public class Card_225_015_Tests {
             add(Icon.PLANET);
             add(Icon.VIRTUAL_SET_25);
         }});
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetDSCard("crait"), Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetDSCard("crait"), Icon.DARK_FORCE));
         assertEquals("Your capital starships here are armor +1 and are hyperspeed +1 when moving from here.", card.getLocationLightSideGameText());
         assertEquals("You shuttle from here for free. While you occupy, gains one [Dark Side] icon.", card.getLocationDarkSideGameText());
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
@@ -157,6 +158,11 @@ public class Card_225_015_Tests {
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
+        else if (scn.GetAwaitingDecisionParams(decider).containsKey("cardId") && scn.GetAwaitingDecisionParams(decider).containsKey("min")
+                && !scn.GetADParam(decider, "min")[0].equals("0")) {
+            var selectable = scn.GetAwaitingDecisionParams(decider).get("selectable");
+            int first = selectable == null ? 0 : List.of(selectable).indexOf("true");
+            scn.PlayerDecided(decider, scn.GetADParam(decider, "cardId")[first]);
+        } else scn.PlayerPass(decider);
     }
 }
