@@ -47,26 +47,6 @@ public class ReleaseCaptiveResult extends EffectResult {
     }
 
     /**
-     * Creates an effect result that is emitted when a captive is released.
-     * @param performingPlayerId the performing player
-     * @param captiveReleased the captive released
-     * @param option the releasing option
-     * @param escort the captive's escort until the release, or null if it had none
-     */
-    public ReleaseCaptiveResult(String performingPlayerId, PhysicalCard captiveReleased, ReleaseOption option, PhysicalCard escort) {
-        this(performingPlayerId, captiveReleased, option);
-        _escort = escort;
-    }
-
-    /**
-     * Gets the captive's escort until the release.
-     * @return the escort, or null
-     */
-    public PhysicalCard getEscort() {
-        return _escort;
-    }
-
-    /**
      * Gets the released captive.
      * @return the released captive
      */
