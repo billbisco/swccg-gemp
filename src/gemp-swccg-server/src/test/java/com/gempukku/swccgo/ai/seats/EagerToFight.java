@@ -5,7 +5,10 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import java.util.List;
 import java.util.Random;
 
-/** Plays badly so that battles with several players on a side happen often: battles everybody it may and joins most battles. */
+/**
+ * Plays badly so that battles with several players on a side happen often: battles one opponent or everybody, joins most
+ * battles and passes every second payment.
+ */
 final class EagerToFight implements OpponentPicker {
     private final OpponentPicker _rules = new WeakestFirst();
     private final Random _random;
@@ -16,11 +19,13 @@ final class EagerToFight implements OpponentPicker {
 
     @Override
     public int chooseBattle(String player, List<List<String>> choices, PhysicalCard location, TableFacts table) {
-        int most = -1;
+        // One opponent leaves the others to join
+        boolean all = _random.nextBoolean();
+        int best = -1;
         for (int i = 0; i < choices.size(); i++)
-            if (!choices.get(i).isEmpty() && (most < 0 || choices.get(i).size() > choices.get(most).size()))
-                most = i;
-        return most;
+            if (!choices.get(i).isEmpty() && (best < 0 || (all ? choices.get(i).size() > choices.get(best).size() : choices.get(i).size() < choices.get(best).size())))
+                best = i;
+        return best;
     }
 
     @Override
@@ -45,8 +50,8 @@ final class EagerToFight implements OpponentPicker {
     }
 
     @Override
-    public boolean passesPayment(String player, List<String> passTo, TableFacts table) {
-        return _rules.passesPayment(player, passTo, table);
+    public boolean passesPayment(String player, List<String> passTo, boolean partners, TableFacts table) {
+        return _random.nextBoolean();
     }
 
     @Override

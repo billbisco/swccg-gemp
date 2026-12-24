@@ -297,7 +297,8 @@ public class MultiSeatAiTests {
 
     @Test
     public void passesThePaymentOnlyWhenItCostsATeammateLess() {
-        //test12: passes when a teammate's cheapest loss is smaller; equal or dearer: pays, also when the bot itself would choose nothing
+        //test12: passes when a partner's cheapest loss is smaller; equal or dearer: pays, also when the bot itself would choose nothing
+        _teammates = Arrays.asList("Ann", "Ben");
         MultiSeatAi bot = bot();
         _loss.put("Ben", 1f);
         assertEquals("", bot.decide("me", pay("Ben"), _state));
@@ -311,6 +312,9 @@ public class MultiSeatAiTests {
         _loss.put("Ben", 1f);
         _botAnswer = "11";
         assertEquals("nobody to pass to", "11", bot.decide("me", pay(""), _state));
+        _teammates = Collections.emptyList();
+        _loss.put("Ben", 9f);
+        assertEquals("a rival who helps in this battle: always", "", bot.decide("me", pay("Ben"), _state));
     }
 
     private static AwaitingDecision destiny(String passTo) {

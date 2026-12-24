@@ -2891,7 +2891,7 @@ public class HallServer extends AbstractServer {
             seats.setTeamDrainsAgain("noLimit".equals(gameSetup.get(GameOptions.TEAM_FORCE_DRAINS, optionFormat)));
             String payments = gameSetup.get(GameOptions.BATTLE_PAYMENTS, optionFormat);
             seats.setPaymentOrder("fixed".equals(payments) ? SidePayments.Order.FIXED
-                    : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.MOST_PAID_FIRST);
+                    : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.DEFAULT);
             seats.setTrueOutOfPlay("everyone".equals(gameSetup.get(GameOptions.TRUE_OUT_OF_PLAY, optionFormat)));
             seats.setPartnersMayJoinAttack("true".equals(gameSetup.get(GameOptions.PARTNERS_JOIN_ATTACK, optionFormat)));
         }

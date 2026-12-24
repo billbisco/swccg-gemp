@@ -44,9 +44,10 @@ public interface OpponentPicker {
     /**
      * The player's side has to forfeit a card or lose Force, and somebody else of it could.
      * @param passTo the teammates who can do it when the player passes, at least one
+     * @param partners whether they are on the player's team; otherwise they only help in this battle and are rivals again after it
      * @return whether to pass
      */
-    boolean passesPayment(String player, List<String> passTo, TableFacts table);
+    boolean passesPayment(String player, List<String> passTo, boolean partners, TableFacts table);
 
     /**
      * Whether to draw battle destiny for the side, or leave it to those who are asked next.

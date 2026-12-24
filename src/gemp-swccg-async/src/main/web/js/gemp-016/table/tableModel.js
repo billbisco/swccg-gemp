@@ -77,6 +77,8 @@ const TableModel = {
             result: TableModel.result(ui),
             fight: null
         };
+        model.waits = TableModel.waits(ui, model);
+        players.forEach((p) => p.choosing = model.waits ? model.waits.find((w) => w.id === p.id) || null : null);
         const playerOf = (card) => model.players.find((p) => p.id === card.owner);
 
         cards.forEach((entry) => {
@@ -137,6 +139,24 @@ const TableModel = {
     foil: () => $("body").hasClass("foil-none") ? "" : new URL(Card.getFoilOverlaySrc(), document.baseURI).href,
 
     isHidden: (card) => TableModel.HIDDEN.indexOf(card.zone) >= 0 || (card.zone === "TOP_OF_FROZEN_PILE" && card.bareBlueprint !== TableModel.FROZEN_ASSETS),
+
+    /**
+     * Whom the table waits for, [{id, clock}] in seat order, or null. With more than two players the server says it, after half
+     * a second. With two it is the other one whenever I am not asked (GameViews waits a second before it shows that).
+     */
+    waits: function (ui, model) {
+        if (ui.replayMode || model.result)
+            return null;
+        const me = (model.players.find((p) => p.mine) || {}).id;
+        if (model.players.length === 2)
+            return model.spectator || ui.ownDecisionPending !== false || model.asked ? null : model.players.filter((p) => !p.mine).map((p) => ({id: p.id, clock: "", guess: true}));
+        const sent = ui.waitsFor, seconds = sent && sent.seconds ? sent.seconds.split(",").map(Number) : [];
+        const waits = (sent && sent.players ? sent.players.split(",") : []).map((id, i) => {
+            const left = ui.decisionLimit > 0 ? Math.max(0, ui.decisionLimit - seconds[i] - Math.floor((Date.now() - sent.at) / 1000)) : null;
+            return {id: id, clock: left === null || ui.playNowMode ? "" : ui.parseTime(left)};
+        }).filter((w) => (model.spectator || w.id !== me) && model.players.some((p) => p.id === w.id));
+        return waits.length ? waits : null;
+    },
 
     /** A running clock: its text, and how urgent the original says it is ("", "warn", "danger" or "expired"). */
     clock: function (selector) {
@@ -412,8 +432,7 @@ const TableModel = {
                 const party = {
                     player: player, cards: [], aside: [], joined: sent.joined.indexOf(player.id) >= 0,
                     turn: sent.turn === player.id ? "turn" : sent.acted.indexOf(player.id) >= 0 ? "acted" : sent.passed.indexOf(player.id) >= 0 ? "passed" : "",
-                    power: TableModel.number(own(player).battlePower), damage: TableModel.count(own(player).battleDamageRemaining),
-                    attrition: TableModel.count(own(player).battleAttritionRemaining), immune: own(player).immuneToRemainingAttrition === "true"
+                    power: TableModel.number(own(player).battlePower), added: TableModel.count(own(player).addedBattleDestiny)
                 };
                 (groups.find((g) => g.player === player) || {cards: []}).cards.forEach((card) => (takesPart(card) ? party.cards : party.aside).push(card));
                 return party;
@@ -421,6 +440,7 @@ const TableModel = {
             return {
                 player: null, role: sent.side === "attackers" ? "Attackers" : "Defenders", parties: parties, go: sent.go === "true",
                 cards: [].concat(...parties.map((p) => p.cards)), aside: [].concat(...parties.map((p) => p.aside)),
+                damage: TableModel.count(sent.battleDamageRemaining), attrition: TableModel.count(sent.battleAttritionRemaining), immune: sent.immuneToRemainingAttrition === "true",
                 total: TableModel.number(sent.power), draws: TableModel.count(sent.numBattleDestiny), toPower: TableModel.count(sent.numDestinyToPower), toAttrition: TableModel.count(sent.numDestinyToAttrition)
             };
         });

@@ -156,6 +156,22 @@ class GameViews {
         this.pending = setTimeout(() => { this.pending = null; this.draw(); }, 60);
     }
 
+    /** With two players nobody says who is asked. Between two of my own questions there is a moment without one; it is not shown. */
+    waitABit(model) {
+        if (!model.waits || !model.waits[0].guess) {
+            this.waitsSince = null;
+            return;
+        }
+        if (!this.waitsSince) {
+            this.waitsSince = Date.now();
+            setTimeout(() => this.changed(), 1000);
+        }
+        if (Date.now() - this.waitsSince < 1000) {
+            model.waits = null;
+            model.players.forEach((p) => p.choosing = null);
+        }
+    }
+
     draw() {
         if (this.current !== "new" || !this.ui.gameUiInitialized)
             return;
@@ -165,6 +181,7 @@ class GameViews {
             const model = TableModel.read(this.ui);
             if (this.ui.smallDialog)
                 this.ui.smallDialog.closest(".ui-dialog").toggleClass("nt-choice", model.choice != null || model.battleChoice != null);
+            this.waitABit(model);
             this.view.draw(model);
         } catch (e) {
             if (window.console && console.error) console.error("The new table failed; back to the original", e);
