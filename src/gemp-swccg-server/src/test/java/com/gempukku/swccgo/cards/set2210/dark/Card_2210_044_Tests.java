@@ -24,6 +24,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -38,6 +39,8 @@ public class Card_2210_044_Tests {
                 new HashMap<>() {{
                     put("lukeCall", "2210_44");
                     put("stormtrooper", "1_194");
+                    put("pilot", "1_174"); // DS-61-3
+                    put("walker", "3_154"); // enclosed vehicle
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -99,6 +102,42 @@ public class Card_2210_044_Tests {
         scn.PassAllResponses();
 
         assertEquals(stormtrooper, lukeCall.getAttachedTo());
+    }
+
+    @Test
+    public void LukeLuuuukeMayNotDeployOnACharacterInsideAnEnclosedVehicle() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var walker = scn.GetDSCard("walker");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("farm"));
+        scn.MoveCardsToLocation(scn.GetLSCard("farm"), scn.GetLSCard("ben"));
+        scn.MoveCardsToLocation(site, walker, scn.GetDSCard("pilot"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("lukeCall"));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        assertTrue(scn.DSDeployAvailable(scn.GetDSCard("lukeCall")));
+        scn.BoardAsPilot(walker, scn.GetDSCard("pilot"));
+        scn.SkipToDSTurn();
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSDeployAvailable(scn.GetDSCard("lukeCall")));
+    }
+
+    @Test
+    public void LukeLuuuukeHostMayNotBeCarriedAwayByAVehicle() {
+        var scn = GetScenario();
+        var walker = scn.GetDSCard("walker");
+        var pilot = scn.GetDSCard("pilot");
+        var lukeCall = scn.GetDSCard("lukeCall");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("farm"));
+        scn.MoveCardsToLocation(scn.GetLSCard("farm"), scn.GetLSCard("ben"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), walker);
+        scn.BoardAsPilot(walker, pilot);
+        assertFalse(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), walker));
+        scn.AttachCardsTo(pilot, lukeCall);
+        lukeCall.setTargetedCard(TargetId.UTINNI_EFFECT_TARGET_1, 0, scn.GetLSCard("ben"), Filters.Jedi);
+        assertTrue(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), walker));
     }
 
     @Test
