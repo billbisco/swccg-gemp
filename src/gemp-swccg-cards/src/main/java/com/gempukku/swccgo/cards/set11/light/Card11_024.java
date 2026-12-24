@@ -79,7 +79,7 @@ public class Card11_024 extends AbstractEpicEventDeployable {
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
                 && (game.getGameState().getSeatsInPlay() != null
-                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, false)
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 : GameConditions.isOnceDuringOpponentsPhase(game, self, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)
                 && !GameConditions.cardHasWhileInPlayDataSet(self)) {
@@ -126,7 +126,7 @@ public class Card11_024 extends AbstractEpicEventDeployable {
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
                 && (game.getGameState().getSeatsInPlay() != null
-                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, false)
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 : GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)) {
 

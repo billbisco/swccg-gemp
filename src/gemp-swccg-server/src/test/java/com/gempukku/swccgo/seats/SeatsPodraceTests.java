@@ -39,7 +39,7 @@ public class SeatsPodraceTests {
         Side second = first == D ? L : D;
         Map<String, String> cards = new HashMap<>();
         cards.put("p1", first == D ? ARENA + "," + DARK_RACE : LIGHT_RACE);
-        cards.put("p2", first == D ? LIGHT_RACE : ARENA);
+        cards.put("p2", first == D ? LIGHT_RACE + ",11_38" : ARENA);
         table = SeatsTable.withCards(mode, "wc96", cards, mode.getSeats() == 3 ? new Side[]{first, second, second} : new Side[]{first, second, first, second});
         table.game.startGame();
         table.playTo("p1", Phase.ACTIVATE);
@@ -336,6 +336,32 @@ public class SeatsPodraceTests {
         assertEquals(6, GuiUtils.getHighestRaceTotal(table.game, "p1"), 0);
         assertEquals(0, GuiUtils.getHighestRaceTotal(table.game, "p2"), 0);
         assertEquals(3, GuiUtils.getHighestRaceTotal(table.game, "p3"), 0);
+    }
+
+    @Test
+    public void NeckAndNeckIsAboutTheNextControlPhaseWithARace() throws Exception {
+        //test14: Neck And Neck (11_38) played in p2's deploy phase: p2's and p3's own control phases do not count, in p1's the one chosen draws nothing, a round later again
+        setUp(SeatPlan.Mode.FREE_FOR_ALL_3, D);
+        table.playTo("p1", Phase.DEPLOY);
+        start("p1");
+        table.playTo("p2", Phase.DEPLOY);
+        PhysicalCard neck = table.takeFromAnywhere("p2", "11_38");
+        table.state().addCardToZone(neck, Zone.HAND, "p2");
+        table.playTo("p2", Phase.MOVE);
+        table.picksCard("p2", neck);
+        assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision("p2") != null
+                && table.feedback.getAwaitingDecision("p2").getDecisionParameters().get("results") != null, 10));
+        List<String> opponents = Arrays.asList(table.feedback.getAwaitingDecision("p2").getDecisionParameters().get("results"));
+        table.answers("p2", String.valueOf(opponents.indexOf("p3")));
+        assertTrue(table.pending(), table.playUntil(() -> table.messages().stream().anyMatch(message -> message.contains("p3 draw no race destiny next time")), 60));
+        table.playTo("p3", Phase.CONTROL);
+        table.playTo("p1", Phase.CONTROL);
+        assertTrue(may("p1", DRAW));
+        assertTrue(may("p2", DRAW));
+        assertFalse(may("p3", DRAW));
+        table.playTo("p2", Phase.CONTROL);
+        table.playTo("p1", Phase.CONTROL);
+        assertTrue(may("p3", DRAW));
     }
 
     // 'Insert' cards
