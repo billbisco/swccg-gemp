@@ -49,9 +49,9 @@ public class Card221_026 extends AbstractImperial {
         Condition presentAtCoruscantSiteCondition = new PresentAtCondition(self, Filters.Coruscant_site);
         Filter ISBagentLeaders = Filters.and(Filters.ISB_agent, Filters.leader);
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new PowerModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.sameOrRelatedLocation(self))), new NotCondition(presentAtCoruscantSiteCondition), 1));
+        modifiers.add(new PowerModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.sameOrRelatedSite(self))), new NotCondition(presentAtCoruscantSiteCondition), 1));
         modifiers.add(new PowerModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.location)), presentAtCoruscantSiteCondition, 1));
-        modifiers.add(new DefenseValueModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.sameOrRelatedLocation(self))), new NotCondition(presentAtCoruscantSiteCondition), 1));
+        modifiers.add(new DefenseValueModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.sameOrRelatedSite(self))), new NotCondition(presentAtCoruscantSiteCondition), 1));
         modifiers.add(new DefenseValueModifier(self, Filters.and(ISBagentLeaders, Filters.at(Filters.location)), presentAtCoruscantSiteCondition, 1));
         return modifiers;
     }
