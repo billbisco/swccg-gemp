@@ -39,7 +39,7 @@ import java.util.List;
  */
 public class Card222_008 extends AbstractNormalEffect {
     public Card222_008() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Holowan Laboratories", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Holowan Laboratories", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
         setLore("");
         setGameText("Deploy on table. If your IG-88 or MagnaGuard was just lost, may place it here. " +
                 "Once per turn, may deploy a droid from here to same site as Insidious Prisoner as if from hand. " +
@@ -80,7 +80,7 @@ public class Card222_008 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
-                && GameConditions.hasStackedCards(game, self, Filters.and(Filters.droid, Filters.deployable(self, null, false, 0)))) {
+                && GameConditions.hasStackedCards(game, self, Filters.and(Filters.droid, Filters.deployableToLocation(self, Filters.sameSiteAs(self, Filters.Insidious_Prisoner), false, 0)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy a droid stacked here");

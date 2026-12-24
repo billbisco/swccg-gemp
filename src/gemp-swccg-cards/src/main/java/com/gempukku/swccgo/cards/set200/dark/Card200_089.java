@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set200.dark;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
+import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.InPlayDataAsFloatEvaluator;
@@ -19,6 +20,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
+import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -76,7 +79,8 @@ public class Card200_089 extends AbstractAlien {
         String playerId = self.getOwner();
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayUseOpponentsForceModifier(self, new PresentAtCondition(self, Filters.and(Filters.Tatooine_location, Filters.battleground)),
+        modifiers.add(new MayUseOpponentsForceModifier(self, new AndCondition(new UnlessCondition(new PlayersTurnCondition(playerId)),
+                        new PresentAtCondition(self, Filters.and(Filters.Tatooine_location, Filters.battleground))),
                 new SubtractEvaluator(1, new InPlayDataAsFloatEvaluator(self)), playerId, 2));
         return modifiers;
     }
