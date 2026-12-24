@@ -2856,6 +2856,15 @@ var GempSwccgGameUI = Class.extend({
         }
     },
 
+    /** Where a card is on the screen: on the new table when that one is shown, otherwise the card's own place. */
+    shownBox: function (cardElem) {
+        var box = window.gameViews ? window.gameViews.boxOf($(cardElem).data("card").cardId) : null;
+        if (box != null)
+            return box;
+        var pos = $(cardElem).position();
+        return {left: pos.left, top: pos.top, width: $(cardElem).width(), height: $(cardElem).height()};
+    },
+
     getPlayerIndex: function (playerId) {
         for (var plId = 0; plId < this.allPlayerIds.length; plId++)
             if (this.allPlayerIds[plId] == playerId)

@@ -186,7 +186,7 @@ assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 1
     Array(4).fill('35,77,150,150,34'), 'the largest size is found from any first guess');
 
 // Strips and colors: a seat keeps its color and number for everybody, mine is the whole strip, names are escaped
-const player = (id, index, mine, near) => ({id, index, number: index + 1, name: '<' + id + '>', mine, near: mine || near === true, side: [], piles: {}, race: '', politics: '', clock: '', outOfPlay: '0'});
+const player = (id, index, mine, near) => ({id, index, number: index + 1, name: '<' + id + '>', mine, near: mine || near === true, side: [], piles: {}, race: '', politics: '', clock: {text: '', level: ''}, outOfPlay: '0'});
 const drawn = (players, phone) => { const view = Object.create(TableView.prototype); Object.assign(view, {model: {players}, settings: {phone}, facts: {get: () => null, pending: () => false}, ui: {}}); return view; };
 let view = drawn([player('a', 0, false), player('b', 1, true)], false), seats = view.seats(view.model);
 assert.ok(/nt-lv-full nt-s1/.test(seats.far) && /nt-lv-full nt-s0/.test(seats.near) && !/'nt-num /.test(seats.far), 'two players: my color first, no numbers');
@@ -218,6 +218,14 @@ crowded.systemOpen = {}; crowded.crowd = 3;
 const drawnBlocks = [...TableView.systems(crowded.model.locations)].map((g) => crowded.block(g, 3)).join('');
 crowded.model.locations.forEach((l) => l.cards.concat(...l.groups.map((g) => g.cards)).forEach((c) => assert.strictEqual(drawnBlocks.split("data-card='" + c.id + "'").length, 2, 'folded cards are still there, once: ' + c.id)));
 assert.strictEqual(crowded.items(1)[0].groups.length, 2, 'the tiles stand together');
+
+// A strip: the clock and how urgent it is, the life with frozen Force, the back of the cards for the hand, the open top of a pile to look at
+const own = Object.assign(player('b', 1, true), {clock: {text: '0:40', level: 'danger'}, frozen: '3', handSize: '2',
+    piles: {reserve: {id: 'r', faceDown: true, image: 'back.gif', count: '10'}, lost: {id: 'l', blueprintId: '1_1', image: 'front.gif', count: '4'}}});
+const strip = drawn([player('a', 0, false), own], false).seat(own, 'full');
+assert.ok(strip.includes("<i class='nt-clock nt-danger'>0:40</i>") && strip.includes('<b>13</b><span>Life</span>'), strip);
+assert.ok(/nt-handback'><img alt='' src='back.gif'/.test(strip) && strip.includes("nt-p-lost' data-look='l'") && !strip.includes("data-look='r'"));
+assert.ok([['TOP_OF_FROZEN_PILE', '1_9', true], ['TOP_OF_FROZEN_PILE', '5_23', false], ['HAND', '1_9', false]].every(([zone, bareBlueprint, hidden]) => TableModel.isHidden({zone, bareBlueprint}) === hidden), 'only Frozen Assets itself shows');
 
 // The hand never scrolls: it overlaps when it must, shrinks last, and stands in lines on a phone
 [1, 8, 12, 20, 40, 60].forEach((n) => [300, 613, 850].forEach((width) => {
