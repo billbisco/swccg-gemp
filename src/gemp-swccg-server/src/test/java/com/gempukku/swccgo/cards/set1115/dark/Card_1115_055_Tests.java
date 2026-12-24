@@ -59,7 +59,7 @@ public class Card_1115_055_Tests {
         assertEquals(CardSubtype.TRANSPORT, b.getCardSubtype());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, b.getExpansionSet());
         assertEquals(Rarity.V, b.getRarity());
-        assertTrue(b.hasVirtualSuffix());
+        assertFalse(b.hasVirtualSuffix());
         assertEquals(5, b.getDestiny(), scn.epsilon);
         assertEquals(1, b.getDeployCost(), scn.epsilon);
         assertEquals(1, b.getPower(), scn.epsilon);

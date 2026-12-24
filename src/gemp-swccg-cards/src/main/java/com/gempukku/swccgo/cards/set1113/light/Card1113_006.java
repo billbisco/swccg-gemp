@@ -17,10 +17,9 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
-import com.gempukku.swccgo.logic.modifiers.CancelsGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.IgnoresLocationsInGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployAsIfFromHandModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeSuspendedModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TreatEffectOnCardAsModifier;
 
@@ -58,8 +57,7 @@ public class Card1113_006 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotDeployToLocationModifier(self, virtualSet9WipeThemOut(), Filters.here(self)));
-        modifiers.add(new CancelsGameTextModifier(self, Filters.and(virtualSet9WipeThemOut(), Filters.attachedTo(Filters.here(self)))));
+        modifiers.add(new IgnoresLocationsInGameTextModifier(self, virtualSet9WipeThemOut(), null, Filters.here(self)));
         // 'Effect' on Alter may be treated as 'Mantellian Savrip' (so any Alter may target a Savrip here, even while it is a dejarik)
         modifiers.add(new TreatEffectOnCardAsModifier(self, Filters.Alter, Filters.and(Filters.Mantellian_Savrip, Filters.here(self))));
         // Your Effects here (including Effects deployed here as dejariks under 'Dejarik Rules') may not be suspended

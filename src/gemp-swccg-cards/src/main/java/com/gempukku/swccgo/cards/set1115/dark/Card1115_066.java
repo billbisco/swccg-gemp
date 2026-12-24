@@ -48,7 +48,6 @@ import java.util.List;
 public class Card1115_066 extends AbstractAlien {
     public Card1115_066() {
         super(Side.DARK, 2, 4, 3, 3, 4, "The Mandalorian", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setArmor(5);
         setLore("Trade Federation.");
         setGameText("Adds 2 to power of anything he pilots. May deploy Jet Pack on him for free from Reserve Deck; reshuffle; he moves using it for -1 Force. Permanent weapon is Dual Blasters (may lose 1 Force to target a Jedi; until end of turn, choose: target may not fire weapons OR target loses immunity to attrition).");

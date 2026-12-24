@@ -3,26 +3,35 @@ package com.gempukku.swccgo.cards.set1115.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.AttackState;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.AttackEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
+import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromLostPileEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
+import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByWeaponsModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.EatenResult;
 
 import java.util.Collection;
@@ -43,6 +52,10 @@ public class Card1115_028 extends AbstractUsedInterrupt {
         setLore("Bidlo Kwerve was involved in both the procurement and (posthumously) the loss of the rancor.");
         setGameText("During opponent's control phase, your pack attacks. Weapons may only target the lead creature. Pack may then move to an adjacent site. OR If a card was just 'eaten,' card's owner loses 2 Force. OR Use 3 Force to retrieve a creature.");
         addIcons(Icon.JABBAS_PALACE);
+    }
+
+    private Filter packFilter(String playerId, PhysicalCard lead) {
+        return Filters.and(Filters.your(playerId), Filters.creature, Filters.sameTitle(lead), Filters.atSameSite(lead));
     }
 
     @Override
@@ -74,9 +87,61 @@ public class Card1115_028 extends AbstractUsedInterrupt {
                                         new RespondablePlayCardEffect(action) {
                                             @Override
                                             protected void performActionResults(Action targetingAction) {
-                                                PhysicalCard finalLead = action.getPrimaryTargetCard(leadGroupId);
+                                                final PhysicalCard finalLead = action.getPrimaryTargetCard(leadGroupId);
                                                 PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
+                                                final Collection<PhysicalCard> packMembers = Filters.filterActive(game, self, packFilter(playerId, finalLead));
+                                                final Filter pack = Filters.in(packMembers);
+                                                // Weapons may only target the lead creature.
+                                                final int leadCardId = finalLead.getCardId();
+                                                Condition duringThisPacksAttack = new Condition() {
+                                                    @Override
+                                                    public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                                                        AttackState attackState = gameState.getAttackState();
+                                                        if (attackState == null) {
+                                                            return false;
+                                                        }
+                                                        for (PhysicalCard attacker : attackState.getCardsAttacking()) {
+                                                            if (attacker.getCardId() == leadCardId) {
+                                                                return true;
+                                                            }
+                                                        }
+                                                        return false;
+                                                    }
+                                                };
+                                                action.appendEffect(
+                                                        new AddUntilEndOfTurnModifierEffect(action,
+                                                                new MayNotBeTargetedByWeaponsModifier(self, Filters.and(pack, Filters.not(finalLead)), duringThisPacksAttack),
+                                                                "Weapons may only target " + GameUtils.getCardLink(finalLead)));
                                                 action.appendEffect(new AttackEffect(action, finalTarget, finalLead));
+                                                // Pack may then move to an adjacent site.
+                                                action.appendEffect(
+                                                        new PassthruEffect(action) {
+                                                            @Override
+                                                            protected void doPlayEffect(final SwccgGame game) {
+                                                                final Collection<PhysicalCard> packCards = Filters.filterActive(game, self, pack);
+                                                                if (packCards.isEmpty()) {
+                                                                    return;
+                                                                }
+                                                                Filter destinations = Filters.and(Filters.site, Filters.adjacentSite(packCards.iterator().next()));
+                                                                for (PhysicalCard creature : packCards) {
+                                                                    destinations = Filters.and(destinations, creature.getBlueprint().getHabitatFilter(game, creature));
+                                                                }
+                                                                if (!Filters.canSpotFromTopLocationsOnTable(game, destinations)) {
+                                                                    return;
+                                                                }
+                                                                action.appendEffect(
+                                                                        new ChooseCardOnTableEffect(action, playerId, "Choose adjacent site to move pack to (or pass)", destinations, 0) {
+                                                                            @Override
+                                                                            protected void cardSelected(PhysicalCard site) {
+                                                                                Collection<PhysicalCard> stillThere = Filters.filterActive(game, self, pack);
+                                                                                if (!stillThere.isEmpty()) {
+                                                                                    action.appendEffect(
+                                                                                            new RelocateBetweenLocationsEffect(action, stillThere, site, true));
+                                                                                }
+                                                                            }
+                                                                        });
+                                                            }
+                                                        });
                                             }
                                         });
                             }
@@ -87,17 +152,16 @@ public class Card1115_028 extends AbstractUsedInterrupt {
             }
         }
 
-        GameTextActionId gameTextActionId = GameTextActionId.SKULL__PLACE_CARD_OUT_OF_PLAY_FROM_LOST_PILE;
-        if (GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)
+        if (GameConditions.hasLostPile(game, playerId)
                 && GameConditions.canUseForce(game, playerId, 3)) {
-            final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
-            action.setText("Retrieve a creature");
+            final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Use 3 Force to retrieve a creature");
             action.appendCost(new UseForceEffect(action, playerId, 3));
-            action.allowResponses("Take a creature into hand from Lost Pile",
+            action.allowResponses("Retrieve a creature",
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            action.appendEffect(new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.creature, false));
+                            action.appendEffect(new RetrieveCardEffect(action, playerId, Filters.creature));
                         }
                     });
             actions.add(action);
