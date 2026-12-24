@@ -36,7 +36,12 @@ import java.util.List;
  */
 public class Card1240_071 extends AbstractDroid {
     public Card1240_071() {
-        super(Side.LIGHT, 4, 2, 1, 3, "Lars' Protocol Droid", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1116_34). */
+    protected Card1240_071(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, 2, 1, 3, "Lars' Protocol Droid", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         addModelType(ModelType.PROTOCOL);
         setGameText("'Device' on Harvest may be treated as '[A New Hope] or [Hoth] droid.' While at a farm: your characters present are forfeit +3; may raise this site (if converted) to the top; and, once per move phase, may put hand in Used Pile to place a 'crop' on Reserve Deck.");
         addIcons(Icon.HOTH);
@@ -50,7 +55,7 @@ public class Card1240_071 extends AbstractDroid {
      * @return the filter
      */
     public static Filter harvestDevice(SwccgGame game, String playerId) {
-        if (Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.title("Lars' Protocol Droid"), Icon.LEGACY_BLOCK_4))) {
+        if (Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.title("Lars' Protocol Droid")))) {
             return Filters.or(Filters.device, Filters.and(Filters.droid, Filters.or(Icon.A_NEW_HOPE, Icon.HOTH)));
         }
         return Filters.device;

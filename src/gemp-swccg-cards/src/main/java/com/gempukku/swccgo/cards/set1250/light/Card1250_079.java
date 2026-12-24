@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1250_079 extends AbstractCapitalStarship {
     public Card1250_079() {
-        super(Side.LIGHT, 2, 4, 5, 5, null, 3, 8, "Alderaan Consular Ship", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1115_2). */
+    protected Card1250_079(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 2, 4, 5, 5, null, 3, 8, "Alderaan Consular Ship", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setGameText("May add 3 pilots and 4 passengers. Permanent pilot provides ability of 2. Opponent must use +2 Force to initiate battle here. Once per game, may deploy a senator aboard from Reserve Deck; reshuffle.");
         addIcons(Icon.DEATH_STAR_II, Icon.EPISODE_I, Icon.REPUBLIC, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.CORELLIAN_CORVETTE);

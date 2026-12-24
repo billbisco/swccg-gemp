@@ -14,8 +14,8 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
-import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.evaluators.ConstantEvaluator;
 import com.gempukku.swccgo.logic.modifiers.DuelTotalModifier;
@@ -29,7 +29,12 @@ import java.util.List;
 /** Legacy Block 5 Jedi Advisor, printing 39. */
 public class Card1250_039 extends AbstractJediMaster {
     public Card1250_039() {
-        super(Side.LIGHT, 2, 3, 4, 7, 6, "Jedi Advisor", Uniqueness.RESTRICTED_3, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1117_7). */
+    protected Card1250_039(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 2, 3, 4, 7, 6, "Jedi Advisor", Uniqueness.RESTRICTED_3, expansionSet, Rarity.V);
         setLore("Female. Jedi Council Member.");
         setGameText("Never deploys, except to Coruscant. While Yoda here, Force retrieval from your [Virtual Block 5] objective cannot be canceled (except by Secret Plans). Unless Inner Strength on table, your duel destiny and lightsaber combat totals are cumulatively +1.");
         addIcons(Icon.SPECIAL_EDITION, Icon.EPISODE_I);
@@ -44,14 +49,14 @@ public class Card1250_039 extends AbstractJediMaster {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         var unlessInnerStrength = new NotCondition(new OnTableCondition(self, Filters.title(Title.Inner_Strength)));
-        Filter yourVirtualBlock5Objective = Filters.and(Filters.your(self), Filters.Objective, new Filter() {
+        Filter yourObjectiveFromThisSet = Filters.and(Filters.your(self), Filters.Objective, new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_BLOCK_5;
+                return physicalCard.getBlueprint().getExpansionSet() == self.getBlueprint().getExpansionSet();
             }
         });
         return List.of(
-                new ForceRetrievalFromCardMayNotBeCanceledModifier(self, yourVirtualBlock5Objective,
+                new ForceRetrievalFromCardMayNotBeCanceledModifier(self, yourObjectiveFromThisSet,
                         new HereCondition(self, Filters.Yoda), self.getOwner(), Filters.Secret_Plans),
                 new DuelTotalModifier(self, Filters.your(self), unlessInnerStrength, 1) {
                     @Override public boolean isCumulative() { return true; }
