@@ -658,8 +658,24 @@ class TableView {
         return "<strong class='nt-waiting'>Waiting for " + list + "</strong>";
     }
 
+    /** The phase, and with several others whose it is: "p3's turn: Deploy". */
+    whoseTurn(model) {
+        const said = /^(.*) \(turn #\d+\)$/.exec(model.phase), player = model.players.find((p) => p.turn);
+        if (!said || !player || !this.many())
+            return TableView.esc(model.phase);
+        return (player.mine && !model.spectator ? "Your turn" : TableView.esc(player.name) + "'s turn") + ": " + TableView.esc(said[1]);
+    }
+
+    /** An open strip lies over its neighbors: not while one of them is an answer, or has a card that is. A click still opens it. */
+    coversChoice() {
+        const chosen = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(chosen);
+        return this.model.choice != null || this.model.battleChoice != null
+            || this.model.players.some((p) => !p.mine && p.side.concat(Object.keys(p.piles).map((k) => p.piles[k])).some(chosen));
+    }
+
     draw(model) {
         this.model = model;
+        if (this.coversChoice()) this.seatPointed = null; // also when the mouse has been there since before the question
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
         const other = model.other.concat(model.sabacc);
@@ -670,7 +686,7 @@ class TableView {
         const html = seats.far + this.news(model) + this.race(model.race) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b title='" + TableView.esc(model.phase) + "'>" + this.whoseTurn(model) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
@@ -1075,7 +1091,7 @@ class TableView {
         this.root.delegate(".nt-slot", "mouseenter", function () {
             const id = that.ui.allPlayerIds[Number($("[data-seat]", this).attr("data-seat"))];
             clearTimeout(pointed);
-            if (!that.touching && !that.model.choice && !that.model.battleChoice) pointed = setTimeout(() => point(id), 250);
+            if (!that.touching && !that.coversChoice()) pointed = setTimeout(() => point(id), 250);
         });
         this.root.delegate(".nt-slot", "mouseleave", function () { clearTimeout(pointed); point(null); });
         // The keyboard: what has it is enlarged; Enter is the click, Shift+Enter the details, Shift+arrows move a card in its list

@@ -2819,6 +2819,10 @@ var GempSwccgGameUI = Class.extend({
 
             var hasDecision = false;
 
+            // More than two players: with bots moving one after another there can be a minute of animations at once
+            var animateFrom = animate && !this.replayMode && this.allPlayerIds != null && this.allPlayerIds.length > 2
+                ? this.animations.hurry(gameEvents) : 0;
+
             // Go through all the events
             for (var i = 0; i < gameEvents.length; i++) {
                 var gameEvent = gameEvents[i];
@@ -2826,10 +2830,15 @@ var GempSwccgGameUI = Class.extend({
                 // What a player who is out would be asked, the server answers itself
                 if (eventType == "D" && this.outOfGame)
                     continue;
-                this.processGameEvent(gameEvent, animate);
+                if (i > 0 && i == animateFrom)
+                    this.animations.layoutNow();
+                this.processGameEvent(gameEvent, animate && i >= animateFrom);
                 if (eventType == "D")
                     hasDecision = true;
             }
+
+            if (animateFrom > 0 && animateFrom == gameEvents.length)
+                this.animations.layoutNow();
 
             if (this.allPlayerIds != null) {
                 var clocksXml = element.getElementsByTagName("clocks");
@@ -2874,8 +2883,12 @@ var GempSwccgGameUI = Class.extend({
 
             if (!hasDecision) {
                 this.animations.updateGameState(animate);
-            } else {
+            } else if (this.replayMode || this.allPlayerIds == null || this.allPlayerIds.length <= 2) {
                 this.startAnimatingTitle();
+            } else {
+                // Only when the question can be answered
+                var that = this;
+                $("#main").queue(function (next) { that.startAnimatingTitle(); next(); });
             }
         } catch (e) {
             if (window.console && console.error)

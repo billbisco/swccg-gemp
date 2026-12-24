@@ -108,6 +108,9 @@ The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEv
 
 A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
+### How far the page may lag behind
+With more than two players the page plays only the last 2 seconds of what just came (1.5 seconds before a question for this player); everything before is put on the table at once, and the log has every line (`GameAnimations.hurry`). The title says "Waiting for your decision" only when the question can be answered. Games for two play every move as before.
+
 ### The rules of the table
 The `P` event has `tableRules="battlePayments:mostPaid,teamForceDrains:once,partnersJoinAttack:false,trueOutOfPlay:owner"`: ids and values of the table options (`SeatsInPlay.getTableRules`), those about teams only with teams. The page says them in sentences (`bigGames.js`) in the Options tab and under Display, "?", "How big games work"; an id it does not know is left out.
 
