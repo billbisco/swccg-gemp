@@ -374,7 +374,7 @@ const TableModel = {
             // Both players stay on the panel from the start; with more than two, those who have a hand
             const playing = !stats ? sides : sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
             model.sabacc = [];
-            return {kind: "Sabacc", index: null, revealed: revealed, sides: playing.length ? playing : sides};
+            return {kind: "Sabacc", index: null, revealed: revealed, sides: playing};
         }
 
         let kind, index, takesPart, values;
@@ -441,6 +441,7 @@ const TableModel = {
                     power: TableModel.number(own(player).battlePower), added: TableModel.count(own(player).addedBattleDestiny)
                 };
                 (groups.find((g) => g.player === player) || {cards: []}).cards.forEach((card) => (takesPart(card) ? party.cards : party.aside).push(card));
+                if (!party.cards.length && party.power === "") party.power = "0"; // all lost: no empty box
                 return party;
             });
             return {
@@ -450,6 +451,7 @@ const TableModel = {
                 total: TableModel.number(sent.power), draws: TableModel.count(sent.numBattleDestiny), toPower: TableModel.count(sent.numDestinyToPower), toAttrition: TableModel.count(sent.numDestinyToAttrition)
             };
         });
+        sides.forEach((side) => { if (!side.cards.length && side.total === "") side.total = "0"; });
         const has = (side, test) => side.parties.some((p) => test(p.player));
         // My side is the last; somebody who is in neither sees the attackers there
         const mine = sides.find((s) => has(s, (p) => p.mine)) || sides.find((s) => has(s, (p) => p.near)) || sides[0];

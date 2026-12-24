@@ -121,6 +121,14 @@ const seated = (n, teams, more) => Object.assign({
     lastGameStats: event(...names.slice(0, n).map((name, i) => xml('playerZones', Object.assign({name, HAND: i, RESERVE_DECK: 30 + i, LOST_PILE: 2, OUT_OF_PLAY: 0, SABACC_HAND: 0, forceGeneration: 5 + i, raceTotal: -1, politicsTotal: i === 2 ? 4 : -1, outOfGame: i === 3}, i === 1 || i === 2 ? {battlePower: 7 + i, battleNumBattleDestiny: i, battleDamageRemaining: 0} : {}))),
         ...names.slice(0, n).map((name, i) => xml('powerAtLocations', {name, locationIndex0: i === 0 ? -1 : 10 + i})))
 }, more);
+// Sabacc between two of four: the others have no total and are left out
+all = [make('30', 'SABACC_HAND', 'me')];
+{
+    const four = seated(4, null, {showSabaccHand: true}), zones = four.lastGameStats.getElementsByTagName('playerZones');
+    zones.forEach((zone, i) => zone.attributes.push({name: 'sabaccTotal', value: i === 1 ? '5' : i === 3 ? '-2' : '-1'}));
+    assert.deepStrictEqual(plain(TableModel.read(four).fight.sides.map((s) => [s.player.id, s.total])), [['dan', '?'], ['me', '5']]);
+}
+
 [3, 4, 8].forEach((n) => {
     all = [make('L', 'LOCATIONS', 'me', {locationIndex: 0})];
     names.slice(0, n).forEach((name, i) => all.push(make('at' + i, 'AT_LOCATION', name, {locationIndex: 0, inBattle: i === 1 || i === 2}), make('side' + i, 'SIDE_OF_TABLE', name), make('pile' + i, 'TOP_OF_RESERVE_DECK', name, {count: 'wrong'}), make('lost' + i, 'TOP_OF_LOST_PILE', name)));
