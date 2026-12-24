@@ -96,6 +96,7 @@ public class Card_6_076_Tests {
         var scn = GetEscortScenario(null, true);
         scn.PrepareLSDestiny(1); // 1 + 1 = 1 + 1
         Strangle(scn);
+        assertFalse(scn.LSReleaseDecisionAvailable());
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(1));
         assertTrue(scn.GetLSFiller(1).isCaptive());
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("card"));
@@ -110,6 +111,7 @@ public class Card_6_076_Tests {
         scn.LSChooseCard(scn.GetDSFiller(1));
         scn.LSChooseCard(scn.GetLSCard("han"));
         scn.PassAllResponses();
+        assertFalse(scn.LSReleaseDecisionAvailable());
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSFiller(1));
         assertTrue(scn.GetLSCard("han").isCaptive());
     }
