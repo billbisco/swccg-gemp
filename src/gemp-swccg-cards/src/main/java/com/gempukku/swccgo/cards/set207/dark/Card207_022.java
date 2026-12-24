@@ -37,7 +37,7 @@ public class Card207_022 extends AbstractAlien {
         super(Side.DARK, 3, 3, 3, 2, 3, Title.Quiggold, Uniqueness.UNIQUE, ExpansionSet.SET_7, Rarity.V);
         setLore("Gabdorin pirate.");
         setGameText("[Pilot] 2. While piloting Meson Martinet, it is defense value +2. Forfeit +2 while present with Sidon. If your Rep is a pirate (or you did not deploy an Objective), Force drain +1 here.");
-        addIcons(Icon.JABBAS_PALACE, Icon.PILOT, Icon.WARRIOR, Icon.EPISODE_VII, Icon.VIRTUAL_SET_7);
+        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.EPISODE_VII, Icon.VIRTUAL_SET_7);
         addKeywords(Keyword.PIRATE);
         setSpecies(Species.GABDORIN);
         setMatchingStarshipFilter(Filters.Meson_Martinet);
