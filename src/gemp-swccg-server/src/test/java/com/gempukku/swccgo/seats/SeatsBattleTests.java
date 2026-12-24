@@ -445,6 +445,23 @@ public class SeatsBattleTests {
     }
 
     @Test
+    public void ALatePartnerIsAskedBeforeTheBots() {
+        //test22: somebody who 'reacts' after the order was drawn comes after the people and before the bots of the side
+        for (int seed = 0; seed < 20; seed++) {
+            BattleSides sides = new BattleSides("a", List.of("~b", "c"));
+            sides.drawOrder(new Random(seed));
+            sides.join("d", false);
+            assertEquals(List.of("c", "d", "~b"), sides.getDefendersInAskingOrder());
+            // In a free-for-all who was there first comes first, bot or not
+            sides = new BattleSides("a", List.of("~b", "c"));
+            sides.join("~e", false);
+            sides.drawOrder(new Random(seed), true);
+            sides.join("d", false);
+            assertEquals(List.of("c", "~b", "d", "~e"), sides.getDefendersInAskingOrder());
+        }
+    }
+
+    @Test
     public void AnEffectOnOpponentCountsOnceForTheSide() throws Exception {
         //test19: "opponent's total power -1", made for each opponent, is -1 for the defenders together; what each of them adds to battle destiny adds up
         setUp(SeatPlan.Mode.FREE_FOR_ALL_3, "p1", "p2", "p3");
