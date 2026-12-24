@@ -2755,7 +2755,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean hasInHand(SwccgGame game, String playerId, int count, Filter cardFilter) {
-        return !Filters.filterCount(game.getGameState().getHand(playerId), game, count, cardFilter).isEmpty();
+        return Filters.filterCount(game.getGameState().getHand(playerId), game, count, false, cardFilter).size() >= count;
     }
 
     /**

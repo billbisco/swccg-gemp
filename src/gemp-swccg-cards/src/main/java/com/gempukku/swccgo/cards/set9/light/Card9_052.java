@@ -117,7 +117,7 @@ public class Card9_052 extends AbstractUsedInterrupt {
                                                                 gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                                 gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
 
-                                                                if (((totalDestiny != null ? totalDestiny : 0) + 2) > ability) {
+                                                                if (totalDestiny != null && (totalDestiny + 2) > ability) {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new PlaceCardInUsedPileFromTableEffect(action, finalTarget));
