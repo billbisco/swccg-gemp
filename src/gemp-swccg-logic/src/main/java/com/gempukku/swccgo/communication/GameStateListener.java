@@ -38,6 +38,11 @@ public interface GameStateListener {
         setPlayerOrder(seatPlan.getPlayers());
     }
 
+    /** @param tableRules the options of this table, see {@link com.gempukku.swccgo.game.seats.SeatsInPlay#getTableRules} */
+    default void setSeats(SeatPlan seatPlan, java.util.Map<String, String> tableRules) {
+        setSeats(seatPlan);
+    }
+
     void startBattle(PhysicalCard location, Collection<PhysicalCard> cards);
 
     void addToBattle(PhysicalCard card, GameState gameState);

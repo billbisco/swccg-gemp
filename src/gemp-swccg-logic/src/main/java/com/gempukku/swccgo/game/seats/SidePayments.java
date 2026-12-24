@@ -167,17 +167,22 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
     }
 
     private String nextInGo(Debt debt) {
-        String must = null;
+        String must = null, may = null;
         for (String player : _sides.get(_side)) {
             Owes owes = debt.of(player);
-            if (owes != Owes.NOTHING && !_passed.contains(player))
+            boolean passed = _passed.contains(player);
+            if (owes == Owes.MUST && !passed)
                 return player;
             if (owes == Owes.MUST)
                 must = player;
+            else if (owes == Owes.MAY && !passed && may == null)
+                may = player;
         }
+        // Who may ignore it is asked only when nobody of the side has to pay
+        if (must == null)
+            return may;
         // Everybody after them lost what they could have paid with: whoever passed last has to do it after all
-        if (must != null)
-            _passed.remove(must);
+        _passed.remove(must);
         return must;
     }
 

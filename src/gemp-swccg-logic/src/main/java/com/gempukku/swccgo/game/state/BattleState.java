@@ -87,6 +87,8 @@ public class BattleState implements Snapshotable<BattleState> {
     private Map<String, Float> _totalAttrition = new HashMap<String, Float>();
     /** Who drew battle destiny for the ability of their side. */
     private Set<String> _drewForAbility = new HashSet<String>();
+    /** Who drew "if unable to otherwise" in place of all other battle destiny of their side. */
+    private Set<String> _drewInstead = new HashSet<String>();
     private Map<String, Integer> _battleDestinyDrawnBy = new HashMap<String, Integer>();
     private Map<String, Float> _attritionSatisfied = new HashMap<String, Float>();
     private Map<String, Boolean> _allAttritionSatisfied = new HashMap<String, Boolean>();
@@ -211,6 +213,7 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._takesNoBattleDamage.putAll(_takesNoBattleDamage);
         snapshot._baseBattleDamage.putAll(_baseBattleDamage);
         snapshot._drewForAbility.addAll(_drewForAbility);
+        snapshot._drewInstead.addAll(_drewInstead);
         snapshot._battleDestinyDrawnBy.putAll(_battleDestinyDrawnBy);
         snapshot._battleDamageSatisfied.putAll(_battleDamageSatisfied);
         snapshot._forceLostToBattleDamage.putAll(_forceLostToBattleDamage);
@@ -318,12 +321,12 @@ public class BattleState implements Snapshotable<BattleState> {
         return onSideOf(playerId, _darkCardsParticipantsWhenResultDetermined, _lightCardsParticipantsWhenResultDetermined);
     }
 
-    /** Who is asked for this player's side, one after the other. Whoever is leaving the game is not, unless nobody else is left. */
+    /** Who draws for this player's side, one after the other: whoever still has a card in the battle and is not leaving the game. */
     public List<String> getAskingOrder(String playerId) {
         if (isAlone(playerId))
             return Collections.singletonList(playerId);
         List<String> players = new ArrayList<String>(_sides.getAskingOrder(playerId));
-        players.removeIf(player -> !_game.getGameState().getSeatsInPlay().isIn(player));
+        players.removeIf(player -> !_game.getGameState().getSeatsInPlay().isIn(player) || getCardsParticipating(player).isEmpty());
         return players.isEmpty() ? _sides.getAskingOrder(playerId) : players;
     }
 
@@ -865,6 +868,15 @@ public class BattleState implements Snapshotable<BattleState> {
     /** Somebody of the side draws the one battle destiny that its ability gives. */
     public void drawsForAbility(String player) {
         _drewForAbility.add(side(player));
+    }
+
+    /** Somebody of the side draws "if unable to otherwise": the side draws nothing else. */
+    public void drawsInstead(String player) {
+        _drewInstead.add(side(player));
+    }
+
+    public boolean isDrawnInstead(String player) {
+        return _drewInstead.contains(side(player));
     }
 
     public boolean isDrawnForAbility(String player) {

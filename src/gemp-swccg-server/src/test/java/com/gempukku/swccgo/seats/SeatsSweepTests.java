@@ -284,7 +284,7 @@ public class SeatsSweepTests {
     private static String tryAction(SeatsTable table, PhysicalCard card, Set<String> done, List<String> results, boolean response) throws Exception {
         AwaitingDecision decision = table.feedback.getAwaitingDecision("p1");
         String[] cardIds = decision.getDecisionParameters().get("cardId"), texts = decision.getDecisionParameters().get("actionText");
-        for (int i = 0; cardIds != null && i < cardIds.length; i++) {
+        for (int i = 0; cardIds != null && texts != null && i < cardIds.length; i++) {
             if (!cardIds[i].equals(String.valueOf(card.getCardId())) || done.contains(texts[i]))
                 continue;
             String action = texts[i];

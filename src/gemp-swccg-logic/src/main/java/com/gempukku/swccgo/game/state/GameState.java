@@ -862,7 +862,7 @@ public class GameState implements Snapshotable<GameState> {
 
     private void tellSeats(GameStateListener listener) {
         if (_seatsInPlay != null)
-            listener.setSeats(_seatsInPlay.getPlan());
+            listener.setSeats(_seatsInPlay.getPlan(), _seatsInPlay.getTableRules());
         else
             listener.setPlayerOrder(getSeatedPlayers());
     }

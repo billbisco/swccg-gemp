@@ -35,6 +35,7 @@ public abstract class AbstractAction implements Action {
     private String _performingPlayer;
     private String _chosenOpponent;
     private String _opponentMeant;
+    private boolean _aboutSideOfBattle;
     private String _opponentChooser;
     // Only between offering the action and the player picking it, so not part of a revert snapshot; a saved game can stop
     // there, so it is written into saves (not transient)
@@ -85,6 +86,7 @@ public abstract class AbstractAction implements Action {
         snapshot._performingPlayer = _performingPlayer;
         snapshot._chosenOpponent = _chosenOpponent;
         snapshot._opponentMeant = _opponentMeant;
+        snapshot._aboutSideOfBattle = _aboutSideOfBattle;
         snapshot._opponentChooser = _opponentChooser;
         snapshot._virtualCardAction = _virtualCardAction;
         snapshot._allowAbort = _allowAbort;
@@ -220,6 +222,18 @@ public abstract class AbstractAction implements Action {
      */
     public final void setOpponentMeant(String opponent) {
         _opponentMeant = opponent;
+    }
+
+    /**
+     * For a card whose action changes a value of the battle (total power, battle destiny, attrition, battle damage): that
+     * belongs to the whole other side, so it is the same whoever of it is "opponent" and nobody has to be chosen.
+     */
+    public final void setAboutSideOfBattle() {
+        _aboutSideOfBattle = true;
+    }
+
+    public final boolean isAboutSideOfBattle() {
+        return _aboutSideOfBattle;
     }
 
     /** The next step in which a player chooses, if nothing else comes before it. */

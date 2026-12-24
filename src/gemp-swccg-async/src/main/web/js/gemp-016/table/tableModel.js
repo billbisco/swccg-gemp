@@ -70,6 +70,8 @@ const TableModel = {
             question: TableModel.clock("#clock-1"),
             last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
+            boxed: TableModel.boxed(ui),
+            tableRules: ui.tableRules || [],
             choice: TableModel.playerChoice(ui),
             choiceText: TableModel.choiceText(ui),
             battleChoice: TableModel.battleChoice(ui),
@@ -77,6 +79,7 @@ const TableModel = {
             result: TableModel.result(ui),
             fight: null
         };
+        model.boxed = model.boxed && !model.choice && !model.battleChoice;
         model.waits = TableModel.waits(ui, model);
         players.forEach((p) => p.choosing = model.waits ? model.waits.find((w) => w.id === p.id) || null : null);
         const playerOf = (card) => model.players.find((p) => p.id === card.owner);
@@ -166,6 +169,9 @@ const TableModel = {
 
     /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
     asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
+
+    /** The original's small window (yes or no, a number, a list) is open. It stands where the question box is. */
+    boxed: (ui) => !!ui.smallDialog && ui.smallDialog.dialog("isOpen") === true,
 
     /**
      * The players to choose from while the original's dialog asks which player (which opponent to battle, to drain, ...),
@@ -366,9 +372,10 @@ const TableModel = {
             const sides = TableModel.seated(model.players).reverse().map((p) => side(p, {total: total(p), held: p.sabaccHand}));
             model.sabacc.forEach((card) => (sides.find((s) => s.player.id === card.owner) || sides[0]).cards.push(card));
             // Both players stay on the panel from the start; with more than two, those who have a hand
-            const playing = !stats ? sides : sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
+            const holding = sides.filter((s) => s.cards.length || Number(s.held) > 0 || (s.total !== "" && s.total !== "0"));
+            const playing = !stats ? sides : holding.length ? holding : sides.filter((s) => s.total !== "");
             model.sabacc = [];
-            return {kind: "Sabacc", index: null, revealed: revealed, sides: playing.length ? playing : sides};
+            return {kind: "Sabacc", index: null, revealed: revealed, sides: playing};
         }
 
         let kind, index, takesPart, values;
@@ -435,6 +442,7 @@ const TableModel = {
                     power: TableModel.number(own(player).battlePower), added: TableModel.count(own(player).addedBattleDestiny)
                 };
                 (groups.find((g) => g.player === player) || {cards: []}).cards.forEach((card) => (takesPart(card) ? party.cards : party.aside).push(card));
+                if (!party.cards.length && party.power === "") party.power = "0"; // all lost: no empty box
                 return party;
             });
             return {
@@ -444,6 +452,7 @@ const TableModel = {
                 total: TableModel.number(sent.power), draws: TableModel.count(sent.numBattleDestiny), toPower: TableModel.count(sent.numDestinyToPower), toAttrition: TableModel.count(sent.numDestinyToAttrition)
             };
         });
+        sides.forEach((side) => { if (!side.cards.length && side.total === "") side.total = "0"; });
         const has = (side, test) => side.parties.some((p) => test(p.player));
         // My side is the last; somebody who is in neither sees the attackers there
         const mine = sides.find((s) => has(s, (p) => p.mine)) || sides.find((s) => has(s, (p) => p.near)) || sides[0];

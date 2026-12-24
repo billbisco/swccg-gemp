@@ -2920,19 +2920,11 @@ var GempSwccgHallUI = Class.extend({
         trueOutOfPlay: {label: "Cards out of play"}
     },
 
-    /** What a player should know before the first big game (docs/multiplayer.md, docs/multiplayer-battles.md). */
-    HOW_BIG_GAMES_WORK: [
-        "Players take turns in seat order. A round is one turn for everybody.",
-        "You are out when you have no Life Force left or concede. The last player or team wins.",
-        "Everybody shares the locations. You control one if you have presence there and no opponent has.",
-        "Force drain: you choose which opponent loses the Force. A team can drain the same player only once a round from one location.",
-        "Battle: you choose whom to battle. A team defends together; your own teammates stay out of your attack.",
-        "Without teams, others at that location may join either side or stay out. The original attacker and defenders are asked first, players who joined after them.",
-        "A side adds up its power, and pays attrition and battle damage together. Whoever paid most so far chooses first and may pass; the last one has to pay.",
-        "When your card says \"opponent\", you pick one. A lasting effect counts for all your opponents.",
-        "Unique cards: each player may have their own, and a card out of play is out for its owner only.",
-        "These games are not recorded and do not count for statistics."
-    ],
+    /** What a player should know before the first big game: the text is in bigGames.js, shared with the game page. */
+    howBigGamesWork:function() {
+        return $("<details class='players-help'><summary>How big games work</summary></details>").append(
+            $("<ul></ul>").append($.map(BigGames.HOW, function (line) { return $("<li></li>").text(line)[0]; })));
+    },
 
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
@@ -2941,8 +2933,7 @@ var GempSwccgHallUI = Class.extend({
         if (rows.players == null)
             return;
         rows.players.row.find(".play-form-label").text("Players");
-        this.playersHelp = $("<details class='players-help'><summary>How big games work</summary></details>").append(
-            $("<ul></ul>").append($.map(this.HOW_BIG_GAMES_WORK, function (line) { return $("<li></li>").text(line)[0]; })));
+        this.playersHelp = this.howBigGamesWork();
         this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
         this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
         for (var id in this.BIG_GAME_OPTIONS)
@@ -5424,7 +5415,7 @@ var GempSwccgHallUI = Class.extend({
                     var lastField = $("<td></td>");
                     if (this.seatsPanel != null) {
                         if (tableSeats != null && status == "WAITING")
-                            this.seatsPanel.update(id, {table: tableSeats,
+                            this.seatsPanel.update(id, {table: tableSeats, options: tableOptions,
                                 mayJoin: table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true",
                                 formatName: formatName, formatCode: table.getAttribute("formatCode"), collectionCode: table.getAttribute("collectionCode")});
                         else

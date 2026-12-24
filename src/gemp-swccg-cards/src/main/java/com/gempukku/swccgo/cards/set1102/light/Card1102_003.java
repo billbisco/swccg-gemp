@@ -60,6 +60,7 @@ public class Card1102_003 extends AbstractDroid {
                 && GameConditions.isInBattleAt(game, self, Filters.site)
                 && GameConditions.isWith(game, self, Filters.R2D2)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, drawId);
+            action.setAboutSideOfBattle();
             action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw destiny to reduce opponent's total power");
             action.appendUsage(

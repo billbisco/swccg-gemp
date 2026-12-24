@@ -142,6 +142,88 @@ public class SeatsSaveTests extends SeatsHallGame {
         //the log had passes for people without a choice; otherwise this proves nothing about them
     }
 
+    private boolean hasSnapshot() {
+        try {
+            GameSave save = _database.load(_gameId);
+            return save != null && save.getSnapshot() != null;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** What a person is asked now in a battle with several players: battle (whom), join, pay or destiny; else null. */
+    private String battleQuestion() {
+        for (String name : _people.keySet()) {
+            var decision = _game.isFinished() ? null : _game.getAwaitingDecision(name);
+            if (decision != null && decision.getDecisionParameters().get("choose") != null)
+                return decision.getDecisionParameters().get("choose")[0];
+        }
+        return null;
+    }
+
+    /** Everything that is asked now, without the numbers of the questions. */
+    private static String questions(com.gempukku.swccgo.logic.timing.DefaultUserFeedback feedback) {
+        StringBuilder text = new StringBuilder();
+        for (String player : new java.util.TreeSet<>(feedback.getUsersPendingDecision())) {
+            var decision = feedback.getAwaitingDecision(player);
+            text.append(player).append(": ").append(decision.getText());
+            for (var parameter : new java.util.TreeMap<>(decision.getDecisionParameters()).entrySet())
+                text.append(' ').append(parameter.getKey()).append('=').append(java.util.Arrays.toString(parameter.getValue()));
+            text.append('\n');
+        }
+        return text.toString();
+    }
+
+    @Test
+    public void StoppedAtEveryQuestionOfABattleWithSeveralPlayers() throws Exception {
+        //test1: the server stops while somebody chooses whom to battle, whether to join, who pays, who draws destiny: the
+        // same question is there after a load from a snapshot with the answers since, and after a replay of the whole log
+        // (such a question can't be written into a snapshot itself; the last quiet point before it is used)
+        //test2: the game goes on to its end, however often it was stopped
+        java.util.Set<String> wanted = new java.util.TreeSet<>();
+        for (String question : List.of("battle", "join", "pay", "destiny"))
+            for (String how : List.of("snapshot", "log"))
+                wanted.add(question + " by " + how);
+        long first = _seed;
+        try {
+            for (_seed = first; _seed < first + 25 && !wanted.isEmpty(); _seed++) {
+                _people.clear();
+                openTheHall();
+                saveGames();
+                start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "Luke:light");
+                while (!_game.isFinished()) {
+                    String[] found = new String[1];
+                    if (!playUntil(() -> {
+                        String question = battleQuestion();
+                        found[0] = question == null ? null : wanted.contains(question + " by snapshot") && hasSnapshot() ? question + " by snapshot"
+                                : wanted.contains(question + " by log") ? question + " by log" : null;
+                        return found[0] != null;
+                    }))
+                        break;
+                    wanted.remove(found[0]);
+                    var root = _game.getSaveRoot();
+                    String asked = questions(root.feedback()), position = position(_game);
+                    _database.snapshots = found[0].endsWith("snapshot");
+                    stopServer();
+                    GameSave saved = _database.load(_gameId);
+                    assertEquals(found[0], _database.snapshots, saved.getSnapshot() != null);
+                    newServer();
+                    assertNotNull(found[0] + ", seed " + _seed, _game);
+                    assertEquals(found[0], position, position(_game));
+                    assertEquals(found[0], asked, questions(_game.getSaveRoot().feedback())); //test1
+                    everyoneIsBack();
+                    _database.snapshots = true; // from the next turn on
+                    System.out.println("[seat saves] stopped at " + found[0] + ", seed " + _seed + ", turn " + turns() + ": " + asked.trim().replaceAll("\\s+", " "));
+                }
+                playToTheEnd("ffa4 stopped in battles"); //test2
+                _database.ids().forEach(_database::delete);
+            }
+        } finally {
+            _seed = first;
+        }
+        assertTrue("never asked: " + wanted, wanted.isEmpty());
+    }
+
     @Test
     public void ThreeTeamsAndTheirForceDrainOption() throws Exception {
         //test1: 2 against 2 against 2, stopped twice: the teams and the option on Force drains come back both ways

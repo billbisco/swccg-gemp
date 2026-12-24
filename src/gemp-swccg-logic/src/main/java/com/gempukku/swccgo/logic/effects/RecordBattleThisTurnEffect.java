@@ -7,9 +7,12 @@ import com.gempukku.swccgo.game.state.BattleThisTurnRecord;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,10 +44,15 @@ public class RecordBattleThisTurnEffect extends AbstractSuccessfulEffect {
         }
 
         Map<String, Float> battleDamageByPlayer = new HashMap<String, Float>();
-        String dark = game.getDarkPlayer();
-        String light = game.getLightPlayer();
-        battleDamageByPlayer.put(dark, battleState.getBaseBattleDamage(dark));
-        battleDamageByPlayer.put(light, battleState.getBaseBattleDamage(light));
+        List<String> players = battleState.getSides() != null ? battleState.getSides().getPlayers() : Arrays.asList(game.getDarkPlayer(), game.getLightPlayer());
+        List<String> winners = new ArrayList<String>(), losers = new ArrayList<String>();
+        for (String player : players) {
+            battleDamageByPlayer.put(player, battleState.getBaseBattleDamage(player));
+            if (battleState.isWinner(player))
+                winners.add(player);
+            if (battleState.isLoser(player))
+                losers.add(player);
+        }
 
         Set<Integer> participantIds = new HashSet<Integer>();
         Collection<PhysicalCard> whenDetermined = battleState.getAllCardsParticipatingWhenResultDetermined();
@@ -59,18 +67,17 @@ public class RecordBattleThisTurnEffect extends AbstractSuccessfulEffect {
             }
         }
 
-        String winner = battleState.isWinner(dark) ? dark : (battleState.isWinner(light) ? light : null);
-        String loser = battleState.isLoser(dark) ? dark : (battleState.isLoser(light) ? light : null);
         BattleThisTurnRecord record = new BattleThisTurnRecord(
                 location.getCardId(),
-                winner,
-                loser,
+                winners,
+                losers,
                 battleDamageByPlayer,
                 participantIds);
         game.getModifiersQuerying().recordBattleThisTurn(record);
 
         // A lost battle's base battle damage is the power difference. 0 on the
         // loser (except takes-no-battle-damage) means the record is wrong.
+        String loser = losers.isEmpty() ? null : losers.get(0);
         if (loser != null
                 && record.getBattleDamageFor(loser) == 0f
                 && !game.getModifiersQuerying().isTakesNoBattleDamage(game.getGameState(), loser)) {

@@ -125,6 +125,8 @@ class GameViews {
             this.observer.observe($("#main")[0], {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "src"], characterData: true});
             // Its dialogs stand outside #main; opening and closing one changes its style
             if (this.ui.smallDialog)
+                this.ui.smallDialog.closest(".ui-dialog").addClass("nt-box");
+            if (this.ui.smallDialog)
                 this.observer.observe(this.ui.smallDialog.closest(".ui-dialog")[0], {attributes: true, attributeFilter: ["style"]});
             this.changed();
         } else {
@@ -180,7 +182,7 @@ class GameViews {
             if (alertBox && !alertBox.hasClass("nt-question")) alertBox.addClass("nt-question");
             const model = TableModel.read(this.ui);
             if (this.ui.smallDialog)
-                this.ui.smallDialog.closest(".ui-dialog").toggleClass("nt-choice", model.choice != null || model.battleChoice != null);
+                this.ui.smallDialog.closest(".ui-dialog").addClass("nt-box").toggleClass("nt-choice", model.choice != null || model.battleChoice != null);
             this.waitABit(model);
             this.view.draw(model);
         } catch (e) {

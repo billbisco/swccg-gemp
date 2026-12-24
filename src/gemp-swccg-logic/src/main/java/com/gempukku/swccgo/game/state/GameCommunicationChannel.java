@@ -42,7 +42,12 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
 
     @Override
     public void setSeats(SeatPlan seatPlan) {
-        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan));
+        setSeats(seatPlan, null);
+    }
+
+    @Override
+    public void setSeats(SeatPlan seatPlan, Map<String, String> tableRules) {
+        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan).tableRules(tableRules));
     }
 
     @Override

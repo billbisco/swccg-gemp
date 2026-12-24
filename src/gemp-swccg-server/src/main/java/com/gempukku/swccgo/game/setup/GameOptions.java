@@ -84,8 +84,8 @@ public final class GameOptions {
                 .scopes(Scope.CASUAL, Scope.BOT)
                 .availableWhen(f -> Multiplayer.enabled())
                 .defaultValue(f -> "mostPaid")
-                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
-                .choice("lastPayer", "Whoever paid last", "Players: who paid last chooses first")
+                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most for a battle chooses first")
+                .choice("lastPayer", "Whoever paid last", "Players: who paid last for a battle chooses first")
                 .choice("fixed", "Always the same order", "Players: battles paid in a fixed order")
                 .build());
         register(GameOption.builder(TRUE_OUT_OF_PLAY, Kind.MODE, Type.CHOICE, "Players: cards out of play")

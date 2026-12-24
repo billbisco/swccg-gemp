@@ -78,6 +78,9 @@ public class EventSerializer {
             eventElem.setAttribute("teams", String.join(",", teams));
             eventElem.setAttribute("sides", String.join(",", sides));
         }
+        if (gameEvent.getTableRules() != null)
+            eventElem.setAttribute("tableRules", gameEvent.getTableRules().entrySet().stream()
+                    .map(rule -> rule.getKey() + ":" + rule.getValue()).collect(java.util.stream.Collectors.joining(",")));
         if (gameEvent.getPhase() != null)
             eventElem.setAttribute("phase", gameEvent.getPhase());
         if (gameEvent.getTargetCardId() != null)
