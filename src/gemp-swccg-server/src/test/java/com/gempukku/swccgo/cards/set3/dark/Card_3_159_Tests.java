@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -27,12 +28,16 @@ public class Card_3_159_Tests {
                 {{
                     put("ywing","1_147");
                     put("snowspeeder","3_069");
+                    put("eg4","3_008"); //opponent's power droid
+                    put("worrt","6_048"); //creature
                 }},
                 new HashMap<>()
                 {{
                     put("eweb", "3_159"); //E-web Blaster
                     put("eg6","1_175"); //power droid (power source for artillery)
                     put("barrier","1_249");
+                    put("gideon","212_002"); //Moff Gideon
+                    put("yavin_db","1_297"); //yavin 4: docking bay
                     put("cantina","1_290");
                     put("kessel","1_288");
                     put("db_94","1_291"); //tatooine: docking bay 94
@@ -531,4 +536,144 @@ public class Card_3_159_Tests {
 
     //see Medium Repeating Blaster Cannon for other movement tests
 
+    private boolean canFire(VirtualTableScenario scn, PhysicalCardImpl site) {
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassBattleStartResponses();
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        return scn.DSCardActionAvailable(scn.GetDSCard("eweb"), "Fire");
+    }
+
+    @Test
+    public void EwebCannotBeFiredWithLessThanTwoForce() {
+        var scn = GetScenario();
+        var cantina = scn.GetDSCard("cantina");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSCard("eg6"), scn.GetDSFiller(1), scn.GetLSFiller(1));
+        scn.AttachCardsTo(cantina, scn.GetDSCard("eweb"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DrainDSForcePileTo(2); //1 to battle, 1 left
+
+        assertFalse(canFire(scn, cantina));
+    }
+
+    @Test
+    public void EwebCannotBeFiredWithoutYourOwnPowerSource() {
+        var scn = GetScenario();
+        var cantina = scn.GetDSCard("cantina");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetLSCard("eg4"), scn.GetDSFiller(1), scn.GetLSFiller(1));
+        scn.AttachCardsTo(cantina, scn.GetDSCard("eweb"));
+
+        assertFalse(canFire(scn, cantina));
+    }
+
+    @Test
+    public void EwebCannotTargetAdjacentSite() {
+        var scn = GetScenario();
+        var cantina = scn.GetDSCard("cantina");
+        var here = scn.GetLSFiller(1);
+        var nextDoor = scn.GetLSFiller(2);
+        var stormtrooper = scn.GetDSFiller(1);
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSCard("eg6"), stormtrooper, here);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), nextDoor);
+        scn.AttachCardsTo(cantina, scn.GetDSCard("eweb"));
+
+        assertTrue(canFire(scn, cantina));
+        scn.DSUseCardAction(scn.GetDSCard("eweb"), "Fire");
+        scn.DSChooseCard(stormtrooper);
+        assertTrue(scn.DSHasCardChoiceAvailable(here));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(nextDoor));
+    }
+
+    @Test
+    public void EwebHitsACreature() {
+        var scn = GetScenario();
+        var cantina = scn.GetDSCard("cantina");
+        var worrt = scn.GetLSCard("worrt"); //defense value 4
+        var stormtrooper = scn.GetDSFiller(1);
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSCard("eg6"), stormtrooper, worrt);
+        scn.AttachCardsTo(cantina, scn.GetDSCard("eweb"));
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSUseCardAction(cantina, "Initiate attack on creature");
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(4);
+        scn.DSUseCardAction(scn.GetDSCard("eweb"), "Fire");
+        scn.DSChooseCard(stormtrooper);
+        scn.DSChooseCard(worrt);
+        scn.PassAllResponses();
+
+        assertEquals(4, scn.GetDefense(worrt));
+        assertTrue(worrt.isHit());
+    }
+
+    @Test
+    public void EwebMayUseDockingBayTransitByItself() {
+        var scn = GetScenario();
+        var eweb = scn.GetDSCard("eweb");
+        var db_94 = scn.GetDSCard("db_94");
+        var yavin_db = scn.GetDSCard("yavin_db");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(db_94);
+        scn.MoveLocationToTable(yavin_db);
+        scn.AttachCardsTo(db_94, eweb);
+
+        scn.SkipToPhase(Phase.MOVE);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(db_94, "transit");
+        scn.DSChooseCard(yavin_db);
+        scn.DSChooseCard(eweb);
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsAttachedTo(yavin_db, eweb));
+        assertEquals(force - 1, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void EwebMayBeDeployedFromReserveDeckByMoffGideon() {
+        var scn = GetScenario();
+        var eweb = scn.GetDSCard("eweb");
+        var gideon = scn.GetDSCard("gideon");
+        var trooper = scn.GetLSFiller(1);
+        var neighbor = scn.GetLSFiller(2);
+        var cantina = scn.GetDSCard("cantina");
+        var marketplace = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(marketplace, trooper);
+        scn.MoveCardsToLocation(cantina, neighbor);
+        scn.MoveCardsToHand(gideon);
+        scn.EnsureDSForcePile(10);
+
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(gideon);
+        scn.DSChooseCard(marketplace);
+        for (int i = 0; i < 20 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(gideon)); ++i) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(1, scn.GetPower(neighbor)); //the E-web blaster is not here yet
+        scn.MoveCardsToTopOfDSReserveDeck(eweb);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(gideon);
+        scn.DSChooseCard(eweb);
+        scn.PassAllResponses();
+
+        assertTrue(scn.IsAttachedTo(marketplace, eweb));
+        assertEquals(force - 1, scn.GetDSForcePileCount()); //3 - 2
+        assertEquals(0, scn.GetPower(neighbor));
+        assertEquals(0, scn.GetPower(trooper));
+    }
 }
