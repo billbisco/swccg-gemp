@@ -31,7 +31,24 @@ public final class LookChecks {
             combinedAttack(),
             targetingComputer(),
             buryingMines(),
-            captiveFury());
+            captiveFury(),
+            frozenAssetsBattleDamage(),
+            restrictedAccessBetweenSites(),
+            heartOfTheChasmWithACardBetween(),
+            cyborgConstructExamine(),
+            tightSqueeze(),
+            attackRun(),
+            setYourCourse(),
+            landingClaw(),
+            doubleAgent(),
+            slipSlidingAway(),
+            securityTower(),
+            carboniteCaptive(),
+            convertedSite(),
+            elisHelrot(),
+            undercoverSpy(),
+            speederBikeFollows(),
+            jediArchives());
 
     private LookChecks() {
     }
@@ -415,5 +432,431 @@ public final class LookChecks {
                         "After: a battle starts. Chewbacca is a separate card next to Boba Fett, no longer attached to him.",
                         "Chewbacca is still drawn on the opponent's side of the site. That is how it was made; say so if you find it confusing.",
                         "Chewbacca's power is counted for you.");
+    }
+
+    private static LookCheck frozenAssetsBattleDamage() {
+        return LookCheck.of("frozen-assets-battle-damage", "Frozen Assets: paying battle damage", "5_23")
+                .why("Frozen Force may be lost, and then you click Frozen Assets itself, because the cards under it cannot be seen. "
+                        + "If it does not light up, the player is stuck.")
+                .playedBy(DARK)
+                .light("frozenAssets", "5_23").light("luke", "1_19").light("han", "1_11")
+                .dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.at(table.lightStart(), "luke", "han", "trooper");
+                    table.hand("frozenAssets");
+                    table.force(LIGHT, 6);
+                    table.force(DARK, 5);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Pass until you have lost the battle (your opponent plays Frozen Assets on your Force Pile and starts a battle by themselves).",
+                        use(LIGHT, "frozenAssets", "on top of opponent's Force Pile"),
+                        passUntil(LIGHT, LIGHT, Phase.BATTLE),
+                        use(LIGHT, "light-start", "Initiate battle"))
+                .step("Click Frozen Assets, on your Force Pile, to pay 1 battle damage. Click it once more.",
+                        pick(DARK, "", "frozenAssets"),
+                        pick(DARK, "", "frozenAssets"))
+                .shouldSee("After step 1: Frozen Assets lies face up on your Force Pile with 5 under it, and it lights up with the other cards you may lose.",
+                        "After step 2: each click took 1 card from under Frozen Assets. 3 are left under it, and 2 more cards are in your Lost Pile.",
+                        "Frozen Assets itself is still on the pile.");
+    }
+
+    private static LookCheck restrictedAccessBetweenSites() {
+        return LookCheck.of("restricted-access-between", "Restricted Access: between two sites", "5_122")
+                .why("It has a place of its own in the row of sites. A new site beside it must not push it to the wrong side.")
+                .playedBy(DARK)
+                .light("luke", "1_19").light("trooper", "1_28")
+                .dark("restrictedAccess", "5_122").dark("corridor", "1_284").dark("warRoom", "1_287").dark("conference", "2_144")
+                .arrange(table -> {
+                    table.locations("corridor", "warRoom");
+                    table.at("corridor", "luke", "trooper");
+                    table.hand("restrictedAccess", "conference");
+                    table.force(DARK, 6);
+                    table.force(LIGHT, 6);
+                    table.skipTo(DARK, Phase.DEPLOY);
+                })
+                .step("Click Restricted Access in your hand, choose to deploy it between two sites, then choose the Detention Block Corridor and the War Room.",
+                        use(DARK, "restrictedAccess", "between"),
+                        pick(DARK, "Choose", "corridor"),
+                        pick(DARK, "Choose", "warRoom"))
+                .step("Deploy the Conference Room to the left of the War Room.",
+                        use(DARK, "conference", "Deploy"),
+                        pick(DARK, "", "warRoom"),
+                        choose(DARK, "", "Right"))
+                .step("Pass until your opponent has moved in their move phase (Luke moves by himself).",
+                        passUntil(DARK, LIGHT, Phase.MOVE),
+                        use(LIGHT, "luke", "Move"),
+                        pick(LIGHT, "Choose", "conference"),
+                        passUntil(DARK, LIGHT, Phase.DRAW))
+                .shouldSee("After step 1: Restricted Access stands alone between the two sites, with nobody on it, and you can read it.",
+                        "After step 2: from left to right: Detention Block Corridor, Restricted Access, Conference Room, War Room.",
+                        "After step 3: Luke is at the Conference Room and your opponent used 2 Force. The Rebel trooper is still at the Detention Block Corridor.");
+    }
+
+    private static LookCheck heartOfTheChasmWithACardBetween() {
+        return LookCheck.of("heart-of-the-chasm-between", "Heart Of The Chasm with a card between two sites", "5_143", "5_15")
+                .why("The sites change places while Access Denied stands between two of them.")
+                .playedBy(DARK)
+                .light("lando", "5_5").light("accessDenied", "5_15")
+                .dark("heart", "5_143").dark("chamber", "5_166").dark("dining", "5_168").dark("corridor", "5_171")
+                .dark("vader", "1_168")
+                .arrange(table -> {
+                    table.locations("chamber", "dining", "corridor");
+                    table.at("chamber", "vader");
+                    table.at("corridor", "lando");
+                    table.hand("heart", "accessDenied");
+                    table.force(DARK, 6);
+                    table.force(LIGHT, 6);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Pass until your next deploy phase (your opponent deploys Access Denied between the Carbonite Chamber and the Dining Room by themselves).",
+                        use(LIGHT, "accessDenied", "between"),
+                        pick(LIGHT, "Choose", "chamber"),
+                        pick(LIGHT, "Choose", "dining"),
+                        passUntil(DARK, DARK, Phase.DEPLOY))
+                .step("Click Heart Of The Chasm in your hand, choose \"Rearrange interior Cloud City sites\", then choose the order Lower Corridor, Dining Room, Carbonite Chamber, Chasm Walkway.",
+                        use(DARK, "heart", "Rearrange interior Cloud City sites"),
+                        pick(DARK, "Choose sites in order", "corridor"),
+                        pick(DARK, "Choose next site", "dining"),
+                        pick(DARK, "Choose next site", "chamber"))
+                .shouldSee("After step 1: Access Denied stands between the Carbonite Chamber and the Dining Room.",
+                        "After step 2: the sites stand in the order you chose, Vader is still at the Carbonite Chamber and Lando at the Lower Corridor.",
+                        "Access Denied is still on the table, between two sites, and is not on top of a site or shown twice.");
+    }
+
+    private static LookCheck cyborgConstructExamine() {
+        return LookCheck.of("cyborg-construct-examine", "Cyborg Construct: Examine the stored cards", "5_13")
+                .why("You may look at your own stored cards at any time. Your opponent may see only card backs.")
+                .playedBy(LIGHT)
+                .light("construct", "5_13").light("lobot", "5_6").light("luke", "1_19").light("han", "1_11").light("leia", "1_17")
+                .arrange(table -> {
+                    table.at(table.lightStart(), "lobot");
+                    table.attach("lobot", "construct");
+                    table.stackFaceDown("construct", "luke", "leia");
+                    table.hand("han");
+                    table.force(LIGHT, 8);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Click Cyborg Construct (on Lobot), choose \"'Store' a card from hand\" and choose Han. Then right-click a face-down card there and choose \"Examine\".",
+                        use(LIGHT, "construct", "'Store' a card from hand"))
+                .shouldSee("Three cards lie face down with Cyborg Construct on Lobot.",
+                        "Pointing at one of them, or right-click and \"Examine\", shows you its picture and its card information.",
+                        "On the other side of the table (\"Sit on the other side\") you see three card backs, and right-click shows nothing about them.");
+    }
+
+    private static LookCheck tightSqueeze() {
+        return LookCheck.of("tight-squeeze", "Tight Squeeze during an Attack Run", "4_65", "2_42")
+                .why("Starfighters fly down from the Death Star system into the Trench, and two of them are lost there.")
+                .playedBy(LIGHT)
+                .light("squeeze", "4_65").light("red2", "2_70").light("biggs", "1_3").light("torpedoes", "1_158")
+                .light("deathStar", "7_117").light("trench", "2_62").light("attackRun", "2_42")
+                .dark("tie1", "1_304").dark("tie2", "1_304").dark("tie3", "1_304")
+                .arrange(table -> {
+                    table.locations("deathStar", "trench");
+                    table.attach("trench", "attackRun");
+                    table.at("deathStar", "red2", "tie1", "tie2", "tie3");
+                    table.pilot("red2", "biggs");
+                    table.attach("red2", "torpedoes");
+                    table.hand("squeeze");
+                    table.force(LIGHT, 6);
+                    table.skipTo(LIGHT, Phase.MOVE);
+                })
+                .step("Click Attack Run and choose \"Attempt to 'blow away' Death Star\" (your opponent follows with three TIEs by themselves).",
+                        use(LIGHT, "attackRun", "Attempt to 'blow away'"),
+                        pick(DARK, "", "tie1"),
+                        pick(DARK, "", "tie2"),
+                        pick(DARK, "", "tie3"))
+                .step("Click Tight Squeeze in your hand.",
+                        use(LIGHT, "squeeze", "Force opponent to forfeit two"))
+                .step("Pass until the Attack Run is over (your opponent chooses two TIEs to forfeit by themselves).",
+                        pick(DARK, "to forfeit", "tie1", "tie2"),
+                        passUntil(LIGHT, LIGHT, Phase.MOVE))
+                .shouldSee("After step 1: Red 2 and the three TIEs are at the Trench, on their own sides. Nothing of them is left at the Death Star system.",
+                        "After step 3: two TIEs are in your opponent's Lost Pile. Red 2 and the last TIE are back at the Death Star system.",
+                        "Biggs and the Proton Torpedoes are still on Red 2.");
+    }
+
+    private static LookCheck attackRun() {
+        return LookCheck.of("attack-run", "Attack Run: the Death Star is blown away", "2_42", "7_117")
+                .why("A system disappears with all its sites, the characters on them and a card between two of them.")
+                .playedBy(LIGHT)
+                .light("red2", "2_70").light("biggs", "1_3").light("torpedoes", "1_158")
+                .light("deathStar", "7_117").light("trench", "2_62").light("attackRun", "2_42").light("accessDenied", "5_15")
+                .light("firstDraw", "5_12").light("secondDraw", "4_71")
+                .dark("corridor", "1_284").dark("warRoom", "1_287").dark("tarkin", "1_179")
+                .arrange(table -> {
+                    table.locations("deathStar", "trench", "corridor", "warRoom");
+                    table.attach("trench", "attackRun");
+                    table.at("deathStar", "red2");
+                    table.pilot("red2", "biggs");
+                    table.attach("red2", "torpedoes");
+                    table.at("warRoom", "tarkin");
+                    table.hand("accessDenied");
+                    table.force(LIGHT, 8);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                    table.onTopOf(Zone.RESERVE_DECK, "firstDraw", "secondDraw");
+                })
+                .step("Deploy Access Denied between the Detention Block Corridor and the War Room.",
+                        use(LIGHT, "accessDenied", "between"),
+                        pick(LIGHT, "Choose", "corridor"),
+                        pick(LIGHT, "Choose", "warRoom"))
+                .step("Go to your move phase, click Attack Run and choose \"Attempt to 'blow away' Death Star\". Pass until it is over.",
+                        passUntil(LIGHT, LIGHT, Phase.MOVE),
+                        use(LIGHT, "attackRun", "Attempt to 'blow away'"))
+                .shouldSee("Before: the Death Star system, its Trench and two more Death Star sites stand on the table, with Tarkin at the War Room.",
+                        "After step 2: the Death Star system shows that it is blown away.",
+                        "Its sites, Tarkin and Access Denied are gone, no gap is left in the row, and the other locations have not changed.");
+    }
+
+    private static LookCheck setYourCourse() {
+        return LookCheck.of("set-your-course", "Set Your Course For Alderaan: Alderaan is blown away", "111_6", "2_130")
+                .why("A system is blown away and turned over, and the Objective flips at the same moment.")
+                .playedBy(DARK)
+                .light("alderaan", "1_121")
+                .dark("ignition", "2_130").dark("deathStar", "2_143").dark("laser", "2_161")
+                .dark("corridor", "1_284").dark("bay", "1_285").dark("objective", "111_6").dark("draw", "5_128")
+                .arrange(table -> {
+                    table.locations("deathStar", "alderaan", "corridor", "bay");
+                    table.sideOfTable("objective");
+                    table.attach("deathStar", "laser");
+                    table.orbit("deathStar", "Alderaan");
+                    table.hand("ignition");
+                    table.force(DARK, 8);
+                    table.skipTo(DARK, Phase.CONTROL);
+                    table.onTopOf(Zone.RESERVE_DECK, "draw");
+                })
+                .step("Click Commence Primary Ignition in your hand.",
+                        use(DARK, "ignition", ""))
+                .shouldSee("Before: the Death Star orbits Alderaan, with the Superlaser on it, and Set Your Course For Alderaan is on your side of the table.",
+                        "After: Alderaan shows that it is blown away.",
+                        "The Objective has turned over: it now shows The Ultimate Power In The Universe.",
+                        "The Death Star, its Superlaser and its sites are still there.");
+    }
+
+    private static LookCheck landingClaw() {
+        return LookCheck.of("landing-claw", "Landing Claw", "4_11")
+                .why("Your starfighter hangs on an opponent's starship and travels with it.")
+                .playedBy(LIGHT)
+                .startingLocations("6_87", "1_282")
+                .light("claw", "4_11").light("xwing", "1_146").light("luke", "1_19").light("roche", "7_124")
+                .dark("destroyer", "1_302")
+                .arrange(table -> {
+                    table.locations("roche");
+                    table.at(table.darkStart(), "xwing", "destroyer");
+                    table.attach("xwing", "claw");
+                    table.pilot("xwing", "luke");
+                    table.force(DARK, 4);
+                    table.force(LIGHT, 4);
+                    table.skipTo(LIGHT, Phase.CONTROL);
+                })
+                .step("Click Landing Claw (on the X-wing), choose to attach, then choose the Star Destroyer.",
+                        use(LIGHT, "claw", "Attach"),
+                        pick(LIGHT, "", "destroyer"))
+                .step("Pass until your opponent has moved in their move phase (the Star Destroyer moves by itself).",
+                        passUntil(LIGHT, DARK, Phase.MOVE),
+                        use(DARK, "destroyer", "Move"),
+                        pick(DARK, "", "roche"),
+                        passUntil(LIGHT, DARK, Phase.DRAW))
+                .step("Click Landing Claw and choose to detach.",
+                        use(LIGHT, "claw", "Detach"))
+                .shouldSee("After step 1: the X-wing, with Luke and the claw on it, hangs on the Star Destroyer.",
+                        "After step 2: both are at the Roche system.",
+                        "After step 3: the X-wing is a card of its own again, on your side of Roche, with Luke and the claw still on it.");
+    }
+
+    private static LookCheck doubleAgent() {
+        return LookCheck.of("double-agent", "Double Agent: the Tonnika Sisters change sides", "2_48", "1_195")
+                .why("A character crosses over to the other player at the same site.")
+                .playedBy(LIGHT)
+                .light("agent", "2_48").light("luke", "1_19")
+                .dark("sisters", "1_195").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.at(table.darkStart(), "sisters", "trooper", "luke");
+                    table.hand("agent");
+                    table.force(LIGHT, 4);
+                    table.skipTo(LIGHT, Phase.CONTROL);
+                })
+                .step("Click Double Agent in your hand, choose to convert the Tonnika Sisters, then choose them.",
+                        use(LIGHT, "agent", "Convert Tonnika Sisters"),
+                        pick(LIGHT, "", "sisters"))
+                .shouldSee("Before: the Tonnika Sisters stand with the stormtrooper on your opponent's side of the Marketplace.",
+                        "After: they stand with Luke on your side, turned to face you like your other cards.",
+                        "The power numbers at the site changed with them.");
+    }
+
+    private static LookCheck slipSlidingAway() {
+        return LookCheck.of("slip-sliding-away", "Slip Sliding Away and two Weather Vanes", "5_154", "5_30", "5_127")
+                .why("A character hangs on Weather Vane, off the table's locations, and is lost from there.")
+                .playedBy(DARK)
+                .light("vane", "5_30").light("luke", "1_19")
+                .dark("sliding", "5_154").dark("darkVane", "5_127").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.sideOfTable("vane", "darkVane");
+                    table.stack("vane", "luke");
+                    table.stack("darkVane", "trooper");
+                    table.hand("sliding");
+                    table.force(DARK, 5);
+                    table.skipTo(DARK, Phase.CONTROL);
+                })
+                .step("Click Slip Sliding Away in your hand, choose \"Make character ... lost\", then choose Luke.",
+                        use(DARK, "sliding", "Make character"),
+                        pick(DARK, "", "luke"))
+                .shouldSee("Before: Luke is on your opponent's Weather Vane and the stormtrooper on yours, both face up.",
+                        "Both Weather Vanes and both characters can be read, and it is clear who is on which.",
+                        "After: Luke is in your opponent's Lost Pile, both Weather Vanes are still on the table, and the stormtrooper is still on yours.");
+    }
+
+    private static LookCheck securityTower() {
+        return LookCheck.of("security-tower", "Security Tower: a captive goes to prison", "5_172")
+                .why("A captive leaves his escort and is kept by the site itself, on nobody's side.")
+                .playedBy(DARK)
+                .light("han", "1_11").light("leia", "1_17")
+                .dark("tower", "5_172").dark("boba", "5_91").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.locations("tower");
+                    table.at("tower", "boba", "trooper", "han", "leia");
+                    table.capture("han", "boba");
+                    table.imprison("leia", "tower");
+                    table.force(DARK, 5);
+                    table.skipTo(DARK, Phase.MOVE);
+                })
+                .step("Click Boba Fett and choose to deliver Han to the prison.",
+                        use(DARK, "boba", "eliver"))
+                .shouldSee("Before: Leia is imprisoned at the Security Tower and Han is held by Boba Fett.",
+                        "After: Han and Leia are both imprisoned at the Security Tower, and you can read both.",
+                        "Neither of them looks like a free character on either side of the site.");
+    }
+
+    private static LookCheck carboniteCaptive() {
+        return LookCheck.of("frozen-captive", "A frozen captive is left behind", "5_114")
+                .why("A frozen captive may lie at a site without an escort.")
+                .playedBy(DARK)
+                .light("han", "1_11")
+                .dark("boba", "5_91").dark("dining", "5_168")
+                .arrange(table -> {
+                    table.locations("dining");
+                    table.at("dining", "boba", "han");
+                    table.capture("han", "boba");
+                    table.freeze("han");
+                    table.force(DARK, 5);
+                    table.skipTo(DARK, Phase.MOVE);
+                })
+                .step("Click Boba Fett, choose to leave the frozen captive unattended.",
+                        use(DARK, "boba", "nattended"))
+                .step("Move Boba Fett to the Chasm Walkway.",
+                        use(DARK, "boba", "Move"),
+                        pick(DARK, "", "light-start"))
+                .shouldSee("Before: Han is on Boba Fett and shows that he is frozen.",
+                        "After step 1: Han is a card of its own at the Dining Room and still shows that he is frozen.",
+                        "After step 2: Boba Fett is at the Chasm Walkway and Han is still at the Dining Room.");
+    }
+
+    private static LookCheck convertedSite() {
+        return LookCheck.of("converted-site", "A site is converted", "1_128", "1_290")
+                .why("Your Cantina goes on top of your opponent's Cantina, with everybody standing there.")
+                .playedBy(LIGHT)
+                .light("cantina", "1_128").light("luke", "1_19")
+                .dark("darkCantina", "1_290").dark("vader", "1_168").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.locations("darkCantina");
+                    table.at("darkCantina", "vader", "trooper", "luke");
+                    table.hand("cantina");
+                    table.force(LIGHT, 5);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Deploy your Tatooine: Cantina from your hand.",
+                        use(LIGHT, "cantina", "Deploy"))
+                .shouldSee("Before: your opponent's Cantina is upside down for you, as every location of your opponent is.",
+                        "After: your Cantina is in the same place, the right way up for you, and only one Cantina can be seen.",
+                        "Luke, Darth Vader and the stormtrooper are still there, each on his own side.");
+    }
+
+    private static LookCheck elisHelrot() {
+        return LookCheck.of("elis-helrot", "Elis Helrot: a whole group moves at once", "1_243")
+                .why("Several characters, one with a weapon on him, leave one site and appear at another.")
+                .playedBy(DARK)
+                .light("luke", "1_19")
+                .dark("elis", "1_243").dark("vader", "1_168").dark("saber", "1_324").dark("tarkin", "1_179").dark("boba", "5_91").dark("draw", "1_194")
+                .arrange(table -> {
+                    table.at(table.darkStart(), "vader", "tarkin", "boba", "luke");
+                    table.attach("vader", "saber");
+                    table.hand("elis");
+                    table.force(DARK, 10);
+                    table.skipTo(DARK, Phase.CONTROL);
+                    table.onTopOf(Zone.RESERVE_DECK, "draw");
+                })
+                .step("Click Elis Helrot in your hand, choose the Marketplace, then the Chasm Walkway, then Darth Vader and Tarkin. A destiny is drawn; say yes to using that much Force.",
+                        use(DARK, "elis", "'Transport' characters"),
+                        pick(DARK, "from", "dark-start"),
+                        pick(DARK, " to", "light-start"),
+                        pick(DARK, "Choose characters", "vader", "tarkin"),
+                        choose(DARK, "Do you want to use", "Yes"))
+                .shouldSee("After: Darth Vader, still with his lightsaber, and Tarkin are at the Chasm Walkway.",
+                        "Boba Fett and Luke are still at the Marketplace, and nobody is shown at both sites.");
+    }
+
+    private static LookCheck undercoverSpy() {
+        return LookCheck.of("undercover-spy", "An undercover spy breaks cover", "7_48")
+                .why("Your spy stands on your opponent's side of the site until he breaks cover, then he crosses over.")
+                .playedBy(LIGHT)
+                .light("spy", "7_48").light("leia", "1_17")
+                .dark("corridor", "1_284").dark("vader", "1_168").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.locations("corridor");
+                    table.at("corridor", "vader", "trooper", "leia");
+                    table.hand("spy");
+                    table.force(LIGHT, 8);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Deploy TK-422 from your hand as an Undercover spy to the Detention Block Corridor.",
+                        use(LIGHT, "spy", "Deploy"),
+                        pick(LIGHT, "", "corridor"))
+                .step("Pass until your move phase. Click TK-422 and choose \"'Break cover'\".",
+                        passUntil(LIGHT, LIGHT, Phase.MOVE),
+                        use(LIGHT, "spy", "reak cover"))
+                .shouldSee("After step 1: TK-422 stands with Darth Vader and the stormtrooper on your opponent's side, and you can tell that he is undercover.",
+                        "The power numbers do not count him.",
+                        "After step 2: he stands beside Leia on your side and his power counts for you.");
+    }
+
+    private static LookCheck speederBikeFollows() {
+        return LookCheck.of("aratech-corporation", "Aratech Corporation: a speeder bike follows", "8_117")
+                .why("In the middle of your opponent's move your speeder bike, with its rider, moves after them.")
+                .playedBy(DARK)
+                .light("luke", "1_19")
+                .dark("aratech", "8_117").dark("carida", "8_156").dark("bike", "8_169").dark("scout", "8_92")
+                .dark("dense", "8_162").dark("dark", "8_161")
+                .arrange(table -> {
+                    table.locations("carida", "dense", "dark");
+                    table.attach("carida", "aratech");
+                    table.at("dense", "bike", "luke");
+                    table.pilot("bike", "scout");
+                    table.force(LIGHT, 4);
+                    table.skipTo(LIGHT, Phase.MOVE);
+                })
+                .step("Pass until your opponent has moved Luke. When you are asked, choose \"Have speeder bike follow\".",
+                        use(LIGHT, "luke", "Move"),
+                        pick(LIGHT, "", "dark"),
+                        use(DARK, "aratech", "follow"),
+                        pick(DARK, "", "bike"))
+                .shouldSee("After: Luke and the speeder bike are both at the next Endor site, on their own sides.",
+                        "The biker scout is still on the speeder bike, and nobody is left at the first site.");
+    }
+
+    private static LookCheck jediArchives() {
+        return LookCheck.of("jedi-archives", "Coruscant: Jedi Archives goes beside the Council Chamber", "1250_71")
+                .why("This site may stand only next to the Jedi Council Chamber.")
+                .playedBy(LIGHT)
+                .light("archives", "1250_71").light("council", "12_76").light("dock", "12_74").light("luke", "1_19")
+                .arrange(table -> {
+                    table.locations("council", "dock");
+                    table.at("council", "luke");
+                    table.hand("archives");
+                    table.force(LIGHT, 4);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Deploy Jedi Archives from your hand, on the left of the Jedi Council Chamber.",
+                        use(LIGHT, "archives", "Deploy"))
+                .shouldSee("After: Jedi Archives stands right beside the Jedi Council Chamber, and the other Coruscant site is not between them.",
+                        "Luke is still at the Jedi Council Chamber.");
     }
 }

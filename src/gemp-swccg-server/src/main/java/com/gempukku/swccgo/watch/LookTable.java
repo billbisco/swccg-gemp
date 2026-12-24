@@ -176,6 +176,22 @@ public final class LookTable {
         }
     }
 
+    /** Face-down cards that only their owner may look at, as under Cyborg Construct. */
+    public void stackFaceDown(String on, String... names) {
+        for (String name : names) {
+            offTable(card(name));
+            gameState().stackCard(card(name), card(on), true, false, false);
+        }
+    }
+
+    public void orbit(String system, String planet) {
+        card(system).setSystemOrbited(planet);
+    }
+
+    public void imprison(String captive, String prison) {
+        gameState().imprisonCharacter(_game, card(captive), card(prison));
+    }
+
     public void sideOfTable(String... names) {
         for (String name : names)
             put(card(name), Zone.SIDE_OF_TABLE);
