@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1230_043 extends AbstractUsedInterrupt {
     public Card1230_043() {
-        super(Side.DARK, 5, Title.None_Shall_Pass, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_043(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, Title.None_Shall_Pass, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Jabba's Gamorrean guards keep a watchful eye for unwelcome guests.");
         setGameText("If opponent just deployed a character (except Leia) to a Jabba's Palace site, use 1 Force to place that character on bottom of opponent's Force Pile (opponent may draw two cards from Reserve Deck).");
@@ -43,11 +48,11 @@ public class Card1230_043 extends AbstractUsedInterrupt {
     }
 
     @Override
-    protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
+    protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
         final String opponent = game.getOpponent(playerId);
         Filter justDeployed = Filters.and(Filters.opponents(self), Filters.character, Filters.not(Filters.Leia));
         if (TriggerConditions.justDeployedToLocation(game, effectResult, opponent, justDeployed, Filters.Jabbas_Palace_site)
-                && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
+                && GameConditions.canUseForce(game, playerId, 1)
                 && effectResult instanceof PlayCardResult) {
             final PhysicalCard deployed = ((PlayCardResult) effectResult).getPlayedCard();
             if (deployed != null) {
@@ -63,15 +68,18 @@ public class Card1230_043 extends AbstractUsedInterrupt {
                                         new PlaceCardInForcePileFromTableEffect(action, deployed, true));
                                 action.appendEffect(
                                         new PlayoutDecisionEffect(action, opponent,
-                                                new YesNoDecision("Do you want to draw two cards from Reserve Deck?") {
+                                                new YesNoDecision("Draw two cards from Reserve Deck?") {
                                                     @Override
                                                     protected void yes() {
                                                         action.appendEffect(
                                                                 new DrawCardsIntoHandFromReserveDeckEffect(action, opponent, 2));
                                                     }
-                                                }
-                                        )
-                                );
+
+                                                    @Override
+                                                    protected void no() {
+                                                        game.getGameState().sendMessage(opponent + " chooses not to draw cards from Reserve Deck");
+                                                    }
+                                                }));
                             }
                         }
                 );

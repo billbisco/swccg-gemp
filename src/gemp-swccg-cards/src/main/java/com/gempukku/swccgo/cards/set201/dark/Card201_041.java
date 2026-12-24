@@ -21,7 +21,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
+import com.gempukku.swccgo.logic.effects.MoveCardToFollowEffect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.MovedResult;
 
@@ -63,7 +63,7 @@ public class Card201_041 extends AbstractCapitalStarship {
                 && TriggerConditions.movedFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.starship), Filters.here(self))) {
             MovedResult movedResult = (MovedResult) effectResult;
             Filter toLocation = Filters.sameLocation(movedResult.getMovedTo());
-            if (Filters.movableAsRegularMove(playerId, false, 0, false, toLocation).accepts(game, self)) {
+            if (Filters.movableToFollow(playerId, false, toLocation).accepts(game, self)) {
                 PhysicalCard starshipMoved = movedResult.getMovedCards().iterator().next();
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -72,7 +72,7 @@ public class Card201_041 extends AbstractCapitalStarship {
                 action.appendUsage(new OncePerGameEffect(action));
                 // Perform result(s)
                 action.appendEffect(
-                        new MoveCardAsRegularMoveEffect(action, playerId, self, false, false, toLocation));
+                        new MoveCardToFollowEffect(action, playerId, self, false, toLocation));
                 return Collections.singletonList(action);
             }
         }

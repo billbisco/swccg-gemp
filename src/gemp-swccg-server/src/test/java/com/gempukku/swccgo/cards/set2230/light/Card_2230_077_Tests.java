@@ -9,9 +9,11 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.GameUtils;
+
 import org.junit.Test;
 
 import java.time.LocalDate;
@@ -19,7 +21,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /** Original Orrimaarko (V) (Virtual Block 3 sheet, Dec 2009), a version of 1230_77. */
@@ -99,5 +105,112 @@ public class Card_2230_077_Tests extends Card_1230_077_Tests {
                         !otherOut, scn.LSDeployAvailable(inHand));
             }
         }
+    }
+
+    protected VirtualTableScenario GetPlayScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("orri", "2230_77");
+                    put("rifle", "1_153");
+                    put("rifle2", "1109_1");
+                    put("planning", "15_91");
+                    put("sense", "1_109");
+                    put("luke", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("blaster", "1_317");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario Searching() {
+        var scn = GetPlayScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("orri"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("sense"), scn.GetLSCard("luke"), scn.GetLSCard("rifle"), scn.GetLSCard("rifle2"), scn.GetLSCard("planning"));
+        scn.LSUseCardAction(scn.GetLSCard("orri"), "Take rifle and/or Interrupt");
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void OrrimaarkoTakesRifleAndInterruptWithScoutOncePerGame() {
+        var scn = Searching();
+        assertEquals(3, scn.LSGetSelectableCount());
+        scn.LSChooseCards(scn.GetLSCard("rifle"), scn.GetLSCard("planning"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("rifle"), scn.GetLSCard("planning"));
+        scn.SkipToDSTurn();
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("orri")));
+    }
+
+    @Test
+    public void OrrimaarkoMayTakeOnlyTheRifle() {
+        var scn = Searching();
+        scn.LSChooseCards(scn.GetLSCard("rifle"));
+        // Confirming the same selection finishes the choice
+        scn.LSChooseCards(scn.GetLSCard("rifle"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("rifle"));
+        assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("planning"), scn.GetLSCard("rifle2"));
+    }
+
+    private void FireAtOrrimaarko(boolean exterior, boolean alone, boolean hit) {
+        var scn = GetPlayScenario();
+        scn.StartGame();
+        var site = exterior ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation();
+        var orri = scn.GetLSCard("orri");
+        scn.MoveCardsToLocation(site, orri, scn.GetDSCard("trooper"));
+        if (!alone)
+            scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("blaster"));
+        scn.DSActivateForceCheat(3);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(5);
+        scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
+        scn.DSChooseCard(orri);
+        scn.PassAllResponses();
+        assertEquals(hit, orri.isHit());
+    }
+
+    @Test
+    public void OrrimaarkoAloneAtExteriorSiteMakesOpponentsWeaponDestinyMinusTwo() {
+        FireAtOrrimaarko(true, true, false);
+    }
+
+    @Test
+    public void OrrimaarkoDoesNotReduceWeaponDestinyAtInteriorSite() {
+        FireAtOrrimaarko(false, true, true);
+    }
+
+    @Test
+    public void OrrimaarkoDoesNotReduceWeaponDestinyWhenNotAlone() {
+        FireAtOrrimaarko(true, false, true);
+    }
+
+    @Test
+    public void OrrimaarkoIsImmuneToAttritionLessThanFour() {
+        var scn = GetPlayScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("orri"));
+        assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("orri")), scn.epsilon);
+    }
+
+    @Test
+    public void OrrimaarkoMayNotTakeTwoRifles() {
+        var scn = Searching();
+        assertThrows(RuntimeException.class, () -> scn.LSChooseCards(scn.GetLSCard("rifle"), scn.GetLSCard("rifle2")));
+        assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("rifle2"));
     }
 }

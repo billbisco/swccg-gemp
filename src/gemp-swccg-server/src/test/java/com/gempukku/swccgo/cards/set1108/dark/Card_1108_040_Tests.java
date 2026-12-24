@@ -4,12 +4,10 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -96,7 +94,6 @@ public class Card_1108_040_Tests {
         }
         return scn.GetLSLostPileCount() - lost;
     }
-
 
     @Test
     public void JQuilleMakesOpponentLoseOneForceForEachLightSideCharacterPresentWhenDeployed() {
@@ -196,5 +193,56 @@ public class Card_1108_040_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSDeployCard(stormtrooper);
         assertFalse(scn.DSHasCardChoiceAvailable(trench)); //test4
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("generators", "3_61");
+                    put("trench", "3_63");
+                    put("luke", "1_19");
+                    put("han", "1_11");
+                }},
+                new HashMap<>() {{
+                    put("jquille", "1108_40");
+                    put("vader", "1_168");
+                    put("trooper", "1_194");
+                    put("barrier", "1_249");
+                }},
+                10,
+                10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void Deploy(VirtualTableScenario scn) {
+        scn.DSDeployCard(scn.GetDSCard("jquille"));
+        scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void JQuilleWithNoLightSideCharacterPresentKeepsTheForceLossForLater() {
+        var scn = GetScenarioWithOtherCards();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("jquille"));
+        scn.EnsureDSForcePile(8);
+        scn.SkipToPhase(Phase.DEPLOY);
+        Deploy(scn);
+        assertFalse(scn.AwaitingLSForceLossPayment());
+
+        scn.MoveCardsToDSHand(scn.GetDSCard("jquille"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        Deploy(scn);
+        assertTrue(scn.AwaitingLSForceLossPayment());
     }
 }

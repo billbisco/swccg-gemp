@@ -29,6 +29,11 @@ public class Card_4_038_Tests {
                 new HashMap<>() {{
                     put("han","1_011"); //(smuggler)
                     put("blues","4_038"); //Smuggler's Blues
+                    put("rycar","1_063"); //Rycar Ryjerd
+                    put("kessel_run","1_052");
+                    put("kessel","1_126");
+                    put("hoth","3_055");
+                    put("luminous","9_077");
                 }},
                 new HashMap<>() {{
                     put("ponda","1_190"); //(smuggler)
@@ -161,18 +166,105 @@ public class Card_4_038_Tests {
         assertEquals(Zone.TOP_OF_LOST_PILE, limited.getZone()); //test4
     }
 
-    //much cleaner to put the retrieve into hand tests into the 3 respective utinni effect card
-    //test files (already set up for 'normal' retrieval)
+    private VirtualTableScenario kesselRunCompletedBy(boolean asPilot, boolean trained) {
+        var scn = GetScenario();
 
-    //Kessel Run:
-    //(to be added)
+        var kessel_run = scn.GetLSCard("kessel_run");
+        var kessel = scn.GetLSCard("kessel");
+        var hoth = scn.GetLSCard("hoth");
+        var luminous = scn.GetLSCard("luminous"); //has a permanent pilot
+        var han = scn.GetLSCard("han");
 
-    //Rycar's Run:
-    //(to be added)
+        scn.StartGame();
 
-    //The First Transport Is Away:
-    //see Card_4_038_Tests: TheFirstTransportIsAwayRetrievesXForceToHandWithSmugglersBlues
+        scn.MoveCardsToLSHand(kessel_run);
+        scn.MoveLocationToTable(hoth);
+        scn.MoveLocationToTable(kessel);
+        scn.MoveCardsToLocation(hoth, luminous);
+        if (asPilot) {
+            scn.BoardAsPilot(luminous, han);
+        }
+        else {
+            scn.BoardAsPassenger(luminous, han);
+        }
+        scn.AttachCardsTo(han, scn.GetLSCard("blues"));
+        if (trained) {
+            scn.AttachCardsTo(han, scn.GetLSCard("rycar"));
+        }
+        for (int i = 0; i < 4; ++i) {
+            scn.MoveCardsToTopOfLSLostPile(scn.GetTopOfLSReserveDeck());
+        }
 
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(kessel_run);
+        scn.LSChooseCard(kessel);
+        scn.LSChooseCard(han);
+        scn.PassAllResponses();
+
+        scn.PrepareDSDestiny(1); //not 0, so the starship is not lost
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSUseCardAction(luminous, "hyperspeed");
+        scn.LSChooseCard(kessel);
+        scn.PassAllResponses();
+        scn.DSPass(); //move phase
+        scn.LSPass();
+        scn.LSPass(); //draw phase
+        scn.DSPass();
+        scn.PassAllResponses();
+
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(luminous, "hyperspeed");
+        scn.LSChooseCard(hoth);
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    @Test
+    public void SmugglersBluesOffersHandForForceRetrievedByKesselRun() {
+        var scn = kesselRunCompletedBy(true, true);
+        int hand = scn.GetLSHandCount();
+        for (int i = 0; i < 3; ++i) { //parsec 8 - parsec 5
+            scn.LSExpectDecision("Choose where to retrieve");
+            scn.LSChoose("Hand");
+            scn.PassAllResponses();
+        }
+        assertEquals(hand + 3, scn.GetLSHandCount());
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+    }
+
+    @Test
+    public void SmugglersBluesDoesNothingForSmugglerNotTrainedByRycarRyjerd() {
+        var scn = kesselRunCompletedBy(true, false);
+        assertTrue(scn.AwaitingDSMovePhaseActions()); //never asked where to put the Force
+        assertEquals(0, scn.GetLSHandCount());
+        assertEquals(2, scn.GetLSLostPileCount()); //3 of 4 retrieved, plus Kessel Run itself
+    }
+
+    @Test
+    public void SmugglersBluesDoesNothingForPassenger() {
+        var scn = kesselRunCompletedBy(false, true);
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertEquals(0, scn.GetLSHandCount());
+        assertEquals(2, scn.GetLSLostPileCount());
+    }
+
+    @Test
+    public void SmugglersBluesCannotCancelLimitedResourcesWithLessThanTwoForce() {
+        var scn = GetScenario();
+
+        var blues = scn.GetLSCard("blues");
+        var limited = scn.GetDSCard("limited");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(limited);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("ponda"));
+        scn.AttachCardsTo(scn.GetDSCard("ponda"), blues);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.DrainLSForcePileTo(1);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.LSPass();
+        scn.DSPlayCard(limited);
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(blues, "Cancel"));
+    }
 }
-
-

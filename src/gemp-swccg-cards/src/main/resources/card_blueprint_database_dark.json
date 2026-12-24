@@ -334,7 +334,7 @@
     "expansionSet": "JEDI_PACK",
     "rarity": "PM",
     "cardCategory": "GAME_AID",
-    "gameText": "[0] Coruscant [1] Carida, Corellia, Eriadu, Kirdo III, Kuat [2] Alderaan, Bothawui, Kiffex, Rendili, Tibrin, Wakeelmui [3] Malastare, Nal Hutta, Raithal, Ralltiir [4] Aquaris, Chandrila, Corulag, Yavin 4* [5] Anoat, Dantooine, Hoth*, Naboo [6] Bespin, Fondor, Kashyyyk, Mon Calamari [7] Clak'dor VII, Ord Mantell, Roche, Sullust, Tatooine [8] Endor, Kessel [9] Dagobah, Gall * Known Rebel Base",
+    "gameText": "0 CORUSCANT 1 CORELLIA, ERIADU 2 ALDERAAN, KIFFEX, BOTHUWUI 3 RALLTIIR, NAL HUTTA, RAITHAL 4 YAVIN*, CHANDRILA 5 HOTH*, ANOAT, DANTOOINE 6 BESPIN, KASHYYYK, MON CALAMARI 7 TATOOINE, SULLUST, ORD MANTELL 8 ENDOR, KESSEL 9 DAGOBAH * Known Rebel bases",
     "credits": 0,
     "icons": [
       {
@@ -1071,7 +1071,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "If you control, Force drain +1 here (+2 if a Gaderffii Stick is present).",
+    "locationDarkSideGameText": "If you control, Force drain +1 here (+2 if a Gaderffii Stick present).",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -3122,9 +3122,9 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "The Boonta Eve crowds are always looking for new and exciting developments at every Podrace.",
-    "gameText": "Plays on table. Once per game, may ▲ an Immediate Effect. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.",
+    "gameText": "Plays on table. Once per game, may take an Immediate Effect into hand from Reserve Deck; reshuffle. Unless opponent occupies a battleground system, Staging Areas is suspended. Order To Engage and Scramble are canceled.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3252,7 +3252,7 @@
     "lore": "\"Always with you what cannot be done.\"",
     "gameText": "Plays on table. Sense and Alter are Lost Interrupts. When any player makes a successful destiny draw for Sense or Alter, that player loses 2 Force.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3316,7 +3316,7 @@
     "lore": "With the Republic groaning under the weight of its own bureaucracy, senators accuse, bicker, and fight to further their own agendas.",
     "gameText": "Plays on table. Once per game, may use 1 Force to stack one Interrupt just played here. To play any new Interrupt of the same name, player must first stack it here and use +1 Force for each Interrupt in stack, even if Interrupt is normally free.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -10529,9 +10529,9 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "USED",
+    "cardSubtype": "LOST",
     "lore": "Many Ewoks gave their lives in the Battle of Endor.",
-    "gameText": "Cancel Ellors Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
+    "gameText": "Cancel Ellorrs Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -10678,7 +10678,7 @@
     ],
     "cardSubtype": "CHARACTER",
     "lore": "Assault rifle modified by Feltipern. Used by the Gotal bounty hunter before he became a tax collector. Occasionally brought along to 'ease' Feltipern's collection duties.",
-    "gameText": "Use 1 Force to deploy on your bounty hunter (free on Feltipern Trevagg). May target a character for free. Draw destiny. Target captured (and you may take one Interrupt from Lost Pile into hand) if destiny +2 > defense value.",
+    "gameText": "Use 1 Force to deploy on your bounty hunter (free on Feltipern Trevagg). May target a character for free. Draw destiny. Target captured (and may take one Interrupt from Lost Pile into hand) if destiny +2 > defense value.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -25512,11 +25512,11 @@
     "slug": "forced-landing",
     "slugWithSetName": "forced-landing-virtual-block-2",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Forced Landing",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_2",
@@ -29210,7 +29210,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "USED",
+    "cardSubtype": "LOST",
     "lore": "Many Ewoks gave their lives in the Battle of Endor.",
     "gameText": "Cancel Ellorrs Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
     "destiny": 5.0,
@@ -44730,7 +44730,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Once begun, the occupation of Naboo was swift, and devastatingly effective.",
-    "gameText": "Deploy on table. Your unique (•) Republicans are forfeit +2 and immune to Goo Nee Tay. Unless Imperial Arrest Order on table, once during your deploy phase, may deploy one docking bay from Reserve Deck; reshuffle. (Immune to Alter.)",
+    "gameText": "Deploy on table. Your unique (•) Republic characters are forfeit +2 and immune to Goo Nee Tay. Unless Imperial Arrest Order on table, once during your deploy phase, may deploy one docking bay from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -75122,6 +75122,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "VIRTUAL_SET_9",
         "count": 1
       },
@@ -92946,7 +92950,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "USED",
+    "cardSubtype": "LOST",
     "lore": "Many Ewoks gave their lives in the Battle of Endor.",
     "gameText": "Cancel Ellors Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
     "destiny": 5.0,
@@ -93774,7 +93778,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "USED",
+    "cardSubtype": "LOST",
     "lore": "Many Ewoks gave their lives in the Battle of Endor.",
     "gameText": "Cancel Ellorrs Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
     "destiny": 5.0,
@@ -94653,7 +94657,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "USED",
+    "cardSubtype": "LOST",
     "lore": "Many Ewoks gave their lives in the Battle of Endor.",
     "gameText": "Cancel Ellorrs Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.",
     "destiny": 5.0,
@@ -112462,10 +112466,6 @@
     "defenseValue": 3.0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -113445,10 +113445,6 @@
     "defenseValue": 3.0,
     "icons": [
       {
-        "icon": "A_NEW_HOPE",
-        "count": 1
-      },
-      {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
       },
@@ -114155,10 +114151,6 @@
     "politics": 0.0,
     "defenseValue": 3.0,
     "icons": [
-      {
-        "icon": "A_NEW_HOPE",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -118027,7 +118019,7 @@
       "IMPERIAL"
     ],
     "lore": "Typical Imperial leader. Uses constant training and crisis simulations to help maintain high performance levels. Commander Daine Jir is known to be bold and outspoken.",
-    "gameText": "Adds 1 to forfeit of each of your other Imperials (except leaders) at same site.",
+    "gameText": "Other Imperials (except leaders) at same site are forfeit +1.",
     "deployCost": 3.0,
     "destiny": 2.0,
     "credits": 0,
@@ -119948,7 +119940,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "'That is the system, and I'm sure Skywalker is with them.'",
+    "lore": "'That is the system and I'm sure Skywalker is with them.'",
     "gameText": "If you have a probe droid at a site during your control phase, move one of your starships to the related system. That starship cannot move again this turn.",
     "destiny": 4.0,
     "credits": 0,
@@ -123089,7 +123081,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Adventure, heh. Excitement, heh. A Jedi craves not these things. You are reckless.'",
-    "gameText": "Deploy on a Rebel. At the end of each opponent's battle phases, if you have presence at the location where that Rebel has presence and a battle did not take place there, opponent loses 4 Force.",
+    "gameText": "Deploy on a Rebel. At the end of each of opponent's battle phases, if you have presence at the location where that Rebel has presence and a battle did not take place there, opponent loses 4 Force.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -125183,7 +125175,7 @@
     ],
     "cardSubtype": "CHARACTER",
     "lore": "Menotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.",
-    "gameText": "Deploy on IG-88, or use 2 Force on any other bounty hunter. May target a non-droid character using 3 Force. Draw destiny. If destiny +1 > ability, until end of your next turn character is power, forfeit and landspeed = 0.",
+    "gameText": "Deploy on IG-88, or use 2 Force to deploy on any other bounty hunter. May target a non-droid character using 3 Force. Draw destiny. If destiny +1 > ability, until end of your next turn character is power, forfeit and landspeed = 0.",
     "destiny": 1.0,
     "credits": 0,
     "icons": [
@@ -130438,10 +130430,6 @@
     "politics": 0.0,
     "defenseValue": 3.0,
     "icons": [
-      {
-        "icon": "A_NEW_HOPE",
-        "count": 1
-      },
       {
         "icon": "LEGACY_BLOCK_8",
         "count": 1
@@ -139312,7 +139300,7 @@
       "ALIEN"
     ],
     "lore": "Most Chevin are mercenaries, gun runners and slavers. Have strong communities on their homeworld. Wear clothing only because others do.",
-    "gameText": "Power +2 and forfeit +1 while Ephant Mon is at Audience Chamber. When forfeited at same site as one of your alien leaders, may satisfy all remaining attrition against you.",
+    "gameText": "Power +2 and forfeit +1 while Ephant Mon at Audience Chamber. When forfeited at same site as one of your alien leaders, may satisfy all remaining attrition against you.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -143695,7 +143683,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "'We have an emergency alert in detention block AA-twenty three.'",
-    "gameText": "USED: Target a Rebel at a Death Star (or Executor) site. For remainder of turn, target may not use its game text and may not apply ability toward drawing battle destiny. (Immune to Sense.) LOST: Retrieve into hand up to two cards with 'Death Star' in title.",
+    "gameText": "USED: Target one Rebel at a Death Star (or Executor) site. For remainder of turn, target may not use its game text and may not apply ability toward drawing battle destiny. (Immune to Sense.) LOST: Retrieve into hand up to two cards with \"Death Star\" in title.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -148931,7 +148919,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Familiarity with native terrain is essential to a scout garrison. Imperial command can also put this type of information to effective use.",
-    "gameText": "Add 1 to landspeed of your scout at an exterior planet site for remainder of turn. OR If Igar is with Grond or Dyer in battle, draw one destiny and subtract if from opponent's attrition against you.",
+    "gameText": "Add 1 to landspeed of your scout at an exterior planet site for remainder of turn. OR If Igar is with Grond or Dyer in battle, draw one destiny and subtract it from opponent's attrition against you.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [

@@ -7,9 +7,22 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1109_029_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -195,5 +208,122 @@ public class Card_1109_029_Tests {
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("igar")));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("speeder"));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("bike", "8_83");
+                    put("mando", "227_26");
+                    put("luke", "1_19");
+                    put("leia", "1261_69");
+                }},
+                new HashMap<>() {{
+                    put("igar", "1109_29");
+                    put("walker", "8_172");
+                    put("ship", "1_301");
+                    put("swoop", "7_314");
+                    put("clearing", "8_164");
+                    put("stormtrooper", "1_194");
+                    put("dark", "8_161");
+                    put("ancient", "8_158");
+                    put("dantooine", "1_282");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void passToSecondDestiny(VirtualTableScenario scn) {
+        scn.PassDestinyDrawResponses();
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+        scn.DSExpectDecision("DESTINY_DRAWN");
+    }
+
+    private void startBattleWithSpeederBikeNextDoor(VirtualTableScenario scn, PhysicalCardImpl vehicle) {
+        var igar = scn.GetDSCard("igar");
+        var bike = scn.GetLSCard("bike");
+        var dark = scn.GetDSCard("dark");
+        var ancient = scn.GetDSCard("ancient");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveLocationToTable(ancient);
+        scn.MoveCardsToLocation(dark, vehicle, scn.GetLSCard("mando"));
+        scn.BoardAsPilot(vehicle, igar);
+        scn.MoveCardsToLocation(ancient, bike);
+        scn.BoardAsPilot(bike, scn.GetLSCard("leia"));
+        scn.LSActivateForceCheat(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(dark);
+        scn.LSExpectDecision("Battle just initiated");
+    }
+
+    @Test
+    public void CommanderIgarCannotCancelBattleDestinyAtARelatedSite() {
+        var scn = GetScenarioWithOtherCards();
+        var igar = scn.GetDSCard("igar");
+        var walker = scn.GetDSCard("walker");
+        var dark = scn.GetDSCard("dark");
+        var ancient = scn.GetDSCard("ancient");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var mando = scn.GetLSCard("mando");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dark);
+        scn.MoveLocationToTable(ancient);
+        scn.MoveCardsToLocation(dark, walker);
+        scn.BoardAsPilot(walker, igar);
+        scn.MoveCardsToLocation(ancient, stormtrooper, mando);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(ancient);
+        scn.PassAllResponses();
+        scn.SkipToPowerSegment();
+        scn.LSChooseYes();
+        passToSecondDestiny(scn);
+        assertFalse(scn.DSCardActionAvailable(igar));
+    }
+
+    @Test
+    public void CommanderIgarCannotCancelAReactWhilePilotingANonCombatVehicle() {
+        var scn = GetScenarioWithOtherCards();
+        var igar = scn.GetDSCard("igar");
+        var swoop = scn.GetDSCard("swoop");
+        var bike = scn.GetLSCard("bike");
+        startBattleWithSpeederBikeNextDoor(scn, swoop);
+        scn.LSUseCardAction(bike);
+        scn.LSChooseCard(scn.GetDSCard("dark"));
+        scn.PassResponses("Use 1 Force");
+        scn.DSExpectDecision("as a 'react'");
+        assertFalse(scn.DSCardActionAvailable(igar));
+    }
+
+    @Test
+    public void CommanderIgarCancelsOnlyOneThingPerTurn() {
+        var scn = GetScenarioWithOtherCards();
+        var igar = scn.GetDSCard("igar");
+        var walker = scn.GetDSCard("walker");
+        var bike = scn.GetLSCard("bike");
+        startBattleWithSpeederBikeNextDoor(scn, walker);
+        scn.LSUseCardAction(bike);
+        scn.LSChooseCard(scn.GetDSCard("dark"));
+        scn.PassResponses("Use 1 Force");
+        scn.DSUseCardAction(igar, "Cancel 'react'");
+        scn.PassAllResponses();
+        scn.DSActivateForceCheat(3);
+        scn.SkipToPowerSegment();
+        scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
+        scn.LSChooseYes();
+        passToSecondDestiny(scn);
+        assertTrue(scn.GetDSForcePileCount() > 0);
+        assertFalse(scn.DSCardActionAvailable(igar));
     }
 }

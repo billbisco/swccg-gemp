@@ -18,6 +18,8 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -177,5 +179,79 @@ public class Card_1111_028_Tests {
             scn.LSPass();
             assertEquals(!withAccess, scn.DSCardPlayAvailable(scn.GetDSCard("wookiee")));
         }
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("kal", "1_15");
+                    put("biggs", "1_3");
+                    put("vapor", "6_2");
+                }},
+                new HashMap<>() {{
+                    put("access", "1111_28");
+                    put("wookiee", "3_127");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /**
+     * Puts Restricted Access on table (or not) and Biggs Darklighter (printed deploy cost 2, ability 2) in Light's hand.
+     */
+    private void setUpLightDeployOfBiggs(VirtualTableScenario scn, boolean accessOnTable) {
+        var access = scn.GetDSCard("access");
+        var biggs = scn.GetLSCard("biggs");
+
+        scn.StartGame();
+        if (accessOnTable) {
+            scn.MoveCardsToDSSideOfTable(access);
+        }
+        scn.MoveCardsToLSHand(biggs);
+        assertEquals(2, biggs.getBlueprint().getDeployCost(), scn.epsilon);
+    }
+
+    /**
+     * Light deploys Biggs to the Light starting site, asserting that the given amount of Force is used in total.
+     */
+    private void lightDeploysBiggsUsing(VirtualTableScenario scn, int forceUsed) {
+        var biggs = scn.GetLSCard("biggs");
+        var site = scn.GetLSStartingLocation();
+
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertTrue(scn.LSDeployAvailable(biggs));
+        int forceBefore = scn.GetLSForcePileCount();
+        scn.LSDeployCard(biggs);
+        assertTrue(scn.LSDecisionAvailable("Choose where to deploy"));
+        scn.LSChooseCard(site);
+        if (forceUsed > 0) {
+            assertTrue(scn.DSDecisionAvailable("Use " + forceUsed + " Force - Optional responses"));
+        }
+        scn.PassAllResponses();
+        assertAtLocation(site, biggs);
+        assertEquals(forceBefore - forceUsed, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void WithoutRestrictedAccessCharacterDeployCostReducedToZeroCostsNothing() {
+        var scn = GetScenarioWithOtherCards();
+        var biggs = scn.GetLSCard("biggs");
+        var site = scn.GetLSStartingLocation();
+
+        setUpLightDeployOfBiggs(scn, false);
+        // The modifier's source must be in play, so the site stands in for Restricted Access here
+        scn.ApplyAdHocModifier(new DeployCostModifier(site, Filters.sameCardId(biggs), -2));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertEquals(0, scn.GetDeployCost(biggs));
+
+        lightDeploysBiggsUsing(scn, 0);
     }
 }

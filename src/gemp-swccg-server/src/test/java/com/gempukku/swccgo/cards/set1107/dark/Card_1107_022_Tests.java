@@ -183,4 +183,47 @@ public class Card_1107_022_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertFalse(scn.DSCardActionAvailable(zuckuss, "Deploy 4-LOM from Reserve Deck"));
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("tunnel", "7_112");
+                    put("corridor", "5_82");
+                }},
+                new HashMap<>() {{
+                    put("zuckuss", "1107_22");
+                    put("mist", "4_170");
+                    put("tatooine", "1_289");
+                    put("fourlom", "4_91");
+                    put("vigo", "10_53");
+                    put("riflelom", "109_6");
+                    put("trooper", "1_194");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario VigoAtCoreTunnel(String zuckussAt) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("tunnel"));
+        scn.MoveLocationToTable(scn.GetLSCard("corridor"));
+        scn.MoveCardsToLocation(scn.GetLSCard("tunnel"), scn.GetDSCard("vigo"));
+        scn.MoveCardsToLocation(zuckussAt.equals("start") ? scn.GetDSStartingLocation() : scn.GetLSCard(zuckussAt), scn.GetDSCard("zuckuss"));
+        return scn;
+    }
+
+    @Test
+    public void ZuckussDoesNotProtectForfeitAtUnrelatedSite() {
+        var scn = VigoAtCoreTunnel("start");
+        assertEquals(4 - 1, scn.GetForfeit(scn.GetDSCard("vigo")));
+    }
 }

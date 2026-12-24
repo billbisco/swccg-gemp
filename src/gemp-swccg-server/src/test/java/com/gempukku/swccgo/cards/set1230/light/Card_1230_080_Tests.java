@@ -133,14 +133,6 @@ public class Card_1230_080_Tests {
     }
 
     @Test
-    public void TamtelSkreejRelocatesNobodyUnlessUndercover() {
-        var scn = GetScenario();
-        tamtelAtMarketplace(scn, false);
-        scn.SkipToLSTurn(Phase.CONTROL);
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate"));
-    }
-
-    @Test
     public void TamtelSkreejDeploysAVibroAxOnHimselfForFreeOncePerGame() {
         var scn = GetScenario();
         var tamtel = scn.GetLSCard("tamtel");
@@ -157,5 +149,61 @@ public class Card_1230_080_Tests {
         assertEquals(force, scn.GetLSForcePileCount());
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(tamtel, "Vibro-Ax"));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("tamtel", "1230_80");
+                    put("cantina", "1_128");
+                    put("jawacamp", "1_131");
+                    put("luke", "1_19");
+                    put("ax", "6_90");
+                    put("yavinbay", "1_136");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void LandoAtCantina(VirtualTableScenario scn, boolean undercover) {
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveLocationToTable(scn.GetLSCard("jawacamp"));
+        scn.MoveLocationToTable(scn.GetLSCard("yavinbay"));
+        scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetLSCard("tamtel"));
+        if (undercover)
+            scn.MakeCardGoUndercover(scn.GetLSCard("tamtel"));
+    }
+
+    @Test
+    public void TamtelSkreejRelocatesDuringOpponentsControlPhaseToo() {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        LandoAtCantina(scn, true);
+        scn.MoveCardsToLocation(scn.GetLSCard("jawacamp"), scn.GetLSCard("luke"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate character"));
+    }
+
+    @Test
+    public void TamtelSkreejCannotRelocateFromUnrelatedSiteOrWhenNotUndercover() {
+        for (boolean undercover : new boolean[]{true, false}) {
+            var scn = GetScenarioWithOtherCards();
+            scn.StartGame();
+            LandoAtCantina(scn, undercover);
+            scn.MoveCardsToLocation(scn.GetLSCard(undercover ? "yavinbay" : "jawacamp"), scn.GetLSCard("luke"));
+            scn.SkipToLSTurn(Phase.CONTROL);
+            assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("tamtel"), "Relocate character"));
+        }
     }
 }

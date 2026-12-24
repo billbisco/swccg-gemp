@@ -3218,7 +3218,7 @@
     "lore": "A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.",
     "gameText": "Plays on table. Sense and Alter are Lost Interrupts. When any player makes a successful destiny draw for Sense or Alter, that player loses 2 Force.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -9278,7 +9278,7 @@
       "REBEL"
     ],
     "lore": "Until being reunited with Yoda, Luke suspected that he had completed his training. Has a strong influence on the weak minded.",
-    "gameText": "Adds 2 to power of anything he pilots. During battle, may use 2 Force to place an opponent's alien (except Jabba or a Rep) present with Luke in owner's Force Pile (opponent may use or lose 3 Force instead). Immune to attrition < 4 (< 7 if with an alien leader).",
+    "gameText": "Adds 2 to power of anything he pilots. During battle, may use 2 Force to place an opponent's alien (except Jabba or a Rep) present with Luke on owner's Force Pile (opponent may use or lose 3 Force instead). Immune to attrition < 4 (< 7 if with an alien leader).",
     "deployCost": 5.0,
     "destiny": 1.0,
     "credits": 0,
@@ -9617,7 +9617,7 @@
       "ALIEN"
     ],
     "lore": "Shaman of her Jawa tribe. Mate of Kalit. Suspects betrayal from her mate's rival, Wittin.",
-    "gameText": "Deploys only on Tatooine. Adds one battle destiny with Kalit. Your Jawas and sandcrawlers are destiny +2. May deploy Jawa Camp, Sergeant Doallyn, or Thedit on table from Reserve Deck; reshuffle.",
+    "gameText": "Deploys only on Tatooine. Adds one battle destiny with Kalit. Your Jawas and sandcrawlers are destiny +2. May [download] one Jawa Camp, Sergeant Doallyn, or Thedit.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -47228,7 +47228,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "Darth Maul was eager to make his presence known.",
-    "gameText": "Use 5 Force to reveal opponent's hand. If opponent has no duplicate cards there, place this Interrupt in Used Pile. Otherwise USED: place a revealed card in opponent's Used Pile. LOST: all cards opponent has two or more of are lost. (Immune to Sense.)",
+    "gameText": "Use 5 Force to reveal opponent's hand. If opponent has no duplicate cards there, place this Interrupt in Used Pile. Otherwise USED: place a card revealed in opponent's Used Pile, LOST: all cards opponent has two or more of are lost. (Immune to Sense.)",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -48804,7 +48804,7 @@
     ],
     "cardSubtype": "CHARACTER",
     "lore": "Used primarily by high-ranking Naboo security officers, and known for its precision targeting.",
-    "gameText": "Use 1 Force to deploy on your warrior. May target a character, creature, vehicle for free. Draw destiny. Add 1 if fired by a leader. Target hit if total destiny > defense value.",
+    "gameText": "Use 1 Force to deploy on your warrior. May target a character, creature, or vehicle for free. Draw destiny. Add 1 if fired by a leader. Target hit if total destiny > defense value.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -51590,7 +51590,7 @@
       "REPUBLIC"
     ],
     "lore": "Growing up in a small town outside of Theed, Porro became adept at speeder control and thrust. His decision to volunteer for Bravo Flight made Ric Olie a very happy man.",
-    "gameText": "Adds 2 to power of anything he pilots. While aboard Bravo 2, draws one battle destiny if not able to otherwise, and opponent's battle destiny draws are -2 at same system.",
+    "gameText": "Adds 2 to power of anything he pilots. While piloting Bravo 2, draws one battle destiny if unable to otherwise, and opponent's battle destiny draws are -2 at same system.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -52025,7 +52025,7 @@
       "ALIEN"
     ],
     "lore": "Member of Boss Nass' Rep Council. His responsibilities include maintaining a record of Gungan history as well as preserving ancient records of Gungan civilization.",
-    "gameText": "Deploys -1 to an underwater site. While at Boss Nass' Chamber: your Force generation here is +1 for each Gungan present, and once per game, may take an underwater site into hand from Reserve Deck; reshuffle.",
+    "gameText": "Deploys -1 to an underwater site. While at Boss Nass' Chambers: your Force generation here is +1 for each Gungan present, and once per game, may take an underwater site into hand from Reserve Deck; reshuffle.",
     "deployCost": 1.0,
     "destiny": 2.0,
     "credits": 0,
@@ -54160,7 +54160,7 @@
       "ALIEN"
     ],
     "lore": "Knowledgable animal trainer and herd-master. Collector of Linn'con memorabilia.",
-    "gameText": "Once during your deploy phase, you may deploy a Kaadu, Fambaa or Eopie to same site from Reserve Deck; reshuffle. If you just lost a creature vehicle from same site, you may place that creature in your Used Pile.",
+    "gameText": "Once during your deploy phase, you may deploy a Kaadu, Fambaa or Eopie to same site from Reserve Deck; reshuffle. If you just lost a creature vehicle from same site, you may place that creature vehicle in your Used Pile.",
     "deployCost": 1.0,
     "destiny": 3.0,
     "credits": 0,
@@ -119566,7 +119566,7 @@
       "ALIEN"
     ],
     "lore": "BoShek nicknamed this male Siniteen 'Brainiac' due to his ability to calculate hyperspace coordinates in his head. 'He's the brains, sweetheart!'",
-    "gameText": "* Power = v(3(X-Y)+2(A-B)+ p) (minimum power=1). X = Dark Side hand cards; Y = Light Side hand cards; A = total number of Dark icons in play; B = total number of Light icons in play; p?= 3.141592653589793238462643383...",
+    "gameText": "* Power = √(3(X-Y)+2(A-B)+π) (minimum power=1). X = Dark Side hand cards; Y = Light Side hand cards; A = total number of Dark icons in play; B = total number of Light icons in play; π = 3.141592653589793238462643383...",
     "destiny": 3.1415927,
     "credits": 0,
     "ability": 3.0,
@@ -119800,7 +119800,7 @@
       "ALIEN"
     ],
     "lore": "Snivvian also known as 'Snaggletooth.' A tortured artist who, like most Snivvians, is driven to live out the stories he creates.",
-    "gameText": "Where present, just before opponent draws battle destiny, you may use 1 Force to reduce opponent's total battle destiny by 1.",
+    "gameText": "Where present, just before opponent draws battle destiny, you may use 1 Force to reduce opponent's total battle destiny by 1. (Total battle destiny cannot fall below zero.)",
     "deployCost": 3.0,
     "destiny": 2.0,
     "credits": 0,
@@ -120335,7 +120335,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Specialized scanner technicians examine scanner output to identify the presence of life forms. Experienced operators can even identify species and gender.",
-    "gameText": "Deploy on your side of table. Radar Scanner is immune to Sense. If Radar Scanner is played against an opponent who has more than 13 cards in hand, opponent loses all Jawas, Tusken Raiders and stormtroopers found there.",
+    "gameText": "Deploy on your side of table. Radar Scanner is now immune to Sense. If Radar Scanner is played against an opponent who has more than 13 cards in hand, opponent loses all Jawas, Tusken Raiders and Stormtroopers found there.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -148128,7 +148128,7 @@
       "REBEL"
     ],
     "lore": "Piloted Red 8 at the Battle of Yavin. Dreamed of attending the prestigious Raithal Academy. Trained on X-wings by Wedge Antilles.",
-    "gameText": "Adds 2 to anything he pilots. When piloting Red 8 during battle, adds one destiny to total power only. When at Raithal system, adds 1 to each of your Force drains there.",
+    "gameText": "Adds 2 to power of anything he pilots. When piloting Red 8 during battle, adds one destiny to total power only. When at Raithal system, adds 1 to each of your Force drains there.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -154127,7 +154127,7 @@
       "REBEL"
     ],
     "lore": "Brilliant navigator. Former SoroSuub employee. Turned to pirating when that corporation backed the Empire. Tall for a Sullustan.",
-    "gameText": "Adds 2 to the power of anything he pilots. When at a mobile sector, once per turn you may peek at the top card of your Reserve Deck; you may place that card on top of your Used Pile. When with General Calrissian may add one battle destiny.",
+    "gameText": "Adds 2 to power of anything he pilots. When he is at a mobile sector, once per turn you may peek at top card of your Reserve Deck; you may place that card on top of Used Pile. When with General Calrissian, adds one battle destiny.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,

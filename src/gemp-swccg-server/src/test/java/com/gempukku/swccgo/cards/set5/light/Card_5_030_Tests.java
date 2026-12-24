@@ -249,4 +249,70 @@ public class Card_5_030_Tests {
         scn.PassAllResponses();
         assertTrue(scn.IsAboardAsPassenger(destroyer, trooper)); //test2
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("vane", "5_030");
+                    put("leia", "1_17");
+                    put("legend", "5_47");
+                    put("han", "1_11");
+                    put("cloudcar", "5_88");
+                    put("cloudCity", "5_77");
+                    put("bespin", "5_76");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("vader", "1_168");
+                    put("dsCar", "5_178");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void hangFrom(VirtualTableScenario scn, PhysicalCardImpl character) {
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+        scn.MoveLocationToTable(scn.GetLSCard("cloudCity"));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("vane"));
+        scn.StackCardsOn(scn.GetLSCard("vane"), character);
+    }
+
+    @Test
+    public void WeatherVaneCharacterMayNotBeRescuedWhileOpponentAlsoOccupiesCloudCity() {
+        var scn = GetScenarioWithOtherCards();
+        var vane = scn.GetLSCard("vane");
+        var han = scn.GetLSCard("han");
+        var cloudcar = scn.GetLSCard("cloudcar");
+        var cloudCity = scn.GetLSCard("cloudCity");
+        var dsCar = scn.GetDSCard("dsCar");
+        hangFrom(scn, han);
+        scn.MoveCardsToLocation(cloudCity, cloudcar, dsCar);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(vane));
+    }
+
+    @Test
+    public void WeatherVaneCharacterMayBeRescuedOnlyDuringYourControlPhase() {
+        var scn = GetScenarioWithOtherCards();
+        var vane = scn.GetLSCard("vane");
+        var han = scn.GetLSCard("han");
+        var cloudcar = scn.GetLSCard("cloudcar");
+        var cloudCity = scn.GetLSCard("cloudCity");
+        hangFrom(scn, han);
+        scn.MoveCardsToLocation(cloudCity, cloudcar);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(vane));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSCardActionAvailable(vane));
+    }
 }

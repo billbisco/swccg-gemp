@@ -100,7 +100,7 @@ public class Card222_026 extends AbstractNormalEffect {
         }
 
         if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canSpot(game, self, Filters.Communing)) {
+                && game.getModifiersQuerying().isCommuning(game.getGameState(), Filters.Jedi)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);

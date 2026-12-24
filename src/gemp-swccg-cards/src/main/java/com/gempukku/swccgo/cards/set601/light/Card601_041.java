@@ -3,7 +3,6 @@ package com.gempukku.swccgo.cards.set601.light;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfForcePileAndReserveDeckAndUsedPileAndReturnOneCardToEachEffect;
-import com.gempukku.swccgo.cards.effects.StackCardFromOutOfPlayEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.StackedEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -33,6 +32,7 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackOneCardFromLostPileEffect;
+import com.gempukku.swccgo.logic.effects.choose.StackOneCardFromOutOfPlayEffect;
 import com.gempukku.swccgo.logic.modifiers.CommuningModifier;
 import com.gempukku.swccgo.logic.modifiers.ConsideredOutOfPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -41,6 +41,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
+import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromOffTableResult;
 import com.gempukku.swccgo.logic.timing.results.PlacedCardOutOfPlayFromTableResult;
 
 import java.util.Collections;
@@ -102,42 +103,42 @@ public class Card601_041 extends AbstractEpicEventDeployable {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<>();
-
+        final boolean justLost = TriggerConditions.justLost(game, effectResult, Filters.Jedi);
 
         // Check condition(s)
-        if(TriggerConditions.justLost(game,effectResult,Filters.Jedi)
-                ||TriggerConditions.justPlacedOutOfPlayFromTable(game,effectResult,Filters.Jedi)) {
-
+        if (justLost
+                || TriggerConditions.justPlacedOutOfPlayFromTableOrWhileJustLostFromTable(game, effectResult, Filters.Jedi)) {
             final PhysicalCard jedi;
-            if (TriggerConditions.justLost(game, effectResult, Filters.Jedi)) {
-                LostFromTableResult result = (LostFromTableResult) effectResult;
-                jedi = result.getCard();
-            } else {
-                PlacedCardOutOfPlayFromTableResult result = (PlacedCardOutOfPlayFromTableResult) effectResult;
-                jedi = result.getCard();
-            }
+            if (justLost)
+                jedi = ((LostFromTableResult) effectResult).getCard();
+            else if (effectResult instanceof PlacedCardOutOfPlayFromTableResult)
+                jedi = ((PlacedCardOutOfPlayFromTableResult) effectResult).getCard();
+            else
+                jedi = ((PlacedCardOutOfPlayFromOffTableResult) effectResult).getCard();
 
-            if (jedi != null) {
-
-                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setText("Stack " + GameUtils.getFullName(jedi) + " here");
-                action.setActionMsg("Stack " + GameUtils.getCardLink(jedi) + " on " + GameUtils.getCardLink(self));
-                // Perform result(s)
-                if (TriggerConditions.justLost(game, effectResult, Filters.Jedi)) {
-                    action.appendEffect(new StackOneCardFromLostPileEffect(action, jedi, self, false, false, true));
-                } else {
-                    action.appendEffect(new StackCardFromOutOfPlayEffect(action, jedi, self));
-                }
-                actions.add(action);
-            }
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setText("Stack " + GameUtils.getFullName(jedi) + " here");
+            action.setActionMsg("Stack " + GameUtils.getCardLink(jedi) + " on " + GameUtils.getCardLink(self));
+            // Perform result(s)
+            if (justLost)
+                action.appendEffect(new StackOneCardFromLostPileEffect(action, jedi, self, false, false, true));
+            else
+                action.appendEffect(new StackOneCardFromOutOfPlayEffect(action, jedi, self));
+            actions.add(action);
         }
         return actions;
+    }
+
+    /** "I Can't Believe He's Gone is canceled" (the first printing does not say it). */
+    protected boolean cancelsICantBelieveHesGone() {
+        return true;
     }
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isTableChanged(game, effectResult)
+        if (cancelsICantBelieveHesGone()
+                && TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canTargetToCancel(game, self, Filters.title("I Can't Believe He's Gone"))) {
 
 
@@ -153,7 +154,8 @@ public class Card601_041 extends AbstractEpicEventDeployable {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.title("I Can't Believe He's Gone"))
+        if (cancelsICantBelieveHesGone()
+                && TriggerConditions.isPlayingCard(game, effect, Filters.title("I Can't Believe He's Gone"))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

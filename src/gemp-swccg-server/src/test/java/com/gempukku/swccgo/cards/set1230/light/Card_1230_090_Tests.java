@@ -196,4 +196,40 @@ public class Card_1230_090_Tests {
         }
         return false;
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("optimism", "1230_90");
+                    put("luke", "1_19");
+                    put("droid", "1_5");
+                    put("cantina", "1_128");
+                    put("swamp", "4_87");
+                    put("obiwan", "1_21");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("vader", "1_168");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void LetsKeepALittleOptimismHereNeedsADarkJediAtASite() {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("optimism"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("optimism")));
+    }
 }

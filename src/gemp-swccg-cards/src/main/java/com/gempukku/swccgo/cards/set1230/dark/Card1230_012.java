@@ -68,7 +68,7 @@ public class Card1230_012 extends AbstractImperial {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendCost(
-                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.weapon, true));
+                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.weapon, false));
             action.appendEffect(
                     new CancelForceDrainEffect(action));
             return Collections.singletonList(action);

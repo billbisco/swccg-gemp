@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -24,13 +25,16 @@ public class Card_1112_030_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("obi", "1_21");
                 }},
                 new HashMap<>() {{
                     put("saber", "1112_30");
                     put("aurra", "1112_24");
                     put("trooper", "1_194");
+                    put("vader", "1_168");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -81,5 +85,73 @@ public class Card_1112_030_Tests {
         scn.DSDeployCard(saber);
         assertTrue(scn.DSHasCardChoiceAvailable(aurra));
         assertFalse(scn.DSHasCardChoiceAvailable(trooper));
+    }
+
+    private boolean HitsLuke(boolean jediPresent, int first, int second) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("aurra"), scn.GetLSCard("luke"));
+        if (jediPresent)
+            scn.MoveCardsToLocation(site, scn.GetLSCard("obi"));
+        scn.AttachCardsTo(scn.GetDSCard("aurra"), scn.GetDSCard("saber"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(second);
+        scn.PrepareDSDestiny(first);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        assertEquals(force, scn.GetDSForcePileCount());
+        assertEquals(scn.GetLSCard("luke").isHit() ? 0 : 7, scn.GetForfeit(scn.GetLSCard("luke")));
+        return scn.GetLSCard("luke").isHit();
+    }
+
+    @Test
+    public void DarkJediLightsaberDrawsTwoDestinyAndResetsForfeit() {
+        assertTrue(HitsLuke(false, 2, 3));
+        assertFalse(HitsLuke(false, 2, 2));
+    }
+
+    @Test
+    public void DarkJediLightsaberAddsNumberOfJediPresent() {
+        assertTrue(HitsLuke(true, 2, 2));
+        assertFalse(HitsLuke(true, 1, 2));
+    }
+
+    private VirtualTableScenario ForceDrain(boolean episodeOneSite) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = episodeOneSite ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("aurra"));
+        scn.AttachCardsTo(scn.GetDSCard("aurra"), scn.GetDSCard("saber"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSForceDrainAt(site);
+        return scn;
+    }
+
+    private boolean Offered(VirtualTableScenario scn) {
+        for (int i = 0; i < 6 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(scn.GetDSCard("saber"), "Add 1 to Force drain"))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    @Test
+    public void DarkJediLightsaberMayAddOneToForceDrainAtEpisodeOneSite() {
+        var scn = ForceDrain(true);
+        assertTrue(Offered(scn));
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Add 1 to Force drain");
+        scn.PassAllResponses();
+        assertEquals(1 + 1, scn.GetForceDrainTotal());
+    }
+
+    @Test
+    public void DarkJediLightsaberDoesNotAddToForceDrainAtOtherSite() {
+        assertFalse(Offered(ForceDrain(false)));
     }
 }

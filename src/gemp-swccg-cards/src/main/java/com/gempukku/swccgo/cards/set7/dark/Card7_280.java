@@ -46,14 +46,14 @@ public class Card7_280 extends AbstractSite {
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextDarkSideTopLevelActions(String playerOnDarkSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (GameConditions.controls(game, playerOnDarkSideOfLocation, self)) {
+        if (GameConditions.controls(game, playerOnLightSideOfLocation, self)) {
             PhysicalCard controlRoomToConvert = Filters.findFirstFromTopLocationsOnTable(game,
-                    Filters.and(Filters.Detention_Block_Control_Room, Filters.canBeConvertedByRaisingLocationToTop(playerOnDarkSideOfLocation)));
+                    Filters.and(Filters.Detention_Block_Control_Room, Filters.canBeConvertedByRaisingLocationToTop(playerOnLightSideOfLocation)));
             if (controlRoomToConvert != null) {
 
-                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId);
+                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId);
                 action.setText("Raise converted Detention Block Control Room");
                 action.setActionMsg("Raise converted " + GameUtils.getCardLink(controlRoomToConvert) + " to the top");
                 // Perform result(s)

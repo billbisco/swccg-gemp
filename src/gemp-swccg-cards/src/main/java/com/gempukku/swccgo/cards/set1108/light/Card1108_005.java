@@ -17,6 +17,9 @@ import com.gempukku.swccgo.logic.effects.PutCardFromVoidInLostPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+
+import java.util.Collection;
 
 /**
  * Set: Virtual Set 8
@@ -46,19 +49,27 @@ public class Card1108_005 extends AbstractStartingInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            Filter relatedSystem = Filters.and(
-                                    Filters.system,
-                                    Filters.relatedLocation(startingLocation),
-                                    Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4));
-                            Filter relatedOtherLocation = Filters.and(
-                                    Filters.location,
-                                    Filters.relatedLocation(startingLocation),
-                                    Filters.not(Filters.system),
-                                    Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4));
+                            final Filter relatedSystem = Filters.and(Filters.system, Filters.relatedLocationEvenWhenNotInPlay(startingLocation));
+                            final Collection<PhysicalCard> systemsBefore = Filters.filterTopLocationsOnTable(game, relatedSystem);
                             action.appendEffect(
-                                    new DeployCardsFromReserveDeckEffect(action, relatedSystem, 0, 1, true, false));
+                                    new DeployCardsFromReserveDeckEffect(action,
+                                            Filters.and(relatedSystem, Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4)), 0, 1, true, false));
+                            // The second location: one of the two must be a system, and together they have < 4 [Light Side Force]
                             action.appendEffect(
-                                    new DeployCardsFromReserveDeckEffect(action, relatedOtherLocation, 0, 1, true, false));
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            PhysicalCard system = Filters.findFirstFromTopLocationsOnTable(game,
+                                                    Filters.and(relatedSystem, Filters.not(Filters.in(systemsBefore))));
+                                            if (system != null) {
+                                                int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, system, Icon.LIGHT_FORCE);
+                                                action.insertEffect(
+                                                        new DeployCardsFromReserveDeckEffect(action,
+                                                                Filters.and(Filters.location, Filters.relatedLocationEvenWhenNotInPlay(startingLocation), Filters.not(Filters.system),
+                                                                        Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4 - icons)), 0, 1, true, false));
+                                            }
+                                        }
+                                    });
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter), 0, 3, true, false));
                             action.appendEffect(

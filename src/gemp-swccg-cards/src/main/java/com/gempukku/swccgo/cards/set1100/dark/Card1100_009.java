@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class Card1100_009 extends AbstractDefensiveShield {
     public Card1100_009() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Allegations_Of_Corruption, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Allegations_Of_Corruption, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("With the Republic groaning under the weight of its own bureaucracy, senators accuse, bicker, and fight to further their own agendas.");
         setGameText("Plays on table. Once per game, may use 1 Force to stack one Interrupt just played here. To play any new Interrupt of the same name, player must first stack it here and use +1 Force for each Interrupt in stack, even if Interrupt is normally free.");

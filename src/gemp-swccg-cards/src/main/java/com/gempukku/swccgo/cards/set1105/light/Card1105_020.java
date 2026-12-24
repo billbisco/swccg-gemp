@@ -53,6 +53,7 @@ public class Card1105_020 extends AbstractUsedInterrupt {
         PhysicalCard source = performingAction != null ? performingAction.getActionSource() : null;
         if (source != null
                 && Filters.Reegesk.accepts(game, source)
+                && performingAction.isFromGameText()
                 && performingAction.getGameTextActionId() == GameTextActionId.REEGESK__TAKE_CARD_FROM_OPPONENTS_LOST_PILE_OR_CRASH_SITE_MEMORIAL) {
             final PhysicalCard reegesk = source;
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

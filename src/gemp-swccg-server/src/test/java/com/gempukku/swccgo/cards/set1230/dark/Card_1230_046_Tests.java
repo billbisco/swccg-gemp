@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -134,6 +135,7 @@ public class Card_1230_046_Tests {
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("vader")));
         assertEquals(0, scn.GetDSForcePileCount());
         assertEquals(1, scn.GetLSForcePileCount());
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("outflank"));
     }
 
     @Test
