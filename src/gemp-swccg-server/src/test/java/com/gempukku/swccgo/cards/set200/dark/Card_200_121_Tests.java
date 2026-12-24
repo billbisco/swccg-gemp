@@ -133,6 +133,7 @@ public class Card_200_121_Tests {
             scn.LSInitiateBattle(scn.GetDSStartingLocation());
             scn.DrainLSForcePileTo(0);
             for (int i = 0; i < 20 && !scn.AwaitingLSWeaponsSegmentActions(); i++) Step(scn);
+            System.out.println("DBG LF " + scn.GetLSForcePileCount() + " " + scn.game().getModifiersQuerying().getExtraForceRequiredToFireWeapon(scn.gameState(), scn.GetLSCard("saber")) + scn.game().getModifiersQuerying().getForceAvailableToUse(scn.gameState(), VirtualTableScenario.LS));
             assertEquals(!played, scn.LSCardActionAvailable(scn.GetLSCard("saber"), "Fire"));
         }
     }

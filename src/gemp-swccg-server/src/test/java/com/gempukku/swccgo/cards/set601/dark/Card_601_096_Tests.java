@@ -121,6 +121,7 @@ public class Card_601_096_Tests {
         scn.DSInitiateBattle(scn.GetLSCard("perimeter"));
         PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("dodge"), "");
         scn.LSPlayCard(scn.GetLSCard("dodge"));
+        Pick(scn, VirtualTableScenario.LS, scn.GetLSCard("han"));
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("stop"), "Cancel");
         scn.DSPlayCard(scn.GetDSCard("stop"), "Cancel");
         for (int i = 0; i < 20 && !scn.AwaitingDSWeaponsSegmentActions(); i++) Step(scn);
@@ -224,6 +225,12 @@ public class Card_601_096_Tests {
 
     private boolean LSMayChoose(VirtualTableScenario scn, String card) {
         return mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard(card));
+    }
+
+    private void Pick(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !mayChoose(scn, player, card); i++) Step(scn);
+        if (player.equals(VirtualTableScenario.LS)) scn.LSChooseCard(card);
+        else scn.DSChooseCard(card);
     }
 
     private void Settle(VirtualTableScenario scn) {

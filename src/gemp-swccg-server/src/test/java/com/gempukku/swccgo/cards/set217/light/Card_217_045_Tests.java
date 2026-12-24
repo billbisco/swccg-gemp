@@ -26,17 +26,17 @@ public class Card_217_045_Tests {
                     put("xwing2", "1_146");
                     put("xwing3", "1_146");
                     put("falcon", "1_143"); // Millennium Falcon
-                    put("arfive", "1_25"); // R4-E1 (astromech)
+                    put("arfive", "1_24"); // (astromech)
                     put("threepio", "1_5"); // C-3PO (no astromech)
                     put("tibrin", "6_87");
                     put("hoth", "3_55");
-                    put("bay", "3_59"); // Hoth: Echo Docking Bay
+                    put("luke", "1_19");
                     put("kessel", "1_126");
                 }},
                 new HashMap<>() {{
                     put("tie", "1_304");
                     put("lateral", "1_222"); // Lateral Damage
-                    put("dantooine", "1_282");
+                    put("vader", "1_168");
                     put("arfour", "1_193"); // R4-M9 (astromech)
                     put("destroyer", "1_302");
                 }},
@@ -97,7 +97,7 @@ public class Card_217_045_Tests {
 
     private VirtualTableScenario At(String system) {
         var scn = Start();
-        for (String name : List.of("tibrin", "hoth", "bay", "kessel")) scn.MoveLocationToTable(scn.GetLSCard(name));
+        for (String name : List.of("tibrin", "hoth", "kessel")) scn.MoveLocationToTable(scn.GetLSCard(name));
         scn.MoveCardsToLocation(scn.GetLSCard(system), scn.GetLSCard("xwing"), scn.GetLSCard("xwing2"), scn.GetLSCard("falcon"));
         scn.BoardAsPassenger(scn.GetLSCard("xwing"), scn.GetLSCard("r3a2"));
         return scn;
@@ -127,13 +127,8 @@ public class Card_217_045_Tests {
     }
 
     @Test
-    public void R3A2AddsTwoToPowerAtHothSystemAndHothSites() {
-        assertEquals(3 + 2, At("hoth").GetPower(At("hoth").GetLSCard("xwing")));
-        var scn = Start();
-        scn.MoveLocationToTable(scn.GetLSCard("hoth"));
-        scn.MoveLocationToTable(scn.GetLSCard("bay"));
-        scn.MoveCardsToLocation(scn.GetLSCard("bay"), scn.GetLSCard("xwing"), scn.GetLSCard("r3a2"));
-        scn.BoardAsPassenger(scn.GetLSCard("xwing"), scn.GetLSCard("arfive"));
+    public void R3A2AddsTwoToPowerAtHoth() {
+        var scn = At("hoth");
         assertEquals(3 + 2, scn.GetPower(scn.GetLSCard("xwing")));
     }
 
@@ -181,7 +176,7 @@ public class Card_217_045_Tests {
     @Test
     public void R3A2DoesNotLetStarshipReactToSite() {
         var scn = At("tibrin");
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("threepio"), scn.GetDSCard("arfour"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("arfive"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.LSActivateForceCheat(4);

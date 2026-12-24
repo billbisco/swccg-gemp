@@ -55,8 +55,8 @@ public class Card601_016 extends AbstractSite {
             }
         };
 
-        Condition trandoshanPresent = new OrCondition(new PresentAtCondition(Filters.species(Species.TRANDOSHAN), self),
-                new AndCondition(treatTrandoshanAsSlaver, new PresentAtCondition(Filters.slaver, self)));
+        Condition trandoshanPresent = new OrCondition(new PresentAtCondition(Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.species(Species.TRANDOSHAN)), self),
+                new AndCondition(treatTrandoshanAsSlaver, new PresentAtCondition(Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.slaver), self)));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new JabbasSailBargeMayDeployHereModifier(self, self));

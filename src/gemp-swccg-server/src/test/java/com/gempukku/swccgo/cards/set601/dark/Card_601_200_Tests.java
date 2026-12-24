@@ -125,7 +125,7 @@ public class Card_601_200_Tests {
     public void ImbalanceAndKintanStriderMakesOpponentLoseHalfOfForceJustRetrievedWithMinimumOfOne() {
         for (int[] pair : new int[][]{{1, 1}, {2, 1}, {3, 1}, {4, 2}, {5, 2}}) {
             var scn = Retrieve(VirtualTableScenario.LS, pair[0]);
-            PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("combo"), "Make opponent lose");
+            for (int i = 0; i < 40 && !(scn.GetLSLostPileCount() == 6 - pair[0] && Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("combo"), "Make opponent lose")); i++) Step(scn);
             int lost = scn.GetLSLostPileCount();
             scn.DSPlayCard(scn.GetDSCard("combo"), "Make opponent lose");
             Settle(scn);

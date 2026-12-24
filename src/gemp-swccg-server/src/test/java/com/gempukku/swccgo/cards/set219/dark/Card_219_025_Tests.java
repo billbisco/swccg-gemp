@@ -102,6 +102,7 @@ public class Card_219_025_Tests {
         scn.MoveCardsToLocation(pluttHere ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation(), scn.GetDSCard("plutt"));
         if (cards.equals("dark")) {
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("arfour"), scn.GetDSCard("speeder"));
+            scn.BoardAsPilot(scn.GetDSCard("speeder"), scn.GetDSCard("storm"));
             scn.AttachCardsTo(scn.GetDSCard("bast"), scn.GetDSCard("blaster"), scn.GetDSCard("comlink"));
         } else if (cards.equals("light")) {
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("trooper"));
