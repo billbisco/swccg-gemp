@@ -149,13 +149,10 @@ public class Card_223_024_Tests {
         assertTrue(ForceLossOffered(scn, "relocate Mara"));
         int before = scn.GetLSLifeForceRemaining();
         scn.DSPlayCard(scn.GetDSCard("hand"), "relocate Mara");
-        for (int i = 0; i < 20 && !scn.AwaitingLSBattlePhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("mara"))) scn.DSChooseCard(scn.GetDSCard("mara"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("dunes"))) {
-                assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("throne")));
-                scn.DSChooseCard(scn.GetLSCard("dunes"));
-            } else Step(scn);
-        }
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("mara"));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("throne")));
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetLSCard("dunes"));
+        for (int i = 0; i < 20 && !scn.AwaitingLSBattlePhaseActions(); i++) Step(scn);
         assertAtLocation(scn.GetLSCard("dunes"), scn.GetDSCard("mara"));
         assertEquals(before - 1, scn.GetLSLifeForceRemaining());
     }
@@ -165,6 +162,11 @@ public class Card_223_024_Tests {
         //test1: Mara lost; test2: won without Mara
         assertFalse(ForceLossOffered(AfterBattle("mara", "obiwan", false), "Cause Force loss")); //test1
         assertFalse(ForceLossOffered(AfterBattle("vader", "trooper", false), "Cause Force loss")); //test2
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void Step(VirtualTableScenario scn) {

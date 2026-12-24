@@ -108,7 +108,8 @@ public class Card_226_006_Tests {
         if (objective != null) scn.MoveCardsToDSSideOfTable(scn.GetDSCard(objective));
         scn.MoveCardsToDSHand(scn.GetDSCard("sorry"));
         scn.SkipToPhase(Phase.DEPLOY);
-        if (!scn.DSCardPlayAvailable(scn.GetDSCard("sorry"))) return false;
+        boolean offered = scn.DSCardPlayAvailable(scn.GetDSCard("sorry"));
+        if (!offered) return false;
         scn.DSDeployCard(scn.GetDSCard("sorry"));
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("sorry"));

@@ -119,7 +119,7 @@ public class Card_207_027_Tests {
         scn.DSInitiateBattle(site);
         int amount = 0;
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) {
-            if (scn.DSDecisionAvailable("Choose Force to lose") && !scn.DSDecisionAvailable("battle")) amount++;
+            amount += scn.DSDecisionAvailable("Choose Force to lose") && !scn.DSDecisionAvailable("battle") ? 1 : 0;
             Step(scn);
         }
         assertFalse(scn.IsActiveBattle());
@@ -168,10 +168,8 @@ public class Card_207_027_Tests {
         scn.MoveCardsToLocation(site, scn.GetDSCard("kylo"), scn.GetLSCard("obiwan"), scn.GetLSCard("han"), scn.GetLSCard("chewie"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
-        for (int i = 0; i < 60 && !Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("specter"), "in hand"); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("kylo"))) scn.DSChooseCard(scn.GetDSCard("kylo"));
-            else Step(scn);
-        }
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("kylo"));
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("specter"), "in hand");
         scn.DSUseCardAction(scn.GetDSCard("specter"), "in hand");
         scn.PassAllResponses();
         assertInHand(scn.GetDSCard("kylo"));
@@ -190,6 +188,11 @@ public class Card_207_027_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("alter"));
         scn.SkipToLSTurn(Phase.CONTROL);
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("alter")));
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {
@@ -226,5 +229,12 @@ public class Card_207_027_Tests {
     private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
         var decision = scn.GetAwaitingDecision(player);
         return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.ActionAvailable(player, card, text);
+    }
+
+    private void PassUntil(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 40 && !Offered(scn, player, card, text); i++) {
+            Step(scn);
+        }
+        assertTrue(Offered(scn, player, card, text));
     }
 }

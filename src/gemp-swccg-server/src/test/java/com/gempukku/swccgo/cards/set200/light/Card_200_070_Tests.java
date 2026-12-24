@@ -124,7 +124,7 @@ public class Card_200_070_Tests {
     private void FireAt(VirtualTableScenario scn, String target, int destiny) {
         scn.PrepareLSDestiny(destiny);
         scn.LSUseCardAction(scn.GetLSCard("pistol"), "Fire");
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard(target))) scn.LSChooseCard(scn.GetDSCard(target));
+        scn.LSChooseCard(scn.GetDSCard(target));
         scn.PassAllResponses();
     }
 

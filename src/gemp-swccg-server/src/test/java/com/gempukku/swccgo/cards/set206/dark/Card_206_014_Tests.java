@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set206.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class Card_206_014_Tests {
                     put("custom", "206_14");
                     put("vader", "1_168");
                     put("ds613", "1_173");
+                    put("devastator", "1_301");
                     put("yavin4", "1_296");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -122,11 +124,9 @@ public class Card_206_014_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(scn.GetDSCard("custom"));
-        for (int i = 0; i < 8 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("yavin4"))) scn.DSChooseCard(scn.GetDSCard("yavin4"));
-            else scn.PassAllResponses();
-        }
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("vader"));
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("yavin4"));
+        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("custom"), scn.GetDSCard("vader")));
         assertEquals(before - 6, scn.GetDSForcePileCount());
     }
@@ -180,6 +180,23 @@ public class Card_206_014_Tests {
     }
 
     @Test
+    public void VadersCustomTIEMayAlsoTargetYourOwnPassenger() {
+        var scn = Start();
+        var yavin4 = scn.GetDSCard("yavin4");
+        scn.MoveCardsToLocation(yavin4, scn.GetDSCard("custom"), scn.GetDSCard("devastator"), scn.GetLSCard("xwing"));
+        scn.BoardAsPilot(scn.GetDSCard("custom"), scn.GetDSCard("vader"));
+        scn.BoardAsPassenger(scn.GetDSCard("devastator"), scn.GetDSCard("ds613"));
+        scn.BoardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(yavin4);
+        for (int i = 0; i < 10 && !scn.AwaitingDSWeaponsSegmentActions(); i++) Step(scn);
+        scn.DSUseCardAction(scn.GetDSCard("custom"), "Cancel a character's game text");
+        scn.DSChooseCard(scn.GetDSCard("ds613"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSCard("ds613").isGameTextCanceled());
+    }
+
+    @Test
     public void VadersCustomTIECancelsGameTextOnlyDuringBattleWithVaderPiloting() {
         //test1: another pilot; test2: outside battle
         var scn = Battle("ds613");
@@ -190,6 +207,11 @@ public class Card_206_014_Tests {
         scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("han"));
         scn.SkipToPhase(Phase.CONTROL);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("custom"), "Cancel")); //test2
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void Step(VirtualTableScenario scn) {
@@ -207,6 +229,7 @@ public class Card_206_014_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

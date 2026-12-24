@@ -122,10 +122,7 @@ public class Card_222_016_Tests {
         assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("kessel")));
         assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("rifle")));
         scn.DSChooseCard(scn.GetDSCard("saber"));
-        for (int i = 0; i < 6 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
-            else scn.PassAllResponses();
-        }
+        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")));
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(machination, "Deploy")); //test2
@@ -172,7 +169,7 @@ public class Card_222_016_Tests {
         assertTrue(RelocateOffered(scn, VirtualTableScenario.LS, scn.GetLSCard("dunes"), "vader"));
         scn.DSUseCardAction(scn.GetDSCard("machination"), "Relocate Vader");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSStartingLocation()));
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.DSChooseCard(scn.GetLSStartingLocation());
+        scn.DSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
     }

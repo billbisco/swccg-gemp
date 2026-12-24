@@ -96,7 +96,8 @@ public class Card_223_009_Tests {
         if (opponentControls) scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("trooper"));
         scn.MoveCardsToDSHand(scn.GetDSCard("deal"));
         scn.SkipToPhase(Phase.DEPLOY);
-        if (!scn.DSCardPlayAvailable(scn.GetDSCard("deal"))) return false;
+        boolean offered = scn.DSCardPlayAvailable(scn.GetDSCard("deal"));
+        if (!offered) return false;
         scn.DSDeployCard(scn.GetDSCard("deal"));
         scn.DSChooseCard(scn.GetDSCard(bespin));
         scn.PassAllResponses();

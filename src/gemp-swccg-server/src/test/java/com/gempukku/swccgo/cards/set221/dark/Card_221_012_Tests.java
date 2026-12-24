@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set221.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -139,10 +140,8 @@ public class Card_221_012_Tests {
         scn.DSUseCardAction(praji, "Move your trooper");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("djas"))); //test1
         scn.DSChooseCard(st1);
-        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("jundland"))) scn.DSChooseCard(scn.GetDSCard("jundland"));
-            else Step(scn);
-        }
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("jundland"));
+        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertAtLocation(scn.GetDSCard("jundland"), st1);
         assertEquals(before - 1, scn.GetDSForcePileCount()); //test2
         scn.LSPass();
@@ -166,6 +165,11 @@ public class Card_221_012_Tests {
         StepTo(scn, VirtualTableScenario.LS, Phase.DEPLOY);
         scn.LSPass();
         assertFalse(MayMove(scn)); //test4
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {

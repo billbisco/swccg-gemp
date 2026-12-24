@@ -157,7 +157,7 @@ public class Card_601_190_Tests {
         scn.DSInitiateBattle(site);
         int amount = 0;
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) {
-            if (scn.LSDecisionAvailable("Choose Force to lose") && !scn.LSDecisionAvailable("battle")) amount++;
+            amount += scn.LSDecisionAvailable("Choose Force to lose") && !scn.LSDecisionAvailable("battle") ? 1 : 0;
             Step(scn);
         }
         assertFalse(scn.IsActiveBattle());

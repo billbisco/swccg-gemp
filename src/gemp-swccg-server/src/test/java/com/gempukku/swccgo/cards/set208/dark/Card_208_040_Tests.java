@@ -118,7 +118,7 @@ public class Card_208_040_Tests {
         scn.LSInitiateBattle(site);
         PassUntil(scn, VirtualTableScenario.LS, weapon, "Fire");
         scn.LSUseCardAction(weapon, "Fire");
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("st1"))) scn.LSChooseCard(scn.GetDSCard("st1"));
+        scn.LSChooseCard(scn.GetDSCard("st1"));
         return scn;
     }
 
@@ -167,10 +167,7 @@ public class Card_208_040_Tests {
         assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("saber")));
         assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("rifle")));
         scn.DSChooseCard(scn.GetDSCard("saber"));
-        for (int i = 0; i < 8 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("kylo"))) scn.DSChooseCard(scn.GetDSCard("kylo"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("kylo"), scn.GetDSCard("saber")));
         StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
         StepTo(scn, VirtualTableScenario.DS, Phase.DEPLOY);

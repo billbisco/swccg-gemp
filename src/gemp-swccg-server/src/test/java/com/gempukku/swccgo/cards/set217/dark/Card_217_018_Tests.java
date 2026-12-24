@@ -136,7 +136,8 @@ public class Card_217_018_Tests {
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("obiwan"));
         scn.MoveCardsToLSHand(scn.GetLSCard("alter"));
         StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
-        if (!scn.LSCardPlayAvailable(scn.GetLSCard("alter"))) return false;
+        boolean offered = scn.LSCardPlayAvailable(scn.GetLSCard("alter"));
+        if (!offered) return false;
         scn.LSPlayCard(scn.GetLSCard("alter"));
         return scn.LSHasCardChoiceAvailable(scn.GetDSCard(effect));
     }
@@ -187,7 +188,7 @@ public class Card_217_018_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
+        if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
         else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
@@ -198,6 +199,7 @@ public class Card_217_018_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

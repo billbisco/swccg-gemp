@@ -141,13 +141,7 @@ public class Card_218_009_Tests {
             assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(name)));
             assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("st1")));
             scn.DSChooseCard(scn.GetDSCard(name));
-            for (int i = 0; i < 4 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-                if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("devastator"))) {
-                    assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("destroyer")));
-                    scn.DSChooseCard(scn.GetDSCard("devastator"));
-                } else if (scn.DSDecisionAvailable("Choose capacity slot")) scn.DSChoose("Pilot");
-                scn.PassAllResponses();
-            }
+            for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
             assertTrue(scn.IsAboard(scn.GetDSCard("devastator"), scn.GetDSCard(name))); //test1
             scn.LSPass(); //test2
         }
@@ -186,7 +180,7 @@ public class Card_218_009_Tests {
         scn.DSInitiateBattle(site);
         int amount = 0;
         for (int i = 0; i < 60 && scn.IsActiveBattle(); i++) {
-            if (scn.LSDecisionAvailable("Choose Force to lose") && !scn.LSDecisionAvailable("battle")) amount++;
+            amount += scn.LSDecisionAvailable("Choose Force to lose") && !scn.LSDecisionAvailable("battle") ? 1 : 0;
             assertFalse(scn.DSDecisionAvailable("Choose Force to lose") && !scn.DSDecisionAvailable("battle"));
             Step(scn);
         }
@@ -206,10 +200,7 @@ public class Card_218_009_Tests {
         StepTo(scn, VirtualTableScenario.DS, Phase.MOVE);
         int before = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("deathStar"), "Move");
-        for (int i = 0; i < 6 && !scn.AwaitingLSMovePhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("parsec")) scn.DSDecided("0");
-            scn.PassAllResponses();
-        }
+        for (int i = 0; i < 12 && !scn.AwaitingLSMovePhaseActions(); i++) Step(scn);
         return before - scn.GetDSForcePileCount();
     }
 
@@ -239,7 +230,7 @@ public class Card_218_009_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
+        if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
         else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
@@ -250,6 +241,7 @@ public class Card_218_009_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

@@ -166,10 +166,7 @@ public class Card_601_188_Tests {
         for (String card : List.of("warRoom", "echo", "bay", "marketplace"))
             assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card))); //test2
         scn.DSChooseCard(scn.GetDSCard("kessel"));
-        for (int i = 0; i < 4 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("side")) scn.DSChoose("Left");
-            scn.PassAllResponses();
-        }
+        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("kessel"));
         assertEquals(before - 1, scn.GetDSForcePileCount()); //test3
         StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
@@ -188,7 +185,7 @@ public class Card_601_188_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
+        if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
         else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
@@ -199,6 +196,7 @@ public class Card_601_188_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

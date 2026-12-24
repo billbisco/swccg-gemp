@@ -133,7 +133,7 @@ public class Card_219_017_Tests {
         int lost = scn.GetDSLostPileCount();
         scn.DSUseCardAction(scn.GetDSCard("holocam"), "Move a character to here");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("tagge"))); //test1
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
         for (int i = 0; i < 20 && !scn.AwaitingDSDeployPhaseActions(); i++) Step(scn);
         assertAtLocation(scn.GetDSCard("detention"), scn.GetDSCard("vader"));
         assertEquals(lost + 1, scn.GetDSLostPileCount()); //test2

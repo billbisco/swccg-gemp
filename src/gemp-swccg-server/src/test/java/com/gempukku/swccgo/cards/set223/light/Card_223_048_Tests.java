@@ -153,15 +153,17 @@ public class Card_223_048_Tests {
             scn.MoveCardsToDSHand(scn.GetDSCard("sandwhirl"));
             scn.SkipToPhase(Phase.DEPLOY);
             scn.DSDeployCard(scn.GetDSCard("sandwhirl"));
-            for (int i = 0; i < 16 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-                if (scn.DSHasCardChoiceAvailable(scn.GetLSCard(site))) scn.DSChooseCard(scn.GetLSCard(site));
-                else if (scn.DSDecisionAvailable("direction")) scn.DSDecided("0");
-                else Step(scn);
-            }
+            ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetLSCard(site));
+            for (int i = 0; i < 16 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
             assertTrue(scn.AwaitingLSDeployPhaseActions());
             assertEquals(site.equals("desert"), scn.GetLSCard("trooper").isMissing());
             assertEquals(site.equals("desert"), scn.GetDSCard("st1").isMissing());
         }
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {

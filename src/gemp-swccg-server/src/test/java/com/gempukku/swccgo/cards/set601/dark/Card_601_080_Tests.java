@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set601.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -94,7 +95,7 @@ public class Card_601_080_Tests {
         var scn = Battle("vader", "obiwan", "quigon", "luke");
         int before = scn.GetDSForcePileCount();
         scn.DSPlayCard(scn.GetDSCard("push"), "Exclude characters");
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
         assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("obiwan"), scn.GetLSCard("luke"))); //test1
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("quigon")));
         scn.DSChooseCard(scn.GetLSCard("obiwan"));
@@ -143,12 +144,10 @@ public class Card_601_080_Tests {
         var scn = WithHand(2);
         int force = scn.GetDSForcePileCount();
         scn.DSPlayCard(scn.GetDSCard("push"), "Exchange");
-        for (int i = 0; i < 16 && !scn.AwaitingLSControlPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("card1"))) scn.DSChooseCard(scn.GetDSCard("card1"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("card2"))) scn.DSChooseCard(scn.GetDSCard("card2"));
-            else if (mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("card3"))) scn.DSChooseCard(scn.GetDSCard("card3"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 12 && !mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("card3")); i++) Step(scn);
+        scn.DSChooseCard(scn.GetDSCard("card3"));
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("card1"));
+        for (int i = 0; i < 12 && !scn.AwaitingLSControlPhaseActions(); i++) Step(scn);
         assertInHand(scn.GetDSCard("card3"));
         assertInZone(Zone.FORCE_PILE, scn.GetDSCard("card1"), scn.GetDSCard("card2"));
         assertEquals(force + 1, scn.GetDSForcePileCount());
@@ -164,12 +163,10 @@ public class Card_601_080_Tests {
     public void ForcePushMayBeUsedOncePerGameForEitherChoice() {
         var scn = WithHand(2);
         scn.DSPlayCard(scn.GetDSCard("push"), "Exchange");
-        for (int i = 0; i < 16 && !scn.AwaitingLSControlPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("card1"))) scn.DSChooseCard(scn.GetDSCard("card1"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("card2"))) scn.DSChooseCard(scn.GetDSCard("card2"));
-            else if (mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("card3"))) scn.DSChooseCard(scn.GetDSCard("card3"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 12 && !mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("card3")); i++) Step(scn);
+        scn.DSChooseCard(scn.GetDSCard("card3"));
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("card1"));
+        for (int i = 0; i < 12 && !scn.AwaitingLSControlPhaseActions(); i++) Step(scn);
         StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
         scn.MoveCardsToDSHand(scn.GetDSCard("push"), scn.GetDSCard("card1"), scn.GetDSCard("card2"));
         var site = scn.GetLSStartingLocation();
@@ -180,6 +177,11 @@ public class Card_601_080_Tests {
         scn.DSInitiateBattle(site);
         for (int i = 0; i < 12 && !scn.AwaitingDSWeaponsSegmentActions(); i++) Step(scn);
         assertFalse(MayExclude(scn));
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {

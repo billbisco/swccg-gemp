@@ -129,7 +129,7 @@ public class Card_211_014_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("onTarget"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("onTarget"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("devastator"))) scn.LSChooseCard(scn.GetDSCard("devastator"));
+        scn.LSChooseCard(scn.GetDSCard("devastator"));
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("tactics"), "Re-target");
         return scn;
     }
@@ -144,7 +144,7 @@ public class Card_211_014_Tests {
         var scn = PlayOnTarget();
         scn.DSPlayCard(scn.GetDSCard("tactics"), "Re-target");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("calamari"))); //test1
-        if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("corvette"))) scn.DSChooseCard(scn.GetLSCard("corvette"));
+        scn.DSChooseCard(scn.GetLSCard("corvette"));
         scn.PassAllResponses();
         assertFalse(MayMove(scn, scn.GetLSCard("corvette"))); //test2
         assertTrue(MayMove(scn, scn.GetDSCard("devastator")));
@@ -192,6 +192,7 @@ public class Card_211_014_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

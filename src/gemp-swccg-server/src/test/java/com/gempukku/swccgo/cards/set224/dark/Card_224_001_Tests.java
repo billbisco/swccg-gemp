@@ -158,12 +158,9 @@ public class Card_224_001_Tests {
         var scn = ForfeitInBattle("djas", "han", true);
         assertTrue(CaptureOffered(scn));
         scn.DSUseCardAction(scn.GetDSCard("wrapped"), "Capture");
-        for (int i = 0; i < 12 && !scn.GetLSCard("han").isCaptive(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("han"))) scn.DSChooseCard(scn.GetLSCard("han"));
-            else if (scn.DSDecisionAvailable("eize")) scn.DSChoose("Seize");
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("djas"))) scn.DSChooseCard(scn.GetDSCard("djas"));
-            else Step(scn);
-        }
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetLSCard("han"));
+        ChooseWhenAsked(scn, VirtualTableScenario.DS, scn.GetDSCard("djas"));
+        for (int i = 0; i < 12 && !scn.GetLSCard("han").isCaptive(); i++) Step(scn);
         assertTrue(scn.GetLSCard("han").isCaptive());
         assertEquals(scn.GetDSCard("djas"), scn.GetLSCard("han").getAttachedTo());
     }
@@ -190,6 +187,11 @@ public class Card_224_001_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("alter"));
         scn.SkipToLSTurn(Phase.CONTROL);
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("alter")));
+    }
+
+    private void ChooseWhenAsked(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 40 && !scn.HasCardChoiceAvailable(player, card); i++) Step(scn);
+        scn.ChooseCards(player, card);
     }
 
     private void Step(VirtualTableScenario scn) {

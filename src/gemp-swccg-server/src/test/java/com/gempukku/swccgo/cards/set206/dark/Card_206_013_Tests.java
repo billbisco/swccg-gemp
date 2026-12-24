@@ -179,10 +179,7 @@ public class Card_206_013_Tests {
         assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("rifle")));
         assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("pistol")));
         scn.DSChooseCard(scn.GetDSCard("rifle"));
-        for (int i = 0; i < 12 && !scn.IsAttachedTo(scn.GetDSCard("djas"), scn.GetDSCard("rifle")); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("djas"))) scn.DSChooseCard(scn.GetDSCard("djas"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 12 && !scn.IsAttachedTo(scn.GetDSCard("djas"), scn.GetDSCard("rifle")); i++) Step(scn);
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("djas"), scn.GetDSCard("rifle")));
         assertTrue(scn.IsActiveBattle());
     }
