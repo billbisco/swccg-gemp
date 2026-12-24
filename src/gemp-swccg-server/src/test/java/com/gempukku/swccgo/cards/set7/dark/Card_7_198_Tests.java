@@ -165,4 +165,21 @@ public class Card_7_198_Tests {
         TargetLuke(scn, 4);
         assertEquals(3, scn.GetPower(luke));
     }
+
+    @Test
+    public void RappertunieMayTargetYourOwnNonDroidCharacterToo() {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        var rapper = scn.GetDSCard("rapper");
+        var lirin = scn.GetDSCard("lirin");
+
+        scn.StartGame();
+        var dsLocation = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(dsLocation, rapper, lirin, luke);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(dsLocation);
+        scn.PassAllResponses();
+        scn.DSUseCardAction(rapper);
+        assertTrue(scn.DSHasCardChoicesAvailable(luke, lirin));
+    }
 }
