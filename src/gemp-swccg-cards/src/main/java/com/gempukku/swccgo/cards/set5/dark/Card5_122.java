@@ -109,27 +109,28 @@ public class Card5_122 extends AbstractNormalEffect {
         final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
         action.setText("Reveal 'insert' card");
         action.setActionMsg(null);
-        // Lose this insert card
-        action.appendEffect(new LoseInsertCardEffect(action, self));
-        // Lose all opponent's insert cards still in this Reserve Deck, then reshuffle
+        // Opponent's 'insert' cards are lost along with this one, so none of them is revealed on its own as cards above it leave
+        final List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
+        toLose.add(self);
+        for (PhysicalCard card : game.getGameState().getReserveDeck(playerId, false)) {
+            if (card.isInserted() && opponent.equals(card.getOwner())) {
+                toLose.add(card);
+            }
+        }
         action.appendEffect(
                 new PassthruEffect(action) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        GameState gameState = game.getGameState();
-                        List<PhysicalCard> toLose = new LinkedList<PhysicalCard>();
-                        for (PhysicalCard card : gameState.getReserveDeck(playerId, false)) {
-                            if (card.isInserted() && opponent.equals(card.getOwner())) {
-                                toLose.add(card);
-                            }
-                        }
                         for (PhysicalCard card : toLose) {
-                            action.appendEffect(new LoseInsertCardEffect(action, card));
+                            card.setInsertCardRevealed(true);
                         }
-                        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
                     }
                 }
         );
+        for (PhysicalCard card : toLose) {
+            action.appendEffect(new LoseInsertCardEffect(action, card));
+        }
+        action.appendEffect(new ShuffleReserveDeckEffect(action, playerId, playerId));
         return action;
     }
 
