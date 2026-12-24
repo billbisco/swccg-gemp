@@ -40,7 +40,6 @@ public class Card_1230_078_Tests {
                     put("lost4", "1_152");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("boba", "5_91");
                     put("vader", "1_168");
                 }},
@@ -174,13 +173,11 @@ public class Card_1230_078_Tests {
     }
 
     private boolean mayRetrieve(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.LSDecisionAvailable("response") && scn.LSActionAvailable("Retrieve three cards")) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.LSDecisionAvailable("response") && scn.LSActionAvailable("Retrieve three cards")); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.LSDecisionAvailable("response") && scn.LSActionAvailable("Retrieve three cards");
     }
 
     @Test
@@ -219,12 +216,8 @@ public class Card_1230_078_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(scn.GetLSCard("strangle"));
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("boba"))) {
-            scn.LSChooseCard(scn.GetDSCard("boba"));
-        }
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("leia"))) {
-            scn.LSChooseCard(scn.GetLSCard("leia"));
-        }
+        scn.LSChooseCard(scn.GetDSCard("boba"));
+        scn.LSChooseCard(scn.GetLSCard("leia"));
         scn.PassAllResponses();
         return scn;
     }
@@ -233,6 +226,8 @@ public class Card_1230_078_Tests {
     public void PrincessLeiaOrganaStrangleMayTargetAnEscortWhoIsNotAloneAndItsDestinyIsPlusOne() {
         //destiny 4 + 1 + 3 is more than 7
         var scn = strangles(4);
+        scn.LSChooseRally();
+        scn.PassAllResponses();
         assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("boba")));
         //destiny 3 + 1 + 3 is not
         scn = strangles(3);

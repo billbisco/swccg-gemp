@@ -24,7 +24,6 @@ public class Card_1230_058_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("xwing", "1_146");
                     put("system", "1_127");
                 }},
@@ -113,13 +112,11 @@ public class Card_1230_058_Tests {
     }
 
     private boolean mayAdd(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSActionAvailable(ADD)) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable(ADD)); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable(ADD);
     }
 
     @Test

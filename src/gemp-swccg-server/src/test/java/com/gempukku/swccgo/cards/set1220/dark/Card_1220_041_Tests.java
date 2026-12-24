@@ -28,8 +28,8 @@ public class Card_1220_041_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("farm", "1_132");
+                    put("jundlandOnTable", "106_8");
                 }},
                 new HashMap<>() {{
                     put("location", "1220_41");
@@ -40,7 +40,6 @@ public class Card_1220_041_Tests {
                     put("hothsystem", "3_143");
                     put("caves", "3_150");
                     put("deathstar", "1_284");
-                    put("market", "12_176");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -152,13 +151,13 @@ public class Card_1220_041_Tests {
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("location"));
         scn.MoveLocationToTable(scn.GetDSCard("hothsystem"));
+        scn.MoveLocationToTable(scn.GetLSCard("jundlandOnTable"));
         scn.MoveCardsToBottomOfDSReserveDeck(scn.GetDSCard("cantina"), scn.GetDSCard("jundland"), scn.GetDSCard("hoth"),
-                scn.GetDSCard("warroom"), scn.GetDSCard("caves"), scn.GetDSCard("deathstar"), scn.GetDSCard("market"));
+                scn.GetDSCard("warroom"), scn.GetDSCard("caves"), scn.GetDSCard("deathstar"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSUseCardAction(scn.GetDSCard("location"), DEPLOY);
         scn.PassForceUseResponses();
         assertTrue(selectable(scn, scn.DS, scn.GetDSCard("cantina")));
-        assertTrue(selectable(scn, scn.DS, scn.GetDSCard("jundland")));
         assertTrue(selectable(scn, scn.DS, scn.GetDSCard("hoth")));
         //test1: a battleground planet site that is a War Room
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("warroom")));
@@ -166,8 +165,8 @@ public class Card_1220_041_Tests {
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("caves")));
         //test3: no planet site
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("deathstar")));
-        //test4: a copy of Marketplace is on table
-        assertFalse(selectable(scn, scn.DS, scn.GetDSCard("market")));
+        //test4: a Jundland Wastes is on table
+        assertFalse(selectable(scn, scn.DS, scn.GetDSCard("jundland")));
     }
 
     @Test

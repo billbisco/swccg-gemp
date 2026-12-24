@@ -159,13 +159,11 @@ public class Card_1106_034_Tests {
 
     /** Passes through the end of the turn until you may retrieve; false if that never comes. */
     private boolean mayRetrieve(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force")) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force")); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force");
     }
 
     @Test

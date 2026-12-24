@@ -32,7 +32,6 @@ public class Card_1106_014_Tests {
                     put("leia", "1_17");
                     put("dodonna", "1_10");
                     put("obiwan", "1_21");
-                    put("trooper", "1_28");
                     put("momaw", "1_20");
                     put("padme", "11_8");
                 }},

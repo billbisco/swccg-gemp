@@ -27,14 +27,12 @@ public class Card_1109_034_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("luke2", "1_21");
                 }},
                 new HashMap<>() {{
                     put("esb", "1109_34");
                     put("endor", "8_157");
                     put("bunker", "8_160");
-                    put("back", "8_159");
                     put("forest", "8_161");
                     put("scout", "8_92");
                     put("atst", "8_171");
@@ -42,7 +40,7 @@ public class Card_1109_034_Tests {
                     put("aratech", "8_117");
                     put("carida", "8_156");
                     put("escort", "9_131");
-                    put("order", "8_118");
+                    put("order", "1_210");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,

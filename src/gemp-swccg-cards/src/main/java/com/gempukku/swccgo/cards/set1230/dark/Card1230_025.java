@@ -58,7 +58,7 @@ public class Card1230_025 extends AbstractImmediateEffect {
         if (TriggerConditions.forceDrainCompleted(game, effectResult, opponent)) {
             PhysicalCard forceDrainLocation = ((ForceDrainCompletedResult) effectResult).getLocation();
             boolean theirNonBattlegroundSite = Filters.and(Filters.site, Filters.non_battleground_location, Filters.opponents(self)).accepts(game, forceDrainLocation);
-            boolean moreThanTwo = GameConditions.getForceDrainAmount(game) > 2;
+            boolean moreThanTwo = ((ForceDrainCompletedResult) effectResult).getAmount() > 2;
             if (theirNonBattlegroundSite || moreThanTwo) {
                 PlayCardAction action = getPlayCardAction(playerId, game, self, self, false, 0, null, null, null, null, null, false, 0, Filters.sameLocationId(forceDrainLocation), null);
                 if (action != null) {

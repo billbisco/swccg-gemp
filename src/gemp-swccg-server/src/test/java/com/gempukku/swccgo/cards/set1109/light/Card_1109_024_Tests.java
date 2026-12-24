@@ -39,7 +39,6 @@ public class Card_1109_024_Tests {
                     put("forest", "7_121");
                     put("jungle", "1_137");
                     put("saber", "1_155");
-                    put("blaster", "1_152");
                     put("cloudcar", "5_88");
                     put("palejo", "6_31");
                 }},
@@ -308,13 +307,16 @@ public class Card_1109_024_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureLSForcePile(4);
         scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("boshek"), scn.GetLSCard("luke"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("filler"));
         scn.LSUseCardAction(wys, "Deploy a character");
         assertTrue(selectable(scn, scn.LS, scn.GetLSCard("boshek")));
         assertFalse(selectable(scn, scn.LS, scn.GetLSCard("luke")));
         scn.LSChooseCard(scn.GetLSCard("boshek"));
         scn.LSChooseCard(scn.GetLSCard("city"));
         scn.PassAllResponses();
+        //BoShek is no Corellian, so a card from hand goes to Used Pile
         assertAtLocation(scn.GetLSCard("city"), scn.GetLSCard("boshek"));
+        assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("filler")));
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(wys, "Deploy a character"));
     }
@@ -375,7 +377,8 @@ public class Card_1109_024_Tests {
     public void ThisPlaceCanBeALittleRoughYourCombatVehicleDeploysOnlyToACorelliaSiteWithOpponentsVehicle() {
         var scn = withCorelliansAt(true);
         var car = scn.GetLSCard("cloudcar");
-        scn.MoveCardsToLSHand(car);
+        //the car's pilot is no Corellian, so another card in hand is needed
+        scn.MoveCardsToLSHand(car, scn.GetLSCard("filler"));
         scn.MoveCardsToLocation(scn.GetLSCard("forest"), scn.GetDSCard("walker"));
         scn.EnsureLSForcePile(3);
         scn.SkipToPhase(Phase.DEPLOY);

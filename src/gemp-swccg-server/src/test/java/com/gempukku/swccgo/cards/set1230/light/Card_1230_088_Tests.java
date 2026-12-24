@@ -171,13 +171,11 @@ public class Card_1230_088_Tests {
         scn.PrepareDSDestiny(7);
         scn.DSUseCardAction(scn.GetDSCard("blaster"), "Fire");
         scn.DSChooseCard(target);
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.LSDecisionAvailable("response") && scn.LSCardActionAvailable(scn.GetLSCard("wonder"))) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.LSDecisionAvailable("response") && scn.LSCardActionAvailable(scn.GetLSCard("wonder"))); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.LSDecisionAvailable("response") && scn.LSCardActionAvailable(scn.GetLSCard("wonder"));
     }
 
     @Test

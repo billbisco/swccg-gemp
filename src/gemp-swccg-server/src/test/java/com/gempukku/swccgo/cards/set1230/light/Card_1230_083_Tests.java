@@ -38,7 +38,6 @@ public class Card_1230_083_Tests {
                     put("blaster", "1_152");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("boba", "5_91");
                 }},
                 10, 10,
@@ -117,6 +116,7 @@ public class Card_1230_083_Tests {
             scn.CaptureCardWith(scn.GetDSCard("boba"), scn.GetLSCard(captive));
         }
         scn.SkipToLSTurn(phase == Phase.DEPLOY ? Phase.CONTROL : Phase.ACTIVATE);
+        scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("bow"), scn.GetLSCard("kazak"), scn.GetLSCard("sentry"), scn.GetLSCard("blaster"));
         scn.EnsureLSForcePile(force);
         if (phase == Phase.DEPLOY) {
             scn.DrainLSForcePileTo(force);
@@ -171,7 +171,6 @@ public class Card_1230_083_Tests {
     public void WicketDeploysAnEwokWeaponOrUniqueEwokForOneForceOncePerDeployPhase() {
         var scn = withWicketOnEndor(null, true, 4, Phase.DEPLOY);
         var wicket = scn.GetLSCard("wicket");
-        scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("bow"), scn.GetLSCard("kazak"), scn.GetLSCard("sentry"), scn.GetLSCard("blaster"));
         scn.LSUseCardAction(wicket, "Deploy Ewok weapon or unique Ewok");
         scn.PassForceUseResponses();
         assertTrue(selectable(scn, scn.LS, scn.GetLSCard("bow")));
@@ -180,7 +179,6 @@ public class Card_1230_083_Tests {
         assertFalse(selectable(scn, scn.LS, scn.GetLSCard("sentry")));
         assertFalse(selectable(scn, scn.LS, scn.GetLSCard("blaster")));
         scn.LSChooseCard(scn.GetLSCard("bow"));
-        scn.LSChooseCard(wicket);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(wicket, scn.GetLSCard("bow")));
         assertEquals(2, scn.GetLSForcePileCount());

@@ -56,9 +56,8 @@ public class Card_1107_015_Tests {
     private void PassResponsesWithoutFrustration(VirtualTableScenario scn) {
         for (int i = 0; i < 20; i++) {
             if (!scn.GetCurrentDecision().getText().toLowerCase().contains("optional response")) return;
-            if (scn.DSDecisionAvailable("optional response") && scn.GetADParam(scn.DS, "actionText") != null) {
-                assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("frustration")));
-            }
+            assertFalse(scn.DSDecisionAvailable("optional response") && scn.GetADParam(scn.DS, "actionText") != null
+                    && scn.DSCardActionAvailable(scn.GetDSCard("frustration")));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         fail();

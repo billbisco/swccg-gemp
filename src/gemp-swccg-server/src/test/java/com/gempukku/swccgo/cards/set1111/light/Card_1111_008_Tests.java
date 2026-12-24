@@ -29,7 +29,6 @@ public class Card_1111_008_Tests {
                 new HashMap<>() {{
                     put("optimism", "1111_8");
                     put("luke", "1_19");
-                    put("rebel", "1_28");
                     put("droid", "1_5");
                     put("cantina", "1_128");
                     put("swamp", "4_87");

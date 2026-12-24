@@ -29,11 +29,9 @@ public class Card_1105_006_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("flash", "1105_6");
-                    put("luke", "1_19");
                     put("other", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,

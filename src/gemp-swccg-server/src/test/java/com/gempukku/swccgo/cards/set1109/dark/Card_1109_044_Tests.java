@@ -111,13 +111,11 @@ public class Card_1109_044_Tests {
 
     /** Passes responses until you may play the card; false if that never comes. */
     private boolean mayPlay(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("outflank"))) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("outflank"))); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("outflank"));
     }
 
     private void playOutflank(VirtualTableScenario scn) {

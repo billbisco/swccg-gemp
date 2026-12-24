@@ -33,13 +33,11 @@ public class Card_1109_009_Tests {
                     put("xwing", "1_146");
                     put("system", "1_127");
                     put("bith", "1_115");
-                    put("bith2", "1_115");
                     put("backdoor", "8_69");
                     put("portal", "6_66");
                     put("filler", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("vader", "1_168");
                 }},
                 10, 10,

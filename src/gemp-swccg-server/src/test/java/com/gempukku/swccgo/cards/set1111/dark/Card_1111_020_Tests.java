@@ -37,7 +37,6 @@ public class Card_1111_020_Tests {
                     put("control", "1111_20");
                     put("dsbay", "5_169");
                     put("coruscantbay", "7_276");
-                    put("coruscant", "7_275");
                     put("fondor", "7_283");
                     put("corulag", "106_12");
                     put("other", "1_282");

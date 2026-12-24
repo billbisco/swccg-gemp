@@ -93,20 +93,23 @@ public class Card_1230_025_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("cane"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSForceDrainAt(site);
-        for (int i = 0; i < 40; i++) {
+        if (withSaber) {
+            scn.DSPass();
+            scn.LSChooseAction("Add 1 to Force drain");
+        }
+        for (int i = 0; i < 40 && !mayPlayCane(scn)
+                && (scn.AwaitingDSForceLossPayment() || scn.GetCurrentDecision().getText().toLowerCase().contains("response")); i++) {
             if (scn.AwaitingDSForceLossPayment()) {
                 scn.DSPayForceLossFromReserveDeck();
-            } else if (scn.LSActionAvailable("Add 1 to Force drain")) {
-                scn.LSChooseAction("Add 1 to Force drain");
-            } else if (scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("cane"))) {
-                return true;
-            } else if (scn.GetCurrentDecision().getText().toLowerCase().contains("response")) {
-                scn.PlayerPass(scn.GetDecidingPlayer());
             } else {
-                return false;
+                scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        return false;
+        return mayPlayCane(scn);
+    }
+
+    private boolean mayPlayCane(VirtualTableScenario scn) {
+        return scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("cane"));
     }
 
     private VirtualTableScenario withSite(String key) {
@@ -122,6 +125,7 @@ public class Card_1230_025_Tests {
         var jungle = scn.GetLSCard("jungle");
         assertTrue(mayPlayAfterDrain(scn, jungle, false));
         scn.DSPlayCard(scn.GetDSCard("cane"));
+        scn.DSChooseCard(jungle);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(jungle, scn.GetDSCard("cane")));
     }

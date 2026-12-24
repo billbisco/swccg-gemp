@@ -26,7 +26,6 @@ public class Card_1230_062_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("order", "1230_62");
-                    put("ackbar", "1230_63");
                     put("falcon", "1_143");
                     put("han", "1_11");
                     put("xwing", "1_146");
@@ -35,9 +34,7 @@ public class Card_1230_062_Tests {
                     put("thaneespi", "9_12");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("executor", "4_167");
-                    put("tie", "1_304");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -174,7 +171,9 @@ public class Card_1230_062_Tests {
         scn.LSDeployCard(thaneespi);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
         scn.LSChooseCard(scn.GetLSCard("redemption"));
+        scn.LSChoose("Pilot");
         scn.PassAllResponses();
+        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("redemption"), thaneespi));
         assertEquals(0, scn.GetLSForcePileCount());
     }
 }

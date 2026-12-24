@@ -139,12 +139,12 @@ public class Card_1230_071_Tests {
         assertEquals(1, scn.GetPower(scn.GetLSCard("trooper2")));
     }
 
-    /** You lose a battle against Vader and Djas Puhr with a Sandcrawler there; battle damage left after forfeiting it. */
-    private int damageLeftAfterForfeitingSandcrawler(boolean kalitThere) {
+    /** You lose a battle against Vader and Djas Puhr with a Sandcrawler there; whether battle damage is left after forfeiting it. */
+    private boolean damageLeftAfterForfeitingSandcrawler(boolean kalitThere) {
         var scn = GetScenario();
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToLocation(site, scn.GetLSCard("crawler"), scn.GetLSCard("trooper2"), scn.GetDSCard("vader"), scn.GetDSCard("djas"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("crawler"), scn.GetLSCard("trooper2"), scn.GetDSCard("vader"), scn.GetDSCard("djas"), scn.GetDSCard("trooper"), scn.GetDSFiller(1), scn.GetDSFiller(2));
         scn.MoveCardsToLocation(kalitThere ? site : scn.GetLSStartingLocation(), scn.GetLSCard("kalit"));
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.EnsureDSForcePile(1);
@@ -155,13 +155,13 @@ public class Card_1230_071_Tests {
         assertTrue(scn.GetUnpaidLSBattleDamage() > 5);
         scn.LSPayBattleDamageFromCardInPlay(scn.GetLSCard("crawler"));
         scn.PassAllResponses();
-        return scn.GetUnpaidLSBattleDamage();
+        return scn.AwaitingLSBattleDamagePayment();
     }
 
     @Test
     public void KalitYourVehicleForfeitedAtSameSiteSatisfiesAllRemainingBattleDamage() {
-        assertEquals(0, damageLeftAfterForfeitingSandcrawler(true));
-        assertTrue(damageLeftAfterForfeitingSandcrawler(false) > 0);
+        assertFalse(damageLeftAfterForfeitingSandcrawler(true));
+        assertTrue(damageLeftAfterForfeitingSandcrawler(false));
     }
 
     @Test
@@ -173,8 +173,8 @@ public class Card_1230_071_Tests {
         scn.SkipToLSTurn();
         scn.EnsureLSForcePile(2);
         scn.SkipToPhase(Phase.CONTROL);
-        int force = scn.GetLSForcePileCount();
         scn.MoveCardsToBottomOfLSReserveDeck(scn.GetLSCard("caller"), scn.GetLSCard("blaster"));
+        int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(kalit, "Take card into hand");
         scn.PassForceUseResponses();
         assertFalse(selectable(scn, scn.LS, scn.GetLSCard("blaster")));

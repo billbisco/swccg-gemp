@@ -28,7 +28,6 @@ public class Card_1220_043_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("corvette", "1_140");
                     put("system", "1_127");
                 }},
@@ -150,13 +149,11 @@ public class Card_1220_043_Tests {
     }
 
     private boolean mayUse(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSActionAvailable("forfeit = 0")) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable("forfeit = 0")); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable("forfeit = 0");
     }
 
     @Test
@@ -199,11 +196,12 @@ public class Card_1220_043_Tests {
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("targeting"));
         scn.MoveLocationToTable(system);
         scn.MoveCardsToLocation(system, star, scn.GetDSCard("tie"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("turbo"));
         scn.SkipToDSTurn(Phase.CONTROL);
+        scn.MoveCardsToBottomOfDSReserveDeck(turbo2, scn.GetDSCard("tielaser"), scn.GetDSCard("blaster"));
         scn.EnsureDSForcePile(1);
         scn.DrainDSForcePileTo(1);
         scn.SkipToPhase(Phase.DEPLOY);
-        scn.MoveCardsToBottomOfDSReserveDeck(turbo2, scn.GetDSCard("tielaser"), scn.GetDSCard("blaster"));
         scn.DSUseCardAction(scn.GetDSCard("targeting"), "Deploy starship weapon");
         scn.PassForceUseResponses();
         assertTrue(selectable(scn, scn.DS, turbo2));

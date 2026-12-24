@@ -46,7 +46,6 @@ public class Card_1110_010_Tests {
                     put("luke", "1_19");
                     put("ounee", "112_4");
                     put("rebel", "1_28");
-                    put("obiwan", "1_21");
                 }},
                 new HashMap<>() {{
                     put("rebellion", "1110_10");
@@ -56,7 +55,6 @@ public class Card_1110_010_Tests {
                     put("cantina", "1_290");
                     put("dstrooper", "1_170");
                     put("djas", "1_171");
-                    put("vader", "1_168");
                     put("inhand", "1_169");
                     put("lostchar", "1_172");
                     put("losteffect", "1_210");
@@ -193,10 +191,20 @@ public class Card_1110_010_Tests {
         return scn;
     }
 
+    /** Passes responses until the Effect offers the action; false if it never does. */
+    private boolean mayUse(VirtualTableScenario scn, String text) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable(text)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable(text);
+    }
+
     @Test
     public void InsignificantRebellionYouMayActivateThreeForceWhenYouDeployASiteToRalltiir() {
         var scn = deploysSite("forest");
         int before = scn.GetDSForcePileCount();
+        assertTrue(mayUse(scn, "Activate 3 Force"));
         scn.DSUseCardAction(scn.GetDSCard("rebellion"), "Activate 3 Force");
         scn.PassAllResponses();
         assertEquals(before + 3, scn.GetDSForcePileCount());
@@ -214,8 +222,7 @@ public class Card_1110_010_Tests {
     public void InsignificantRebellionNoActivationForASiteElsewhere() {
         var scn = deploysSite("cantina");
         int before = scn.GetDSForcePileCount();
-        assertFalse(scn.DSActionAvailable("Activate 3 Force"));
-        scn.PassAllResponses();
+        assertFalse(mayUse(scn, "Activate 3 Force"));
         assertEquals(before, scn.GetDSForcePileCount());
     }
 
@@ -235,11 +242,8 @@ public class Card_1110_010_Tests {
         scn.SkipToPowerSegment();
         scn.PassResponses("BEFORE_BATTLE_DESTINY_DRAWS");
         scn.DSChooseYes();
-        while (!scn.DSActionAvailable("Exchange a card")) {
-            scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        assertTrue(mayUse(scn, "Exchange a card"));
         scn.DSUseCardAction(scn.GetDSCard("rebellion"), "Exchange a card");
-        scn.DSChooseCard(scn.GetDSCard("inhand"));
         assertTrue(selectable(scn, scn.DS, scn.GetDSCard("lostchar")));
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("losteffect")));
         scn.DSChooseCard(scn.GetDSCard("lostchar"));

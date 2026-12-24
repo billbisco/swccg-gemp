@@ -17,6 +17,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -92,21 +93,9 @@ public class Card_1220_151_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(scan, "Deploy related system from Reserve Deck"));
         scn.LSPlayCard(scan, "Deploy related system from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if (yavin.getZone() == Zone.LOCATIONS
-                    && (scan.getZone() == Zone.USED_PILE || scan.getZone() == Zone.TOP_OF_USED_PILE)) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(yavin)) {
-                scn.LSChooseCard(yavin);
-                continue;
-            }
-            if (scn.LSDecisionAvailable("which side") || scn.LSDecisionAvailable("On which side")) {
-                scn.LSChoose("Left");
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+        scn.PassAllResponses();
+        scn.LSChooseCard(yavin);
+        scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, yavin.getZone());
         assertInZone(Zone.USED_PILE, scan);
     }
@@ -126,13 +115,10 @@ public class Card_1220_151_Tests {
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
         scn.DSPlayCard(scn.GetDSCard("conflict"));
-        System.out.println("DBGC " + scn.GetDecidingPlayer() + scn.GetCurrentDecision().getText() + scn.DSGetMultipleChoices());
+        scn.DSChooseCard(scn.GetDSCard("blaster"));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 20 && !(scn.LSDecisionAvailable("response") && scn.LSCardPlayAvailable(scn.GetLSCard("scan"), "Reset power")); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("luke"))) {
-                scn.DSChooseCard(scn.GetLSCard("luke"));
-            } else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
-            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return scn;
     }
@@ -168,7 +154,9 @@ public class Card_1220_151_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("scan"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(scn.GetLSCard("scan"), "Peek at face-down card");
+        scn.LSChooseCard(scn.GetDSCard("bluff"));
         scn.PassAllResponses();
-        System.out.println("DBGP " + scn.GetDecidingPlayer() + scn.GetCurrentDecision().getText() + scn.LSGetBPChoices());
+        scn.LSExpectDecision("Face-down card");
+        assertEquals(List.of("1_194"), scn.LSGetBPChoices());
     }
 }

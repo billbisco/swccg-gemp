@@ -24,9 +24,9 @@ import java.util.List;
  * Reserve Deck and/or activate 1 Force", as printed on Thrown Back (V) and Drop! (V).
  */
 public final class LegacyRepeatedSearchBenefit {
-    private static final String BOTH = "Draw top card and activate 1 Force";
-    private static final String DRAW = "Draw top card";
-    private static final String ACTIVATE = "Activate 1 Force";
+    private static final String BOTH = "Both";
+    private static final String DRAW = "Only draw top card";
+    private static final String ACTIVATE = "Only activate 1 Force";
 
     // Knowledge And Defense (V): "Players do not draw or activate using Thrown Back."
     private static final Filter STOPS_THROWN_BACK = Filters.and(Filters.title("Knowledge And Defense"), new Filter() {

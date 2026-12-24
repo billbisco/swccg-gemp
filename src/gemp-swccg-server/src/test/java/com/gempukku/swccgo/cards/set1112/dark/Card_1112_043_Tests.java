@@ -81,16 +81,11 @@ public class Card_1112_043_Tests {
 
     /** Passes responses until Dark may play the Effect; false if the battle's destiny draws end without that. */
     private boolean mayPlayDuringDraws(VirtualTableScenario scn) {
-        for (int i = 0; i < 30; i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("want"))) {
-                return true;
-            }
-            if (!scn.GetCurrentDecision().getText().toLowerCase().contains("response")) {
-                return false;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("want"))); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("want"));
     }
 
     /** A battle where only the given side has ability to draw battle destiny, up to the choice to draw. */

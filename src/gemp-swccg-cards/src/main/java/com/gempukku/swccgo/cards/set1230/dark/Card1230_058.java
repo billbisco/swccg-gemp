@@ -21,10 +21,11 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ModifyTotalWeaponDestinyEffect;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfWeaponFiringModifierEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.DefinedByGameTextDeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.TotalWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 
 import java.util.Collections;
@@ -89,7 +90,9 @@ public class Card1230_058 extends AbstractStarshipWeapon {
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             action.appendEffect(
-                    new ModifyTotalWeaponDestinyEffect(action, 3));
+                    new AddUntilEndOfWeaponFiringModifierEffect(action,
+                            new TotalWeaponDestinyModifier(self, Filters.sameCardId(self), 3),
+                            "Adds 3 to total weapon destiny"));
             return Collections.singletonList(action);
         }
         return null;

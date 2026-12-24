@@ -27,7 +27,6 @@ public class Card_1210_073_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("revolution", "1_062");
                     put("blaster", "1_152");
                     put("luke", "1_19");
                     put("blaster2", "1_152");
@@ -120,18 +119,12 @@ public class Card_1210_073_Tests {
     }
 
     private boolean retrievalOffered(VirtualTableScenario scn) {
-        System.out.println("DBGL " + scn.GetDecidingPlayer() + scn.GetCurrentDecision().getText() + scn.DSGetActionChoices());
-        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.LSDecisionAvailable("response")) {
-                assertFalse(scn.LSActionAvailable("Retrieve 1 Force"));
-            }
-            if (scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force")) {
-                return true;
-            }
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force")); i++) {
+            assertFalse(scn.LSDecisionAvailable("response") && scn.LSActionAvailable("Retrieve 1 Force"));
             scn.PlayerPass(scn.GetDecidingPlayer());
-            System.out.println("DBGL2 " + scn.GetDecidingPlayer() + scn.GetCurrentDecision().getText());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSActionAvailable("Retrieve 1 Force");
     }
 
     @Test
@@ -156,6 +149,7 @@ public class Card_1210_073_Tests {
         scn.SkipToLSTurn();
         scn.SkipToDSTurn(Phase.MOVE);
         scn.DSUseCardAction(scn.GetDSCard("craft"), "Take off");
+        scn.DSChooseCard(scn.GetDSCard("system"));
         assertTrue(retrievalOffered(scn));
     }
 

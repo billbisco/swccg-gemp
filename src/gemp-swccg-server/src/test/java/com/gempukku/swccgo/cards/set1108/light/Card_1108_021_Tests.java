@@ -66,9 +66,9 @@ public class Card_1108_021_Tests {
                 }},
                 new HashMap<>() {{
                     put("search1", "4_152");
-                    put("search2", "4_152");
+                    put("search2", "9_137");
                     put("found1", "1_262");
-                    put("found2", "1_262");
+                    put("found2", "1_178");
                     if (withKnowledgeAndDefense) {
                         put("defense", "1115_52");
                     }
@@ -136,7 +136,6 @@ public class Card_1108_021_Tests {
     /** Dark takes a card into hand from Reserve Deck for the given time this turn. */
     private void darkUploads(VirtualTableScenario scn, int time) {
         scn.MoveCardsToBottomOfDSReserveDeck(scn.GetDSCard("found" + time));
-        System.out.println("DBGU " + time + " " + scn.GetDSForcePileCount() + scn.GetDSCard("search" + time).getZone() + scn.GetDecidingPlayer() + scn.GetDSReserveDeckCount() + scn.GetDSAvailableActions());
         scn.DSPlayCard(scn.GetDSCard("search" + time));
         scn.PassAllResponsesUntil("Choose card");
         scn.DSChooseCard(scn.GetDSCard("found" + time));
@@ -191,7 +190,7 @@ public class Card_1108_021_Tests {
         int hand = scn.GetLSHandCount();
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("thrown"), CLAUSE);
-        scn.LSChoose("Draw top card and activate 1 Force");
+        scn.LSChoose("Both");
         scn.PassAllResponses();
         assertEquals(hand + 1, scn.GetLSHandCount());
         assertEquals(force + 1, scn.GetLSForcePileCount());
@@ -203,7 +202,7 @@ public class Card_1108_021_Tests {
         int hand = scn.GetLSHandCount();
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("thrown"), CLAUSE);
-        scn.LSChoose("Draw top card");
+        scn.LSChoose("Only draw top card");
         scn.PassAllResponses();
         assertEquals(hand + 1, scn.GetLSHandCount());
         assertEquals(force, scn.GetLSForcePileCount());
@@ -215,7 +214,7 @@ public class Card_1108_021_Tests {
         int hand = scn.GetLSHandCount();
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("thrown"), CLAUSE);
-        scn.LSChoose("Activate 1 Force");
+        scn.LSChoose("Only activate 1 Force");
         scn.PassAllResponses();
         assertEquals(hand, scn.GetLSHandCount());
         assertEquals(force + 1, scn.GetLSForcePileCount());
@@ -247,7 +246,7 @@ public class Card_1108_021_Tests {
         int hand = scn.GetDSHandCount();
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetLSCard("thrown"), CLAUSE);
-        scn.DSChoose("Draw top card and activate 1 Force");
+        scn.DSChoose("Both");
         scn.PassAllResponses();
         assertEquals(hand + 1, scn.GetDSHandCount());
         assertEquals(force + 1, scn.GetDSForcePileCount());

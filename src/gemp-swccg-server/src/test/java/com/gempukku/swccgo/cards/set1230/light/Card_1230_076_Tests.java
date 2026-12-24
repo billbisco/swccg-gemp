@@ -115,9 +115,7 @@ public class Card_1230_076_Tests {
 
     private void useOnDjas(VirtualTableScenario scn) {
         scn.LSUseCardAction(scn.GetLSCard("masterLuke"), PLACE);
-        if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("djas"))) {
-            scn.LSChooseCard(scn.GetDSCard("djas"));
-        }
+        scn.LSChooseCard(scn.GetDSCard("djas"));
         scn.PassAllResponsesUntil("use or lose 3 Force");
     }
 

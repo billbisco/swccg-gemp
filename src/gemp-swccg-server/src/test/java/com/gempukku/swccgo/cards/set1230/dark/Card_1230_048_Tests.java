@@ -105,21 +105,17 @@ public class Card_1230_048_Tests {
 
     /** Passes responses until you may play the card; false if that never comes. */
     private boolean mayPlay(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("sacrifice"))) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("sacrifice"))); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("sacrifice"));
     }
 
     private void playSacrifice(VirtualTableScenario scn, int destiny) {
         scn.PrepareDSDestiny(destiny);
         scn.DSPlayCard(scn.GetDSCard("sacrifice"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("controls"))) {
-            scn.DSChooseCard(scn.GetDSCard("controls"));
-        }
+        scn.DSChooseCard(scn.GetDSCard("controls"));
     }
 
     @Test

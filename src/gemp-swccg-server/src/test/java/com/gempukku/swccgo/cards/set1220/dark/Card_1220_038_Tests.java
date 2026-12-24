@@ -36,7 +36,6 @@ public class Card_1220_038_Tests {
                 }},
                 new HashMap<>() {{
                     put("decree", "1220_38");
-                    put("vader", "1_168");
                     put("t1", "1_194");
                     put("t2", "1_194");
                     put("t3", "1_194");
@@ -92,13 +91,11 @@ public class Card_1220_038_Tests {
     }
 
     private boolean mayUse(VirtualTableScenario scn, String text) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
-            if (scn.DSDecisionAvailable("response") && scn.DSCardActionAvailable(scn.GetDSCard("decree"), text)) {
-                return true;
-            }
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSCardActionAvailable(scn.GetDSCard("decree"), text)); i++) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        return scn.DSDecisionAvailable("response") && scn.DSCardActionAvailable(scn.GetDSCard("decree"), text);
     }
 
     /** The end of Light's first turn, with the Tatooine system (2 Light, 1 Dark side Force icon) on table. */
