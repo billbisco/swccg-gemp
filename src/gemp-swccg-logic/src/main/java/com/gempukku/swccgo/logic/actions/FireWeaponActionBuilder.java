@@ -3722,7 +3722,7 @@ public class FireWeaponActionBuilder {
                                         }
 
                                         final Collection<PhysicalCard> cards = Filters.filterActive(game, _weaponOrCardWithPermanentWeapon,
-                                                Filters.and(Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
+                                                Filters.and(Filters.opponents(_playerId), Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
                                         if (!cards.isEmpty()) {
                                             action.appendEffect(
                                                     new RefreshPrintedDestinyValuesEffect(action, cards) {

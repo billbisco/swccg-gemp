@@ -85,7 +85,7 @@ public class Card12_060 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
-            action.setActionMsg("Add one battle destiny");
+            action.setText("Add one battle destiny");
             // Choose target(s)
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose character", filter2) {
