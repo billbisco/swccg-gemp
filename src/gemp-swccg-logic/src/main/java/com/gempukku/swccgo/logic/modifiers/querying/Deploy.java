@@ -793,7 +793,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
             if (!forFreeOwnGameText) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOYS_FREE_TO_TARGET, cardToDeploy)) {
-                    if (modifier.isDeployFreeToTarget(gameState, query(), target)) {
+                    if (target != null && modifier.isDeployFreeToTarget(gameState, query(), target)) {
                         if (modifier.getSource(gameState) != null && modifier.getSource(gameState).getCardId() == cardToDeploy.getCardId()) {
                             forFreeOwnGameText = true;
                             break;

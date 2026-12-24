@@ -98,12 +98,12 @@ public class Card1105_018 extends AbstractNormalEffect {
             cancel.setText("Lose 2 Force to cancel a Political Effect");
             cancel.appendUsage(
                     new OncePerTurnEffect(cancel));
-            cancel.appendCost(
-                    new LoseForceEffect(cancel, playerId, 2, true));
             cancel.appendTargeting(
                     new TargetCardOnTableEffect(cancel, playerId, "Choose Political Effect to cancel", politicalEffect) {
                         @Override
                         protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
+                            cancel.appendCost(
+                                    new LoseForceEffect(cancel, playerId, 2, true));
                             cancel.allowResponses("Cancel " + targetedCard.getTitle(),
                                     new UnrespondableEffect(cancel) {
                                         @Override

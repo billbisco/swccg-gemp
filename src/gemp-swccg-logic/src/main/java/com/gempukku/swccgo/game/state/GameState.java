@@ -662,6 +662,10 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard card : stack) {
                 for (GameStateListener listener : getAllGameStateListeners()) {
                     listener.cardMoved(card, this);
+                    // Each card at the site is drawn by its own location index, so it has to be told as well
+                    for (PhysicalCard cardAtSite : getCardsAtLocation(card)) {
+                        listener.cardMoved(cardAtSite, this);
+                    }
                 }
             }
         }
@@ -2106,7 +2110,8 @@ public class GameState implements Snapshotable<GameState> {
         }
 
         _tableChangedSinceStatsSent = true;
-        PhysicalCard card = _reserveDecks.get(playerId).get(0);
+        List<PhysicalCard> reserveDeck = _reserveDecks.get(playerId);
+        PhysicalCard card = reserveDeck.isEmpty() ? null : reserveDeck.get(0);
         if (card != null) {
             for (GameStateListener listener : getAllGameStateListeners())
                 listener.cardTurnedOver(card, this);

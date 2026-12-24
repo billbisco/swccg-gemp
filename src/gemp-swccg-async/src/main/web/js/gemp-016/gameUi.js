@@ -1908,7 +1908,7 @@ var GempSwccgGameUI = Class.extend({
             this.topOfForcePileOpponent.setBounds(CARD_PILE_LEFT_3 + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_CARD_PILE_TOP_1, CARD_PILE_WIDTH_3, OPPONENT_CARD_PILE_HEIGHT_1);
             this.extraActionsGroupOpponent.setBounds(CARD_PILE_LEFT_1, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_1, OPPONENT_CARD_PILE_HEIGHT_2);
             this.topOfUsedPileOpponent.setBounds(CARD_PILE_LEFT_2, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_2, OPPONENT_CARD_PILE_HEIGHT_2);
-            this.topOfDrawnDestinyOpponent.setBounds(CARD_PILE_LEFT_3, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_3, OPPONENT_CARD_PILE_HEIGHT_2);
+            this.topOfDrawnDestinyOpponent.setBounds(CARD_PILE_LEFT_3, OPPONENT_CARD_PILE_TOP_2, CARD_PILE_WIDTH_3 + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_CARD_PILE_HEIGHT_2);
 
             if (this.showRevealedSabaccHands) {
                 this.revealedSabaccHandOpponent.setBounds(SABACC_HAND_LEFT + OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_AREA_TOP, SABACC_HAND_WIDTH - OPPONENT_FROZEN_ASSETS_EXTRA, OPPONENT_AREA_HEIGHT);
@@ -2213,7 +2213,7 @@ var GempSwccgGameUI = Class.extend({
 
             this.extraActionsGroup.setBounds(CARD_PILE_LEFT_1, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_1, PLAYER_CARD_PILE_HEIGHT_1);
             this.topOfUsedPilePlayer.setBounds(CARD_PILE_LEFT_2, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_2, PLAYER_CARD_PILE_HEIGHT_1);
-            this.topOfDrawnDestinyPlayer.setBounds(CARD_PILE_LEFT_3, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_3, PLAYER_CARD_PILE_HEIGHT_1);
+            this.topOfDrawnDestinyPlayer.setBounds(CARD_PILE_LEFT_3, PLAYER_CARD_PILE_TOP_1, CARD_PILE_WIDTH_3 + PLAYER_FROZEN_ASSETS_EXTRA, PLAYER_CARD_PILE_HEIGHT_1);
             this.topOfLostPilePlayer.setBounds(CARD_PILE_LEFT_1, PLAYER_CARD_PILE_TOP_2, CARD_PILE_WIDTH_1, PLAYER_CARD_PILE_HEIGHT_2);
             this.topOfReserveDeckPlayer.setBounds(CARD_PILE_LEFT_2, PLAYER_CARD_PILE_TOP_2, CARD_PILE_WIDTH_2, PLAYER_CARD_PILE_HEIGHT_2);
             this.frozenAssetsPlayer.setBounds(CARD_PILE_LEFT_3, PLAYER_CARD_PILE_TOP_2, CARD_PILE_WIDTH_3, PLAYER_CARD_PILE_HEIGHT_2);
@@ -3965,7 +3965,7 @@ var GempSwccgGameUI = Class.extend({
         this.opponentSideOfLocationGroups.splice(index, 0, newGrp1);
 
         var newGrp2 = new TableCardGroup($("#main"), function (card) {
-            return (card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex && card.owner != that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
+            return ((card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex || card.battlesFromAboard && that.battleLocationIndex == this.locationIndex) && card.owner != that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
         }, false, index, null);
         this.opponentInBattleGroups.splice(index, 0, newGrp2);
 
@@ -3985,7 +3985,7 @@ var GempSwccgGameUI = Class.extend({
         this.playerInDuelOrLightsaberCombatGroups.splice(index, 0, newGrp5);
 
         var newGrp6 = new TableCardGroup($("#main"), function (card) {
-            return (card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex && card.owner == that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
+            return ((card.zone == "AT_LOCATION" && card.locationIndex == this.locationIndex || card.battlesFromAboard && that.battleLocationIndex == this.locationIndex) && card.owner == that.bottomPlayerId && card.inBattle == true && card.inDuelOrLightsaberCombat != true);
         }, false, index, null);
         this.playerInBattleGroups.splice(index, 0, newGrp6);
 

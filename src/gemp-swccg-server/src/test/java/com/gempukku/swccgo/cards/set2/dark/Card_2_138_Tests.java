@@ -17,6 +17,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.game.layout.LocationGroup;
 import com.gempukku.swccgo.game.layout.RearrangeSites;
+import com.gempukku.swccgo.game.state.GameCommunicationChannel;
+import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.logic.effects.ChooseAndRearrangeRelatedSitesEffect;
 import org.junit.Test;
 
@@ -321,5 +323,38 @@ public class Card_2_138_Tests {
         assertTrue(gateIdx > visual.indexOf(left));
         assertTrue(gateIdx < visual.indexOf(right));
         assertInLostPile(retract);
+    }
+
+    @Test
+    public void RetractTheBridgeTellsTheGamePageThatTheCardsMovedWithTheirSites() {
+        var scn = GetScenario();
+        var retract = scn.GetDSCard("retract");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("war-room");
+        var trooper = scn.GetDSFiller(1);
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        scn.MoveCardsToLocation(warRoom, trooper);
+        scn.MoveCardsToLocation(corridor, luke);
+        prepareDeployWithForce(scn, retract);
+        List<PhysicalCard> before = interiorTops(scn);
+
+        var page = new GameCommunicationChannel(scn.DS, 1);
+        scn.game().addGameStateListener(scn.DS, page);
+        page.consumeGameEvents();
+        playRearrangeAndChooseOrder(scn, retract, (PhysicalCardImpl) before.get(1), (PhysicalCardImpl) before.get(0));
+
+        // The page draws each card at the location index it was last told
+        var shownAt = new HashMap<Integer, Integer>();
+        for (var event : page.consumeGameEvents()) {
+            if (event.getType() == GameEvent.Type.MCIP)
+                shownAt.put(event.getCardId(), event.getLocationIndex());
+        }
+        assertEquals(Integer.valueOf(warRoom.getLocationZoneIndex()), shownAt.get(warRoom.getCardId()));
+        assertEquals(Integer.valueOf(warRoom.getLocationZoneIndex()), shownAt.get(trooper.getCardId()));
+        assertEquals(Integer.valueOf(corridor.getLocationZoneIndex()), shownAt.get(luke.getCardId()));
     }
 }
