@@ -55,6 +55,7 @@ public class Card226_009 extends AbstractUsedOrLostInterrupt {
         // Check condition(s)
         final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
         action.setText("Prevent Force loss until end of turn");
+        action.setImmuneTo(Title.Its_A_Hit);
         // Allow response(s)
         action.allowResponses("Prevent Force loss from A Good Blaster At Your Side, No Disintegrations!, Stardust, and They Will Be Lost And Confused for remainder of turn",
                 new RespondablePlayCardEffect(action) {

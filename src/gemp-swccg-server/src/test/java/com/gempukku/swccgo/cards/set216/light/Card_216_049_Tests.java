@@ -23,7 +23,6 @@ public class Card_216_049_Tests {
                     put("luke", "1_19");
                     put("haven", "1116_17"); // Kashyyyk: Wookiee Haven
                     put("dunes", "1_130");
-                    put("filler", "1_90");
                 }},
                 new HashMap<>() {{
                     put("snoova", "10_48"); // Snoova (Wookiee)

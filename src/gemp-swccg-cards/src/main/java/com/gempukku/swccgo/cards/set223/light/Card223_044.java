@@ -37,6 +37,7 @@ import java.util.List;
 public class Card223_044 extends AbstractCapitalStarship {
     public Card223_044() {
         super(Side.LIGHT, 3, 3, 2, 4, null, 4, 5, "Quantum Storm", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
+        setLore("Passenger and cargo transport built by Gallofree Yards. Enormous cargo bays can be outfitted to safely accommodate large numbers of troops, munitions or supplies.");
         setGameText("May add 2 pilots and 6 passengers. Permanent pilot provides ability of 2. Rebels on Hoth fire weapons for free. During battle, if a [H] Cannon at a related site, may cancel a character's game text here.");
         addIcons(Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_23);
         addModelType(ModelType.TRANSPORT);

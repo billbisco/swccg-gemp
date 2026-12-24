@@ -37,7 +37,6 @@ public class Card_219_043_Tests {
                     put("tatooine", "1_127"); // Tatooine
                 }},
                 new HashMap<>() {{
-                    put("alter", "12_145"); // Alter
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,

@@ -31,9 +31,9 @@ public class Card_221_015_Tests {
                     put("motti", "1_166"); // Colonel Wullf Yularen (a leader, not [Endor])
                     put("droid", "5_132"); // Blasted Droid
                     put("endor", "8_159"); // Endor: Back Door
-                    put("dining", "226_1"); // Cloud City: Dining Room
+                    put("hyst", "11_61"); // Rachalt Hyst (armed with a weapon: Force drain +1 here)
+                    put("rifle", "1_312"); // Blaster Rifle
                     put("bespin", "5_164"); // Bespin
-                    put("farthest", "7_218"); // A Bright Center To The Universe
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -133,6 +133,35 @@ public class Card_221_015_Tests {
         assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("lando"), scn.GetDSCard("igar"))); //test3
     }
 
+    private int DrainAtCloudCity(boolean cancelModifiers, boolean drazinHere) {
+        var scn = Start();
+        scn.MoveLocationToTable(scn.GetDSCard("bespin"));
+        scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("hyst"));
+        scn.AttachCardsTo(scn.GetDSCard("hyst"), scn.GetDSCard("rifle"));
+        scn.MoveCardsToLocation(drazinHere ? scn.GetLSStartingLocation() : scn.GetDSStartingLocation(), scn.GetDSCard("drazin"));
+        if (cancelModifiers) {
+            scn.MoveCardsToLSHand(scn.GetLSCard("center"));
+            LSReady(scn, 2);
+            scn.LSDeployCard(scn.GetLSCard("center"));
+            scn.LSChooseCard(scn.GetLSCard("tatooine"));
+            scn.LSChooseCard(scn.GetDSCard("bespin"));
+            scn.PassAllResponses();
+            assertTrue(scn.IsAttachedTo(scn.GetLSCard("tatooine"), scn.GetLSCard("center")));
+        }
+        scn.SkipToDSTurn();
+        scn.SkipToPhase(Phase.CONTROL);
+        return DSDrain(scn, scn.GetLSStartingLocation());
+    }
+
+    @Test
+    public void CorporalDrazinKeepsForceDrainModifiersFromBeingCanceledAtHisCloudCitySite() {
+        //test1: Rachalt Hyst's bonus; test2: canceled by The Planet That It's Farthest From; test3: not with Drazin here
+        int bonus = DrainAtCloudCity(false, false); //test1
+        assertEquals(bonus - 1, DrainAtCloudCity(true, false)); //test2
+        assertEquals(bonus, DrainAtCloudCity(true, true)); //test3
+    }
+
     @Test
     public void CorporalDrazinTakesBlastedDroidIntoHandOncePerGame() {
         var scn = Start();
@@ -148,6 +177,25 @@ public class Card_221_015_Tests {
         scn.SkipToDSTurn();
         scn.SkipToPhase(Phase.CONTROL);
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("drazin"), "Blasted Droid"));
+    }
+
+    private int DSDrain(VirtualTableScenario scn, PhysicalCardImpl location) {
+        scn.DSForceDrainAt(location);
+        scn.PassResponses("FORCE_DRAIN_INITIATED");
+        int amount = scn.GetForceDrainTotal();
+        scn.PassAllResponses();
+        while (scn.AwaitingLSForceLossPayment()) {
+            scn.LSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        return amount;
+    }
+
+    private void LSReady(VirtualTableScenario scn, int force) {
+        scn.SkipToLSTurn();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.LSActivateForceCheat(force);
+        scn.SkipToPhase(Phase.DEPLOY);
     }
 
     private int DSPays(VirtualTableScenario scn, String card, PhysicalCardImpl target) {

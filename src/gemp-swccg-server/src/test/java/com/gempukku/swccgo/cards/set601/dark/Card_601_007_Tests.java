@@ -143,7 +143,7 @@ public class Card_601_007_Tests {
 
     @Test
     public void HuttBountyMakesNonJediCharacterPresentWithJabbaPowerZeroDuringBattleHere() {
-        //test1: not a Jedi; test2: power = 0; test3: once per battle
+        //test1: not a Jedi; test2: power = 0; test3: once per battle; test4: until the end of the battle
         var scn = Battle(true);
         scn.DSUseCardAction(scn.GetDSCard("bounty"), "power 0");
         assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("luke"), scn.GetDSCard("storm")));
@@ -153,6 +153,12 @@ public class Card_601_007_Tests {
         assertEquals(0, scn.GetPower(scn.GetLSCard("luke"))); //test2
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bounty"), "power 0")); //test3
+        for (int i = 0; i < 60 && scn.GetCurrentPhase() == Phase.BATTLE && !scn.LSDecisionAvailable("Choose Battle action"); i++) {
+            assertEquals(0, scn.GetPower(scn.GetLSCard("luke")));
+            if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseNo(); // no attrition against Luke
+            else Step(scn);
+        }
+        assertEquals(scn.GetLSCard("luke").getBlueprint().getPower(), scn.GetPower(scn.GetLSCard("luke")), scn.epsilon); //test4
     }
 
     @Test

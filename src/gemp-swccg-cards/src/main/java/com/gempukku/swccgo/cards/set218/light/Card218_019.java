@@ -37,6 +37,7 @@ public class Card218_019 extends AbstractUsedInterrupt {
     public Card218_019() {
         super(Side.LIGHT, 6, "Fall Of The Legend", Uniqueness.UNIQUE, ExpansionSet.SET_18, Rarity.V);
         setVirtualSuffix(true);
+        setLore("Luke had a falling out with his estranged father.");
         setGameText("If opponent just lost a Dark Jedi or leader, take a card into hand from Used Pile; reshuffle. OR If opponent just retrieved Force, opponent loses 1 Force. OR If lightsaber combat or a duel was just initiated, lose 2 Force (3 if during your move phase) to cancel it.");
         addIcons(Icon.VIRTUAL_SET_18);
     }

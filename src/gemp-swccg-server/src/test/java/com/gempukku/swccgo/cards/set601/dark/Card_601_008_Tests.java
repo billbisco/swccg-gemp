@@ -26,7 +26,6 @@ public class Card_601_008_Tests {
                     put("ig88", "601_8");
                     put("ig2000", "4_169"); // IG-2000 (immune to attrition < 3 if IG-88 piloting)
                     put("destroyer", "1_302"); // Imperial-Class Star Destroyer
-                    put("tie", "1_304");
                     put("dantooine", "1_282"); // Dantooine
                     put("velken", "205_16"); // Velken Tezeri (smuggler)
                     put("storm", "1_194");

@@ -38,6 +38,7 @@ import java.util.List;
 public class Card219_021 extends AbstractUsedOrLostInterrupt {
     public Card219_021() {
         super(Side.DARK, 6, "Thrawn Pincer", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
+        setLore("The Empire's efficient, fear-driven logistical systems can quickly divert weapons and equipment from one conflict to another, focusing on regions of highest strategic priority.");
         setGameText("USED: Add 1 to hyperspeed of a dreadnaught or Star Destroyer for each artwork card on table for remainder of turn. " +
                     "LOST: Once per game, if your [Set 19] objective just 'studied' a vehicle or starship, relocate your Star Destroyer from anywhere on table to that battle.");
         addIcons(Icon.VIRTUAL_SET_19);

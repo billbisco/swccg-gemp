@@ -21,7 +21,6 @@ public class Card_219_034_Tests {
                     put("saber", "219_34");
                     put("ezra", "219_33"); // Ezra, Hero Of Phoenix Squadron
                     put("luke", "1_19");
-                    put("chewie", "1210_93"); // Chewbacca (Alien/Rebel)
                     put("kabe", "1_14"); // Kabe (alien, not a Rebel)
                 }},
                 new HashMap<>() {{

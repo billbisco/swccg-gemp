@@ -18,7 +18,6 @@ public class Card_218_008_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("alpha", "218_8");

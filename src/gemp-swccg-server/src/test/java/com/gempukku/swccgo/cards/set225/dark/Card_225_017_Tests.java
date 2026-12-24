@@ -33,7 +33,6 @@ public class Card_225_017_Tests {
                     put("control", "4_48"); // Control
                     put("projection", "15_47"); // Projection Of A Skywalker & Yarna d'al' Gargan
                     put("snowspeeder", "3_69"); // Snowspeeder
-                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("plateau", "225_17");

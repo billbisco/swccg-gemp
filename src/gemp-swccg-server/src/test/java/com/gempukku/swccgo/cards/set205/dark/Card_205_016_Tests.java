@@ -138,7 +138,7 @@ public class Card_205_016_Tests {
         scn = LightFires("gun", "velken", "fett");
         assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("storm"), scn.GetDSCard("fett"), scn.GetDSCard("velken"))); //test2
         scn = LightFires("saber", "velken", "gamall");
-        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetDSCard("storm"))); //test3
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetDSCard("gamall"))); //test3 (Gamall protects the others himself)
     }
 
     @Test

@@ -161,14 +161,24 @@ public class Card_226_009_Tests {
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("hit")));
     }
 
-    @Test
-    public void OmmniBoxAndItsWorsePreventingForceLossIsNotImmuneToItsAHit() {
+    private VirtualTableScenario PlayedAgainstItsAHit(String function) {
         var scn = Start();
         scn.MoveCardsToDSHand(scn.GetDSCard("ommni"));
         scn.MoveCardsToLSHand(scn.GetLSCard("hit"));
         scn.SkipToPhase(Phase.CONTROL);
-        scn.DSPlayCard(scn.GetDSCard("ommni"), "Prevent");
-        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("hit"), "Cancel"));
+        scn.DSPlayCard(scn.GetDSCard("ommni"), function);
+        if (scn.DSDecisionAvailable("Choose card pile")) scn.DSChooseCard(scn.GetTopOfDSReserveDeck());
+        scn.LSExpectDecision("Playing");
+        return scn;
+    }
+
+    @Test
+    public void OmmniBoxAndItsWorseFunctionsBeforeTheImmunityAreImmuneToItsAHit() {
+        //test1: the words before "Immune to It's A Hit!" are protected; test2: the function after them is not
+        var scn = PlayedAgainstItsAHit("Prevent");
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("hit"))); //test1
+        scn = PlayedAgainstItsAHit("Shuffle");
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("hit"), "Cancel")); //test2
     }
 
     @Test
