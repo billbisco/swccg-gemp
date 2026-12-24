@@ -6,7 +6,6 @@ import com.gempukku.swccgo.logic.timing.Snapshotable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -85,6 +84,11 @@ public final class BattleSides implements Snapshotable<BattleSides> {
                 side.sort(Comparator.comparing(this::hasJoined));
             side.sort(Comparator.comparing(Player::isBot));
         }
+    }
+
+    /** This player's side in the order drawn for being asked. */
+    public List<String> getAskingOrder(String playerId) {
+        return isAttacking(playerId) ? getAttackersInAskingOrder() : getDefendersInAskingOrder();
     }
 
     public String getAttacker() {
