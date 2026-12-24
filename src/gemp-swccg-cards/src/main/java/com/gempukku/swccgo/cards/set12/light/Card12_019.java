@@ -36,7 +36,7 @@ public class Card12_019 extends AbstractRepublic {
     public Card12_019() {
         super(Side.LIGHT, 3, 2, 0, 2, 3, "Naboo Fighter Pilot", Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.C);
         setLore("One of many pilots who assisted at the Battle of Naboo. Determined to fight for the planet he's lived on all his life.");
-        setGameText("Deploys -2 at Naboo. If just deployed aboard a N-1 starfighter, you may activate 1 Force. Adds 2 to the power of any starfighter he pilots (or 3 if piloting a N-1 starfighter). Forfeit + 1 when forfeited during a battle at a system.");
+        setGameText("Deploys -2 at Naboo. If just deployed aboard a N-1 starfighter, you may activate 1 Force. Adds 2 to the power of any starfighter he pilots (or 3 if piloting a N-1 starfighter). Forfeit +1 while piloting.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT);
     }
 
