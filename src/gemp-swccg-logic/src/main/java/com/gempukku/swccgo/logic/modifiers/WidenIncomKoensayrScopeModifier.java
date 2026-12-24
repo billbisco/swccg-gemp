@@ -17,9 +17,18 @@ import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
  * without those cards leaving play.
  */
 public class WidenIncomKoensayrScopeModifier extends AbstractModifier {
+    private boolean _includesT47s = true;
 
     public WidenIncomKoensayrScopeModifier(PhysicalCard source) {
         this(source, Filters.or(Filters.title("Incom Corporation"), Filters.title("Koensayr Manufacturing")));
+    }
+
+    /**
+     * @param includesT47s false for the printing that lists only starships
+     */
+    public WidenIncomKoensayrScopeModifier(PhysicalCard source, boolean includesT47s) {
+        this(source);
+        _includesT47s = includesT47s;
     }
 
     public WidenIncomKoensayrScopeModifier(PhysicalCard source, Filterable affectFilter) {
@@ -54,16 +63,24 @@ public class WidenIncomKoensayrScopeModifier extends AbstractModifier {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 Filter ships = isActive(gameState, modifiersQuerying, incomOrKoensayr)
-                        ? widenedShips()
+                        ? widenedShips(includesT47s(gameState, modifiersQuerying, incomOrKoensayr))
                         : defaultShips;
                 return ships.accepts(gameState, modifiersQuerying, physicalCard);
             }
         };
     }
 
-    private static Filter widenedShips() {
-        return Filters.or(
-                Filters.and(Filters.starship, Filters.non_unique, Filters.except(Filters.or(Filters.squadron, Filters.corvette))),
-                Filters.T_47);
+    private static boolean includesT47s(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard incomOrKoensayr) {
+        for (Modifier modifier : modifiersQuerying.getModifiersAffectingCard(gameState, ModifierType.WIDEN_INCOM_KOENSAYR_SCOPE, incomOrKoensayr)) {
+            if (((WidenIncomKoensayrScopeModifier) modifier)._includesT47s) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Filter widenedShips(boolean includesT47s) {
+        Filter starships = Filters.and(Filters.starship, Filters.non_unique, Filters.except(Filters.or(Filters.squadron, Filters.corvette)));
+        return includesT47s ? Filters.or(starships, Filters.T_47) : starships;
     }
 }

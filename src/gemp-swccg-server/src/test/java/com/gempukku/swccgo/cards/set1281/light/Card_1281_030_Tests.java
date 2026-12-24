@@ -30,7 +30,7 @@ public class Card_1281_030_Tests {
                 new HashMap<>() {{
                     put("valorum", "1281_30");
                     put("valorumai", "1281_30ai");
-                    put("yarua", "1116_21");
+                    put("holdo", "211_55");
                     put("trooper", "1_28");
                     put("oldvalorum", "12_30");
                 }},
@@ -98,20 +98,20 @@ public class Card_1281_030_Tests {
     public void SupremeChancellorValorumVCharactersWithPoliticsAreDeployMinusOneAndGainRepublicHere() {
         var scn = GetScenario();
         var valorum = scn.GetLSCard("valorum");
-        var yarua = scn.GetLSCard("yarua");
+        var holdo = scn.GetLSCard("holdo");
         var trooper = scn.GetLSCard("trooper");
         var site = scn.GetLSStartingLocation();
 
         scn.StartGame();
-        float yaruaCost = deployCostTo(scn, yarua, site);
+        float holdoCost = deployCostTo(scn, holdo, site);
         float trooperCost = deployCostTo(scn, trooper, site);
         scn.MoveCardsToLocation(site, valorum);
-        assertEquals(yaruaCost - 1, deployCostTo(scn, yarua, site), scn.epsilon);
+        assertEquals(holdoCost - 1, deployCostTo(scn, holdo, site), scn.epsilon);
         assertEquals(trooperCost, deployCostTo(scn, trooper, site), scn.epsilon);
 
-        assertFalse(scn.game().getModifiersQuerying().hasIcon(scn.gameState(), yarua, Icon.REPUBLIC));
-        scn.MoveCardsToLocation(site, yarua, trooper);
-        assertTrue(scn.game().getModifiersQuerying().hasIcon(scn.gameState(), yarua, Icon.REPUBLIC));
+        assertFalse(scn.game().getModifiersQuerying().hasIcon(scn.gameState(), holdo, Icon.REPUBLIC));
+        scn.MoveCardsToLocation(site, holdo, trooper);
+        assertTrue(scn.game().getModifiersQuerying().hasIcon(scn.gameState(), holdo, Icon.REPUBLIC));
         assertFalse(scn.game().getModifiersQuerying().hasIcon(scn.gameState(), trooper, Icon.REPUBLIC));
     }
 

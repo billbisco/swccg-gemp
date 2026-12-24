@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1115.dark;
 
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -40,6 +41,7 @@ public class Card1115_047 extends AbstractLostInterrupt {
     public Card1115_047() {
         super(Side.DARK, 5, Title.Force_Push, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
+        setCardSubtype(CardSubtype.OUT_OF_PLAY);
         setLore("A fully-trained Sith warrior has more weapons at his disposal than just a lightsaber.");
         setGameText("During battle, use 2 Force to target your Dark Jedi and opponent's character of equal or lesser ability present. Both targets are excluded from battle. OR Exchange two cards from hand with any one card from Force Pile; reshuffle.");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);

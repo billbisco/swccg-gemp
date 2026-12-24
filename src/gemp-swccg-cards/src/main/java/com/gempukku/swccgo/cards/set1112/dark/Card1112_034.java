@@ -34,7 +34,7 @@ public class Card1112_034 extends AbstractUsedOrStartingInterrupt {
         super(Side.DARK, 4, Title.Imperial_Code_Cylinder, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
         setVirtualSuffix(true);
         setLore("Imperial officers are issued coded cylinders which access computer information via Scomp links. Each cylinder is coded to the officer's own security clearance.");
-        setGameText("USED: Take Executor: Control Station, Homing Beacon, or Kessel into hand from Reserve Deck; reshuffle. STARTING: If Conference Room on table, deploy Ord Mantell, Death Star: War Room, There Is No Try, and two always [Immune to Alter] Effects (except Endor Shield or You Cannot Hide Forever). Place Interrupt in Lost Pile.");
+        setGameText("USED: Take Executor: Control Station, Homing Beacon, or Kessel into hand from Reserve Deck; reshuffle. STARTING: If Conference Room on table, deploy from Reserve Deck Ord Mantell, Death Star: War Room, There Is No Try, and two always [Immune to Alter] Effects (except Endor Shield or You Cannot Hide Forever). Place this Interrupt in Lost Pile.");
     }
 
     @Override

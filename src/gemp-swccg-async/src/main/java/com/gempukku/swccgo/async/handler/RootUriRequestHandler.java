@@ -46,11 +46,14 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final TournamentRequestHandler _tournamentRequestHandler;
     private SoloDraftRequestHandler _soloDraftRequestHandler;
     private final GuestRequestHandler _guestRequestHandler;
+    private final CardFactsRequestHandler _cardFactsRequestHandler;
     /**
      * Test-only watch scenarios. Null, so /watchScenarios answers 404, unless GEMP_WATCH_SCENARIOS=true.
      * Never set on Play. A Play host answers 404 even when the flag is on.
      */
     private final WatchScenarioRequestHandler _watchScenarioRequestHandler;
+    /** Test-only look checks (lookchecks.html): the same flag and the same Play lock as the watch scenarios. */
+    private final LookCheckRequestHandler _lookCheckRequestHandler;
 
     private final OriginPolicy _originPolicy;
     /**
@@ -95,11 +98,13 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _tournamentRequestHandler = new TournamentRequestHandler(context);
         _soloDraftRequestHandler = new SoloDraftRequestHandler(context);
         _guestRequestHandler = new GuestRequestHandler(context);
+        _cardFactsRequestHandler = new CardFactsRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
         _loggedUserHolder = (LoggedUserHolder) context.get(LoggedUserHolder.class);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
         _testAccountRegisterHandler = testAccountsEnabled() ? new RegisterRequestHandler(context) : null;
         _watchScenarioRequestHandler = watchScenariosEnabled() ? new WatchScenarioRequestHandler(context) : null;
+        _lookCheckRequestHandler = watchScenariosEnabled() ? new LookCheckRequestHandler(context) : null;
     }
 
     /** Test-only name + password accounts (#1476). Off unless TEST_ACCOUNTS_ENABLED=true; Play never sets it. */
@@ -181,7 +186,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
-        if (uri.startsWith(_webContextPath)) {
+        if (uri.startsWith(_webContextPath + "lookchecks.html") && (_lookCheckRequestHandler == null || isPlayHost(request))) {
+            throw new HttpProcessingException(404);
+        } else if (uri.startsWith(_webContextPath)) {
             _webRequestHandler.handleRequest(uri.substring(_webContextPath.length()), request, context, responseWriter, remoteIp);
         } else if (uri.equals("/gemp-swccg")) {
             responseWriter.writeError(301, Collections.singletonMap("Location", "/gemp-swccg/"));
@@ -260,6 +267,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
             } else if (uri.startsWith(_serverContextPath + "gameHistory")) {
                 _gameHistoryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 11), request,
                         context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "cardFacts")) {
+                _cardFactsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "cardFacts".length()), request,
+                        context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "calendar")) {
                 _calendarRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request,
                         context, responseWriter, remoteIp);
@@ -308,6 +318,11 @@ public class RootUriRequestHandler implements UriRequestHandler {
                 if (_watchScenarioRequestHandler == null || isPlayHost(request))
                     throw new HttpProcessingException(404);
                 _watchScenarioRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "watchScenarios".length()), request, context,
+                        responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "lookChecks")) {
+                if (_lookCheckRequestHandler == null || isPlayHost(request))
+                    throw new HttpProcessingException(404);
+                _lookCheckRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "lookChecks".length()), request, context,
                         responseWriter, remoteIp);
             } else {
                 responseWriter.writeError(404);

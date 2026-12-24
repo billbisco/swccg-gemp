@@ -13,13 +13,25 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
+import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
+import com.gempukku.swccgo.logic.effects.PreventableCardEffect;
 import com.gempukku.swccgo.logic.modifiers.DeployCostForSimultaneouslyDeployingPilotModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToTargetModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ResetHyperspeedModifier;
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.results.MovingResult;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -42,7 +54,6 @@ public class Card601_142 extends AbstractStarfighter {
         setPilotCapacity(2);
         setMatchingPilotFilter(Filters.or(Filters.Han, Filters.Chewie));
         setAsLegacy(true);
-        hideFromDeckBuilder();
     }
 
     @Override
@@ -68,5 +79,46 @@ public class Card601_142 extends AbstractStarfighter {
         return modifiers;
     }
 
-    //TODO If Falcon is about to use hyperspeed, draw destiny; if destiny < 3, hyperspeed = 0 this turn.
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        final String playerId = self.getOwner();
+
+        // Check condition(s)
+        if (TriggerConditions.movingThroughHyperspace(game, effectResult, self)) {
+            final PreventableCardEffect moveEffect = ((MovingResult) effectResult).getPreventableCardEffect();
+
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setPerformingPlayer(playerId);
+            action.setText("Draw destiny");
+            // Perform result(s)
+            action.appendEffect(
+                    new DrawDestinyEffect(action, playerId) {
+                        @Override
+                        protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
+                            GameState gameState = game.getGameState();
+                            if (totalDestiny == null) {
+                                gameState.sendMessage("Result: Failed due to failed destiny draw");
+                                return;
+                            }
+
+                            gameState.sendMessage("Destiny: " + GuiUtils.formatAsString(totalDestiny));
+                            if (totalDestiny < 3) {
+                                gameState.sendMessage("Result: Succeeded");
+                                action.appendEffect(
+                                        new AddUntilEndOfTurnModifierEffect(action, new ResetHyperspeedModifier(self, self, 0),
+                                                "Resets " + GameUtils.getCardLink(self) + "'s hyperspeed to 0"));
+                                // Without hyperspeed the Falcon stays where it is
+                                if (moveEffect != null) {
+                                    moveEffect.preventEffectOnCard(self);
+                                }
+                            }
+                            else {
+                                gameState.sendMessage("Result: No result");
+                            }
+                        }
+                    });
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
 }

@@ -1,8 +1,7 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardCategory;
-import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -19,7 +18,6 @@ import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1240_045_Tests {
@@ -53,7 +51,7 @@ public class Card_1240_045_Tests {
 
         assertEquals("Let's Pass On That", card.getTitle());
         assertFalse(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         assertEquals(CardCategory.INTERRUPT, card.getCardCategory());
@@ -84,10 +82,8 @@ public class Card_1240_045_Tests {
         assertTrue(scn.DSCardPlayAvailable(letspass, "Retrieve a creature"));
         scn.DSPlayCard(letspass, "Retrieve a creature");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(womp)) {
-            scn.DSChooseCard(womp);
-            scn.PassAllResponses();
-        }
+        scn.DSChooseCard(womp);
+        scn.PassAllResponses();
 
         assertEquals(forceBefore - 3, scn.GetDSForcePileCount());
         assertFalse(scn.GetDSLostPile().contains(womp));

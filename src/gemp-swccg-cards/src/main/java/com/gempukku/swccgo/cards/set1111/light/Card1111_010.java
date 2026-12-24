@@ -35,26 +35,13 @@ import java.util.List;
  */
 public class Card1111_010 extends AbstractCapitalStarship {
     public Card1111_010() {
-        super(Side.LIGHT, 3, 2, 1, 3, null, 4, 4, "Medium Transport", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
+        super(Side.LIGHT, 3, 4, 0, 3, null, 4, 1, "Medium Transport", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
         setLore("Passenger and cargo transport built by Gallofree Yards. Enormous cargo bays can be outfitted to safely accommodate large numbers of troops, munitions or supplies.");
-        setGameText("May add 1 pilot, 4 passengers and 1 vehicle. Deploys and moves like a starfighter. Permanent pilot provides no ability. During battle, may target an opponent's capital starship present. Draw destiny. Target and this starship are lost if destiny + 2 > target's defense value.");
+        setGameText("Permanent pilot provides no ability. During battle, may target an opponent's capital starship present. Draw destiny. Target and this starship are lost if destiny + 2 > target's defense value.");
         addIcons(Icon.HOTH, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addKeywords(Keyword.MEDIUM_TRANSPORT);
         addModelType(ModelType.TRANSPORT);
-        setPilotCapacity(1);
-        setPassengerCapacity(4);
-        setVehicleCapacity(1);
-    }
-
-    @Override
-    public boolean isDeploysLikeStarfighter() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovesLikeStarfighter() {
-        return true;
     }
 
     @Override
@@ -64,7 +51,7 @@ public class Card1111_010 extends AbstractCapitalStarship {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.capital_starship, Filters.present(self));
+        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.capital_starship, Filters.present(self), Filters.canBeTargetedBy(self));
         TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
         if (GameConditions.isDuringBattle(game)
                 && GameConditions.isInBattle(game, self)

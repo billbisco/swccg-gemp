@@ -14,18 +14,14 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.GameUtils;
-import com.gempukku.swccgo.logic.effects.FlipCardEffect;
-import com.gempukku.swccgo.logic.effects.PreventableCardEffect;
-import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
-import com.gempukku.swccgo.logic.timing.results.AboutToCaptureCardResult;
-import com.gempukku.swccgo.logic.timing.results.AboutToGoMissingResult;
-import com.gempukku.swccgo.logic.timing.results.AboutToLeaveTableResult;
-import com.gempukku.swccgo.logic.timing.results.AboutToLoseCardFromTableResult;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.FlipCardEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.PreventableCardEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromLostPileEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
@@ -33,6 +29,10 @@ import com.gempukku.swccgo.logic.modifiers.MayNotForceDrainAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToCaptureCardResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToGoMissingResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToLeaveTableResult;
+import com.gempukku.swccgo.logic.timing.results.AboutToLoseCardFromTableResult;
 import com.gempukku.swccgo.logic.timing.results.LostFromTableResult;
 
 import java.util.ArrayList;
@@ -41,7 +41,12 @@ import java.util.List;
 /** Legacy Block 5 They Will Be Lost And Confused, back of printing 78. */
 public class Card1250_078_BACK extends AbstractObjective {
     public Card1250_078_BACK() {
-        super(Side.LIGHT, 7, Title.They_Will_Be_Lost_And_Confused, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1116_11_BACK). */
+    protected Card1250_078_BACK(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 7, Title.They_Will_Be_Lost_And_Confused, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setGameText("Immediately take any one card into hand from Reserve Deck; reshuffle. While this side up, whenever a card of ability > 2 is lost, its owner loses 1 Force. While you control two battlegrounds with clones, opponent must have two cards with ability (or two [Presence] droids) to initiate a Force drain. Once per turn, may deploy a clone from Lost Pile. Clones are immune to attrition < 4. Flip this card (and if possible, relocate Palpatine to a prison and imprison him there) if Palpatine is about to be captured, lost, missing, or removed from table.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);

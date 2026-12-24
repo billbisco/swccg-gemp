@@ -15,6 +15,6 @@ public class Card1272_009 extends Card601_035 {
     public Card1272_009() {
         super();
         removeIcon(Icon.REFLECTIONS_III);
-        addIcon(Icon.TATOOINE);
+        addIcons(Icon.TATOOINE, Icon.EPISODE_I);
     }
 }
