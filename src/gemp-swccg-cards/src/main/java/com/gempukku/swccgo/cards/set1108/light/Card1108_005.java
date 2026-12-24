@@ -49,7 +49,7 @@ public class Card1108_005 extends AbstractStartingInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            final Filter relatedSystem = Filters.and(Filters.system, Filters.relatedLocation(startingLocation));
+                            final Filter relatedSystem = Filters.and(Filters.system, Filters.relatedLocationEvenWhenNotInPlay(startingLocation));
                             final Collection<PhysicalCard> systemsBefore = Filters.filterTopLocationsOnTable(game, relatedSystem);
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action,
@@ -65,7 +65,7 @@ public class Card1108_005 extends AbstractStartingInterrupt {
                                                 int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, system, Icon.LIGHT_FORCE);
                                                 action.insertEffect(
                                                         new DeployCardsFromReserveDeckEffect(action,
-                                                                Filters.and(Filters.location, Filters.relatedLocation(startingLocation), Filters.not(Filters.system),
+                                                                Filters.and(Filters.location, Filters.relatedLocationEvenWhenNotInPlay(startingLocation), Filters.not(Filters.system),
                                                                         Filters.forceIconCountLessThan(self, Icon.LIGHT_FORCE, 4 - icons)), 0, 1, true, false));
                                             }
                                         }

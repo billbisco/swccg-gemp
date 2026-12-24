@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1230.dark;
 
 import com.gempukku.swccgo.cards.AbstractCharacterWeapon;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.AddToForceDrainEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -22,12 +23,8 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ResetForfeitEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlaceCardOutOfPlayFromLostPileEffect;
-import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -41,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_059 extends AbstractCharacterWeapon {
     public Card1230_059() {
-        super(Side.DARK, 1, Title.Darth_Vaders_Lightsaber, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_059(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, Title.Darth_Vaders_Lightsaber, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Vader's lightsaber. Symbol of the most feared man in the galaxy. Vader's control of the dark side of the Force allows him to wield this weapon in surprising ways.");
         setGameText("Deploy on Vader. May add 1 to Force drain where present. May target a Jedi or Skywalker for free. Draw 3 destiny and choose 2. Target hit (may place any Interrupt from opponent's Lost Pile out of play) and forfeit = 0, if total destiny > defense value.");
@@ -66,17 +68,10 @@ public class Card1230_059 extends AbstractCharacterWeapon {
         FireWeaponActionBuilder actionBuilder = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit)
                 .targetForFree(Filters.or(Filters.Jedi, Filters.Skywalker), TargetingReason.TO_BE_HIT).finishBuildPrep();
         if (actionBuilder != null) {
-            FireWeaponAction action = actionBuilder.buildFireWeaponDrawXChooseYWithHitAction(3, 2, 0, Statistic.DEFENSE_VALUE);
+            FireWeaponAction action = actionBuilder.buildFireWeaponDrawXChooseYWithHitAction(3, 2, 0, Statistic.DEFENSE_VALUE, 0);
             return Collections.singletonList(action);
         }
         return null;
-    }
-
-    @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainModifier(self, Filters.wherePresent(self), 1, self.getOwner()));
-        return modifiers;
     }
 
     @Override
@@ -84,16 +79,17 @@ public class Card1230_059 extends AbstractCharacterWeapon {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
-            PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
-            if (cardHit != null) {
-                final OptionalGameTextTriggerAction forfeitAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-                forfeitAction.setText("Reset forfeit to 0");
-                forfeitAction.appendEffect(
-                        new ResetForfeitEffect(forfeitAction, cardHit, 0));
-                actions.add(forfeitAction);
-            }
+        // Check condition(s)
+        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, Filters.wherePresent(self))
+                && GameConditions.canUseWeapon(game, self.getAttachedTo(), self)) {
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setText("Add 1 to Force drain");
+            action.appendEffect(
+                    new AddToForceDrainEffect(action, 1));
+            actions.add(action);
+        }
 
+        if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
             GameTextActionId gameTextActionId = GameTextActionId.LEGACY__VADER_SABER_V__PLACE_INTERRUPT;
             if (GameConditions.hasLostPile(game, opponent)) {
                 final OptionalGameTextTriggerAction interruptAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

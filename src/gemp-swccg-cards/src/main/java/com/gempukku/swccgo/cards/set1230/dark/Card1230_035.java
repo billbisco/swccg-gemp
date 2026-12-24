@@ -17,15 +17,13 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ForfeitCardFromTableUsingForfeitValueEffect;
-import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.ForfeitValueToUseWhenForfeitedModifier;
 import com.gempukku.swccgo.logic.modifiers.ForfeitedToUsedPileModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -37,7 +35,12 @@ import java.util.List;
  */
 public class Card1230_035 extends AbstractNormalEffect {
     public Card1230_035() {
-        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Inconsequential_Losses, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_035(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Inconsequential_Losses, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("With its superior numbers, the Empire knowingly sacrifices the safety of many units and weapons in order to preserve the greater war machine.");
         setGameText("Deploy on table. You may forfeit non-lightsaber weapons (using forfeit value = 3); place your just forfeited weapon in Used Pile. During your deploy phase, if you just deployed a vehicle or starship, may deploy a weapon (for free) on that vehicle or starship from Reserve Deck; reshuffle. (Immune to Alter.)");
@@ -48,52 +51,28 @@ public class Card1230_035 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new ForfeitValueToUseWhenForfeitedModifier(self,
+                Filters.and(Filters.your(self), Filters.weapon, Filters.not(Filters.lightsaber)), 3));
         modifiers.add(new ForfeitedToUsedPileModifier(self, Filters.and(Filters.your(self), Filters.weapon)));
         return modifiers;
     }
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
-
-        if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
-                && (GameConditions.isBattleDamageRemaining(game, playerId) || GameConditions.isAttritionRemaining(game, playerId))) {
-            Collection<PhysicalCard> weaponsToForfeit = Filters.filterActive(game, self,
-                    Filters.and(Filters.your(self), Filters.weapon, Filters.except(Filters.lightsaber), Filters.participatingInBattle));
-            if (!weaponsToForfeit.isEmpty()) {
-                final OptionalGameTextTriggerAction forfeit = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-                forfeit.setText("Forfeit a weapon");
-                forfeit.appendTargeting(
-                        new ChooseCardOnTableEffect(forfeit, playerId, "Choose weapon to forfeit", weaponsToForfeit) {
-                            @Override
-                            protected void cardSelected(PhysicalCard selectedCard) {
-                                forfeit.addAnimationGroup(selectedCard);
-                                forfeit.setActionMsg("Forfeit " + GameUtils.getCardLink(selectedCard));
-                                forfeit.appendEffect(
-                                        new ForfeitCardFromTableUsingForfeitValueEffect(forfeit, selectedCard, 3));
-                            }
-                        }
-                );
-                actions.add(forfeit);
-            }
-        }
-
-        GameTextActionId deployId = GameTextActionId.LEGACY__INCONSEQUENTIAL_LOSSES_V__DEPLOY_WEAPON;
-        if (TriggerConditions.justDeployed(game, effectResult, Filters.and(Filters.your(self), Filters.or(Filters.vehicle, Filters.starship)))
-                && GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, deployId)
-                && effectResult instanceof PlayCardResult) {
-            final PhysicalCard deployed = ((PlayCardResult) effectResult).getPlayedCard();
-            if (deployed != null) {
-                final OptionalGameTextTriggerAction deployWeapon = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, deployId);
-                deployWeapon.setText("Deploy a weapon on " + GameUtils.getFullName(deployed));
-                deployWeapon.setActionMsg("Deploy a weapon for free on " + GameUtils.getCardLink(deployed) + " from Reserve Deck");
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__INCONSEQUENTIAL_LOSSES_V__DEPLOY_WEAPON;
+        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+                && TriggerConditions.justDeployed(game, effectResult, playerId, Filters.or(Filters.vehicle, Filters.starship))
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
+            final PhysicalCard justDeployed = ((PlayCardResult) effectResult).getPlayedCard();
+            if (justDeployed != null) {
+                final OptionalGameTextTriggerAction deployWeapon = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+                deployWeapon.setText("Deploy a weapon for free");
+                deployWeapon.setActionMsg("Deploy a weapon for free on " + GameUtils.getCardLink(justDeployed) + " from Reserve Deck");
                 deployWeapon.appendEffect(
-                        new DeployCardToTargetFromReserveDeckEffect(deployWeapon, Filters.weapon, Filters.sameCardId(deployed), true, true));
-                actions.add(deployWeapon);
+                        new DeployCardToTargetFromReserveDeckEffect(deployWeapon, Filters.weapon, Filters.sameCardId(justDeployed), true, true));
+                return Collections.singletonList(deployWeapon);
             }
         }
-
-        return actions.isEmpty() ? null : actions;
+        return null;
     }
 }
