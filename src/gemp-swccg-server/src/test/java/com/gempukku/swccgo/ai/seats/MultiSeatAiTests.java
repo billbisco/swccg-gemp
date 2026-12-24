@@ -44,6 +44,13 @@ public class MultiSeatAiTests {
             @Override
             List<String> getTeammates(String player) { return _teammates; }
             @Override
+            List<String> getOpponents(String player) {
+                List<String> opponents = new ArrayList<>(_players);
+                opponents.remove(player);
+                opponents.removeAll(_teammates);
+                return opponents;
+            }
+            @Override
             public float getPower(String player, PhysicalCard location) {
                 return _power.getOrDefault(player + "@" + (location == null ? "all" : location.getTitle()), 0f);
             }
