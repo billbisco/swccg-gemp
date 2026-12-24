@@ -138,6 +138,12 @@ public class Card_1115_001_Tests {
                     put("vaporator3", "1_41");
                     put("wedge", "2_23");
                     put("slip", "2_47");
+                    put("yotts", "11_15");
+                    put("failure", "7_70");
+                    put("ride", "8_52");
+                    put("looking", "8_64");
+                    put("threepio", "1_5");
+                    put("seezee", "1_6");
                 }},
                 new HashMap<>() {{
                     put("extra", darkStartingEffect);
@@ -163,13 +169,13 @@ public class Card_1115_001_Tests {
         );
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("farmer1"), scn.GetLSCard("farmer2"),
-                scn.GetLSCard("farmer3"), scn.GetLSCard("wedge"));
+                scn.GetLSCard("farmer3"), scn.GetLSCard("wedge"), scn.GetLSCard("yotts"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("drazin"), scn.GetDSCard("bewil"));
         scn.MoveCardsToDSHand(scn.GetDSCard("battleplan"), scn.GetDSCard("support"), scn.GetDSCard("delivery"), scn.GetDSCard("gate"),
                 scn.GetDSCard("officer"), scn.GetDSCard("trooper"), scn.GetDSCard("bay"));
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bays"));
         scn.MoveCardsToLSHand(scn.GetLSCard("vaporator1"), scn.GetLSCard("vaporator2"), scn.GetLSCard("vaporator3"),
-                scn.GetLSCard("slip"));
+                scn.GetLSCard("slip"), scn.GetLSCard("looking"));
         return scn;
     }
 
@@ -315,5 +321,44 @@ public class Card_1115_001_Tests {
         lightControlPhase(scn);
         assertEquals(0, lightTakes(scn, "farmer1", "vaporator1"));
         assertEquals(1, lightTakes(scn, "farmer2", "vaporator2"));
+    }
+
+    @Test
+    public void AngerFearAggressionVUploadOfSeveralCardsAtOnceCosts1ForceOnly() {
+        var scn = withoutKnowledgeAndDefense();
+        lightControlPhase(scn);
+        assertEquals(0, lightTakes(scn, "farmer1", "vaporator1"));
+        var threepio = scn.GetLSCard("threepio");
+        var seezee = scn.GetLSCard("seezee");
+        scn.MoveCardsToBottomOfLSReserveDeck(threepio, seezee);
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(scn.GetLSCard("looking"), "Take cards into hand from Reserve Deck");
+        scn.PassAllResponsesUntil("Choose card");
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.LSChooseCard(threepio);
+        scn.PassAllResponsesUntil("Choose card");
+        scn.LSChooseCard(seezee);
+        scn.PassAllResponses();
+        assertInZone(Zone.HAND, threepio, seezee);
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void AngerFearAggressionVUploadOfACombinationOfCardsCosts1ForceOnly() {
+        var scn = withoutKnowledgeAndDefense();
+        lightControlPhase(scn);
+        assertEquals(0, lightTakes(scn, "farmer1", "vaporator1"));
+        var failure = scn.GetLSCard("failure");
+        var ride = scn.GetLSCard("ride");
+        scn.MoveCardsToBottomOfLSReserveDeck(failure, ride);
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("yotts"), "Take cards into hand from Reserve Deck");
+        scn.PassAllResponsesUntil("Choose Mechanical Failure");
+        assertEquals(force - 1, scn.GetLSForcePileCount());
+        scn.LSChooseCard(failure);
+        scn.LSChooseCards(failure, ride);
+        scn.PassAllResponses();
+        assertInZone(Zone.HAND, failure, ride);
+        assertEquals(force - 1, scn.GetLSForcePileCount());
     }
 }
