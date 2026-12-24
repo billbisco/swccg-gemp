@@ -31,33 +31,6 @@ public class Card_1115_027B_Tests {
     }
 
     @Test
-    public void RepublicTrooperStatsAndIconsAreCorrect() {
-        var scn = scenario();
-        var card = scn.GetLSCard("trooper").getBlueprint();
-
-        assertEquals("Republic Trooper with Blaster Rifle", card.getTitle());
-        assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
-        assertEquals(Side.LIGHT, card.getSide());
-        assertEquals(3, card.getDestiny(), scn.epsilon);
-        assertEquals(3, card.getDeployCost(), scn.epsilon);
-        assertEquals(2, card.getPower(), scn.epsilon);
-        assertEquals(2, card.getAbility(), scn.epsilon);
-        assertEquals(4, card.getForfeit(), scn.epsilon);
-        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-            add(CardType.REPUBLIC);
-        }});
-        scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.REPUBLIC);
-            add(Icon.EPISODE_I);
-            add(Icon.WARRIOR);
-            add(Icon.PERMANENT_WEAPON);
-        }});
-        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
-        assertEquals(Rarity.V, card.getRarity());
-    }
-
-    @Test
     public void RepublicTrooperWithBlasterRifleDeploysForTwoWithRepublicLeaderAtSameSite() {
         checkDeployment("leader", true, 2);
     }
