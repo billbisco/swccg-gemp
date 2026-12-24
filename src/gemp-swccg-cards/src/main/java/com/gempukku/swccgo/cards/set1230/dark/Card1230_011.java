@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1230_011 extends AbstractImperial {
     public Card1230_011() {
-        super(Side.DARK, 2, 2, 2, 2, 4, Title.Renz, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_011(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, 2, 2, 2, 4, Title.Renz, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Leader of one of the Emperor's finest legions of troops. His command was placed at the disposal of Colonel Dyer. Always on the lookout for Rebel activity.");
         setGameText("Once per game, if at a battleground site, may initiate a Force drain that cannot be canceled; Force drain is +X (this bonus may not be canceled; ignore other modifiers) where X = the number of unique (•) Stormtroopers at battleground sites.");
@@ -53,8 +58,8 @@ public class Card1230_011 extends AbstractImperial {
                 && location != null
                 && GameConditions.canInitiateForceDrainAtLocation(game, playerId, location)) {
 
-            int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.DARK_FORCE);
-            int uniqueStormtroopers = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.unique, Filters.stormtrooper, Filters.at(Filters.battleground_site)));
+            int icons = game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.LIGHT_FORCE);
+            int uniqueStormtroopers = Filters.countActive(game, self, Filters.and(Filters.unique, Filters.stormtrooper, Filters.at(Filters.battleground_site)));
             final int resetAmount = icons + uniqueStormtroopers;
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);

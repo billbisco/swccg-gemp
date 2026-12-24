@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.results;
 
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -11,6 +12,8 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 public class PutCardToHandFromOffTableResult extends EffectResult {
     private PhysicalCard _card;
     private Action _action;
+    private Zone _fromZone;
+    private boolean _drawn;
 
     /**
      * Creates an effect result that is triggered when a card is returned to hand that was not on the table (e.g. in a
@@ -34,6 +37,37 @@ public class PutCardToHandFromOffTableResult extends EffectResult {
         super(Type.PUT_TO_HAND_FROM_OFF_TABLE, performingPlayerId);
         _card = card;
         _action = action;
+    }
+
+    /**
+     * Creates an effect result that is triggered when a card is returned to hand that was not on the table (e.g. in a
+     * card pile, etc.).
+     * @param action the action performing this effect result
+     * @param performingPlayerId the performing player
+     * @param card the card
+     * @param fromZone the zone the card came from (e.g. the card pile)
+     * @param drawn true if the card was drawn, false if it was taken into hand
+     */
+    public PutCardToHandFromOffTableResult(Action action, String performingPlayerId, PhysicalCard card, Zone fromZone, boolean drawn) {
+        this(action, performingPlayerId, card);
+        _fromZone = fromZone;
+        _drawn = drawn;
+    }
+
+    /**
+     * Gets the zone the card came from (e.g. the card pile).
+     * @return the zone, or null if not known
+     */
+    public Zone getFromZone() {
+        return _fromZone;
+    }
+
+    /**
+     * Determines if the card was drawn (as opposed to taken into hand).
+     * @return true or false
+     */
+    public boolean isDrawn() {
+        return _drawn;
     }
 
     /**

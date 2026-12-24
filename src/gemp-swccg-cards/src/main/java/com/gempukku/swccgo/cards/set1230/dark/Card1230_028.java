@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1230_028 extends AbstractNormalEffect {
     public Card1230_028() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Empires_New_Order, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_028(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Empires_New_Order, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Palpatine's cruel vision of his Empire included the enslavement and subjugation of entire species.");
         setGameText("Deploy on table. Whenever an opponent's alien is just lost, they lose 1 Force. While all of your ability on table is provided by Imperials and Imperial starship pilots, Emperor, your admirals, generals, and moffs are deploy -1 and are forfeit +1. Aliens are deploy +1 and forfeit -1.");
@@ -42,7 +47,8 @@ public class Card1230_028 extends AbstractNormalEffect {
     }
 
     private Filter abilityProviders() {
-        return Filters.or(Filters.Imperial, Filters.piloting(Filters.and(Filters.starship, Icon.IMPERIAL)));
+        Filter imperialStarship = Filters.and(Filters.starship, Icon.IMPERIAL);
+        return Filters.or(Filters.Imperial, Filters.piloting(imperialStarship), Filters.and(imperialStarship, Filters.hasPermanentPilot));
     }
 
     @Override
@@ -54,8 +60,8 @@ public class Card1230_028 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostModifier(self, admiralsGeneralsMoffsEmperor, allAbility, -1));
         modifiers.add(new ForfeitModifier(self, admiralsGeneralsMoffsEmperor, allAbility, 1));
-        modifiers.add(new DeployCostModifier(self, Filters.alien, allAbility, 1));
-        modifiers.add(new ForfeitModifier(self, Filters.alien, allAbility, -1));
+        modifiers.add(new DeployCostModifier(self, Filters.alien, 1));
+        modifiers.add(new ForfeitModifier(self, Filters.alien, -1));
         return modifiers;
     }
 

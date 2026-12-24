@@ -56,7 +56,7 @@ public abstract class TakeOneCardIntoHandFromOffTableEffect extends AbstractStan
         gameState.addCardToZone(_card, Zone.HAND, _playerId);
         gameState.sendMessage(_msgText);
         game.getActionsEnvironment().emitEffectResult(
-                new PutCardToHandFromOffTableResult(_action, _playerId, _card));
+                new PutCardToHandFromOffTableResult(_action, _playerId, _card, fromZone, isDraw()));
 
         AchievementListener listener = game.getAchievementListener();
         if (listener != null && (fromZone == Zone.USED_PILE || fromZone == Zone.FORCE_PILE) && _playerId.equals(fromZoneOwner)
@@ -73,6 +73,14 @@ public abstract class TakeOneCardIntoHandFromOffTableEffect extends AbstractStan
         afterCardTakenIntoHand();
 
         return new FullEffectResult(true);
+    }
+
+    /**
+     * Determines if the card is being drawn (as opposed to taken into hand).
+     * @return true or false
+     */
+    protected boolean isDraw() {
+        return false;
     }
 
     protected abstract void afterCardTakenIntoHand();
