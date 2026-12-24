@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
@@ -48,7 +49,7 @@ public class AttackRunLeadStarfighterRule implements Rule {
                         EpicEventState epicEventState = gameState.getEpicEventState();
 
                         // Check condition(s)
-                        if (!game.getLightPlayer().equals(playerId)) {
+                        if (game.getSide(playerId) != Side.LIGHT) {
                             return null;
                         }
                         if (epicEventState == null || epicEventState.getEpicEventType() != EpicEventState.Type.ATTACK_RUN) {

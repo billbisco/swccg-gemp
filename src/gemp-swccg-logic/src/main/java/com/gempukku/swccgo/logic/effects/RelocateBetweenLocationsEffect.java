@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.ReleaseOption;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -125,7 +126,7 @@ public class RelocateBetweenLocationsEffect extends AbstractSubActionEffect {
                         gameState.sendMessage(_playerId + " relocates " + GameUtils.getAppendedNames(_relocatedCards) + " from " + GameUtils.getCardLink(_fromLocation) + " to " + GameUtils.getCardLink(_toLocation));
                         for (PhysicalCard movedCard : _relocatedCards) {
                             if (movedCard.isFrozen()) {
-                                gameState.moveCardToLocation(movedCard, _toLocation, movedCard.getOwner().equals(game.getDarkPlayer()));
+                                gameState.moveCardToLocation(movedCard, _toLocation, game.getSide(movedCard.getOwner()) == Side.DARK);
                             }
                             else if (movedCard.isCaptive()) {
                                 gameState.moveCardToLocation(movedCard, _toLocation, true);

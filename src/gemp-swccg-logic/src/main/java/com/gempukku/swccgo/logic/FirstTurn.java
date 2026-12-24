@@ -28,6 +28,9 @@ public final class FirstTurn {
      */
     public static String firstPlayer(SwccgGame game) {
         GameState gameState = game.getGameState();
+        // With more than two players the seats decide (docs/multiplayer.md)
+        if (gameState.getTableSeats() != null)
+            return gameState.getTableSeats().getPlayersIn().get(0);
         Set<String> claims = claims(game);
         if (claims.size() == 1)
             return claims.iterator().next();

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -446,15 +447,22 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
 
         List<Modifier> modifiers;
         if (_zone == Zone.STACKED)
-            modifiers = blueprint.getWhileStackedModifiers(game, this);
+            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileStackedModifiers(game, this));
         else if (_zone == Zone.OUT_OF_PLAY)
-            modifiers = blueprint.getWhileOutOfPlayModifiers(game, this);
+            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
+        else if (blueprint.getCardCategory() == CardCategory.LOCATION)
+            modifiers = blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
         else
-            modifiers = blueprint.getWhileInPlayModifiers(game, this);
+            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileInPlayModifiers(game, this));
 
         for (Modifier modifier : modifiers) {
             _modifierHooks.add(game.getModifiersEnvironment().addAlwaysOnModifier(modifier));
         }
+    }
+
+    @Override
+    public boolean isAffectingGame() {
+        return !_modifierHooks.isEmpty();
     }
 
     @Override

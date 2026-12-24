@@ -44,13 +44,11 @@ public class StartOfTurnGameProcess implements GameProcess {
                     protected void doPlayEffect(SwccgGame game) {
                         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
                         String currentPlayerId = gameState.getCurrentPlayerId();
-                        String opponent = game.getOpponent(currentPlayerId);
 
-                        gameState.setPlayersTotalForceGeneration(currentPlayerId, modifiersQuerying.getTotalForceGeneration(gameState, currentPlayerId));
-                        gameState.sendMessage(currentPlayerId + "'s Force generation for this turn is " + GuiUtils.formatAsString(gameState.getPlayersTotalForceGeneration(currentPlayerId)));
-
-                        gameState.setPlayersTotalForceGeneration(opponent, modifiersQuerying.getTotalForceGeneration(gameState, opponent));
-                        gameState.sendMessage(opponent + "'s Force generation for this turn is " + GuiUtils.formatAsString(gameState.getPlayersTotalForceGeneration(opponent)));
+                        for (String player : gameState.getPlayersFrom(currentPlayerId)) {
+                            gameState.setPlayersTotalForceGeneration(player, modifiersQuerying.getTotalForceGeneration(gameState, player));
+                            gameState.sendMessage(player + "'s Force generation for this turn is " + GuiUtils.formatAsString(gameState.getPlayersTotalForceGeneration(player)));
+                        }
 
                         for(InGameStatisticsListener inGameStatisticsListener:game.getAllInGameStatisticsListeners()) {
                             inGameStatisticsListener.writeActivationTotals(game);

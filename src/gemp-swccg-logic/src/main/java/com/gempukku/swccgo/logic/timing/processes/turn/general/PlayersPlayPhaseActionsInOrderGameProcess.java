@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.timing.processes.turn.general;
 
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
@@ -52,26 +53,28 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
                             game.requestRevert(playerId, () -> checkPlayerAgain(game));
                         }
                         else {
-                            final Action action = getSelectedAction(result);
-                            if (action != null) {
+                            final Action picked = getSelectedAction(result);
+                            if (picked != null) {
+                                OpponentChoice.choose(game, picked, action -> {
 
-                                // Take game snapshot before top-level action performed
-                                String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
-                                game.takeSnapshot(playerId + ": " + action.getText() + snapshotSourceCardInfo);
+                                    // Take game snapshot before top-level action performed
+                                    String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";
+                                    game.takeSnapshot(playerId + ": " + action.getText() + snapshotSourceCardInfo);
 
-                                action.appendAfterEffect(new PassthruEffect(action) {
-                                    @Override
-                                    protected void doPlayEffect(SwccgGame game) {
-                                        if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                            _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), 0, _followingGameProcess);
+                                    action.appendAfterEffect(new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), 0, _followingGameProcess);
+                                            }
+                                            // Action was aborted, check with same player again
+                                            else {
+                                                checkPlayerAgain(game);
+                                            }
                                         }
-                                        // Action was aborted, check with same player again
-                                        else {
-                                            checkPlayerAgain(game);
-                                        }
-                                    }
+                                    });
+                                    game.getActionsEnvironment().addActionToStack(action);
                                 });
-                                game.getActionsEnvironment().addActionToStack(action);
                             } else {
                                 // If this is the player's Activate phase, and no Force was activated (but could have been),
                                 // check if the player meant to click Pass.
@@ -121,7 +124,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
      * @param game the game
      */
     private void checkPlayerAgain(SwccgGame game) {
-        _playOrder.getNextPlayer();
+        _playOrder.askSamePlayerAgain();
         _nextProcess = new PlayersPlayPhaseActionsInOrderGameProcess(game.getGameState().getPlayerOrder().getPlayOrder(_playOrder.getNextPlayer(), true), _consecutivePasses, _followingGameProcess);
     }
 

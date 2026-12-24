@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -72,6 +73,38 @@ public interface Action extends Snapshotable<Action> {
      * @return the player, or null
      */
     String getPerformingPlayer();
+
+    /**
+     * In a game with more than two players: the opponent this action is played against, when the player chose one.
+     * @return the opponent, or null
+     */
+    default String getChosenOpponent() {
+        return null;
+    }
+
+    default void setChosenOpponent(String opponent) {
+    }
+
+    /**
+     * In a game with more than two players: this action against each opponent it can be played against, when the player has
+     * to say which one. Empty otherwise.
+     */
+    default Map<String, Action> getActionsByOpponent() {
+        return Collections.emptyMap();
+    }
+
+    default void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
+    }
+
+    /** The player who chooses, or chose, the opponent for this action, or null. */
+    default String getOpponentChooser() {
+        return null;
+    }
+
+    /** Whether the rules make this action one against one opponent, whatever the card says: a battle, a Force drain. */
+    default boolean isAlwaysAgainstOneOpponent() {
+        return false;
+    }
 
     /**
      * Determines if the action is from game text.

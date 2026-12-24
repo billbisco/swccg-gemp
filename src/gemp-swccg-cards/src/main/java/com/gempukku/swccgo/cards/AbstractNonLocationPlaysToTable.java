@@ -623,7 +623,7 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
         filter = Filters.and(filter, getValidPlaceCardTargetFilterForCardType(game, self));
 
         // If Dark Side card, may not be placed at locations under Hoth Energy shield
-        if (self.getOwner().equals(game.getDarkPlayer())) {
+        if (game.getSide(self.getOwner()) == Side.DARK) {
             filter = Filters.and(filter, Filters.not(Filters.locationAndCardsAtLocation(Filters.underHothEnergyShield())));
         }
 

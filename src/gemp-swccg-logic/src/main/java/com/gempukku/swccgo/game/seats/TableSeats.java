@@ -1,0 +1,360 @@
+package com.gempukku.swccgo.game.seats;
+
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.PlayerOrder;
+import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.SnapshotData;
+import com.gempukku.swccgo.logic.timing.Snapshotable;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * The seats of a game with more than two players (docs/multiplayer.md): who is still in, which round it is, and which
+ * opponent each player is facing. A game for two players has none of this: GameState holds null.
+ * <p>
+ * About 1,800 card files ask for "the opponent" of a player. {@link #getOpponent} answers with one player:
+ * <ol>
+ * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent;</li>
+ * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it;</li>
+ * <li>while an action is being played: the opponent chosen for it, and for everyone else the player playing it;</li>
+ * <li>otherwise the player whose turn it is, when that is an opponent; else, on the player's own or a partner's turn and
+ * for a player who is out, the living opponent they last faced, else the next living opponent in turn order.</li>
+ * </ol>
+ * The answer is never null and never a partner. In 1 to 3 it goes both ways: the opponent of a player's opponent is that
+ * player.
+ */
+public final class TableSeats implements Snapshotable<TableSeats> {
+    private SeatPlan _plan;
+    private final Set<String> _out = new LinkedHashSet<>();
+    private final Set<String> _leaving = new LinkedHashSet<>();
+    private final Map<String, String> _lostBecause = new LinkedHashMap<>();
+    private final Map<String, String> _lastFaced = new HashMap<>();
+    private final Set<Integer> _drainedThisRound = new HashSet<>();
+    private int _round;
+
+    // Only while actions are gathered or modifiers are built, so never part of a snapshot.
+    private final transient Deque<Pair> _facing = new ArrayDeque<>();
+    private transient String _locationTextReader;
+    private transient String _watched;
+    private transient boolean _watchedAsked;
+
+    /** Two players on opposite sides of something. */
+    private record Pair(String dark, String light) {
+        private String other(String playerId) {
+            return playerId.equals(dark) ? light : playerId.equals(light) ? dark : null;
+        }
+    }
+
+    /** Needed to generate snapshot. */
+    public TableSeats() {
+    }
+
+    public TableSeats(SeatPlan plan) {
+        _plan = plan;
+    }
+
+    @Override
+    public void generateSnapshot(TableSeats snapshot, SnapshotData snapshotData) {
+        snapshot._plan = _plan;
+        snapshot._out.addAll(_out);
+        snapshot._leaving.addAll(_leaving);
+        snapshot._lostBecause.putAll(_lostBecause);
+        snapshot._lastFaced.putAll(_lastFaced);
+        snapshot._drainedThisRound.addAll(_drainedThisRound);
+        snapshot._round = _round;
+    }
+
+    public SeatPlan getPlan() {
+        return _plan;
+    }
+
+    // Who is still in
+
+    /** Still playing: neither out nor about to leave. */
+    public boolean isIn(String playerId) {
+        return !_out.contains(playerId) && !_leaving.contains(playerId);
+    }
+
+    /** Lost, but still at the table until the action being played is finished. */
+    public boolean isLeaving(String playerId) {
+        return _leaving.contains(playerId);
+    }
+
+    public List<String> getLeaving() {
+        return new ArrayList<>(_leaving);
+    }
+
+    public void startLeaving(String playerId, String reason) {
+        _leaving.add(playerId);
+        _lostBecause.put(playerId, reason);
+    }
+
+    /** Why each player who is out lost, in the order they went out. */
+    public Map<String, String> getLostBecause() {
+        return new LinkedHashMap<>(_lostBecause);
+    }
+
+    public void left(String playerId) {
+        _leaving.remove(playerId);
+        _out.add(playerId);
+    }
+
+    public List<String> getPlayersIn() {
+        List<String> players = _plan.getPlayers();
+        players.removeIf(player -> !isIn(player));
+        return players;
+    }
+
+    /** The turn order: every player who has not left the table. */
+    public PlayerOrder getPlayerOrder() {
+        return new PlayerOrder(_plan.getPlayers(), _out);
+    }
+
+    /** The teams that still have a player in. */
+    public Set<Integer> getTeamsIn() {
+        Set<Integer> teams = new LinkedHashSet<>();
+        for (String player : getPlayersIn())
+            teams.add(_plan.getSeat(player).getTeam());
+        return teams;
+    }
+
+    public List<String> getTeam(int team) {
+        List<String> players = _plan.getPlayers();
+        players.removeIf(player -> _plan.getSeat(player).getTeam() != team);
+        return players;
+    }
+
+    /** Every opponent still in, the next in turn order first. */
+    public List<String> getOpponents(String playerId) {
+        List<String> opponents = _plan.getOpponents(playerId);
+        opponents.removeIf(opponent -> !isIn(opponent));
+        return opponents;
+    }
+
+    public boolean areOpponents(String playerId, String otherPlayerId) {
+        return playerId != null && otherPlayerId != null
+                && _plan.getSeat(playerId).getTeam() != _plan.getSeat(otherPlayerId).getTeam();
+    }
+
+    // Rounds
+
+    public int getRound() {
+        return _round;
+    }
+
+    /** Called when a turn starts. A new round starts when the turn comes back to an earlier seat; the first is round 1. */
+    public void turnPasses(String fromPlayerId, String toPlayerId) {
+        if (_plan.getSeat(toPlayerId).getIndex() <= _plan.getSeat(fromPlayerId).getIndex()) {
+            _round++;
+            _drainedThisRound.clear();
+        }
+    }
+
+    public void forceDrained(PhysicalCard location) {
+        _drainedThisRound.add(location.getPermanentCardId());
+    }
+
+    public boolean isForceDrainedThisRound(PhysicalCard location) {
+        return _drainedThisRound.contains(location.getPermanentCardId());
+    }
+
+    // Who faces whom
+
+    public Side getSide(String playerId) {
+        return _plan.getSeat(playerId).getDeckSide();
+    }
+
+    /** These two faced each other. It holds for both until they face someone else. */
+    public void faced(String playerId, String opponent) {
+        _lastFaced.put(playerId, opponent);
+        _lastFaced.put(opponent, playerId);
+    }
+
+    /**
+     * Computes something as if these two players faced each other, for example the actions a player has against one
+     * opponent.
+     */
+    public <T> T facing(String playerId, String opponent, Supplier<T> computation) {
+        _facing.push(pair(playerId, opponent));
+        try {
+            return computation.get();
+        } finally {
+            _facing.pop();
+        }
+    }
+
+    /** Runs the computation and tells if a card asked for the opponent of this player meanwhile. */
+    public boolean asksForOpponent(String playerId, Runnable computation) {
+        String watchedBefore = _watched;
+        boolean askedBefore = _watchedAsked;
+        _watched = playerId;
+        _watchedAsked = false;
+        try {
+            computation.run();
+            return _watchedAsked;
+        } finally {
+            _watchedAsked = askedBefore || (_watchedAsked && playerId.equals(watchedBefore));
+            _watched = watchedBefore;
+        }
+    }
+
+    /** A card asks for the opponent of this player (the engine's own questions do not count). */
+    public void cardAsksForOpponent(String playerId) {
+        if (playerId != null && playerId.equals(_watched))
+            _watchedAsked = true;
+    }
+
+    /** Whether this player is one of the two in the battle, duel, attack, ... that goes on now. */
+    public boolean isFighting(GameState gameState, String playerId) {
+        Pair fight = fight(gameState);
+        return fight != null && fight.other(playerId) != null;
+    }
+
+    /** Tells apart the answers computed for different opponents ({@link #facing}); 0 outside of that. */
+    public int getFacingId() {
+        if (_facing.isEmpty())
+            return 0;
+        Pair pair = _facing.peek();
+        return 1 + _plan.getSeat(pair.dark).getIndex() * SeatPlan.MOST_SEATS + _plan.getSeat(pair.light).getIndex();
+    }
+
+    /**
+     * A location's game text is for every player on that side of it. Gathers what the text gives each player in turn;
+     * {@link #readsLocationText} tells the location whose turn that is.
+     */
+    public <T> List<T> forEveryReader(Function<String, List<T>> locationText) {
+        List<T> all = new ArrayList<>();
+        for (String player : getPlayersIn()) {
+            String readerBefore = _locationTextReader;
+            _locationTextReader = player;
+            try {
+                all.addAll(locationText.apply(player));
+            } finally {
+                _locationTextReader = readerBefore;
+            }
+        }
+        return all;
+    }
+
+    public boolean readsLocationText(String playerId) {
+        return _locationTextReader == null || _locationTextReader.equals(playerId);
+    }
+
+    /** The one opponent this player is facing now. See the class description. */
+    public String getOpponent(GameState gameState, String playerId) {
+        for (Pair pair : _facing) {
+            String other = pair.other(playerId);
+            if (other != null)
+                return other;
+        }
+        Pair fight = fight(gameState);
+        if (fight != null && fight.other(playerId) != null)
+            return fight.other(playerId);
+
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            String performer = getPerformer(actions.get(i));
+            String chosen = actions.get(i).getChosenOpponent();
+            if (performer == null)
+                continue;
+            if (performer.equals(playerId)) {
+                if (chosen != null)
+                    return chosen;
+            }
+            else if (areOpponents(playerId, performer))
+                return performer;
+        }
+        return standing(gameState, playerId);
+    }
+
+    /** The two sides of what is going on now: the player in this seat, with a player of each side when there is one. */
+    public String getPlayer(GameState gameState, Side side) {
+        Pair pair = _facing.isEmpty() ? fight(gameState) : _facing.peek();
+        if (pair == null) {
+            String acting = gameState.getCurrentPlayerId();
+            List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+            for (int i = actions.size() - 1; i >= 0; i--) {
+                if (getPerformer(actions.get(i)) != null) {
+                    acting = getPerformer(actions.get(i));
+                    break;
+                }
+            }
+            if (acting == null)
+                acting = _plan.getPlayers().get(0);
+            pair = pair(acting, getOpponent(gameState, acting));
+        }
+        return side == Side.DARK ? pair.dark : pair.light;
+    }
+
+    /** The first player has the side of their own deck; the other has the opposite, also when both decks are one side. */
+    private Pair pair(String playerId, String opponent) {
+        return getSide(playerId) == Side.DARK ? new Pair(playerId, opponent) : new Pair(opponent, playerId);
+    }
+
+    /** A required trigger has no performing player, but its card's player can have chosen an opponent for it. */
+    private static String getPerformer(Action action) {
+        return action.getPerformingPlayer() != null ? action.getPerformingPlayer() : action.getOpponentChooser();
+    }
+
+    private Pair fight(GameState gameState) {
+        if (gameState.getLightsaberCombatState() != null)
+            return fight(gameState.getLightsaberCombatState().getDarkPlayer(), gameState.getLightsaberCombatState().getLightPlayer());
+        if (gameState.getDuelState() != null)
+            return fight(gameState.getDuelState().getDarkPlayer(), gameState.getDuelState().getLightPlayer());
+        if (gameState.getSabaccState() != null)
+            return fight(gameState.getSabaccState().getDarkPlayer(), gameState.getSabaccState().getLightPlayer());
+        if (gameState.getForceDrainState() != null)
+            return pair(gameState.getForceDrainState().getPlayerId(), gameState.getForceDrainState().getOpponent());
+        if (gameState.getBattleState() != null)
+            return fight(gameState.getBattleState().getDarkPlayer(), gameState.getBattleState().getLightPlayer());
+        if (gameState.getAttackState() != null) {
+            String attacker = gameState.getAttackState().getAttackerOwner();
+            String defender = gameState.getAttackState().getDefenderOwner();
+            if (areOpponents(attacker, defender))
+                return pair(attacker, defender);
+        }
+        return null;
+    }
+
+    private Pair fight(String dark, String light) {
+        return new Pair(dark, light);
+    }
+
+    private String standing(GameState gameState, String playerId) {
+        String current = gameState.getCurrentPlayerId();
+        if (current != null && areOpponents(playerId, current) && isIn(current))
+            return current;
+        String lastFaced = _lastFaced.get(playerId);
+        if (lastFaced != null && isIn(lastFaced))
+            return lastFaced;
+        List<String> opponents = getOpponents(playerId);
+        return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
+    }
+
+    /** See GameState.getFirstToRespond. */
+    public String getFirstToRespond(GameState gameState, String playerId) {
+        Pair fight = fight(gameState);
+        if (fight != null && fight.other(playerId) != null)
+            return fight.other(playerId);
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            if (playerId.equals(actions.get(i).getPerformingPlayer()) && actions.get(i).getChosenOpponent() != null)
+                return actions.get(i).getChosenOpponent();
+        }
+        List<String> opponents = getOpponents(playerId);
+        return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
+    }
+}
