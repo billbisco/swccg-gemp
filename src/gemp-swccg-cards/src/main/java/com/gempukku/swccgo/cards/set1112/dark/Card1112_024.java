@@ -89,9 +89,9 @@ public class Card1112_024 extends AbstractAlien {
         final PhysicalCard weapon = Filters.findFirstActive(game, self, Filters.and(Filters.weapon, Filters.attachedTo(self)));
         if (weapon != null
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
-                && GameConditions.isOncePerGame(game, self, GameTextActionId.OTHER_CARD_ACTION_1)
+                && GameConditions.isOncePerGame(game, self, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI)
                 && GameConditions.canTarget(game, self, Filters.Jedi)) {
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.OVS__AURRA_SING__FIRE_WEAPON_AT_JEDI);
             action.setText("Fire weapon at a Jedi");
             action.appendUsage(new OncePerGameEffect(action));
             action.appendEffect(new FireWeaponEffect(action, weapon, true, Filters.Jedi));

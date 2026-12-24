@@ -5042,6 +5042,11 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
+        var lookChecks = $("<button type='button' class='play-submit-button'>Look checks</button>");
+        lookChecks.button().click(function () {
+            window.open(GEMP_UI_ROOT + "lookchecks.html", "_blank");
+        });
+        this.takeOverButton.after(lookChecks);
 
         // hall.html?scenario=battle-damage-30 opens that game in this tab.
         var asked = getUrlParam("scenario");

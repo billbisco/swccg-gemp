@@ -36,6 +36,11 @@ public interface Presence extends BaseQuery, Keywords {
         if (attachedTo == null)
             return null;
 
+        // Besieged: characters aboard the captured starship battle as if present together at a site
+        if (cardCategory == CardCategory.CHARACTER && gameState.isDuringBesiegedBattle()
+                && attachedTo.isCapturedStarship() && gameState.isParticipatingInBattle(physicalCard))
+            return gameState.getBattleLocation();
+
         if ((attachedTo.getBlueprint().getCardCategory() == CardCategory.LOCATION && (!physicalCard.isImprisoned() || includeEnclosedInPrison))
 
                 //attached card is 'outside' a starship if: starship weapon, device, parasite creature, or effect that doesn't move like a character

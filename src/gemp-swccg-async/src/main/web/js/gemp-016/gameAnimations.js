@@ -860,7 +860,7 @@ var GameAnimations = Class.extend({
 
                 if (cardIds != null && cardIds != "")
                     $(".card:cardId(" + cardIds + ")").each(function () {
-                        $(this).data("card").inBattle = true;
+                        that.setInBattle($(this).data("card"), true);
                     });
 
                 that.game.darkBattlePowerDiv = $("<div class='battlePowerDiv'></div>");
@@ -919,6 +919,28 @@ var GameAnimations = Class.extend({
         }
     },
 
+    /** A card in the battle whose starship is itself attached to a site (a captured one) is drawn with the others in the battle. */
+    setInBattle:function (cardData, inBattle) {
+        cardData.inBattle = inBattle;
+        cardData.battlesFromAboard = false;
+        if (!inBattle || cardData.zone != "ATTACHED")
+            return;
+        var ship = this.cardDataCarrying(cardData);
+        var site = ship == null || ship.zone != "ATTACHED" ? null : this.cardDataCarrying(ship);
+        cardData.battlesFromAboard = site != null && site.zone == "LOCATIONS";
+    },
+
+    cardDataCarrying:function (cardData) {
+        var carrier = null;
+        $(".card").each(function () {
+            var other = $(this).data("card");
+            for (var i = 0; i < other.attachedCards.length; i++)
+                if (other.attachedCards[i].data("card").cardId == cardData.cardId)
+                    carrier = other;
+        });
+        return carrier;
+    },
+
     addToBattle:function (element, animate) {
         var that = this;
         $("#main").queue(
@@ -926,7 +948,7 @@ var GameAnimations = Class.extend({
                 var cardId = element.getAttribute("cardId");
 
                 $(".card:cardId(" + cardId + ")").each(function () {
-                    $(this).data("card").inBattle = true;
+                    that.setInBattle($(this).data("card"), true);
                 });
 
                 next();
@@ -947,7 +969,7 @@ var GameAnimations = Class.extend({
                 var cardId = element.getAttribute("cardId");
 
                 $(".card:cardId(" + cardId + ")").each(function () {
-                    $(this).data("card").inBattle = false;
+                    that.setInBattle($(this).data("card"), false);
                 });
 
                 next();
@@ -972,7 +994,7 @@ var GameAnimations = Class.extend({
                 that.game.battleLocationIndex = null;
 
                 $(".card").each(function () {
-                    $(this).data("card").inBattle = false;
+                    that.setInBattle($(this).data("card"), false);
                 });
 
                 next();

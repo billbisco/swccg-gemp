@@ -40,8 +40,9 @@ import java.util.List;
 public class Card1116_014 extends AbstractNormalEffect {
     public Card1116_014() {
         super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Grrrghrrrgh!", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
+        setLore("\"It's not wise to upset a Wookiee.\" \"But sir, nobody worries about upsetting a droid.\" \"That's 'cause a droid don't pull people's arms out of their sockets when they lose.\"");
         setGameText("Deploy on table. If your Wookiee just lost, may stack it here. Wookiees are deploy -1, immune to attrition < X and defense value +X, where X = number of cards here. During any battle, may place a card here out of play to add one destiny to total power. (Immune to Alter.)");
-        addIcons(Icon.A_NEW_HOPE);
+        addIcons(Icon.A_NEW_HOPE, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -84,10 +85,12 @@ public class Card1116_014 extends AbstractNormalEffect {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
-        if (GameConditions.isDuringBattle(game) && GameConditions.hasStackedCards(game, self)) {
+        if (GameConditions.isDuringBattle(game)
+                && GameConditions.hasStackedCards(game, self)
+                && GameConditions.canAddDestinyDrawsToPower(game, playerId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Place a stacked card out of play");
-            action.appendEffect(new PlaceStackedCardOutOfPlayEffect(action, playerId, self, Filters.any));
+            action.appendCost(new PlaceStackedCardOutOfPlayEffect(action, playerId, self, Filters.any));
             action.appendEffect(new AddDestinyToTotalPowerEffect(action, 1));
             return Collections.singletonList(action);
         }

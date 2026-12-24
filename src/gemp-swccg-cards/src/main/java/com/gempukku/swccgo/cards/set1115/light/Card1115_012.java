@@ -5,6 +5,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.SetWhileInPlayDataEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.cards.set1240.light.Card1240_087;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -38,20 +39,19 @@ import java.util.List;
  * Title: Hidden Base / Systems Will Slip Through Your Fingers
  */
 public class Card1115_012 extends AbstractObjective {
-    public static final String PACK_GAMETEXT = "Hidden Base: Deploy a battleground system (with Hidden Landing Site there) and Uncharted Settlements. Choose: Rebel/Rebel starship, Alien/[Independent Starship] starship, Republic/[Republic] starship. {For} remainder of game, you may not deploy cards with ability except vehicles, Jedi Masters, and the pair you chose. Once per turn, may deploy a battleground system from Reserve Deck; reshuffle. {While} this side up, once per turn, may deploy from Reserve Deck a Rebel Cell site and/or a character of ability 2 or 3 to a Rebel Cell site; reshuffle. {Flip} this card if you occupy three Rebel Cell sites (and opponent controls no Rebel Cell sites). Systems Will Slip Through Your Fingers (V): {While} this side up, your Force drains are +1 at each battleground system. Once per turn, may lose 1 Force to cancel a Force drain at an opponent's location. At Rebel Cell sites, sectors, and each battleground system: your characters of ability < 4, [Hoth] artillery weapons, and starships are immune to attrition < 4 (or add 2 to immunity). Koensayr Manufacturing and Incom Corporation instead affect all your non-unique starships (except squadrons and corvettes) and T-47s. {Flip} this card if opponent controls two Rebel Cell sites.";
-
     public Card1115_012() {
         super(Side.LIGHT, 0, Title.Hidden_Base, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
         setFrontOfDoubleSidedCard(true);
-        setGameText(PACK_GAMETEXT);
+        setGameText("Deploy a planet system (with [Virtual Set 15] Hidden Landing Site there) and Uncharted Settlements. Choose: Rebel/Rebel starship, Alien/[Independent] starship, or Republic/[Republic] starship. {For} remainder of game, you may not deploy cards with ability except vehicles, Jedi Masters, and the pair you chose. Once per turn, may deploy a battleground system from Reserve Deck; reshuffle. {While} this side up, once per turn, may deploy from Reserve Deck a Rebel Cell site or a character (of ability 2 or 3) to a Rebel Cell site; reshuffle. {Flip} this card if you occupy three Rebel Cell sites (and opponent controls no Rebel Cell sites).");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
     @Override
     protected ObjectiveDeployedTriggerAction getGameTextWhenDeployedAction(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         final ObjectiveDeployedTriggerAction action = new ObjectiveDeployedTriggerAction(self);
-        Filter startingSystem = Filters.and(Filters.battleground_system, Filters.planet_system,
+        // Hidden Landing Site may not deploy to these systems
+        Filter startingSystem = Filters.and(Filters.planet_system,
                 Filters.not(Filters.or(Filters.title(Title.Bespin), Filters.title(Title.Coruscant),
                         Filters.title(Title.Dagobah), Filters.title(Title.Dantooine),
                         Filters.title(Title.Endor), Filters.title(Title.Hoth))));
@@ -59,7 +59,7 @@ public class Card1115_012 extends AbstractObjective {
                 new DeployCardFromReserveDeckEffect(action, startingSystem, true, false) {
                     @Override
                     public String getChoiceText() {
-                        return "Choose battleground system to deploy";
+                        return "Choose planet system to deploy";
                     }
 
                     @Override
@@ -140,14 +140,15 @@ public class Card1115_012 extends AbstractObjective {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.battleground_system, true));
+                    new DeployCardFromReserveDeckEffect(action, Card1240_087.objectiveBattlegroundSystem(self), true));
             actions.add(action);
         }
 
-        GameTextActionId siteActionId = GameTextActionId.LEGACY__HIDDEN_BASE_V__DEPLOY_REBEL_CELL_SITE;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, siteActionId)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, siteActionId)) {
-            TopLevelGameTextAction siteAction = new TopLevelGameTextAction(self, gameTextSourceCardId, siteActionId);
+        // A Rebel Cell site or a character, not both, each turn
+        GameTextActionId siteOrCharacterActionId = GameTextActionId.OVS__HIDDEN_BASE_V__DOWNLOAD_REBEL_CELL_SITE_OR_CHARACTER;
+        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, siteOrCharacterActionId)
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, siteOrCharacterActionId)) {
+            TopLevelGameTextAction siteAction = new TopLevelGameTextAction(self, gameTextSourceCardId, siteOrCharacterActionId);
             siteAction.setText("Deploy Rebel Cell site from Reserve Deck");
             siteAction.setActionMsg("Deploy a Rebel Cell site from Reserve Deck");
             siteAction.appendUsage(
@@ -155,12 +156,8 @@ public class Card1115_012 extends AbstractObjective {
             siteAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(siteAction, Filters.and(Filters.site, Filters.titleContains("Rebel Cell")), true));
             actions.add(siteAction);
-        }
 
-        GameTextActionId characterActionId = GameTextActionId.LEGACY__HIDDEN_BASE_V__DEPLOY_CHARACTER_TO_REBEL_CELL_SITE;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, characterActionId)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, characterActionId)) {
-            TopLevelGameTextAction characterAction = new TopLevelGameTextAction(self, gameTextSourceCardId, characterActionId);
+            TopLevelGameTextAction characterAction = new TopLevelGameTextAction(self, gameTextSourceCardId, siteOrCharacterActionId);
             characterAction.setText("Deploy character of ability 2 or 3 to a Rebel Cell site");
             characterAction.setActionMsg("Deploy a character of ability 2 or 3 to a Rebel Cell site from Reserve Deck");
             characterAction.appendUsage(

@@ -37,15 +37,20 @@ import java.util.List;
  */
 public class Card1240_005 extends AbstractImperial {
     public Card1240_005() {
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+        setAsLegacy(true);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1114_26). */
+    protected Card1240_005(ExpansionSet expansionSet) {
         super(Side.DARK, 1, 4, 2, 4, 7, "Grand Admiral Thrawn", Uniqueness.UNIQUE,
-                ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+                expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("The last remaining Grand Admiral. Found legendary Katana fleet of missing dreadnaughts. Military genius. Master of unorthodox tactics. Passionate collector of art. Leader.");
         setGameText("Adds 3 to power of anything he pilots. Your [Independent Starship] starships are lost. During your turn, if at a system, may deploy a Dreadnaught here from Reserve Deck; reshuffle (or retrieve a Dreadnaught). Once per turn, if opponent's alien at same or related location, may peek at opponent's hand.");
         addPersona(Persona.THRAWN);
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.LEADER);
-        setAsLegacy(true);
     }
 
     @Override
@@ -77,7 +82,26 @@ public class Card1240_005 extends AbstractImperial {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(
             String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
-        List<TopLevelGameTextAction> actions = new ArrayList<>(3);
+        List<TopLevelGameTextAction> actions = new ArrayList<>(getDreadnaughtActions(playerId, game, self, gameTextSourceCardId));
+
+        String opponent = game.getOpponent(playerId);
+        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
+                && GameConditions.hasHand(game, opponent)
+                && !game.getModifiersQuerying().mayNotLookAtOpponentsHand(game.getGameState(), self, playerId)
+                && GameConditions.canSpot(game, self, Filters.and(Filters.opponents(playerId), Filters.alien,
+                        Filters.at(Filters.sameOrRelatedLocation(self))))) {
+            TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            action.setText("Peek at opponent's hand");
+            action.appendUsage(new OncePerTurnEffect(action));
+            action.appendEffect(new PeekAtOpponentsHandEffect(action, playerId));
+            actions.add(action);
+        }
+        return actions;
+    }
+
+    /** Actions of "During your turn, if at a system, may deploy a Dreadnaught here from Reserve Deck (or retrieve a Dreadnaught)". */
+    protected List<TopLevelGameTextAction> getDreadnaughtActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        List<TopLevelGameTextAction> actions = new ArrayList<>(2);
         PhysicalCard system = game.getModifiersQuerying().getLocationHere(game.getGameState(), self);
         // Deploying or retrieving a Dreadnaught share one use per turn.
         GameTextActionId dreadnaughtId = GameTextActionId.LEGACY__GRAND_ADMIRAL_THRAWN_V__DEPLOY_DREADNAUGHT;
@@ -100,18 +124,6 @@ public class Card1240_005 extends AbstractImperial {
             }
         }
 
-        String opponent = game.getOpponent(playerId);
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)
-                && GameConditions.hasHand(game, opponent)
-                && !game.getModifiersQuerying().mayNotLookAtOpponentsHand(game.getGameState(), self, playerId)
-                && GameConditions.canSpot(game, self, Filters.and(Filters.opponents(playerId), Filters.alien,
-                        Filters.at(Filters.sameOrRelatedLocation(self))))) {
-            TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
-            action.setText("Peek at opponent's hand");
-            action.appendUsage(new OncePerTurnEffect(action));
-            action.appendEffect(new PeekAtOpponentsHandEffect(action, playerId));
-            actions.add(action);
-        }
         return actions;
     }
 }

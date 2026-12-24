@@ -402,8 +402,15 @@ public class SwccgGameMediator {
 
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {
         if (isPlayerPlaying(playerId)) {
-            _swccgoGame.setPlayerAutoPassSettings(playerId, phases);
+            _swccgoGame.setPlayerAutoPassSettings(playerId, _stopsAtEveryPhase ? Collections.<Phase>emptySet() : phases);
         }
+    }
+
+    private volatile boolean _stopsAtEveryPhase;
+
+    /** Asks the players in every phase, whatever their own auto-pass settings: a look check must not run past the moment to look at. */
+    public void stopAtEveryPhase() {
+        _stopsAtEveryPhase = true;
     }
 
     public void sendMessageToPlayers(String message) {

@@ -16,7 +16,7 @@ import java.util.Collection;
 /**
  * An effect to place stacked cards out of play.
  */
-class PlaceStackedCardsOutOfPlayEffect extends AbstractSubActionEffect {
+public class PlaceStackedCardsOutOfPlayEffect extends AbstractSubActionEffect {
     private String _playerId;
     private int _minimum;
     private int _maximum;
@@ -34,7 +34,7 @@ class PlaceStackedCardsOutOfPlayEffect extends AbstractSubActionEffect {
      * @param stackedOn the card that the stacked cards are stacked on
      * @param filters the filter
      */
-    protected PlaceStackedCardsOutOfPlayEffect(Action action, String playerId, int minimum, int maximum, PhysicalCard stackedOn, Filterable filters) {
+    public PlaceStackedCardsOutOfPlayEffect(Action action, String playerId, int minimum, int maximum, PhysicalCard stackedOn, Filterable filters) {
         super(action);
         _playerId = playerId;
         _minimum = minimum;
@@ -53,7 +53,7 @@ class PlaceStackedCardsOutOfPlayEffect extends AbstractSubActionEffect {
      * @param stackedOnFilters the stackedOn filter
      * @param filters the filter
      */
-    protected PlaceStackedCardsOutOfPlayEffect(Action action, String playerId, int minimum, int maximum, Filterable stackedOnFilters, Filterable filters) {
+    public PlaceStackedCardsOutOfPlayEffect(Action action, String playerId, int minimum, int maximum, Filterable stackedOnFilters, Filterable filters) {
         super(action);
         _playerId = playerId;
         _minimum = minimum;
