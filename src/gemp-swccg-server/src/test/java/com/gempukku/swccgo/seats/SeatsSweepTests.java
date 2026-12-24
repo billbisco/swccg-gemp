@@ -3,6 +3,7 @@ package com.gempukku.swccgo.seats;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.TargetId;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -113,6 +114,10 @@ public class SeatsSweepTests {
         scene("clear;1_127 p1 12_90<12_27;12_78 p1 12_90<12_28", "14_33");
         scene("clear;1_289 p1 12_185<1_194;12_169 p1 12_185<1_194", "14_95");
         scene("poor", "11_38");
+        scene("won;site p1 221_46", "221_59");
+        scene("completed 1_52", "10_9");
+        scene("1_294>@;target 1_19", "7_226");
+        scene("211_27>211_11 p1 211_60", "211_26_BACK");
         scene("clear;here p1 1_11;here p2 1_194;here p3 1_194", "213_50");
         scene("1_127 p1 1_140<@", "1273_23", "2273_23");
         scene("8_70>@ p1 1_19", "8_43", "8_43o");
@@ -376,6 +381,20 @@ public class SeatsSweepTests {
         if (part[0].equals("stack")) {
             for (int i = 0; i < 2; i++)
                 table.state().stackCard(table.create("p1", "1_30"), card, false, false, false);
+            return;
+        }
+        if (part[0].equals("won")) {
+            table.state().setPodraceWinner("p1");
+            return;
+        }
+        if (part[0].equals("completed")) {
+            table.game.getModifiersQuerying().completedUtinniEffect("p1", table.create("p1", part[1]));
+            return;
+        }
+        if (part[0].equals("target")) {
+            PhysicalCard target = table.create("p3", part[1]);
+            table.state().playCardToLocation(target, here, "p3");
+            card.setTargetedCard(TargetId.UTINNI_EFFECT_TARGET_1, null, target, Filters.any);
             return;
         }
         if (part[0].equals("poor")) {
