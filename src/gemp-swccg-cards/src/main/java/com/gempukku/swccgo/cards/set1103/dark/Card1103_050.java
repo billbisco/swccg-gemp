@@ -25,8 +25,8 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PutUndercoverEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.LegacyUndercoverWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.OvsUndercoverLightsaberDestinyModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -43,7 +43,7 @@ public class Card1103_050 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or disinform their operatives.");
-        setGameText("Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Informant into hand from Reserve Deck; reshuffle. At same and related sites, opponent's lightsaber weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)");
+        setGameText("Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Informant into hand from Reserve Deck; reshuffle. At same and related sites, opponent's [Permanent Weapon] weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)");
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addIcons(Icon.A_NEW_HOPE);
         addImmuneToCardTitle(Title.Alter);
@@ -51,7 +51,7 @@ public class Card1103_050 extends AbstractNormalEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.spy, Filters.at(Filters.site), Filters.not(Filters.undercover_spy));
+        return Filters.and(Filters.your(self), Filters.spy, Filters.at(Filters.site), Filters.not(Filters.undercover_spy), Filters.mayBeUndercover);
     }
 
     @Override
@@ -71,7 +71,7 @@ public class Card1103_050 extends AbstractNormalEffect {
 
     private List<Modifier> getUndercoverWeaponDestinyModifiers(PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new OvsUndercoverLightsaberDestinyModifier(self));
+        modifiers.add(new LegacyUndercoverWeaponDestinyModifier(self));
         return modifiers;
     }
 

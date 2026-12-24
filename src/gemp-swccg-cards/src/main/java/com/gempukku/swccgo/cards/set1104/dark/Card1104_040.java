@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.actions.ObjectiveDeployedTriggerAction;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.cards.set1220.dark.Card1220_072;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -29,8 +30,8 @@ import com.gempukku.swccgo.logic.modifiers.MayNotPlayModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.MovesForFreeModifier;
 import com.gempukku.swccgo.logic.modifiers.NoForceLossFromCardModifier;
-import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.LinkedList;
@@ -47,7 +48,7 @@ public class Card1104_040 extends AbstractObjective {
         setFrontOfDoubleSidedCard(true);
         setVirtualSuffix(true);
         setGameText("Deploy Hoth system, Ice Plains, and Main Power Generators (Light Side). May deploy Imperial Decree. For remainder of game, AT-ATs deploy -1. May not deploy Colo Claw Fish. Revolution canceled. While this side up, AT-ATs may move for free. Rebels deploy -1 to Hoth sites. Opponent loses no Force to You May Start Your Landing. During control phase, may take one AT-AT Cannon, Electro-Rangefinder, Death Squadron, a [Virtual] AT-AT, or a [Virtual] Epic Event from Reserve Deck; reshuffle. Flip if Main Power Generators 'blown away.'");
-        addIcons(Icon.HOTH);
+        addIcons(Icon.SPECIAL_EDITION);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class Card1104_040 extends AbstractObjective {
                     }
                 });
         action.appendRequiredEffect(
-                new DeployCardFromReserveDeckEffect(action, Filters.Main_Power_Generators, true, false) {
+                new DeployCardFromReserveDeckEffect(action, Filters.and(Side.LIGHT, Filters.Main_Power_Generators), true, false) {
                     @Override
                     public String getChoiceText() {
                         return "Choose Main Power Generators to deploy";
@@ -92,7 +93,6 @@ public class Card1104_040 extends AbstractObjective {
         modifiers.add(new DeployCostModifier(self, Filters.AT_AT, -1));
         modifiers.add(new MayNotPlayModifier(self, Filters.title(Title.Colo_Claw_Fish), playerId));
         modifiers.add(new CancelEffectsOfRevolutionModifier(self, null));
-        modifiers.add(new SuspendsCardModifier(self, Filters.Revolution));
         modifiers.add(new MovesForFreeModifier(self, Filters.AT_AT));
         modifiers.add(new DeployCostToLocationModifier(self, Filters.Rebel, -1, Filters.Hoth_site));
         modifiers.add(new NoForceLossFromCardModifier(self, Filters.title(Title.You_May_Start_Your_Landing), opponent));
@@ -134,6 +134,11 @@ public class Card1104_040 extends AbstractObjective {
     }
 
     @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        return Card1220_072.cancelAsPlayed(game, effect, self, gameTextSourceCardId, Filters.Revolution);
+    }
+
+    @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.isBlownAwayLastStep(game, effectResult, Filters.title(Title.Main_Power_Generators, true))
                 && GameConditions.canBeFlipped(game, self)) {
@@ -144,6 +149,6 @@ public class Card1104_040 extends AbstractObjective {
                     new FlipCardEffect(action, self));
             return java.util.Collections.singletonList(action);
         }
-        return null;
+        return Card1220_072.cancelOnTable(game, effectResult, self, gameTextSourceCardId, Filters.Revolution, Title.Revolution);
     }
 }

@@ -56,10 +56,7 @@ public class LegacyUndercoverWeaponDestinyModifier extends AbstractModifier {
         if (firerLoc == null || !sameOrRelated.accepts(gameState, modifiersQuerying, firerLoc)) {
             return 0;
         }
-        boolean isPermanentWeapon = permanentWeapon != null
-                || (weaponUser != null && Filters.hasPermanentWeapon(Filters.any).accepts(gameState, modifiersQuerying, weaponUser))
-                || (weaponCard != null && Filters.hasPermanentWeapon(Filters.any).accepts(gameState, modifiersQuerying, weaponCard));
-        if (!isPermanentWeapon) {
+        if (permanentWeapon == null) {
             return 0;
         }
         Collection<PhysicalCard> targets = weaponTargets;
