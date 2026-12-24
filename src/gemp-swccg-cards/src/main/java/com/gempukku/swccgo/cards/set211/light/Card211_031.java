@@ -60,7 +60,7 @@ public class Card211_031 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.BELDONS_EYE__CANCEL_BATTLE;
 
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.Bespin_system)
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.Bespin_system)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Executor, Filters.at(Filters.Bespin_system)))) {
 
@@ -215,7 +215,7 @@ public class Card211_031 extends AbstractNormalEffect {
 
             if (!matchingStarfighters.isEmpty()) {
                 for (PhysicalCard matchingStarfighter : matchingStarfighters) {
-                    if (matchingStarfighter.getBlueprint().hasIcon(Icon.INDEPENDENT)) {
+                    if (independentStarfighter.accepts(game, matchingStarfighter)) {
                         choicesInReserveDeck.add(pilot);
                     }
                 }
@@ -234,8 +234,8 @@ public class Card211_031 extends AbstractNormalEffect {
                     @Override
                     protected void cardSelected(SwccgGame game, PhysicalCard card) {
                         if (card.getBlueprint().getCardCategory() == CardCategory.CHARACTER) {
-                            final Collection<PhysicalCard> matchingStarfightersInHand = Filters.filter(cardsInHand, game, Filters.and(Icon.INDEPENDENT, Filters.matchingStarship(card)));
-                            final Collection<PhysicalCard> matchingStarfightersInReserve = Filters.filter(cardsInReserve, game, Filters.and(Icon.INDEPENDENT, Filters.matchingStarship(card)));
+                            final Collection<PhysicalCard> matchingStarfightersInHand = Filters.filter(cardsInHand, game, Filters.and(independentStarfighter, Filters.matchingStarship(card)));
+                            final Collection<PhysicalCard> matchingStarfightersInReserve = Filters.filter(cardsInReserve, game, Filters.and(independentStarfighter, Filters.matchingStarship(card)));
 
                             getMatchingCard(self, action, playerId, matchingStarfightersInHand, matchingStarfightersInReserve, "starfighter", card);
 
