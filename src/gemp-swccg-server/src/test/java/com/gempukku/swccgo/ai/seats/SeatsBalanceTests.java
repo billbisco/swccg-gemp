@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.ai.seats;
 
+import com.gempukku.swccgo.ai.common.DrawLimit;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.game.BotIds;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -40,12 +41,13 @@ public class SeatsBalanceTests {
 
     private static final Map<String, Integer> CARDS = new LinkedHashMap<>();
 
-    /** What happened to one player. */
+    /** What happened to one player. The Life Force they had when they last drew a card counts as drawn out when it was 1. */
     private static final class Seat {
         int lifeAtStart, drain, battle, card, fromHand, choices, worstRound, outInRound;
         int lifeAtRound, lostInRound, drainInRound, battleInRound;
         final Set<String> attackersInRound = new HashSet<>();
         String out = "";
+        boolean drewLast;
     }
 
     private static final class Measure implements MultiSeatBotRunner.Watcher {
@@ -137,6 +139,10 @@ public class SeatsBalanceTests {
 
         @Override
         public void answered(String player, AwaitingDecision decision, String answer) {
+            String[] texts = decision.getDecisionParameters().get("actionText");
+            if (texts != null && answer != null && answer.matches("\\d+") && Integer.parseInt(answer) < texts.length
+                    && DrawLimit.isDraw(texts[Integer.parseInt(answer)]) && game.getGameState().getPlayerLifeForce(player) <= 1)
+                seats.get(player).drewLast = true;
         }
     }
 
@@ -187,6 +193,7 @@ public class SeatsBalanceTests {
         // Bots can drain for 0 and re-circulate for ever; such games are counted apart
         config.maxDecisions = 8_000 * deal.mode().getSeats();
         config.maxMillis = Long.getLong("balance.maxMillis", 600_000L);
+        config.freeDrawers = Integer.getInteger("balance.freeDrawers", 0);
         Measure measure = new Measure();
         config.watcher = measure;
         MultiSeatBotRunner.Result result = MultiSeatBotRunner.play(config, library, formats);
@@ -202,7 +209,7 @@ public class SeatsBalanceTests {
                     String.valueOf(place), String.valueOf(measure.game.getGameState().getSide(entry.getKey())), String.valueOf(winners.contains(entry.getKey())),
                     String.valueOf(seat.lifeAtStart), String.valueOf(seat.drain), String.valueOf(seat.battle), String.valueOf(seat.card), String.valueOf(seat.fromHand),
                     String.valueOf(seat.choices), String.valueOf(seat.worstRound), String.valueOf(seat.outInRound), String.valueOf(seat.lifeAtRound), String.valueOf(seat.lostInRound),
-                    String.valueOf(seat.drainInRound), String.valueOf(seat.battleInRound), String.valueOf(seat.attackersInRound.size()), seat.out.replace(',', ' '),
+                    String.valueOf(seat.drainInRound), String.valueOf(seat.battleInRound), String.valueOf(seat.attackersInRound.size()), (seat.drewLast ? "drew their last card: " : "") + seat.out.replace(',', ' '),
                     deal.decks().get(place).getDeckName().replace(',', ' '), String.valueOf(deal.decks().get(place).getCards().size())));
             place++;
         }
