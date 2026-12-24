@@ -33,6 +33,7 @@ public class Card_214_012_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("rey", "204_9"); // Rey
+                    put("lando", "216_35"); // Lando, Hero of the Rebellion (a Resistance Agent)
                     put("han", "1_11");
                     put("alter", "1_71"); // Alter
                     put("ben", "15_9"); // Old Ben Kenobi
@@ -114,7 +115,7 @@ public class Card_214_012_Tests {
     }
 
     @Test
-    public void TheFirstOrderWasJustTheBeginningGivesEpisodeVIIIconWhereReyIs() {
+    public void TheFirstOrderWasJustTheBeginningGivesEpisodeVIIIconWhereReyOrResistanceAgentIs() {
         var scn = Table(true);
         assertEquals(0, scn.GetIconCount(scn.GetDSStartingLocation(), Icon.EPISODE_VII));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("han"));
@@ -122,6 +123,8 @@ public class Card_214_012_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("rey"));
         assertEquals(1, scn.GetIconCount(scn.GetDSStartingLocation(), Icon.EPISODE_VII));
         assertEquals(0, scn.GetIconCount(scn.GetLSStartingLocation(), Icon.EPISODE_VII));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("lando"));
+        assertEquals(1, scn.GetIconCount(scn.GetLSStartingLocation(), Icon.EPISODE_VII));
     }
 
     @Test

@@ -46,7 +46,7 @@ public class Card_223_001_Tests {
                 new HashMap<>() {{
                     put("reach", "223_1");
                     put("thrawn", "10_40"); // Grand Admiral Thrawn
-                    put("vanto", "223_12");
+                    put("vanto", "219_5"); // Ensign Eli Vanto
                     put("other", "1_168");
                     put("vader", "1_168");
                     put("tatooine", "1_289"); // Tatooine
@@ -105,6 +105,7 @@ public class Card_223_001_Tests {
         scn.DSPlayCard(scn.GetDSCard("reach"), "Take card");
         scn.PassAllResponses();
         assertTrue(DSMayChoose(scn, "thrawn"));
+        assertTrue(DSMayChoose(scn, "vanto"));
         assertTrue(DSOnlySees(scn, "other"));
         scn.DSChooseCard(scn.GetDSCard("thrawn"));
         scn.PassAllResponses();
