@@ -850,6 +850,117 @@ public class HallServer extends AbstractServer {
         return saves != null ? saves.getManager() : null;
     }
 
+    // ---- games for more than two players and restarts (docs/multiplayer.md) ----
+
+    private volatile SeatSaves _seatSaves;
+    /** The seats of the saved game that is being loaded now: they need their memory already. */
+    private int _seatsLoading;
+    /** After a restart, how long everyone has to come back before their time runs again. */
+    private static final long BACK_AFTER_RESTART_MILLIS = 5 * 60 * 1000;
+
+    /** Turns on saving for games for more than two players, so they go on after a restart. */
+    public void enableSeatSaves(GameSaveDAO dao, GameSaveCodec codec, Clock clock, java.time.Duration retention) {
+        _seatSaves = new SeatSaves(dao, codec, clock, retention, _swccgoServer, _formatLibrary, _library, skill -> createAiForSkill(skill, false));
+    }
+
+    /** The server stops: saves every game for more than two players. */
+    public void saveSeatGames() {
+        SeatSaves saves = _seatSaves;
+        if (saves != null) {
+            _seatSaves = null; // nothing is put back in play in a server that stops
+            saves.saveAll();
+        }
+    }
+
+    /**
+     * Puts the saved games for more than two players back in play, as far as there is room; the rest wait for the next
+     * call. Run after the start and then about once a minute, always from the same thread.
+     */
+    public void resumeSeatGames() {
+        SeatSaves saves = _seatSaves;
+        if (saves == null || _shutdown || !Multiplayer.enabled())
+            return;
+        saves.tick();
+        for (String gameId : saves.getWaiting()) {
+            GameSaveHeader header = saves.getHeader(gameId);
+            if (header == null)
+                continue;
+            if (!header.hasPersonIn()) {
+                saves.forget(gameId);
+                continue;
+            }
+            int seats = header.seats.size();
+            _hallDataAccessLock.writeLock().lock();
+            try {
+                if (countSeatsInUse() + seats > Multiplayer.getMaxSeats())
+                    continue;
+                _seatsLoading = seats;
+            } finally {
+                _hallDataAccessLock.writeLock().unlock();
+            }
+            SwccgGameMediator mediator = null;
+            try {
+                mediator = saves.load(header, BACK_AFTER_RESTART_MILLIS);
+            } catch (Exception | StackOverflowError exp) {
+                if (exp.getCause() instanceof java.sql.SQLException) {
+                    LOG.error("Game " + gameId + " could not be read from the database; trying again later", exp);
+                    _seatsLoading = 0;
+                    continue;
+                }
+                LOG.warn("Game " + gameId + " for more than two players can't go on after the restart", exp);
+                saves.forget(gameId);
+                _swccgoServer.removeGame(gameId);
+            }
+            _hallDataAccessLock.writeLock().lock();
+            try {
+                _seatsLoading = 0;
+                if (mediator != null)
+                    putSeatGameInPlay(mediator, header);
+                else
+                    tellGameEnded(header);
+                hallChanged();
+            } finally {
+                _hallDataAccessLock.writeLock().unlock();
+            }
+        }
+    }
+
+    private void putSeatGameInPlay(SwccgGameMediator mediator, GameSaveHeader header) {
+        mediator.setGameRulesSummary(mediator.getGameSetup().summaryJson(optionFormat(_formatLibrary, mediator.getFormat())));
+        ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(mediator.getGameId());
+        if (chatRoom != null)
+            mediator.setChatRoom(chatRoom);
+        mediator.addGameResultListener(_notifyHallListeners);
+        RunningTable table = new RunningTable(mediator, mediator.getFormat().getName(), header.tournamentName, header.tableDesc, null, null);
+        table.setSeatPlan(header.toSeatPlan());
+        _runningTables.put(header.tableId, table);
+        mediator.sendMessageToPlayers("The server was restarted. The game goes on where it was"
+                + (header.seats.stream().filter(seat -> seat.bot == null).count() > 1 ? "; everyone has 5 minutes to come back before time runs again." : "."));
+        mediator.resumeGame();
+    }
+
+    /** Says in the hall that a game is over because it can't be played on after an update. */
+    private void tellGameEnded(GameSaveHeader header) {
+        StringBuilder people = new StringBuilder();
+        for (GameSaveHeader.Seat seat : header.seats)
+            if (seat.bot == null)
+                people.append(people.length() == 0 ? "" : ", ").append(seat.playerId);
+        try {
+            _hallChat.sendMessage("System", "The game of " + people + " can't be continued after the last server update. Please start a new one.", true);
+        } catch (PrivateInformationException | ChatCommandErrorException exp) {
+            // Ignore, sent as admin
+        }
+    }
+
+    /** The seats of all games for more than two players in memory. Call with the hall lock held. */
+    private int countSeatsInUse() {
+        int inUse = _seatsLoading + _swccgoServer.countSeatsOfFinishedBigGames();
+        for (RunningTable running : _runningTables.values())
+            if (running.getSeatPlan() != null && !running.getSwccgoGameMediator().isFinished())
+                inUse += running.getSeatPlan().getSeats().size();
+        return inUse;
+    }
+
     /** Unloads idle Play now games and deletes old saves. Run about once a minute, outside the hall lock. */
     public void tickPlayNowSaves() {
         SavedGameManager manager = getPlayNowSaveManager();
@@ -1801,11 +1912,8 @@ public class HallServer extends AbstractServer {
      * @return the game id
      */
     private String startMultiSeatGame(String tableId, AwaitingTable table) throws HallException {
-        int seats = table.getSeats().size(), inUse = _swccgoServer.countSeatsOfFinishedBigGames();
-        for (RunningTable running : _runningTables.values())
-            if (running.getSeatPlan() != null && !running.getSwccgoGameMediator().isFinished())
-                inUse += running.getSeatPlan().getSeats().size();
-        if (inUse + seats > Multiplayer.getMaxSeats())
+        int seats = table.getSeats().size();
+        if (countSeatsInUse() + seats > Multiplayer.getMaxSeats())
             throw new HallException("The server has no room for another game for " + seats + " players right now. Your table stays open: try again when a big game ends.");
         SeatPlan plan = table.getSeats().toPlan();
         List<SwccgGameParticipant> participants = table.getSeats().getParticipants();
@@ -1822,6 +1930,11 @@ public class HallServer extends AbstractServer {
             ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(gameId);
             if (chatRoom != null)
                 mediator.setChatRoom(chatRoom);
+            SeatSaves saves = _seatSaves;
+            if (saves != null) {
+                saves.saveFrom(mediator, tableId, table, tournamentName, timer);
+                mediator.sendMessageToPlayers("This game is saved as you play. It goes on after a restart of the server.");
+            }
             startCreatedGame(mediator, tableId, table.getSwccgoFormat(), tournamentName, table.getTableDesc(),
                     null, null, plan, created -> {
                         created.getGameState().setStartingCredits(table.getStartingCredits());
@@ -1832,6 +1945,8 @@ public class HallServer extends AbstractServer {
             LOG.error("A game for " + plan.getPlayers() + " could not be started", exp);
             _runningTables.remove(tableId);
             _swccgoServer.removeGame(gameId);
+            if (_seatSaves != null)
+                _seatSaves.forget(gameId);
             throw new HallException("The game could not be started because of an error. Please report it.");
         }
         table.setStartedGameId(gameId);
@@ -2719,39 +2834,9 @@ public class HallServer extends AbstractServer {
         if (beforeStart != null)
             beforeStart.accept(swccgGameMediator);
         GameSetup gameSetup = swccgGameMediator.getGameSetup();
-        // option defaults come from the library format, not the table's effective format (whose deck rules, e.g.
-        // several Objectives, would change them)
-        SwccgFormat optionFormat = swccgFormat.getBaseCode() != null && _formatLibrary.getFormat(swccgFormat.getBaseCode()) != null
-                ? _formatLibrary.getFormat(swccgFormat.getBaseCode()) : swccgFormat;
+        SwccgFormat optionFormat = optionFormat(_formatLibrary, swccgFormat);
         swccgGameMediator.setGameRulesSummary(gameSetup.summaryJson(optionFormat));
-        // #142: "Starting: Objective optional" (default on where a deck may hold several Objectives)
-        String objectiveOptional = gameSetup != null ? gameSetup.get(GameOptions.OBJECTIVE_OPTIONAL, optionFormat)
-                : String.valueOf(swccgFormat.allowsMultipleObjectives());
-        swccgGameMediator.getGameState().setObjectiveOptional("true".equals(objectiveOptional));
-        // #143: "Starting: Decipher location rules"
-        swccgGameMediator.getGameState().setDecipherLocationRules(gameSetup != null
-                && "true".equals(gameSetup.get(GameOptions.DECIPHER_LOCATION_RULES, optionFormat)));
-        // #142 R3: "Objectives: deploy from hand" (default on where a deck may hold several Objectives)
-        String objectivesFromHand = gameSetup != null ? gameSetup.get(GameOptions.OBJECTIVES_FROM_HAND, optionFormat)
-                : String.valueOf(swccgFormat.allowsMultipleObjectives());
-        swccgGameMediator.getGameState().setObjectivesFromHand("true".equals(objectivesFromHand));
-        // #142 R2b/R2c: "Starting: Interrupts" / "Starting: Effects"
-        if (gameSetup != null) {
-            String interrupts = gameSetup.get(GameOptions.STARTING_INTERRUPTS, optionFormat);
-            String effects = gameSetup.get(GameOptions.STARTING_EFFECTS, optionFormat);
-            swccgGameMediator.getGameState().setStartingInterruptsCount(interrupts == null ? 1 : Integer.parseInt(interrupts));
-            swccgGameMediator.getGameState().setStartingEffectsCount(effects == null ? 1 : Integer.parseInt(effects));
-        }
-        // #142 R2a: "Starting: locations/Objectives" (only with Objective optional)
-        if ("true".equals(objectiveOptional) && gameSetup != null) {
-            String startingCards = gameSetup.get(GameOptions.STARTING_CARDS, optionFormat);
-            swccgGameMediator.getGameState().setStartingCardsCount(startingCards == null ? 1 : Integer.parseInt(startingCards));
-        }
-        // #145: "Shields: no play limit"
-        swccgGameMediator.getGameState().setShieldsNoPlayLimit(gameSetup != null
-                && "true".equals(gameSetup.get(GameOptions.SHIELDS_NO_PLAY_LIMIT, optionFormat)));
-        swccgGameMediator.getGameState().setOperativeRuleEnabled(gameSetup == null
-                || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
+        applySetup(swccgGameMediator.getGameState(), gameSetup, swccgFormat, optionFormat);
         if (gameSetup != null && !gameSetup.chips().isEmpty())
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());
         swccgGameMediator.startGame();
@@ -2761,6 +2846,43 @@ public class HallServer extends AbstractServer {
         runningTable.setSeatPlan(seatPlan);
         _runningTables.put(tableId, runningTable);
         return swccgGameMediator.getGameId();
+    }
+
+    /** Option defaults come from the library format, not the table's effective format (whose deck rules, e.g. several Objectives, would change them). */
+    static SwccgFormat optionFormat(SwccgoFormatLibrary formats, SwccgFormat format) {
+        return format.getBaseCode() != null && formats.getFormat(format.getBaseCode()) != null ? formats.getFormat(format.getBaseCode()) : format;
+    }
+
+    /** Puts the chosen game options into effect. Call before the game starts. */
+    static void applySetup(com.gempukku.swccgo.game.state.GameState gameState, GameSetup gameSetup, SwccgFormat swccgFormat, SwccgFormat optionFormat) {
+        // #142: "Starting: Objective optional" (default on where a deck may hold several Objectives)
+        String objectiveOptional = gameSetup != null ? gameSetup.get(GameOptions.OBJECTIVE_OPTIONAL, optionFormat)
+                : String.valueOf(swccgFormat.allowsMultipleObjectives());
+        gameState.setObjectiveOptional("true".equals(objectiveOptional));
+        // #143: "Starting: Decipher location rules"
+        gameState.setDecipherLocationRules(gameSetup != null
+                && "true".equals(gameSetup.get(GameOptions.DECIPHER_LOCATION_RULES, optionFormat)));
+        // #142 R3: "Objectives: deploy from hand" (default on where a deck may hold several Objectives)
+        String objectivesFromHand = gameSetup != null ? gameSetup.get(GameOptions.OBJECTIVES_FROM_HAND, optionFormat)
+                : String.valueOf(swccgFormat.allowsMultipleObjectives());
+        gameState.setObjectivesFromHand("true".equals(objectivesFromHand));
+        // #142 R2b/R2c: "Starting: Interrupts" / "Starting: Effects"
+        if (gameSetup != null) {
+            String interrupts = gameSetup.get(GameOptions.STARTING_INTERRUPTS, optionFormat);
+            String effects = gameSetup.get(GameOptions.STARTING_EFFECTS, optionFormat);
+            gameState.setStartingInterruptsCount(interrupts == null ? 1 : Integer.parseInt(interrupts));
+            gameState.setStartingEffectsCount(effects == null ? 1 : Integer.parseInt(effects));
+        }
+        // #142 R2a: "Starting: locations/Objectives" (only with Objective optional)
+        if ("true".equals(objectiveOptional) && gameSetup != null) {
+            String startingCards = gameSetup.get(GameOptions.STARTING_CARDS, optionFormat);
+            gameState.setStartingCardsCount(startingCards == null ? 1 : Integer.parseInt(startingCards));
+        }
+        // #145: "Shields: no play limit"
+        gameState.setShieldsNoPlayLimit(gameSetup != null
+                && "true".equals(gameSetup.get(GameOptions.SHIELDS_NO_PLAY_LIMIT, optionFormat)));
+        gameState.setOperativeRuleEnabled(gameSetup == null
+                || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
     }
 
     private class NotifyHallListenersGameResultListener implements GameResultListener {

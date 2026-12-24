@@ -453,7 +453,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), toLocation)) {
 
             // Check if no Light side starfighters at Death Star II sectors.
-            if (!Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(gameState.getLightPlayer()), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)))) {
+            if (gameState.getPlayersOnSide(Side.LIGHT).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 PhysicalCard deathStarII = Filters.findFirstFromTopLocationsOnTable(gameState.getGame(), Filters.Death_Star_II_system);
                 if (deathStarII == null) {
                     return true;

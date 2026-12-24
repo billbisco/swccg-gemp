@@ -447,13 +447,13 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
 
         List<Modifier> modifiers;
         if (_zone == Zone.STACKED)
-            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileStackedModifiers(game, this));
+            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileStackedModifiers(game, this));
         else if (_zone == Zone.OUT_OF_PLAY)
-            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
+            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileOutOfPlayModifiers(game, this));
         else if (blueprint.getCardCategory() == CardCategory.LOCATION)
             modifiers = blueprint.getWhileInPlayModifiers(game, this); // for the players on each side, not for the owner
         else
-            modifiers = OpponentChoice.modifiers(game, _owner, () -> blueprint.getWhileInPlayModifiers(game, this));
+            modifiers = OpponentChoice.modifiers(game, _owner, this, () -> blueprint.getWhileInPlayModifiers(game, this));
 
         for (Modifier modifier : modifiers) {
             _modifierHooks.add(game.getModifiersEnvironment().addAlwaysOnModifier(modifier));

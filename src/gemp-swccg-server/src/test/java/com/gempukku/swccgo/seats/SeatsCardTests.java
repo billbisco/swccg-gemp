@@ -14,6 +14,7 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.effects.BreakCoverEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import com.gempukku.swccgo.cards.conditions.OccupiesMoreThanOpponentCondition;
@@ -318,6 +319,170 @@ public class SeatsCardTests {
         int dark = table.state().getHand("p2").size() + table.state().getHand("p3").size();
         assertTrue(dark > table.state().getHand("p2").size());
         assertEquals(dark, table.game.getModifiersQuerying().getForfeit(table.state(), brainiac), 0);
+    }
+
+    @Test
+    public void EachPlayersForcePilePaysForAJawa() throws Exception {
+        //test15: Jawa, "to deploy, requires 1 Force from each player's Force Pile": nobody may be without Force
+        SeatsTable table = table(new Side[]{D, L, L}, "p1", "12_108,1_293");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.location("p1", "1_293"), jawa = table.inHand("p1", "12_108");
+        table.giveForce("p1", 3);
+        table.giveForce("p2", 1);
+        table.playTo("p1", Phase.DEPLOY);
+        assertEquals(0, table.state().getForcePile("p3").size());
+        assertFalse(GameConditions.canUseForceToDeployCard(table.game, jawa, jawa, null, false, 0, false));
+        table.giveForce("p3", 2);
+        assertTrue(GameConditions.canUseForceToDeployCard(table.game, jawa, jawa, null, false, 0, false));
+        table.playTo("p2", Phase.ACTIVATE);
+        table.playTo("p1", Phase.CONTROL);
+        table.giveForce("p1", 3);
+        table.giveForce("p2", 1);
+        table.giveForce("p3", 1);
+        table.playTo("p1", Phase.DEPLOY);
+        Map<String, Integer> before = new HashMap<>();
+        for (String player : table.plan.getPlayers())
+            before.put(player, table.state().getForcePile(player).size());
+        table.picksCard("p1", jawa);
+        table.answers("p1", String.valueOf(site.getCardId()));
+        assertTrue(table.playUntil(() -> jawa.getZone().isInPlay(), 30));
+        for (String player : table.plan.getPlayers())
+            assertEquals(player, before.get(player) - 1, table.state().getForcePile(player).size());
+    }
+
+    @Test
+    public void AFinishedPodraceHasAWinnerAndOneLoser() throws Exception {
+        //test16: Boonta Eve Podrace; p3 wins and retrieves Force, p2 comes last and loses 6, p1 loses nothing
+        SeatsTable table = table(new Side[]{D, L, D}, "p1", "11_94,11_79");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard arena = table.location("p1", "11_94");
+        table.state().attachCard(table.take("p1", "11_79"), arena);
+        table.playTo("p1", Phase.DEPLOY);
+        table.picks("p1", "Initiate a Podrace");
+        assertTrue(table.playUntil(() -> table.state().isDuringPodrace(), 30));
+        raceDestinies(table, arena, "p1", 2);
+        raceDestinies(table, arena, "p2", 1);
+        raceDestinies(table, arena, "p3", 9);
+        int first = table.state().getPlayerLifeForce("p1"), second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
+        assertTrue(table.playUntil(() -> !table.state().isDuringPodrace(), 200));
+        assertEquals("p3", table.state().getPodraceWinner());
+        assertEquals("p2", table.state().getPodraceLoser());
+        // Their race destinies went to their Used Piles
+        assertEquals(first + 2, table.state().getPlayerLifeForce("p1"));
+        assertEquals(second + 1 - 6, table.state().getPlayerLifeForce("p2"));
+        assertEquals(third + 9, table.state().getPlayerLifeForce("p3"));
+        assertTrue(table.state().getStackedCards(arena).isEmpty());
+    }
+
+    @Test
+    public void EveryPlayerPaysForKalitsJawas() throws Exception {
+        //test17: Kalit, "your Jawa Siesta deploys for 6 Force from each player": not offered while one player cannot pay
+        for (boolean everyoneCanPay : new boolean[]{false, true}) {
+            SeatsTable table = table(new Side[]{L, D, D}, "p1", "6_22,1_51");
+            table.playTo("p1", Phase.CONTROL);
+            table.at(table.site(), "p1", "6_22");
+            PhysicalCard siesta = table.inHand("p1", "1_51");
+            table.giveForce("p1", 6);
+            table.giveForce("p2", 6);
+            table.giveForce("p3", everyoneCanPay ? 6 : 5);
+            table.playTo("p1", Phase.DEPLOY);
+            Map<String, Integer> before = new HashMap<>();
+            for (String player : table.plan.getPlayers())
+                before.put(player, table.state().getForcePile(player).size());
+            table.picksCard("p1", siesta);
+            boolean asked = table.playUntil(() -> table.feedback.getAwaitingDecision("p1") != null
+                    && table.feedback.getAwaitingDecision("p1").getText().startsWith("Deploy for 6 force"), 20);
+            assertEquals(everyoneCanPay, asked);
+            if (asked) {
+                table.answers("p1", "0");
+                assertTrue(table.playUntil(() -> siesta.getZone().isInPlay(), 30));
+                for (String player : table.plan.getPlayers())
+                    assertEquals(player, before.get(player) - 6, table.state().getForcePile(player).size());
+            }
+        }
+    }
+
+    @Test
+    public void AnUndercoverDroidHelpsTheLightPlayerInTheBattle() throws Exception {
+        //test18: U-3PO, "if undercover at a battle, adds his power to Light Side"; when his cover is broken a Light player may steal him
+        SeatsTable table = table(new Side[]{D, D, L}, "p1", "2_107");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard droid = table.at(site, "p1", "2_107");
+        table.state().putUndercover(droid);
+        table.characterAt("p2", site);
+        PhysicalCard light = table.characterAt("p3", site);
+        table.playTo("p2", Phase.CONTROL);
+        table.giveForce("p2", 5);
+        table.playTo("p2", Phase.BATTLE);
+        float alone = power(table, site, "p3"), dark = power(table, site, "p2");
+        table.picks("p2", "Initiate battle");
+        assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
+        assertEquals("p3", table.game.getOpponent("p2"));
+        assertEquals(alone + 1, table.game.getModifiersQuerying().getTotalPowerAtLocation(table.state(), site, "p3", true, false), 0);
+        assertEquals(dark, table.game.getModifiersQuerying().getTotalPowerAtLocation(table.state(), site, "p2", true, false), 0);
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 200));
+        table.playTo("p3", Phase.CONTROL);
+        table.willPerform("p3", light, action -> new BreakCoverEffect(action, droid));
+        assertTrue(table.playUntil(() -> table.feedback.getAwaitingDecision("p3") != null
+                && table.feedback.getAwaitingDecision("p3").getText().startsWith("Do you want to 'steal'"), 30));
+        table.answers("p3", "0");
+        assertTrue(table.playUntil(() -> droid.getOwner().equals("p3"), 30));
+        assertEquals(site, droid.getAtLocation());
+    }
+
+    @Test
+    public void AnObjectiveFlipsBackWhenAnyOpponentControlsMore() {
+        //test19: three Objectives with "flip this card if opponent controls more Tatooine sites than you"; p3 is not faced
+        String[] tatooineSites = {"1_293", "1_292", "1_295", "1_294", "1_291"};
+        for (String objective : new String[]{"301_4", "201_39", "1210_68"}) {
+            SeatsTable table = table(new Side[]{D, L, L}, "p1", objective + "," + String.join(",", tatooineSites));
+            table.playTo("p1", Phase.CONTROL);
+            for (String site : tatooineSites) {
+                if (table.canPlace("p1", site))
+                    table.location("p1", site);
+            }
+            List<PhysicalCard> sites = new ArrayList<>(Filters.filterTopLocationsOnTable(table.game, Filters.Tatooine_site));
+            PhysicalCard first = sites.get(0), second = sites.get(1), third = sites.get(2);
+            PhysicalCard onTable = Filters.findFirstActive(table.game, null, Filters.and(Filters.Objective, Filters.owner("p1")));
+            PhysicalCard card = onTable != null ? onTable : table.take("p1", objective);
+            if (onTable == null)
+                table.state().addCardToZone(card, Zone.SIDE_OF_TABLE, "p1");
+            table.state().flipCard(table.game, card, true);
+            table.characterAt("p1", first);
+            table.characterAt("p3", second);
+            table.playTo("p1", Phase.DEPLOY);
+            assertEquals("p2", table.game.getOpponent("p1"));
+            assertTrue(objective + " with as many sites", card.isFlipped());
+            table.characterAt("p3", third);
+            assertTrue(objective, table.playUntil(() -> !card.isFlipped(), 60));
+        }
+    }
+
+    @Test
+    public void AnInsertCardIsAboutThePlayerInWhoseDeckItWas() throws Exception {
+        //test20: 3,720 To 1 is put in the Reserve Deck of the opponent picked, and then compares the characters of p1 and that player
+        SeatsTable table = table(new Side[]{D, L, L}, "p1", "4_114");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        table.characterAt("p1", site);
+        PhysicalCard insert = table.inHand("p1", "4_114");
+        table.giveForce("p1", 5);
+        table.playTo("p1", Phase.DEPLOY);
+        table.picksCard("p1", insert);
+        assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision("p1") != null
+                && "Choose player".equals(table.feedback.getAwaitingDecision("p1").getText()), 10));
+        assertEquals(Arrays.asList("p2", "p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        table.answers("p1", "1");
+        assertTrue(table.playUntil(() -> table.state().getReserveDeck("p3", false).contains(insert), 30));
+        for (PhysicalCard card : new ArrayList<>(table.state().getReserveDeck("p3", false))) {
+            if (card == insert)
+                break;
+            table.state().removeCardsFromZone(Collections.singleton(card));
+            table.state().addCardToZone(card, Zone.USED_PILE, "p3");
+        }
+        assertTrue(table.pending(), table.playUntil(() -> table.messages().stream().anyMatch(message -> message.startsWith("p3's total is ")), 200));
+        assertTrue(table.messages().stream().noneMatch(message -> message.startsWith("p2's total is ")));
     }
 
     /** Whether a player is shown exactly the cards in another player's hand. */

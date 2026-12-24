@@ -25,6 +25,8 @@ public final class GameSaveHeader {
         public List<String> cards = new ArrayList<>();
         public List<String> cardsOutsideDeck = new ArrayList<>();
         public String deckHash;
+        /** Deck side ("DARK", "LIGHT") in a game for more than two players, else null. */
+        public String side;
 
         public SwccgDeck toDeck() {
             SwccgDeck deck = new SwccgDeck(deckName);
@@ -51,6 +53,45 @@ public final class GameSaveHeader {
     public int turn;
     /** Fingerprint of the Kryo class list the snapshot was written with; a snapshot is only read with the same list. */
     public String kryoClassList;
+
+    // ---- only in a game for more than two players (docs/multiplayer.md); null, and so not written, in a game for two ----
+
+    /** The {@link com.gempukku.swccgo.game.seats.SeatPlan.Mode} id. The seats are in turn order and it says their teams. */
+    public String mode;
+    public String tableId;
+    public String tableDesc;
+    public String tournamentName;
+    public Boolean isPrivate;
+    /** The {@link com.gempukku.swccgo.hall.HallGameTimer} code. */
+    public String timer;
+    /** Seconds each player has used. */
+    public java.util.Map<String, Integer> clocks;
+    public Integer extendedMinutes;
+    public Boolean actionTimerOff;
+    /** Players who are out. */
+    public List<String> out;
+
+    /** Who sits where, or null in a game for two. */
+    public com.gempukku.swccgo.game.seats.SeatPlan toSeatPlan() {
+        com.gempukku.swccgo.game.seats.SeatPlan.Mode seatMode = com.gempukku.swccgo.game.seats.SeatPlan.Mode.of(mode);
+        if (seatMode == null)
+            return null;
+        List<String> players = new ArrayList<>();
+        List<com.gempukku.swccgo.common.Side> sides = new ArrayList<>();
+        for (Seat s : seats) {
+            players.add(s.playerId);
+            sides.add(com.gempukku.swccgo.common.Side.valueOf(s.side));
+        }
+        return com.gempukku.swccgo.game.seats.SeatPlan.of(seatMode, players, sides);
+    }
+
+    /** Whether a person is still playing. */
+    public boolean hasPersonIn() {
+        for (Seat s : seats)
+            if (s.bot == null && (out == null || !out.contains(s.playerId)))
+                return true;
+        return false;
+    }
 
     private static final Gson GSON = new Gson();
 

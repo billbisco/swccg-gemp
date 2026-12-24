@@ -13,6 +13,7 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   5. what else the original offers: ordering the hand by dragging, a menu of actions that closes with a click elsewhere,
      the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks; with a finger:
      ordering the hand, details by holding, the other side, a face-down stack; background and foil; a large window;
+     the words on cards (Hit, Missing, ...), the end of a big game, being out of it early, a watcher who changes places;
   6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
@@ -372,6 +373,55 @@ def fingers_and_sizes(p, report):
         report("background and foil follow the Settings", len(grounds) == 4 and foils[1] == "none" and len(set(foils)) == 3, str([grounds, foils]))
 
 
+def words_and_ends(p, report):
+    put = '<ge type="PCIP" blueprintId="1_%s" cardId="%s" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Deploy"%s/>'
+    stats = '<ge type="GS" cardStates="%s">' + "%s<darkPowerAtLocations/><lightPowerAtLocations/></ge>"
+    zones = lambda out: "".join(f'<playerZones name="{n}" HAND="3" RESERVE_DECK="{0 if n in out else 20}" forceGeneration="5"{" outOfGame=" + chr(34) + "true" + chr(34) if n in out else ""}/>' for n in ("you", "me", "her"))
+    news = "(document.querySelector('.nt-news') || {textContent: ''}).textContent"
+    fits = "[...document.querySelectorAll('.nt-news button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) && document.scrollingElement.scrollHeight <= innerHeight"
+    say = lambda text: f'<ge type="M" message="{text}"/>'
+    for size in ((1280, 860), (1920, 1080), (390, 844)):
+        for receiver, team in (("me", "0,1,2"), ("me", "0,1,1"), ("me", "0,1,0"), ("nobody", "0,1,2")):
+            start = f'<ge type="P" allParticipantIds="you,me,her" participantId="{receiver}" teams="{team}" sides="DARK,LIGHT,DARK"/>'
+            with Page(p, '<gameReplay>' + start + '</gameReplay>', size, "new") as t:
+                page = t.page
+                page.evaluate("ui.replayMode = false")
+                t.feed(start + put % (125, "1", "me", "me", "LOCATIONS", "true", ' systemName="Tatooine"') + put % (3, "2", "me", "me", "AT_LOCATION", "false", "") + put % (4, "3", "you", "you", "AT_LOCATION", "false", ' suspended="true"')
+                       + put % (5, "4", "me", "me", "ATTACHED", "false", ' targetCardId="2"') + stats % ("2:Hit,Undercover 3:Missing 4:Captive", zones(())))
+                page.wait_for_timeout(300)
+                where = f"{size[0]}, {receiver}, teams {team}"
+                if team == "0,1,2" and receiver == "me":
+                    words = page.evaluate("[...document.querySelectorAll('.nt-note')].map((e) => [e.textContent, e.scrollWidth <= e.clientWidth, e.offsetWidth > 0])")
+                    report(f"words on cards, whole: {size[0]}", sorted(w[0] for w in words) == ["Captive", "Hit", "Missing", "Undercover"] and all(w[1] and w[2] for w in words), str(words))
+                if receiver == "nobody":
+                    mine = "gameViews.view.model.players.filter((p) => p.mine).map((p) => p.id).join()"
+                    seen = [page.evaluate(mine)]
+                    for who in (2, 0):
+                        page.locator(f"[data-watch='{who}'] button.nt-who, button[data-watch='{who}']").first.click()
+                        page.wait_for_timeout(200)
+                        seen.append(page.evaluate(mine))
+                    report(f"a watcher changes places: {size[0]}", seen == ["me", "her", "you"] and page.evaluate("document.querySelectorAll('#newTable [data-card]').length") == 4, str(seen))
+                    t.feed(say("you is out of the game due to: Life Force depleted") + stats % ("", zones(("you",))))
+                    page.wait_for_timeout(200)
+                    report(f"a watcher is never out: {size[0]}", page.evaluate(news) == "")
+                else:
+                    t.feed(stats % ("", zones(("me",))))
+                    page.wait_for_timeout(200)
+                    out = page.evaluate(news)
+                    report(f"out while others play on: {where}", out.startswith("You are out of the game") and ("Your team" in out) == (team == "0,1,1") and page.evaluate(fits), out)
+                    page.locator("[data-tool=watch]").click()
+                    page.wait_for_timeout(200)
+                    report(f"watching on: {where}", page.evaluate(news) == "")
+                winners = {"0,1,2": "her is the winner", "0,1,1": "her and me are the winners", "0,1,0": "you and her are the winners"}[team]
+                t.feed(say(winners + " due to: everybody else is out of the game") + "".join(say(f"line {i}") for i in range(3)))
+                page.wait_for_timeout(200)
+                end = page.evaluate(news)
+                expected = {"0,1,2": "her wins the game", "0,1,1": "Your team won", "0,1,0": "you and her win the game"}[team]
+                t.feed("".join(say(f"later {i}") for i in range(20)))
+                report(f"the end: {where}", end.startswith(expected) and "Back to the hall" in end and page.evaluate(news) == end and page.evaluate(fits), end)
+                report(f"no errors: {where}", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
 def main(files):
     failed = 0
 
@@ -419,6 +469,7 @@ def main(files):
         questions(p, report)
         original_offers(p, report)
         fingers_and_sizes(p, report)
+        words_and_ends(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

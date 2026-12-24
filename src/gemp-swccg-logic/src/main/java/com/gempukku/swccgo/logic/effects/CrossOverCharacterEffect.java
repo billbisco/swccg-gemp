@@ -66,7 +66,7 @@ public class CrossOverCharacterEffect extends AbstractSubActionEffect implements
                         if (!isEffectOnCardPrevented(_characterToCrossOver)) {
                             String oldOwner = _characterToCrossOver.getOwner();
                             String newOwner = gameState.getNewOwner(oldOwner, performingPlayerId);
-                            String newSide = game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
+                            String newSide = gameState.isNamedByPlayer() ? newOwner + "'s side" : game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
 
                             // Opponent may not deploy character with persona for remainder of game
                             Persona oldPersona = modifiersQuerying.getPersonas(gameState, _characterToCrossOver).iterator().next();
@@ -74,7 +74,7 @@ public class CrossOverCharacterEffect extends AbstractSubActionEffect implements
                             game.getModifiersEnvironment().addUntilEndOfGameModifier(
                                     new MayNotDeployModifier(null, Filters.persona(oldPersona), oldOwner));
 
-                            gameState.sendMessage(performingPlayerId + " crosses " + GameUtils.getCardLink(_characterToCrossOver) + " over to the " + newSide);
+                            gameState.sendMessage(performingPlayerId + " crosses " + GameUtils.getCardLink(_characterToCrossOver) + " over to " + (gameState.isNamedByPlayer() ? "" : "the ") + newSide);
                             Collection<PhysicalCard> cardsToPlaceInLostPile = gameState.crossOverCharacterOnTable(_characterToCrossOver, newOwner);
                             if (!cardsToPlaceInLostPile.isEmpty()) {
                                 subAction.appendEffect(
