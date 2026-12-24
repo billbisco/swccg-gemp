@@ -141,9 +141,8 @@ public class Card_1111_003_Tests {
         scn.EnsureLSForcePile(2);
         scn.DSUseCardAction(creature, "Initiate attack");
         scn.PassAllResponses();
-        if (!scn.LSDecisionAvailable("weapons segment action")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
+        scn.LSExpectDecision("weapons segment action");
         return (scn.LSCardActionAvailable(blaster, "Fire") ? 1 : 0) + (scn.LSCardActionAvailable(blaster2, "Fire") ? 1 : 0);
     }
 
