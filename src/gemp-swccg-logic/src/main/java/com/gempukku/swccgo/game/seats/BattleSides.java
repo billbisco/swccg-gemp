@@ -70,17 +70,20 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         drawOrder(random, false);
     }
 
-    /** @param joinedLast among people, and among bots, those who were in the battle first come before those who joined */
+    /**
+     * @param joinedLast the attacker and the chosen defenders come before those who joined, also a bot before a person who
+     *                   joined it: the rule in free-for-all
+     */
     public void drawOrder(Random random, boolean joinedLast) {
         for (List<String> side : Arrays.asList(_attackersAsked, _defendersAsked)) {
             // A side of one draws nothing, so that such battles use the same random numbers as before
             if (side.size() < 2)
                 continue;
             Collections.shuffle(side, random);
-            // Sorting keeps the drawn order among equals
+            // Sorting keeps the drawn order among equals; the last one counts most
+            side.sort(Comparator.comparing(Player::isBot));
             if (joinedLast)
                 side.sort(Comparator.comparing(this::hasJoined));
-            side.sort(Comparator.comparing(Player::isBot));
         }
     }
 

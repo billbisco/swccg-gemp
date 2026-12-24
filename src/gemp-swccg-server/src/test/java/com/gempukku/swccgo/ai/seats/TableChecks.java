@@ -47,8 +47,8 @@ final class TableChecks {
     /** How it was clear who loses Force, and how often. */
     private final Map<String, Integer> _why = new java.util.TreeMap<>();
     private BattleState _battle;
-    private boolean _bigBattle;
-    private int _battles;
+    private boolean _big;
+    private int _battles, _bigBattles, _joined, _stayedOut;
     private final Map<String, Integer> _lifeAtStart = new HashMap<>();
     /** Who was asked for weapons segment actions in this battle, in order, and who acted in this go of a side. */
     private final List<String> _asks = new ArrayList<>();
@@ -65,7 +65,7 @@ final class TableChecks {
 
     /** Kind and card, with where it was first seen. */
     String getCounts() {
-        return _turns + " turns, " + _battles + " battles" + (_bigBattle ? " (some with more than two players), " : ", ") + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+        return _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -138,6 +138,7 @@ final class TableChecks {
     private void inBattle(GameState state, SeatsInPlay seats, BattleState battle, String asked, AwaitingDecision decision, List<Action> actions) {
         if (battle != _battle) {
             _battle = battle;
+            _big = false;
             _lifeAtStart.clear();
             _asks.clear();
             _passedTo = null;
@@ -151,8 +152,10 @@ final class TableChecks {
         BattleSides sides = battle == null ? null : battle.getSides();
         if (sides == null)
             return;
-        if (sides.getPlayers().size() > 2)
-            _bigBattle = true;
+        if (sides.getPlayers().size() > 2 && !_big) {
+            _big = true;
+            _bigBattles++;
+        }
         for (Map.Entry<String, Integer> life : _lifeAtStart.entrySet())
             if (!sides.isIn(life.getKey()) && state.getPlayerLifeForce(life.getKey()) < life.getValue()) {
                 PhysicalCard card = null;
@@ -243,6 +246,13 @@ final class TableChecks {
 
     /** A player answered: remembers who chose a player or a card since nothing was being played. */
     void answered(String player, AwaitingDecision decision, String answer) {
+        String[] choose = decision.getDecisionParameters().get("choose");
+        if (choose != null && choose[0].equals("join")) {
+            if ("0".equals(answer))
+                _stayedOut++;
+            else
+                _joined++;
+        }
         BattleState battle = _game.getGameState().getBattleState();
         if ((answer == null || answer.isEmpty()) && battle != null && isPayment(battle, decision) && !passTo(decision).isEmpty()) {
             _passes++;

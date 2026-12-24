@@ -42,7 +42,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - "If Luke and Leia are in a battle together" (Skywalkers) needs no owner and no side: one may be a teammate's and one an opponent's. Only words such as "your" or "opponent's" restrict it.
 
 **Order and joining** (Bill, 07:14)
-- The order inside a side is drawn once when the battle starts and kept. People always come before bots. (Bill is thinking about it for free-for-all: whoever was in the battle first before those who joined. Second parameter of `BattleSides.drawOrder`, off; people still come before bots.)
+- The order inside a side is drawn once when the battle starts and kept.
+  - Teams: people always come before their bot teammates.
+  - Free-for-all (Bill, 07:47): the attacker and the chosen defenders come before those who joined, also a bot before a person who joined it. Within each of the two groups people come before bots.
 - Players who were not chosen decide in turn order, openly, and it is final. Joining costs nothing; only the first attacker pays. A card that joined has used its battle for the turn.
 - Allies may target each other's cards exactly where the ordinary rules let a player target their own cards. What the rulebooks say ([study with links](multiplayer-study/battle-rules-for-allies.md)): **weapons only at an opponent's cards**, so allies cannot shoot each other; a card that names no owner (Force Lightning, Overload) can be used on an ally's card; "all cards" hits allies too; a Dark ally can never be captured. An ally's card does not count as "your" card (default, Bill to confirm).
 
@@ -65,7 +67,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - `BattleSides` (logic, `game/seats`): attackers and defenders in their order, who joined how, `sideOf(player)`, `alliesOf(player)`, `enemiesOf(player)`, `areEnemies(a, b)`; part of `BattleState` and its snapshots; null for two players.
 - `SideTurns` (logic, `game/seats`): the order of asking above, without any game objects, tested by itself: `next()`, `acted()`, `passed()`, `isFinished()`, "same player again", "first two actions".
 - `SidePayments` (logic, `game/seats`): who pays attrition and battle damage next, also without game objects: `next(debt)`, `mayPass(debt)`, `getPassTo(debt)`, `paid(amount)`, `passed()`. `debt.of(player)` says for each player `NOTHING` (nothing due, or nothing to pay it with), `MAY` (only attrition that may be ignored) or `MUST`. `Order` is the third argument of its constructor.
-- People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register).
+- People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register). Its second parameter puts those who joined last; on in free-for-all.
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z). Forfeiting and battle destiny with several players on the side carry the parameters `choose` (`pay` or `destiny`) and `passTo` (the teammates after this player who can do it, with commas; empty when nobody): choosing no card passes, "No" passes.
 

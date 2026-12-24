@@ -55,7 +55,8 @@ class RecordBattleInitiatedEffect extends AbstractSuccessfulEffect {
         String msgText = _performingPlayerId + " initiates " + battleType + "battle at " + GameUtils.getCardLink(_location);
         if (_sides != null) {
             msgText += " against " + BattleStart.names(_sides.getDefenders());
-            _sides.drawOrder(gameState.getRandom());
+            // In a free-for-all whoever was in the battle first chooses before those who joined; in teams people come before bots
+            _sides.drawOrder(gameState.getRandom(), !gameState.getSeatsInPlay().getPlan().getMode().isTeams());
         }
         gameState.sendMessage(msgText);
         gameState.beginBattle(_performingPlayerId, _location, _isLocalTrouble, _localTroubleParticipants, _isBesieged, _besiegedParticipants, _extraModifiers, _sides);
