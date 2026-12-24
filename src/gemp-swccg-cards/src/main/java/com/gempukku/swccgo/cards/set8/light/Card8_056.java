@@ -125,6 +125,10 @@ public class Card8_056 extends AbstractLostInterrupt {
                                                     new PassthruEffect(action) {
                                                         @Override
                                                         protected void doPlayEffect(SwccgGame game) {
+                                                            // Only "her matching weapon" (one) deploys, so stop if it was the card just chosen
+                                                            if (leiaInBattle != null) {
+                                                                return;
+                                                            }
                                                             // If Leia is in battle, and we know her matching weapon is available to be deployed from hand or Reserve Deck, deploy it.
                                                             final PhysicalCard leiaInBattle = Filters.findFirstActive(game, self, Filters.and(Filters.Leia, Filters.participatingInBattle));
                                                             if (leiaInBattle != null) {
