@@ -51,6 +51,7 @@ public class Card1104_040 extends AbstractObjective {
         addIcons(Icon.SPECIAL_EDITION);
     }
 
+    // "Main Power Generators (Light Side)": a deck holds only its own side's cards, so any Main Power Generators is deployed
     @Override
     protected ObjectiveDeployedTriggerAction getGameTextWhenDeployedAction(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         ObjectiveDeployedTriggerAction action = new ObjectiveDeployedTriggerAction(self);
@@ -69,7 +70,7 @@ public class Card1104_040 extends AbstractObjective {
                     }
                 });
         action.appendRequiredEffect(
-                new DeployCardFromReserveDeckEffect(action, Filters.and(Side.LIGHT, Filters.Main_Power_Generators), true, false) {
+                new DeployCardFromReserveDeckEffect(action, Filters.Main_Power_Generators, true, false) {
                     @Override
                     public String getChoiceText() {
                         return "Choose Main Power Generators to deploy";
