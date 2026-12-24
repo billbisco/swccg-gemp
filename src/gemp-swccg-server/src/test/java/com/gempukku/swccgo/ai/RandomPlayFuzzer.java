@@ -191,7 +191,8 @@ public final class RandomPlayFuzzer {
                     try {
                         decision.decisionMade(choice.answer);
                         accepted = true;
-                        remember(recent, player + ": " + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
+                        PhysicalCard used = choice.cardId.matches("\\d+") ? game.getGameState().findCardById(Integer.parseInt(choice.cardId)) : null;
+                        remember(recent, player + ": " + (used == null ? "" : "(" + used.getBlueprintId(true) + ") ") + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
                         if (!choice.description.isEmpty()) {
                             lastAction = choice.description;
                             count(game, choice.cardId);

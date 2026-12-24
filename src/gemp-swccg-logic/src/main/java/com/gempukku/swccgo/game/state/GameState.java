@@ -662,6 +662,10 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard card : stack) {
                 for (GameStateListener listener : getAllGameStateListeners()) {
                     listener.cardMoved(card, this);
+                    // Each card at the site is drawn by its own location index, so it has to be told as well
+                    for (PhysicalCard cardAtSite : getCardsAtLocation(card)) {
+                        listener.cardMoved(cardAtSite, this);
+                    }
                 }
             }
         }
