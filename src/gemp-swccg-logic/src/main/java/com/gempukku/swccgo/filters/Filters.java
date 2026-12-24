@@ -11070,7 +11070,7 @@ public class Filters {
                     if (cardLocation == null || !Filters.sameCardId(location).accepts(gameState, modifiersQuerying, cardLocation))
                         return false;
 
-                    if (gameState.getTableSeats() != null && playerInitiatingBattle != null
+                    if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
                             && !physicalCard.getOwner().equals(playerInitiatingBattle)
                             && !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle)))
                         return false;

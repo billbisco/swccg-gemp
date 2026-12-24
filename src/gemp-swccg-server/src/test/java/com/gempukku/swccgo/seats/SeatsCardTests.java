@@ -52,7 +52,7 @@ public class SeatsCardTests {
         assertEquals(before.get("p3") - 1, after.get("p3"), 0);
         table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
         table.game.carryOutPendingActionsUntilDecisionNeeded();
-        assertTrue(table.playUntil(() -> !table.state().getTableSeats().isLeaving("p2"), 50));
+        assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isLeaving("p2"), 50));
         assertEquals(before.get("p3") - 1, drains(table, site).get("p3"), 0);
     }
 
@@ -106,7 +106,7 @@ public class SeatsCardTests {
         table.state().attachCard(table.take("p1", "9_134"), battleground);
         PhysicalCard vader = table.take("p1", "1_168");
         table.state().playCardToLocation(vader, battleground, "p1");
-        assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getTableSeats().getRound() == 2, 2000));
+        assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getSeatsInPlay().getRound() == 2, 2000));
         int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
         assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().startsWith("Choose an opponent: "));
         table.answers("p1", "1");

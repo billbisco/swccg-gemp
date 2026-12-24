@@ -36,7 +36,7 @@ import java.util.function.Supplier;
  * The answer is never null and never a partner. In 1 to 3 it goes both ways: the opponent of a player's opponent is that
  * player.
  */
-public final class TableSeats implements Snapshotable<TableSeats> {
+public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private SeatPlan _plan;
     private final Set<String> _out = new LinkedHashSet<>();
     private final Set<String> _leaving = new LinkedHashSet<>();
@@ -59,15 +59,15 @@ public final class TableSeats implements Snapshotable<TableSeats> {
     }
 
     /** Needed to generate snapshot. */
-    public TableSeats() {
+    public SeatsInPlay() {
     }
 
-    public TableSeats(SeatPlan plan) {
+    public SeatsInPlay(SeatPlan plan) {
         _plan = plan;
     }
 
     @Override
-    public void generateSnapshot(TableSeats snapshot, SnapshotData snapshotData) {
+    public void generateSnapshot(SeatsInPlay snapshot, SnapshotData snapshotData) {
         snapshot._plan = _plan;
         snapshot._out.addAll(_out);
         snapshot._leaving.addAll(_leaving);

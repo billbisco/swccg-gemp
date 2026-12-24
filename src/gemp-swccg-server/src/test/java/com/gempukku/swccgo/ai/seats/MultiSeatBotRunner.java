@@ -300,7 +300,7 @@ public final class MultiSeatBotRunner {
                             + " card " + (action.getActionSource() == null ? null : action.getActionSource().getTitle())
                             + " against " + action.getChosenOpponent());
             if (!result.finished) {
-                result.latest.add("still in: " + (state.getTableSeats() == null ? players : state.getTableSeats().getPlayersIn()));
+                result.latest.add("still in: " + (state.getSeatsInPlay() == null ? players : state.getSeatsInPlay().getPlayersIn()));
                 result.latest.addAll(state.getLastMessages());
             }
             result.phase = String.valueOf(state.getCurrentPhase());

@@ -4734,7 +4734,7 @@ public class GameConditions {
                 || gameState.getCurrentPhase() != Phase.CONTROL
                 || !Filters.controlsForForceDrain(playerId).accepts(gameState, modifiersQuerying, location)
                 || modifiersQuerying.isForceDrainAttemptedThisTurn(location)
-                || (gameState.getTableSeats() != null && gameState.getTableSeats().isForceDrainedThisRound(location))
+                || (gameState.getSeatsInPlay() != null && gameState.getSeatsInPlay().isForceDrainedThisRound(location))
                 || Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.at(location), Filters.cannotParticipateInForceDrain)))
             return false;
 

@@ -37,7 +37,7 @@ import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
@@ -446,7 +446,7 @@ public class SwccgGameMediator {
     public boolean isPlayerStillIn(String playerId) {
         if (!isPlayerPlaying(playerId))
             return false;
-        TableSeats seats = _swccgoGame.getGameState().getTableSeats();
+        SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
         return seats == null || seats.isIn(playerId);
     }
 

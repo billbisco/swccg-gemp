@@ -16,7 +16,7 @@ import com.gempukku.swccgo.game.state.SeparatelyOrCombinedFiringState;
 import com.gempukku.swccgo.game.state.actions.DefaultActionsEnvironment;
 import com.gempukku.swccgo.game.seats.ForcedAnswers;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
@@ -76,6 +76,8 @@ public class DefaultSwccgGame implements SwccgGame {
     private GameSnapshot _snapshotToRestore;
     private List<GameSnapshot> _snapshots = new LinkedList<GameSnapshot>();
     private static final int NUM_PREV_TURN_SNAPSHOTS_TO_KEEPS = 1;
+    // More than two players: a snapshot holds all their cards, so only the last steps can be reverted
+    private static final int MOST_SNAPSHOTS_FOR_SEATS = 20;
 
     private boolean _testEnv = false;
 
@@ -190,9 +192,9 @@ public class DefaultSwccgGame implements SwccgGame {
                 _darkPlayerId = _lightPlayerId;
                 _lightPlayerId = dark;
             }
-            if (_gameState.getTableSeats() != null) {
-                String first = _gameState.getTableSeats().getPlan().getPlayers().get(0);
-                _gameState.init(_gameState.getTableSeats().getPlayerOrder(), first, null, _cards, _outSideOfDeckCards, _library);
+            if (_gameState.getSeatsInPlay() != null) {
+                String first = _gameState.getSeatsInPlay().getPlan().getPlayers().get(0);
+                _gameState.init(_gameState.getSeatsInPlay().getPlayerOrder(), first, null, _cards, _outSideOfDeckCards, _library);
                 _gameState.setLocationsLayout(new LocationsLayout(_library));
                 _turnProcedure.carryOutPendingActionsUntilDecisionNeeded();
                 return;
@@ -243,7 +245,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public String getPlayer(Side side) {
-        if (_gameState != null && _gameState.getTableSeats() != null)
+        if (_gameState != null && _gameState.getSeatsInPlay() != null)
             return _gameState.getPlayer(side);
         if (side==Side.DARK)
             return _darkPlayerId;
@@ -253,7 +255,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public Side getSide(String playerId) {
-        if (_gameState != null && _gameState.getTableSeats() != null)
+        if (_gameState != null && _gameState.getSeatsInPlay() != null)
             return _gameState.getSide(playerId);
         if (playerId != null && playerId.equals(_darkPlayerId))
             return Side.DARK;
@@ -263,8 +265,8 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public String getOpponent(String playerId) {
-        if (_gameState != null && _gameState.getTableSeats() != null) {
-            _gameState.getTableSeats().cardAsksForOpponent(playerId);
+        if (_gameState != null && _gameState.getSeatsInPlay() != null) {
+            _gameState.getSeatsInPlay().cardAsksForOpponent(playerId);
             return _gameState.getOpponent(playerId);
         }
         if (playerId.equals(_darkPlayerId))
@@ -347,7 +349,7 @@ public class DefaultSwccgGame implements SwccgGame {
 
     /** More than two players: this player is out. The game goes on until one team is left. */
     private void playerIsOut(String playerId, GameEndReason reason) {
-        TableSeats seats = _gameState.getTableSeats();
+        SeatsInPlay seats = _gameState.getSeatsInPlay();
         if (!seats.isIn(playerId))
             return;
         seats.startLeaving(playerId, reason.getHumanReadable());
@@ -357,7 +359,7 @@ public class DefaultSwccgGame implements SwccgGame {
     }
 
     private void teamWon(int team, String reason) {
-        TableSeats seats = _gameState.getTableSeats();
+        SeatsInPlay seats = _gameState.getSeatsInPlay();
         // A teammate who is out wins too; the players still in are named first
         List<String> winners = seats.getTeam(team);
         winners.sort(Comparator.comparing(player -> !seats.isIn(player)));
@@ -382,12 +384,12 @@ public class DefaultSwccgGame implements SwccgGame {
      * @return true if there was something to answer
      */
     private boolean answerForLeavingPlayers() {
-        if (_gameState.getTableSeats() == null || _snapshotToRestore != null)
+        if (_gameState.getSeatsInPlay() == null || _snapshotToRestore != null)
             return false;
         boolean answered = false;
         for (String playerId : _gameState.getSeatedPlayers()) {
             AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerId);
-            if (decision == null || _gameState.getTableSeats().isIn(playerId))
+            if (decision == null || _gameState.getSeatsInPlay().isIn(playerId))
                 continue;
             _userFeedback.participantDecided(playerId);
             ForcedAnswers.answer(decision);
@@ -422,7 +424,7 @@ public class DefaultSwccgGame implements SwccgGame {
     @Override
     public void playerLost(String playerId, GameEndReason reason) {
         if (!_finished) {
-            if (_gameState.getTableSeats() != null) {
+            if (_gameState.getSeatsInPlay() != null) {
                 if (reason != GameEndReason.LOSS__FORCE_DEPLETED)
                     _gaveUp.put(playerId, reason);
                 playerIsOut(playerId, reason);
@@ -439,8 +441,8 @@ public class DefaultSwccgGame implements SwccgGame {
 
     /** Players who are out do not count. */
     private boolean isRequestedByAll(Set<String> players) {
-        if (_gameState.getTableSeats() != null)
-            return players.containsAll(_gameState.getTableSeats().getPlayersIn());
+        if (_gameState.getSeatsInPlay() != null)
+            return players.containsAll(_gameState.getSeatsInPlay().getPlayersIn());
         return players.size() >= _allPlayers.size();
     }
 
@@ -559,8 +561,8 @@ public class DefaultSwccgGame implements SwccgGame {
             return;
         GameState gameState = getGameState();
         if (gameState != null) {
-            if (gameState.getTableSeats() != null) {
-                for (String playerId : gameState.getTableSeats().getPlayersIn()) {
+            if (gameState.getSeatsInPlay() != null) {
+                for (String playerId : gameState.getSeatsInPlay().getPlayersIn()) {
                     if (!_finished && gameState.getPlayerLifeForce(playerId) <= 0)
                         playerLost(playerId, GameEndReason.LOSS__FORCE_DEPLETED);
                 }
@@ -673,8 +675,13 @@ public class DefaultSwccgGame implements SwccgGame {
                     @Override
                     protected void yes() {
                         getGameState().sendMessage(player + " allows game to revert to a previous state");
-                        if (players.size() == 1)
+                        if (players.size() == 1) {
                             requestRestoreSnapshot(snapshotId);
+                            if (!isRestoreSnapshotPending()) {
+                                getGameState().sendMessage("That game state is no longer kept, so the game goes on from here");
+                                onRejected.run();
+                            }
+                        }
                         else
                             askToAllowRevert(players.subList(1, players.size()), snapshotDescMsg, snapshotId, onRejected);
                     }
@@ -782,6 +789,11 @@ public class DefaultSwccgGame implements SwccgGame {
      * Prunes older snapshots.
      */
     private void pruneSnapshots() {
+        if (_gameState.getSeatsInPlay() != null) {
+            while (_snapshots.size() >= MOST_SNAPSHOTS_FOR_SEATS)
+                _snapshots.remove(0);
+            return;
+        }
         // Remove old snapshots until reaching snapshots to keep
         for (Iterator<GameSnapshot> iterator = _snapshots.iterator(); iterator.hasNext();) {
             GameSnapshot gameSnapshot = iterator.next();
@@ -805,7 +817,7 @@ public class DefaultSwccgGame implements SwccgGame {
     }
 
     public String getDeckString(Side side) {
-        if (_gameState.getTableSeats() != null)
+        if (_gameState.getSeatsInPlay() != null)
             throw new UnsupportedOperationException("With more than two players a side is not one player: use getDeckString(playerId)");
         if(side.equals(Side.DARK)) {
             return _decks.get(_darkPlayerId);

@@ -5,7 +5,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BlowAwayState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
@@ -351,7 +351,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     /** Responses are against the opponent the player faces now: the one who does what is responded to. */
     private <T> T facingOpponent(String playerId, java.util.function.Supplier<T> gather) {
         GameState gameState = _swccgGame.getGameState();
-        TableSeats seats = gameState.getTableSeats();
+        SeatsInPlay seats = gameState.getSeatsInPlay();
         return seats == null ? gather.get() : seats.facing(playerId, gameState.getOpponent(playerId), gather);
     }
 

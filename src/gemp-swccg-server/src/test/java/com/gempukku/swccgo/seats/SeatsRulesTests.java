@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.timing.GameSnapshot;
 import org.junit.Test;
@@ -76,9 +77,9 @@ public class SeatsRulesTests {
         assertTrue(table.playUntil(() -> !table.state().isDuringForceDrain(), 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));
         assertEquals(third - site.getBlueprint().getIconCount(com.gempukku.swccgo.common.Icon.LIGHT_FORCE), table.state().getPlayerLifeForce("p3"));
-        assertTrue(table.state().getTableSeats().isForceDrainedThisRound(site));
-        assertTrue(table.playUntil(() -> table.state().getTableSeats().getRound() == 2, 1000));
-        assertFalse(table.state().getTableSeats().isForceDrainedThisRound(site));
+        assertTrue(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
+        assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 2, 1000));
+        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
     }
 
     @Test
@@ -149,7 +150,7 @@ public class SeatsRulesTests {
         assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
         table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
         table.game.carryOutPendingActionsUntilDecisionNeeded();
-        assertTrue(table.playUntil(() -> !table.state().getTableSeats().isLeaving("p2"), 300));
+        assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isLeaving("p2"), 300));
         assertFalse(table.state().isDuringBattle());
         table.playTo("p3", Phase.ACTIVATE);
         assertFalse(table.game.isFinished());
@@ -163,7 +164,7 @@ public class SeatsRulesTests {
         List<GameSnapshot> snapshots = table.game.getSnapshots();
         int snapshot = snapshots.get(snapshots.size() - 1).getId();
         table.playTo("p1", Phase.ACTIVATE);
-        assertEquals(2, table.state().getTableSeats().getRound());
+        assertEquals(2, table.state().getSeatsInPlay().getRound());
         table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
         table.game.carryOutPendingActionsUntilDecisionNeeded();
         table.game.requestRestoreSnapshot(snapshot);
@@ -171,10 +172,10 @@ public class SeatsRulesTests {
             if (table.feedback.getAwaitingDecision(player) != null)
                 table.feedback.participantDecided(player);
         table.game.carryOutPendingActionsUntilDecisionNeeded();
-        assertEquals(1, table.state().getTableSeats().getRound());
+        assertEquals(1, table.state().getSeatsInPlay().getRound());
         assertEquals("p3", table.state().getCurrentPlayerId());
         assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1"), 300));
-        assertEquals(Arrays.asList("p1", "p3"), table.state().getTableSeats().getPlayersIn());
+        assertEquals(Arrays.asList("p1", "p3"), table.state().getSeatsInPlay().getPlayersIn());
     }
 
     @Test
@@ -222,5 +223,88 @@ public class SeatsRulesTests {
         assertEquals(1, table.state().getUsedPile("p3").size());
         table.playTo("p2", Phase.ACTIVATE);
         assertEquals(0, table.state().getUsedPile("p3").size());
+    }
+
+    @Test
+    public void ADrainThatFinishesAPlayerEnds() throws Exception {
+        //test10: more is drained than the player has left; the drain ends, the player leaves and the others go on
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.ACTIVATE);
+        PhysicalCard site = table.site();
+        PhysicalCard character = table.characterAt("p1", site);
+        leaveOneForce(table, "p3");
+        table.game.getModifiersEnvironment().addUntilEndOfTurnModifier(new ForceDrainModifier(character, Filters.sameCardId(site), 3, "p1"));
+        table.playTo("p1", Phase.CONTROL);
+        table.picks("p1", "Force drain");
+        table.answers("p1", "1");
+        assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getPlayersIn().equals(Arrays.asList("p1", "p2")) && !table.state().getSeatsInPlay().isLeaving("p3"), 100));
+        assertFalse(table.game.isFinished());
+        table.playTo("p2", Phase.ACTIVATE);
+    }
+
+    private static void leaveOneForce(SeatsTable table, String player) {
+        List<PhysicalCard> deck = new ArrayList<>(table.state().getReserveDeck(player));
+        deck.addAll(table.state().getForcePile(player));
+        deck.addAll(table.state().getUsedPile(player));
+        table.state().removeCardsFromZone(deck);
+        for (PhysicalCard card : deck)
+            table.state().addCardToTopOfZone(card, Zone.LOST_PILE, player);
+        PhysicalCard last = table.state().getHand(player).get(0);
+        table.state().removeCardsFromZone(Collections.singleton(last));
+        table.state().addCardToZone(last, Zone.RESERVE_DECK, player);
+    }
+
+    @Test
+    public void ABattleThatFinishesAPlayerEnds() throws Exception {
+        //test12: more battle damage than the player has Force; the battle ends, the player leaves and the others go on
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        for (int i = 0; i < 5; i++)
+            table.characterAt("p1", site);
+        table.characterAt("p2", site);
+        table.giveForce("p1", 5);
+        leaveOneForce(table, "p2");
+        table.playTo("p1", Phase.BATTLE);
+        table.picks("p1", "Initiate battle");
+        assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isIn("p2") && !table.state().getSeatsInPlay().isLeaving("p2"), 300));
+        assertFalse(table.state().isDuringBattle());
+        assertFalse(table.game.isFinished());
+        table.playTo("p3", Phase.ACTIVATE);
+    }
+
+    @Test
+    public void EveryoneAgreesToARevertAndAStateNoLongerKeptIsRefused() throws Exception {
+        //test13
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.CONTROL);
+        int dropped = table.game.getSnapshots().get(0).getId();
+        table.playTo("p1", Phase.ACTIVATE);
+        assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 2 && table.state().getCurrentPhase() == Phase.CONTROL
+                && table.feedback.getAwaitingDecision("p1") != null, 2000));
+        table.game.requestRestoreSnapshot(dropped);
+        assertFalse(table.game.isRestoreSnapshotPending());
+        assertEquals(20, table.game.getSnapshots().size());
+
+        String oldest = table.game.getSnapshots().get(0).getCurrentPlayerId();
+        table.answers("p1", "revert");
+        table.answers("p1", "0");
+        table.answers("p2", "0");
+        table.answers("p3", "0");
+        assertTrue(table.messages().contains("Reverted to previous game state"));
+        assertEquals(1, table.state().getSeatsInPlay().getRound());
+        assertEquals(oldest, table.state().getCurrentPlayerId());
+        assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 2, 2000));
+    }
+
+    @Test
+    public void OnlyTheLastStepsAreKeptToRevertTo() {
+        //test11: also when somebody who will not have another turn is out
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.CONTROL);
+        table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 4, 3000));
+        assertTrue(table.game.getSnapshots().size() <= 20);
     }
 }
