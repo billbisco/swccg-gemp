@@ -38,7 +38,7 @@ public class Card4_115 extends AbstractNormalEffect {
     public Card4_115() {
         super(Side.DARK, 4, null, Title.Awwww_Cannot_Get_Your_Ship_Out, Uniqueness.UNRESTRICTED, ExpansionSet.DAGOBAH, Rarity.C);
         setLore("'Listen, friend, we didn't mean to land in that puddle, and if we could get our ship out, we would, but we can't so why don't you just...'");
-        setGameText("Deploy on a landed starship (not at a docking bay). Starship may not move. OR Deploy on a starship or vehicle on Dagobah. Starship or vehicle may not move. At the start of you next control phase, starship or vehicle 'sinks' to the Used Pile.");
+        setGameText("Deploy on a landed starship (not at a docking bay). Starship may not move. OR Deploy on a starship or vehicle on Dagobah. Starship or vehicle may not move. At the start of your next control phase, starship or vehicle 'sinks' to the Used Pile.");
         addIcons(Icon.DAGOBAH);
     }
 

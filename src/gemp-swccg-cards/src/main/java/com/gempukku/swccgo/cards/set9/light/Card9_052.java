@@ -40,7 +40,7 @@ import java.util.List;
 public class Card9_052 extends AbstractUsedInterrupt {
     public Card9_052() {
         super(Side.LIGHT, 6, "Insertion Planning", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.C);
-        setLore("The Rebellion employees every advantage it has over Imperial machines. A corps of well-trained scouts can elude detection in proper terrain.");
+        setLore("The Rebellion employs every advantage it has over Imperial machines. A corps of well-trained scouts can elude detection in proper terrain.");
         setGameText("If your scout is in battle at an exterior planet site, subtract 3 from opponent's total battle destiny. OR Target opponent's character aboard an open vehicle moving to your scout's site. Draw destiny. If destiny +2 > ability, target goes to Used Pile.");
         addIcons(Icon.DEATH_STAR_II);
     }

@@ -51,7 +51,7 @@ public class Card14_082 extends AbstractRepublic {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Filter presenceDroidsAndAATs = Filters.and(Filters.your(self), Filters.or(Filters.and(Icon.PRESENCE, Filters.droid),
-                Filters.AT_AT));
+                Filters.AAT));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DestinyWhenDrawnForBattleDestinyModifier(self, presenceDroidsAndAATs, 1));
