@@ -327,9 +327,7 @@ public class Card_5_013_Tests {
         }
         scn.LSPlayCard(dodge);
         scn.LSChooseCard(kabe);
-		System.err.println("DBG0 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
         scn.PassAllResponses();
-		System.err.println("DBG1 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 
         assertAtLocation(plaza, kabe);
         assertInZone(Zone.LOST_PILE, dodge);
@@ -405,7 +403,6 @@ public class Card_5_013_Tests {
         scn.PassAllResponsesUntil("Choose card");
         scn.PlayerDecided(scn.LS, scn.LSGetCardChoices().getFirst());
         scn.PassAllResponses();
-		System.err.println("DBG6 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
         assertInZone(Zone.LOST_PILE, kabe, construct);
         assertInZone(Zone.USED_PILE, dodge);
     }

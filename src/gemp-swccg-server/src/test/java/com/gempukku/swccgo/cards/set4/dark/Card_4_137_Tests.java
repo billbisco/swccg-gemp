@@ -276,11 +276,9 @@ public class Card_4_137_Tests {
 		while (scn.GetDSReserveDeckCount() > 0) {
 			scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
 		}
-		scn.DSPass();
-		scn.PassResponses("FORFEIT_REDUCED_TO_ZERO");
 		EndBattlePhase(scn);
+		scn.PassResponses("FORFEIT_REDUCED_TO_ZERO");
 		int force = scn.GetDSForcePileCount();
-		System.err.println("DBG2 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 		scn.DSPlayCard(apology);
 		scn.DSChooseCard(trooper);
 		scn.PassAllResponses();

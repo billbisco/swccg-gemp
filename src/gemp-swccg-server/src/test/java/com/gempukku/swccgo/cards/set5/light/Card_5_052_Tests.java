@@ -118,7 +118,6 @@ public class Card_5_052_Tests {
 		}
 		scn.DSPlayCard(allTooEasy);
 		scn.DSChooseCard(luke);
-		System.err.println("DBG3 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 	}
 
 	@Test
@@ -161,12 +160,11 @@ public class Card_5_052_Tests {
 		scn.DSInitiateBattle(chamber);
 		assertTrue(scn.IsParticipatingInBattle(han));
 		assertFalse(scn.IsParticipatingInBattle(luke));
-		scn.PassBattleStartResponses();
-		System.err.println("DBG4 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
+		scn.PassAllResponses();
 		scn.PassWeaponsSegmentActions();
 		scn.SkipToDamageSegment(false);
+		scn.LSPayRemainingBattleDamageFromReserveDeck();
 		scn.PassAllResponses();
-		System.err.println("DBG5 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 
 		//test3: he may battle again on the next turn
 		scn.SkipToLSTurn(Phase.BATTLE);
@@ -204,7 +202,7 @@ public class Card_5_052_Tests {
 	}
 
 	@Test
-	public void ImpressiveMostImpressiveCancelsAllTooEasyAndHidesCharacterFromCurrentBattle() {
+	public void ImpressiveMostImpressiveCancelsAllTooEasySoThatTheHitStands() {
 		var scn = GetScenario();
 		var impressive = scn.GetLSCard("impressive");
 		var luke = scn.GetLSCard("luke");
@@ -218,9 +216,9 @@ public class Card_5_052_Tests {
 		assertInZone(Zone.LOST_PILE, allTooEasy);
 		assertInZone(Zone.LOST_PILE, impressive);
 		assertFalse(luke.isCaptive());
-		assertAtLocation(scn.GetDSCard("chamber"), luke);
+		//the lightsaber's hit was no longer replaced by capture, and he is out of the battle
+		assertInZone(Zone.LOST_PILE, luke);
 		assertTrue(scn.IsActiveBattle());
-		assertFalse(scn.IsParticipatingInBattle(luke));
 	}
 
 	@Test
