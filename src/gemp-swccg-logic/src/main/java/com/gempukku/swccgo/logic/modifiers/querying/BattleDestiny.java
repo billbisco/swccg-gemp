@@ -43,7 +43,7 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
         return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).forAbility() > 0;
     }
 
-    /** The battle destinies this player's own cards add; the player draws them. Less than 0 if they are taken away. */
+    /** The battle destinies this player's own cards add; the player draws them. */
     default int getNumBattleDestinyAddedBy(GameState gameState, String player) {
         return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).added().getOrDefault(player, 0);
     }
@@ -123,7 +123,27 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
                 added.merge(forSide.player(), (int) modifier.getValue(gameState, query(), battleState.getBattleLocation()), Integer::sum);
             }
         }
-        return new BattleDestinyDraws(forAbility, added);
+        return withoutThoseTakenAway(new BattleDestinyDraws(forAbility, added), players);
+    }
+
+    /** "Draws one battle destiny less" takes from the whole side: first the draw for ability, then the added ones. */
+    private BattleDestinyDraws withoutThoseTakenAway(BattleDestinyDraws draws, List<String> players) {
+        if (players.size() == 1)
+            return draws;
+        int forAbility = draws.forAbility(), less = 0;
+        for (int added : draws.added().values())
+            less += Math.max(0, -added);
+        Map<String, Integer> left = new LinkedHashMap<>();
+        if (forAbility > 0 && less > 0) {
+            forAbility--;
+            less--;
+        }
+        for (Map.Entry<String, Integer> added : draws.added().entrySet()) {
+            int taken = Math.min(less, Math.max(0, added.getValue()));
+            left.put(added.getKey(), Math.max(0, added.getValue()) - taken);
+            less -= taken;
+        }
+        return new BattleDestinyDraws(forAbility, left);
     }
 
     private int getNumBattleDestinyDraws(GameState gameState, List<String> players, boolean isGetLimit, boolean isForGui) {

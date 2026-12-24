@@ -42,7 +42,7 @@ public class Card13_013 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         // During a battle where opponent has more characters participating than you
         if (GameConditions.isDuringBattle(game)) {
-            int yourParticipating = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.character, Filters.participatingInBattle));
+            int yourParticipating = Filters.countActive(game, self, Filters.and(Filters.not(Filters.opponents(self)), Filters.character, Filters.participatingInBattle));
             int opponentParticipating = Filters.countActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.participatingInBattle));
             if (opponentParticipating > yourParticipating) {
                 // Even if already fired: ignore per-battle fire limit only for this interrupt's firing

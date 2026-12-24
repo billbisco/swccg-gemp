@@ -318,12 +318,12 @@ public class BattleState implements Snapshotable<BattleState> {
         return onSideOf(playerId, _darkCardsParticipantsWhenResultDetermined, _lightCardsParticipantsWhenResultDetermined);
     }
 
-    /** Who is asked for this player's side, one after the other. Whoever is leaving the game is not, unless nobody else is left. */
+    /** Who draws for this player's side, one after the other: whoever still has a card in the battle and is not leaving the game. */
     public List<String> getAskingOrder(String playerId) {
         if (isAlone(playerId))
             return Collections.singletonList(playerId);
         List<String> players = new ArrayList<String>(_sides.getAskingOrder(playerId));
-        players.removeIf(player -> !_game.getGameState().getSeatsInPlay().isIn(player));
+        players.removeIf(player -> !_game.getGameState().getSeatsInPlay().isIn(player) || getCardsParticipating(player).isEmpty());
         return players.isEmpty() ? _sides.getAskingOrder(playerId) : players;
     }
 

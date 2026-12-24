@@ -67,3 +67,7 @@ t = table("ffa3", [person("Bill"), {}, {}], {removedBy: "Bill"});
 assert.deepStrictEqual(ids(t, 2, true), []);
 assert.strictEqual(T.status(t, name), "Bill removed you from this table. You can join another table or open your own.");
 console.log("table seats passed");
+//test9: the rules of a table, without the number of players that stands above them
+assert.strictEqual(T.rules("Players: 2 against 2 · Players: true out of play · Deck: 40 cards", "2 against 2"), "true out of play · Deck: 40 cards");
+assert.strictEqual(T.rules("Players: 5, every player alone", "5 players, every player alone"), "");
+assert.strictEqual(T.rules("", "2 against 2"), "");
