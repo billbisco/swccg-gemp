@@ -42,13 +42,13 @@ public class Card216_004 extends AbstractSite {
     }
 
     @Override
-    protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
+    protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new ArrayList<>();
-        Filter opponentsSEObjective = Filters.and(Filters.opponents(playerOnLightSideOfLocation), Filters.Objective, Filters.icon(Icon.SPECIAL_EDITION));
-        OnTableCondition onTableCondition = new OnTableCondition(self, opponentsSEObjective);
+        Filter yourSEObjective = Filters.and(Filters.your(playerOnDarkSideOfLocation), Filters.Objective, Filters.icon(Icon.SPECIAL_EDITION));
+        OnTableCondition onTableCondition = new OnTableCondition(self, yourSEObjective);
 
         modifiers.add(new IconModifier(self, self, onTableCondition, Icon.LIGHT_FORCE));
-        modifiers.add(new ForceDrainModifier(self, self, onTableCondition, 2, playerOnLightSideOfLocation));
+        modifiers.add(new ForceDrainModifier(self, self, onTableCondition, 2, game.getOpponent(playerOnDarkSideOfLocation)));
         return modifiers;
     }
 
