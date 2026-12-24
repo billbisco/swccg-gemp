@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
@@ -64,8 +65,8 @@ public class CrossOverCharacterEffect extends AbstractSubActionEffect implements
                     protected void doPlayEffect(SwccgGame game) {
                         if (!isEffectOnCardPrevented(_characterToCrossOver)) {
                             String oldOwner = _characterToCrossOver.getOwner();
-                            String newOwner = game.getOpponent(oldOwner);
-                            String newSide = newOwner.equals(game.getDarkPlayer()) ? "Dark Side" : "Light Side";
+                            String newOwner = gameState.getNewOwner(oldOwner, performingPlayerId);
+                            String newSide = game.getSide(newOwner) == Side.DARK ? "Dark Side" : "Light Side";
 
                             // Opponent may not deploy character with persona for remainder of game
                             Persona oldPersona = modifiersQuerying.getPersonas(gameState, _characterToCrossOver).iterator().next();
@@ -74,7 +75,7 @@ public class CrossOverCharacterEffect extends AbstractSubActionEffect implements
                                     new MayNotDeployModifier(null, Filters.persona(oldPersona), oldOwner));
 
                             gameState.sendMessage(performingPlayerId + " crosses " + GameUtils.getCardLink(_characterToCrossOver) + " over to the " + newSide);
-                            Collection<PhysicalCard> cardsToPlaceInLostPile = gameState.crossOverCharacterOnTable(_characterToCrossOver);
+                            Collection<PhysicalCard> cardsToPlaceInLostPile = gameState.crossOverCharacterOnTable(_characterToCrossOver, newOwner);
                             if (!cardsToPlaceInLostPile.isEmpty()) {
                                 subAction.appendEffect(
                                         new PutCardsInCardPileEffect(subAction, game, cardsToPlaceInLostPile, Zone.LOST_PILE));

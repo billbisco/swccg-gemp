@@ -8,4 +8,10 @@ public interface UserFeedback {
     void sendWarning(String playerId, String warning);
 
     boolean hasPendingDecisions();
+
+    /** The decision this player has to make now, or null. */
+    AwaitingDecision getAwaitingDecision(String playerId);
+
+    /** The player's decision is made: takes it away before its answer is processed. */
+    void participantDecided(String playerId);
 }

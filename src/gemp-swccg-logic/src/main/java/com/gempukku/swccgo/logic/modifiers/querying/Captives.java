@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -51,7 +52,7 @@ public interface Captives extends BaseQuery, MovementCosts {
      * @return true or false
      */
     default int getNumCaptivesAllowedToEscort(GameState gameState, PhysicalCard escort, boolean skipWarriorCheck) {
-        if (!escort.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(escort.getOwner()) != Side.DARK
                 || escort.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return 0;
         }
@@ -95,7 +96,7 @@ public interface Captives extends BaseQuery, MovementCosts {
      */
     default boolean canEscortCaptive(GameState gameState, PhysicalCard escort, PhysicalCard captive, boolean skipWarriorCheck, boolean skipMaxCaptivesCheck, boolean skipStarshipVehicleCapacityCheck) {
         // Need to allow if character is already a captive since Jabba's Prize is a Dark Side card
-        if ((!captive.isCaptive() && !captive.getOwner().equals(gameState.getLightPlayer()))
+        if ((!captive.isCaptive() && gameState.getSide(captive.getOwner()) != Side.LIGHT)
                 || captive.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }

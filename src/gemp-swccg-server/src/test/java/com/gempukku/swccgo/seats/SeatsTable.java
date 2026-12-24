@@ -1,0 +1,193 @@
+package com.gempukku.swccgo.seats;
+
+import com.gempukku.swccgo.ai.HeadlessBotVsBotRunner;
+import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.db.DeckSerialization;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.game.layout.LocationPlacement;
+import com.gempukku.swccgo.game.seats.ForcedAnswers;
+import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
+import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
+import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
+import com.gempukku.swccgo.logic.vo.SwccgDeck;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+
+import static org.junit.Assert.assertTrue;
+
+/**
+ * A real game for more than two players without hall or page. Players are p1, p2, ... in turn order. The players' answers
+ * come from bots, or are the simplest legal ones (pass) while a test sets the table up by hand.
+ */
+class SeatsTable {
+    private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
+    private static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
+
+    final DefaultUserFeedback feedback = new DefaultUserFeedback();
+    final DefaultSwccgGame game;
+    final SeatPlan plan;
+    final Map<String, SwccgAiController> bots = new LinkedHashMap<>();
+    final List<String> trouble = new ArrayList<>();
+    int decisions;
+
+    /** Decks of the 1996 world championship, or the 40-card beginner decks. */
+    static SeatsTable withStockDecks(SeatPlan.Mode mode, String pack, Side... sides) {
+        List<String> decks = new ArrayList<>();
+        for (Side side : sides) {
+            boolean dark = side == Side.DARK;
+            decks.add(pack.equals("wc96")
+                    ? (dark ? HeadlessBotVsBotRunner.WC96_ANH_DARK : HeadlessBotVsBotRunner.WC96_ANH_LIGHT)
+                    : (dark ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT));
+        }
+        return new SeatsTable(mode, decks, pack.equals("wc96") ? "premiere_anh" : "open", sides);
+    }
+
+    SeatsTable(SeatPlan.Mode mode, List<String> deckContents, String format, Side... sides) {
+        List<String> players = new ArrayList<>();
+        Map<String, SwccgDeck> decks = new HashMap<>();
+        Map<String, Integer> clocks = new HashMap<>();
+        for (int i = 1; i <= mode.getSeats(); i++) {
+            String player = "p" + i;
+            players.add(player);
+            decks.put(player, DeckSerialization.buildDeckFromContents(player, deckContents.get(i - 1), LIBRARY));
+            clocks.put(player, 0);
+        }
+        plan = SeatPlan.of(mode, players, Arrays.asList(sides));
+        game = new DefaultSwccgGame(FORMATS.getFormat(format), plan, decks, feedback, LIBRARY, clocks, false);
+        feedback.setGame(game);
+        game.getGameState().setRandomSeed(7);
+    }
+
+    GameState state() {
+        return game.getGameState();
+    }
+
+    void seatBots() {
+        for (String player : plan.getPlayers()) {
+            SwccgAiController bot = HeadlessBotVsBotRunner.createAi(HeadlessBotVsBotRunner.AiSkill.BEGINNER);
+            bot.setGame(game);
+            bots.put(player, bot);
+        }
+    }
+
+    /** Lets the players answer until the condition holds, the game ends or the limit is reached. */
+    boolean playUntil(BooleanSupplier condition, int maxDecisions) {
+        int limit = decisions + maxDecisions;
+        while (!condition.getAsBoolean() && !game.isFinished() && decisions < limit) {
+            List<String> pending = new ArrayList<>(feedback.getUsersPendingDecision());
+            if (pending.isEmpty())
+                throw new IllegalStateException("Nobody has anything to decide in " + state().getCurrentPhase());
+            answer(pending.get(0));
+        }
+        return condition.getAsBoolean();
+    }
+
+    private void answer(String player) {
+        AwaitingDecision decision = feedback.getAwaitingDecision(player);
+        List<String> answers = new ArrayList<>();
+        if (bots.containsKey(player))
+            answers.add(bots.get(player).decide(player, decision, state()));
+        answers.addAll(ForcedAnswers.answers(decision));
+        for (String answer : answers) {
+            feedback.participantDecided(player);
+            try {
+                decision.decisionMade(answer);
+                decisions++;
+                game.carryOutPendingActionsUntilDecisionNeeded();
+                return;
+            } catch (DecisionResultInvalidException e) {
+                feedback.sendAwaitingDecision(player, decision);
+                if (bots.containsKey(player))
+                    trouble.add("Not a legal answer of " + player + " to " + decision.getText() + ": " + answer);
+            }
+        }
+        throw new IllegalStateException("No legal answer for " + player + ": " + decision.getText());
+    }
+
+    /** Answers the decision this player has now. */
+    void answers(String player, String answer) throws DecisionResultInvalidException {
+        AwaitingDecision decision = feedback.getAwaitingDecision(player);
+        feedback.participantDecided(player);
+        decision.decisionMade(answer);
+        game.carryOutPendingActionsUntilDecisionNeeded();
+    }
+
+    /** Plays with the simplest answers until this phase of this player's turn. */
+    void playTo(String player, Phase phase) {
+        assertTrue(playUntil(() -> state().getCurrentPlayerId().equals(player) && state().getCurrentPhase() == phase
+                && feedback.getAwaitingDecision(player) != null && feedback.getAwaitingDecision(player).getText().startsWith("Choose " + phase.getHumanReadable() + " action"), 3000));
+    }
+
+    /** Puts a site with Force icons of both sides from somebody's Reserve Deck on table. */
+    PhysicalCard site() {
+        for (String player : plan.getPlayers()) {
+            for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
+                if (!Filters.exterior_site.accepts(game, card) || card.getBlueprint().getIconCount(Icon.DARK_FORCE) == 0
+                        || card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) == 0
+                        || state().getTopLocations().stream().anyMatch(location -> location.getTitle().equals(card.getTitle())))
+                    continue;
+                List<LocationPlacement> placements = state().getLocationPlacement(game, card, null, null);
+                if (placements == null || placements.isEmpty())
+                    continue;
+                state().removeCardsFromZone(Collections.singleton(card));
+                state().addLocationToTable(game, card, placements.get(0));
+                return card;
+            }
+        }
+        throw new IllegalStateException("No such site in the decks");
+    }
+
+    /** Puts a character of the player's Reserve Deck at the location without paying. */
+    PhysicalCard characterAt(String player, PhysicalCard location) {
+        for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
+            if (card.getBlueprint().getCardCategory() == CardCategory.CHARACTER && game.getModifiersQuerying().getAbility(state(), card) >= 1) {
+                state().removeCardsFromZone(Collections.singleton(card));
+                state().playCardToLocation(card, location, player);
+                return card;
+            }
+        }
+        throw new IllegalStateException(player + " has no character left");
+    }
+
+    void giveForce(String player, int amount) {
+        for (int i = 0; i < amount; i++) {
+            PhysicalCard card = state().getReserveDeck(player).get(0);
+            state().removeCardsFromZone(Collections.singleton(card));
+            state().addCardToTopOfZone(card, Zone.FORCE_PILE, player);
+        }
+    }
+
+    /** What the player can do now, by the text of the action. */
+    List<String> actions(String player) {
+        String[] texts = feedback.getAwaitingDecision(player).getDecisionParameters().get("actionText");
+        return texts == null ? Collections.emptyList() : Arrays.asList(texts);
+    }
+
+    void picks(String player, String action) throws DecisionResultInvalidException {
+        int index = actions(player).indexOf(action);
+        assertTrue(action + " is not one of " + actions(player), index >= 0);
+        answers(player, String.valueOf(index));
+    }
+
+    List<String> messages() {
+        return state().getLastMessages();
+    }
+}

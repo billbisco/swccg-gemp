@@ -154,7 +154,7 @@ public interface Duels extends BaseQuery {
         }
 
         // Check if this is an attempt to cross over to dark side
-        if (duelState.isCrossOverToDarkSideAttempt() && playerId.equals(gameState.getDarkPlayer())) {
+        if (duelState.isCrossOverToDarkSideAttempt() && gameState.getSide(playerId) == Side.DARK) {
             result = getCrossoverAttemptTotal(gameState, duelState.getCharacter(gameState.getLightPlayer()), result);
         }
 
