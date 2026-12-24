@@ -36,7 +36,8 @@ import static org.junit.Assert.assertTrue;
  * (docs/multiplayer-bots.md). Does nothing without hunt.pass. Settings: hunt.pass (a number: the same pass deals the
  * same games), hunt.person (true: one seat is a {@link ScriptedPerson}), hunt.fights (true: the bots seek battles with
  * several players), hunt.modes (such as ffa3,2v2: every deck once in each, instead of the usual mix), hunt.decks (a pattern for
- * deck names or card numbers), hunt.maxMillis (for each game), hunt.podraces (true: Podraces in every deck), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
+ * deck names or card numbers), hunt.maxMillis (for each game), hunt.podraces (true: Podraces in every deck),
+ * hunt.special (true: Jawas, Brainiac, Beggar, U-3PO, Bluffs and insert cards in every deck), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
  */
 public class SeatsFaultHuntTests {
     private record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
@@ -58,6 +59,12 @@ public class SeatsFaultHuntTests {
         if (Boolean.getBoolean("hunt.podraces"))
             for (SwccgDeck deck : decks)
                 for (String card : deck.getSide(library) == Side.DARK ? new String[]{"11_94", "11_94", "11_79", "11_79", "11_97", "11_95"} : new String[]{"11_44", "11_44", "11_24", "11_24", "11_47", "11_47"})
+                    deck.addCard(card);
+        // The cards Bill ruled on (docs/multiplayer-special-cards.md), with sites on Tatooine for the Jawas
+        if (Boolean.getBoolean("hunt.special"))
+            for (SwccgDeck deck : decks)
+                for (String card : (deck.getSide(library) == Side.DARK ? "1_290 1_290 1_291 2_150 2_150 1_182 1_182 12_108 12_108 6_135 1_219 1_219 2_107 2_107 4_114 4_114 1_208 1_208"
+                        : "1_128 1_128 1_132 1_12 1_12 12_9 12_9 6_22 1_51 1_51 2_2 2_2 2_2 1_44 1_44 4_27 4_27 1_42 1_42").split(" "))
                     deck.addCard(card);
         System.out.println("[hunt] " + decks.size() + " decks");
         List<Deal> deals = deals(decks, pass, library);

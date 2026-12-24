@@ -112,4 +112,39 @@ public class SeatsBluffsTests {
             }
         }
     }
+
+    @Test
+    public void BluffsConvertedByAnOpponent() {
+        //test4: p3 converts Bluffs with their own: p1's bluff cards go to p1's Used Pile, and now p3 bluffs there
+        table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", java.util.Map.of("p1", "2_150", "p3", "2_150"), D, L, D);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard first = Filters.findFirstFromTopLocationsOnTable(table.game, Filters.Bluffs);
+        bluffs = first != null ? first : table.location("p1", "2_150");
+        String owner = bluffs.getOwner(), other = owner.equals("p1") ? "p3" : "p1";
+        bluff(owner);
+        bluff(owner);
+        int used = table.state().getUsedPile(owner).size();
+        bluffs = table.location(other, "2_150");
+        assertEquals(0, table.state().getStackedCards(bluffs).size());
+        assertEquals(used + 2, table.state().getUsedPile(owner).size());
+        for (PhysicalCard card : table.state().getUsedPile(owner))
+            assertFalse(card.isBluffCard());
+        bluff(other);
+        assertEquals(1, drain(other), 0);
+        assertEquals(0, drain(owner), 0);
+    }
+
+    @Test
+    public void ATeammateWhoIsOutTakesTheirBluffCardsAlong() {
+        //test5: p3 is out: their bluff card at p1's Bluffs is lost, p1's stays
+        setUp(SeatPlan.Mode.TWO_ON_TWO, D, L, L, D);
+        bluff("p1");
+        bluff("p3");
+        table.game.playerLost("p3", com.gempukku.swccgo.common.GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getPlayerOrder().getAllPlayers().contains("p3"), 60));
+        assertEquals(1, table.state().getStackedCards(bluffs).size());
+        assertEquals("p1", table.state().getStackedCards(bluffs).get(0).getOwner());
+    }
 }

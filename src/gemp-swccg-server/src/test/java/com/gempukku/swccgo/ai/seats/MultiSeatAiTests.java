@@ -340,4 +340,12 @@ public class MultiSeatAiTests {
         _lifeForce.put("Cal", 9);
         assertEquals("1", bot().decide("me", who("You won the Podrace. Choose which player loses it", "Ann", "Cal"), _state));
     }
+
+    @Test
+    public void takesTheForceForAJawaFromAnOpponent() {
+        //test15: "Choose whose Force is used too": an opponent, a partner only when nobody else can pay
+        _teammates = Collections.singletonList("Ann");
+        assertEquals("1", bot().decide("me", who("Choose whose Force is used too", "Ann", "Ben"), _state));
+        assertEquals("0", bot().decide("me", who("Choose whose Force is used too", "Ann"), _state));
+    }
 }
