@@ -41,7 +41,6 @@ public class Card9_033 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (TriggerConditions.isAboutToLoseForce(game, effectResult, playerId)
@@ -50,7 +49,7 @@ public class Card9_033 extends AbstractNormalEffect {
                 && !TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.battleground)
                 && GameConditions.canReduceForceLoss(game)
                 && GameConditions.isOncePerForceLoss(game, self, gameTextSourceCardId)
-                && !GameConditions.occupies(game, opponent, 3, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 3, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Reduce Force loss by 2");

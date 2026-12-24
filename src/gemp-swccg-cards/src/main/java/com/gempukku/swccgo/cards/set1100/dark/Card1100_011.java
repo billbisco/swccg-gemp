@@ -38,13 +38,12 @@ public class Card1100_011 extends AbstractDefensiveShield {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.Asteroid_Sanctuary)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -65,7 +64,7 @@ public class Card1100_011 extends AbstractDefensiveShield {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canTargetToCancel(game, self, Filters.Asteroid_Sanctuary)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
@@ -76,7 +75,7 @@ public class Card1100_011 extends AbstractDefensiveShield {
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.non_battleground_location)
                 && GameConditions.canCancelForceDrain(game, self)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force drain");
@@ -88,7 +87,7 @@ public class Card1100_011 extends AbstractDefensiveShield {
         // Check condition(s)
         if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
                 && GameConditions.occupies(game, playerId, Filters.battleground)
-                && !GameConditions.occupies(game, opponent, 2, Filters.battleground)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.occupies(game, each, 2, Filters.battleground))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel Force retrieval");

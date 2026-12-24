@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set204.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -22,7 +23,6 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.effects.choose.StackOneCardFromLostPileEffect;
 import com.gempukku.swccgo.logic.modifiers.GenerateNoForceModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -51,7 +51,7 @@ public class Card204_015 extends AbstractNormalEffect {
         String opponent = game.getOpponent(playerId);
 
         Condition yourPodracerOnTable = new OnTableCondition(self, Filters.and(Filters.your(playerId), Filters.Podracer));
-        Condition opponentsPodracerNotOnTable = new NotCondition(new OnTableCondition(self, Filters.and(Filters.your(opponent), Filters.Podracer)));
+        Condition opponentsPodracerNotOnTable = new NoOpponentCondition(game, playerId, each -> new OnTableCondition(self, Filters.and(Filters.your(each), Filters.Podracer)));
 
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new GenerateNoForceModifier(self, Filters.Podrace_Arena, new AndCondition(yourPodracerOnTable, opponentsPodracerNotOnTable), opponent));

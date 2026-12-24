@@ -178,12 +178,11 @@ public class Card1115_012 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)
                 && GameConditions.occupies(game, playerId, 3, Filters.titleContains("Rebel Cell"))
-                && !GameConditions.controls(game, opponent, Filters.titleContains("Rebel Cell"))) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.titleContains("Rebel Cell")))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);

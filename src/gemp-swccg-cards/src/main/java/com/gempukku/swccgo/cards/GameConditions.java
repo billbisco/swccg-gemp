@@ -64,6 +64,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 
 // This class contain methods to be used by cards
@@ -985,6 +986,17 @@ public class GameConditions {
     public static boolean isNumTimesDuringYourPhase(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
         return isDuringYourPhase(game, playerId, phase)
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < count;
+    }
+
+    /**
+     * Determines if something is not true for any opponent of the player ("if opponent does not...", "unless opponent...").
+     * @param game the game
+     * @param playerId the player
+     * @param isTrueFor checks one opponent
+     * @return true if it is true for no opponent, otherwise false
+     */
+    public static boolean isTrueForNoOpponent(SwccgGame game, String playerId, Predicate<String> isTrueFor) {
+        return game.getGameState().getOpponents(playerId).stream().noneMatch(isTrueFor);
     }
 
     /**

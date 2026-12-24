@@ -1,9 +1,9 @@
 package com.gempukku.swccgo.cards.set2220.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.OnTableEvaluator;
 import com.gempukku.swccgo.common.*;
@@ -56,7 +56,7 @@ public class Card2220_072_BACK extends AbstractObjective {
                         new OnTableEvaluator(self, Filters.and(Filters.Imperial, Filters.at(Filters.Hoth_system))),
                         owner, true),
                 new ForceDrainBonusesMayNotBeCanceledModifier(self,
-                        new UnlessCondition(new ControlsCondition(game.getOpponent(owner), Filters.Hoth_location)),
+                        new NoOpponentCondition(game, owner, each -> new ControlsCondition(each, Filters.Hoth_location)),
                         Filters.your(owner)));
     }
 
