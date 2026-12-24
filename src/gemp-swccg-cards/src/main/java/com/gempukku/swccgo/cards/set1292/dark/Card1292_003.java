@@ -38,12 +38,14 @@ public class Card1292_003 extends AbstractLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
-        Filter opponentsCharacterOfAbilityMoreThan2 = Filters.and(Filters.owner(opponent), Filters.character, Filters.abilityMoreThan(2));
+        Filter vader = InterruptPersonaReferences.vader(game, self);
+        Filter opponentsCharacterOfAbilityMoreThan2 = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityMoreThan(2));
 
         // Check condition(s)
-        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.owner(playerId), InterruptPersonaReferences.vader(game, self)))
-                && GameConditions.isDuringBattleWithParticipant(game, opponentsCharacterOfAbilityMoreThan2)
+        if (GameConditions.isDuringBattleWithParticipant(game, vader)
+                // Vader may be anybody's: when he is the opponent's himself, it takes another character of theirs
+                && GameConditions.isDuringBattleWithParticipant(game, GameConditions.isDuringBattleWithParticipant(game, Filters.and(vader, Filters.not(Filters.opponents(self))))
+                        ? opponentsCharacterOfAbilityMoreThan2 : Filters.and(opponentsCharacterOfAbilityMoreThan2, Filters.not(vader)))
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -56,7 +58,7 @@ public class Card1292_003 extends AbstractLostInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new AddBattleDestinyEffect(action, 1));
-                            if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.owner(opponent), Filters.or(Filters.Anakin, Filters.Luke)))) {
+                            if (GameConditions.isDuringBattleWithParticipant(game, Filters.or(Filters.Anakin, Filters.Luke))) {
                                 action.appendEffect(
                                         new AddUntilEndOfBattleModifierEffect(action,
                                                 new DestinyWhenDrawnForDestinyModifier(self, Filters.owner(playerId), 1),

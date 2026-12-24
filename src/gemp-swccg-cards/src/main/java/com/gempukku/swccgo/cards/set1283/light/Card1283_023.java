@@ -46,7 +46,7 @@ public class Card1283_023 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 2)) {
             Filter characterFilter = Filters.and(Filters.your(self), Filters.character, Filters.canMoveAsReactAsActionFromOtherCard(self, true, 0, false));
             if (GameConditions.canTarget(game, self, characterFilter)) {
@@ -126,7 +126,7 @@ public class Card1283_023 extends AbstractLostInterrupt {
         if (!GameConditions.isDuringBattle(game)) {
             return false;
         }
-        Filter lukeOrJedi = Filters.and(Filters.your(self), Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
+        Filter lukeOrJedi = Filters.and(Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
         for (PhysicalCard card : Filters.filterActive(game, self, lukeOrJedi)) {
             if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.alien, Filters.participatingInBattle, Filters.not(card)))) {
                 return true;

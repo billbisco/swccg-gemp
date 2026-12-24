@@ -44,7 +44,7 @@ public class SeatsRulesTests {
 
     @Test
     public void TheBattleIsBetweenTheTwoPlayersPicked() throws Exception {
-        //test1: three players at a site; the initiator picks the third one, and the second takes no part
+        //test1: three players at a site; the initiator picks the third one, and the second stays out
         SeatsTable table = threePlayers();
         table.playTo("p1", Phase.CONTROL);
         PhysicalCard site = table.site();
@@ -53,7 +53,7 @@ public class SeatsRulesTests {
         table.playTo("p1", Phase.BATTLE);
         assertEquals(1, Collections.frequency(table.actions("p1"), "Initiate battle"));
         table.picks("p1", "Initiate battle");
-        assertEquals(Arrays.asList("p2", "p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        assertEquals(Arrays.asList("p2", "p3", "p2 and p3", "Cancel"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
         assertEquals(new HashSet<>(Arrays.asList(first, third)), new HashSet<>(table.state().getBattleState().getAllCardsParticipating()));
@@ -65,7 +65,7 @@ public class SeatsRulesTests {
     }
 
     @Test
-    public void OnlyThePickedOpponentLosesForceToADrainAndTheLocationIsDoneForTheRound() throws Exception {
+    public void OnlyThePickedOpponentLosesForceToADrain() throws Exception {
         //test2
         SeatsTable table = threePlayers();
         table.playTo("p1", Phase.ACTIVATE);
@@ -78,9 +78,12 @@ public class SeatsRulesTests {
         assertTrue(table.playUntil(() -> !table.state().isDuringForceDrain(), 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));
         assertEquals(third - site.getBlueprint().getIconCount(com.gempukku.swccgo.common.Icon.LIGHT_FORCE), table.state().getPlayerLifeForce("p3"));
-        assertTrue(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
+        //the page's log says who was drained
+        assertTrue(table.messages().toString(), table.messages().stream().anyMatch(m -> m.startsWith("p1 initiates Force drain") && m.endsWith(" against p3")));
+        assertTrue(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p3"));
+        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p2"));
         assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 2, 1000));
-        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
+        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p3"));
     }
 
     @Test
@@ -329,7 +332,8 @@ public class SeatsRulesTests {
         assertEquals(partner, table.state().getPlayerLifeForce("p3"));
         table.playTo("p3", Phase.CONTROL);
         assertEquals(1, table.state().getSeatsInPlay().getRound());
-        assertFalse(GameConditions.canInitiateForceDrainAtLocation(table.game, "p3", site));
+        // p2 was drained there this round, so p3 may only drain p4 (SeatsForceDrainTests)
+        assertTrue(GameConditions.canInitiateForceDrainAtLocation(table.game, "p3", site));
     }
 
     @Test
@@ -396,5 +400,25 @@ public class SeatsRulesTests {
             assertTrue(table.state().getLostPile(card.getOwner()).contains(card));
         }
         assertEquals(Zone.SIDE_OF_TABLE, elsewhere.getZone());
+    }
+
+    @Test
+    public void CardsOfAPlayerWhoIsOutThatComeBackAreLost() {
+        //test: a card that would go to the Used Pile or hand of somebody who left (race destinies after the race) goes to their Lost Pile; others' cards go on as always
+        SeatsTable table = twoAgainstTwo();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard late = table.state().getReserveDeck("p1").get(0), other = table.state().getReserveDeck("p2").get(0);
+        table.game.playerLost("p1", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getPlayerOrder().getAllPlayers().contains("p1"), 50));
+        for (Zone zone : Arrays.asList(Zone.USED_PILE, Zone.HAND, Zone.RESERVE_DECK)) {
+            table.state().removeCardFromZone(late);
+            table.state().addCardToTopOfZone(late, zone, "p1");
+            assertTrue(zone + ": " + late.getZone(), table.state().getLostPile("p1").contains(late));
+            assertEquals(0, table.state().getPlayerLifeForce("p1") + table.state().getHand("p1").size());
+        }
+        table.state().removeCardFromZone(other);
+        table.state().addCardToTopOfZone(other, Zone.USED_PILE, "p2");
+        assertTrue(table.state().getUsedPile("p2").contains(other));
     }
 }

@@ -1,9 +1,13 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.BattleStart;
+import com.gempukku.swccgo.game.seats.SidePayments;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -21,12 +25,18 @@ import com.gempukku.swccgo.logic.timing.results.AboutToLoseOrForfeitDuringDamage
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * An action that carries out the damage segment of a battle.
  */
 public class BattleDamageSegmentAction extends SystemQueueAction {
+    // Only in a game with more than two players
+    private SidePayments _payments;
+    private final Set<String> _cannotPay = new HashSet<String>();
 
     /**
      * Creates an action that carries out the damage segment of a battle.
@@ -51,12 +61,20 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                             cardInBattle.setImmunityToAttritionOfExactly(modifiersQuerying.getImmunityToAttritionOfExactly(gameState, cardInBattle));
                         }
 
+                        battleState.setAsked(null, Collections.<String>emptySet(), Collections.<String>emptySet());
                         // Set the damage segment as reached
                         battleState.reachedDamageSegment();
                         game.getModifiersEnvironment().removeReachedDamageSegmentOfBattle();
                     }
                 }
         );
+        BattleSides sides = game.getGameState().getBattleState().getSides();
+        if (sides != null) {
+            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(),
+                    game.getGameState().getSeatsInPlay().getPaymentOrder());
+            appendEffect(new AskNextPayerEffect(this));
+            return;
+        }
         appendEffect(
                 new CheckIfDamageSegmentFinishedEffect(this, game.getGameState().getBattleState().getPlayerInitiatedBattle(), false));
     }
@@ -118,6 +136,45 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         }
     }
 
+    /** Asks the player whose go it is in a game with more than two players ({@link SidePayments}). */
+    private class AskNextPayerEffect extends AbstractSuccessfulEffect {
+        private AskNextPayerEffect(Action action) {
+            super(action);
+        }
+
+        @Override
+        protected void doPlayEffect(SwccgGame game) {
+            String playerId = _payments.next(player -> owes(game, player));
+            if (playerId != null)
+                appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, playerId, false));
+        }
+    }
+
+    /** What the player can do about the attrition and battle damage that are left for their side. */
+    private SidePayments.Owes owes(SwccgGame game, String playerId) {
+        BattleState battleState = game.getGameState().getBattleState();
+        if (game.getGameState().isOut(playerId) || _cannotPay.contains(playerId))
+            return SidePayments.Owes.NOTHING;
+        if (canForfeit(game, playerId, Filters.mustBeForfeited))
+            return SidePayments.Owes.MUST;
+        boolean mayForfeit = canForfeit(game, playerId, Filters.any);
+        if (battleState.getBattleDamageRemaining(game, playerId) > 0 && (mayForfeit || hasForceToLose(game.getGameState(), playerId)))
+            return SidePayments.Owes.MUST;
+        if (battleState.getAttritionRemaining(game, playerId) > 0 && mayForfeit)
+            return battleState.isAttritionIgnorable(game, playerId) ? SidePayments.Owes.MAY : SidePayments.Owes.MUST;
+        return SidePayments.Owes.NOTHING;
+    }
+
+    private static boolean canForfeit(SwccgGame game, String playerId, Filter filter) {
+        return Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.participatingInBattle, Filters.mayBeForfeited, filter));
+    }
+
+    private static boolean hasForceToLose(GameState gameState, String playerId) {
+        return !gameState.getHand(playerId).isEmpty() || !gameState.getSabaccHand(playerId).isEmpty()
+                || gameState.getTopOfReserveDeck(playerId) != null || gameState.getTopOfForcePile(playerId) != null
+                || gameState.getTopOfUsedPile(playerId) != null || gameState.getTopOfUnresolvedDestinyDraws(playerId) != null;
+    }
+
     /**
      * A private effect that causes the specified player to choose a Force to lose or a card from battle to forfeit and
      * schedules the next effect.
@@ -141,6 +198,40 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
             _playerId = playerId;
             _prevPlayerFinished = isPrevPlayerFinished;
             _that = this;
+        }
+
+        /**
+         * Goes on after a card was forfeited or Force was lost, by this choice or by another card.
+         * @param amount what it was worth: the forfeit value or the Force; 0 if another card did it
+         */
+        private void paid(SwccgGame game, SubAction subAction, float amount) {
+            if (_payments != null) {
+                _payments.paid(amount);
+                subAction.appendEffect(new AskNextPayerEffect(_action));
+                return;
+            }
+            subAction.appendEffect(
+                    new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+        }
+
+        /** Goes on after the player chose nothing or had nothing to choose. */
+        private void paidNothing(SwccgGame game, SubAction subAction, boolean hadAChoice) {
+            if (_payments != null) {
+                if (hadAChoice)
+                    _payments.passed();
+                else if (owes(game, _playerId) != SidePayments.Owes.NOTHING)
+                    _cannotPay.add(_playerId);
+                subAction.appendEffect(new AskNextPayerEffect(_action));
+            }
+            else if (!_prevPlayerFinished) {
+                subAction.appendEffect(
+                        new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
+            }
+        }
+
+        /** The teammates to whom the player may leave it; nobody in a game for two. */
+        private List<String> getPassTo(SwccgGame game) {
+            return _payments == null ? Collections.<String>emptyList() : _payments.getPassTo(player -> owes(game, player));
         }
 
         @Override
@@ -206,8 +297,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                         protected void doPlayEffect(final SwccgGame game) {
                             battleState.setCurrentLoseOrForfeitEffect(null);
                             if (_alreadyFulfilled) {
-                                subAction.appendEffect(
-                                        new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                paid(game, subAction, 0);
                                 return;
                             }
 
@@ -324,15 +414,15 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
 
                             // If no cards to lose or forfeit, check other player next.
                             if (selectableCards.isEmpty()) {
-                                if (!_prevPlayerFinished) {
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
-                                }
+                                paidNothing(game, subAction, false);
                                 return;
                             }
 
                             // Choose card to lose or forfeit
-                            chooseCardDecision(game, subAction, selectableCards, isOptionalSelection);
+                            List<String> passTo = getPassTo(game);
+                            if (!passTo.isEmpty())
+                                _text += ", or pass to " + BattleStart.names(passTo);
+                            chooseCardDecision(game, subAction, selectableCards, isOptionalSelection || !passTo.isEmpty());
                         }
                     }
             );
@@ -352,21 +442,27 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
             SubAction forfeitCardSubAction = new SubAction(subAction);
             forfeitCardSubAction.appendEffect(new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
             subAction.stackSubAction(forfeitCardSubAction);
-            subAction.appendEffect(
-                    new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+            paid(game, subAction, game.getModifiersQuerying().getForfeit(game.getGameState(), card));
         }
 
         private void chooseCardDecision(final SwccgGame game, final SubAction subAction, final List<PhysicalCard> selectableCards, final boolean isOptionalSelection) {
             game.getUserFeedback().sendAwaitingDecision(_playerId,
                     new CardsSelectionDecision(_text, selectableCards, isOptionalSelection ? 0 : 1, 1) {
+                        {
+                            BattleSides sides = game.getGameState().getBattleState().getSides();
+                            if (sides != null)
+                                game.getGameState().getBattleState().setAsked(_playerId, Collections.<String>emptySet(), _payments.getPassed());
+                            if (sides != null && !sides.alliesOf(_playerId).isEmpty()) {
+                                setParam("choose", "pay");
+                                setParam("passTo", String.join(",", getPassTo(game)));
+                            }
+                        }
+
                         @Override
                         public void decisionMade(String result) throws DecisionResultInvalidException {
                             List<PhysicalCard> cards = getSelectedCardsByResponse(result);
                             if (cards.isEmpty()) {
-                                if (!_prevPlayerFinished) {
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
-                                }
+                                paidNothing(game, subAction, true);
                                 return;
                             }
                             final PhysicalCard card = game.getGameState().getForceLostForChosenCard(cards.get(0));
@@ -388,8 +484,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                                     subAction.stackSubAction(loseForceSubAction);
                                                     
                                                     // Check other player next
-                                                    subAction.appendEffect(
-                                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                                    paid(game, subAction, 1);
                                                 }
                                                 @Override
                                                 protected void no() {
@@ -405,8 +500,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                     subAction.stackSubAction(loseForceSubAction);
 
                                     // Check other player next
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                    paid(game, subAction, 1);
                                 }
                             }
                             else {

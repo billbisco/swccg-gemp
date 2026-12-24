@@ -68,6 +68,14 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     }
 
 
+    /**
+     * Whom the table waits for, and for how many seconds already; empty when nobody. Not part of the game: a saved
+     * game or a recording has none of it. Never says what is asked.
+     */
+    public void waitsFor(Map<String, Integer> secondsAsked) {
+        appendEvent(new GameEvent(WF).allParticipantIds(new ArrayList<>(secondsAsked.keySet())).seconds(new ArrayList<>(secondsAsked.values())));
+    }
+
     private boolean alwaysShowCardFront(PhysicalCard card, GameState gameState) {
         return GameUtils.canExamineFaceDownStackedCard(gameState, _self, card);
     }

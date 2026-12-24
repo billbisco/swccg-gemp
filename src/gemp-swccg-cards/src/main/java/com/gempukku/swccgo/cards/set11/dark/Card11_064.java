@@ -140,9 +140,10 @@ public class Card11_064 extends AbstractDroid {
                             gm.getGameState().sendMessage("Enforcing limit of 1 Sith Probe Droid at "+GameUtils.getCardLink(selectedCard));
 
                             String playerOne = self.getOwner();
-                            String playerTwo = gm.getOpponent(playerOne);
-
-                            Filter sithProbeDroidHere = Filters.and(Filters.Sith_Probe_Droid,Filters.at(selectedCard));
+                            final Filter sithProbeDroidHere = Filters.and(Filters.Sith_Probe_Droid,Filters.at(selectedCard));
+                            String playerTwo = gm.getGameState().getOtherPlayers(playerOne).stream()
+                                    .filter(other -> !Filters.filterActive(gm, null, SpotOverride.INCLUDE_ALL, Filters.and(sithProbeDroidHere, Filters.owner(other))).isEmpty())
+                                    .findFirst().orElse(gm.getOpponent(playerOne));
 
                             //check if both players have Sith Probe Droids at the selected location
                             Collection<PhysicalCard> playerOneDroids = Filters.filterActive(gm, null, SpotOverride.INCLUDE_ALL, Filters.and(sithProbeDroidHere,Filters.owner(playerOne)));

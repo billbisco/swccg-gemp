@@ -1,8 +1,11 @@
 package com.gempukku.swccgo.logic.timing.processes.turn.general;
 
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
@@ -12,6 +15,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.processes.GameProcess;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,7 +49,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
 
         // Ask the player to choose an action or pass
         game.getUserFeedback().sendAwaitingDecision(playerId,
-                new CardActionSelectionDecision(1, "Choose " + game.getGameState().getCurrentPhase().getHumanReadable() + " action or Pass", playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), true, false, false, true) {
+                new CardActionSelectionDecision(1, "Choose " + game.getGameState().getCurrentPhase().getHumanReadable() + " action or Pass" + whyNoForceDrain(game, playerId), playableActions, playerId.equals(game.getGameState().getCurrentPlayerId()), true, false, false, true) {
                     @Override
                     public void decisionMade(String result) throws DecisionResultInvalidException {
                         // Check if revert to previous game state was chosen
@@ -102,6 +106,20 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
                     }
                 }
         );
+    }
+
+    /** Names the locations where the player could drain, if a partner had not drained every opponent there this round. */
+    private static String whyNoForceDrain(SwccgGame game, String playerId) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (seats == null || game.getGameState().getCurrentPhase() != Phase.CONTROL || !playerId.equals(game.getGameState().getCurrentPlayerId()))
+            return "";
+        List<String> locations = new ArrayList<>();
+        for (PhysicalCard location : game.getGameState().getTopLocations()) {
+            if (!seats.canBeForceDrained(location, playerId) && !game.getModifiersQuerying().isForceDrainAttemptedThisTurn(location)
+                    && Filters.controlsForForceDrain(playerId).accepts(game, location))
+                locations.add(GameUtils.getCardLink(location));
+        }
+        return locations.isEmpty() ? "" : " (your team already drained every opponent this round at " + String.join(", ", locations) + ")";
     }
 
     /**

@@ -15,6 +15,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.AttackState;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.DuelState;
@@ -3126,6 +3127,34 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if an opponent just initiated a battle that the player may 'react' to. With more than two players that is
+     * a battle the player is in, or one a partner has to defend; somebody else's battle is not.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player who would 'react'
+     * @return true or false
+     */
+    public static boolean mayReactToBattle(SwccgGame game, EffectResult effectResult, String playerId) {
+        BattleState battleState = game.getGameState().getBattleState();
+        BattleSides sides = battleState == null ? null : battleState.getSides();
+        if (sides == null)
+            return battleInitiated(game, effectResult, game.getOpponent(playerId));
+        return battleInitiated(game, effectResult)
+                && (sides.getDefenders().contains(playerId) || isPartnerOfDefender(game, sides, playerId));
+    }
+
+    /** The same for a battle at a location accepted by the filter. */
+    public static boolean mayReactToBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
+        return mayReactToBattle(game, effectResult, playerId) && battleInitiatedAt(game, effectResult, locationFilter);
+    }
+
+    /** Whether the player is not in the battle, but in a team with somebody who has to defend. */
+    public static boolean isPartnerOfDefender(SwccgGame game, BattleSides sides, String playerId) {
+        return !sides.isIn(playerId)
+                && sides.getDefenders().stream().anyMatch(defender -> game.getGameState().arePartners(playerId, defender));
+    }
+
+    /**
      * Determines if a battle was just initiated by the specified player.
      * @param game the game
      * @param effectResult the effect result
@@ -3311,7 +3340,7 @@ public class TriggerConditions {
     public static boolean wonBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId);
+            return wonResult.isWinner(playerId);
         }
         return false;
     }
@@ -3330,7 +3359,7 @@ public class TriggerConditions {
             BattleState battleState = gameState.getBattleState();
             String winningPlayer = battleResult.getWinner();
             if (winningPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3341,7 +3370,7 @@ public class TriggerConditions {
     public static boolean wonBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable filters) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId)
+            return wonResult.isWinner(playerId)
                     && Filters.and(filters).accepts(game.getGameState(), game.getModifiersQuerying(), wonResult.getLocation());
         }
         return false;
@@ -3363,8 +3392,8 @@ public class TriggerConditions {
             String winningPlayer = battleResult.getWinner();
             String losingPlayer = battleResult.getLoser();
             if (winningPlayer != null && losingPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()
-                        && !Filters.filterCount(battleState.getCardsParticipating(losingPlayer), game, 1, loserFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()
+                        && !Filters.filterCount(battleState.getCardsParticipatingOnSide(losingPlayer), game, 1, loserFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3470,7 +3499,7 @@ public class TriggerConditions {
     public static boolean lostBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId);
+            return lostResult.isLoser(playerId);
         }
         return false;
     }
@@ -3486,7 +3515,7 @@ public class TriggerConditions {
     public static boolean lostBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId)
+            return lostResult.isLoser(playerId)
                     && Filters.and(locationFilter).accepts(game, lostResult.getLocation());
         }
         return false;

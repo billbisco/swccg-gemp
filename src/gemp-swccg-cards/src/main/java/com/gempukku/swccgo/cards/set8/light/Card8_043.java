@@ -81,6 +81,7 @@ public class Card8_043 extends AbstractEpicEventDeployable {
             final DeactivateTheShieldGeneratorState epicEventState = new DeactivateTheShieldGeneratorState(self);
 
             final TopLevelEpicEventGameTextAction action = new TopLevelEpicEventGameTextAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Attempt to 'blow away' Bunker");
             action.setEpicEventState(epicEventState);
             // Update usage limit(s)

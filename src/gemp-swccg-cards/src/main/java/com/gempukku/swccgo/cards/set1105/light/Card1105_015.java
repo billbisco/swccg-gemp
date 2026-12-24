@@ -54,7 +54,7 @@ public class Card1105_015 extends AbstractNormalEffect {
             actions.add(action);
         }
 
-        int x = Filters.filterCount(game.getGameState().getOutOfPlayPile(playerId), game, Integer.MAX_VALUE, Filters.Jedi).size();
+        int x = Filters.filterCount(game.getGameState().getAllOutOfPlayCards(), game, Integer.MAX_VALUE, Filters.and(Filters.your(playerId), Filters.Jedi)).size();
         GameTextActionId addId = GameTextActionId.LEGACY__OBI_WANS_APPARITION_V__ADD_DESTINY;
         if (x > 0
                 && (TriggerConditions.isBattleDestinyJustDrawn(game, effectResult) || TriggerConditions.isWeaponDestinyJustDrawn(game, effectResult))

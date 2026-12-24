@@ -56,6 +56,7 @@ public class Card223_022 extends AbstractUsedInterrupt {
 
         if (GameConditions.canSpot(game, self, filter)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Cancel opponent's site game text.");
             action.setActionMsg("Cancel opponent's Mos Eisley or Upper Plaza Corridor game text for remainder of turn.");
             // Choose target(s)

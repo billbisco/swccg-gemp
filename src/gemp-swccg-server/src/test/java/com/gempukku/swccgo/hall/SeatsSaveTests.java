@@ -143,6 +143,50 @@ public class SeatsSaveTests extends SeatsHallGame {
     }
 
     @Test
+    public void ThreeTeamsAndTheirForceDrainOption() throws Exception {
+        //test1: 2 against 2 against 2, stopped twice: the teams and the option on Force drains come back both ways
+        _options = Map.of("teamForceDrains", "noLimit", "battlePayments", "fixed", "partnersJoinAttack", "true", "trueOutOfPlay", "everyone");
+        start("2v2v2", "Bill:dark", "BEGINNER:light", "Leia:dark", "ADVANCED:dark", "BEGINNER:light", "BEGINNER:dark");
+        for (boolean snapshots : new boolean[]{true, false}) {
+            int next = turns() + 3;
+            assertTrue(playUntil(() -> turns() >= next));
+            _database.snapshots = snapshots;
+            stopServer();
+            newServer();
+            everyoneIsBack();
+            var seats = _game.getGameState().getSeatsInPlay();
+            assertEquals(List.of("Bill", seats.getPlan().getPlayers().get(3)), seats.getTeam(0));
+            var location = _game.getGameState().getTopLocations().get(0);
+            assertEquals(com.gempukku.swccgo.game.seats.SidePayments.Order.FIXED, seats.getPaymentOrder());
+            assertTrue(seats.isPartnersMayJoinAttack());
+            assertTrue(seats.isTrueOutOfPlay());
+            assertTrue("no limit", !drainedAfterADrain(location));
+        }
+        playToTheEnd("2v2v2 after two restarts");
+        //test2: without the option there is a limit after a load as well
+        _people.clear();
+        _options = Map.of();
+        openTheHall();
+        saveGames();
+        start("3v3", "Bill:dark", "BEGINNER:light", "BEGINNER:dark", "BEGINNER:light", "BEGINNER:dark", "BEGINNER:light");
+        assertTrue(playUntil(() -> turns() >= 4));
+        stopServer();
+        newServer();
+        everyoneIsBack();
+        assertEquals(com.gempukku.swccgo.game.seats.SidePayments.Order.MOST_PAID_FIRST, _game.getGameState().getSeatsInPlay().getPaymentOrder());
+        assertTrue(drainedAfterADrain(_game.getGameState().getTopLocations().get(0)));
+        playToTheEnd("3v3 after a restart");
+    }
+
+    /** Asks a copy of the state, so that the game itself stays as it was. */
+    private boolean drainedAfterADrain(com.gempukku.swccgo.game.PhysicalCard location) {
+        var seats = new com.gempukku.swccgo.logic.timing.SnapshotData().getDataForSnapshot(_game.getGameState().getSeatsInPlay());
+        String opponent = seats.getOpponents("Bill").get(0);
+        seats.forceDrained(location, "Bill", opponent);
+        return seats.isForceDrainedThisRound(location, "Bill", opponent);
+    }
+
+    @Test
     public void ThreeAloneBySnapshot() throws Exception {
         restartInTheMiddle(true, "ffa3", "Bill:dark", "ADVANCED:light", "BEGINNER:dark");
     }
@@ -361,7 +405,9 @@ public class SeatsSaveTests extends SeatsHallGame {
         String asked = null;
         for (int i = 0; asked == null && i < 5000; i++) {
             for (String name : _people.keySet())
-                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action"))
+                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action")
+                        // the server passes for somebody without a choice, perhaps right now
+                        && !com.gempukku.swccgo.logic.timing.DefaultUserFeedback.hasNoChoice(_game.getAwaitingDecision(name)))
                     asked = name;
             if (asked == null)
                 for (Person person : _people.values())

@@ -23,8 +23,16 @@ import java.util.Map;
 public final class GameOptions {
     /** How many seats a table has and how they are teamed: a {@link SeatPlan.Mode} id (docs/multiplayer.md). */
     public static final String PLAYERS = "players";
-    /** In 2 against 2: teammates may not share a unique card or an Objective. */
+    /** With teams: teammates may not share a unique card or an Objective. */
     public static final String TEAM_NO_DUPLICATES = "teamNoDuplicates";
+    /** With teams: whether each partner may Force drain the same player from the same location in a round. */
+    public static final String TEAM_FORCE_DRAINS = "teamForceDrains";
+    /** Who of a side pays first for a battle: see {@link com.gempukku.swccgo.game.seats.SidePayments.Order}. */
+    public static final String BATTLE_PAYMENTS = "battlePayments";
+    /** Whether a card out of play is out for its owner only or for everyone. */
+    public static final String TRUE_OUT_OF_PLAY = "trueOutOfPlay";
+    /** With teams: whether teammates of an attacker are asked to join. */
+    public static final String PARTNERS_JOIN_ATTACK = "partnersJoinAttack";
     public static final String DECK_SIZE = "deckSize";
     public static final String STARTING_CREDITS = "startingCredits";
     public static final String TIMER = "timer";
@@ -57,11 +65,43 @@ public final class GameOptions {
             players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel().replace(" players", ""));
         register(players.build());
         register(GameOption.builder(TEAM_NO_DUPLICATES, Kind.MODE, Type.BOOLEAN, "Players: no duplicates in a team")
-                .help("In 2 against 2, teammates' decks may not share a unique card or an Objective.")
+                .help("With teams: teammates' decks may not share a unique card or an Objective.")
                 .scopes(Scope.CASUAL, Scope.BOT)
                 .availableWhen(f -> Multiplayer.enabled())
                 .defaultValue(f -> "false")
                 .shortLabel(v -> "true".equals(v) ? "Players: no duplicates in a team" : "Players: duplicates allowed in a team")
+                .build());
+        register(GameOption.builder(TEAM_FORCE_DRAINS, Kind.MODE, Type.CHOICE, "Players: Force drains by a team")
+                .help("With teams: how often a team may Force drain the same player from one location in a round, the turns of everybody at the table.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "once")
+                .choice("once", "One player once per location and round", "Players: a team drains a player once per location and round")
+                .choice("noLimit", "No limit: each partner may", "Players: every partner may Force drain")
+                .build());
+        register(GameOption.builder(BATTLE_PAYMENTS, Kind.MODE, Type.CHOICE, "Players: who pays for a battle first")
+                .help("With several players on a side: who chooses first when attrition and battle damage are paid. That player may pass to a teammate; the last one has to pay.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "mostPaid")
+                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
+                .choice("lastPayer", "Whoever paid last", "Players: who paid last chooses first")
+                .choice("fixed", "Always the same order", "Players: battles paid in a fixed order")
+                .build());
+        register(GameOption.builder(TRUE_OUT_OF_PLAY, Kind.MODE, Type.CHOICE, "Players: cards out of play")
+                .help("When a unique card is out of play, its owner cannot deploy it again. With \"for everyone\" (true out of play) nobody can; copies already on the table stay.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "owner")
+                .choice("owner", "Out for their owner only", "Players: out of play for the owner only")
+                .choice("everyone", "Out for everyone", "Players: true out of play")
+                .build());
+        register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
+                .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "false")
+                .shortLabel(v -> "true".equals(v) ? "Players: teammates may join an attack" : "Players: teammates stay out of an attack")
                 .build());
         register(GameOption.builder(DECK_SIZE, Kind.DECK_RULES, Type.INTEGER, "Deck: size")
                 .help("Every deck in this game must have exactly this many cards. Empty uses the format's own size.")

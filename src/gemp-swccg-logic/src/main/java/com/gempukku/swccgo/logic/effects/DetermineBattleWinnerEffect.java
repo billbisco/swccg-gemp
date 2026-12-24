@@ -3,6 +3,8 @@ package com.gempukku.swccgo.logic.effects;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.BattleStart;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -43,21 +45,21 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
         if (result == Result.TIE) {
             game.getGameState().sendMessage("Battle results in a tie");
             game.getActionsEnvironment().emitEffectResult(
-                    new BattleResultDeterminedResult(null, null, battleState.getBattleLocation()));
+                    new BattleResultDeterminedResult(null, null, battleState.getBattleLocation(), battleState.getSides()));
         }
         else if (result == Result.DARK_WINS) {
             battleState.setWinner(game.getDarkPlayer());
             battleState.setLoser(game.getLightPlayer());
-            game.getGameState().sendMessage(game.getGameState().getSideOrPlayer(game.getDarkPlayer()) + " wins battle");
+            game.getGameState().sendMessage(nameOf(game.getGameState(), game.getDarkPlayer()) + winsBattle(battleState, game.getDarkPlayer()));
             game.getActionsEnvironment().emitEffectResult(
-                    new BattleResultDeterminedResult(game.getDarkPlayer(), game.getLightPlayer(), battleState.getBattleLocation()));
+                    new BattleResultDeterminedResult(game.getDarkPlayer(), game.getLightPlayer(), battleState.getBattleLocation(), battleState.getSides()));
         }
         else {
             battleState.setWinner(game.getLightPlayer());
             battleState.setLoser(game.getDarkPlayer());
-            game.getGameState().sendMessage(game.getGameState().getSideOrPlayer(game.getLightPlayer()) + " wins battle");
+            game.getGameState().sendMessage(nameOf(game.getGameState(), game.getLightPlayer()) + winsBattle(battleState, game.getLightPlayer()));
             game.getActionsEnvironment().emitEffectResult(
-                    new BattleResultDeterminedResult(game.getLightPlayer(), game.getDarkPlayer(), battleState.getBattleLocation()));
+                    new BattleResultDeterminedResult(game.getLightPlayer(), game.getDarkPlayer(), battleState.getBattleLocation(), battleState.getSides()));
         }
     }
 
@@ -68,15 +70,25 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
      */
     private static void recordAbility(SwccgGame game, BattleState battleState, String playerId) {
         float total = 0;
-        for (PhysicalCard card : battleState.getCardsParticipatingWhenResultDetermined(playerId)) {
+        for (PhysicalCard card : battleState.getCardsParticipatingOnSideWhenResultDetermined(playerId)) {
             if (card != null && Filters.character.accepts(game, card))
                 total += game.getModifiersQuerying().getAbility(game.getGameState(), card);
         }
         battleState.setAbilityWhenResultDetermined(playerId, total);
     }
 
+    /** Several players of one side are all named. */
+    private static String nameOf(GameState gameState, String playerId) {
+        BattleSides sides = gameState.getBattleState().getSides();
+        return sides == null || sides.alliesOf(playerId).isEmpty() ? gameState.getSideOrPlayer(playerId) : BattleStart.names(sides.sideOf(playerId));
+    }
+
+    private static String winsBattle(BattleState battleState, String playerId) {
+        return battleState.getSides() == null || battleState.getSides().alliesOf(playerId).isEmpty() ? " wins battle" : " win battle";
+    }
+
     private static String totalPowerOf(GameState gameState, String playerId) {
-        return gameState.getSideOrPlayer(playerId) + (gameState.isNamedByPlayer() ? "'s" : "") + " total power: ";
+        return nameOf(gameState, playerId) + (gameState.isNamedByPlayer() ? "'s" : "") + " total power: ";
     }
 
     private Result getUpcomingResult(SwccgGame game) {

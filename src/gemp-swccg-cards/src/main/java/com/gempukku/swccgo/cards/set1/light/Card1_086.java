@@ -109,7 +109,7 @@ public class Card1_086 extends AbstractUsedInterrupt {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
             final PhysicalCard battleSite = game.getGameState().getBattleLocation();
             Filter characterFilter = Filters.and(Filters.your(self), Filters.Rebel, Filters.at(Filters.adjacentSite(battleSite)),
                     Filters.canMoveAsReactAsActionFromOtherCard(self, false, GameConditions.additionalForceUseRequiredToPlayInterrupt(game, playerId, self), false));

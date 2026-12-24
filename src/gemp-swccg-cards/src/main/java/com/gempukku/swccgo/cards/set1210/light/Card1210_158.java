@@ -67,7 +67,7 @@ public class Card1210_158 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__PANIC_V__DEPLOY_STARFIGHTER_AND_PILOT;
 
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.system_or_sector)
+        if ((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.system_or_sector)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.system_or_sector))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

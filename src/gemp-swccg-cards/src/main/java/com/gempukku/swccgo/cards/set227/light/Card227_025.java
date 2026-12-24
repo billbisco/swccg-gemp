@@ -70,7 +70,7 @@ public class Card227_025 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
 
-        Filter jediAnakinInBattleAlone = Filters.and(Filters.your(self), Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone);
+        Filter jediAnakinInBattleAlone = Filters.and(Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone);
         Filter anakinsWeapon = Filters.and(Filters.weapon, Filters.attachedTo(jediAnakinInBattleAlone));
 
         // Check condition(s)

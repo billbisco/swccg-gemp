@@ -97,6 +97,7 @@ public class Card219_001_BACK extends AbstractObjective {
 
             final GameTextActionId gameTextActionId = GameTextActionId.THE_RESULT_IS_OFTEN_RESENTMENT__UPLOAD_CARD;
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Study artwork");
             action.setActionMsg("Peek at cards stacked on Thrawn's Art Collection and reveal one 'artwork' card");
 

@@ -4,6 +4,8 @@ import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.conditions.Condition;
 
+import java.util.Arrays;
+
 /**
  * A modifier that causes affected sites, when they leave table (and would otherwise be lost), to be placed in their
  * owner's Used Pile together with all cards there (instead of the Lost Pile).
@@ -50,5 +52,10 @@ public class SiteAndCardsThereToUsedPileWhenLeavesTableModifier extends Abstract
      */
     public String getCardsThereOwner() {
         return _cardsThereOwner;
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _cardsThereOwner);
     }
 }

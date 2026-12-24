@@ -11,7 +11,7 @@ import com.gempukku.swccgo.logic.modifiers.*;
 
 import java.util.Collection;
 
-public interface Destiny extends BaseQuery {
+public interface Destiny extends BattleSideQuery {
 
 
     /**
@@ -469,8 +469,8 @@ public interface Destiny extends BaseQuery {
             return 0;
 
         int result = 0;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation()))
-            result += modifier.getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player)))
+            result += forSide.modifier().getNumDestinyDrawsToPowerOnlyModifier(forSide.player(), gameState, query());
 
         if (isGetLimit) {
             // Limit is the "may not add more than X destiny to power" cap, less destiny already added to power in this battle
@@ -481,6 +481,26 @@ public interface Destiny extends BaseQuery {
         }
 
         return Math.max(0, result);
+    }
+
+    /** The destinies to total power that this player's own cards add; the player draws them. */
+    default int getNumDestinyToTotalPowerAddedBy(GameState gameState, String player) {
+        int added = 0;
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, gameState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            if (forSide.player().equals(player))
+                added += forSide.modifier().getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+        }
+        return Math.max(0, added);
+    }
+
+    /** The destinies to attrition that this player's own cards add; the player draws them. */
+    default int getNumDestinyToAttritionAddedBy(GameState gameState, String player) {
+        int added = 0;
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, gameState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            if (forSide.player().equals(player))
+                added += forSide.modifier().getNumDestinyDrawsToAttritionOnlyModifier(player, gameState, query());
+        }
+        return Math.max(0, added);
     }
 
     /**
@@ -513,12 +533,10 @@ public interface Destiny extends BaseQuery {
             return null;
 
         Integer cap = null;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, modifierType, battleState.getBattleLocation())) {
-            if (modifier.isForPlayer(player)) {
-                int limit = (int) modifier.getValue(gameState, query(), battleState.getBattleLocation());
-                if (cap == null || limit < cap)
-                    cap = limit;
-            }
+        for (SideModifier forSide : getModifiersForSide(gameState, modifierType, battleState.getBattleLocation(), getSideInBattle(gameState, player))) {
+            int limit = (int) forSide.modifier().getValue(gameState, query(), battleState.getBattleLocation());
+            if (cap == null || limit < cap)
+                cap = limit;
         }
         return cap;
     }
@@ -577,15 +595,18 @@ public interface Destiny extends BaseQuery {
 
         float bonus = 0;
         int drawsLeft = numDestinyDrawn;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation())) {
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_POWER_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player))) {
             if (drawsLeft <= 0)
                 break;
-            int numFromSource = modifier.getNumDestinyDrawsToPowerOnlyModifier(player, gameState, query());
+            Modifier modifier = forSide.modifier();
+            if (!forSide.player().equals(player))
+                continue;
+            int numFromSource = modifier.getNumDestinyDrawsToPowerOnlyModifier(forSide.player(), gameState, query());
             if (numFromSource <= 0)
                 continue;
             int numDrawnForSource = Math.min(numFromSource, drawsLeft);
             drawsLeft -= numDrawnForSource;
-            bonus += numDrawnForSource * modifier.getBonusForEachDestinyDrawToPowerOnly(player, gameState, query());
+            bonus += numDrawnForSource * modifier.getBonusForEachDestinyDrawToPowerOnly(forSide.player(), gameState, query());
         }
         return bonus;
     }
@@ -596,8 +617,8 @@ public interface Destiny extends BaseQuery {
             return 0;
 
         int result = 0;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, battleState.getBattleLocation()))
-            result += modifier.getNumDestinyDrawsToAttritionOnlyModifier(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_DESTINY_DRAWS_TO_ATTRITION_ONLY, battleState.getBattleLocation(), getSideInBattle(gameState, player)))
+            result += forSide.modifier().getNumDestinyDrawsToAttritionOnlyModifier(forSide.player(), gameState, query());
 
         if (isGetLimit) {
             // Limit is the "may not add more than X destiny to attrition" cap, less destiny already added to attrition in this battle

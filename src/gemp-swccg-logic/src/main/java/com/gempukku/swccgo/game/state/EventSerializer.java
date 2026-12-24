@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.state;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.timing.BattleSideStats;
 import com.gempukku.swccgo.logic.timing.GameStats;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 import com.gempukku.swccgo.logic.timing.SeatStats;
@@ -95,6 +96,8 @@ public class EventSerializer {
             eventElem.setAttribute("collapsed", gameEvent.isCollapsed().toString());
         if (gameEvent.getCount() != null)
             eventElem.setAttribute("count", gameEvent.getCount().toString());
+        if (gameEvent.getSeconds() != null)
+            eventElem.setAttribute("seconds", gameEvent.getSeconds().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
         if (gameEvent.getDestinyText() != null)
             eventElem.setAttribute("destinyText", gameEvent.getDestinyText());
         if (gameEvent.getPlayerAttacking() != null)
@@ -196,6 +199,27 @@ public class EventSerializer {
                     powerAtLocationsElem.setAttribute("locationIndex" + power.getKey(), number(power.getValue()));
                 eventElem.appendChild(powerAtLocationsElem);
             }
+
+            for (BattleSideStats side : gameStats.getBattleSides()) {
+                final Element sideElem = doc.createElement("battleSide");
+                sideElem.setAttribute("side", side.attackers() ? "attackers" : "defenders");
+                sideElem.setAttribute("players", String.join(",", side.players()));
+                sideElem.setAttribute("joined", String.join(",", side.joined()));
+                sideElem.setAttribute("power", number(side.power()));
+                sideElem.setAttribute("numBattleDestiny", String.valueOf(side.numBattleDestiny()));
+                sideElem.setAttribute("numDestinyToPower", String.valueOf(side.numDestinyToPower()));
+                sideElem.setAttribute("numDestinyToAttrition", String.valueOf(side.numDestinyToAttrition()));
+                sideElem.setAttribute("battleDamageRemaining", number(side.damageRemaining()));
+                sideElem.setAttribute("battleAttritionRemaining", number(side.attritionRemaining()));
+                sideElem.setAttribute("immuneToRemainingAttrition", String.valueOf(side.immuneToRemainingAttrition()));
+                if (side.turn() != null) {
+                    sideElem.setAttribute("go", "true");
+                    sideElem.setAttribute("turn", side.turn());
+                    sideElem.setAttribute("acted", String.join(",", side.acted()));
+                    sideElem.setAttribute("passed", String.join(",", side.passed()));
+                }
+                eventElem.appendChild(sideElem);
+            }
         }
         if (gameEvent.getAwaitingDecision() != null) {
             AwaitingDecision decision = gameEvent.getAwaitingDecision();
@@ -227,6 +251,8 @@ public class EventSerializer {
             element.setAttribute("outOfGame", "true");
         if (seat.battle() != null) {
             element.setAttribute("battlePower", number(seat.battle().power()));
+            if (seat.battle().addedBattleDestiny() > 0)
+                element.setAttribute("addedBattleDestiny", String.valueOf(seat.battle().addedBattleDestiny()));
             element.setAttribute("battleNumBattleDestiny", String.valueOf(seat.battle().numBattleDestiny()));
             element.setAttribute("battleNumDestinyToPower", String.valueOf(seat.battle().numDestinyToPower()));
             element.setAttribute("battleNumDestinyToAttrition", String.valueOf(seat.battle().numDestinyToAttrition()));

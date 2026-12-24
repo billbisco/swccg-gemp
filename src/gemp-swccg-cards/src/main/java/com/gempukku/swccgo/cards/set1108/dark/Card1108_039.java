@@ -66,8 +66,8 @@ public class Card1108_039 extends AbstractCapitalStarship {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggersEvenIfUnpiloted(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OVS__JABBAS_SPACE_CRUISER__DEPLOY_INDEPENDENT;
         Filter here = Filters.here(self);
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, here)
-                || TriggerConditions.forceDrainInitiatedAt(game, effectResult, here))
+        if ((TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, here)
+                || TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId), here))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy Independent starship as a 'react'");

@@ -122,6 +122,8 @@ public class SeatsCardTests {
         assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getSeatsInPlay().getRound() == 2, 2000));
         int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
         assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().matches(".*Your Destiny.*: whom\\?"));
+        String asked = table.feedback.getAwaitingDecision("p1").getText().replaceAll("<[^>]*>", "");
+        assertEquals("the card is named once: " + asked, asked.indexOf("Your Destiny"), asked.lastIndexOf("Your Destiny"));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.ACTIVATE, 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));

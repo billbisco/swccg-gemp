@@ -62,6 +62,7 @@ public class Card12_117 extends AbstractRepublic {
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Choose a number");
             // Update usage limit(s)
             action.appendUsage(

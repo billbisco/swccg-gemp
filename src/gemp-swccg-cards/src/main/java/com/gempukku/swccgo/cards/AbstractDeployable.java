@@ -2344,11 +2344,9 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
         // Check that the player doesn't already have this persona out of play (only if it's a character, vehicle, or starship)
-        List<PhysicalCard> outOfPlay = new LinkedList<>();
-        outOfPlay.addAll(gameState.getOutOfPlayPile(playerId));
-        outOfPlay.addAll(Filters.filter(modifiersQuerying.getCardsConsideredOutOfPlay(gameState), game, Filters.your(playerId)));
+        Collection<PhysicalCard> outOfPlay = modifiersQuerying.getCardsOutOfPlayFor(gameState, playerId);
         for (Persona persona : modifiersQuerying.getPersonas(gameState, self)) {
-            if (Filters.canSpot(outOfPlay, game, 1, Filters.and(Filters.your(playerId), persona, Filters.or(Filters.character, Filters.vehicle, Filters.starship))))
+            if (Filters.canSpot(outOfPlay, game, 1, Filters.and(persona, Filters.or(Filters.character, Filters.vehicle, Filters.starship))))
                 return null;
         }
         // Check that character does not have a permanent weapon that is already on table
@@ -2555,7 +2553,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
 
         // Check for 'react' actions
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId))
-                || TriggerConditions.battleInitiated(game, effectResult, game.getOpponent(playerId))) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
 
             if (self.getZone().isInPlay()) {
                 // Move as 'react'

@@ -23,6 +23,21 @@ public class SeatPlanTests {
     }
 
     @Test
+    public void BiggerTeamsAndThreeTeamsAlternateToo() {
+        //test1: 3 against 3: opponents and partners take turns one after the other
+        SeatPlan three = SeatPlan.of(SeatPlan.Mode.THREE_ON_THREE, Arrays.asList("d1", "l1", "d2", "l2", "d3", "l3"), Arrays.asList(D, L, D, L, D, L));
+        assertEquals(Arrays.asList("l2", "l3", "l1"), three.getOpponents("d2"));
+        assertEquals(Arrays.asList("d1", "d3"), three.getTeammates("d2"));
+        //test2: 4 against 4
+        assertEquals(8, SeatPlan.Mode.of("4v4").getSeats());
+        assertEquals(2, SeatPlan.Mode.of("4v4").getTeams());
+        //test3: three teams of two: the partner sits three seats on, the four others are opponents
+        SeatPlan teams = SeatPlan.of(SeatPlan.Mode.of("2v2v2"), Arrays.asList("a1", "b1", "c1", "a2", "b2", "c2"), Arrays.asList(D, L, D, D, L, L));
+        assertEquals(Arrays.asList("c1", "a2", "c2", "a1"), teams.getOpponents("b1"));
+        assertEquals(Collections.singletonList("b2"), teams.getTeammates("b1"));
+    }
+
+    @Test
     public void InAFreeForAllEveryoneElseIsAnOpponentStartingWithTheNextPlayer() {
         //test2
         SeatPlan plan = SeatPlan.of(SeatPlan.Mode.FREE_FOR_ALL_3, Arrays.asList("a", "b", "c"), Arrays.asList(D, D, L));

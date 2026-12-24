@@ -194,14 +194,16 @@ class TableView {
         const small = level !== "full", open = small && (this.seatOpen === player.id || this.seatPointed === player.id) && !this.model.choice && !this.model.battleChoice; // an open strip would cover its neighbors
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
-        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
+        // On a phone only the time has room beside the name, or three dots in a game without clocks
+        const choosing = player.choosing ? "<em class='nt-choosing-now'" + (this.phone() ? " aria-label='Choosing'" : "") + ">" + (this.phone() ? player.choosing.clock || "..." : ("Choosing " + player.choosing.clock).trim()) + "</em>" : "";
+        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (this.phone() && choosing ? choosing : small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
         let words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
         // Somebody who only watches looks from the place they tap
         const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
         if (this.model.spectator && player.mine) words = ["You look from here", words].filter(Boolean).join(", ");
         const button = small || watch !== "";
-        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
-            + (watch ? "<button type='button' class='nt-who' aria-label='Look at the table from the place of " + TableView.esc(player.name) + "'>" : small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (button ? "</button>" : "</div>")
+        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + (choosing ? " nt-asks" : "") + "'>"
+            + (watch ? "<button type='button' class='nt-who' aria-label='Look at the table from the place of " + TableView.esc(player.name) + "'>" : small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div>" + (this.phone() ? "" : choosing) + "<span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (button ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
             + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'>" + this.back(player) + "</div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
@@ -435,19 +437,20 @@ class TableView {
                 + (rest ? "<div class='nt-frest'><span>Not taking part</span>" + rest + "</div>" : "") + "</div>" : "")).join("") + "</div></section>";
     }
 
-    /** A side of several players: its totals, then everybody with their cards, their part of the power and what they still have to settle. */
+    /** A side of several players: its totals, then everybody with their cards, their part of the power and the battle destinies their cards add. */
     severalSide(side, last) {
         const number = (value, label, more) => value === "" || value == null ? "" : "<div class='nt-fnumber" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const names = side.parties.map((p) => "<span class='nt-fwho nt-s" + this.color(p.player) + "'>" + this.badge(p.player) + "</span>").join("");
-        const head = "<div class='nt-fhead" + (side.go ? " nt-go" : "") + "'><div class='nt-fname'><b>" + side.role + "</b>" + names + "</div>" + number(side.total, "Power", " nt-fmain")
-            + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + "</div>";
+        const paying = side.damage !== "" || side.attrition !== "";
+        const head = "<div class='nt-fhead" + (side.go ? " nt-go" : "") + (paying ? " nt-paying" : "") + "'><div class='nt-fname'><b>" + side.role + "</b>" + names + "</div>" + number(side.total, "Power", " nt-fmain")
+            + number(side.damage, "Damage left", " nt-fbad") + number(side.attrition, side.immune ? "Attrition left (immune)" : "Attrition left", side.immune ? "" : " nt-fbad")
+            + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies", " nt-fdraws") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + "</div>";
         const state = {turn: "Now", acted: "Acted", passed: "Passed"};
         const parties = side.parties.map((p) => {
-            const share = [p.damage !== "" ? "<b>" + TableView.esc(p.damage) + "</b> damage" : "", p.attrition !== "" ? "<b" + (p.immune ? " class='nt-immune'" : "") + ">" + TableView.esc(p.attrition) + "</b> attrition" + (p.immune ? " (immune)" : "") : ""].filter(Boolean).join(", ");
             const drawn = p.player.piles.destiny ? "<div class='nt-fdestiny'>" + this.full(p.player.piles.destiny) + "<span>Destiny</span></div>" : "";
             return "<div class='nt-party nt-s" + this.color(p.player) + (p.turn === "turn" ? " nt-now" : "") + "' data-key='party " + p.player.index + "'><div class='nt-chip'>" + this.badge(p.player) + "<strong>" + TableView.esc(p.player.name) + "</strong>"
                 + (p.power === "" ? "" : "<b class='nt-part'>" + TableView.esc(p.power) + "</b>") + (p.joined ? "<em>Helps</em>" : "") + (state[p.turn] ? "<em class='nt-did-" + p.turn + "'>" + state[p.turn] + "</em>" : "") + "</div>"
-                + "<div class='nt-fgroup'>" + p.cards.map((c) => this.unit(c)).join("") + drawn + "</div>" + (share ? "<div class='nt-share-left'>Left: " + share + "</div>" : "") + this.asideCards(p.aside) + "</div>";
+                + "<div class='nt-fgroup'>" + p.cards.map((c) => this.unit(c)).join("") + drawn + "</div>" + (p.added === "" ? "" : "<div class='nt-added'><b>+" + TableView.esc(p.added) + "</b> battle " + (Number(p.added) === 1 ? "destiny" : "destinies") + "</div>") + this.asideCards(p.aside) + "</div>";
         }).join("");
         const cards = "<div class='nt-fcards nt-parties'>" + parties + "</div>";
         return "<div class='nt-fside " + (last ? "nt-fnear" : "nt-ffar") + "'>" + (last ? cards + head : head + cards) + "</div>";
@@ -584,6 +587,15 @@ class TableView {
         return "<div class='nt-news' data-key='news' role='status'><div><b>" + title + "</b><span>" + more + "</span></div>" + buttons + "</div>";
     }
 
+    /** "Waiting for p4 and p5": one line where my own question would stand. */
+    waiting(model) {
+        if (!model.waits || model.asked || model.choice || model.battleChoice)
+            return "";
+        const names = model.waits.map((w) => TableView.esc(w.id)), shown = names.slice(0, 3), more = names.length - 3;
+        const list = more > 0 ? shown.join(", ") + " and " + more + " more" : shown.length > 1 ? shown.slice(0, -1).join(", ") + " and " + shown[shown.length - 1] : shown[0];
+        return "<strong class='nt-waiting'>Waiting for " + list + "</strong>";
+    }
+
     draw(model) {
         this.model = model;
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
@@ -596,12 +608,12 @@ class TableView {
         const html = seats.far + this.news(model) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + this.waiting(model) + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'>" + this.waiting(model) + "</div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
-        body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked)
+        body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked).toggleClass("nt-waits", this.waiting(model) !== "")
             .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         this.root.attr("data-ground", model.background).toggleClass("nt-foils", model.foil !== "");
         this.root[0].style.setProperty("--nt-foil", model.foil ? "url('" + model.foil + "')" : "none");

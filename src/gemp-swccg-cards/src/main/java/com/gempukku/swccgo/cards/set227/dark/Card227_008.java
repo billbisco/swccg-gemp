@@ -52,6 +52,7 @@ public class Card227_008 extends AbstractUsedInterrupt {
         if (GameConditions.canTarget(game, self, targetFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Cancel a character's game text");
             // Choose target(s)
             action.appendTargeting(

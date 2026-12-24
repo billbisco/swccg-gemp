@@ -1,5 +1,11 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
+import java.util.List;
+import java.util.ArrayList;
+
+import com.gempukku.swccgo.game.seats.SideTurns;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.actions.SystemQueueAction;
@@ -13,6 +19,8 @@ public class BattleWeaponsSegmentAction extends SystemQueueAction {
     private PlayOrder _playOrder;
     private int _consecutivePasses;
     private boolean _firstAction = true;
+    /** Who is asked next with more than two players (docs/multiplayer-battles.md); null in a game for two. */
+    private SideTurns _sideTurns;
 
     /**
      * Needed to generate snapshot.
@@ -28,6 +36,7 @@ public class BattleWeaponsSegmentAction extends SystemQueueAction {
         snapshot._playOrder = snapshotData.getDataForSnapshot(_playOrder);
         snapshot._consecutivePasses = _consecutivePasses;
         snapshot._firstAction = _firstAction;
+        snapshot._sideTurns = snapshotData.getDataForSnapshot(_sideTurns);
     }
 
     /**
@@ -35,9 +44,45 @@ public class BattleWeaponsSegmentAction extends SystemQueueAction {
      * @param game the game
      */
     public BattleWeaponsSegmentAction(SwccgGame game) {
-        _playOrder = game.getGameState().getPlayerOrder().getPlayOrder(game.getModifiersQuerying().getPlayerToTakeFirstBattleWeaponsSegmentAction(game.getGameState()), true);
+        String first = game.getModifiersQuerying().getPlayerToTakeFirstBattleWeaponsSegmentAction(game.getGameState());
+        BattleSides sides = game.getGameState().getBattleState().getSides();
+        if (sides == null)
+            _playOrder = game.getGameState().getPlayerOrder().getPlayOrder(first, true);
+        else {
+            _sideTurns = new SideTurns(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder());
+            updateSides(game);
+            if (isInBattle(game, first)) {
+                if (game.getGameState().getBattleState().isTakingFirstTwoWeaponsSegmentActions(first))
+                    _sideTurns.takesFirstTwoActions(first);
+                else if (!first.equals(sides.getAttacker()))
+                    _sideTurns.takesFirstAction(first);
+            }
+        }
         appendEffect(
                 new BattleCheckIfWeaponsSegmentFinishedEffect(this));
+    }
+
+    /** More than two players: whoever has no card in the battle any more, or is out of the game, is not asked. */
+    void updateSides(SwccgGame game) {
+        BattleSides sides = game.getGameState().getBattleState().getSides();
+        List<String> attackers = new ArrayList<String>(sides.getAttackersInAskingOrder()), defenders = new ArrayList<String>(sides.getDefendersInAskingOrder());
+        attackers.removeIf(player -> !isInBattle(game, player));
+        defenders.removeIf(player -> !isInBattle(game, player));
+        _sideTurns.update(attackers, defenders);
+    }
+
+    private static boolean isInBattle(SwccgGame game, String player) {
+        if (!game.getGameState().getSeatsInPlay().isIn(player))
+            return false;
+        for (PhysicalCard card : game.getGameState().getBattleState().getAllCardsParticipating())
+            if (player.equals(card.getOwner()))
+                return true;
+        return false;
+    }
+
+    /** The order of asking with more than two players, or null. */
+    SideTurns getSideTurns() {
+        return _sideTurns;
     }
 
     /**
