@@ -47,8 +47,8 @@ public class Card_7_130_Tests {
         assertEquals(ExpansionSet.SPECIAL_EDITION, card.getExpansionSet());
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetLSCard("card"), Icon.DARK_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetLSCard("card"), Icon.LIGHT_FORCE));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
@@ -64,11 +64,11 @@ public class Card_7_130_Tests {
         }});
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
+    /** Deploys the card, passes the opponent's action, and returns how much Force that used. The target is null for a card that deploys on table. */
     private int LSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         int before = scn.GetLSForcePileCount();
         scn.LSDeployCard(card);
-        if (scn.LSHasCardChoiceAvailable(target)) {
+        if (target != null) {
             scn.LSChooseCard(target);
         }
         scn.PassAllResponses();
@@ -76,11 +76,11 @@ public class Card_7_130_Tests {
         return before - scn.GetLSForcePileCount();
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
+    /** Deploys the card, passes the opponent's action, and returns how much Force that used. The target is null for a card that deploys on table. */
     private int DSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(card);
-        if (scn.DSHasCardChoiceAvailable(target)) {
+        if (target != null) {
             scn.DSChooseCard(target);
         }
         scn.PassAllResponses();

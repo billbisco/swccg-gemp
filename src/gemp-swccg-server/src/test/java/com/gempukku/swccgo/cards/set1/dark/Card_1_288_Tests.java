@@ -50,8 +50,8 @@ public class Card_1_288_Tests {
         assertEquals(ExpansionSet.PREMIERE, card.getExpansionSet());
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetDSCard("card"), Icon.DARK_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetDSCard("card"), Icon.LIGHT_FORCE));
         assertEquals(8, card.getParsec());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
@@ -64,11 +64,11 @@ public class Card_1_288_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
+    /** Deploys the card, passes the opponent's action, and returns how much Force that used. The target is null for a card that deploys on table. */
     private int DSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(card);
-        if (scn.DSHasCardChoiceAvailable(target)) {
+        if (target != null) {
             scn.DSChooseCard(target);
         }
         scn.PassAllResponses();
@@ -138,9 +138,7 @@ public class Card_1_288_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(run);
         scn.LSChooseCard(kessel);
-        if (scn.LSHasCardChoiceAvailable(han)) {
-            scn.LSChooseCard(han);
-        }
+        scn.LSChooseCard(han);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(kessel, run)); //test1
         scn.SkipToDSTurn(Phase.CONTROL);

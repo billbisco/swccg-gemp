@@ -70,12 +70,8 @@ public class Card_10_052_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(alter);
-        if (scn.LSHasCardChoiceAvailable(controls)) {
-            scn.LSChooseCard(controls);
-        }
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) {
-            scn.LSChooseCard(scn.GetLSCard("luke"));
-        }
+        scn.LSChooseCard(controls);
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
     }
 
@@ -107,13 +103,10 @@ public class Card_10_052_Tests {
 
     /** Passes responses until the player may play the card (or use its text). */
     private void PassUntilDSMayPlay(VirtualTableScenario scn, PhysicalCardImpl card) {
-        for (int i = 0; i < 40; ++i) {
-            if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision() instanceof CardActionSelectionDecision && scn.DSCardActionAvailable(card)) {
-                return;
-            }
+        for (int i = 0; i < 40 && !(scn.DSGetDecision() instanceof CardActionSelectionDecision && scn.DSCardActionAvailable(card)); ++i) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        fail();
+        assertTrue(scn.DSCardActionAvailable(card));
     }
 
     @Test

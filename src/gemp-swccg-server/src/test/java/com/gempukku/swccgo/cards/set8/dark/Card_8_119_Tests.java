@@ -60,11 +60,11 @@ public class Card_8_119_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
+    /** Deploys the card, passes the opponent's action, and returns how much Force that used. The target is null for a card that deploys on table. */
     private int DSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(card);
-        if (scn.DSHasCardChoiceAvailable(target)) {
+        if (target != null) {
             scn.DSChooseCard(target);
         }
         scn.PassAllResponses();
@@ -110,7 +110,7 @@ public class Card_8_119_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertEquals(0, DSForceSpentToDeploy(scn, comlink, trooper)); //test1
         assertEquals(0, DSForceSpentToDeploy(scn, blaster, trooper));
-        assertEquals(0, DSForceSpentToDeploy(scn, rack, rack));
+        assertEquals(0, DSForceSpentToDeploy(scn, rack, null));
     }
 
     /** Vader (+1 to each battle destiny) battles Luke and draws the card; returns the total. */

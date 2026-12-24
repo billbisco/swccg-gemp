@@ -21,6 +21,7 @@ public class Card_10_049_Tests {
                     put("guri", "10_41");
                     put("scout", "7_195");
                     put("tie", "1_304");
+                    put("punishing", "4_171");
                 }},
                 15, 15,
                 StartingSetup.DefaultLSGroundLocation,
@@ -78,17 +79,18 @@ public class Card_10_049_Tests {
         var stinger = scn.GetDSCard("card");
         var guri = scn.GetDSCard("guri");
         var scout = scn.GetDSCard("scout");
+        var punishing = scn.GetDSCard("punishing");
 
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), stinger);
         scn.MoveCardsToDSHand(guri, scout);
         scn.EnsureDSForcePile(8);
         scn.SkipToPhase(Phase.DEPLOY);
-        if (scn.DSDeployAvailable(scout)) {
-            scn.DSDeployCard(scout);
-            assertFalse(scn.DSHasCardChoiceAvailable(stinger)); //test2
-            scn.DSPass();
-        }
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), punishing);
+        scn.DSDeployCard(scout);
+        assertTrue(scn.DSHasCardChoiceAvailable(punishing));
+        assertFalse(scn.DSHasCardChoiceAvailable(stinger)); //test2
+        scn.DSPass();
         int before = scn.GetDSForcePileCount();
         scn.DSDeployCard(guri);
         scn.DSChooseCard(stinger);

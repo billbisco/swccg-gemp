@@ -126,13 +126,10 @@ public class Card_11_040_Tests {
 
     /** Passes responses until the player may play the card (or use its text). */
     private void PassUntilLSMayPlay(VirtualTableScenario scn, PhysicalCardImpl card) {
-        for (int i = 0; i < 40; ++i) {
-            if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision() instanceof CardActionSelectionDecision && scn.LSCardActionAvailable(card)) {
-                return;
-            }
+        for (int i = 0; i < 40 && !(scn.LSGetDecision() instanceof CardActionSelectionDecision && scn.LSCardActionAvailable(card)); ++i) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        fail();
+        assertTrue(scn.LSCardActionAvailable(card));
     }
 
     @Test

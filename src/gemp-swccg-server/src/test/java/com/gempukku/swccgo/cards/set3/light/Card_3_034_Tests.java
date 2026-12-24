@@ -70,11 +70,11 @@ public class Card_3_034_Tests {
         }});
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
+    /** Deploys the card, passes the opponent's action, and returns how much Force that used. The target is null for a card that deploys on table. */
     private int LSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         int before = scn.GetLSForcePileCount();
         scn.LSDeployCard(card);
-        if (scn.LSHasCardChoiceAvailable(target)) {
+        if (target != null) {
             scn.LSChooseCard(target);
         }
         scn.PassAllResponses();

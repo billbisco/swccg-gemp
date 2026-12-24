@@ -44,8 +44,8 @@ public class Card_8_069_Tests {
         assertEquals(ExpansionSet.ENDOR, card.getExpansionSet());
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("card"), Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("card"), Icon.LIGHT_FORCE));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
