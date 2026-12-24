@@ -58,6 +58,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 | Weapons and other targeting | "Opponent's" card is a card of anybody on the other side. Cards of your own side are not "opponent's" during the battle, also in free-for-all |
 | A card says "opponent" and means a value of the battle (power, destiny, attrition, damage) | The other side |
 | A card says "opponent" and means a person (loses Force, hand, Reserve Deck) | The player chooses one player of the other side |
+| Added draws less than none ("opponent draws one battle destiny less") | Taken from what the side draws, once for the side |
+| The first player says no and has added destiny too | The one question covers both: a "No" gives up their own added draws and leaves the draw for ability to the next player |
+| "You take no battle damage", half damage, "no more than X" | There is one total, so what protects one player of the side protects the side |
 | Winning and losing | Everybody on the side. "If you win a battle" works for each; Force retrieved for winning: each by their own card |
 | Somebody leaves the battle (moved away, excluded, all lost) or the game | The battle goes on while both sides have somebody. What is due stays due for the others of the side |
 | Players who stay out | Their cards there are left out as today and cannot be targeted |
@@ -69,6 +72,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - `SidePayments` (logic, `game/seats`): who pays attrition and battle damage next, also without game objects: `next(debt)`, `mayPass(debt)`, `getPassTo(debt)`, `paid(amount)`, `passed()`. `debt.of(player)` says for each player `NOTHING` (nothing due, or nothing to pay it with), `MAY` (only attrition that may be ignored) or `MUST`. `Order` is the third argument of its constructor.
 - People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register). Its second parameter puts those who joined last; on in free-for-all.
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
+- `BattleSideQuery` (logic, `modifiers/querying`): the lasting effects that count for a side, each once: copies made for several opponents, and two cards of one title from allies, are one effect. In a free-for-all a player's effect on "opponent" does not hit an ally of the battle.
+- `BattleStart` (logic, `game/seats`): the two questions at the start. A battle that a card starts by itself (Local Trouble, Besieged) is between the owners of the cards that take part; nobody is asked to join.
+- `BattleState.getCardsParticipating(player)` are the player's own cards, `getCardsParticipatingOnSide(player)` those of the side. `Filters.opponents` leaves out an ally's card that is in the battle; `GameState.areOpponents` does not know about battles.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z). Forfeiting and battle destiny with several players on the side carry the parameters `choose` (`pay` or `destiny`) and `passTo` (the teammates after this player who can do it, with commas; empty when nobody): choosing no card passes, "No" passes.
 
 ## What bots do

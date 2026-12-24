@@ -69,13 +69,10 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             personas.addAll(permanentAboard.getPersonas(game()));
         }
 
-        // Only check "out of play" for characters, starships, and vehicles owned by the same player
+        // Only check "out of play" for characters, starships, and vehicles
         if (blueprint.getCardCategory() == CardCategory.CHARACTER || blueprint.getCardCategory() == CardCategory.STARSHIP || blueprint.getCardCategory() == CardCategory.VEHICLE) {
             for (Persona persona : personas) {
-                if (!Filters.filterCount(gameState.getOutOfPlayPile(card.getOwner()), gameState.getGame(), 1, Filters.and(Filters.persona(persona), Filters.your(card))).isEmpty()) {
-                    return true;
-                }
-                if (!Filters.filterCount(getCardsConsideredOutOfPlay(gameState), gameState.getGame(), 1, Filters.and(Filters.persona(persona), Filters.your(card))).isEmpty()) {
+                if (!Filters.filterCount(getCardsOutOfPlayFor(gameState, card.getOwner()), gameState.getGame(), 1, Filters.persona(persona)).isEmpty()) {
                     return true;
                 }
             }
@@ -127,7 +124,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             if (uniqueness == Uniqueness.UNIQUE
                     && (blueprint.getCardCategory() == CardCategory.CHARACTER || blueprint.getCardCategory() == CardCategory.STARSHIP || blueprint.getCardCategory() == CardCategory.VEHICLE)
                     && !Filters.Jabbas_Prize.accepts(gameState, query(), card)
-                    && !Filters.filterCount(gameState.getAllOutOfPlayCards(), gameState.getGame(), 1, Filters.and(Filters.your(card), identity)).isEmpty()) return true;
+                    && !Filters.filterCount(gameState.getAllOutOfPlayCards(), gameState.getGame(), 1, isTrueOutOfPlay(gameState) ? identity : Filters.and(Filters.your(card), identity)).isEmpty()) return true;
         }
 
         // Check its permanent weapon by title (if any)
@@ -154,6 +151,23 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         }
 
         return false;
+    }
+
+    /**
+     * The cards out of play that stop this player from playing the same unique character, starship or vehicle again: the
+     * player's own, or everybody's with the table option "True out of play". What a card text calls "out of play" is always
+     * everybody's (GameState.getAllOutOfPlayCards).
+     */
+    default Collection<PhysicalCard> getCardsOutOfPlayFor(GameState gameState, String playerId) {
+        if (isTrueOutOfPlay(gameState))
+            return gameState.getAllOutOfPlayCards();
+        Collection<PhysicalCard> cards = new LinkedList<>(gameState.getOutOfPlayPile(playerId));
+        cards.addAll(getCardsConsideredOutOfPlay(gameState));
+        return Filters.filter(cards, gameState.getGame(), Filters.your(playerId));
+    }
+
+    private boolean isTrueOutOfPlay(GameState gameState) {
+        return gameState.getSeatsInPlay() != null && gameState.getSeatsInPlay().isTrueOutOfPlay();
     }
 
     default Collection<PhysicalCard> getCardsConsideredOutOfPlay(GameState gameState) {
@@ -185,6 +199,10 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
         //my cards that are considered out of play
         cards.addAll(Filters.filter(game().getModifiersQuerying().getCardsConsideredOutOfPlay(game().getGameState()), game(), Filters.your(playerId)));
+
+        //anybody's cards out of play, with the option for that
+        if (isTrueOutOfPlay(game().getGameState()))
+            cards.addAll(game().getGameState().getAllOutOfPlayCards());
 
         //opponent's cards on table that are stolen
         cards.addAll(Filters.filterAllOnTable(game(), Filters.and(Filters.opponents(playerId), Filters.stolen)));
