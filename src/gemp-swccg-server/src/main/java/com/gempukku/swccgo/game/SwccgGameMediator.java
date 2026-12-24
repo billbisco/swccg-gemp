@@ -274,6 +274,17 @@ public class SwccgGameMediator {
         }
     }
 
+    /** The id of the question the game waits for from this player; null when there is none or the game is over. */
+    public Integer getOpenQuestion(String playerName) {
+        _readLock.lock();
+        try {
+            AwaitingDecision decision = _swccgoGame.isFinished() ? null : _userFeedback.getAwaitingDecision(playerName);
+            return decision == null ? null : decision.getAwaitingDecisionId();
+        } finally {
+            _readLock.unlock();
+        }
+    }
+
     /** The decision a player is being asked, or null. Call under {@link #readSabaccTable}. */
     public AwaitingDecision getAwaitingDecision(String playerName) {
         return _userFeedback.getAwaitingDecision(playerName);
