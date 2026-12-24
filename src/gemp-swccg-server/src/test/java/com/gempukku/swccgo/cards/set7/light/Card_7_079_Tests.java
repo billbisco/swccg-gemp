@@ -70,9 +70,11 @@ public class Card_7_079_Tests {
         scn.EnsureDSForcePile(3);
         scn.DSDeployCard(expand);
         scn.DSChooseCard(cavern);
+        scn.PassForceUseResponses();
+        assertTrue(scn.GetLSAvailableActions().isEmpty()); //test1
         scn.PassAllResponses();
 
-        assertInZone(Zone.LOST_PILE, expand); //test1
+        assertInZone(Zone.LOST_PILE, expand);
     }
 
     @Test
