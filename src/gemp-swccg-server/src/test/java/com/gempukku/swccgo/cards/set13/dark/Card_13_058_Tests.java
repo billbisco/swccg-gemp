@@ -34,11 +34,13 @@ public class Card_13_058_Tests {
                     put("obi", "13_33"); // Obi-Wan Kenobi, Jedi Knight
                     put("inner", "13_24"); // Inner Strength
                     put("hallway", "14_51"); // Naboo: Theed Palace Hallway
+                    put("redraw", "204_23"); // cancels and redraws a just drawn destiny
                 }},
                 new HashMap<>() {{
                     put("card", "13_58"); // Blow Parried
                     put("vader", "1_168"); // Darth Vader
                     put("maul", "11_54"); // Darth Maul
+                    put("sense", "1_267"); // Sense
                 }},
                 30, 30,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -205,5 +207,27 @@ public class Card_13_058_Tests {
         var scn = GetCombatCardRevealed();
         scn.PassAllResponsesUntil("Choose Force to lose");
         assertEquals(7 + 4, scn.gameState().getLightsaberCombatState().getTotalLightsaberCombatDestinyFromDraws(scn.LS), scn.epsilon);
+    }
+
+    @Test
+    public void BlowParriedReducesOnlyThatDestinyNotOneDrawnInResponse() {
+        //test1: Sense is played against the response to the reduced destiny; its destiny of 6 is not less than Maul's ability of 6
+        var scn = GetCombatCardRevealed();
+        var redraw = scn.GetLSCard("redraw");
+        var sense = scn.GetDSCard("sense");
+        scn.MoveCardsToLSHand(redraw);
+        scn.MoveCardsToDSHand(sense);
+        scn.PrepareDSDestiny(6);
+        scn.DSPlayCard(scn.GetDSCard("card"), "combat card");
+        while (!(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(redraw)))
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSPlayCard(redraw, "re-draw");
+        scn.DSPlayCard(sense);
+        scn.DSChooseCard(scn.GetDSCard("maul"));
+        while (!scn.GetDSUsedPile().contains(sense) && !scn.GetDSLostPile().contains(sense))
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        assertFalse(scn.GetLSLostPile().contains(redraw)); //test1
+        assertTrue(scn.GetLSUsedPile().contains(redraw)); //test1
     }
 }
