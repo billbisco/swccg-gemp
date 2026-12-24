@@ -33,7 +33,12 @@ import java.util.List;
  */
 public class Card1220_041 extends AbstractNormalEffect {
     public Card1220_041() {
-        super(Side.DARK, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Location_Location_Location, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_041(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Location_Location_Location, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Mudhole? Slimy? My home this is!'");
         setGameText("Deploy on table. Your locations are destiny +1. During their deploy phase, players may use 2 Force to deploy a battleground planet site (except a War Room) not on table from Reserve Deck; reshuffle. (Immune to Alter.)");
@@ -50,7 +55,8 @@ public class Card1220_041 extends AbstractNormalEffect {
 
     private List<TopLevelGameTextAction> deploySiteAction(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__LOCATION_LOCATION_LOCATION_V__DEPLOY_SITE;
-        Filter siteFilter = Filters.and(Filters.battleground_site, Filters.planet_site, Filters.not(Filters.war_room));
+        Filter siteFilter = Filters.and(Filters.battleground_site, Filters.planet_site, Filters.not(Filters.war_room),
+                Filters.not(Filters.sameTitleAs(self, Filters.location)));
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {

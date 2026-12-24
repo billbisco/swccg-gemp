@@ -17,11 +17,13 @@ import com.gempukku.swccgo.logic.timing.results.PlayCardResult;
 import com.google.common.base.Objects;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 /**
  * The implementation of the actions environment interface, which keeps track of action-related information for the game.
  */
 public class DefaultActionsEnvironment implements ActionsEnvironment {
+    private int _gatheringResponses;
     private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger(DefaultActionsEnvironment.class);
     private SwccgGame _swccgGame;
     private ActionStack _actionStack;
@@ -85,6 +87,20 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
      * Determines if no action is being carried out (nothing on the action stack).
      * @return true or false
      */
+    @Override
+    public boolean isGatheringResponses() {
+        return _gatheringResponses > 0;
+    }
+
+    private <T> T whileGatheringResponses(Supplier<T> gather) {
+        _gatheringResponses++;
+        try {
+            return gather.get();
+        } finally {
+            _gatheringResponses--;
+        }
+    }
+
     public boolean isActionStackEmpty() {
         return _actionStack.isEmpty();
     }
@@ -298,7 +314,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<TriggerAction> getRequiredBeforeTriggers(Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredBeforeTriggersImpl(effect));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredBeforeTriggersImpl(effect)));
     }
 
     private List<TriggerAction> getRequiredBeforeTriggersImpl(Effect effect) {
@@ -343,7 +359,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<TriggerAction> getOptionalBeforeTriggers(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeTriggersImpl(playerId, effect));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeTriggersImpl(playerId, effect)));
     }
 
     private List<TriggerAction> getOptionalBeforeTriggersImpl(String playerId, Effect effect) {
@@ -365,7 +381,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalBeforeActions(String playerId, Effect effect) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeActionsImpl(playerId, effect));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalBeforeActionsImpl(playerId, effect)));
     }
 
     private List<Action> getOptionalBeforeActionsImpl(String playerId, Effect effect) {
@@ -382,7 +398,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public Map<TriggerAction, EffectResult> getRequiredAfterTriggers(Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredAfterTriggersImpl(effectResults));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getRequiredAfterTriggersImpl(effectResults)));
     }
 
     private Map<TriggerAction, EffectResult> getRequiredAfterTriggersImpl(Collection<? extends EffectResult> effectResults) {
@@ -473,7 +489,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public Map<TriggerAction, EffectResult> getOptionalAfterTriggers(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterTriggersImpl(playerId, effectResults));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterTriggersImpl(playerId, effectResults)));
     }
 
     private Map<TriggerAction, EffectResult> getOptionalAfterTriggersImpl(String playerId, Collection<? extends EffectResult> effectResults) {
@@ -614,7 +630,7 @@ public class DefaultActionsEnvironment implements ActionsEnvironment {
     @Override
     public List<Action> getOptionalAfterActions(String playerId, Collection<? extends EffectResult> effectResults) {
         // Gathering actions only reads the game state: one query scope for all the cards asked (see withQueryCache).
-        return _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterActionsImpl(playerId, effectResults));
+        return whileGatheringResponses(() -> _swccgGame.getModifiersQuerying().withQueryCache(() -> getOptionalAfterActionsImpl(playerId, effectResults)));
     }
 
     private List<Action> getOptionalAfterActionsImpl(String playerId, Collection<? extends EffectResult> effectResults) {

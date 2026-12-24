@@ -58,33 +58,32 @@ public class Card1220_051 extends AbstractNormalEffect {
             }
         }
 
-        if (TriggerConditions.isStartOfYourPhase(game, self, effectResult, Phase.MOVE)
-                && GameConditions.hasStackedCards(game, self, Filters.character)) {
-            final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
-            boolean bountyHunterOnCloudCity = GameConditions.canSpot(game, self,
-                    Filters.and(Filters.bounty_hunter, Filters.at(Filters.Cloud_City_location)));
-            if (bountyHunterOnCloudCity) {
-                PhysicalCard captureLocation = Filters.findFirstFromTopLocationsOnTable(game, Filters.Bespin_Cloud_City);
-                if (captureLocation == null) {
-                    captureLocation = Filters.findFirstFromTopLocationsOnTable(game, Filters.Cloud_City_location);
-                }
-                if (captureLocation != null) {
-                    RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                    action.setText("Capture character");
-                    action.setActionMsg("Capture " + GameUtils.getCardLink(attachedCharacter));
-                    action.appendEffect(
-                            new CaptureCharacterFromLostInSpaceOrWeatherVaneEffect(action, attachedCharacter, captureLocation));
-                    return Collections.singletonList(action);
-                }
+        // "Owner" is the owner of the character here
+        final PhysicalCard attachedCharacter = Filters.filter(game.getGameState().getStackedCards(self), game, Filters.character).stream().findFirst().orElse(null);
+        if (attachedCharacter != null
+                && TriggerConditions.isStartOfYourPhase(game, effectResult, Phase.MOVE, attachedCharacter.getOwner())) {
+            PhysicalCard bountyHunter = Filters.findFirstActive(game, self,
+                    Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.at(Filters.Cloud_City_location)));
+            if (bountyHunter == null) {
+                bountyHunter = Filters.findFirstActive(game, self, Filters.and(Filters.bounty_hunter, Filters.at(Filters.Cloud_City_location)));
+            }
+            if (bountyHunter != null && Filters.opponents(self).accepts(game, attachedCharacter)) {
+                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setPerformingPlayer(self.getOwner());
+                action.setText("Capture character");
+                action.setActionMsg("Capture " + GameUtils.getCardLink(attachedCharacter));
+                action.appendEffect(
+                        new CaptureCharacterFromLostInSpaceOrWeatherVaneEffect(action, attachedCharacter, bountyHunter.getAtLocation()));
+                return Collections.singletonList(action);
             }
 
             Filter locationFilter = Filters.and(Filters.Cloud_City_site, Filters.locationCanBeRelocatedTo(attachedCharacter, false, false, true, 0, false));
             if (GameConditions.canSpotLocation(game, locationFilter)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Relocate character to a Cloud City site");
-                action.setPerformingPlayer(self.getOwner());
+                action.setPerformingPlayer(attachedCharacter.getOwner());
                 action.appendTargeting(
-                        new ChooseCardOnTableEffect(action, self.getOwner(), "Choose Cloud City site", locationFilter) {
+                        new ChooseCardOnTableEffect(action, attachedCharacter.getOwner(), "Choose Cloud City site", locationFilter) {
                             @Override
                             protected void cardSelected(PhysicalCard selectedSite) {
                                 action.appendEffect(

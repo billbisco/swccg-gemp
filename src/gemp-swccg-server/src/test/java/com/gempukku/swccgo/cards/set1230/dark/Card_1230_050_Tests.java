@@ -154,7 +154,7 @@ public class Card_1230_050_Tests {
 
     @Test
     public void DungeonPrisonGivesNoRewardForCaptiveWithAnyBountyCard() {
-        var scn = Started();
+        var scn = DeliveryStarted();
         var trooper = scn.GetDSCard("trooper");
         scn.MoveCardsToLocation(scn.GetDSCard("prison"), trooper);
         scn.CaptureCardWith(trooper, scn.GetLSCard("luke"));
@@ -168,7 +168,7 @@ public class Card_1230_050_Tests {
 
     @Test
     public void DungeonPrisonRewardsImprisoningACharacterCapturedHere() {
-        var scn = Started();
+        var scn = DeliveryStarted();
         var prison = scn.GetDSCard("prison");
         scn.MoveCardsToLocation(prison, scn.GetDSCard("ig88"), scn.GetLSCard("luke"));
         scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));

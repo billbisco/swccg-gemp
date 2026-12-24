@@ -69,17 +69,18 @@ public class Card1220_135 extends AbstractNormalEffect {
             }
         }
 
-        if (TriggerConditions.isStartOfYourPhase(game, self, effectResult, Phase.CONTROL)
-                && GameConditions.hasStackedCards(game, self, Filters.character)) {
-            final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
+        // "Owner" is the owner of the character here
+        final PhysicalCard attachedCharacter = Filters.filter(game.getGameState().getStackedCards(self), game, Filters.character).stream().findFirst().orElse(null);
+        if (attachedCharacter != null
+                && TriggerConditions.isStartOfYourPhase(game, effectResult, Phase.CONTROL, attachedCharacter.getOwner())) {
             Filter locationFilter = Filters.and(Filters.Cloud_City_site, Filters.unoccupied,
                     Filters.locationCanBeRelocatedTo(attachedCharacter, false, false, true, 0, false));
             if (GameConditions.canSpotLocation(game, locationFilter)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Relocate character to an unoccupied Cloud City site");
-                action.setPerformingPlayer(self.getOwner());
+                action.setPerformingPlayer(attachedCharacter.getOwner());
                 action.appendTargeting(
-                        new ChooseCardOnTableEffect(action, self.getOwner(), "Choose unoccupied Cloud City site", locationFilter) {
+                        new ChooseCardOnTableEffect(action, attachedCharacter.getOwner(), "Choose unoccupied Cloud City site", locationFilter) {
                             @Override
                             protected void cardSelected(PhysicalCard selectedSite) {
                                 action.appendEffect(

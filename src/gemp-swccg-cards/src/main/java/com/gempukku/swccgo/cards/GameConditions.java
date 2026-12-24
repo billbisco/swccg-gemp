@@ -3262,6 +3262,7 @@ public class GameConditions {
 
         if (cardPile == Zone.RESERVE_DECK && !asReact
                 && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !game.getActionsEnvironment().isGatheringResponses()
                 && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
             return false;
 
@@ -3342,6 +3343,7 @@ public class GameConditions {
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId) {
         if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !game.getActionsEnvironment().isGatheringResponses()
                 && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
             return false;
         }
