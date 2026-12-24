@@ -2894,7 +2894,6 @@ public class HallServer extends AbstractServer {
                     : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.MOST_PAID_FIRST);
             seats.setTrueOutOfPlay("everyone".equals(gameSetup.get(GameOptions.TRUE_OUT_OF_PLAY, optionFormat)));
             seats.setPartnersMayJoinAttack("true".equals(gameSetup.get(GameOptions.PARTNERS_JOIN_ATTACK, optionFormat)));
-            seats.setTrueOutOfPlay("true".equals(gameSetup.get("trueOutOfPlay", optionFormat)));
         }
         gameState.setOperativeRuleEnabled(gameSetup == null
                 || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
