@@ -67,6 +67,7 @@ public class Card_1240_061_Tests {
         }});
         scn.BlueprintModelTypeCheck(card, new ArrayList<>() {{
             add(ModelType.SENTINEL_CLASS_LANDING_CRAFT);
+            add(ModelType.MODIFIED_LIGHT_FREIGHTER);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.INDEPENDENT);

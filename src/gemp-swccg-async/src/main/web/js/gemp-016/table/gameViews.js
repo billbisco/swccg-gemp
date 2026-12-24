@@ -1,0 +1,114 @@
+/**
+ * Which table is on the screen, and switching between them during a game (swccg-guild/work#1458).
+ *
+ * The original always runs, visible or not: it holds the game and asks the questions. The new table watches it and
+ * draws on top. So switching changes only what is shown, a view added later is one more entry in LIST, and if the new
+ * table fails the player is back on the original at once.
+ */
+class GameViews {
+    static LIST = [{id: "original", label: "Original"}, {id: "new", label: "New (prototype)"}];
+    static STORE = "gempTableView";
+
+    constructor(ui, url) {
+        this.ui = ui;
+        this.current = "original";
+        this.pending = null;
+        const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
+        this.settings = new DisplaySettings(GameViews.storage(), phone.matches);
+        if (phone.addEventListener)
+            phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
+        this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
+            views: () => GameViews.LIST, use: (id) => this.use(id), redraw: () => this.changed()
+        });
+        $("#main").before(this.view.root.hide());
+        this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
+        window.addEventListener("resize", () => this.changed());
+        if (!GameViews.offered())
+            return;
+        this.addSwitch();
+        this.use(GameViews.wanted(), true);
+        if (getUrlParam("view") === "new")
+            this.remember("new");
+    }
+
+    static storage() {
+        try { return window.localStorage; } catch (e) { return {getItem: () => null, setItem: () => {}}; }
+    }
+
+    /** While it is a prototype, the live site offers it only to someone who opened it with ?view=new. */
+    static offered() {
+        let used = false;
+        try { used = GameViews.storage().getItem(GameViews.STORE) !== null; } catch (e) { /* not used */ }
+        return window.location.hostname !== "swccg.com" || getUrlParam("view") === "new" || used;
+    }
+
+    static wanted() {
+        const asked = getUrlParam("view");
+        const known = (id) => GameViews.LIST.some((v) => v.id === id);
+        if (known(asked)) return asked;
+        let saved = null;
+        try { saved = GameViews.storage().getItem(GameViews.STORE); } catch (e) { /* the original */ }
+        return known(saved) ? saved : "original";
+    }
+
+    addSwitch() {
+        const box = $("#settingsBox").length ? $("#settingsBox") : null;
+        const html = $("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
+        if (box) box.prepend(html);
+        else $("#main").before(html.addClass("tableViewCorner")); // replays have no settings tab
+        this.select = $("#tableView");
+        this.select.change(() => this.use(this.select.val()));
+    }
+
+    use(id, starting) {
+        this.current = id;
+        this.select.val(id);
+        $("body").toggleClass("new-table", id === "new");
+        this.observer.disconnect();
+        if (id === "new") {
+            this.view.root.show();
+            this.observer.observe($("#main")[0], {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "src"], characterData: true});
+            this.changed();
+        } else {
+            this.view.root.hide();
+            this.view.html = null;
+            if (!starting) this.ui.layoutUI(true);
+        }
+        if (!starting)
+            this.remember(id);
+    }
+
+    remember(id) {
+        try { GameViews.storage().setItem(GameViews.STORE, id); } catch (e) { /* this page only */ }
+    }
+
+    // The original's big "card played" pictures are cards too; they stay visible over the new table.
+    static keepAnimationsVisible(changes) {
+        changes.forEach((change) => (change.addedNodes || []).forEach((node) => {
+            const card = node.nodeType === 1 && node.classList.contains("card") ? $(node).data("card") : null;
+            if (card && (card.zone === "ANIMATION" || card.zone === "DESTINY_ANIMATION"))
+                node.classList.add("nt-animation");
+        }));
+    }
+
+    changed() {
+        if (this.current !== "new" || this.pending != null)
+            return;
+        this.pending = setTimeout(() => { this.pending = null; this.draw(); }, 60);
+    }
+
+    draw() {
+        if (this.current !== "new" || !this.ui.gameUiInitialized)
+            return;
+        try {
+            const alertBox = this.ui.alertBox;
+            if (alertBox && !alertBox.hasClass("nt-question")) alertBox.addClass("nt-question");
+            this.view.draw(TableModel.read(this.ui));
+        } catch (e) {
+            if (window.console && console.error) console.error("The new table failed; back to the original", e);
+            this.use("original");
+            if (this.ui.chatBox)
+                this.ui.chatBox.appendMessage("The new table had a problem, so this is the original table. Your game is not affected.", "warningMessage");
+        }
+    }
+}
