@@ -57,6 +57,22 @@ public class WholeSeatsGameTests extends SeatsHallGame {
     }
 
     @Test
+    public void ThreeAgainstThree() throws Exception {
+        //test1: 3 against 3 with two people of different teams; the winners are a whole team
+        start("3v3", "Bill:dark", "Leia:light", "BEGINNER:dark", "ADVANCED:light", "BEGINNER:dark", "BEGINNER:light");
+        playToTheEnd("3v3, 2 people and 4 bots");
+        assertEquals(3, _game.getWinnerNames().split(", ").length);
+    }
+
+    @Test
+    public void ThreeTeams() throws Exception {
+        //test1: three teams of two, any decks; the last team with a player left wins
+        start("2v2v2", "Bill:dark", "BEGINNER:light", "BEGINNER:dark", "ADVANCED:dark", "BEGINNER:light", "RANDO:dark");
+        playToTheEnd("2v2v2, 1 person and 5 bots");
+        assertEquals(2, _game.getWinnerNames().split(", ").length);
+    }
+
+    @Test
     public void TwoPeopleAndTwoBots() throws Exception {
         //test1: two people and two bots; both people have pages, and nobody waits for a person who is not asked
         start("2v2", "Bill:dark", "Leia:light", "BEGINNER:dark", "BEGINNER:light");

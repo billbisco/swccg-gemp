@@ -62,6 +62,7 @@ public class Card1210_138 extends AbstractNormalEffect {
             List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
             final TopLevelGameTextAction peekAction = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__SCANNER_TECHS_V__PEEK_OR_PLACE_POLITICAL_EFFECT);
+            peekAction.setOpponentMeant(game.getOpponent(playerId));
             peekAction.setText("Peek at opponent's hand");
             peekAction.appendCost(
                     new UseForceEffect(peekAction, playerId, 3));

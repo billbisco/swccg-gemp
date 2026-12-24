@@ -78,8 +78,8 @@ public class Card8_056 extends AbstractLostInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.I_KNOW__DOWNLOAD_LEIA_AND_OR_MATCHING_WEAPON_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Han))
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Han, Filters.defendingBattle))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, true)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);

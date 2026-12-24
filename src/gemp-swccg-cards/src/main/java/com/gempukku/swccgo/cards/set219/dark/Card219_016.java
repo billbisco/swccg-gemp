@@ -93,6 +93,7 @@ public class Card219_016 extends AbstractNormalEffect {
             PhysicalCard cardLost = ((LostFromTableResult) effectResult).getCard();
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Place " + GameUtils.getFullName(cardLost) + " out of play");
             // Perform result(s)
             action.appendEffect(

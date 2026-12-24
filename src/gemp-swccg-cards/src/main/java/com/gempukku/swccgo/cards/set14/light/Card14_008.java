@@ -65,6 +65,7 @@ public class Card14_008 extends AbstractRepublic {
             PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make " + GameUtils.getFullName(cardHit) + " lost and opponent loses 1 Force");
             action.setActionMsg("Make " + GameUtils.getCardLink(cardHit) + " lost and opponent loses 1 Force");
             // Update usage limit(s)

@@ -103,6 +103,7 @@ public class Card1283_019 extends AbstractAlien {
                 && GameConditions.canStealCardsFromLostPile(game, playerId, self, stealId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, stealId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal from opponent's Lost Pile");
             action.setActionMsg("Steal a device, weapon, or transport vehicle into hand from opponent's Lost Pile");
             action.appendUsage(

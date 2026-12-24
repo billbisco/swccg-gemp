@@ -74,11 +74,11 @@ public class Card216_036 extends AbstractRebel {
 
             gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
             if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                    && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Rebel))
+                    && GameConditions.isDuringBattleWithParticipant(game, Filters.Rebel)
                     && GameConditions.canUseForce(game, playerId, 1)) {
 
                 int toAdd = 3;
-                if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Rebel, Filters.Luke)))
+                if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Rebel, Filters.Luke)))
                     toAdd = 5;
 
                 TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);

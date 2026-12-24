@@ -2,6 +2,7 @@ package com.gempukku.swccgo.game.seats;
 
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -30,7 +31,8 @@ import java.util.regex.Pattern;
  * About 1,800 card files ask for "the opponent" of a player. {@link #getOpponent} answers with one player:
  * <ol>
  * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent;</li>
- * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it;</li>
+ * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it; of several there
+ * the one the action in progress is about, or who plays it;</li>
  * <li>while an action is being played: the opponent chosen for it, and for everyone else the player playing it;</li>
  * <li>otherwise the player whose turn it is, when that is an opponent; else, on the player's own or a partner's turn and
  * for a player who is out, the living opponent they last faced, else the next living opponent in turn order.</li>
@@ -44,7 +46,12 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
     private final Map<String, String> _lastFaced = new HashMap<>();
-    private final Set<Integer> _drainedThisRound = new HashSet<>();
+    /** Location, draining team and drained player of each Force drain of this round. */
+    private final Set<String> _drainedThisRound = new HashSet<>();
+    private boolean _teamDrainsAgain;
+    private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
+    private boolean _partnersMayJoinAttack;
+    private boolean _trueOutOfPlay;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -78,7 +85,11 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lostBecause.putAll(_lostBecause);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
+        snapshot._teamDrainsAgain = _teamDrainsAgain;
+        snapshot._paymentOrder = _paymentOrder;
+        snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
         snapshot._round = _round;
+        snapshot._trueOutOfPlay = _trueOutOfPlay;
     }
 
     public SeatPlan getPlan() {
@@ -167,12 +178,63 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         }
     }
 
-    public void forceDrained(PhysicalCard location) {
-        _drainedThisRound.add(location.getPermanentCardId());
+    // Force drains: a team drains the same player at most once a round from one location, unless the table chose otherwise
+
+    /** The table option "Force drains: no limit": each partner may drain the same player from the same location. */
+    public void setTeamDrainsAgain(boolean teamDrainsAgain) {
+        _teamDrainsAgain = teamDrainsAgain;
     }
 
-    public boolean isForceDrainedThisRound(PhysicalCard location) {
-        return _drainedThisRound.contains(location.getPermanentCardId());
+    public void forceDrained(PhysicalCard location, String playerId, String opponent) {
+        _drainedThisRound.add(drain(location, playerId, opponent));
+    }
+
+    /** Whether the player or a partner drained this opponent from the location this round, and that is the limit. */
+    public boolean isForceDrainedThisRound(PhysicalCard location, String playerId, String opponent) {
+        return !_teamDrainsAgain && _drainedThisRound.contains(drain(location, playerId, opponent));
+    }
+
+    /** Whether the limit leaves an opponent for the player to drain: the one looked at ({@link #facing}), else any. */
+    public boolean canBeForceDrained(PhysicalCard location, String playerId) {
+        readsFacing();
+        for (Pair pair : _facing) {
+            if (pair.other(playerId) != null)
+                return !isForceDrainedThisRound(location, playerId, pair.other(playerId));
+        }
+        return getOpponents(playerId).stream().anyMatch(opponent -> !isForceDrainedThisRound(location, playerId, opponent));
+    }
+
+    private String drain(PhysicalCard location, String playerId, String opponent) {
+        return location.getPermanentCardId() + " " + _plan.getSeat(playerId).getTeam() + " " + opponent;
+    }
+
+    // Table options for battles (docs/multiplayer-battles.md)
+
+    /** Who of a side has the first choice when attrition and battle damage are paid. */
+    public SidePayments.Order getPaymentOrder() {
+        return _paymentOrder;
+    }
+
+    public void setPaymentOrder(SidePayments.Order order) {
+        _paymentOrder = order;
+    }
+
+    /** Whether partners of an attacker who have cards there are asked to join the attack. */
+    public boolean isPartnersMayJoinAttack() {
+        return _partnersMayJoinAttack;
+    }
+
+    /** The table option "True out of play": anybody's card out of play stops everybody, not only its owner. */
+    public void setTrueOutOfPlay(boolean trueOutOfPlay) {
+        _trueOutOfPlay = trueOutOfPlay;
+    }
+
+    public boolean isTrueOutOfPlay() {
+        return _trueOutOfPlay;
+    }
+
+    public void setPartnersMayJoinAttack(boolean mayJoin) {
+        _partnersMayJoinAttack = mayJoin;
     }
 
     // Who faces whom
@@ -223,6 +285,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** Whether this player is one of the two in the battle, duel, attack, ... that goes on now. */
     public boolean isFighting(GameState gameState, String playerId) {
+        BattleSides sides = getBattleGoingOn(gameState);
+        if (sides != null)
+            return sides.isIn(playerId);
         Pair fight = fight(gameState);
         return fight != null && fight.other(playerId) != null;
     }
@@ -277,6 +342,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
             if (other != null)
                 return other;
         }
+        BattleSides sides = getBattleGoingOn(gameState);
+        if (sides != null && sides.isIn(playerId))
+            return getEnemy(gameState, sides, playerId);
         Pair fight = fight(gameState);
         if (fight != null && fight.other(playerId) != null)
             return fight.other(playerId);
@@ -295,6 +363,40 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
                 return performer;
         }
         return standing(gameState, playerId);
+    }
+
+    /** The sides of the battle, unless something else goes on in it: a duel, a lightsaber combat, a hand of sabacc. */
+    private static BattleSides getBattleGoingOn(GameState gameState) {
+        return gameState.getBattleState() == null || gameState.getLightsaberCombatState() != null || gameState.getDuelState() != null
+                || gameState.getSabaccState() != null || gameState.getForceDrainState() != null ? null : gameState.getBattleState().getSides();
+    }
+
+    /**
+     * The player of the other side of the battle whom something is about: chosen for the action in progress, or playing it.
+     * Otherwise the first one still in the game; for a value of the battle each of them stands for the side.
+     */
+    private String getEnemy(GameState gameState, BattleSides sides, String playerId) {
+        List<String> enemies = sides.enemiesOf(playerId);
+        if (enemies.size() == 1)
+            return enemies.get(0);
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            String performer = getPerformer(actions.get(i));
+            if (enemies.contains(performer))
+                return performer;
+            if (playerId.equals(performer) && enemies.contains(actions.get(i).getChosenOpponent()))
+                return actions.get(i).getChosenOpponent();
+        }
+        return enemies.stream().filter(this::isIn).findFirst().orElse(enemies.get(0));
+    }
+
+    /** Whom a player can choose when a card says "opponent": in a battle somebody of the other side, otherwise every opponent. */
+    public List<String> getOpponentsToChoose(GameState gameState, String playerId) {
+        List<String> opponents = getOpponents(playerId);
+        BattleSides sides = getBattleGoingOn(gameState);
+        if (sides != null && sides.isIn(playerId))
+            opponents.retainAll(sides.enemiesOf(playerId));
+        return opponents;
     }
 
     private static final Pattern OPPONENT = Pattern.compile("<div.*?</div>|\\b[Oo]pponent\\b");
@@ -366,7 +468,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         if (gameState.getForceDrainState() != null)
             return pair(gameState.getForceDrainState().getPlayerId(), gameState.getForceDrainState().getOpponent());
         if (gameState.getBattleState() != null)
-            return fight(gameState.getBattleState().getDarkPlayer(), gameState.getBattleState().getLightPlayer());
+            return battle(gameState, gameState.getBattleState());
         if (gameState.getAttackState() != null) {
             String attacker = gameState.getAttackState().getAttackerOwner();
             String defender = gameState.getAttackState().getDefenderOwner();
@@ -374,6 +476,22 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
                 return pair(attacker, defender);
         }
         return null;
+    }
+
+    /** Of several players on a side the one who plays something now stands for it. */
+    private Pair battle(GameState gameState, BattleState battle) {
+        BattleSides sides = battle.getSides();
+        if (sides.getPlayers().size() > 2) {
+            List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+            for (int i = actions.size() - 1; i >= 0; i--) {
+                String performer = getPerformer(actions.get(i));
+                if (performer != null && sides.isIn(performer)) {
+                    String enemy = getEnemy(gameState, sides, performer);
+                    return sides.sideOf(performer).contains(battle.getDarkPlayer()) ? new Pair(performer, enemy) : new Pair(enemy, performer);
+                }
+            }
+        }
+        return fight(battle.getDarkPlayer(), battle.getLightPlayer());
     }
 
     private Pair fight(String dark, String light) {
@@ -393,6 +511,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** See GameState.getFirstToRespond. */
     public String getFirstToRespond(GameState gameState, String playerId) {
+        BattleSides sides = getBattleGoingOn(gameState);
+        if (sides != null && sides.isIn(playerId))
+            return getEnemy(gameState, sides, playerId);
         Pair fight = fight(gameState);
         if (fight != null && fight.other(playerId) != null)
             return fight.other(playerId);

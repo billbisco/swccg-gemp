@@ -103,6 +103,7 @@ public class Card601_027 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringBattleWithParticipant(game, Filters.assassin)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Affect opponent's battle destiny draws");
             action.allowResponses("Opponent's battle destiny draws are -1",
                     new RespondablePlayCardEffect(action) {

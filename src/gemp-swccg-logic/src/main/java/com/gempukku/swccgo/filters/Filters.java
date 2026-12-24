@@ -452,11 +452,11 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return gameState.areOpponents(yourPlayerId, physicalCard.getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
-                return gameState.areOpponents(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -480,13 +480,13 @@ public class Filters {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
-                return gameState.areOpponents(sourceCard.getOwner(), physicalCard.getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
 
-                return gameState.areOpponents(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -11093,7 +11093,8 @@ public class Filters {
 
                     if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
                             && !physicalCard.getOwner().equals(playerInitiatingBattle)
-                            && !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle)))
+                            && (gameState.getBattleState() != null ? gameState.isBystanderOfBattle(physicalCard.getOwner())
+                                    : !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle))))
                         return false;
 
                     if (modifiersQuerying.hasParticipatedInBattleAtOtherLocation(physicalCard, location))

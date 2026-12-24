@@ -93,6 +93,7 @@ public class Card206_012 extends AbstractImmediateEffect {
                 || TriggerConditions.isAboutToBeCaptured(game, effectResult, characterFilter)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make lost");
             action.setActionMsg("Peek at opponent's hand, retrieve 1 Force, and make " + GameUtils.getCardLink(self) + " lost");
             // Perform result(s)

@@ -45,6 +45,8 @@ import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.seats.Multiplayer;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.game.seats.SidePayments;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.PlayNowBot;
 import com.gempukku.swccgo.guest.PlayNowGames;
@@ -2884,6 +2886,15 @@ public class HallServer extends AbstractServer {
         // #145: "Shields: no play limit"
         gameState.setShieldsNoPlayLimit(gameSetup != null
                 && "true".equals(gameSetup.get(GameOptions.SHIELDS_NO_PLAY_LIMIT, optionFormat)));
+        SeatsInPlay seats = gameState.getSeatsInPlay();
+        if (seats != null && gameSetup != null) {
+            seats.setTeamDrainsAgain("noLimit".equals(gameSetup.get(GameOptions.TEAM_FORCE_DRAINS, optionFormat)));
+            String payments = gameSetup.get(GameOptions.BATTLE_PAYMENTS, optionFormat);
+            seats.setPaymentOrder("fixed".equals(payments) ? SidePayments.Order.FIXED
+                    : "lastPayer".equals(payments) ? SidePayments.Order.LAST_PAYER_FIRST : SidePayments.Order.DEFAULT);
+            seats.setTrueOutOfPlay("everyone".equals(gameSetup.get(GameOptions.TRUE_OUT_OF_PLAY, optionFormat)));
+            seats.setPartnersMayJoinAttack("true".equals(gameSetup.get(GameOptions.PARTNERS_JOIN_ATTACK, optionFormat)));
+        }
         gameState.setOperativeRuleEnabled(gameSetup == null
                 || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
     }

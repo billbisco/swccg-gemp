@@ -80,7 +80,7 @@ public class Card4_058 extends AbstractLostInterrupt {
                                     }
                                 }
                             }else{
-                                game.getGameState().sendMessage(opponent + " is not allowed to remove cards from " + opponent + "'s hand");
+                                game.getGameState().sendMessage(game.getOpponent(playerId) + " is not allowed to remove cards from " + game.getOpponent(playerId) + "'s hand");
                             }
                         }
                     }

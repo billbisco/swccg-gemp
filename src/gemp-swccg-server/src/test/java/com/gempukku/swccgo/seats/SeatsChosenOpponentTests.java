@@ -166,4 +166,70 @@ public class SeatsChosenOpponentTests {
             assertOnlyLoses(table, before, last(mode), before.get(last(mode)) - table.state().getPlayerLifeForce(last(mode)));
         }
     }
+
+    /** p1 has this card in hand or at a site, 9 Force, and is about to act in this phase of their own turn. */
+    private static PhysicalCard ready(SeatsTable[] tables, String cardId, boolean atSite, Phase phase, Side side) {
+        Side other = side == D ? L : D;
+        SeatsTable table = tables[0] = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", Collections.singletonMap("p1", cardId), side, other, other);
+        table.game.startGame();
+        table.playTo("p1", Phase.ACTIVATE);
+        table.giveForce("p1", 9);
+        PhysicalCard card = atSite ? table.at(table.site(), "p1", cardId) : table.inHand("p1", cardId);
+        table.playTo("p1", phase);
+        return card;
+    }
+
+    @Test
+    public void OnlyTheActionAboutAnOpponentAsks() throws Exception {
+        //test5: Imperial Command names an opponent only in its other choice; taking a card from the own Reserve Deck asks nobody
+        SeatsTable[] tables = new SeatsTable[1];
+        PhysicalCard command = ready(tables, "9_137", false, Phase.CONTROL, D);
+        tables[0].picksCard("p1", command);
+        for (int i = 0; i < 12; i++) {
+            assertFalse(tables[0].pending(), tables[0].pending().contains("whom?"));
+            int step = i;
+            tables[0].playUntil(() -> step < 0, 1);
+        }
+    }
+
+    @Test
+    public void ACardAboutBothPlayersAsks() throws Exception {
+        //test6: Barquin D'an's text says "both players", not "opponent"; the wager is still with one opponent
+        SeatsTable[] tables = new SeatsTable[1];
+        ready(tables, "7_166", true, Phase.CONTROL, D);
+        Map<String, Integer> before = lifeForce(tables[0]);
+        tables[0].picks("p1", "Make a 'wager'");
+        assertAskedForOpponent(tables[0], "p2", "p3");
+        assertEquals(before, lifeForce(tables[0]));
+    }
+
+    @Test
+    public void ACardThatNeedsTheOpponentLateAsksFirst() throws Exception {
+        //test7: Rey needs an opponent only after two cards are chosen; the question still comes first
+        SeatsTable[] tables = new SeatsTable[1];
+        PhysicalCard rey = ready(tables, "214_22", true, Phase.CONTROL, L);
+        SeatsTable table = tables[0];
+        for (int i = 0; i < 4; i++) {
+            PhysicalCard lost = table.state().getReserveDeck("p1").get(0);
+            table.state().removeCardsFromZone(Collections.singleton(lost));
+            table.state().addCardToZone(lost, com.gempukku.swccgo.common.Zone.LOST_PILE, "p1");
+        }
+        assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision("p1") != null
+                && table.actions("p1").contains("Choose cards from Lost Pile"), 400));
+        table.picks("p1", "Choose cards from Lost Pile");
+        assertAskedForOpponent(table, "p2", "p3");
+        assertEquals("214_22", rey.getBlueprintId(true));
+    }
+
+    @Test
+    public void ACardForEachPlayerAsksNobody() throws Exception {
+        //test8: Recoil In Fear: every player draws a new hand, so there is no opponent to choose
+        SeatsTable[] tables = new SeatsTable[1];
+        PhysicalCard recoil = ready(tables, "4_58", false, Phase.CONTROL, L);
+        SeatsTable table = tables[0];
+        table.picksCard("p1", recoil);
+        assertFalse(table.pending(), table.pending().contains("whom?"));
+        assertTrue(table.playUntil(() -> table.plan.getPlayers().stream().allMatch(player -> table.state().getUsedPile(player).isEmpty()
+                && table.state().getHand(player).size() > 0), 60));
+    }
 }

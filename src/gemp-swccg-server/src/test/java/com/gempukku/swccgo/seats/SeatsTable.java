@@ -46,8 +46,8 @@ import static org.junit.Assert.assertTrue;
  * come from bots, or are the simplest legal ones (pass) while a test sets the table up by hand.
  */
 class SeatsTable {
-    private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
-    private static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
+    static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
+    static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
 
     final DefaultUserFeedback feedback = new DefaultUserFeedback();
     final DefaultSwccgGame game;
@@ -161,17 +161,19 @@ class SeatsTable {
                 && feedback.getAwaitingDecision(player) != null && feedback.getAwaitingDecision(player).getText().startsWith("Choose " + phase.getHumanReadable() + " action"), 3000));
     }
 
-    /** Puts a site with Force icons of both sides from somebody's Reserve Deck on table. */
+    /** Puts a site with Force icons of both sides on table: from somebody's Reserve Deck, or from a hand if none is left there. */
     PhysicalCard site() {
-        for (String player : plan.getPlayers()) {
-            for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
-                if (!Filters.exterior_site.accepts(game, card) || card.getBlueprint().getIconCount(Icon.DARK_FORCE) == 0
-                        || card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) == 0
-                        || state().getTopLocations().stream().anyMatch(location -> location.getTitle().equals(card.getTitle())))
-                    continue;
-                if (putOnTable(card))
-                    return card;
-            }
+        List<PhysicalCard> cards = new ArrayList<>();
+        for (String player : plan.getPlayers())
+            cards.addAll(state().getReserveDeck(player));
+        for (String player : plan.getPlayers())
+            cards.addAll(state().getHand(player));
+        for (PhysicalCard card : cards) {
+            if (Filters.exterior_site.accepts(game, card) && card.getBlueprint().getIconCount(Icon.DARK_FORCE) > 0
+                    && card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) > 0
+                    && state().getTopLocations().stream().noneMatch(location -> location.getTitle().equals(card.getTitle()))
+                    && putOnTable(card))
+                return card;
         }
         throw new IllegalStateException("No such site in the decks");
     }
@@ -252,6 +254,21 @@ class SeatsTable {
             }
         }
         throw new IllegalStateException(player + " has no " + blueprintId);
+    }
+
+    /** Also from the Lost Pile or from out of play, where an Objective is that could not be deployed at the start. */
+    PhysicalCard takeFromAnywhere(String player, String blueprintId) {
+        List<PhysicalCard> cards = new ArrayList<>(state().getLostPile(player));
+        cards.addAll(state().getUsedPile(player));
+        cards.addAll(state().getOutOfPlayPile(player));
+        cards.addAll(state().getOutsideOfDeck(player));
+        for (PhysicalCard card : cards) {
+            if (card.getBlueprintId(true).equals(blueprintId)) {
+                state().removeCardsFromZone(Collections.singleton(card));
+                return card;
+            }
+        }
+        return take(player, blueprintId);
     }
 
     PhysicalCard inHand(String player, String blueprintId) {

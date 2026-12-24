@@ -69,6 +69,7 @@ public class Card213_039 extends AbstractAlien {
                 TriggerConditions.forceDrainInitiatedBy(game, effectResult, self.getOwner(), Filters.and(Filters.sameLocation(self), Filters.battleground)))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 1 Force");
             action.setActionMsg("Make opponent lose 1 Force");
             // Perform result(s)

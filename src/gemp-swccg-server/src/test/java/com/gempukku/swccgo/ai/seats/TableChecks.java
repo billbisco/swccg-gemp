@@ -3,9 +3,12 @@ package com.gempukku.swccgo.ai.seats;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filter;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.ForceDrainState;
@@ -38,11 +41,22 @@ final class TableChecks {
     private boolean _counted;
     private ForceDrainState _drain;
     private int _drainRound = -1;
-    private final Map<Integer, String> _drained = new HashMap<>();
+    private final Map<String, String> _drained = new HashMap<>();
     private String _turn = "";
     private final Set<String> _chose = new HashSet<>();
     /** How it was clear who loses Force, and how often. */
     private final Map<String, Integer> _why = new java.util.TreeMap<>();
+    private BattleState _battle;
+    private boolean _big;
+    private int _battles, _bigBattles, _joined, _stayedOut;
+    private final Map<String, Integer> _lifeAtStart = new HashMap<>();
+    /** Who was asked for weapons segment actions in this battle, in order, and who acted in this go of a side. */
+    private final List<String> _asks = new ArrayList<>();
+    private final Set<String> _actedInGo = new HashSet<>();
+    /** After a pass in the damage segment: one of them is asked next. */
+    private List<String> _passedTo;
+    private int _payments, _passes;
+    private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
 
     TableChecks(SwccgGame game) {
@@ -51,7 +65,7 @@ final class TableChecks {
 
     /** Kind and card, with where it was first seen. */
     String getCounts() {
-        return _turns + " turns, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+        return _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -85,6 +99,7 @@ final class TableChecks {
         BattleState battle = state.getBattleState();
         if (battle != null && !seats.areOpponents(battle.getDarkPlayer(), battle.getLightPlayer()))
             breach("a battle between partners", battle.getBattleLocation(), battle.getDarkPlayer() + " and " + battle.getLightPlayer());
+        inBattle(state, seats, battle, asked, decision, actions);
         ForceDrainState drain = state.getForceDrainState();
         if (drain != null && drain != _drain) {
             _drains++;
@@ -94,9 +109,10 @@ final class TableChecks {
                 _drainRound = seats.getRound();
                 _drained.clear();
             }
-            String before = _drained.put(drain.getLocation().getPermanentCardId(), drain.getPlayerId());
-            if (before != null)
-                breach("a location drained twice in a round", drain.getLocation(), "by " + before + " and " + drain.getPlayerId());
+            // A partner may drain the other opponent there
+            String before = _drained.put(drain.getLocation().getPermanentCardId() + " " + drain.getOpponent(), drain.getPlayerId());
+            if (before != null && !before.equals(drain.getPlayerId()))
+                breach("a player drained twice in a round from one location", drain.getLocation(), drain.getOpponent() + " by " + before + " and " + drain.getPlayerId());
         }
         _drain = drain;
 
@@ -119,10 +135,141 @@ final class TableChecks {
             atTurn(state, seats);
     }
 
+    /** A battle with sides (docs/multiplayer-battles.md): what each question must respect. */
+    private void inBattle(GameState state, SeatsInPlay seats, BattleState battle, String asked, AwaitingDecision decision, List<Action> actions) {
+        if (battle != _battle) {
+            _battle = battle;
+            _big = false;
+            _lifeAtStart.clear();
+            _asks.clear();
+            _passedTo = null;
+            _actedInGo.clear();
+            if (battle != null) {
+                _battles++;
+                for (String player : seats.getPlayersIn())
+                    _lifeAtStart.put(player, state.getPlayerLifeForce(player));
+            }
+        }
+        BattleSides sides = battle == null ? null : battle.getSides();
+        if (sides == null)
+            return;
+        if (sides.getPlayers().size() > 2 && !_big) {
+            _big = true;
+            _bigBattles++;
+        }
+        for (Map.Entry<String, Integer> life : _lifeAtStart.entrySet())
+            if (!sides.isIn(life.getKey()) && state.getPlayerLifeForce(life.getKey()) < life.getValue()) {
+                life.setValue(state.getPlayerLifeForce(life.getKey()));
+                PhysicalCard card = null;
+                boolean own = false;
+                for (Action action : actions)
+                    own |= life.getKey().equals(action.getPerformingPlayer());
+                // Somebody outside may still play a card and pay for it
+                if (own)
+                    continue;
+                for (Action action : actions)
+                    if (cardOf(action) != null)
+                        card = cardOf(action);
+                breach("somebody outside a battle loses Force during it", card, life.getKey() + ", battle of " + sides.getAttackers() + " against " + sides.getDefenders() + ", messages " + _messages);
+            }
+        if (isPayment(battle, decision))
+            atPayment(battle, sides, asked, decision);
+        if (decision.getText() == null || !decision.getText().startsWith("Choose weapons segment action"))
+            return;
+        if (!sides.isIn(asked)) {
+            breach("somebody outside a battle is asked for a weapons segment action", battle.getBattleLocation(), asked);
+            return;
+        }
+        String before = _asks.isEmpty() ? null : _asks.get(_asks.size() - 1);
+        if (before != null && !sides.sideOf(before).contains(asked))
+            _actedInGo.clear();
+        // The same player twice in a row: an action that came to nothing, or the first two actions
+        if (_actedInGo.contains(asked) && !asked.equals(before))
+            breach("asked again in a go after acting in it", battle.getBattleLocation(), asked + " after " + _asks);
+        _asks.add(asked);
+    }
+
+    private static boolean isPayment(BattleState battle, AwaitingDecision decision) {
+        String text = decision.getText();
+        return battle.isReachedDamageSegment() && decision.getDecisionType() == AwaitingDecisionType.CARD_SELECTION && text != null
+                && (text.startsWith("Choose a card from battle to forfeit") || text.startsWith("Choose Force to lose or a card from battle to forfeit"));
+    }
+
+    /** Attrition and battle damage: only for what is due, and nobody passes unless somebody after them can pay. */
+    private void atPayment(BattleState battle, BattleSides sides, String asked, AwaitingDecision decision) {
+        _payments++;
+        if (!sides.isIn(asked)) {
+            breach("somebody outside a battle is asked to pay for it", battle.getBattleLocation(), asked);
+            return;
+        }
+        boolean damage = battle.getBattleDamageRemaining(_game, asked) > 0;
+        if (!damage && battle.getAttritionRemaining(_game, asked) <= 0 && !hasCard(asked, Filters.mustBeForfeited))
+            breach("asked to pay when nothing is due", battle.getBattleLocation(), asked);
+        if (_passedTo != null && !_passedTo.contains(asked))
+            for (String player : _passedTo)
+                if (canPay(battle, player))
+                    breach("passed to a teammate who is not asked", battle.getBattleLocation(), "passed to " + _passedTo + ", asked is " + asked + ", messages " + _messages);
+        _passedTo = null;
+        Map<String, String[]> params = decision.getDecisionParameters();
+        List<String> passTo = passTo(decision);
+        for (String player : passTo)
+            if (!sides.areAllies(asked, player) || !canPay(battle, player))
+                breach("may pass to somebody who cannot pay", battle.getBattleLocation(), asked + " to " + player);
+        boolean mayChooseNothing = SafeAnswers.number(params.get("min"), 1) == 0;
+        if (mayChooseNothing && passTo.isEmpty() && (damage || !battle.isAttritionIgnorable(_game, asked)))
+            breach("may pass when nobody after them can pay", battle.getBattleLocation(), asked + " of " + sides.sideOf(asked));
+    }
+
+    /** Nothing may stay due that somebody of the side could still pay. The battle is over, but still there to be asked about. */
+    void atBattleEnd() {
+        BattleState battle = _game.getGameState().getBattleState();
+        BattleSides sides = battle == null ? null : battle.getSides();
+        if (sides == null || !battle.isReachedDamageSegment())
+            return;
+        for (String player : sides.getPlayers()) {
+            if (!_game.getGameState().getSeatsInPlay().isIn(player))
+                continue;
+            float damage = battle.getBattleDamageRemaining(_game, player), attrition = battle.getAttritionRemaining(_game, player);
+            if (damage > 0 && canPay(battle, player))
+                breach("battle damage left at the end that could be paid", battle.getBattleLocation(), player + ": " + damage);
+            else if (attrition > 0 && !battle.isAttritionIgnorable(_game, player) && hasCard(player, Filters.any))
+                breach("attrition left at the end that could be paid", battle.getBattleLocation(), player + ": " + attrition);
+        }
+    }
+
+    private boolean hasCard(String player, Filter filter) {
+        return Filters.canSpot(_game, null, Filters.and(Filters.owner(player), Filters.participatingInBattle, Filters.mayBeForfeited, filter));
+    }
+
+    private boolean canPay(BattleState battle, String player) {
+        GameState state = _game.getGameState();
+        return hasCard(player, Filters.any)
+                || battle.getBattleDamageRemaining(_game, player) > 0 && state.getPlayerLifeForce(player) + state.getHand(player).size() > 0;
+    }
+
+    private static List<String> passTo(AwaitingDecision decision) {
+        String[] passTo = decision.getDecisionParameters().get("passTo");
+        return passTo == null || passTo.length == 0 || passTo[0].isEmpty() ? List.of() : List.of(passTo[0].split(","));
+    }
+
     /** A player answered: remembers who chose a player or a card since nothing was being played. */
     void answered(String player, AwaitingDecision decision, String answer) {
+        String[] choose = decision.getDecisionParameters().get("choose");
+        if (choose != null && choose[0].equals("join")) {
+            if ("0".equals(answer))
+                _stayedOut++;
+            else
+                _joined++;
+        }
+        BattleState battle = _game.getGameState().getBattleState();
+        if ((answer == null || answer.isEmpty()) && battle != null && isPayment(battle, decision) && !passTo(decision).isEmpty()) {
+            _passes++;
+            _passedTo = passTo(decision);
+        }
         if (answer == null || answer.isEmpty())
             return;
+        if (decision.getText() != null && decision.getText().startsWith("Choose weapons segment action"))
+            _actedInGo.add(player);
         AwaitingDecisionType type = decision.getDecisionType();
         if (type == AwaitingDecisionType.CARD_SELECTION)
             _chose.add(player);
@@ -144,6 +291,9 @@ final class TableChecks {
             Action action = actions.get(i);
             String performer = action.getPerformingPlayer();
             PhysicalCard source = cardOf(action);
+            // A required trigger is nobody's action: its card's owner stands for it
+            if (performer == null && source != null)
+                performer = source.getOwner();
             if (performer == null || source == null)
                 continue;
             String clear = performer.equals(loser) ? "own action" : !seats.areOpponents(performer, loser) ? "partner"
@@ -178,6 +328,13 @@ final class TableChecks {
 
     /** What the page is told: a card affecting others. */
     void onEvent(GameEvent event) {
+        if (event.getType() == GameEvent.Type.M && event.getMessage() != null) {
+            _messages.add(event.getMessage().replaceAll("<[^>]*>", ""));
+            if (event.getMessage().contains(System.getProperty("hunt.print", "\n")))
+                System.out.println("[at] " + _turn + ": " + _messages);
+            if (_messages.size() > 8)
+                _messages.remove(0);
+        }
         if (event.getType() != GameEvent.Type.CAC || event.getOtherCardIds() == null || event.getCardId() == null)
             return;
         _affected++;

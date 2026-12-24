@@ -4,13 +4,14 @@ Tickets: [#18](https://github.com/swccg-guild/work/issues/18) (2 against 2), [#2
 Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two players must stay exactly as it is.
 
 ## The one shared idea: a seat plan
-`SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
+`SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `3v3`, `4v4`, `2v2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
 
 ## Hall
 - A table for two is untouched: `AwaitingTable.getSeats()` is null and it takes the old path. A bigger table keeps its people and bots in `TableSeats`.
-- 2 against 2: seats 1 and 3 take Dark decks, 2 and 4 Light, unless "Deck: same side allowed" is on; then the side is only the usual one.
+- Two teams: odd seats take Dark decks, even seats Light, unless "Deck: same side allowed" is on; then the side is only the usual one. With three teams (`2v2v2`) every seat takes any deck.
 - The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
+- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed) and `trueOutOfPlay` (owner / everyone). The form shows them under "Rules for big games", beside "How big games work" (`HOW_BIG_GAMES_WORK` in `hallUi.js`): change that text with the rules.
 - "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
@@ -34,6 +35,8 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - **A card is asked once for each opponent** (`OpponentChoice`). When a card asks for its player's opponent while the game gathers its lasting effects, triggers or actions, it is asked again for every other opponent, and the answers are joined: a lasting effect reaches every opponent, but what does not depend on the opponent counts once; the same action against several opponents is offered once and its player picks one. A response is against the player who caused it; if no opponent did, the card's owner picks.
 - Asking once per opponent is kept cheap by `ModifierQueryCache`: an answer that was found without asking who faces whom (`SeatsInPlay.getFacingReads`) is reused for the next opponent. Code that depends on the opponent has to ask `getOpponent` or `getPlayer(side)` for it, so that this is noticed.
 - **The target decides who the opponent is** (`OpponentByTarget`). The action made for each opponent takes the same targeting steps before it starts; the owner of the opponent's card chosen says which one goes on. It works for targeting steps that implement `ChoosesOnTable` and choose one card; for all others the player is asked.
+- **Only an action that is about an opponent asks for one** (`OpponentInAction`): "deploy a card from Reserve Deck" does not, also when the card names an opponent elsewhere. The name of the opponent, or its card text, has to be in the action when it is offered. Card code that asks `getOpponent` only while the action is carried out has to call `action.setOpponentMeant(game.getOpponent(playerId))`.
+- `SeatsSweepTests` (by hand, `-Dseats.sweep=/tmp/sweep.csv`) plays every card whose `opponent_from` has `player` at a table for three; the column `sweep` of `cards.csv` has the last results. "open: not set up by the sweep" are mostly cards that wait for something to happen.
 - `Filters.opponents`, "opponent's turn" and `GameState.areOpponents` know teams. `getOpponents(player)` lists every opponent still in the game, `getOtherPlayers(player)` everyone else, partners too. Card code for "unless opponent..." uses `NoOpponentCondition` or `GameConditions.isTrueForNoOpponent`, for "each player" `getOtherPlayers`.
 - `docs/multiplayer-study/cards.csv` lists every card that names an opponent. `opponent_from` says how a card finds its opponent, worked out from the code by a script (not checked card by card): `target` (the card chosen), `host` (the card it is on), `zone` (whose deck or side), `cause` (who did it), `player` (its player is asked), `lasting` (every opponent). The columns `status` and `status_note` say for the cards of part 4 of the study whether they are done, fine as they are or open.
 - `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. `getSide(player)` is the side of the player's own deck. New code uses seats, not colors.
@@ -49,8 +52,9 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
-| Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there, once a round for the two of them. With an opponent there nobody controls |
+| Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
+| Out of play (decided by Bill, 24 December 2026) | A unique character, starship or vehicle out of play, by title or persona, stops only its owner from playing it again. With the table option "True out of play" (`trueOutOfPlay`, off) anybody's stops everybody. Cards of that name on table stay in both cases. A card text such as "if Luke is out of play" looks at everybody's cards (a default). `getCardsOutOfPlayFor(player)` is the rule, `getAllOutOfPlayCards()` what a text sees |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
 | Podrace | Everyone may draw one race destiny a round: the owner of Boonta Eve Podrace and each opponent. The winner has more than 24 and more than every opponent. The loser is the winner's opponent with the lowest total (the next in turn order if equal), also one who did not race. All race destinies and Podracers leave |
@@ -62,10 +66,11 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | "At the start or end of opponent's turn, opponent..." | The player whose turn it is |
 | Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
+| Cards of a player who is out that come back later | Race destinies after the race, or a card stacked on a location: to that player's Lost Pile instead of their Used Pile, hand or decks |
 | Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
-| Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |
+| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
 | A card says "opponent" | The card targeted decides: its owner is the opponent, and further targets are that player's cards. The player is asked to pick an opponent only when no card decides it (a hand, a Reserve Deck, Force loss). A lasting effect applies to every opponent |
 | A card on an opponent's card | "Opponent" is the owner of that card, also for its lasting effects |
 | "Insert" cards, cards played to opponent's side | The player picks whose Reserve Deck or side; "opponent" is that player when the card is revealed |
@@ -97,17 +102,21 @@ The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEv
 
 A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
-### Battles with several players (proposed by the page, 24 December 2026)
-Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
+### Whom the table waits for
+`<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
+
+### Battles with several players
+Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.
 
 | Event | Added | Meaning |
 |---|---|---|
 | `GS` | two children `<battleSide side="attackers" players="p1,p4" .../>` and `side="defenders"` | The sides, players in the order they are asked. Missing: the page shows two players as before |
 | the same | `joined="p4"` | Who of `players` came in by choosing to help |
-| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side |
-| the same | `go="true"` | This side's go in the weapons segment; missing on both outside of it |
-| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go (somebody asked again is taken out of `passed`) |
-| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | As today, but the player's own part and own share |
+| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side; `numBattleDestiny` with what single players add |
+| the same | `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition="true"` | What the whole side still has to satisfy, one number each; missing: nothing |
+| the same | `go="true"` | This side is asked now: weapons segment, battle destiny, or forfeiting; missing on both otherwise |
+| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go, the same when the side is asked for battle destiny or to forfeit (somebody asked again is taken out of `passed`) |
+| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
 | `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
 
 Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
@@ -116,6 +125,15 @@ Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog,
 |---|---|---|
 | "Battle at X: whom?" | One for every allowed choice: `p2`, `p3`, `p2 and p3`; last `Cancel` | `choose` = `battle`; `locationIndex`; `players`, one for each result: `p2`, `p3`, `p2,p3`, and empty for Cancel. Players who only come together (a team) are together in every result |
 | "Y attacks Z at X: join?" | `Stay out`, `Help Y`, `Help Z` (only what is allowed) | `choose` = `join`; `asButtons` = `true`; `locationIndex`; `attackers` and `defenders`, the sides so far (`p1`, `p2,p3`); `side`, one for each result: empty, `attackers`, `defenders` |
+
+Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battle to forfeit", and battle destiny the yes-or-no question. With more than one player on the side both carry (the first two as in [multiplayer-battles.md](multiplayer-battles.md)):
+
+| Parameter | Meaning on the page |
+|---|---|
+| `choose` = `pay` or `destiny` | Which of the two it is |
+| `passTo` = `p3,p5` | Who can do it after this player; the first one is named. Forfeiting: send `min` = `0`, the button says "Pass to p3", and choosing no card is the pass. Destiny: "If not, p3 is asked." |
+| `passTo` empty | Forfeiting: `min` = `1`, no button, and the line "You cannot pass: nobody after you can pay." |
+| `passNote` = `p3 has nothing left to forfeit` | May be left out. A line of the engine's own instead of the one above |
 
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 

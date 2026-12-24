@@ -95,6 +95,7 @@ public class Card209_018 extends AbstractNormalEffect {
 
             if (damageConditionsSatisfied(game, self, playerId)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + num_force + " Force");
                 // Update usage limit(s)
                 action.appendUsage(

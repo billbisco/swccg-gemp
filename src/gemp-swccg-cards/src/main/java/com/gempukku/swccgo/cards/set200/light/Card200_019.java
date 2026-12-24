@@ -59,7 +59,7 @@ public class Card200_019 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.LOBOT__DOWNLOAD_ALIEN_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.sameSite(self))
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.sameSite(self))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

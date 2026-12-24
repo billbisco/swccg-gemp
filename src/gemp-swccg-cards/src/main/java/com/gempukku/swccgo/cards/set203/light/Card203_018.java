@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -40,10 +41,9 @@ public class Card203_018 extends AbstractLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         // Check condition(s)
-        if ((GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.or(Filters.padawan, Filters.Skywalker)))
+        if (((GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.or(Filters.padawan, Filters.Skywalker)))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.Dark_Jedi))
-                || (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Luke))
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(playerId), Filters.character, Filters.abilityMoreThan(3))))
+                || isLukeWithOpponentsCharacter(game, self))
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -61,6 +61,14 @@ public class Card203_018 extends AbstractLostInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Luke may be anybody's: when he is the opponent's himself, it takes another character of theirs. */
+    private static boolean isLukeWithOpponentsCharacter(SwccgGame game, PhysicalCard self) {
+        Filter opponentsCharacter = Filters.and(Filters.opponents(self), Filters.character, Filters.abilityMoreThan(3));
+        return GameConditions.isDuringBattleWithParticipant(game, Filters.Luke)
+                && GameConditions.isDuringBattleWithParticipant(game, GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Luke, Filters.not(Filters.opponents(self))))
+                        ? opponentsCharacter : Filters.and(opponentsCharacter, Filters.not(Filters.Luke)));
     }
 
     @Override

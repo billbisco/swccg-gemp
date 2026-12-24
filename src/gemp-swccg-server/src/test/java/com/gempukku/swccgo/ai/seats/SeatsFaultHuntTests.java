@@ -34,7 +34,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * Whole games with bots and every deck of the hall's deck library, looking for card faults with more than two seats
  * (docs/multiplayer-bots.md). Does nothing without hunt.pass. Settings: hunt.pass (a number: the same pass deals the
- * same games), hunt.person (true: one seat is a {@link ScriptedPerson}), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
+ * same games), hunt.person (true: one seat is a {@link ScriptedPerson}), hunt.fights (true: the bots seek battles with
+ * several players), hunt.modes (such as ffa3,2v2: every deck once in each, instead of the usual mix), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
  */
 public class SeatsFaultHuntTests {
     private record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
@@ -61,6 +62,7 @@ public class SeatsFaultHuntTests {
                 config.seatDecks = deal.decks;
                 config.skills = List.of(BotIds.ADVANCED, BotIds.BEGINNER);
                 config.personSeat = Boolean.getBoolean("hunt.person") ? number % deal.mode.getSeats() : -1;
+                config.eager = Boolean.getBoolean("hunt.fights");
                 config.maxDecisions = 40_000;
                 config.maxMillis = 180_000;
                 TableChecks[] checks = new TableChecks[1];
@@ -70,7 +72,15 @@ public class SeatsFaultHuntTests {
                     @Override
                     public void start(DefaultSwccgGame game) {
                         checks[0] = new TableChecks(game);
-                        _page = new GameCommunicationChannel("watcher", 1);
+                        _page = new GameCommunicationChannel("watcher", 1) {
+                            @Override
+                            public void sendMessage(String message) {
+                                super.sendMessage(message);
+                                // Sent while the battle can still be asked about; the events are only read at the next question
+                                if (message.endsWith(" ends"))
+                                    checks[0].atBattleEnd();
+                            }
+                        };
                         game.addGameStateListener("watcher", _page);
                     }
 
@@ -131,12 +141,21 @@ public class SeatsFaultHuntTests {
     private static List<Deal> deals(List<SwccgDeck> decks, long pass, SwccgCardBlueprintLibrary library) {
         Random random = new Random(pass);
         List<Deal> deals = new ArrayList<>();
-        for (SeatPlan.Mode mode : new SeatPlan.Mode[]{SeatPlan.Mode.FREE_FOR_ALL_3, SeatPlan.Mode.TWO_ON_TWO, SeatPlan.Mode.FREE_FOR_ALL_4, SeatPlan.Mode.FREE_FOR_ALL_6}) {
+        String chosen = System.getProperty("hunt.modes");
+        List<SeatPlan.Mode> modes = new ArrayList<>(List.of(SeatPlan.Mode.FREE_FOR_ALL_3, SeatPlan.Mode.TWO_ON_TWO, SeatPlan.Mode.FREE_FOR_ALL_4, SeatPlan.Mode.FREE_FOR_ALL_6));
+        if (chosen != null) {
+            modes.clear();
+            for (String id : chosen.split(","))
+                for (SeatPlan.Mode mode : SeatPlan.Mode.values())
+                    if (mode.getId().equals(id))
+                        modes.add(mode);
+        }
+        for (SeatPlan.Mode mode : modes) {
             List<SwccgDeck> order = new ArrayList<>(decks);
             Collections.shuffle(order, random);
-            if (mode == SeatPlan.Mode.TWO_ON_TWO)
+            if (mode.isTeams())
                 order = bySide(order, library);
-            if (mode == SeatPlan.Mode.FREE_FOR_ALL_6)
+            if (chosen == null && mode == SeatPlan.Mode.FREE_FOR_ALL_6)
                 order = order.subList(0, 30);
             for (int first = 0; first < order.size(); first += mode.getSeats()) {
                 List<SwccgDeck> table = new ArrayList<>();

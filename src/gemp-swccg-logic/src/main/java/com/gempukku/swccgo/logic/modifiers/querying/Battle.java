@@ -121,7 +121,11 @@ public interface Battle extends BaseQuery, Ability, Attributes, CardTraits, Flag
         CardCategory cardCategory = card.getBlueprint().getCardCategory();
         if (cardCategory == CardCategory.CHARACTER || cardCategory==CardCategory.DEVICE || cardCategory == CardCategory.VEHICLE
                 || cardCategory == CardCategory.STARSHIP || cardCategory == CardCategory.WEAPON) {
-            return (getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_EXCLUDED_FROM_BATTLE, card).isEmpty() && !getModifiersAffectingCard(gameState, ModifierType.EXCLUDED_FROM_BATTLE, card).isEmpty());
+            // "May not be excluded from battle" keeps a card in its player's battle; it does not bring in a player who is not in it
+            if (!getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_EXCLUDED_FROM_BATTLE, card).isEmpty())
+                return gameState.isBystanderOfBattle(card.getOwner())
+                        && Filters.at(gameState.getBattleLocation()).accepts(gameState, query(), card);
+            return !getModifiersAffectingCard(gameState, ModifierType.EXCLUDED_FROM_BATTLE, card).isEmpty();
         }
         return false;
     }

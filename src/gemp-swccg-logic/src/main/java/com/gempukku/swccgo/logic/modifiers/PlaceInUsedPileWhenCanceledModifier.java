@@ -8,6 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier to have card placed in Used Pile (instead of Lost Pile) when canceled.
  */
@@ -77,5 +79,10 @@ public class PlaceInUsedPileWhenCanceledModifier extends AbstractModifier {
         return (_canceledByPlayerId == null || _canceledByPlayerId.equals(canceledByPlayerId))
                 && canceledByCard != null
                 && Filters.and(_canceledByFilter).accepts(gameState, modifiersQuerying, canceledByCard);
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _canceledByPlayerId);
     }
 }

@@ -88,7 +88,7 @@ public class Card5_043 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent)) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
             boolean scoutOnly = !GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 3);
             Filter characterFilter;
             if (scoutOnly) {

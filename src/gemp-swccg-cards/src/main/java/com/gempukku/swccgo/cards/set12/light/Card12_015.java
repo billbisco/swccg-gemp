@@ -69,6 +69,7 @@ public class Card12_015 extends AbstractRepublic {
                 && GameConditions.occupies(game, playerId, Filters.battleground_system)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Update usage limit(s)
             action.appendUsage(
@@ -94,6 +95,7 @@ public class Card12_015 extends AbstractRepublic {
                 && GameConditions.occupies(game, playerId, Filters.battleground_system)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Perform result(s)
             action.appendEffect(

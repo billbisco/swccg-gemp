@@ -63,6 +63,7 @@ public class Card214_022 extends AbstractResistance {
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId1, Phase.CONTROL)
                 && GameConditions.numCardsInLostPile(game, playerId) >= 2) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId1);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Choose cards from Lost Pile");
             // Update usage limit(s)
             action.appendUsage(

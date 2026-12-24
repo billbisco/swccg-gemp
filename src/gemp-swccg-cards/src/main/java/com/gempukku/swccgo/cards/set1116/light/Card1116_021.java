@@ -67,6 +67,7 @@ public class Card1116_021 extends AbstractRepublic {
                 && GameConditions.isWith(game, self, Filters.Wookiee)
                 && game.getGameState().getHand(self.getOwner()).size() >= 8) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Opponent loses 1 Force");
             action.appendEffect(new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1));
             return Collections.singletonList(action);

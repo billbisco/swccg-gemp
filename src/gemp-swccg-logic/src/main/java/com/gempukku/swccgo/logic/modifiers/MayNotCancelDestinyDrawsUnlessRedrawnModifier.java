@@ -6,6 +6,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents all destiny draws from being canceled (unless being redrawn).
  */
@@ -61,5 +63,10 @@ public class MayNotCancelDestinyDrawsUnlessRedrawnModifier extends AbstractModif
         return _bothPlayers
                 || (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToCancel == null || _playerToCancel.equals(playerToModify));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToCancel);
     }
 }

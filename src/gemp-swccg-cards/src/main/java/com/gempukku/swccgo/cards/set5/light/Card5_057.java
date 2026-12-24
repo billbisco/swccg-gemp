@@ -105,7 +105,7 @@ public class Card5_057 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)) {
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
             Filter liftTubeFilter = Filters.and(Filters.your(self), Filters.title(Title.Lift_Tube), Filters.presentInBattle, Filters.notPreventedFromParticipatingInReact, Filters.canMoveAsReactAsActionFromOtherCard(self, false, 0, true));
             if (GameConditions.canTarget(game, self, liftTubeFilter)) {
 

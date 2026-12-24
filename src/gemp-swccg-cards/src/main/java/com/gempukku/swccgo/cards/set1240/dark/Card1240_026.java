@@ -120,6 +120,7 @@ public class Card1240_026 extends AbstractImmediateEffect {
         if (TriggerConditions.justDeployed(game, effectResult, self)) {
             if (host != null) {
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Opponent loses 1 Force");
                 action.appendEffect(new LoseForceEffect(action, game.getOpponent(playerId), 1));
                 actions.add(action);

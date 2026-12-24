@@ -188,7 +188,7 @@ public class SeatsTargetTests {
             table.picks("p1", "Fire Jawa Blaster");
             if (table.feedback.getAwaitingDecision("p1") != null && table.feedback.getAwaitingDecision("p1").getDecisionType() == AwaitingDecisionType.CARD_SELECTION)
                 table.answers("p1", String.valueOf(creature.getCardId()));
-            assertFalse(table.pending(), table.pending().contains("Choose an opponent"));
+            assertFalse(table.pending(), table.pending().contains("whom?"));
             assertTrue(table.playUntil(() -> table.messages().stream().anyMatch(message -> message.contains("weapon destiny")), 40));
             assertTrue(table.playUntil(() -> table.state().getAttackState() == null, 200));
         }
