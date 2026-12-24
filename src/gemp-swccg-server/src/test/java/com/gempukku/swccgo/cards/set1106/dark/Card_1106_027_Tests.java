@@ -226,4 +226,61 @@ public class Card_1106_027_Tests {
         scn.gameState().stackCard(card, on, true, false, false);
         card.setCombatCard(true);
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("trooperL", "1_28");
+                    put("combat", "1_105");
+                    put("senator", "12_28");
+                }},
+                new HashMap<>() {{
+                    put("ability", "1106_27");
+                    put("barrier", "1_249");
+                    put("plain", "1_168");
+                    put("maintenance", "13_87");
+                    put("armed", "108_6");
+                    put("trooperD", "1_194");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario YourBattle(String initiator) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("ability"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trooperD"), scn.GetLSCard("trooperL"));
+        scn.SkipToTurn(initiator, 1);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("plain"), scn.GetDSCard("maintenance"), scn.GetDSCard("armed"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.InitiateBattle(initiator, site);
+        return scn;
+    }
+
+    private boolean RetrievalOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 10 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(scn.GetDSCard("ability"), "Retrieve topmost character"))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    @Test
+    public void AbilityAbilityAbilityRetrievalMayBeDeclined() {
+        var scn = YourBattle(VirtualTableScenario.DS);
+        assertTrue(RetrievalOffered(scn));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("plain"));
+    }
 }

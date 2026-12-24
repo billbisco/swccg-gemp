@@ -6,8 +6,10 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -87,21 +89,49 @@ public class SeatsOwnerWordsTests {
         assertTrue(inSameSideGameForTwo("5_41", "Add a Skywalker's ability to power", "9_24", HAN));
     }
 
+    private static final String VADER = "1_168";
+
     @Test
-    public void SkywalkersWithATeammatesLeia() throws Exception {
-        //test6: 2 against 2: p2 has Luke and the card, partner p4 has Leia; p1 attacks both
-        SeatsTable table = table(SeatPlan.Mode.TWO_ON_TWO, new Side[]{D, L, D, L}, "p2", "1_110," + LUKE, "p4", LEIA);
+    public void InAFreeForAllTheOtherOneIsAnOpponents() throws Exception {
+        //test6: three more cards: Luke, Luke and Leia are the attacked opponent's; p3 looks on
+        assertTrue(inAFreeForAll("203_18", "Add one battle destiny", HAN, LUKE, OBI_WAN));
+        assertTrue(inAFreeForAll("1283_23", "Add one battle destiny", ALIEN, LUKE));
+        assertTrue(inAFreeForAll("8_56", "Add two battle destiny", HAN, LEIA));
+        assertEquals(false, inAFreeForAll("8_56", "Add two battle destiny", HAN, LUKE));
+    }
+
+    private static boolean inAFreeForAll(String card, String action, String mine, String... theirs) throws Exception {
+        SeatsTable table = table(SeatPlan.Mode.FREE_FOR_ALL_3, new Side[]{L, L, D}, "p1", card + "," + mine, "p2", String.join(",", theirs));
+        List<String> there = new ArrayList<>(Arrays.asList("p1", mine));
+        for (String character : theirs)
+            there.addAll(Arrays.asList("p2", character));
+        return canPlay(table, card, action, there.toArray(new String[0]));
+    }
+
+    @Test
+    public void InATeamTheOtherOneIsATeammates() throws Exception {
+        //test7: 2 against 2: p2 has the card and one character, partner p4 the other; p1 attacks them with Vader
+        assertTrue(inATeam("1_110", "Add two battle destiny", LUKE, LEIA));
+        assertTrue(inATeam("203_18", "Add one battle destiny", HAN, LUKE));
+        assertTrue(inATeam("1283_23", "Add one battle destiny", ALIEN, LUKE));
+        assertTrue(inATeam("8_56", "Add two battle destiny", HAN, LEIA));
+        // "Your alien" is not a teammate's
+        assertEquals(false, inATeam("1283_23", "Add one battle destiny", LUKE, ALIEN));
+    }
+
+    private static boolean inATeam(String card, String action, String mine, String teammates) throws Exception {
+        SeatsTable table = table(SeatPlan.Mode.TWO_ON_TWO, new Side[]{D, L, D, L}, "p1", VADER, "p2", card + "," + mine, "p4", teammates);
         table.playTo("p1", Phase.CONTROL);
         PhysicalCard site = table.site();
-        table.characterAt("p1", site);
-        table.at(site, "p2", LUKE);
-        table.at(site, "p4", LEIA);
-        table.inHand("p2", "1_110");
+        table.at(site, "p1", VADER);
+        table.at(site, "p2", mine);
+        table.at(site, "p4", teammates);
+        table.inHand("p2", card);
         table.giveForce("p1", 5);
         table.playTo("p1", Phase.BATTLE);
         table.picks("p1", "Initiate battle");
         assertTrue(table.pending(), table.playUntil(() -> table.feedback.getAwaitingDecision("p2") != null
                 && table.feedback.getAwaitingDecision("p2").getText().contains("weapons segment"), 60));
-        assertTrue(table.actions("p2").contains("Add two battle destiny"));
+        return table.actions("p2").contains(action);
     }
 }

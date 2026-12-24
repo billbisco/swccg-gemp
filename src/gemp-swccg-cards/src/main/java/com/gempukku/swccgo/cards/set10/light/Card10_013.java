@@ -141,7 +141,7 @@ public class Card10_013 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.OUT_OF_SOMEWHERE__DEPLOY_CHARACTER_AS_REACT;
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)
                 && (GameConditions.getBattlePower(game, playerId) * 2) < GameConditions.getBattlePower(game, opponent)) {
 

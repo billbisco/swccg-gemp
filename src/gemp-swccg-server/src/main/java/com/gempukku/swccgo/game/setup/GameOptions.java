@@ -29,6 +29,8 @@ public final class GameOptions {
     public static final String TEAM_FORCE_DRAINS = "teamForceDrains";
     /** Who of a side pays first for a battle: see {@link com.gempukku.swccgo.game.seats.SidePayments.Order}. */
     public static final String BATTLE_PAYMENTS = "battlePayments";
+    /** Whether a card out of play is out for its owner only or for everyone. */
+    public static final String TRUE_OUT_OF_PLAY = "trueOutOfPlay";
     /** With teams: whether teammates of an attacker are asked to join. */
     public static final String PARTNERS_JOIN_ATTACK = "partnersJoinAttack";
     public static final String DECK_SIZE = "deckSize";
@@ -85,6 +87,14 @@ public final class GameOptions {
                 .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
                 .choice("lastPayer", "Whoever paid last", "Players: who paid last chooses first")
                 .choice("fixed", "Always the same order", "Players: battles paid in a fixed order")
+                .build());
+        register(GameOption.builder(TRUE_OUT_OF_PLAY, Kind.MODE, Type.CHOICE, "Players: cards out of play")
+                .help("When a unique card is out of play, its owner cannot deploy it again. With \"for everyone\" (true out of play) nobody can; copies already on the table stay.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "owner")
+                .choice("owner", "Out for their owner only", "Players: out of play for the owner only")
+                .choice("everyone", "Out for everyone", "Players: true out of play")
                 .build());
         register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
                 .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")

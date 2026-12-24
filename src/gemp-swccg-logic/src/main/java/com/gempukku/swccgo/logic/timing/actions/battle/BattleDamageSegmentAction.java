@@ -450,9 +450,10 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                     new CardsSelectionDecision(_text, selectableCards, isOptionalSelection ? 0 : 1, 1) {
                         {
                             BattleSides sides = game.getGameState().getBattleState().getSides();
+                            if (sides != null)
+                                game.getGameState().getBattleState().setAsked(_playerId, Collections.<String>emptySet(), _payments.getPassed());
                             if (sides != null && !sides.alliesOf(_playerId).isEmpty()) {
                                 setParam("choose", "pay");
-                                game.getGameState().getBattleState().setAsked(_playerId, Collections.<String>emptySet(), _payments.getPassed());
                                 setParam("passTo", String.join(",", getPassTo(game)));
                             }
                         }

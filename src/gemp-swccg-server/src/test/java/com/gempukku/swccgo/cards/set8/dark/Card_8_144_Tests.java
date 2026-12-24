@@ -32,10 +32,12 @@ public class Card_8_144_Tests {
                 new HashMap<>()
                 {{
                     put("luke", "1_019");
+                    put("chewie", "2_3");
                 }},
                 new HashMap<>()
                 {{
                     put("goforhelp", "8_144");
+                    put("thok", "13_92"); //Thok & Thug
                     put("bikerscout", "8_092");
                     put("speederbike", "8_169");
                     put("devastator", "1_301");
@@ -206,5 +208,38 @@ public class Card_8_144_Tests {
         scn.DSInitiateBattle(icePlains);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("goforhelp")));
+    }
+
+    @Test
+    public void GoForHelpNoLongerPlayableOnceThokAndThugRaiseYourPower() {
+        //test1: 16 is double 8, so Go For Help! may be played
+        //test2: Thok & Thug add 4 to power, 16 is not double 12
+        var scn = GetScenario();
+        var thok = scn.GetDSCard("thok");
+        var goforhelp = scn.GetDSCard("goforhelp");
+        var icePlains = scn.GetDSCard("icePlains");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(goforhelp);
+        scn.MoveLocationToTable(icePlains);
+        scn.MoveCardsToLocation(icePlains, scn.GetLSCard("luke"), scn.GetLSCard("chewie"), scn.GetLSFiller(1), scn.GetLSFiller(2),
+                scn.GetLSFiller(3), scn.GetLSFiller(4), scn.GetLSFiller(5), scn.GetLSFiller(6), scn.GetLSFiller(7));
+        scn.SkipToLSTurn(Phase.DEPLOY); //Thok & Thug have a maintenance cost at the end of the Dark Side turn
+        scn.MoveCardsToLocation(icePlains, thok);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureDSForcePile(2);
+        scn.LSInitiateBattle(icePlains);
+        assertEquals(8, scn.GetDSTotalPower());
+        assertEquals(16, scn.GetLSTotalPower());
+        assertTrue(scn.DSCardPlayAvailable(goforhelp)); //test1
+
+        scn.DSUseCardAction(thok);
+        scn.DSDecided(2);
+        for (int i = 0; i < 10 && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
+            assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(goforhelp)); //test2
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertEquals(12, scn.GetDSTotalPower());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
     }
 }

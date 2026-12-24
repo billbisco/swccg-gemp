@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -150,8 +151,10 @@ public class Card218_021 extends AbstractNormalEffect {
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new KeywordModifier(self, Filters.and(Filters.Corran_Horn, Filters.character), Keyword.SMUGGLER));
-        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.and(Filters.battleground, Filters.canBeTargetedBy(self), Filters.occupiesWith(playerId, self, Filters.and(Filters.smuggler, Filters.with(self, Filters.smuggler)))), opponent, playerId));
-        modifiers.add(new ForceDrainsMayNotBeModifiedModifier(self, Filters.and(Filters.battleground, Filters.canBeTargetedBy(self), Filters.occupiesWith(playerId, self, Filters.and(Filters.smuggler, Filters.with(self, Filters.smuggler)))), opponent, playerId));
+        Filter yourSmuggler = Filters.and(Filters.your(self), Filters.smuggler);
+        Filter twoOfYourSmugglers = Filters.occupiesWith(playerId, self, Filters.and(yourSmuggler, Filters.with(self, yourSmuggler)));
+        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.and(Filters.battleground, Filters.canBeTargetedBy(self), twoOfYourSmugglers), opponent, playerId));
+        modifiers.add(new ForceDrainsMayNotBeModifiedModifier(self, Filters.and(Filters.battleground, Filters.canBeTargetedBy(self), twoOfYourSmugglers), opponent, playerId));
         return modifiers;
     }
 }

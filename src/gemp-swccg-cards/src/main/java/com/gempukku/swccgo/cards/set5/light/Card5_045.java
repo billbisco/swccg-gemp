@@ -70,7 +70,7 @@ public class Card5_045 extends AbstractLostInterrupt {
         final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)) {
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
             Filter characterFilter = Filters.and(Filters.your(self), Filters.character, Filters.alone, Filters.presentInBattle, Filters.canMoveAsReactAsActionFromOtherCard(self, true, 0, true));
             if (GameConditions.canTarget(game, self, characterFilter)) {
 

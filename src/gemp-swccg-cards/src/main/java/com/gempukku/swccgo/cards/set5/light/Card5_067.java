@@ -105,7 +105,7 @@ public class Card5_067 extends AbstractUsedOrLostInterrupt {
         });
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.cloud_sector)
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.cloud_sector)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.cloud_sector)) {
 
             final PhysicalCard reactLocation = game.getGameState().getBattleOrForceDrainLocation();

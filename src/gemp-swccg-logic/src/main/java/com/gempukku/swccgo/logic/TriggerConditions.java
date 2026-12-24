@@ -3143,6 +3143,11 @@ public class TriggerConditions {
                 && (sides.getDefenders().contains(playerId) || isPartnerOfDefender(game, sides, playerId));
     }
 
+    /** The same for a battle at a location accepted by the filter. */
+    public static boolean mayReactToBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
+        return mayReactToBattle(game, effectResult, playerId) && battleInitiatedAt(game, effectResult, locationFilter);
+    }
+
     /** Whether the player is not in the battle, but in a team with somebody who has to defend. */
     public static boolean isPartnerOfDefender(SwccgGame game, BattleSides sides, String playerId) {
         return !sides.isIn(playerId)

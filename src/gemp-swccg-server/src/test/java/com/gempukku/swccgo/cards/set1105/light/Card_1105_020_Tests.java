@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -315,5 +316,22 @@ public class Card_1105_020_Tests {
         assertEquals(scn.DS, xwing.getOwner());
         assertEquals(Zone.HAND, shoo.getZone());
         assertAtLocation(site, reegesk);
+    }
+
+    @Test
+    public void ShooShooVDoesNotRespondToDeployingReegesk() {
+        var scn = GetReegeskScenario2();
+        var shoo = scn.GetLSCard("shoo");
+        var reegesk = scn.GetDSCard("reegesk");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(shoo);
+        scn.MoveCardsToDSHand(reegesk);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(reegesk);
+        scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSStartingLocation(), reegesk);
+        assertInHand(shoo);
     }
 }

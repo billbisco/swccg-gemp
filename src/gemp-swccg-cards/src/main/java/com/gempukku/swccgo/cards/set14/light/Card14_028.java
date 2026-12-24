@@ -36,7 +36,7 @@ public class Card14_028 extends AbstractAlien {
     public Card14_028() {
         super(Side.LIGHT, 2, 1, 2, 2, 3, "Rep Been", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.U);
         setLore("Member of Boss Nass' Rep Council. His responsibilities include maintaining a record of Gungan history as well as preserving ancient records of Gungan civilization.");
-        setGameText("Deploys -1 to an underwater site. While at Boss Nass' Chamber: your Force generation here is +1 for each Gungan present, and once per game, may take an underwater site into hand from Reserve Deck; reshuffle.");
+        setGameText("Deploys -1 to an underwater site. While at Boss Nass' Chambers: your Force generation here is +1 for each Gungan present, and once per game, may take an underwater site into hand from Reserve Deck; reshuffle.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         setSpecies(Species.GUNGAN);
     }

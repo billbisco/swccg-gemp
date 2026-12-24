@@ -2836,6 +2836,9 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     private void addCardToZone(PhysicalCard card, Zone zone, String zoneOwner, boolean skipNewCardId, boolean top, boolean skipListenerUpdateOnRemove, boolean skipListenerUpdateOnAdd, Integer indexOf) {
+        // Cards that come back later (race destinies, cards stacked on a location) have no pile or hand of an absent player to go to
+        if ((zone == Zone.HAND || zone == Zone.RESERVE_DECK || zone == Zone.FORCE_PILE || zone == Zone.USED_PILE) && isOut(zoneOwner) && !_seatsInPlay.isLeaving(zoneOwner))
+            zone = Zone.LOST_PILE;
         if (!zone.isInPlay() && !card.isInserted() && zone != Zone.VOID) {
             card.setWhileInPlayData(null);
             card.clearTargetedCards();

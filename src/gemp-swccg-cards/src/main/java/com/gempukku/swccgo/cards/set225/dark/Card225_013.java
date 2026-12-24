@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set225.dark;
 
 import com.gempukku.swccgo.cards.AbstractFirstOrder;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.logic.conditions.InBattleCondition;
 import com.gempukku.swccgo.cards.conditions.PilotingCondition;
 import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -61,8 +62,8 @@ public class Card225_013 extends AbstractFirstOrder {
         modifiers.add(new ArmorModifier(self, Filters.and(Filters.hasPiloting(self), Filters.First_Order_starship), pilotingFOStarshipCond, evaluator));
         modifiers.add(new ImmunityToAttritionChangeModifier(self, pilotingFOStarshipNotFulminatrix, 1));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, pilotingFulminatrix, 6));
-        modifiers.add(new MayNotReactToLocationModifier(self, Filters.here(self), opponent));
-        modifiers.add(new MayNotReactFromLocationModifier(self, Filters.here(self), opponent));    
+        modifiers.add(new MayNotReactToLocationModifier(self, Filters.here(self), new InBattleCondition(self), opponent));
+        modifiers.add(new MayNotReactFromLocationModifier(self, Filters.here(self), new InBattleCondition(self), opponent));
         return modifiers;
     }
 

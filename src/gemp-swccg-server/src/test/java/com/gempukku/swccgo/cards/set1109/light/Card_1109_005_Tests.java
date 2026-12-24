@@ -204,4 +204,49 @@ public class Card_1109_005_Tests {
         }
         return false;
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("countMeIn", "1109_5");
+                    put("leia", "1_17");
+                    put("luke", "1_19");
+                    put("door", "8_69");
+                    put("forest", "8_74");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("vader", "1_168");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario DrainAt(String drainSite) {
+        var scn = GetScenarioWithOtherCards();
+        var door = scn.GetLSCard("door");
+        var effect = scn.GetLSCard("countMeIn");
+        scn.StartGame();
+        scn.MoveLocationToTable(door);
+        scn.MoveLocationToTable(scn.GetLSCard("forest"));
+        scn.AttachCardsTo(door, effect);
+        var site = drainSite == null ? scn.GetLSStartingLocation() : scn.GetLSCard(drainSite);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSForceDrainAt(site);
+        return scn;
+    }
+
+    @Test
+    public void CountMeInCancelsForceDrainAtSameSite() {
+        var scn = DrainAt("door");
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("countMeIn")));
+    }
 }

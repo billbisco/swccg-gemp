@@ -97,7 +97,7 @@ public class Card1240_032 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__QUIETLY_OBSERVING_V__DEPLOY_BLUFF_CARD_AS_REACT;
         String opponent = game.getOpponent(playerId);
-        if (!TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (!TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || !GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId))
             return null;
         final PhysicalCard battleLocation = game.getGameState().getBattleLocation();

@@ -22,6 +22,16 @@ public class PlaceCardOutOfPlayFromOffTableEffect extends PlaceCardsOutOfPlayFro
     }
 
     /**
+     * Creates an effect that causes the specified card not on table (e.g. in a card pile, in hand, etc.) to be placed out of play.
+     * @param action the action performing this effect
+     * @param card the card
+     * @param whileJustLostFromTable true if the card is placed out of play in response to being just lost from table
+     */
+    public PlaceCardOutOfPlayFromOffTableEffect(Action action, PhysicalCard card, boolean whileJustLostFromTable) {
+        super(action, Collections.singleton(card), whileJustLostFromTable);
+    }
+
+    /**
      * A callback method for the cards placed out of play.
      * @param cards the cards placed out of play
      */

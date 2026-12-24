@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1220_019 extends AbstractAlien {
     public Card1220_019() {
-        super(Side.DARK, 1, 3, 2, 4, 4, "Zuckuss", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1220_019(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, 3, 2, 4, 4, "Zuckuss", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Male Gand. Practitioner of ancient religious findsman vocation. Bounty hunter and scout. Gains surprisingly accurate information through mystical visions during meditation.");
         setGameText("Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-[Permanent Weapon] 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.");

@@ -90,6 +90,22 @@ public class SeatsBattleCardTests {
     }
 
     @Test
+    public void ACardThatLetsOthersReactIsForWhoIsInTheBattle() throws Exception {
+        //test6: Help Me Obi-Wan Kenobi, "one Rebel may move as a 'react' to an adjacent battle site": p2 is attacked, p3 is not
+        SeatsTable table = table(SeatPlan.Mode.FREE_FOR_ALL_3, new Side[]{D, L, L}, "p1", "1_295,1_294", "p2", "1_86,1_19", "p3", "1_86,1_19");
+        PhysicalCard[] sites = adjacentSites(table);
+        table.characterAt("p1", sites[0]);
+        table.characterAt("p2", sites[0]);
+        table.characterAt("p3", sites[0]);
+        table.at(sites[1], "p2", "1_19");
+        table.at(sites[1], "p3", "1_19");
+        PhysicalCard attacked = table.inHand("p2", "1_86"), outside = table.inHand("p3", "1_86");
+        table.giveForce("p2", 5);
+        table.giveForce("p3", 5);
+        assertEquals(Arrays.asList(true, false), reactsOffered(table, sites[0], attacked, outside));
+    }
+
+    @Test
     public void APartnerWhoReactsIsInTheBattle() throws Exception {
         //test5: 2 against 2: p4 'reacts' and is on the defenders' side with that character
         SeatsTable table = table(SeatPlan.Mode.TWO_ON_TWO, new Side[]{D, L, D, L}, "p1", "1_295,1_294", "p4", "210_12");
