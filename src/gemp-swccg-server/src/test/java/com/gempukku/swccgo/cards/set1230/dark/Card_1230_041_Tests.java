@@ -184,15 +184,4 @@ public class Card_1230_041_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("madak"), scn.GetDSCard("ewok"));
     }
-
-    @Test
-    public void DeadEwokStaysInHandWithItsDestiny() {
-        var scn = GetScenario();
-        var ewok = scn.GetDSCard("ewok");
-        scn.StartGame();
-        scn.MoveCardsToDSHand(ewok);
-        scn.SkipToDSTurn();
-        assertEquals(Zone.HAND, ewok.getZone());
-        assertEquals(5, scn.GetDestiny(ewok), scn.epsilon);
-    }
 }

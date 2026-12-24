@@ -42,12 +42,15 @@ public class Card1111_023 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.OVS__HE_IS_NOT_READY__DUMP_STARTING_HAND;
 
+        // Starting hands were drawn just before the first turn of the game
         if (TriggerConditions.isStartOfEachTurn(game, effectResult)
+                && game.getGameState().getPlayersLatestTurnNumber(playerId) == 1
+                && game.getGameState().getPlayersLatestTurnNumber(opponent) == 0
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Objective))
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Effect, Filters.not(self)))) {
             int handSize = GameConditions.numCardsInHand(game, opponent);
-            if (handSize > 5) {
+            if (handSize >= 8) {
                 final int toPlace = handSize - 5;
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Place all but 5 cards from opponent's hand in Used Pile");

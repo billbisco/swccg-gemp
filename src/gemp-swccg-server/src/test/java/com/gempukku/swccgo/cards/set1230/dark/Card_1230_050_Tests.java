@@ -12,17 +12,17 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
-import static org.junit.Assert.fail;
-import java.util.Map;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1230_050_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -95,7 +95,7 @@ public class Card_1230_050_Tests {
 
     private VirtualTableScenario DeliveryStarted() {
         var scn = new VirtualTableScenario(new HashMap<>(Map.of("r2", "2_14", "luke", "1_19")),
-                new HashMap<>(Map.of("prison", "1230_50", "trooper", "1_194")),
+                new HashMap<>(Map.of("prison", "1230_50", "trooper", "1_194", "bounty", "5_125", "ig88", "109_11")),
                 40, 40, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
@@ -140,5 +140,52 @@ public class Card_1230_050_Tests {
         assertEquals(lost - 2, scn.GetDSLostPileCount());
         assertTrue(scn.GetLSCard("luke").isImprisoned());
         assertEquals(scn.GetDSCard("prison"), scn.GetLSCard("luke").getAttachedTo());
+    }
+
+    @Test
+    public void DungeonPrisonRewardMayBeDeclined() {
+        var scn = EscortToPrison("luke");
+        assertTrue(ReachReward(scn));
+        int lost = scn.GetDSLostPileCount();
+        scn.PassAllResponses();
+        assertEquals(lost, scn.GetDSLostPileCount());
+        assertTrue(scn.GetLSCard("luke").isImprisoned());
+    }
+
+    @Test
+    public void DungeonPrisonGivesNoRewardForCaptiveWithAnyBountyCard() {
+        var scn = Started();
+        var trooper = scn.GetDSCard("trooper");
+        scn.MoveCardsToLocation(scn.GetDSCard("prison"), trooper);
+        scn.CaptureCardWith(trooper, scn.GetLSCard("luke"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetDSCard("bounty"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSChooseAction("Deliver captive to prison");
+        assertFalse(ReachReward(scn));
+        assertTrue(scn.GetLSCard("luke").isImprisoned());
+    }
+
+    @Test
+    public void DungeonPrisonRewardsImprisoningACharacterCapturedHere() {
+        var scn = Started();
+        var prison = scn.GetDSCard("prison");
+        scn.MoveCardsToLocation(prison, scn.GetDSCard("ig88"), scn.GetLSCard("luke"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(prison);
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(6);
+        scn.DSUseCardAction(scn.GetDSCard("ig88"), "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponses();
+        scn.DSChooseOption("Imprison");
+        for (int i = 0; i < 10 && !(scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(prison, RETRIEVE)); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        int lost = scn.GetDSLostPileCount();
+        scn.DSUseCardAction(prison, RETRIEVE);
+        scn.PassAllResponses();
+        assertEquals(lost - 2, scn.GetDSLostPileCount());
+        assertTrue(scn.GetLSCard("luke").isImprisoned());
     }
 }
