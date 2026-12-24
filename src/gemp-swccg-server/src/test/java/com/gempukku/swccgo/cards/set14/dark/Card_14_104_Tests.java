@@ -148,6 +148,7 @@ public class Card_14_104_Tests {
     @Test
     public void MasterDestroyersLostTakesUpToThreeNonUniqueDestroyerDroidsIntoHandForOneForceLost() {
         var scn = PlayLost();
+        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("p59")); // unique
         assertEquals(4, scn.DSGetSelectableCount());
         scn.DSChooseCard(scn.GetDSCard("droid1"));
         scn.PassAllResponses();
