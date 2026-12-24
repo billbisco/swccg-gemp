@@ -84,10 +84,16 @@ public class PlayersOptionTests {
         assertEquals("Players: 3 against 3", GameSetup.of(OPEN, Map.of("players", "3v3", "teamForceDrains", "once"), Scope.CASUAL).chipsText());
         //test3: teammates join attacks only in teams; who pays first is for every table with more than two players
         assertTrue(refusal(Map.of("players", "ffa4", "partnersJoinAttack", "true"), Scope.CASUAL).contains("only for games with teams"));
-        for (String id : List.of("podraces:unlimited", "podraceLosers:everybody", "insertCards:eachPlayer"))
+        for (String id : List.of("podraces:unlimited", "podraceLosers:everybody", "insertCards:eachPlayer", "uniqueCards:oneForAll", "sideCards:eachOpponent",
+                "everyTurnLosses:everyTurn", "opponentsTurnForce:eachTurn"))
             assertTrue(refusal(Map.of(id.split(":")[0], id.split(":")[1]), Scope.CASUAL).contains("only for more than two players"));
+        //one unique card for each team needs teams; the other choices do not
+        assertTrue(refusal(Map.of("players", "ffa4", "uniqueCards", "perTeam"), Scope.CASUAL).contains("only for games with teams"));
+        assertEquals("Players: 2 against 2 · Players: a unique card once in a team",
+                GameSetup.of(OPEN, Map.of("players", "2v2", "uniqueCards", "perTeam"), Scope.CASUAL).chipsText());
+        assertEquals("oneForAll", GameSetup.of(OPEN, Map.of("players", "ffa4", "uniqueCards", "oneForAll"), Scope.CASUAL).getChosen(GameOptions.UNIQUE_CARDS));
         //test4: what the seats window lists: every rule that counts with these seats, the usual ones too
-        assertEquals("battlePayments:mostPaid,trueOutOfPlay:owner,insertCards:one,podraces:unlimited,podraceLosers:one",
+        assertEquals("battlePayments:mostPaid,trueOutOfPlay:owner,uniqueCards:perPlayer,sideCards:onePlayer,everyTurnLosses:usual,opponentsTurnForce:oncePerRound,insertCards:one,podraces:unlimited,podraceLosers:one",
                 GameOptions.getTableRules(GameSetup.of(OPEN, Map.of("players", "ffa3", "podraces", "unlimited"), Scope.CASUAL), OPEN));
         assertTrue(GameOptions.getTableRules(GameSetup.of(OPEN, Map.of("players", "2v2"), Scope.CASUAL), OPEN).startsWith("teamNoDuplicates:false,teamForceDrains:once,"));
         assertEquals("", GameOptions.getTableRules(GameSetup.defaults("open"), OPEN));

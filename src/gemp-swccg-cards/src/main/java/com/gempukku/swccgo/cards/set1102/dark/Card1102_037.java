@@ -60,11 +60,9 @@ public class Card1102_037 extends AbstractLostInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
 
         GameTextActionId retrieveActionId = GameTextActionId.LEGACY__IMPERIAL_REINFORCEMENTS_V__RETRIEVE_IMPERIALS;
-        int yourAbilityCards = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.hasAbilityOrHasPermanentPilotWithAbility));
-        int opponentAbilityCards = Filters.countActive(game, self, Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility));
         if (GameConditions.isOncePerGame(game, self, retrieveActionId)
                 && GameConditions.canSearchLostPile(game, playerId, self, retrieveActionId)
-                && opponentAbilityCards > yourAbilityCards) {
+                && GameConditions.isAnyOpponentAhead(game, self, Filters.hasAbilityOrHasPermanentPilotWithAbility)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, retrieveActionId);
             action.setText("Draw destiny to retrieve Imperials");

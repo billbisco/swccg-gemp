@@ -309,8 +309,8 @@ public final class OpponentChoice {
         return ofOpponent.isEmpty() ? cards : ofOpponent;
     }
 
-    /** Effects on an opponent's side of the table that wait for Bill's ruling (docs/multiplayer-study/next-rulings.md): against everybody. */
-    private static final List<String> AGAINST_EVERYBODY = List.of(Title.Civil_Disorder, "Ability, Ability, Ability", Title.Order_To_Engage);
+    /** Effects on an opponent's side of the table that are about that player also with the table option "each opponent". */
+    private static final List<String> ALWAYS_ONE_OPPONENT = List.of(Title.Civil_Disorder, "Ability, Ability, Ability", Title.Order_To_Engage);
 
     /**
      * The one player a card in play means by "opponent" with more than two players: whose turn counts, who pays, when it is
@@ -329,10 +329,13 @@ public final class OpponentChoice {
 
     /**
      * A card on an opponent's card is against the owner of that card; so is one on an opponent's pile or side of the table,
-     * and an Utinni Effect that targets an opponent's card. Null if it is on nothing, or on the player's own.
+     * and an Utinni Effect that targets an opponent's card. A card can also remember its opponent. Null if it is about nobody.
      */
     private static String getOwnerOfHost(GameState gameState, String playerId, PhysicalCard card) {
         SeatsInPlay seats = gameState.getSeatsInPlay();
+        String remembered = card.getWhileInPlayData() == null ? null : card.getWhileInPlayData().getOpponentMeant();
+        if (seats.areOpponents(playerId, remembered))
+            return remembered;
         for (PhysicalCard host = card.getAttachedTo(); host != null; host = host.getAttachedTo()) {
             if (isOpponentsCard(seats, playerId, host))
                 return host.getOwner();
@@ -340,7 +343,7 @@ public final class OpponentChoice {
         if (card.getBlueprint().getCardCategory() != CardCategory.EFFECT)
             return null;
         Zone zone = card.getZone();
-        if ((zone == Zone.SIDE_OF_TABLE && !AGAINST_EVERYBODY.contains(card.getTitle()) || zone == Zone.FROZEN_PILE || zone == Zone.TOP_OF_FROZEN_PILE)
+        if ((zone == Zone.SIDE_OF_TABLE && (!seats.isSideCardForEachOpponent() || ALWAYS_ONE_OPPONENT.contains(card.getTitle())) || zone == Zone.FROZEN_PILE || zone == Zone.TOP_OF_FROZEN_PILE)
                 && seats.areOpponents(playerId, card.getZoneOwner()))
             return card.getZoneOwner();
         PhysicalCard target = zone != null && zone.isInPlay() ? card.getTargetedCard(gameState, TargetId.UTINNI_EFFECT_TARGET_1) : null;
