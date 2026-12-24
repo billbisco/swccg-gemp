@@ -129,11 +129,8 @@ public class Card_1_202_Tests {
         scn.SkipToPhase(Phase.DRAW);
         scn.PassDrawActions();
         scn.PassAllResponses();
-        System.out.println("Z1 "+scn.DescribeDecision(scn.LS)+scn.DescribeDecision(scn.DS));
         scn.LSChooseCard(artoo);
-        System.out.println("Z2 "+scn.DescribeDecision(scn.LS)+scn.DescribeDecision(scn.DS));
         scn.PassAllResponses();
-        System.out.println("Z2 "+scn.DescribeDecision(scn.LS)+scn.DescribeDecision(scn.DS));
         assertInZone(Zone.LOST_PILE, artoo, droid);
         assertAtLocation(warroom, rebel);
     }

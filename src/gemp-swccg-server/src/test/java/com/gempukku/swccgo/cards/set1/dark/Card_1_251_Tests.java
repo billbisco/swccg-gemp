@@ -31,7 +31,7 @@ public class Card_1_251_Tests {
                 new HashMap<>() {{
                     put("reinforcements", "1_251");
                     put("trooper", "1_194");
-                    put("trooper2", "1_194");
+                    put("trooper2", "8_114");
                     put("tie", "1_304");
                     put("vader", "1_168");
                     put("tarkin", "1_179");
