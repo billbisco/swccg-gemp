@@ -46,6 +46,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
     private final TournamentRequestHandler _tournamentRequestHandler;
     private SoloDraftRequestHandler _soloDraftRequestHandler;
     private final GuestRequestHandler _guestRequestHandler;
+    private final CardFactsRequestHandler _cardFactsRequestHandler;
     /**
      * Test-only watch scenarios. Null, so /watchScenarios answers 404, unless GEMP_WATCH_SCENARIOS=true.
      * Never set on Play. A Play host answers 404 even when the flag is on.
@@ -95,6 +96,7 @@ public class RootUriRequestHandler implements UriRequestHandler {
         _tournamentRequestHandler = new TournamentRequestHandler(context);
         _soloDraftRequestHandler = new SoloDraftRequestHandler(context);
         _guestRequestHandler = new GuestRequestHandler(context);
+        _cardFactsRequestHandler = new CardFactsRequestHandler(context);
         _oidcRequestHandler = createOidcHandler(context);
         _loggedUserHolder = (LoggedUserHolder) context.get(LoggedUserHolder.class);
         _loginRequestHandler = classicSignInEnabled() || testAccountsEnabled() ? new LoginRequestHandler(context) : null;
@@ -259,6 +261,9 @@ public class RootUriRequestHandler implements UriRequestHandler {
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "gameHistory")) {
                 _gameHistoryRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 11), request,
+                        context, responseWriter, remoteIp);
+            } else if (uri.startsWith(_serverContextPath + "cardFacts")) {
+                _cardFactsRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + "cardFacts".length()), request,
                         context, responseWriter, remoteIp);
             } else if (uri.startsWith(_serverContextPath + "calendar")) {
                 _calendarRequestHandler.handleRequest(uri.substring(_serverContextPath.length() + 8), request,

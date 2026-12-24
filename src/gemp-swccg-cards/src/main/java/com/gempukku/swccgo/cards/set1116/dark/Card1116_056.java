@@ -32,8 +32,9 @@ import java.util.List;
 public class Card1116_056 extends AbstractCapitalStarship {
     public Card1116_056() {
         super(Side.DARK, 3, 6, 5, 4, null, 3, 6, "Katana", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
+        setLore("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.");
         setGameText("May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.");
-        addIcons(Icon.SPECIAL_EDITION, Icon.PILOT, Icon.NAV_COMPUTER);
+        addIcons(Icon.PREMIUM, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.DREADNAUGHT_CLASS_HEAVY_CRUISER);
         setPilotCapacity(3);
         setPassengerCapacity(6);
@@ -47,7 +48,7 @@ public class Card1116_056 extends AbstractCapitalStarship {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        com.gempukku.swccgo.filters.Filter otherDreadnaughts = Filters.and(Filters.not(self), Filters.Dreadnaught, Filters.atSameLocation(self));
+        com.gempukku.swccgo.filters.Filter otherDreadnaughts = Filters.and(Filters.your(self), Filters.not(self), Filters.Dreadnaught, Filters.atSameLocation(self));
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 4));
         modifiers.add(new PowerModifier(self, otherDreadnaughts, 1));

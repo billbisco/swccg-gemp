@@ -44,11 +44,15 @@ public class Card1240_041 extends AbstractEpicEventDeployable {
     private static final String DRAIN = "Drain of life";
 
     public Card1240_041() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "The Force Unleashed", Uniqueness.UNIQUE,
-                ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
         setGameText("Deploy on table. During battle, you may play Lightsaber Parry, Tarkin's Orders, and There Is No Conflict as follows: 'If Vader or Galen present: USED: Target a vehicle or starship present. Draw destiny. If destiny > 2, target 'thrown' (hit and adds its printed defense value to your total power). LOST: Target opponent's character present and choose (then draw destiny): If destiny > ability, target 'choked' (lost). OR If destiny +1 > ability, target 'drained of life' (hit and opponent loses 2 Force).'");
-        addIcons(Icon.CLOUD_CITY);
         setAsLegacy(true);
+    }
+
+    /** The same Epic Event in another set (the Original Virtual printing 1117_20). */
+    protected Card1240_041(ExpansionSet expansionSet) {
+        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "The Force Unleashed", Uniqueness.UNIQUE, expansionSet, Rarity.V);
+        addIcons(Icon.CLOUD_CITY);
     }
 
     @Override

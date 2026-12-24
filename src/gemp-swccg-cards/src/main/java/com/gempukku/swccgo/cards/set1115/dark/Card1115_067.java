@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.cards.set1115.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
-import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
@@ -13,17 +12,19 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.PlaceCardInLostPileFromTableEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
+import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -39,15 +40,15 @@ public class Card1115_067 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Trained In The Jedi Arts", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
         setLore("While Qui-Gon spent years maintaining peace, Maul was sharpening his combat skills. Those years of training came to fruition in one fateful moment.");
-        setGameText("Deploy on table. Your lightsaber and [Maintenance] cards are lost. 'Vader' on your Interrupts may be treated as 'Maul or Mara Jade.' Wherever you have an Effect with 'skill' in its game text, your Force drains and battle destiny draws are +1. (Immune to Alter.)");
-        addIcons(Icon.REFLECTIONS_III);
+        setGameText("Deploy on table. Your [Permanent Weapon] and [Maintenance] cards are lost. 'Vader' on your Interrupts may be treated as 'Maul or Mara Jade.' Wherever you have an Effect with 'skill' in its game text, your Force drains and battle destiny draws are +1. (Immune to Alter.)");
+        addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Alter);
     }
 
     private Filter skillEffect(PhysicalCard self) {
         return Filters.and(Filters.your(self), Filters.Effect, new Filter() {
             @Override
-            public boolean accepts(com.gempukku.swccgo.game.state.GameState gameState, com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 String text = physicalCard.getBlueprint().getGameText();
                 return text != null && SKILL_WORD.matcher(text).find();
             }
@@ -67,20 +68,17 @@ public class Card1115_067 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.or(Filters.lightsaber, Icon.MAINTENANCE)))) {
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Lost lightsaber or Maintenance card");
-            action.appendEffect(new com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect(action, self.getOwner(), "Choose card to lose",
-                    Filters.and(Filters.your(self), Filters.or(Filters.lightsaber, Icon.MAINTENANCE))) {
-                @Override
-                protected void cardSelected(PhysicalCard selectedCard) {
-                    action.appendEffect(new PlaceCardInLostPileFromTableEffect(action, selectedCard));
-                }
-            });
-            return Collections.singletonList(action);
-        }
-        return null;
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult result,
+                                                                                  PhysicalCard self, int sourceId) {
+        if (!TriggerConditions.isTableChanged(game, result)) return null;
+
+        Collection<PhysicalCard> cardsToLose = Filters.filterAllOnTable(game,
+                Filters.and(Filters.your(self), Filters.or(Icon.PERMANENT_WEAPON, Icon.MAINTENANCE)));
+        if (cardsToLose.isEmpty()) return null;
+
+        RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, sourceId);
+        action.setText("Lose your permanent weapon and Maintenance cards");
+        action.appendEffect(new LoseCardsFromTableEffect(action, cardsToLose, true));
+        return List.of(action);
     }
 }
