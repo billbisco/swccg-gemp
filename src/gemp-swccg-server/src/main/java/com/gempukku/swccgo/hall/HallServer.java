@@ -1805,7 +1805,7 @@ public class HallServer extends AbstractServer {
      * @return the game id
      */
     private String startMultiSeatGame(String tableId, AwaitingTable table) throws HallException {
-        int seats = table.getSeats().size(), inUse = 0;
+        int seats = table.getSeats().size(), inUse = _swccgoServer.countSeatsOfFinishedBigGames();
         for (RunningTable running : _runningTables.values())
             if (running.getSeatPlan() != null && !running.getSwccgoGameMediator().isFinished())
                 inUse += running.getSeatPlan().getSeats().size();

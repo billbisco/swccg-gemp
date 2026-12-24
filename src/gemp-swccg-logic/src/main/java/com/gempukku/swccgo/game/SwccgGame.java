@@ -45,6 +45,23 @@ public interface SwccgGame {
     GameStats getGameStats();
 
     /**
+     * Whoever runs a game with more than two players may answer several bots in a row before anybody can look at the
+     * game. The numbers of the status bar, which nothing in the rules reads, are then worked out once, at the end.
+     * @param hold true to wait with them, false to work out and send what is due and go on as usual
+     */
+    default void holdGameStats(boolean hold) {
+    }
+
+    /** Stops waiting without working anything out: the game broke. */
+    default void dropHeldGameStats() {
+    }
+
+    /** Asked when the numbers would be worked out: true when they wait. */
+    default boolean isHoldingGameStats() {
+        return false;
+    }
+
+    /**
      * Gets the modifiers environment.
      * @return the modifiers environment
      */

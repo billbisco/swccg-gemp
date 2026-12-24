@@ -82,6 +82,8 @@ public class SwccgGameMediator {
     private String _lastBot;
     private int _botFailures;
     private boolean _botsScheduled;
+    private boolean _waitsForOtherBots;
+    private final java.util.function.BooleanSupplier _isOver = this::isOver;
     private static final long BOTS_TURN_NANOS = 15_000_000L;
     /** Real time spent on bots and people, only with more than two seats. */
     private SeatPace _pace;
@@ -1848,6 +1850,15 @@ public class SwccgGameMediator {
         _writeLock.lock();
         try {
             _botsScheduled = false;
+            if (!hasPersonIn() && !BotThreads.mayPlayAlone(_isOver)) {
+                if (!_waitsForOtherBots)
+                    _swccgoGame.getGameState().sendMessage("Only bots are left here. They go on when another game with only bots is over.");
+                _waitsForOtherBots = _botsScheduled = true;
+                BotThreads.executeLater(this::oneBotAnswerOnItsThread);
+                return;
+            }
+            _waitsForOtherBots = false;
+            _swccgoGame.holdGameStats(true);
             long until = System.nanoTime() + BOTS_TURN_NANOS;
             do {
                 String person = nextToBePassed();
@@ -1860,13 +1871,33 @@ public class SwccgGameMediator {
                     break;
                 _botsScheduledAt = 0;
             } while (System.nanoTime() < until);
+            _swccgoGame.holdGameStats(false);
             letBotsAnswer();
         } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
             LOG.error("Error processing a bot's decision in game " + _gameId, e);
             _swccgoGame.abortGame();
+            _swccgoGame.dropHeldGameStats();
         } finally {
             _writeLock.unlock();
         }
+    }
+
+    private boolean isOver() {
+        return _destroyed || _swccgoGame.isFinished();
+    }
+
+    /** Whether a person is still playing. */
+    private boolean hasPersonIn() {
+        com.gempukku.swccgo.game.seats.SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
+        for (String player : _seatOrder)
+            if (!AiRegistry.isAi(_gameId, player) && (seats == null || seats.isIn(player)))
+                return true;
+        return false;
+    }
+
+    /** How many players sat down. */
+    public int getSeatCount() {
+        return _seatOrder.size();
     }
 
     /** A person whose question has no choice, or null. */

@@ -24,8 +24,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * How long a round takes, in real time, at a table with two people and bots, through the server's own turn taking
- * (docs/multiplayer-bots.md). Settings: pace.modes (default ffa4), pace.rounds (2), pace.decks (open40), 
- * pace.before (true: people are asked questions without a choice, as it was), pace.think (how long a person takes to answer, ms, default 20), pace.nothing (how long the page takes to pass when there is
+ * (docs/multiplayer-bots.md). Settings: pace.modes (default ffa4), pace.rounds (2), pace.decks (open40), pace.before
+ * (true: people are asked questions without a choice, as it was; needs pace.strict=false), pace.think (how long a
+ * person takes to answer, ms, default 20), pace.nothing (how long the page takes to pass when there is
  * nothing to choose, ms, default 5; the real page takes 250 and the way to the server).
  */
 public class SeatsPaceTests {
