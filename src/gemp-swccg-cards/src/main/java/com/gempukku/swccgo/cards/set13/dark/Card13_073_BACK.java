@@ -36,6 +36,7 @@ import com.gempukku.swccgo.logic.evaluators.Evaluator;
 import com.gempukku.swccgo.logic.modifiers.MayNotForceDrainAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotInitiateBattleAtLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
@@ -75,6 +76,7 @@ public class Card13_073_BACK extends AbstractObjective {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
+                && !game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_NOT_INITIATE_LIGHTSABER_COMBAT, playerId)
                 && GameConditions.canTarget(game, self, darkJediFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
