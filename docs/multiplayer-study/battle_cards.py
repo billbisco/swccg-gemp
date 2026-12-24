@@ -131,6 +131,28 @@ def person_effects(ms):
             if re.search(r'\x01OPP\x01', args.split('{')[0]): found.add(m.group(1))
     return found
 
+# Whose cards the text means, where it says "in battle together", "with", "present", "defending": Bill's rule for all games
+CLAUSE = re.compile(r"\b(?:[Ii]f|[Ww]hile|[Ww]hen|[Dd]uring|[Ww]here|[Uu]nless)\b([^.,;]*\b(?:together|with|present|in (?:a |the same |any )?battle|involved|defending)\b[^.,;]*)")
+NAMED = re.compile(r"\b[A-Z][\w'-]+|\b(?:alien|smuggler|bounty hunter|droid|spy|gangster|scout|leader|trooper|character|pilot|warrior|starfighter|starship|vehicle)s?\b")
+OWNER = re.compile(r"\b(?:your|you|opponents?'?s?|their)\b", re.I)
+OWNER_FIXED = {
+ '1_242': 'Stormtroopers', '1263_29': 'Leia', '1283_23': 'Luke or a Jedi', '1292_3': 'Vader, Anakin, Luke', '203_18': 'Luke', '207_15': 'Hera piloting Ghost',
+ '212_6': 'a Resistance character', '216_36': 'a Rebel, Luke', '222_26': 'an Imperial', '223_44': 'a [Hoth] cannon', '227_25': 'Jedi Anakin', '5_64': 'Han',
+ '5_64o': 'Han', '15_75': 'Han', '8_56': 'Han who is attacked', '15_150': 'Han who is attacked'}
+OWNER_ADDED = {'5_41': 'your Skywalker', '5_6': 'your Lando', '5_73': 'only your own Han or Leia can be forfeited'}
+OWNER_KEPT = {
+ '1_257o': 'printed text "any pilot"', '1_258o': 'printed text "any warrior"', '1_260o': 'printed text "any alien"', '1_111o': 'printed text "any alien"',
+ '1_119o': 'printed text "any warrior"', '1_98o': 'printed text "any Rebel"', '2_151o': 'printed text "a TIE"', '9_165o': 'printed text "a TIE"',
+ '4_107': 'takes only an opponent\'s alien as target', '4_107o': 'takes only an opponent\'s alien as target', '1_270': 'takes only an opponent\'s starfighter as target',
+ '10_35': 'takes only an opponent\'s starfighter as target', '12_153': 'the duel takes only an opponent\'s Jedi', '6_66': 'takes only an opponent\'s creature as target',
+ '213_31': 'flips only for an opponent\'s Jedi, Padawan or Luke', '213_31_BACK': 'flips only for an opponent\'s Jedi, Padawan or Luke'}
+def owner_words(cid, text):
+    if cid in OWNER_FIXED: return 'free, fixed: ' + OWNER_FIXED[cid] + ' may be anybody\'s'
+    if cid in OWNER_ADDED: return 'your, fixed: ' + OWNER_ADDED[cid]
+    if cid in OWNER_KEPT: return 'free, but the code restricts it: ' + OWNER_KEPT[cid]
+    kinds = {'named owner' if OWNER.search(c) else 'free' for c in CLAUSE.findall(text) if NAMED.search(c)}
+    return ' and '.join(sorted(kinds))
+
 def finer(pattern, code, text):
     """Patterns whose meaning depends on the player named in the call: (meaning, note) or None."""
     if pattern == 'WITH' and re.search(r'Filters\.your(Cards)?\(', code) or pattern == 'WITH' and re.search(r'your [^.]{0,30}(defending|in (a )?battle)', text):
@@ -161,6 +183,7 @@ def rows():
         if not got and says: got = [k for k in PRE if PRE[k][0].search(other)]
         if not got and (plain or says and PLAIN.search(other)): got = ['ONLY_WHEN']
         if not got and says: got = ['ENGINE']
+        if not got and cid in {**OWNER_FIXED, **OWNER_ADDED, **OWNER_KEPT}: got = ['OWNER_WORDS']
         marked, reason = single(cid, title, got) if got else (None, None)
         for g in got:
             borrowed_code = other if g in PRE and not PRE[g][0].search(code) else ''
@@ -168,18 +191,22 @@ def rows():
                 'ALONE': ('side', 'During a battle not alone when an ally on the side has a character in it; elsewhere as today'),
                 'PERSON': ('chosen', 'One player of the other side loses or shows cards: ' + ', '.join(sorted(person))),
                 'ONLY_WHEN': ('none', 'Only a condition: a battle is going on, or this card is in it'),
+                'OWNER_WORDS': ('none', 'Not about battles; listed for the column owner_words'),
                 'ENGINE': ('none', 'The text speaks of battles, the code leaves it to the engine or changes nothing in a battle')}[g])
             why = reason if g == marked else None
-            yield dict(id=cid, title=title.replace('\\"', '"').lstrip('•'), pattern=g, meaning=meaning, where='single' if why else 'central' if g not in ('ONLY_WHEN', 'ENGINE') else 'none needed',
-                       note=why or note)
+            yield dict(id=cid, title=title.replace('\\"', '"').lstrip('•'), pattern=g, meaning=meaning, where='single' if why else 'central' if g not in ('ONLY_WHEN', 'ENGINE', 'OWNER_WORDS') else 'none needed',
+                       note=why or note, owner_words=owner_words(cid, text))
 
 if __name__ == '__main__':
     out = list(rows())
     natural = lambda r: (int(re.match(r'\d+', r['id']).group()), int(re.match(r'\d+_(\d+)', r['id']).group(1)), r['id'], r['pattern'])
     with open(os.path.join(OUT, 'battle-cards.csv'), 'w', newline='', encoding='utf8') as f:
-        w = csv.writer(f); w.writerow(['id', 'title', 'pattern', 'meaning', 'central_or_single', 'note'])
-        for r in sorted(out, key=natural): w.writerow([r['id'], r['title'], r['pattern'], r['meaning'], r['where'], r['note']])
+        w = csv.writer(f); w.writerow(['id', 'title', 'pattern', 'meaning', 'central_or_single', 'note', 'owner_words'])
+        for r in sorted(out, key=natural): w.writerow([r['id'], r['title'], r['pattern'], r['meaning'], r['where'], r['note'], r['owner_words']])
     n, s = Counter(r['pattern'] for r in out), Counter(r['pattern'] for r in out if r['where'] == 'single')
     print(len(out), 'rows,', len({r['id'] for r in out}), 'classes,', len({r['id'] for r in out if r['where'] == 'single'}), 'single')
     for p, k in n.most_common(): print(f'{p:20}{k:6}{s[p]:5}')
+    words = {r['id']: r['owner_words'] for r in out}
+    print('owner words:', dict(Counter(re.sub(':.*', '', w) or 'nobody named' for w in words.values())))
+    print('listed but not in the table:', sorted((set(OWNER_FIXED) | set(OWNER_ADDED) | set(OWNER_KEPT)) - set(words)))
     print('single:', '; '.join(f"{r['title']} ({r['id']})" for r in out if r['where'] == 'single'))
