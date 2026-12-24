@@ -22,9 +22,9 @@ public class Card_5_021_Tests {
                     put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
-                    put("blaster", "1_317"); // Imperial Blaster
                     put("storm", "1_194"); // Stormtrooper
-                    put("motti", "1_164"); // Admiral Motti
+                    put("storm2", "1_194"); // Stormtrooper
+                    put("guard", "6_105"); // Gamorrean Guard
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -47,6 +47,7 @@ public class Card_5_021_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.CLOUD_CITY, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
@@ -74,21 +75,22 @@ public class Card_5_021_Tests {
         assertEquals(force - 3, scn.GetLSForcePileCount());
     }
 
-    /** The stormtrooper is hit; Dark Side has attrition to pay. Returns whether the hit stormtrooper may satisfy it. */
-    private boolean MayForfeitHitTrooper(boolean withCrackShot) {
+    /** The stormtrooper is hit; Dark Side has attrition to pay. Returns the attrition left after forfeiting the hit stormtrooper. */
+    private int GetAttritionAfterForfeitingHitTrooper(boolean withCrackShot) {
         var scn = GetScenario();
         var crackShot = scn.GetLSCard("crackShot");
         var rifle = scn.GetLSCard("rifle");
         var luke = scn.GetLSCard("luke");
         var trooper = scn.GetLSCard("trooper");
         var storm = scn.GetDSCard("storm");
-        var motti = scn.GetDSCard("motti");
+        var storm2 = scn.GetDSCard("storm2");
+        var guard = scn.GetDSCard("guard");
         var dstart = scn.GetDSStartingLocation();
         scn.StartGame();
         if (withCrackShot) {
             scn.MoveCardsToLSSideOfTable(crackShot);
         }
-        scn.MoveCardsToLocation(dstart, storm, motti, luke, trooper);
+        scn.MoveCardsToLocation(dstart, storm, storm2, guard, luke, trooper);
         scn.AttachCardsTo(luke, rifle);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.EnsureLSForcePile(3);
@@ -103,18 +105,24 @@ public class Card_5_021_Tests {
         scn.PassAllResponses();
         assertTrue(storm.isHit());
         scn.SkipToPowerSegment();
-        scn.PrepareLSDestiny(3);
+        scn.PrepareLSDestiny(2);
         scn.SkipToDamageSegment(true);
-        while (!(scn.AwaitingDSAttritionPayment() || scn.AwaitingDSBattleDamagePayment())) {
+        while (!(scn.AwaitingDSAttritionPayment())) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        assertTrue(scn.DSHasCardChoiceAvailable(motti));
-        return scn.DSHasCardChoiceAvailable(storm);
+        assertEquals(0, scn.GetUnpaidDSBattleDamage());
+        assertEquals(2, scn.GetUnpaidDSAttrition());
+        scn.DSChooseCard(storm);
+        while (!(storm.getZone() != Zone.AT_LOCATION)) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn.GetUnpaidDSAttrition();
     }
 
     @Test
     public void CrackShotHitCardMayNotSatisfyAttrition() {
         var scn = GetScenario();
-        System.out.println("DBG "+MayForfeitHitTrooper(true)+MayForfeitHitTrooper(false));
+        assertEquals(2, GetAttritionAfterForfeitingHitTrooper(true));
+        assertEquals(0, GetAttritionAfterForfeitingHitTrooper(false));
     }
 }

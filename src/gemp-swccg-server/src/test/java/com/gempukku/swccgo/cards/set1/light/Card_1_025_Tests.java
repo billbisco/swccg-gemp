@@ -20,13 +20,9 @@ public class Card_1_025_Tests {
                     put("speeder", "1_151"); // SoroSuub V-35 Landspeeder
                     put("speeder2", "1_151"); // SoroSuub V-35 Landspeeder
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("ronto", "1_152"); // Blaster
-                    put("xwing", "1_146"); // X-wing
                     put("r2", "1_24"); // R2-X2 (Artoo-Extoo)
                 }},
-                new HashMap<>() {{
-                    put("tatooine", "1_289"); // Tatooine
-                }},
+                new HashMap<>() {{ }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,

@@ -22,7 +22,6 @@ public class Card_14_129_Tests {
                 new HashMap<>() {{
                     put("cannons", "14_129");
                     put("stap", "14_123"); // Single Trooper Aerial Platform
-                    put("stap2", "14_123"); // Single Trooper Aerial Platform
                     put("tt9", "14_125"); // TT-9
                     put("tarkin", "1_179"); // Grand Moff Tarkin
                 }},
@@ -47,6 +46,7 @@ public class Card_14_129_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.THEED_PALACE, card.getExpansionSet());
         assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.VEHICLE, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.WEAPON);
         }});

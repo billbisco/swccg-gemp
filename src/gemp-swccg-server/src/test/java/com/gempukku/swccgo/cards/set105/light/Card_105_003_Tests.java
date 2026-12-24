@@ -44,15 +44,12 @@ public class Card_105_003_Tests {
         assertEquals("X-wing Assault Squadron", card.getTitle());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
-        assertEquals(ExpansionSet.EMPIRE_STRIKES_BACK_INTRO_TWO_PLAYER, card.getExpansionSet());
+        assertEquals(ExpansionSet.FIRST_ANTHOLOGY, card.getExpansionSet());
         assertEquals(2, card.getDestiny(), scn.epsilon);
         assertEquals(9, card.getPower(), scn.epsilon);
         assertEquals(4, card.getManeuver(), scn.epsilon);
         assertEquals(5, card.getHyperspeed(), scn.epsilon);
         assertEquals(12, card.getForfeit(), scn.epsilon);
-        assertEquals(3, card.getIconCount(Icon.PILOT));
-        assertEquals(3, card.getIconCount(Icon.NAV_COMPUTER));
-        assertEquals(3, card.getIconCount(Icon.SCOMP_LINK));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.STARSHIP);
         }});
@@ -64,6 +61,16 @@ public class Card_105_003_Tests {
             add(Icon.SCOMP_LINK);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+    }
+
+    @Test
+    public void XwingAssaultSquadronHasThreeOfEachPrintedIcon() {
+        var scn = GetScenario();
+        var xwingAssaultSquadron = scn.GetLSCard("xwingAssaultSquadron");
+        scn.StartGame();
+        assertEquals(3, scn.GetIconCount(xwingAssaultSquadron, Icon.PILOT));
+        assertEquals(3, scn.GetIconCount(xwingAssaultSquadron, Icon.NAV_COMPUTER));
+        assertEquals(3, scn.GetIconCount(xwingAssaultSquadron, Icon.SCOMP_LINK));
     }
 
     @Test
@@ -82,9 +89,13 @@ public class Card_105_003_Tests {
         scn.MoveCardsToLocation(yavin, a, b, c);
         scn.SkipToLSTurn(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount();
-        scn.LSDeployCard(xwingAssaultSquadron);
-        System.out.println("DBG " + scn.DescribeDecision(scn.DS) + " || " + scn.DescribeDecision(scn.LS));
-        scn.PassResponses();
+        scn.LSUseCardAction(xwingAssaultSquadron, "Replace cards");
+        scn.LSChooseCard(yavin);
+        scn.LSChooseCards(a, b, c);
+        scn.PassAllResponses();
+        scn.LSChooseCard(a);
+        scn.PassAllResponses();
+        scn.LSChooseCard(b);
         scn.PassAllResponses();
         assertAtLocation(yavin, xwingAssaultSquadron);
         assertInZone(Zone.USED_PILE, a, b, c); //test1
@@ -109,6 +120,6 @@ public class Card_105_003_Tests {
         scn.MoveCardsToLocation(yavin, a, b, ywing);
         scn.MoveCardsToLocation(kessel, c);
         scn.SkipToLSTurn(Phase.DEPLOY);
-        assertFalse(scn.LSDeployAvailable(xwingAssaultSquadron));
+        assertFalse(scn.LSCardActionAvailable(xwingAssaultSquadron));
     }
 }

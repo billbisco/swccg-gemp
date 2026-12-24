@@ -20,14 +20,11 @@ public class Card_4_103_Tests {
                     put("talz", "1_31"); // Talz
                     put("talz2", "1_31"); // Talz
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("xwing", "1_146"); // X-wing
                 }},
                 new HashMap<>() {{
                     put("lieutenantCommanderArdan", "4_103");
                     put("storm", "1_194"); // Stormtrooper
                     put("dalien", "6_112"); // Klaatu
-                    put("kessel", "1_288"); // Kessel
-                    put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

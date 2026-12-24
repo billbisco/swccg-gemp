@@ -17,7 +17,6 @@ public class Card_6_073_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("revealed", "6_73");
-                    put("luke", "1_19"); // Luke Skywalker
                     put("ruins", "1_139"); // Yavin 4 War Room
                 }},
                 new HashMap<>() {{

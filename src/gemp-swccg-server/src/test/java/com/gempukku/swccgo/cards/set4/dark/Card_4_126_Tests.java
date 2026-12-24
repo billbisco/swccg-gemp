@@ -15,9 +15,7 @@ import static org.junit.Assert.*;
 public class Card_4_126_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("lkessel", "1_126"); // Kessel
-                }},
+                new HashMap<>() {{ }},
                 new HashMap<>() {{
                     put("locationLocationLocation", "4_126");
                     put("tatooine", "1_289"); // Tatooine
@@ -45,6 +43,7 @@ public class Card_4_126_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.DAGOBAH, card.getExpansionSet());
         assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

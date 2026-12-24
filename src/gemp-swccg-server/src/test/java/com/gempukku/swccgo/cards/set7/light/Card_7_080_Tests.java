@@ -17,17 +17,13 @@ public class Card_7_080_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("weaponsDisplay", "7_80");
-                    put("corvette", "1_140"); // Corellian Corvette
                     put("xwing", "1_146"); // X-wing
                     put("yavin", "1_135"); // Yavin 4
                     put("torpedoes", "1_158"); // Proton Torpedoes
                     put("torpedoes2", "1_158"); // Proton Torpedoes
-                    put("quad", "1_159"); // Quad Laser Cannon
                     put("atgar", "3_72"); // Atgar Laser Cannon
                     put("dual", "3_74"); // Dual Laser Cannon
                     put("rifle", "1_152"); // Blaster
-                    put("speeder", "104_3"); // Rebel Snowspeeder
-                    put("plains", "12_79"); // Battle Plains
                     put("t47", "3_67"); // Rogue 2
                 }},
                 new HashMap<>() {{
@@ -56,6 +52,7 @@ public class Card_7_080_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.SPECIAL_EDITION, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

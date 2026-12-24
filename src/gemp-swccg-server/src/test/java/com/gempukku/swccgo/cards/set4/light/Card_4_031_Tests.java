@@ -18,9 +18,7 @@ public class Card_4_031_Tests {
                 new HashMap<>() {{
                     put("polarizedNegativePowerCoupling", "4_31");
                 }},
-                new HashMap<>() {{
-                    put("storm", "1_194"); // Stormtrooper
-                }},
+                new HashMap<>() {{ }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
@@ -42,6 +40,7 @@ public class Card_4_031_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.DAGOBAH, card.getExpansionSet());
         assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});
@@ -64,5 +63,8 @@ public class Card_4_031_Tests {
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, polarizedNegativePowerCoupling);
         assertTrue(scn.gameState().isUsedPilesTurnedOver());
+        scn.MoveCardsToLSHand(polarizedNegativePowerCoupling);
+        scn.SkipToPhase(Phase.MOVE);
+        assertFalse(scn.gameState().isUsedPilesTurnedOver());
     }
 }

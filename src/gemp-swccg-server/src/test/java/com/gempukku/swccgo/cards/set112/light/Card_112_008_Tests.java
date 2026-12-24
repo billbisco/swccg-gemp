@@ -48,6 +48,7 @@ public class Card_112_008_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.JPSD, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.CHARACTER, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.WEAPON);
         }});

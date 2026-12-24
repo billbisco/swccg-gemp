@@ -22,7 +22,6 @@ public class Card_12_108_Tests {
                     put("jawa", "12_108");
                     put("jawa2", "1_182"); // Jawa
                     put("cantina", "1_290"); // Cantina
-                    put("street", "12_177"); // Tatooine: Mos Espa Docking Bay
                     put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,

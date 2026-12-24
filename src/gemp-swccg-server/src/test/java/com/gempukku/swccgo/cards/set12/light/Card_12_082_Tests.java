@@ -84,12 +84,14 @@ public class Card_12_082_Tests {
         scn.SkipToPhase(Phase.MOVE);
         int force = light ? scn.GetLSForcePileCount() : scn.GetDSForcePileCount();
         if (light) {
-            scn.LSUseCardAction(luke, "transit");
+            scn.LSUseCardAction(bay, "Docking bay transit");
             scn.LSChooseCard(bay94);
+            scn.LSChooseCard(luke);
         }
         else {
-            scn.DSUseCardAction(storm, "transit");
+            scn.DSUseCardAction(bay, "Docking bay transit");
             scn.DSChooseCard(bay94);
+            scn.DSChooseCard(storm);
         }
         scn.PassAllResponses();
         assertAtLocation(bay94, character);

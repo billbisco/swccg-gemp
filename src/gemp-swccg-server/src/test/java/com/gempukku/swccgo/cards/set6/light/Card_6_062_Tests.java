@@ -23,7 +23,6 @@ public class Card_6_062_Tests {
                     put("trooper2", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
-                    put("fett", "5_91"); // Boba Fett
                     put("klaatu", "6_112"); // Klaatu
                     put("guard", "6_130"); // Weequay Guard
                     put("vader", "1_168"); // Darth Vader

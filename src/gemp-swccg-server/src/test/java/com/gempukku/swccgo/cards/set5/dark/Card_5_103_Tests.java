@@ -18,7 +18,6 @@ public class Card_5_103_Tests {
                 new HashMap<>() {{
                     put("luke", "1_19"); // Luke Skywalker
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("trooper2", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("trooperJerrolBlendin", "5_103");

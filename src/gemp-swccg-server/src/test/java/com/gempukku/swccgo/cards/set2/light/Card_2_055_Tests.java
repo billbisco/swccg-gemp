@@ -22,7 +22,6 @@ public class Card_2_055_Tests {
                 }},
                 new HashMap<>() {{
                     put("elis", "1_243"); // Elis Helrot
-                    put("vader", "1_168"); // Darth Vader
                     put("storm", "1_194"); // Stormtrooper
                     put("tarkin", "1_179"); // Grand Moff Tarkin
                     put("cantina", "1_290"); // Cantina

@@ -23,11 +23,9 @@ public class Card_14_006_Tests {
                     put("general", "14_12"); // Gungan General
                     put("steady", "14_36"); // Steady Steady
                     put("luke", "1_19"); // Luke Skywalker
-                    put("bink", "11_4"); // Jar Jar Binks
                 }},
                 new HashMap<>() {{
                     put("storm", "1_194"); // Stormtrooper
-                    put("cantina", "1_290"); // Cantina
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

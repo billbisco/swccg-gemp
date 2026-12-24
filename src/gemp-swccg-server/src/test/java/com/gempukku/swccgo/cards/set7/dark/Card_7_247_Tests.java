@@ -23,7 +23,6 @@ public class Card_7_247_Tests {
                 new HashMap<>() {{
                     put("blastPoints", "7_247");
                     put("storm", "1_194"); // Stormtrooper
-                    put("vader", "1_168"); // Darth Vader
                     put("tarkin", "1_179"); // Grand Moff Tarkin
                     put("blaster", "1_317"); // Imperial Blaster
                     put("rifle", "1_312"); // Blaster Rifle
@@ -88,7 +87,7 @@ public class Card_7_247_Tests {
         scn.StartGame();
         Fires(scn, storm);
         int draws = scn.GetDSBattleDestinyCount();
-        while (scn.DSGetDecision() == null || !scn.DSCardPlayAvailable(blastPoints)) {
+        while (!scn.DSDecisionAvailable("Optional responses") || !scn.DSCardPlayAvailable(blastPoints)) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         scn.DSPlayCard(blastPoints);
@@ -105,7 +104,7 @@ public class Card_7_247_Tests {
         scn.StartGame();
         Fires(scn, tarkin);
         while (!(scn.AwaitingLSWeaponsSegmentActions())) {
-            assertFalse(scn.DSGetDecision() != null && scn.DSCardPlayAvailable(blastPoints));
+            assertFalse(scn.DSDecisionAvailable("Optional responses") && scn.DSCardPlayAvailable(blastPoints));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertInHand(blastPoints);

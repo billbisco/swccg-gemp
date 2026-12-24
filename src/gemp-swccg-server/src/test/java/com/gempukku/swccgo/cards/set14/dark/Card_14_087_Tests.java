@@ -23,7 +23,6 @@ public class Card_14_087_Tests {
                     put("runeHaakoLegalCounsel", "14_87");
                     put("throne", "12_174"); // Theed Palace Throne Room
                     put("courtyard", "12_172"); // Theed Palace Courtyard
-                    put("plains", "12_170"); // Battle Plains
                     put("bd1", "12_118"); // Security Battle Droid
                     put("bd2", "12_118"); // Security Battle Droid
                     put("motti", "1_164"); // Admiral Motti

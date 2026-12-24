@@ -18,7 +18,6 @@ public class Card_9_153_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("corvette", "1_140"); // Corellian Corvette
-                    put("xwing", "1_146"); // X-wing
                 }},
                 new HashMap<>() {{
                     put("blackEleven", "9_153");

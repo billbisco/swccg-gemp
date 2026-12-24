@@ -20,7 +20,6 @@ public class Card_5_175_Tests {
                     put("obsidianSeven", "5_175");
                     put("bespin", "5_164"); // Bespin
                     put("clouds", "5_174"); // Clouds
-                    put("cloudcity", "5_165"); // Bespin Cloud City
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

@@ -15,9 +15,7 @@ import static org.junit.Assert.*;
 public class Card_112_017_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("luke", "1_19"); // Luke Skywalker
-                }},
+                new HashMap<>() {{ }},
                 new HashMap<>() {{
                     put("powerOfTheHutt", "112_17");
                     put("trooper", "1_194"); // Stormtrooper
@@ -28,9 +26,6 @@ public class Card_112_017_Tests {
                     put("cruiser", "7_304"); // Jabbas Space Cruiser
                     put("influence", "112_11"); // Hutt Influence
                     put("klaatu", "6_112"); // Klaatu
-                    put("vader", "1_168"); // Darth Vader
-                    put("palace", "6_162"); // Audience Chamber
-                    put("tatooine", "1_289"); // Tatooine
                     put("bay", "1_291"); // Docking Bay 94
                 }},
                 20, 20,
@@ -54,6 +49,7 @@ public class Card_112_017_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.JPSD, card.getExpansionSet());
         assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);

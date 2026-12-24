@@ -24,7 +24,6 @@ public class Card_5_131_Tests {
                     put("bespin", "5_164"); // Bespin
                     put("car", "5_178"); // Cloud Car
                     put("squadron", "2_153"); // TIE Assault Squadron
-                    put("clouds", "5_174"); // Clouds
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

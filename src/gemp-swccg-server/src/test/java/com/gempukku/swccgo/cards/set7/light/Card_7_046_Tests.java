@@ -18,7 +18,6 @@ public class Card_7_046_Tests {
                 new HashMap<>() {{
                     put("theronNett", "7_46");
                     put("red10", "7_145"); // Red 10
-                    put("xwing", "1_146"); // X-wing
                     put("mantell", "3_64"); // Ord Mantell
                     put("corvette", "1_140"); // Corellian Corvette
                     put("falcon", "1_143"); // Millennium Falcon

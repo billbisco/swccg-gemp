@@ -24,8 +24,6 @@ public class Card_11_073_Tests {
                 new HashMap<>() {{
                     put("niChubaNa", "11_73");
                     put("sebulba", "11_62"); // Sebulba
-                    put("vader", "1_168"); // Darth Vader
-                    put("arena", "11_94"); // Podrace Arena
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -48,6 +46,7 @@ public class Card_11_073_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.TATOOINE, card.getExpansionSet());
         assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);

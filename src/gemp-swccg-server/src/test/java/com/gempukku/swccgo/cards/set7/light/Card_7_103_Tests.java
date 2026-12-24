@@ -20,7 +20,6 @@ public class Card_7_103_Tests {
                     put("starDestroyer", "7_103");
                     put("a", "1_28"); // Rebel Trooper
                     put("b", "1_28"); // Rebel Trooper
-                    put("xwing", "1_146"); // X-wing
                 }},
                 new HashMap<>() {{
                     put("kessel", "1_288"); // Kessel

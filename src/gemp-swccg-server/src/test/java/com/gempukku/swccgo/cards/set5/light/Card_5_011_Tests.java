@@ -23,9 +23,7 @@ public class Card_5_011_Tests {
                     put("yavin", "1_135"); // Yavin 4
                     put("luke", "1_19"); // Luke Skywalker
                 }},
-                new HashMap<>() {{
-                    put("storm", "1_194"); // Stormtrooper
-                }},
+                new HashMap<>() {{ }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,

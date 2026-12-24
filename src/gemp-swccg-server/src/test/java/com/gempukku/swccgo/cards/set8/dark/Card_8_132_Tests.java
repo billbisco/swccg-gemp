@@ -16,18 +16,15 @@ public class Card_8_132_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("xwing", "1_146"); // X-wing
                     put("corvette", "1_140"); // Corellian Corvette
                 }},
                 new HashMap<>() {{
                     put("securityPrecautions", "8_132");
                     put("hoth2", "3_143"); // Hoth
-                    put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                     put("tie", "1_304"); // TIE Fighter
                     put("tatooine", "1_289"); // Tatooine
                     put("alderaan", "1_281"); // Alderaan
                     put("probe", "1_194"); // Stormtrooper
-                    put("probe2", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -50,6 +47,7 @@ public class Card_8_132_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.ENDOR, card.getExpansionSet());
         assertEquals(5, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);

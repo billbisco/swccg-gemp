@@ -21,15 +21,12 @@ public class Card_7_094_Tests {
                     put("bespin", "5_76"); // Bespin
                     put("car", "5_88"); // Cloud Car
                     put("z95", "109_5"); // Z-95 Bespin Defense Fighter
-                    put("dash", "10_6"); // Dash Rendar
                     put("xwing", "1_146"); // X-wing
-                    put("falcon", "1_143"); // Millennium Falcon
                     put("luke", "1_19"); // Luke Skywalker
                     put("clouds", "5_85"); // Clouds
                 }},
                 new HashMap<>() {{
                     put("dcar", "5_178"); // Cloud Car
-                    put("dcar2", "5_178"); // Cloud Car
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

@@ -20,7 +20,6 @@ public class Card_6_153_Tests {
                     put("ljawa", "1_12"); // Jawa
                     put("belt", "1_40"); // Tatooine Utility Belt
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("trooper2", "1_28"); // Rebel Trooper
                     put("r5", "2_15"); // R5-D4 (Arfive-Defour)
                 }},
                 new HashMap<>() {{

@@ -37,7 +37,7 @@ public class Card6_071 extends AbstractUsedInterrupt {
     public Card6_071() {
         super(Side.LIGHT, 5, "Mandalorian Mishap", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Most space-faring adventurers meet their fate with a calm, quiet dignity.");
-        setGameText("If Boba Fett is defending a battle, draw one battle destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for the remainder of the turn, the game text of Jet Pack or any weapon that may fire repeatedly.");
+        setGameText("If Boba Fett is defending a battle, draw one destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for remainder of turn, the game text of Jet Pack or any weapon that may fire repeatedly.");
         addIcons(Icon.JABBAS_PALACE);
     }
 

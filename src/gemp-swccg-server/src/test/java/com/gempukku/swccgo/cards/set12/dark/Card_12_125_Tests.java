@@ -102,7 +102,7 @@ public class Card_12_125_Tests {
         scn.PrepareDSDestiny(5);
         var destiny = scn.GetTopOfDSReserveDeck();
         scn.DSUseCardAction(boonta);
-        while (scn.DSGetDecision() == null || !scn.DSCardActionAvailable(yadeMrak)) {
+        while (!scn.DSDecisionAvailable("Optional responses") || !scn.DSCardActionAvailable(yadeMrak)) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         scn.DSUseCardAction(yadeMrak);

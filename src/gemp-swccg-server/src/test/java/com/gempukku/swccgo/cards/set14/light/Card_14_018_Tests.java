@@ -22,7 +22,6 @@ public class Card_14_018_Tests {
                 }},
                 new HashMap<>() {{
                     put("maul", "11_54"); // Darth Maul
-                    put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

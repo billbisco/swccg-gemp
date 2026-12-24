@@ -18,14 +18,12 @@ public class Card_2_160_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("blaster", "1_152"); // Blaster
                     put("luke", "1_19"); // Luke Skywalker
                     put("kabe", "1_14"); // Kabe
                     put("cantina", "1_128"); // Cantina
                 }},
                 new HashMap<>() {{
                     put("leiaSeeker", "2_160");
-                    put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -48,6 +46,7 @@ public class Card_2_160_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.A_NEW_HOPE, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.AUTOMATED, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.WEAPON);
         }});
@@ -102,8 +101,8 @@ public class Card_2_160_Tests {
         var leiaSeeker = scn.GetDSCard("leiaSeeker");
         scn.StartGame();
         MovesToSeeker(scn, trooper);
-        System.out.println("DBG " + scn.DescribeDecision(scn.DS) + " || " + scn.DescribeDecision(scn.LS));
-        scn.PassResponses();
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, trooper, leiaSeeker);
     }
 

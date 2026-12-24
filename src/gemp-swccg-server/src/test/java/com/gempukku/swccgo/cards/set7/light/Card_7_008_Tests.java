@@ -21,7 +21,6 @@ public class Card_7_008_Tests {
                     put("r2", "1_24"); // R2-X2 (Artoo-Extoo)
                     put("trooper", "1_28"); // Rebel Trooper
                     put("blaster", "1_152"); // Blaster
-                    put("radio", "1_24"); // R2-X2 (Artoo-Extoo)
                 }},
                 new HashMap<>() {{
                     put("storm", "1_194"); // Stormtrooper

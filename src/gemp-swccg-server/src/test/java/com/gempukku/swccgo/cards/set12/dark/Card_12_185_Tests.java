@@ -23,11 +23,6 @@ public class Card_12_185_Tests {
                     put("fighter", "12_181"); // Droid Starfighter
                     put("tie", "1_304"); // TIE Fighter
                     put("naboo", "12_169"); // Naboo
-                    put("p1", "1_164"); // Admiral Motti
-                    put("p2", "1_165"); // Chief Bast
-                    put("p3", "1_167"); // Commander Praji
-                    put("p4", "1_173"); // DS-61-2
-                    put("p5", "1_174"); // DS-61-3
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

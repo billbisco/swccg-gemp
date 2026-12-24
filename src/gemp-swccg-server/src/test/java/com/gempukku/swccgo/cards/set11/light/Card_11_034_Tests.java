@@ -19,7 +19,6 @@ public class Card_11_034_Tests {
                     put("enteringTheArena", "11_34");
                     put("bay", "11_45"); // Podracer Bay
                     put("luke", "1_19"); // Luke Skywalker
-                    put("arena", "11_46"); // Slave Quarters
                 }},
                 new HashMap<>() {{
                     put("storm", "1_194"); // Stormtrooper
@@ -45,6 +44,7 @@ public class Card_11_034_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.TATOOINE, card.getExpansionSet());
         assertEquals(6, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.USED_OR_LOST, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.INTERRUPT);
         }});

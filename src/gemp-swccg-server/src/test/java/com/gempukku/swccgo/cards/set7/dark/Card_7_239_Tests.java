@@ -17,7 +17,6 @@ public class Card_7_239_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("corvette", "1_140"); // Corellian Corvette
-                    put("xwing", "1_146"); // X-wing
                 }},
                 new HashMap<>() {{
                     put("returnToBase", "7_239");
@@ -25,7 +24,6 @@ public class Card_7_239_Tests {
                     put("tie2", "1_304"); // TIE Fighter
                     put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                     put("kessel", "1_288"); // Kessel
-                    put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -48,6 +46,7 @@ public class Card_7_239_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.SPECIAL_EDITION, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

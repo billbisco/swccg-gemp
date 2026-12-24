@@ -34,7 +34,7 @@ import java.util.List;
 public class Card4_105 extends AbstractImperial {
     public Card4_105() {
         super(Side.DARK, 2, 2, 2, 2, 3, "Lieutenant Venka", Uniqueness.UNIQUE, ExpansionSet.DAGOBAH, Rarity.U);
-        setLore("Worked hard for a transfer to the Executor. One of the many noncommissioned personnel promoted to replace the vast number of officers lost during the Death Star disaster.");
+        setLore("Worked hard for a transfer to the Executor. One of the many non-commissioned personnel promoted to replace the vast number of officers lost during the Death Star disaster.");
         setGameText("Power +2 when at an Executor site or same site as Tarkin or Chief Bast, or if the Death Star has been 'blown away.' Fear Will Keep Them In Line is destiny +2 and, when it adds 1 to your power, also adds 1 to attrition against opponent.");
         addIcons(Icon.DAGOBAH, Icon.WARRIOR);
     }

@@ -69,8 +69,9 @@ public class Card_1_094_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.LSPlayCard(leiasBack, "Retrieve");
         scn.PassAllResponses();
-        System.out.println("DBG " + scn.DescribeDecision(scn.DS) + " || " + scn.DescribeDecision(scn.LS));
-        scn.PassResponses();
+        assertEquals(1, scn.LSGetSelectableCount());
+        scn.LSChooseCard(leia);
+        scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, leia); //test1
         assertInZone(Zone.LOST_PILE, luke, leiasBack);
         assertEquals(0, scn.GetLSForcePileCount());
@@ -79,21 +80,22 @@ public class Card_1_094_Tests {
     @Test
     public void LeiasBackTakesLeiaIntoHandFromReserveDeckForThreeForce() {
         var scn = GetScenario();
-        //test1: Leia only
+        //test1: Leia (either card) only
         var leiasBack = scn.GetLSCard("leiasBack");
         var leia = scn.GetLSCard("leia");
+        var leia2 = scn.GetLSCard("leia2");
         var luke = scn.GetLSCard("luke");
         scn.StartGame();
         scn.MoveCardsToLSHand(leiasBack);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.EnsureLSForcePile(3);
-        scn.MoveCardsToTopOfLSReserveDeck(leia, luke);
+        scn.MoveCardsToTopOfLSReserveDeck(leia, leia2, luke);
         scn.SkipToPhase(Phase.DEPLOY);
         int force = scn.GetLSForcePileCount();
         scn.LSPlayCard(leiasBack, "into hand");
         scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(leia));
-        System.out.println("DBG "+scn.LSGetSelectableCount());
+        assertEquals(2, scn.LSGetSelectableCount()); // Leia and Boushh
         scn.LSChooseCard(leia);
         scn.PassAllResponses();
         assertInHand(leia);

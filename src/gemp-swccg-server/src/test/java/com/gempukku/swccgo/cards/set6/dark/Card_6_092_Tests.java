@@ -21,12 +21,10 @@ public class Card_6_092_Tests {
                     put("trooper2", "1_28"); // Rebel Trooper
                     put("droid", "1_24"); // R2-X2 (Artoo-Extoo)
                     put("trooper3", "1_28"); // Rebel Trooper
-                    put("trooper4", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("amanaman", "6_92");
                     put("motti", "1_164"); // Admiral Motti
-                    put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

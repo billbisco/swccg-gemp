@@ -58,6 +58,7 @@ public class Card_11_022_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.TATOOINE, card.getExpansionSet());
         assertEquals(5, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         assertTrue(card.isImmuneToCardTitle(Title.Alter));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);

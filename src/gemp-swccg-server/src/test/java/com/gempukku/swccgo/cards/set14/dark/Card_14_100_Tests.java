@@ -22,7 +22,6 @@ public class Card_14_100_Tests {
                     put("senateHovercam", "14_100");
                     put("senate", "12_167"); // Galactic Senate
                     put("aks", "12_97"); // Aks Moe
-                    put("battle", "12_166"); // Coruscant: Docking Bay
                     put("vader", "1_168"); // Darth Vader
                 }},
                 20, 20,
@@ -46,6 +45,7 @@ public class Card_14_100_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.THEED_PALACE, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

@@ -84,12 +84,18 @@ public class Card_4_148_Tests {
         }
         int lost = scn.GetDSLostPileCount();
         scn.DSPlayCard(somethingHitUs);
+        while (!(scn.AwaitingDSForceLossPayment())) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
         scn.DSPayForceLossFromReserveDeck();
         while (!scn.DSDecisionAvailable("Optional responses") || !scn.DSCardPlayAvailable(self2)) {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertEquals(lost + 1, scn.GetDSLostPileCount());
         scn.DSPlayCard(self2);
+        while (!(scn.AwaitingDSForceLossPayment())) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
         scn.DSPayForceLossFromReserveDeck();
         while (!(scn.AwaitingLSAttritionPayment() || scn.AwaitingLSBattleDamagePayment())) {
             scn.PlayerPass(scn.GetDecidingPlayer());

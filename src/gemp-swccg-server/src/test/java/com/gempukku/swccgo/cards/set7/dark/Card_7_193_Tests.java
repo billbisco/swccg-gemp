@@ -15,17 +15,13 @@ import static org.junit.Assert.*;
 public class Card_7_193_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("luke", "1_19"); // Luke Skywalker
-                }},
+                new HashMap<>() {{ }},
                 new HashMap<>() {{
                     put("ordMantellOperative", "7_193");
                     put("mantell", "3_151"); // Ord Mantell
                     put("street", "7_291"); // Spaceport Street
                     put("city", "7_288"); // Spaceport City
                     put("fett", "5_91"); // Boba Fett
-                    put("tatooine", "1_289"); // Tatooine
-                    put("cantina", "1_290"); // Cantina
                     put("storm", "1_194"); // Stormtrooper
                 }},
                 20, 20,

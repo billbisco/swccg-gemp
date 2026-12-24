@@ -19,8 +19,6 @@ public class Card_6_086_Tests {
                     put("canyon", "6_86");
                     put("jawa", "1_12"); // Jawa
                     put("luke", "1_19"); // Luke Skywalker
-                    put("han", "1_11"); // Han Solo
-                    put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("raider", "1_196"); // Tusken Raider

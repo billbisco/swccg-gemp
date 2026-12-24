@@ -16,10 +16,7 @@ import static org.junit.Assert.*;
 public class Card_11_095_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
-                new HashMap<>() {{
-                    put("anakin", "11_47"); // Anakins Podracer
-                    put("luke", "1_19"); // Luke Skywalker
-                }},
+                new HashMap<>() {{ }},
                 new HashMap<>() {{
                     put("benQuadinarosPodracer", "11_95");
                     put("arena", "11_94"); // Podrace Arena

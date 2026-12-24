@@ -20,7 +20,6 @@ public class Card_2_121_Tests {
                     put("war", "1_139"); // Yavin 4 War Room
                     put("ruins", "1_138"); // Massassi Throne Room
                     put("yavin", "1_135"); // Yavin 4
-                    put("temple", "1_137"); // Yavin 4: Jungle
                 }},
                 new HashMap<>() {{
                     put("imperialJustice", "2_121");
@@ -47,6 +46,7 @@ public class Card_2_121_Tests {
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(ExpansionSet.A_NEW_HOPE, card.getExpansionSet());
         assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});

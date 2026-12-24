@@ -22,8 +22,6 @@ public class Card_6_050_Tests {
                     put("c3po", "1_5"); // C-3PO (See-Threepio)
                     put("luke", "1_19"); // Luke Skywalker
                     put("blaster", "1_152"); // Blaster
-                    put("rifle", "1_153"); // Blaster Rifle
-                    put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168"); // Darth Vader

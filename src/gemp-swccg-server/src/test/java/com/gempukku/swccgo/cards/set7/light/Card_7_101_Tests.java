@@ -23,7 +23,6 @@ public class Card_7_101_Tests {
                     put("luke", "1_19"); // Luke Skywalker
                     put("away", "1_28"); // Rebel Trooper
                     put("warroom", "1_139"); // Yavin 4 War Room
-                    put("echo", "1_138"); // Massassi Throne Room
                 }},
                 new HashMap<>() {{
                     put("vader", "1_164"); // Admiral Motti

@@ -18,7 +18,6 @@ public class Card_2_010_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("hunchback", "2_10");
-                    put("luke", "1_19"); // Luke Skywalker
                     put("cantina", "1_128"); // Cantina
                 }},
                 new HashMap<>() {{

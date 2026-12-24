@@ -44,6 +44,7 @@ public class Card_4_023_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(ExpansionSet.DAGOBAH, card.getExpansionSet());
         assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.EFFECT);
         }});
@@ -106,7 +107,8 @@ public class Card_4_023_Tests {
         scn.PassAllResponses();
         scn.LSExpectDecision("for free?");
         scn.LSChooseYes();
-        System.out.println("DBG " + scn.DescribeDecision(scn.DS) + " || " + scn.DescribeDecision(scn.LS));
-        scn.PassResponses();
+        scn.PassAllResponses();
+        assertAtLocation(bigone, slug);
+        assertEquals(force - 3, scn.GetLSForcePileCount());
     }
 }

@@ -26,7 +26,6 @@ public class Card_101_001_Tests {
                 new HashMap<>() {{
                     put("storm", "1_194"); // Stormtrooper
                     put("war", "1_287"); // Death Star: War Room
-                    put("military", "1_286"); // Death Star: Level 4 Military Corridor
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
