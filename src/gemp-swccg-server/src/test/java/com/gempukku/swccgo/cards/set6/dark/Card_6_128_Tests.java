@@ -187,6 +187,17 @@ public class Card_6_128_Tests {
         scn.PassAllResponses();
     }
 
+    /**
+     * Dark Side has no Force to activate, so its Activate phase is passed by hand.
+     */
+    private void PlayDarkSideTurnThenSkipToLSTurn(VirtualTableScenario scn, Phase phase) {
+        scn.SkipToDSTurn();
+        scn.DSPass();
+        scn.DSChooseYes();
+        scn.LSPass();
+        scn.SkipToLSTurn(phase);
+    }
+
     private void MoveSeekerOntoAliensAndIgnoreThem(VirtualTableScenario scn) {
         MoveSeekerOntoAliens(scn);
         scn.DSChooseYes();
@@ -228,7 +239,7 @@ public class Card_6_128_Tests {
 
         // a non-alien arriving on Light Side's turn is not a potential target
         scn.MoveCardsToLSHand(trooper);
-        scn.SkipToLSTurn(Phase.DEPLOY);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.DEPLOY);
         scn.LSDeployCardAndPassResponses(trooper, farm);
         assertTrue(scn.AwaitingDSDeployPhaseActions());
         assertAtLocation(farm, seeker, alien, alien2, trooper);
@@ -266,7 +277,7 @@ public class Card_6_128_Tests {
 
         MoveSeekerOntoAliensAndIgnoreThem(scn);
 
-        scn.SkipToLSTurn(Phase.CONTROL);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.CONTROL);
         assertTrue(scn.AwaitingLSControlPhaseActions());
         assertFalse(scn.LSActionAvailable("Stop ignoring"));
         scn.LSPass();
@@ -294,7 +305,7 @@ public class Card_6_128_Tests {
         MoveSeekerOntoAliensAndIgnoreThem(scn);
 
         scn.MoveCardsToLSHand(alien3);
-        scn.SkipToLSTurn(Phase.DEPLOY);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.DEPLOY);
         scn.LSDeployCardAndPassResponses(alien3, farm);
         assertTrue(scn.DSDecisionAvailable("ignore all potential targets?"));
         scn.DSChooseNo();
@@ -319,7 +330,7 @@ public class Card_6_128_Tests {
         MoveSeekerOntoAliensAndIgnoreThem(scn);
 
         scn.MoveCardsToLocation(walkway, trooper, scn.GetLSCard("luke"));
-        scn.SkipToLSTurn(Phase.BATTLE);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.BATTLE);
         scn.LSInitiateBattle(walkway);
         scn.SkipToDamageSegment(false);
         scn.DSPayBattleDamageFromCardInPlay(velken);
@@ -369,7 +380,7 @@ public class Card_6_128_Tests {
 
         MoveSeekerOntoAliensAndIgnoreThem(scn);
 
-        scn.SkipToLSTurn(Phase.MOVE);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.MOVE);
         scn.LSPass();
         scn.DSMoveCard(seeker, marketplace);
         scn.PassAllResponses();
@@ -377,7 +388,7 @@ public class Card_6_128_Tests {
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(seeker, "Stop ignoring"));
 
-        scn.SkipToLSTurn(Phase.MOVE);
+        PlayDarkSideTurnThenSkipToLSTurn(scn, Phase.MOVE);
         scn.LSPass();
         scn.DSMoveCard(seeker, farm);
         scn.PassAllResponses();
