@@ -60,8 +60,10 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 ## Where it lives
 - `BattleSides` (logic, `game/seats`): attackers and defenders in their order, who joined how, `sideOf(player)`, `alliesOf(player)`, `enemiesOf(player)`, `areEnemies(a, b)`; part of `BattleState` and its snapshots; null for two players.
 - `SideTurns` (logic, `game/seats`): the order of asking above, without any game objects, tested by itself: `next()`, `acted()`, `passed()`, `isFinished()`, "same player again", "first two actions".
+- `SidePayments` (logic, `game/seats`): who pays attrition and battle damage next, also without game objects: `next(debt)`, `mayPass(debt)`, `getPassTo(debt)`, `paid()`, `passed()`. `debt.of(player)` says for each player `NOTHING` (nothing due, or nothing to pay it with), `MAY` (only attrition that may be ignored) or `MUST`. The switch "whoever paid last is asked first" is the third argument of its constructor, off.
+- People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register).
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
-- Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z).
+- Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z). Forfeiting and battle destiny with several players on the side carry the parameters `choose` (`pay` or `destiny`) and `passTo` (the teammates after this player who can do it, with commas; empty when nobody): choosing no card passes, "No" passes.
 
 ## What bots do
 - **Whom to battle**: everybody they have one and a half times the power of, the most players at once; else the choice with the best odds, if their power plus 3 is at least the enemy's; else nobody, and they do not look at that location again in the turn. A team counts as a whole.

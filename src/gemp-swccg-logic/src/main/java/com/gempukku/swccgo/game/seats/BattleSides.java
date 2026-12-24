@@ -1,10 +1,12 @@
 package com.gempukku.swccgo.game.seats;
 
+import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 import com.gempukku.swccgo.logic.timing.Snapshotable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -56,13 +58,22 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         _joined.add(playerId);
     }
 
-    /** Draws the order in which the players of each side are asked; called once, when everybody has joined. */
+    /**
+     * Draws the order in which the players of each side are asked; called once, when everybody has joined. People come
+     * before bots, whose names say that they are bots ({@link Player#isBot}).
+     */
     public void drawOrder(Random random) {
         // A side of one draws nothing, so that such battles use the same random numbers as before
         if (_attackersAsked.size() > 1)
-            Collections.shuffle(_attackersAsked, random);
+            draw(_attackersAsked, random);
         if (_defendersAsked.size() > 1)
-            Collections.shuffle(_defendersAsked, random);
+            draw(_defendersAsked, random);
+    }
+
+    private static void draw(List<String> side, Random random) {
+        Collections.shuffle(side, random);
+        // Keeps the drawn order among people and among bots
+        side.sort(Comparator.comparing(Player::isBot));
     }
 
     public String getAttacker() {
