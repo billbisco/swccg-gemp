@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.seats;
 
+import com.gempukku.swccgo.game.seats.SidePayments.Order;
 import com.gempukku.swccgo.game.seats.SidePayments.Owes;
 import org.junit.Test;
 
@@ -30,7 +31,7 @@ public class SidePaymentsTests {
     }
 
     private void start(List<String> first, List<String> second, int dueFirst, int dueSecond, int cardsEach) {
-        _payments = new SidePayments(first, second);
+        _payments = new SidePayments(first, second, Order.FIXED);
         _due.put(first.get(0).substring(0, 1), dueFirst);
         _due.put(second.get(0).substring(0, 1), dueSecond);
         for (String player : first)
@@ -43,7 +44,7 @@ public class SidePaymentsTests {
         assertEquals(_payments.toString(), player, _payments.next(this::owes));
         _cards.merge(player, -1, Integer::sum);
         _due.merge(player.substring(0, 1), -1, Integer::sum);
-        _payments.paid();
+        _payments.paid(1);
     }
 
     private void passes(String player) {
@@ -146,15 +147,62 @@ public class SidePaymentsTests {
     }
 
     @Test
-    public void TheSwitchForWhoPaidLast() {
-        //test8: with the switch on whoever paid is asked first the next time
-        start(A, D, 0, 2, 3);
-        _payments = new SidePayments(A, D, true);
-        passes("D1");
-        pays("D2");
-        passes("D2");
-        mustPay("D1");
+    public void WhoPaidLastIsAskedFirstUnlessTheTableSaysOtherwise() {
+        //test8: by default whoever paid is asked first the next time, so with everybody passing the cost goes round the whole side
+        List<String> three = Arrays.asList("D1", "D2", "D3");
+        start(A, three, 0, 4, 5);
+        _payments = new SidePayments(A, three);
+        for (String payer : Arrays.asList("D3", "D2", "D1", "D3"))
+            passUntil(payer);
         over();
+    }
+
+    /** Everybody who may pass does; the one who may not is this player and pays. */
+    private void passUntil(String payer) {
+        String asked = _payments.next(this::owes);
+        while (_payments.mayPass(this::owes)) {
+            passes(asked);
+            asked = _payments.next(this::owes);
+        }
+        mustPay(payer);
+    }
+
+    @Test
+    public void WhoPaidMostIsAskedFirst() {
+        //test12: sizes count, not payments: after paying 8, somebody has the first choice until the other one has paid as much
+        start(A, D, 0, 5, 9);
+        _payments = new SidePayments(A, D, Order.MOST_PAID_FIRST);
+        passes("D1");
+        paysAmount("D2", 8);
+        passes("D2");
+        paysAmount("D1", 1);
+        passes("D2");
+        paysAmount("D1", 7);
+        assertEquals("equal: who paid last", "D1", _payments.next(this::owes));
+        paysAmount("D1", 2);
+        passes("D1");
+        paysAmount("D2", 1);
+        over();
+    }
+
+    private void paysAmount(String player, float amount) {
+        assertEquals(_payments.toString(), player, _payments.next(this::owes));
+        _cards.merge(player, -1, Integer::sum);
+        _due.merge(player.substring(0, 1), -1, Integer::sum);
+        _payments.paid(amount);
+    }
+
+    @Test
+    public void WhoJoinedCanBeAskedLast() {
+        //test13: with the switch on, chosen defenders come before those who joined, but people still before bots
+        Random random = new Random(1);
+        for (int game = 0; game < 50; game++) {
+            BattleSides sides = new BattleSides("Ann", Arrays.asList("~YodaBot", "Bill"));
+            sides.join("Cleo", false);
+            sides.join("~OzzelBot", false);
+            sides.drawOrder(random, true);
+            assertEquals(Arrays.asList("Bill", "Cleo", "~YodaBot", "~OzzelBot"), sides.getDefendersInAskingOrder());
+        }
     }
 
     @Test
@@ -179,8 +227,10 @@ public class SidePaymentsTests {
         for (int seed = 0; seed < 2000; seed++) {
             Random random = new Random(seed);
             _cards.clear();
-            start(Arrays.asList("A1", "A2", "A3").subList(0, 1 + random.nextInt(3)), Arrays.asList("D1", "D2", "D3", "D4").subList(0, 1 + random.nextInt(4)),
-                    random.nextInt(8), random.nextInt(8), 0);
+            List<String> attackers = Arrays.asList("A1", "A2", "A3").subList(0, 1 + random.nextInt(3));
+            List<String> defenders = Arrays.asList("D1", "D2", "D3", "D4").subList(0, 1 + random.nextInt(4));
+            start(attackers, defenders, random.nextInt(8), random.nextInt(8), 0);
+            _payments = new SidePayments(attackers, defenders, Order.values()[seed % 3]);
             for (String player : Arrays.asList("A1", "A2", "A3", "D1", "D2", "D3", "D4"))
                 if (_cards.containsKey(player))
                     _cards.put(player, random.nextInt(4));
