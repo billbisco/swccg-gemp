@@ -63,7 +63,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | "Opponent's turn" | The turn of any opponent, so of each one in a round |
 | Response to something nobody or a partner did | The owner of the card picks the opponent |
 | Cancel, revert, more time | All players still in the game have to agree |
-| Grabbers | Take from every opponent |
+| Grabbers | Take from every opponent and stack all copies, also when the card says "opponent just played". A partner's card is never stacked and costs no extra Force. "All Interrupts of that title are unique" and "other copies are destiny -3" still count for everyone |
 | Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards (also two cards of one persona) and Objectives, but not locations and Defensive Shields |
 | Sides | 2 against 2: Dark against Light by default. Free-for-all: any mix |
 

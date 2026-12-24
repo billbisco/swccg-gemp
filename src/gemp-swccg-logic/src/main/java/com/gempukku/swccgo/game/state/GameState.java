@@ -925,6 +925,11 @@ public class GameState implements Snapshotable<GameState> {
         return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
     }
 
+    /** Whether these are two players of one team. */
+    public boolean arePartners(String playerId, String otherPlayerId) {
+        return !playerId.equals(otherPlayerId) && !areOpponents(playerId, otherPlayerId);
+    }
+
     public String getPlayer(Side side) {
         if (_seatsInPlay != null)
             return _seatsInPlay.getPlayer(this, side);
