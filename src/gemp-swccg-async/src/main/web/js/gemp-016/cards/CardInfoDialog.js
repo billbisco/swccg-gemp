@@ -225,7 +225,9 @@ class CardInfoDialog {
 
 	setFooter() {
 		if (this.card && this.card.hasWikiInfo()) {
-			this.footerDiv.html("<div><a href='" + this.card.getWikiLink() + "' target='_blank'>Go to Wiki Page</a></div>");
+			// Set the address as an attribute. Pasted into HTML, an apostrophe in it would cut the link short.
+			this.footerDiv.empty().append($("<div>").append(
+				$("<a>").attr({ href: this.card.getWikiLink(), target: "_blank", rel: "noopener" }).text("Go to Wiki Page")));
 			this.footerDiv.show();
 			this.hasFooter = true;
 		} else {
