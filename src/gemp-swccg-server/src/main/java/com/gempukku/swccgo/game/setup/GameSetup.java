@@ -83,7 +83,7 @@ public final class GameSetup {
         }
         SeatPlan.Mode seats = SeatPlan.Mode.of(values.getOrDefault(GameOptions.PLAYERS, SeatPlan.Mode.ONE_ON_ONE.getId()));
         for (String id : values.keySet()) {
-            String whyNot = GameOptions.whyNotWith(seats, id);
+            String whyNot = GameOptions.whyNotWith(seats, id, values.get(id));
             if (whyNot != null)
                 throw new IllegalArgumentException("\"" + GameOptions.get(id).getLabel() + "\" " + whyNot);
         }
