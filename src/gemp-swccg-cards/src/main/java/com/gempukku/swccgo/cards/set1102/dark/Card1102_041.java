@@ -141,7 +141,6 @@ public class Card1102_041 extends AbstractLostInterrupt {
         final int battleLocationPermId = battleLocation.getPermanentCardId();
         final Filter imperialFilter = localTroubleImperialFilter(self, playerId, battleLocation);
         final Filter opponentFilter = localTroubleOpponentFilter(self, playerId, battleLocation);
-        final String opponent = game.getOpponent(playerId);
 
         action.appendTargeting(
                 new TargetCardsOnTableEffect(action, playerId, "Choose two Imperials", 2, 2, imperialFilter) {
@@ -176,7 +175,7 @@ public class Card1102_041 extends AbstractLostInterrupt {
                                                                         "No other battles may occur at " + GameUtils.getCardLink(currentBattleLocation) + " this turn"));
                                                         action.appendEffect(
                                                                 new AddUntilEndOfTurnModifierEffect(action,
-                                                                        new NoBattleDamageModifier(self, Filters.sameCardId(currentBattleLocation), opponent),
+                                                                        new NoBattleDamageModifier(self, Filters.sameCardId(currentBattleLocation), finalOpponent.getOwner()),
                                                                         "Opponent takes no battle damage here"));
                                                         action.appendEffect(
                                                                 new BattleEffect(action, currentBattleLocation, true, participants, Collections.emptyList()));

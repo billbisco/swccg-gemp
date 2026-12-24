@@ -12,9 +12,10 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.LoseForceEffect;
+import com.gempukku.swccgo.logic.effects.OneOfPlayersLosesForceEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.modifiers.ExtraForceCostToPlayInterruptModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -46,11 +47,12 @@ public class Card7_060 extends AbstractNormalEffect {
         if (TriggerConditions.battleInitiated(game, effectResult)) {
             BattleInitiatedResult initiateBattleResult = (BattleInitiatedResult) effectResult;
             String battleInitiator = initiateBattleResult.getPerformingPlayerId();
-            String defender = game.getOpponent(battleInitiator);
+            BattleSides sides = game.getGameState().getBattleState().getSides();
+            List<String> defenders = sides == null ? Collections.singletonList(game.getOpponent(battleInitiator)) : sides.getDefenders();
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Retrieve 1 Force and lose 1 Force");
-            action.setActionMsg("Make " + battleInitiator + " retrieve 1 Force and " + defender + " lose 1 Force");
+            action.setActionMsg("Make " + battleInitiator + " retrieve 1 Force and " + (defenders.size() == 1 ? defenders.get(0) : "one defender") + " lose 1 Force");
             // Perform result(s)
             action.appendEffect(
                     new RetrieveForceEffect(action, battleInitiator, 1) {
@@ -64,7 +66,7 @@ public class Card7_060 extends AbstractNormalEffect {
                         }
                     });
             action.appendEffect(
-                    new LoseForceEffect(action, defender, 1));
+                    new OneOfPlayersLosesForceEffect(action, battleInitiator, defenders, 1));
             return Collections.singletonList(action);
         }
         return null;
