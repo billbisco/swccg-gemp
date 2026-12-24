@@ -38,7 +38,7 @@ public class Card5_057 extends AbstractUsedInterrupt {
     public Card5_057() {
         super(Side.LIGHT, 5, "Lift Tube Escape", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.C);
         setLore("First floor: parasols and powdered blue milk. Second floor: bantha skin rugs, bog-wing drapes and juri juice tables. Third floor: a squadron of Imperial stormtroopers.");
-        setGameText("If opponent just initiated battle, one of your Lift Tubes present may move as a 'react' from that battle. OR Place one of your unoccupied Lift Tubes on table in your Used Pile. OR Search your Reserve Deck, take one Lift Tube into hand and reshuffle.");
+        setGameText("If opponent just initiated a battle, one of your Lift Tubes present may move as a 'react' from that battle. OR Place one of your unoccupied Lift Tubes on table in your Used Pile. OR Search your Reserve Deck, take one Lift Tube into hand and reshuffle.");
         addIcons(Icon.CLOUD_CITY);
     }
 

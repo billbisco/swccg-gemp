@@ -33,7 +33,7 @@ public class CancelDestinyAndCauseRedrawEffect extends AbstractStandardEffect {
 
                 gameState.sendMessage(_action.getPerformingPlayer() + " cancels " + drawDestinyEffect.getPlayerDrawingDestiny() + "'s "
                         + drawDestinyEffect.getDestinyType().getHumanReadable() + " draw of " + GameUtils.getCardLink(drawDestinyEffect.getDrawnDestinyCard()) + " and causes a re-draw");
-                drawDestinyEffect.cancelDestiny(true);
+                drawDestinyEffect.cancelDestiny(_action.getPerformingPlayer(), true);
             }
         }
     }
@@ -71,7 +71,7 @@ public class CancelDestinyAndCauseRedrawEffect extends AbstractStandardEffect {
 
                 gameState.sendMessage(_action.getPerformingPlayer() + " cancels " + drawDestinyEffect.getPlayerDrawingDestiny() + "'s "
                         + drawDestinyEffect.getDestinyType().getHumanReadable() + " draw of " + GameUtils.getCardLink(drawDestinyEffect.getDrawnDestinyCard()) + " and causes a re-draw");
-                drawDestinyEffect.cancelDestiny(true);
+                drawDestinyEffect.cancelDestiny(_action.getPerformingPlayer(), true);
             }
         }
 

@@ -5,7 +5,25 @@ $(document).ready(function () {
     var who = participantId == null ? {} : { participantId: participantId };
 
     function say(text) {
-        $("#message").text(text);
+        $("#message").removeClass("trouble").text(text);
+    }
+
+    function sayTrouble(text) {
+        $("#message").addClass("trouble").text(text);
+        window.scrollTo(0, 0);
+    }
+
+    /** Why a request failed, in plain words. */
+    function reason(xhr) {
+        switch (xhr.status) {
+            case 0: return "The server did not answer. Check your internet connection, or wait a minute if the Test server is being updated, then reload the page.";
+            case 401: return "Your sign-in is not valid any more. Sign in again, or sign out to look around as a guest.";
+            case 403: return "The server refused the request because it did not come from this site. Reload the page and try again.";
+            case 404: return "Look checks are only on the Test server, test.swccg.com, and this is not it.";
+            case 429: return "Too many games were opened from your address in the last hour. Try again later.";
+            case 502: case 503: case 504: return "The Test server is busy or being updated. Try again in a few minutes.";
+            default: return "The server had a problem (error " + xhr.status + "). Try again in a few minutes.";
+        }
     }
 
     function when(time) {
@@ -19,12 +37,12 @@ $(document).ready(function () {
         $.ajax({
             type: "POST", url: url + "/open", cache: false, dataType: "json", data: $.extend({ id: id, side: side }, who),
             success: function (game) {
-                window.location.href = "game.html?gameId=" + encodeURIComponent(game.gameId) + "&lookcheck=1"
+                window.location.href = "game.html?gameId=" + encodeURIComponent(game.gameId) + "&lookcheck=1" + (game.guest ? "&guest=1" : "")
                     + (participantId == null ? "" : "&participantId=" + encodeURIComponent(participantId));
             },
-            error: function () {
+            error: function (xhr) {
                 $("button").removeAttr("disabled");
-                say("The game could not be opened.");
+                sayTrouble("The game could not be opened. " + reason(xhr));
             }
         });
     }
@@ -33,7 +51,7 @@ $(document).ready(function () {
         if (last == null)
             return $("<p class='last'></p>").text("Nobody has checked this yet.");
         return $("<p class='last'></p>").addClass(last.looksRight ? "right" : "wrong")
-            .text((last.looksRight ? "Looks right" : "Something is wrong") + ", said " + last.user + " on " + when(last.time)
+            .text((last.looksRight ? "Looks right" : "Something is wrong") + ", said " + (last.user || "somebody") + " on " + when(last.time)
                 + (last.note ? ": " + last.note : "."));
     }
 
@@ -70,6 +88,11 @@ $(document).ready(function () {
     $.ajax({
         type: "GET", url: url, cache: false, dataType: "json", data: who,
         success: function (answer) {
+            if (answer.checks.length == 0)
+                return sayTrouble("The list is empty: this server has no look checks.");
+            say("");
+            if (answer.guest)
+                $("#who").text("You are not signed in, and you don't need to be. Your answers are saved as \"guest\".");
             for (var i = 0; i < answer.checks.length; i++)
                 $("#checks").append(row(answer.checks[i]));
             if (answer.admin)
@@ -77,10 +100,7 @@ $(document).ready(function () {
                     success: function (all) { if (all.results.length > 0) allResults(all.results); } });
         },
         error: function (xhr) {
-            if (xhr.status == 401)
-                $("#message").empty().append("Please ", $("<a href='index.html'></a>").text("sign in"), " first, then open this page again.");
-            else
-                say(xhr.status == 404 ? "Look checks are only on the Test server." : "The list could not be loaded.");
+            sayTrouble("The list could not be loaded. " + reason(xhr));
         }
     });
 });

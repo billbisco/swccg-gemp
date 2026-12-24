@@ -11,14 +11,16 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.ChooseArbitraryCardsEffect;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
-import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlaceCardsInUsedPileFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -41,18 +43,18 @@ public class Card1105_002 extends AbstractUsedOrLostInterrupt {
         super(Side.LIGHT, 5, Title.Away_Put_Your_Weapon, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_5, Rarity.V);
         setVirtualSuffix(true);
         setLore("'I mean you no harm.'");
-        setGameText("USED: An opponent's just drawn lightsaber weapon destiny is -3. (Immune to Sense.) LOST: Once per game, place all of your weapon cards from Lost Pile and/or on table in Used Pile (limit 5).");
+        setGameText("USED: An opponent's just drawn [Permanent Weapon] weapon destiny is -3. (Immune to Sense.) LOST: Once per game, place all of your weapon cards from Lost Pile and/or on table in Used Pile (limit 5).");
         addIcons(Icon.DAGOBAH);
     }
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         final String opponent = game.getOpponent(playerId);
-        if (TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, opponent, Filters.lightsaber)) {
+        if (TriggerConditions.isWeaponDestinyJustDrawnBy(game, effectResult, opponent, Icon.PERMANENT_WEAPON)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Subtract 3 from weapon destiny");
             action.setImmuneTo(Title.Sense);
-            action.allowResponses("Make opponent's lightsaber weapon destiny -3",
+            action.allowResponses("Make opponent's permanent weapon destiny -3",
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
@@ -82,25 +84,53 @@ public class Card1105_002 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            List<PhysicalCard> toPlace = new ArrayList<PhysicalCard>();
-                            toPlace.addAll(Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.weapon));
-                            toPlace.addAll(Filters.filterActive(game, self, Filters.and(Filters.your(self), Filters.weapon)));
-                            int limit = Math.min(5, toPlace.size());
-                            for (int i = 0; i < limit; i++) {
-                                PhysicalCard weapon = toPlace.get(i);
-                                if (weapon.getZone() == Zone.LOST_PILE || weapon.getZone() == Zone.TOP_OF_LOST_PILE) {
-                                    action.appendEffect(
-                                            new PutCardFromLostPileInUsedPileEffect(action, playerId, weapon, false));
-                                } else {
-                                    action.appendEffect(
-                                            new PlaceCardInUsedPileFromTableEffect(action, weapon));
-                                }
+                            final Collection<PhysicalCard> lostWeapons = Filters.filter(game.getGameState().getLostPile(playerId), game, Filters.weapon);
+                            final Collection<PhysicalCard> tableWeapons = Filters.filterActive(game, self, Filters.and(Filters.your(self), Filters.weapon));
+                            if (lostWeapons.isEmpty() || tableWeapons.isEmpty()) {
+                                placeInUsedPile(action, playerId, lostWeapons, tableWeapons);
+                                return;
                             }
+                            // "from Lost Pile and/or on table"
+                            action.appendEffect(
+                                    new PlayoutDecisionEffect(action, playerId,
+                                            new MultipleChoiceAwaitingDecision("Choose which weapons to place in Used Pile", new String[]{"Lost Pile and table", "Lost Pile only", "Table only"}) {
+                                                @Override
+                                                protected void validDecisionMade(int index, String result) {
+                                                    placeInUsedPile(action, playerId,
+                                                            index == 2 ? Collections.<PhysicalCard>emptyList() : lostWeapons,
+                                                            index == 1 ? Collections.<PhysicalCard>emptyList() : tableWeapons);
+                                                }
+                                            }));
                         }
                     }
             );
             actions.add(action);
         }
         return actions;
+    }
+
+    /** Places all the weapons in Used Pile, the player choosing which ones if there are more than 5. */
+    private static void placeInUsedPile(final PlayInterruptAction action, final String playerId, final Collection<PhysicalCard> lostWeapons, Collection<PhysicalCard> tableWeapons) {
+        List<PhysicalCard> weapons = new ArrayList<PhysicalCard>(lostWeapons);
+        weapons.addAll(tableWeapons);
+        int amount = Math.min(5, weapons.size());
+        action.appendEffect(
+                new ChooseArbitraryCardsEffect(action, playerId, "Choose weapons to place in Used Pile", weapons, amount, amount) {
+                    @Override
+                    protected void cardsSelected(SwccgGame game, Collection<PhysicalCard> selectedCards) {
+                        List<PhysicalCard> onTable = new ArrayList<PhysicalCard>(selectedCards);
+                        onTable.removeAll(lostWeapons);
+                        for (PhysicalCard weapon : selectedCards) {
+                            if (lostWeapons.contains(weapon)) {
+                                action.appendEffect(
+                                        new PutCardFromLostPileInUsedPileEffect(action, playerId, weapon, false));
+                            }
+                        }
+                        if (!onTable.isEmpty()) {
+                            action.appendEffect(
+                                    new PlaceCardsInUsedPileFromTableEffect(action, onTable));
+                        }
+                    }
+                });
     }
 }

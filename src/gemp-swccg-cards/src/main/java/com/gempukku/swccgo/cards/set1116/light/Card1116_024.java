@@ -35,6 +35,7 @@ import java.util.List;
 public class Card1116_024 extends AbstractStarfighter {
     public Card1116_024() {
         super(Side.LIGHT, 2, 2, 4, null, 2, 4, 4, "Blue Squadron 5", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
+        setVirtualSuffix(true);
         setLore("Blue Squadron B-wing. Ordered to lead attack on Executor. Drew enemy fighters away from strike force led by General Calrissian and Commander Antilles.");
         setGameText("Heroic. Permanent pilot provides ability of 2. When deployed, may play a Defensive Shield (and/or deploy a weapon on this starship) from under your Starting Effect (as if from hand).");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);

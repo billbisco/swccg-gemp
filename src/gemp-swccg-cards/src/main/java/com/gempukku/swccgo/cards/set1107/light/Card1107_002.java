@@ -38,12 +38,12 @@ public class Card1107_002 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Condition condition = new AndCondition(new PilotingCondition(self),
-                new OrCondition(new AloneCondition(self),new WithCondition(self, Filters.or(Filters.Imperial, Filters.AT_AT))));
+                new OrCondition(new AloneCondition(self),new WithCondition(self, Filters.and(Filters.opponents(self), Filters.or(Filters.Imperial, Filters.AT_AT)))));
 
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, condition, 1));
-        modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, condition, 1, game.getOpponent(self.getOwner())));
+        modifiers.add(new MayNotDrawMoreThanBattleDestinyModifier(self, Filters.here(self), condition, 1, game.getOpponent(self.getOwner())));
         return modifiers;
     }
 }

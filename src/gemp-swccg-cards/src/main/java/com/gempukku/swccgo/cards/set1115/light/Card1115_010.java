@@ -38,7 +38,6 @@ import java.util.List;
 public class Card1115_010 extends AbstractAlien {
     public Card1115_010() {
         super(Side.LIGHT, 3, 2, 2, 2, 3, "Fixer", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setLore("Careful manipulator of funds and Imperial taxation codes. Buys droids from Jawas and sells them to the Alliance.");
         setGameText("Adds 2 to power of anything he pilots. Deploys -1 to same site as Camie. Once per turn, may use 1 Force to place a card from Crash Site Memorial in Used Pile. If Crash Site Memorial leaves table (except by your card), place all cards on it in Used Pile.");
         addIcons(Icon.SPECIAL_EDITION, Icon.PILOT);

@@ -262,6 +262,8 @@ public class Card_1274_021_Tests {
         assertTrue(scn.DSCardPlayAvailable(outflank));
         scn.DSPlayCard(outflank);
         scn.DSChooseCard(trooper2);
+        scn.DSExpectDecision("Choose who uses 1 Force");
+        scn.ChooseOption(scn.DS, "You");
         passUntil(scn, () -> lsCanPlay(scn, luckyShot, "Cancel"));
         assertTrue(lsCanPlay(scn, luckyShot, "Cancel"));
         int forcePileBefore = scn.GetLSForcePileCount();

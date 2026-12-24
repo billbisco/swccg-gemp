@@ -1,13 +1,6 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -15,20 +8,30 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1108_004_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("table", "1108_4");
-                    put("attark", "1108_1");
+                    put("attark", "6_4");
+                    put("ghoel", "6_16");
+                    put("crell", "6_2");
+                    put("laudica", "6_25");
+                    put("leslomy", "6_26");
+                    put("loje", "6_27");
+                    put("vul", "6_45");
+                    put("han", "102_2");
+                    put("murr", "12_18");
+                    put("wookiee", "7_50");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
+                    put("jabba", "6_109");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -71,5 +74,78 @@ public class Card_1108_004_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(attark);
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardActionAvailable(table, "Deploy alien from Reserve Deck"));
+    }
+
+    @Test
+    public void BargainingTableRaisesForfeitOfYourUniqueAliensOnly() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("table"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("ghoel"), scn.GetLSCard("wookiee"), scn.GetLSCard("luke"), scn.GetDSCard("jabba"));
+        assertEquals(5, scn.GetForfeit(scn.GetLSCard("ghoel")));
+        assertEquals(4, scn.GetForfeit(scn.GetLSCard("wookiee")));
+        assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
+        assertEquals(7, scn.GetForfeit(scn.GetDSCard("jabba")));
+    }
+
+    @Test
+    public void BargainingTableRaisesForfeitByTwoWhenPrintedDeployIsAtLeastPrintedForfeit() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("table"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("han"), scn.GetLSCard("vul"), scn.GetLSCard("murr"));
+        assertEquals(5, scn.GetForfeit(scn.GetLSCard("han")));
+        assertEquals(4, scn.GetForfeit(scn.GetLSCard("vul")));
+        // a smuggler with deploy 3 and forfeit 3
+        assertEquals(4, scn.GetForfeit(scn.GetLSCard("murr")));
+    }
+
+    private void DeployForCost(String card, int cost) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("table"));
+        scn.MoveCardsToLSHand(scn.GetLSCard(card));
+        scn.LSActivateForceCheat(6);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(scn.GetLSCard(card));
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.PassAllResponses();
+        assertEquals(force - cost, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void BargainingTableMakesCostlyNonSmugglerAlienDeployMinusOne() {
+        DeployForCost("han", 3);
+    }
+
+    @Test
+    public void BargainingTableDoesNotReduceSmugglersDeployCost() {
+        DeployForCost("murr", 3);
+    }
+
+    @Test
+    public void BargainingTableDoesNotReduceDeployCostBelowPrintedForfeit() {
+        DeployForCost("ghoel", 2);
+    }
+
+    @Test
+    public void BargainingTableDeploysOneNamedAlienFromReserveDeck() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("table"));
+        scn.LSActivateForceCheat(6);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("attark"), scn.GetLSCard("crell"), scn.GetLSCard("ghoel"), scn.GetLSCard("laudica"),
+                scn.GetLSCard("leslomy"), scn.GetLSCard("loje"), scn.GetLSCard("vul"), scn.GetLSCard("han"), scn.GetLSCard("luke"));
+        scn.LSUseCardAction(scn.GetLSCard("table"), "Deploy alien");
+        scn.PassAllResponses();
+        assertEquals(7, scn.LSGetSelectableCount());
+        scn.LSChooseCard(scn.GetLSCard("vul"));
+        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("vul"));
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("table")));
     }
 }

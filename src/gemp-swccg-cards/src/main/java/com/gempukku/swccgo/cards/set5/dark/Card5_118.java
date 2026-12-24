@@ -115,7 +115,7 @@ public class Card5_118 extends AbstractImmediateEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ResetPowerModifier(self, Filters.Luke, atSameLocationAsVader, 0));
         modifiers.add(new ResetForfeitModifier(self, Filters.Luke, atSameLocationAsVader, 0));
-        modifiers.add(new DoesNotAddToPowerOfAnythingPilotedModifier(self, Filters.Luke, atSameLocationAsVader));
+        modifiers.add(new DoesNotAddToPowerOfAnythingPilotedModifier(self, Filters.and(Filters.Luke, Filters.piloting(Filters.starship)), atSameLocationAsVader));
         return modifiers;
     }
 }

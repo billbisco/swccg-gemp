@@ -47,7 +47,7 @@ public class Card6_131 extends AbstractAlien {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.your(self), Filters.bantha);
+        Filter targetFilter = Filters.and(Filters.your(self), Filters.bantha, Filters.present(self));
 
         // Check condition(s)
         if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.wherePresent(self))

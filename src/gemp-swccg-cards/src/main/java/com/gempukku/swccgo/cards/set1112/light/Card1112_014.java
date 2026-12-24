@@ -1,11 +1,13 @@
 package com.gempukku.swccgo.cards.set1112.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
+import com.gempukku.swccgo.cards.ConditionalUndercoverSpyDeployment;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
@@ -28,7 +30,7 @@ import java.util.List;
  * Subtype: Rebel
  * Title: Jeroen Webb
  */
-public class Card1112_014 extends AbstractRebel {
+public class Card1112_014 extends AbstractRebel implements ConditionalUndercoverSpyDeployment {
     public Card1112_014() {
         super(Side.LIGHT, 2, 2, 1, 2, 4, Title.Jeroen_Webb, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
         setVirtualSuffix(true);
@@ -37,7 +39,11 @@ public class Card1112_014 extends AbstractRebel {
         setArmor(4);
         addIcons(Icon.HOTH, Icon.PILOT);
         addKeywords(Keyword.SPY);
-        setMayDeployAsUndercoverSpy(true);
+    }
+
+    @Override
+    public boolean mustDeployUndercoverAt(SwccgGame game, PhysicalCard self, PhysicalCard target) {
+        return Filters.and(Filters.opponents(self), Filters.mobile_site).accepts(game, target);
     }
 
     @Override
@@ -55,7 +61,7 @@ public class Card1112_014 extends AbstractRebel {
         modifiers.add(new TotalInfluenceAtLocationModifier(self, Filters.here(self), null, new Evaluator() {
             @Override
             public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
-                return -Filters.countActive(game, self, Filters.and(Filters.your(self), Keyword.SPY, Filters.at(Filters.site)));
+                return -Filters.countActive(game, self, SpotOverride.INCLUDE_UNDERCOVER, Filters.and(Filters.your(self), Keyword.SPY, Filters.at(Filters.site)));
             }
 
             @Override

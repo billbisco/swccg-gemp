@@ -9,13 +9,16 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -26,13 +29,18 @@ public class Card_8_114_Tests {
                 new HashMap<>()
                 {{
                     put("alter", "1_071");
-
+                    put("noble", "1_99");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>()
                 {{
                     put("tarl", "8_114"); //Sergeant Tarl
                     put("spice", "2_125"); //Spice Mines Of Kessel
                     put("kessel", "1_288");
+                    put("destroyer", "1_302");
+                    put("trooper", "1_194");
+                    put("lando", "5_99");
+                    put("tatooine", "1_289");
                 }},
                 10,
                 10,
@@ -183,4 +191,82 @@ public class Card_8_114_Tests {
         assertTrue(scn.LSCardPlayAvailable(alter));
     }
 
+    /** The captive and his trooper escort reach Spice Mines Of Kessel aboard a ship; returns the Force retrieved. */
+    private int ForceRetrievedBySpiceMines(VirtualTableScenario scn, String escort) {
+        var captive = scn.GetLSFiller(1);
+        var spice = scn.GetDSCard("spice");
+        var kessel = scn.GetDSCard("kessel");
+        var destroyer = scn.GetDSCard("destroyer");
+        var trooper = scn.GetDSCard(escort);
+        var tatooine = scn.GetDSCard("tatooine");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(spice);
+        scn.MoveLocationToTable(kessel);
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, destroyer);
+        scn.BoardAsPassenger(destroyer, trooper);
+        scn.MoveCardsToLocation(site, captive);
+        scn.CaptureCardWith(trooper, captive);
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3), scn.GetDSFiller(4),
+                scn.GetDSFiller(5), scn.GetDSFiller(6), scn.GetDSFiller(7), scn.GetDSFiller(8));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSPlayCard(spice);
+        scn.DSChooseCard(kessel);
+        scn.DSChooseCard(captive);
+        scn.DSChooseCard(trooper);
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSMoveCard(destroyer, kessel);
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, captive);
+        // Spice Mines Of Kessel itself is lost too
+        return 9 - scn.GetDSLostPileCount();
+    }
+
+    @Test
+    public void SergeantTarlAddsFourToForceRetrievedBySpiceMinesOfKessel() {
+        //test1: any other trooper retrieves the captive's forfeit of 2
+        //test2: Tarl retrieves 4 more
+        assertEquals(2, ForceRetrievedBySpiceMines(GetScenario(), "trooper")); //test1
+        assertEquals(6, ForceRetrievedBySpiceMines(GetScenario(), "tarl")); //test2
+    }
+
+    /** Light Side sacrifices Luke (power 3, forfeit 7) after Dark Side deploys Lando (power 3); returns the Force retrieved. */
+    private int ForceRetrievedWithNobleSacrifice(VirtualTableScenario scn, boolean tarlOnTable) {
+        var lando = scn.GetDSCard("lando");
+        var noble = scn.GetLSCard("noble");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(lando);
+        scn.MoveCardsToLSHand(noble);
+        scn.MoveCardsToLocation(site, luke);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard(tarlOnTable ? "tarl" : "trooper"));
+        for (int i = 1; i <= 9; ++i)
+            scn.MoveCardsToTopOfLSLostPile(scn.GetLSFiller(i));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(lando);
+        scn.DSChooseCard(site);
+        scn.PassResponses("Use 2 Force");
+        scn.PassResponses("Deploying");
+        scn.LSPlayCard(noble);
+        scn.LSChooseCard(lando);
+        scn.LSChooseCard(luke);
+        scn.PassAllResponses();
+        scn.LSExpectDecision("Do you want to retrieve");
+        scn.LSChooseYes();
+        scn.PassAllResponses();
+        assertInZone(Zone.OUT_OF_PLAY, luke);
+        return 9 - scn.GetLSLostPileCount();
+    }
+
+    @Test
+    public void SergeantTarlSubtractsThreeFromForceOpponentRetrievesWithNobleSacrifice() {
+        int without = ForceRetrievedWithNobleSacrifice(GetScenario(), false);
+        int with = ForceRetrievedWithNobleSacrifice(GetScenario(), true);
+        assertEquals(without - 3, with);
+    }
 }

@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -28,11 +29,16 @@ import java.util.List;
  */
 public class Card1102_035 extends AbstractDefensiveShield {
     public Card1102_035() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "I Find Your Lack Of Faith Disturbing", ExpansionSet.VIRTUAL_ORIGINAL_SET_2, Rarity.V);
+        super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "I Find Your Lack Of Faith Disturbing", ExpansionSet.VIRTUAL_ORIGINAL_SET_2, Rarity.V);
         setVirtualSuffix(true);
         setLore("Darth Vader ruthlessly used the Force to strike down enemies and soldiers who displeased him. He could choke victims from afar without touching them.");
         setGameText("Plays on table. Unless Deep Hatred on table, opponent may use only one combat card per turn. While opponent has two Jedi on Naboo, you lose no more than 2 Force to Force drains at opponent's Naboo sites. We'll Handle This may target only droids and spies.");
-        
+    }
+
+    /** The slip prints no uniqueness dot. */
+    @Override
+    public Uniqueness getUniqueness() {
+        return Uniqueness.UNRESTRICTED;
     }
 
     @Override

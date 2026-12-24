@@ -24,7 +24,6 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import java.util.Collections;
 import java.util.List;
 
-
 /**
  * Set: Virtual Block 1
  * Type: Interrupt
@@ -33,7 +32,12 @@ import java.util.List;
  */
 public class Card1210_055 extends AbstractUsedInterrupt {
     public Card1210_055() {
-        super(Side.DARK, 4, Title.Collateral_Damage, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_055(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, Title.Collateral_Damage, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Blast vests and helmets with blast shields cannot protect Rebel soldiers from grenades, panel explosions and other combat hazards.");
         setGameText("If you just initiated battle where you have at least two characters (one a trooper and the other a leader), add two battle destiny. Opponent takes no battle damage this battle. OR ▼ one Dewback");
@@ -45,7 +49,8 @@ public class Card1210_055 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, playerId)
-                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.character, Filters.participatingInBattle))
+                // one a trooper and the other a leader: a trooper leader alone is only one of the two
+                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.character, Filters.or(Filters.trooper, Filters.leader), Filters.participatingInBattle))
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.trooper, Filters.participatingInBattle))
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.leader, Filters.participatingInBattle))) {
 

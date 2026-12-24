@@ -35,7 +35,7 @@ public class Card9_156 extends AbstractStarfighter {
     public Card9_156() {
         super(Side.DARK, 3, 3, 2, null, 3, 3, 5, "Emperor's Personal Shuttle", Uniqueness.UNIQUE, ExpansionSet.DEATH_STAR_II, Rarity.R);
         setLore("Transport used extensively by Emperor Palpatine. Extremely well guarded. Pilots ordered to maintain constant contact with all nearby Imperial strike forces.");
-        setGameText("May add 1 pilot and 4 passengers. Permanent pilot provides ability 2. Emperor deploys for free aboard. While Emperor aboard, immune to attrition and adds one battle destiny.");
+        setGameText("May add 1 pilot and 4 passengers. Permanent pilot provides ability of 2. Emperor deploys for free aboard. While Emperor aboard, immune to attrition and adds one battle destiny.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.LAMBDA_CLASS_SHUTTLE);
         setPilotCapacity(1);

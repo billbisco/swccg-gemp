@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.effects.TakeCardFromVoidIntoHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeOneCardIntoHandFromOffTableEffect;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
@@ -100,8 +102,27 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
     }
 
     /** Master List (PC-E3) and 2009 sheet: "any number of <> sites" (the card list, 2261_1097, says "two <> sites"). */
+    /** "any number of <> sites". */
+    protected int minStartingSites() {
+        return 0;
+    }
+
     protected int maxStartingSites() {
         return Integer.MAX_VALUE;
+    }
+
+    /** "with < 3 total [Light Side Force]": counts the <> sites deployed so far together with the site being chosen. */
+    private Filter withinForceIconLimit(SwccgGame game) {
+        final Collection<PhysicalCard> alreadyOnTable = Filters.filterTopLocationsOnTable(game, Filters.generic_site);
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
+                int total = card.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
+                for (PhysicalCard site : Filters.filterTopLocationsOnTable(gameState.getGame(), Filters.and(Filters.generic_site, Filters.not(Filters.in(alreadyOnTable)))))
+                    total += site.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
+                return total < 3;
+            }
+        };
     }
 
     @Override
@@ -120,32 +141,9 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new DeployCardFromReserveDeckEffect(action, startingEffectFilter(), true, false));
-                            //TODO this doesn't actually enforce the icon limit. something like ChooseCardCombinationFromHandAndOrCardPileEffect where you say what the valid combinations are seems like the right way to go
                             action.appendEffect(
-                                    new DeployCardsFromReserveDeckEffect(action, Filters.generic_site, 1, maxStartingSites(), true, false));
-//                            action.appendEffect(
-//                                    new ChooseCardCombinationFromCardPileEffect(action, playerId, Zone.RESERVE_DECK) {
-//
-//                                        @Override
-//                                        public Filter getValidToSelectFilter(SwccgGame game, Collection<PhysicalCard> cardsSelected) {
-//                                            return Filters.generic_site;
-//                                        }
-//
-//                                        @Override
-//                                        public boolean isSelectionValid(SwccgGame game, Collection<PhysicalCard> cardsSelected) {
-//                                            int forceIconTotal = 0;
-//                                            for (PhysicalCard card: cardsSelected) {
-//                                                forceIconTotal += card.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
-//                                            }
-//                                            return forceIconTotal < 3;
-//                                        }
-//
-//                                        @Override
-//                                        public void cardsChosen(List<PhysicalCard> cardsChosen) {
-////                                            new DeployCardsFromReserveDeckEffect(action, playerId, cardsChosen);
-//                                        }
-//                                    }
-//                            );
+                                    new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.generic_site, withinForceIconLimit(game)),
+                                            minStartingSites(), maxStartingSites(), true, false));
                             action.appendEffect(
                                     new TakeCardFromVoidIntoHandEffect(action, playerId, self));
                         }

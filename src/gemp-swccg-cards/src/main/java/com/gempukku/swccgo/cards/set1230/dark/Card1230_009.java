@@ -16,7 +16,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
@@ -25,7 +24,6 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeCoveredByHothEnergyShieldModi
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -37,7 +35,12 @@ import java.util.List;
  */
 public class Card1230_009 extends AbstractAlien {
     public Card1230_009() {
-        super(Side.DARK, 2, 4, 5, 1, 4, Title.Jquille, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_009(ExpansionSet expansionSet) {
+        super(Side.DARK, 2, 4, 5, 1, 4, Title.Jquille, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Whiphid spy in league with Lady Valarian. Yearns for battle. Enjoys hearing the screams of his victims. Plotting to kill Jabba.");
         setGameText("May deploy to a shielded site, and, for remainder of that turn, suspends 'Hoth Energy Shield Rules' at his site. Once per game, when deployed to a site, opponent loses 1 Force for each Light Side character present.");
@@ -54,39 +57,33 @@ public class Card1230_009 extends AbstractAlien {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
         if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)) {
             PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
-            if (site != null) {
+            if (site != null && Filters.on(Title.Hoth).accepts(game, site)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Suspend Hoth Energy Shield Rules here");
                 action.appendEffect(
                         new AddUntilEndOfTurnModifierEffect(action,
                                 new MayNotBeCoveredByHothEnergyShieldModifier(self, site),
                                 "Suspends 'Hoth Energy Shield Rules' at " + GameUtils.getCardLink(site) + " for remainder of turn"));
-                return Collections.singletonList(action);
+                actions.add(action);
             }
-        }
-        return null;
-    }
 
-    @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__JQUILLE_V__DEPLOY_TO_SITE;
-        String opponent = game.getOpponent(playerId);
-
-        if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)
-                && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
-            int num = Filters.countActive(game, self, Filters.and(Filters.character, Filters.Light_Side, Filters.present(self)));
+            GameTextActionId gameTextActionId = GameTextActionId.LEGACY__JQUILLE_V__DEPLOY_TO_SITE;
+            String opponent = game.getOpponent(self.getOwner());
+            int num = !GameConditions.isOncePerGame(game, self, gameTextActionId) ? 0 :
+                    Filters.countActive(game, self, Filters.and(Filters.character, Filters.Light_Side, Filters.present(self)));
             if (num > 0) {
-                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Opponent loses " + num + " Force");
                 action.appendUsage(
                         new OncePerGameEffect(action));
                 action.appendEffect(
                         new LoseForceEffect(action, opponent, num));
-                return Collections.singletonList(action);
+                actions.add(action);
             }
         }
-        return null;
+        return actions;
     }
 }

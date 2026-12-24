@@ -45,10 +45,18 @@ public class Card11_021 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new LimitForceGenerationModifier(self, nonBattlegroundDockingBay, 1, playerId));
         modifiers.add(new LimitForceGenerationModifier(self, nonBattlegroundDockingBay, 1, opponent));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.unique, opponentsAlien), 1, Filters.and(onTatooine, Filters.not(sameSiteAsYourJedi))));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.non_unique, opponentsAlien), 2, Filters.and(onTatooine, Filters.not(sameSiteAsYourJedi))));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.unique, opponentsAlien), 2, Filters.and(onTatooine, sameSiteAsYourJedi)));
-        modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.non_unique, opponentsAlien), 4, Filters.and(onTatooine, sameSiteAsYourJedi)));
+        DeployCostToLocationModifier uniqueAliens = new DeployCostToLocationModifier(self, Filters.and(Filters.unique, opponentsAlien), 1, Filters.and(onTatooine, Filters.not(sameSiteAsYourJedi)));
+        uniqueAliens.setClauseIdentity("unique-aliens");
+        modifiers.add(uniqueAliens);
+        DeployCostToLocationModifier nonuniqueAliens = new DeployCostToLocationModifier(self, Filters.and(Filters.non_unique, opponentsAlien), 2, Filters.and(onTatooine, Filters.not(sameSiteAsYourJedi)));
+        nonuniqueAliens.setClauseIdentity("nonunique-aliens");
+        modifiers.add(nonuniqueAliens);
+        DeployCostToLocationModifier uniqueAliensWithJedi = new DeployCostToLocationModifier(self, Filters.and(Filters.unique, opponentsAlien), 2, Filters.and(onTatooine, sameSiteAsYourJedi));
+        uniqueAliensWithJedi.setClauseIdentity("unique-aliens-with-jedi");
+        modifiers.add(uniqueAliensWithJedi);
+        DeployCostToLocationModifier nonuniqueAliensWithJedi = new DeployCostToLocationModifier(self, Filters.and(Filters.non_unique, opponentsAlien), 4, Filters.and(onTatooine, sameSiteAsYourJedi));
+        nonuniqueAliensWithJedi.setClauseIdentity("nonunique-aliens-with-jedi");
+        modifiers.add(nonuniqueAliensWithJedi);
         return modifiers;
     }
 }

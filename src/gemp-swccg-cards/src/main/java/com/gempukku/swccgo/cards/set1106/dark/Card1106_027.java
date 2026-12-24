@@ -2,7 +2,6 @@ package com.gempukku.swccgo.cards.set1106.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -40,8 +39,8 @@ public class Card1106_027 extends AbstractNormalEffect {
     public Card1106_027() {
         super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Ability, Ability, Ability", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);
-        setLore("'Ben. . . Ben, please! Ben. . . Leia! Hear me, Leia!'");
-        setGameText("Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-lightsaber, non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");
+        setLore("'Ben. . . Ben, please! Ben. . . Leia! Hear me. Leia!'");
+        setGameText("Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");
         addIcons(Icon.CLOUD_CITY);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -57,7 +56,7 @@ public class Card1106_027 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter topmostCharacter = Filters.and(Filters.character, Filters.not(Filters.lightsaber), Filters.not(Icon.MAINTENANCE));
+        Filter topmostCharacter = Filters.and(Filters.character, Filters.not(Icon.PERMANENT_WEAPON), Filters.not(Icon.MAINTENANCE));
         if (TriggerConditions.battleInitiated(game, effectResult, playerId)
                 && GameConditions.hasLostPile(game, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);

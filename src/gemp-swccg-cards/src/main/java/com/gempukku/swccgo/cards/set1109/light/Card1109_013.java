@@ -36,7 +36,7 @@ import java.util.List;
  */
 public class Card1109_013 extends AbstractRebel {
     public Card1109_013() {
-        super(Side.LIGHT, 1, 6, 6, 6, 9, Title.Luke_Skywalker_Rebel_Scout, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
+        super(Side.LIGHT, 1, 6, 6, 6, 7, Title.Luke_Skywalker_Rebel_Scout, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
         setLore("Resourceful scout and member of the Rebel infiltration team assembled to destroy the shield generator. Surrendered to his father so that he would not endanger the mission.");
         setGameText("Adds 2 to power of anything he pilots. Deploys -2 to a forest. His weapon destiny draws are +1. At same site, opponent must first use 1 Force to fire a weapon. During opponent's draw phase, if alone on Endor, may retrieve 1 Force. Immune to attrition < 5.");

@@ -42,7 +42,7 @@ public class Card1116_004 extends AbstractRebelRepublic {
         setPolitics(4);
         addPersona(Persona.AMIDALA);
         addIcons(Icon.EPISODE_I, Icon.WARRIOR);
-        addKeywords(Keyword.LEADER, Keyword.SENATOR);
+        addKeywords(Keyword.LEADER, Keyword.SENATOR, Keyword.FEMALE);
     }
 
     @Override

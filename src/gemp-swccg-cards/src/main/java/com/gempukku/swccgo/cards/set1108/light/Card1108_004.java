@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1108.light;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -38,7 +39,7 @@ public class Card1108_004 extends AbstractNormalEffect {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Bargaining_Table, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_8, Rarity.V);
         setVirtualSuffix(true);
         setLore("The alcoves of Jabba's palace are good places to make deals and place bets. Jabba gets a cut of the profits, of course.");
-        setGameText("Deploy on table. Your unique (•) aliens are forfeit +1. Your unique (•) aliens with printed deploy costs greater than or equal to printed forfeit are deploy -1 and forfeit +1. During your deploy phase, may [download] one Attark, Crell, Ghoel, Laudica, Leslomy, Loje, or Vul. (Immune to Alter.)");
+        setGameText("Deploy on table. Your unique (•) aliens are forfeit +1. Your unique (•) non-smuggler aliens with printed deploy costs greater than or equal to their printed forfeit are deploy -1 and forfeit +1. May [download] one Attark, Crell, Ghoel, Laudica, Leslomy, Loje, or Vul. (Immune to Alter.)");
         addIcons(Icon.JABBAS_PALACE);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -56,9 +57,9 @@ public class Card1108_004 extends AbstractNormalEffect {
         };
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForfeitModifier(self, uniqueAliens, 1));
-        modifiers.add(new ForfeitModifier(self, Filters.and(uniqueAliens, printedDeployAtLeastForfeit), 1));
-        modifiers.add(new DeployCostModifier(self, Filters.and(uniqueAliens, printedDeployAtLeastForfeit), -1));
+        Filter costlyNonSmugglers = Filters.and(uniqueAliens, Filters.not(Filters.smuggler), printedDeployAtLeastForfeit);
+        modifiers.add(new ForfeitModifier(self, uniqueAliens, new CardMatchesEvaluator(1, 2, costlyNonSmugglers)));
+        modifiers.add(new DeployCostModifier(self, costlyNonSmugglers, -1));
         return modifiers;
     }
 

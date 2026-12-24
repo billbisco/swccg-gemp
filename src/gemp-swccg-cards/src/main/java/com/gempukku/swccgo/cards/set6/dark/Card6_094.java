@@ -32,7 +32,7 @@ public class Card6_094 extends AbstractAlien {
     public Card6_094() {
         super(Side.DARK, 3, 3, 2, 1, 2, "Aqualish", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Aqualish originate from Ando. Continually at war. Reached the stars by eliminating the creator of the first ship that landed on their planet. Often seen of Cloud City.");
-        setGameText("Power +2 and forfeit +1 while Ponda Baba is at Audience Chamber. May initiate a battle for free where present. When at a Cloud City site, cumulatively adds one to number of Bespin locations required to cancel Dark Deal.");
+        setGameText("Power +2 and forfeit +1 while Ponda Baba at Audience Chamber. May initiate battle for free where present. When at a Cloud City site, cumulatively adds one to number of Bespin locations required to cancel Dark Deal.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.AQUALISH);
     }

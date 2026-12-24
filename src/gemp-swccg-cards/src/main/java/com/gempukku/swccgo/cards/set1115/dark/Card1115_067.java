@@ -38,7 +38,6 @@ public class Card1115_067 extends AbstractNormalEffect {
     private static final Pattern SKILL_WORD = Pattern.compile("\\bskills?\\b", Pattern.CASE_INSENSITIVE);
     public Card1115_067() {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Trained In The Jedi Arts", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
-        setVirtualSuffix(true);
         setLore("While Qui-Gon spent years maintaining peace, Maul was sharpening his combat skills. Those years of training came to fruition in one fateful moment.");
         setGameText("Deploy on table. Your [Permanent Weapon] and [Maintenance] cards are lost. 'Vader' on your Interrupts may be treated as 'Maul or Mara Jade.' Wherever you have an Effect with 'skill' in its game text, your Force drains and battle destiny draws are +1. (Immune to Alter.)");
         addIcons(Icon.REFLECTIONS_III, Icon.EPISODE_I);

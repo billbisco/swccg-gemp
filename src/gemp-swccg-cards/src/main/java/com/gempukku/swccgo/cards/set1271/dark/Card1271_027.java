@@ -107,9 +107,9 @@ public class Card1271_027 extends AbstractMission {
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 2)) {
-            Filter isbWithIsardHere = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.here(self),
+            Filter isbWithIsardHere = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.here(self),
                     Filters.presentWith(self, Filters.title("Ysanne Isard")));
-            Filter siteYouControl = Filters.and(Filters.site, Filters.controls(playerId));
+            Filter siteYouControl = Filters.and(Filters.site, Filters.controls(playerId), Filters.not(Filters.here(self)));
             if (GameConditions.canTarget(game, self, isbWithIsardHere)
                     && GameConditions.canSpotLocation(game, siteYouControl)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
@@ -140,7 +140,7 @@ public class Card1271_027 extends AbstractMission {
         }
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 1)) {
-            Filter escorting = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.escorting(Filters.captive));
+            Filter escorting = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.escorting(Filters.captive));
             Filter relatedDockingBay = Filters.and(Filters.docking_bay, Filters.relatedSiteTo(self, escorting));
             if (GameConditions.canTarget(game, self, escorting)
                     && GameConditions.canSpotLocation(game, relatedDockingBay)) {

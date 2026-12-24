@@ -98,7 +98,7 @@ public class Card9_061_BACK extends AbstractObjective {
             PhysicalCard vader = Filters.findFirstActive(game, self, Filters.and(Filters.Vader, Filters.presentWith(captiveLuke), Filters.canEscortCaptive(captiveLuke)));
             if (vader != null) {
 
-                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+                final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Transfer Luke to Vader");
                 action.setActionMsg("Transfer " + GameUtils.getCardLink(captiveLuke) + " to " + GameUtils.getCardLink(vader));
                 action.addAnimationGroup(captiveLuke);

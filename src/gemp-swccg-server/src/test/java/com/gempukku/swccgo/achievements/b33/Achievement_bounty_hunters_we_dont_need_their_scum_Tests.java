@@ -42,6 +42,8 @@ public class Achievement_bounty_hunters_we_dont_need_their_scum_Tests {
         scn.DSExpectDecision("Choose targets");
         scn.DSChooseCards(scn.GetLSCard("rebel1"), scn.GetLSCard("rebel2"));
         scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetLSCard("rebel1"));
+        scn.PassAllResponses();
         scn.LSExpectDecision("Choose weapons segment action to play or Pass");
     }
 

@@ -56,7 +56,7 @@ public class Card5_067 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canSpot(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(yourCharacterOnWeatherVane)))) {
-            final PhysicalCard weatherVane = Filters.findFirstActive(game, self, Filters.Weather_Vane);
+            final PhysicalCard weatherVane = Filters.findFirstActive(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(yourCharacterOnWeatherVane)));
             if (weatherVane != null) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
                 action.setText("Place character from Weather Vane in Used Pile");
@@ -105,15 +105,17 @@ public class Card5_067 extends AbstractUsedOrLostInterrupt {
         });
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.cloud_sector)
-                || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.cloud_sector))
-                && GameConditions.hasInHand(game, playerId, deployFilter)) {
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.cloud_sector)
+                || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.cloud_sector)) {
 
             final PhysicalCard reactLocation = game.getGameState().getBattleOrForceDrainLocation();
             if (reactLocation == null || !Filters.cloud_sector.accepts(game, reactLocation)) {
                 return null;
             }
             final Filter locationFilter = Filters.sameCardId(reactLocation);
+            if (!GameConditions.hasInHand(game, playerId, fullyDeployableAsReactFilter(self, deployFilter, locationFilter))) {
+                return null;
+            }
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
             action.setText("Deploy as a 'react' to a cloud sector");

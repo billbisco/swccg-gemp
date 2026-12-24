@@ -110,7 +110,7 @@ public class Card5_127 extends AbstractNormalEffect {
                         Filters.or(Filters.hasAvailablePilotCapacity(attachedCharacter), Filters.hasAvailablePassengerCapacity(attachedCharacter)));
                 if (GameConditions.canSpot(game, self, starshipOrVehicleFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Rescue " + GameUtils.getFullName(attachedCharacter));
                     // Choose target(s)
                     action.appendTargeting(
@@ -181,7 +181,7 @@ public class Card5_127 extends AbstractNormalEffect {
                         Filters.piloted, Filters.at(Filters.and(Filters.Bespin_Cloud_City, Filters.controls(playerId))));
                 if (GameConditions.canSpot(game, self, starshipOrVehicleFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Capture " + GameUtils.getFullName(attachedCharacter));
                     action.addAnimationGroup(attachedCharacter);
                     // Allow response(s)

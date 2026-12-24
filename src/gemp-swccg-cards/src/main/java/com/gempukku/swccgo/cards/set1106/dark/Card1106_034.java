@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class Card1106_034 extends AbstractDefensiveShield {
     public Card1106_034() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Firepower, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
+        super(Side.DARK, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Firepower, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);
         setLore("'About twenty guns. Some on the surface, some on the towers.'");
         setGameText("Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.");

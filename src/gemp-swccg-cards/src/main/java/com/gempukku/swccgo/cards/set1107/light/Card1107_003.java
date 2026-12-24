@@ -64,17 +64,15 @@ public class Card1107_003 extends AbstractLostInterrupt {
                                                     new DrawDestinyEffect(action, opponent, 3, DestinyType.DESTINY) {
                                                         @Override
                                                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> oppDestinyCardDraws, final List<Float> oppDestinyDrawValues, final Float oppTotalDestiny) {
-                                                            if (totalDestiny == null || oppTotalDestiny == null) {
+                                                            // no total loses to a total; no winner if both draws fail or on a tie
+                                                            if (totalDestiny == null ? oppTotalDestiny == null : totalDestiny.equals(oppTotalDestiny)) {
                                                                 return;
                                                             }
-                                                            if (totalDestiny.equals(oppTotalDestiny)) {
-                                                                return;
-                                                            }
-                                                            final boolean lightWins = totalDestiny > oppTotalDestiny;
+                                                            final boolean lightWins = oppTotalDestiny == null || (totalDestiny != null && totalDestiny > oppTotalDestiny);
                                                             final String winner = lightWins ? playerId : opponent;
                                                             final String loser = lightWins ? opponent : playerId;
                                                             final List<Float> winnerDraws = lightWins ? destinyDrawValues : oppDestinyDrawValues;
-                                                            Filter matchFilter = Filters.and(Filters.opponents(winner), Filters.character, new Filter() {
+                                                            Filter matchFilter = Filters.and(Filters.opponents(winner), Filters.character, Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST), new Filter() {
                                                                 @Override
                                                                 public boolean accepts(com.gempukku.swccgo.game.state.GameState gameState, com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                                                                     Float printed = physicalCard.getBlueprint().getPower();

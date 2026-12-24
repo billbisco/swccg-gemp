@@ -62,6 +62,7 @@ public class Card1112_002 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         if (TriggerConditions.attackInitiatedAt(game, effectResult, Filters.any)
+                && !Filters.canSpot(game.getGameState().getAttackState().getCardsAttacking(), game, Filters.immuneToCardTitle(self.getTitle()))
                 && GameConditions.numCardsInForcePile(game, playerId) >= 2) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel an attack");

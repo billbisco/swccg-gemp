@@ -39,9 +39,10 @@ public class Card1103_026 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
 
         if (TriggerConditions.justVerifiedOpponentsReserveDeck(game, effectResult, playerId)) {
-            GameTextActionId placeOutOfPlayId = GameTextActionId.LEGACY__A_DISTURBANCE_IN_THE_FORCE_V__PLACE_PODRACER_OUT_OF_PLAY;
-            if (GameConditions.canSearchOpponentsReserveDeck(game, playerId, self, placeOutOfPlayId)) {
-                final OptionalGameTextTriggerAction placeAction = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, placeOutOfPlayId);
+            // "place ... out of play or retrieve 1 Force": both share one action id, so only one of them per verification
+            GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_DISTURBANCE_IN_THE_FORCE_V__PLACE_PODRACER_OUT_OF_PLAY;
+            if (GameConditions.canSearchOpponentsReserveDeck(game, playerId, self, gameTextActionId)) {
+                final OptionalGameTextTriggerAction placeAction = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 placeAction.setText("Place podracer card out of play");
                 placeAction.appendEffect(
                         new PlaceCardOutOfPlayFromReserveDeckEffect(placeAction, playerId, opponent,
@@ -49,7 +50,7 @@ public class Card1103_026 extends AbstractNormalEffect {
                 actions.add(placeAction);
             }
 
-            final OptionalGameTextTriggerAction retrieveAction = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__A_DISTURBANCE_IN_THE_FORCE_V__RETRIEVE_FORCE);
+            final OptionalGameTextTriggerAction retrieveAction = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             retrieveAction.setText("Retrieve 1 Force");
             retrieveAction.appendEffect(
                     new RetrieveForceEffect(retrieveAction, playerId, 1));

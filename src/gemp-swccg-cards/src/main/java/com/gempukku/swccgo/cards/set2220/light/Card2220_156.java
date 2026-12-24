@@ -39,13 +39,18 @@ import java.util.List;
  */
 public class Card2220_156 extends AbstractLostInterrupt {
     public Card2220_156() {
-        super(Side.LIGHT, 3, Title.Through_The_Force_Things_You_Will_See, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+        setLegacyVersion(new LegacyVersion("1220_156", "",
+                "Virtual Block 2 release sheet (2009-12-07), card #156; superseded by the PC card list text (by 2012-07-21)", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21)));
+    }
+
+    /** For the other printings of this card. */
+    protected Card2220_156(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, Title.Through_The_Force_Things_You_Will_See, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setCardSubtype(CardSubtype.OUT_OF_PLAY);
         setVirtualSuffix(true);
         setLore("One training exercise for a Jedi's apprentice is to invert one's view to see things from a different perspective. 'The future, the past. Old friends long gone.'");
         setGameText("If you are about to recirculate at the end of your turn, and you have fewer cards in Used Pile than Force Pile, place your Used Pile under your Force Pile instead. OR Place the top card of your Used Pile on top of your Force Pile.");
-        setLegacyVersion(new LegacyVersion("1220_156", "",
-                "Virtual Block 2 release sheet (2009-12-07), card #156; superseded by the PC card list text (by 2012-07-21)", LocalDate.of(2009, 12, 7), LocalDate.of(2012, 7, 21)));
         addIcons(Icon.DAGOBAH);
     }
 

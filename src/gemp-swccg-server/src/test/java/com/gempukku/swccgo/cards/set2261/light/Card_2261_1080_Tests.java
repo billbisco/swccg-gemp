@@ -123,6 +123,9 @@ public class Card_2261_1080_Tests {
         scn.MoveCardsToLocation(site, vader); scn.AttachCardsTo(vader, scn.GetDSCard("vaderSaber"));
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSForceDrainAt(site);
+        scn.LSPass();
+        scn.DSUseCardAction(scn.GetDSCard("vaderSaber"), "Add 1 to Force drain");
+        scn.PassResponses("FORCE_DRAIN_ENHANCED_BY_WEAPON");
         scn.PassForceDrainStartResponses();
         assertTrue(scn.IsActiveForceDrain());
         return scn.GetForceDrainTotal();

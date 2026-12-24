@@ -40,7 +40,7 @@ public class Card109_012 extends AbstractObjective {
     public Card109_012() {
         super(Side.DARK, 0, Title.This_Deal_Is_Getting_Worse_All_The_Time, ExpansionSet.ENHANCED_CLOUD_CITY, Rarity.PM);
         setFrontOfDoubleSidedCard(true);
-        setGameText("Deploy one Cloud City battleground site. May deploy Secret Plans and/or All Wrapped Up. While this side up, once during each of your deploy phases, may take Bespin system, Bespin: Cloud City, Dark Deal or Cloud City Occupation into hand from Reserve Deck; reshuffle. Your [Cloud City], [Jabba's Palace] and [Special Edition] characters are immune to Goo Nee Tay when deploying to Bespin Locations. Flip this card if Dark Deal on table and you occupy Bespin System and Bespin: Cloud City.");
+        setGameText("Deploy one Cloud City battleground site. May deploy Secret Plans and/or All Wrapped Up. While this side up, once during each of your deploy phases, may take Bespin system, Bespin: Cloud City, Dark Deal or Cloud City Occupation into hand from Reserve Deck; reshuffle. Your [Cloud City], [Jabba's Palace] and [Special Edition] characters are immune to Goo Nee Tay when deploying to Bespin locations. Flip this card if Dark Deal on table and you occupy Bespin system and Bespin: Cloud City.");
         addIcons(Icon.PREMIUM);
     }
 

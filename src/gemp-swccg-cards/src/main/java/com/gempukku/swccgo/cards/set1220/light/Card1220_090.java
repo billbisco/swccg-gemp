@@ -38,7 +38,7 @@ public class Card1220_090 extends AbstractRebel {
         setLore("One of the original founders of the Rebel Alliance. Former civilian strategist with the House of Organa. Somber leader of Echo Base.");
         setGameText("Your artillery weapons at same and related sites are powered and forfeit +2. Once per turn, may use 1 Force to deploy one A New Secret Base, Echo Base Operations, Haven (to Hoth), a [Hoth] location, a [Hoth] artillery weapon, or a non-unique [Hoth] Rebel from Reserve Deck; reshuffle.");
         addIcons(Icon.WARRIOR, Icon.HOTH);
-        addKeywords(Keyword.GENERAL);
+        addKeywords(Keyword.GENERAL, Keyword.LEADER);
     }
 
     @Override

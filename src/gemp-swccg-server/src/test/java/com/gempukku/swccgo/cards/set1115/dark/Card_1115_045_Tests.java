@@ -12,13 +12,16 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1115_045_Tests {
@@ -30,6 +33,7 @@ public class Card_1115_045_Tests {
                 }},
                 new HashMap<>() {{
                     put("devastator", "1115_45");
+                    put("far", "1_288");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -109,44 +113,66 @@ public class Card_1115_045_Tests {
         assertTrue(scn.AwaitingLSMovePhaseActions());
         scn.LSMoveCard(falcon, tibrin);
         scn.PassForceUseResponses();
-        boolean choseFollow = false;
-        String last = "none";
-        for (int i = 0; i < 12; i++) {
-            if (scn.DSGetDecision() != null) {
-                last = "DS=" + scn.DSGetDecision().getText()
-                        + " actions=" + scn.DSGetADParamAsList("actionText")
-                        + " force=" + scn.GetDSForcePileCount()
-                        + " falconAt=" + (falcon.getAtLocation() == null ? "null" : falcon.getAtLocation().getTitle());
-                try {
-                    var actions = scn.DSGetADParamAsList("actionText");
-                    if (actions != null) {
-                        for (String a : actions) {
-                            if (a != null && a.toLowerCase().contains("follow")) {
-                                scn.DSChooseAction("Follow");
-                                choseFollow = true;
-                                break;
-                            }
-                        }
-                    }
-                } catch (RuntimeException ignored) {
-                }
-                if (choseFollow) {
-                    break;
-                }
-                if (scn.DSDecisionAvailable("optional")) {
-                    scn.DSPass();
-                    continue;
-                }
-            }
-            if (scn.LSGetDecision() != null && scn.LSDecisionAvailable("optional")) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue(last, choseFollow);
+        while (scn.DSGetDecision() == null || !scn.DSCardActionAvailable(devastator, "Follow"))
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(devastator, "Follow");
         scn.PassAllResponses();
         assertAtLocation(tibrin, devastator);
         assertAtLocation(tibrin, falcon);
+    }
+
+    @Test
+    public void DevastatorHoldsSixPilotsAndFourTIEs() {
+        var scn = GetScenario();
+        var devastator = scn.GetDSCard("devastator");
+        assertEquals(6, devastator.getBlueprint().getPilotCapacity());
+        assertEquals(0, devastator.getBlueprint().getPassengerCapacity());
+        assertEquals(4, devastator.getBlueprint().getStarfighterOrTIECapacity());
+    }
+
+    @Test
+    public void DevastatorMayStayWhenTheStarshipMoves() {
+        var scn = GetScenario();
+        var devastator = scn.GetDSCard("devastator");
+        var falcon = scn.GetLSCard("falcon");
+        var dantooine = scn.GetDSStartingLocation();
+        var tibrin = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(dantooine, devastator, falcon);
+        scn.BoardAsPilot(falcon, scn.GetLSCard("han"));
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(falcon, tibrin);
+        while (scn.DSGetDecision() == null || !scn.DSCardActionAvailable(devastator, "Follow"))
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.PassAllResponses();
+        assertAtLocation(dantooine, devastator);
+        assertAtLocation(tibrin, falcon);
+    }
+
+    @Test
+    public void DevastatorDoesNotFollowBeyondItsHyperspeedOrWithoutForce() {
+        for (boolean poor : List.of(false, true)) {
+            var scn = GetScenario();
+            var devastator = scn.GetDSCard("devastator");
+            var falcon = scn.GetLSCard("falcon");
+            var tibrin = scn.GetLSStartingLocation();
+            var start = poor ? scn.GetDSStartingLocation() : scn.GetDSCard("far");
+            scn.StartGame();
+            if (!poor)
+                scn.MoveLocationToTable(start);
+            scn.MoveCardsToLocation(start, devastator, falcon);
+            scn.BoardAsPilot(falcon, scn.GetLSCard("han"));
+            scn.SkipToLSTurn(Phase.MOVE);
+            if (poor)
+                while (scn.GetDSForcePileCount() > 0)
+                    scn.MoveCardsToTopOfDSReserveDeck(scn.GetTopOfDSForcePile());
+            scn.LSMoveCard(falcon, tibrin);
+            while (!scn.AwaitingDSMovePhaseActions()) {
+                assertFalse(scn.DSGetDecision() != null && scn.DSCardActionAvailable(devastator, "Follow"));
+                scn.PlayerPass(scn.GetDecidingPlayer());
+            }
+            assertAtLocation(start, devastator);
+            assertAtLocation(tibrin, falcon);
+        }
     }
 }
