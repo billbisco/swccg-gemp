@@ -24,15 +24,15 @@ public class Card_7_077_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                put("card", "7_77"); // Tatooine Celebration
-                put("tatooine", "1_127"); // Tatooine
-                put("cantina", "1_128"); // Tatooine: Cantina
-        }},
+                    put("card", "7_77"); // Tatooine Celebration
+                    put("tatooine", "1_127"); // Tatooine
+                    put("cantina", "1_128"); // Tatooine: Cantina
+                }},
                 new HashMap<>() {{
-                put("tie", "1_304"); // TIE Fighter
-                put("motti", "1_164"); // Admiral Motti
-                put("alter", "1_234"); // Alter
-        }},
+                    put("tie", "1_304"); // TIE Fighter
+                    put("motti", "1_164"); // Admiral Motti
+                    put("alter", "1_234"); // Alter
+                }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -50,14 +50,14 @@ public class Card_7_077_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-                add(CardType.EFFECT);
+            add(CardType.EFFECT);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-                add(Icon.EFFECT);
-                add(Icon.SPECIAL_EDITION);
+            add(Icon.EFFECT);
+            add(Icon.SPECIAL_EDITION);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-                add(Keyword.DEPLOYS_ON_LOCATION);
+            add(Keyword.DEPLOYS_ON_LOCATION);
         }});
     }
 

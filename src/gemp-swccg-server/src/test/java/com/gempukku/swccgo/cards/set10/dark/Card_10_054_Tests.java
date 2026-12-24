@@ -22,14 +22,14 @@ public class Card_10_054_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                put("xwing", "1_146"); // X-wing
-                put("xwing2", "1_146"); // X-wing
-        }},
+                    put("xwing", "1_146"); // X-wing
+                    put("xwing2", "1_146"); // X-wing
+                }},
                 new HashMap<>() {{
-                put("card", "10_54"); // Virago
-                put("xizor", "10_45"); // Prince Xizor
-                put("pilot", "1_177"); // Garindan
-        }},
+                    put("card", "10_54"); // Virago
+                    put("xizor", "10_45"); // Prince Xizor
+                    put("pilot", "1_180"); // Imperial Pilot
+                }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -53,15 +53,15 @@ public class Card_10_054_Tests {
         assertEquals(5, card.getForfeit(), scn.epsilon);
         assertEquals(CardSubtype.STARFIGHTER, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-                add(CardType.STARSHIP);
+            add(CardType.STARSHIP);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-                add(Icon.STARSHIP);
-                add(Icon.REFLECTIONS_II);
-                add(Icon.PILOT);
-                add(Icon.NAV_COMPUTER);
-                add(Icon.INDEPENDENT);
-                add(Icon.SCOMP_LINK);
+            add(Icon.STARSHIP);
+            add(Icon.REFLECTIONS_II);
+            add(Icon.PILOT);
+            add(Icon.NAV_COMPUTER);
+            add(Icon.INDEPENDENT);
+            add(Icon.SCOMP_LINK);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }

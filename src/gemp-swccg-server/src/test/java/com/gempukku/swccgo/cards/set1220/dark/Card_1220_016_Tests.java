@@ -61,7 +61,10 @@ public class Card_1220_016_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.IMPERIAL);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.LEADER);
+            add(Keyword.SNOWTROOPER);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.IMPERIAL);
             add(Icon.WARRIOR);

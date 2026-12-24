@@ -22,15 +22,15 @@ public class Card_12_181_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                put("xwing", "1_146"); // X-wing
-        }},
+                    put("xwing", "1_146"); // X-wing
+                }},
                 new HashMap<>() {{
-                put("card", "12_181"); // Droid Starfighter
-                put("second", "12_181"); // Droid Starfighter
-                put("battleship", "12_184"); // Trade Federation Battleship
-                put("control", "12_185"); // Trade Federation Droid Control Ship
-                put("naboo", "12_169"); // Naboo
-        }},
+                    put("card", "12_181"); // Droid Starfighter
+                    put("second", "12_181"); // Droid Starfighter
+                    put("battleship", "12_184"); // Trade Federation Battleship
+                    put("control", "12_185"); // Trade Federation Droid Control Ship
+                    put("naboo", "12_169"); // Naboo
+                }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -53,18 +53,18 @@ public class Card_12_181_Tests {
         assertEquals(2, card.getForfeit(), scn.epsilon);
         assertEquals(CardSubtype.STARFIGHTER, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-                add(CardType.STARSHIP);
+            add(CardType.STARSHIP);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-                add(Icon.STARSHIP);
-                add(Icon.CORUSCANT);
-                add(Icon.TRADE_FEDERATION);
-                add(Icon.PILOT);
-                add(Icon.PRESENCE);
-                add(Icon.EPISODE_I);
+            add(Icon.STARSHIP);
+            add(Icon.CORUSCANT);
+            add(Icon.TRADE_FEDERATION);
+            add(Icon.PILOT);
+            add(Icon.PRESENCE);
+            add(Icon.EPISODE_I);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-                add(Keyword.NO_HYPERDRIVE);
+            add(Keyword.NO_HYPERDRIVE);
         }});
     }
 

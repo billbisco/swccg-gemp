@@ -24,16 +24,16 @@ public class Card_7_055_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                put("card", "7_55"); // Cloud City Celebration
-                put("bespin", "5_76"); // Bespin
-                put("plaza", "5_84"); // Cloud City: Upper Plaza Corridor
-                put("incinerator", "5_81"); // Cloud City: Incinerator
-        }},
+                    put("card", "7_55"); // Cloud City Celebration
+                    put("bespin", "5_76"); // Bespin
+                    put("plaza", "5_84"); // Cloud City: Upper Plaza Corridor
+                    put("incinerator", "5_81"); // Cloud City: Incinerator
+                }},
                 new HashMap<>() {{
-                put("tie", "1_304"); // TIE Fighter
-                put("motti", "1_164"); // Admiral Motti
-                put("alter", "1_234"); // Alter
-        }},
+                    put("tie", "1_304"); // TIE Fighter
+                    put("motti", "1_164"); // Admiral Motti
+                    put("alter", "1_234"); // Alter
+                }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -51,14 +51,14 @@ public class Card_7_055_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(4, card.getDestiny(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-                add(CardType.EFFECT);
+            add(CardType.EFFECT);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-                add(Icon.EFFECT);
-                add(Icon.SPECIAL_EDITION);
+            add(Icon.EFFECT);
+            add(Icon.SPECIAL_EDITION);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
-                add(Keyword.DEPLOYS_ON_LOCATION);
+            add(Keyword.DEPLOYS_ON_LOCATION);
         }});
     }
 

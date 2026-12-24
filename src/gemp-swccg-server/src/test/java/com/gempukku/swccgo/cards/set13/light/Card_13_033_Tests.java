@@ -25,17 +25,17 @@ public class Card_13_033_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                put("card", "13_33"); // Obi-Wan Kenobi, Jedi Knight
-                put("quigon", "13_39"); // Qui-Gon Jinn, Jedi Master
-                put("combat", "1_28"); // Rebel Trooper
-                put("strength", "13_24"); // Inner Strength
-                put("hallway", "14_51"); // Naboo: Theed Palace Hallway
-                put("naboo", "12_78"); // Naboo
-        }},
+                    put("card", "13_33"); // Obi-Wan Kenobi, Jedi Knight
+                    put("quigon", "13_39"); // Qui-Gon Jinn, Jedi Master
+                    put("combat", "1_28"); // Rebel Trooper
+                    put("strength", "13_24"); // Inner Strength
+                    put("hallway", "14_51"); // Naboo: Theed Palace Hallway
+                    put("naboo", "12_78"); // Naboo
+                }},
                 new HashMap<>() {{
-                put("maul", "11_54"); // Darth Maul
-                put("sniper", "2_139"); // Sniper
-        }},
+                    put("maul", "11_54"); // Darth Maul
+                    put("sniper", "2_139"); // Sniper
+                }},
                 35, 35,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -57,17 +57,17 @@ public class Card_13_033_Tests {
         assertEquals(6, card.getAbility(), scn.epsilon);
         assertEquals(8, card.getForfeit(), scn.epsilon);
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
-                add(CardType.REPUBLIC);
+            add(CardType.REPUBLIC);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
-                add(Icon.REPUBLIC);
-                add(Icon.REFLECTIONS_III);
-                add(Icon.WARRIOR);
-                add(Icon.EPISODE_I);
+            add(Icon.REPUBLIC);
+            add(Icon.REFLECTIONS_III);
+            add(Icon.WARRIOR);
+            add(Icon.EPISODE_I);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
-                add(Persona.OBIWAN);
+            add(Persona.OBIWAN);
         }});
     }
 
