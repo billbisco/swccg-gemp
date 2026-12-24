@@ -41,7 +41,7 @@ public class Card4_037 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotApplyAbilityForBattleDestinyModifier(self, Filters.and(Filters.opponents(self),
+        modifiers.add(new MayNotApplyAbilityForBattleDestinyModifier(self, Filters.and(Filters.owner(game.getOpponent(self.getOwner())),
                 Filters.pilot, Filters.except(Filters.Vader), Filters.presentAt(Filters.site), Filters.canBeTargetedBy(self))));
         return modifiers;
     }
@@ -51,7 +51,7 @@ public class Card4_037 extends AbstractNormalEffect {
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeCanceled(game, self)
-                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.pilot, Filters.at(Filters.site)))) {
+                && !GameConditions.canSpot(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.owner(game.getOpponent(self.getOwner())), Filters.pilot, Filters.at(Filters.site)))) {
 
             // Perform result(s)
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

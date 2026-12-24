@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.state;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.game.seats.SideTurns;
 import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.filters.Filter;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.game.state.actions.PlayCardState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
@@ -1015,6 +1017,17 @@ public class GameState implements Snapshotable<GameState> {
     /** With more than two players: whether there is a battle and this player is not in it. */
     public boolean isBystanderOfBattle(String playerId) {
         return _battleState != null && _battleState.getSides() != null && !_battleState.getSides().isIn(playerId);
+    }
+
+    /** Whether it is the turn of an opponent of this player. */
+    public boolean isOpponentsTurn(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.isOpponentsTurn(this, playerId) : areOpponents(playerId, _currentPlayerId);
+    }
+
+    /** What a card calls "opponent's turn": only one player's when the card is about one ({@link OpponentChoice#getOpponentMeant}). */
+    public boolean isOpponentsTurn(PhysicalCard card) {
+        String meant = OpponentChoice.getOpponentMeant(this, card);
+        return meant != null ? meant.equals(_currentPlayerId) : isOpponentsTurn(card.getOwner());
     }
 
     /** Whether these are two players of one team. */

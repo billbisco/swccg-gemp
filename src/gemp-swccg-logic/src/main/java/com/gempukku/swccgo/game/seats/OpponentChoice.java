@@ -1,6 +1,9 @@
 package com.gempukku.swccgo.game.seats;
 
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.TargetId;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -57,7 +60,7 @@ public final class OpponentChoice {
         SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         if (seats == null)
             return card.get();
-        String host = getOwnerOfHost(seats, playerId, source);
+        String host = getOwnerOfHost(game.getGameState(), playerId, source);
         if (host != null)
             return seats.facing(playerId, host, card);
         String facing = game.getGameState().getOpponent(playerId);
@@ -152,9 +155,9 @@ public final class OpponentChoice {
         boolean location = card.getBlueprint().getCardCategory() == CardCategory.LOCATION;
         if (!location && seats.areOpponents(playerId, card.getOwner()))
             return seats.facing(playerId, card.getOwner(), gather);
-        String host = getOwnerOfHost(seats, playerId, card);
+        String host = getOwnerOfHost(gameState, playerId, card);
         if (host != null) {
-            List<A> actions = seats.facing(playerId, host, gather);
+            List<A> actions = seats.facingOnly(playerId, host, gather);
             if (actions != null) {
                 for (A action : actions) {
                     if (canBeAgainstOneOpponent(action, card))
@@ -302,13 +305,36 @@ public final class OpponentChoice {
         return ofOpponent.isEmpty() ? cards : ofOpponent;
     }
 
-    /** A card on an opponent's card is against the owner of that card. Null if it is on nothing, or on the player's own. */
-    private static String getOwnerOfHost(SeatsInPlay seats, String playerId, PhysicalCard card) {
+    /** Effects on an opponent's side of the table that wait for Bill's ruling (docs/multiplayer-study/next-rulings.md): against everybody. */
+    private static final List<String> AGAINST_EVERYBODY = List.of(Title.Civil_Disorder, "Ability, Ability, Ability", Title.Order_To_Engage);
+
+    /**
+     * The one player a card in play means by "opponent" with more than two players: whose turn counts, who pays, when it is
+     * lost. Null when it is not about one opponent, and with two players.
+     */
+    public static String getOpponentMeant(GameState gameState, PhysicalCard card) {
+        SeatsInPlay seats = gameState.getSeatsInPlay();
+        return seats == null ? null : getOwnerOfHost(gameState, card.getOwner(), card);
+    }
+
+    /**
+     * A card on an opponent's card is against the owner of that card; so is one on an opponent's pile or side of the table,
+     * and an Utinni Effect that targets an opponent's card. Null if it is on nothing, or on the player's own.
+     */
+    private static String getOwnerOfHost(GameState gameState, String playerId, PhysicalCard card) {
+        SeatsInPlay seats = gameState.getSeatsInPlay();
         for (PhysicalCard host = card.getAttachedTo(); host != null; host = host.getAttachedTo()) {
             if (isOpponentsCard(seats, playerId, host))
                 return host.getOwner();
         }
-        return null;
+        if (card.getBlueprint().getCardCategory() != CardCategory.EFFECT)
+            return null;
+        Zone zone = card.getZone();
+        if ((zone == Zone.SIDE_OF_TABLE && !AGAINST_EVERYBODY.contains(card.getTitle()) || zone == Zone.FROZEN_PILE || zone == Zone.TOP_OF_FROZEN_PILE)
+                && seats.areOpponents(playerId, card.getZoneOwner()))
+            return card.getZoneOwner();
+        PhysicalCard target = zone != null && zone.isInPlay() ? card.getTargetedCard(gameState, TargetId.UTINNI_EFFECT_TARGET_1) : null;
+        return target != null && isOpponentsCard(seats, playerId, target) ? target.getOwner() : null;
     }
 
     /** Whether the card belongs to an opponent. Locations are for everyone: who brought one says nothing. */
