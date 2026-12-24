@@ -18,6 +18,7 @@ A game for two plays exactly as before: none of the choosing code below runs in 
 - **Battle**: the weakest opponent there that we can beat (our power plus 3 is at least theirs). A battle nobody there would let us win is not offered to the bot. Between several battles, the surest.
 - **Force drain, and a card's "opponent"**: the opponent with the least Life Force.
 - **Equal**: the one chosen least often so far, then the next in turn order.
+- **Where to deploy or move**: every opponent there counts, not only the one faced now. A place is left out when the strongest has more than our power there plus the card's plus 3, or all together have more than twice that plus 3, as long as another place is left.
 - **Teammates**: never chosen as an opponent; their cards are taken out of a choice of targets when enough other cards are left. When being chosen is good for the player (retrieve, draw), it is the bot itself, then a teammate.
 
 `MultiSeatAi` knows an opponent question by its choices: a multiple-choice decision whose choices all start with a player's name. The words "drain" and "battle", "attack" or "duel" in its text say what it is about; otherwise the bot's last action does.
@@ -39,7 +40,7 @@ Paths are under `src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/`.
 | `ai/models/rando/RandoCalAi:1190` | Another opponent means another game: it forgot everything and sent its welcome again | Done: a new game only when the old opponent is not in it |
 | `ai/models/rando/RandoCalAi:1448`, `:1523`, `:1626` | Battle talk, the closing message and the board view compare with one opponent | Works with the opponent faced now. Several Rando bots each send their own messages: see below |
 | `ai/models/AdvancedAi:211` | Life Force and units of one opponent | Works with the opponent faced now. Better later: the strongest opponent |
-| `ai/models/rando/evaluators/*`: `BattleEvaluator:111,148,259`, `MoveEvaluator:234,378,462`, `DeployEvaluator:351`, `ActionTextEvaluator:671,892`, `CardSelectionEvaluator:475,573,1235`, `DecisionContext:119` | One opponent's power decides about a battle, a move or a deployment | Works with the opponent faced now. A place held by another opponent looks empty to the bot, so it walks into it now and then. Better later: the sum or the strongest of all opponents |
+| `ai/models/rando/evaluators/*`: `BattleEvaluator:111,148,259`, `MoveEvaluator:234,378,462`, `DeployEvaluator:351`, `ActionTextEvaluator:671,892`, `CardSelectionEvaluator:475,573,1235`, `DecisionContext:119` | One opponent's power decides about a battle, a move or a deployment | Works with the opponent faced now. Where a card goes, `MultiSeatAi` looks at every opponent first |
 | `ai/models/rando/strategy/DeployPhasePlanner:100` | Same | Same |
 | `ai/models/rando/strategy/ShieldStrategy` | One opponent's deck type decides the Defensive Shields | Same |
 | `ai/common/AiBoardAnalyzer:309` | Their Force icons are those of the other side | Wrong when an opponent plays our side; only a score, never a crash |
@@ -100,4 +101,6 @@ With at most 20 kept states for a revert (24 December 2026), one core of the tes
 
 - `multiplayer.maxSeats` is 24: three games for eight or six for four, about 55 to 65 MB. A finished game counts until it is removed (5 minutes). Up to 64 would fit in memory; look at the "Pace of game" lines of the real server before going higher.
 - A game with nobody but bots left never waits for anyone. Only one is played at a time, the others wait and say so (`BotThreads.mayPlayAlone`).
-- One ffa6 game took 27 s a round (seed 101). Most likely several copies of Kiffex are in play (read from samples of the running code, not checked in the game): its condition asks who occupies the system, which asks for the modifiers of every ship there, which asks the other Kiffex cards. See `OccupiesWithCondition`.
+- One ffa6 game (seed 101) took 242 s of processor time. Kiffex doubles the Tonnika Sisters while its player occupies it; that asks for abilities, which ask what is doubled, which asked every other player's Kiffex text again. The filter "is this a Tonnika Sister" is now asked first (`ModifiersLogic`, IS_DOUBLED): 34 s for the same game, and 50 games for two are decided as before.
+- Looking at every opponent, 20 games before and after: all finished, no exception, no refused answer; games are somewhat longer (ffa6 from 9.5 to 15.8 turns on average, ffa4 the same). In 60 games of four YodaBots, half with and half without it, the half with it won 37 of the 58 that ended.
+- YodaBots now and then get into an endgame nobody wins (1 to 2 of 30 games for four, before this change too). Where no person is left, the weakest bot gives up after 80 rounds (`-Dgemp.botsOnlyRounds`).

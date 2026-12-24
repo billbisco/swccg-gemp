@@ -69,7 +69,6 @@ public class PayDeployCostEffect extends AbstractSubActionEffect {
     @Override
     protected SubAction getSubAction(final SwccgGame game) {
         String playerId = _cardToDeploy.getOwner();
-        String opponent = game.getOpponent(playerId);
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -83,9 +82,10 @@ public class PayDeployCostEffect extends AbstractSubActionEffect {
         if (deployCost > 0) {
             boolean useBothForcePiles = !_isDejarikRules && modifiersQuerying.isDeployUsingBothForcePiles(gameState, _cardToDeploy, _targetCard);
 
-            // Have opponent use Force first, so Beggar won't see those Force as available for use.
+            // "From each player's Force Pile". Have opponent use Force first, so Beggar won't see those Force as available for use.
             if (useBothForcePiles) {
-                subAction.appendEffect(new UseForceEffect(subAction, opponent, deployCost));
+                for (String otherPlayer : gameState.getOtherPlayers(playerId))
+                    subAction.appendEffect(new UseForceEffect(subAction, otherPlayer, deployCost));
             }
 
             subAction.appendEffect(new UseForceEffect(subAction, playerId, deployCost));

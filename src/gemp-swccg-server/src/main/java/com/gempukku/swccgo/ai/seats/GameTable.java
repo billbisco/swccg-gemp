@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.ai.common.AiBoardAnalyzer;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
@@ -46,6 +47,12 @@ class GameTable implements OpponentPicker.TableFacts {
     @Override
     public int getLifeForce(String player) {
         return _game.getGameState().getPlayerLifeForce(player);
+    }
+
+    /** The location this card is or is at, or null. */
+    PhysicalCard locationOf(PhysicalCard card) {
+        return card == null || card.getZone() == Zone.LOCATIONS ? card
+                : _game.getModifiersQuerying().getLocationThatCardIsAt(_game.getGameState(), card);
     }
 
     PhysicalCard findCard(String cardId) {

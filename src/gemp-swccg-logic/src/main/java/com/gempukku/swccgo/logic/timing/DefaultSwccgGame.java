@@ -370,7 +370,7 @@ public class DefaultSwccgGame implements SwccgGame {
         _winnerPlayerId = winners.get(0);
         _losers.putAll(seats.getLostBecause());
         _losers.keySet().removeAll(winners);
-        _gameState.sendMessage(String.join(" and ", winners) + (winners.size() == 1 ? " is the winner" : " are the winners") + " due to: " + reason);
+        _gameState.sendMessage(String.join(" and ", winners) + (winners.size() == 1 ? " is the winner" : " are the winners") + " due to: everybody else is out of the game");
 
         for (GameResultListener gameResultListener : _gameResultListeners)
             gameResultListener.gameFinishedForSeats(seats.getPlan(), _winners, reason, Collections.unmodifiableMap(_losers));
@@ -807,6 +807,11 @@ public class DefaultSwccgGame implements SwccgGame {
                 && _gameState.getCombinedAttackFiringState() == null
                 && !_gameState.isDuringWeaponFiring())
             _snapshots.add(GameSnapshot.createGameSnapshot(getNextSnapshotId(), description, _gameState, _modifiersLogic, _actionsEnvironment, _turnProcedure));
+    }
+
+    /** After a load from a save: there is nothing earlier to revert to. */
+    public void forgetSnapshots() {
+        _snapshots.clear();
     }
 
     /**

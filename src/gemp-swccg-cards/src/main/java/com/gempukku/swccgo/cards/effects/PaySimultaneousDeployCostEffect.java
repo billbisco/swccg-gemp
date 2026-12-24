@@ -60,7 +60,6 @@ public class PaySimultaneousDeployCostEffect extends AbstractSubActionEffect {
     @Override
     protected SubAction getSubAction(final SwccgGame game) {
         String playerId = _cardToDeploy.getOwner();
-        String opponent = game.getOpponent(playerId);
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -76,7 +75,8 @@ public class PaySimultaneousDeployCostEffect extends AbstractSubActionEffect {
 
         // Have opponent use Force first, so Beggar won't see those Force as available for use.
         if (deployCostForOpponent > 0) {
-            subAction.appendEffect(new UseForceEffect(subAction, opponent, deployCostForOpponent));
+            for (String otherPlayer : gameState.getOtherPlayers(playerId))
+                subAction.appendEffect(new UseForceEffect(subAction, otherPlayer, deployCostForOpponent));
         }
 
         if (deployCostForPlayer > 0) {

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.set1110.dark.Card1110_013;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
@@ -38,6 +39,7 @@ import java.util.List;
 public class Card1250_029 extends Card1110_013 {
     public Card1250_029() {
         setGameText("During any move phase, initiate an epic duel between Vader and a Jedi present with him. Both players draw two destiny and add power. Loser (lowest total) is placed in Used Pile (if Epic Duel on table, Lost Pile instead), losing player loses 2 Force (cannot be reduced), and winning player may retrieve 2 Force.");
+        setCardSubtype(CardSubtype.LOST);
         addIcon(Icon.LEGACY_BLOCK_5);
         setAsLegacy(true);
     }

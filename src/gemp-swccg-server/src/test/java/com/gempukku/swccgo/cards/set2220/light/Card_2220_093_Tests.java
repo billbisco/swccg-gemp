@@ -63,7 +63,10 @@ public class Card_2220_093_Tests {
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.ALIEN);
         }});
-        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>() {{
+            add(Keyword.ACCOUNTANT);
+            add(Keyword.FEMALE);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.ALIEN);
             add(Icon.CLOUD_CITY);

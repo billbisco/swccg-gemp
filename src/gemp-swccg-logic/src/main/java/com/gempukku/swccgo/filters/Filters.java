@@ -12386,6 +12386,8 @@ public class Filters {
                 // New escort needs to be able to move to transfer captive
                 if (!modifiersQuerying.mayNotMove(gameState, physicalCard)) {
                     for (PhysicalCard escort : Filters.filterActive(gameState.getGame(), source, Filters.escort())) {
+                        if (gameState.getSeatsInPlay() != null && !escort.getOwner().equals(physicalCard.getOwner()))
+                            continue;
                         // Old escort needs to be able to move to transfer captive
                         if (!modifiersQuerying.mayNotMove(gameState, escort)) {
                             Collection<PhysicalCard> captives = gameState.getCaptivesOfEscort(escort);
@@ -14118,7 +14120,6 @@ public class Filters {
                 PhysicalCard cardToDeploy = gameState.findCardByPermanentId(permCardToDeployCardId);
 
                 String playerId = cardToDeploy.getOwner();
-                String opponent = gameState.getOpponent(playerId);
 
                 float deployCostForPlayer = modifiersQuerying.getDeployCost(gameState, sourceCard, cardToDeploy, targetCard, false, playCardOption, forFree, changeInCost, reactActionOption, true);
 
@@ -14136,9 +14137,11 @@ public class Filters {
                     return false;
                 }
 
-                if (useBothForcePiles
-                        && deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, opponent)) {
-                    return false;
+                if (useBothForcePiles) {
+                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
+                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
+                            return false;
+                    }
                 }
 
                 return true;
@@ -14173,7 +14176,6 @@ public class Filters {
                 PhysicalCard pilot = gameState.findCardByPermanentId(permPilotCardId);
 
                 String playerId = starship.getOwner();
-                String opponent = gameState.getOpponent(playerId);
 
                 float deployCostForPlayer = modifiersQuerying.getSimultaneousDeployCost(gameState, sourceCard, starship, starshipForFree, starshipChangeInCost, pilot, pilotForFree, pilotChangeInCost, targetCard, reactActionOption, true);
 
@@ -14192,9 +14194,11 @@ public class Filters {
                     return false;
                 }
 
-                if (useBothForcePiles
-                        && deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, opponent)) {
-                    return false;
+                if (useBothForcePiles) {
+                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
+                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
+                            return false;
+                    }
                 }
 
                 return true;

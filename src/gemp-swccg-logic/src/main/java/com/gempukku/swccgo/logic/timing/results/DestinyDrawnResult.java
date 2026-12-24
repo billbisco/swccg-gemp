@@ -59,6 +59,14 @@ public class DestinyDrawnResult extends EffectResult {
     }
 
     /**
+     * Determines if the drawn destiny is canceled and is to be redrawn (the redraw then counts instead of this draw).
+     * @return true if canceled and to be redrawn, otherwise false
+     */
+    public boolean isCanceledAndRedrawn() {
+        return _drawDestinyEffect.isDestinyCanceled() && _drawDestinyEffect.isDestinyToBeRedrawn();
+    }
+
+    /**
      * Determines if the drawn destiny is substituted.
      * @return true if substituted, otherwise false
      */

@@ -46,4 +46,16 @@ public final class WeakestFirst implements OpponentPicker {
     public boolean isBeatable(String player, String opponent, PhysicalCard location, TableFacts table) {
         return table.getPower(player, location) + DESTINY >= table.getPower(opponent, location);
     }
+
+    /** Each battle is against one opponent, so the strongest counts; but not against twice our power in all. */
+    @Override
+    public boolean isSafe(String player, List<String> opponents, PhysicalCard location, float added, TableFacts table) {
+        float own = table.getPower(player, location) + added, strongest = 0, all = 0;
+        for (String opponent : opponents) {
+            float power = table.getPower(opponent, location);
+            strongest = Math.max(strongest, power);
+            all += power;
+        }
+        return own + DESTINY >= strongest && 2 * own + DESTINY >= all;
+    }
 }
