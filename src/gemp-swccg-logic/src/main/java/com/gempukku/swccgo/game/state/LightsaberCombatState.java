@@ -34,7 +34,7 @@ public class LightsaberCombatState {
 
     public LightsaberCombatState(SwccgGame game, String playerId, PhysicalCard location, PhysicalCard darkSideCharacter, PhysicalCard lightSideCharacter, LightsaberCombatDirections lightsaberCombatDirections) {
         _game = game;
-        boolean twoPlayers = game.getGameState().getTableSeats() == null;
+        boolean twoPlayers = game.getGameState().getSeatsInPlay() == null;
         _darkPlayer = twoPlayers ? game.getDarkPlayer() : darkSideCharacter.getOwner();
         _lightPlayer = twoPlayers ? game.getLightPlayer() : lightSideCharacter.getOwner();
         _playerInitiatedLightsaberCombat = playerId;

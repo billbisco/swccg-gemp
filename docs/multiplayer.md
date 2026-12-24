@@ -17,7 +17,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 
 ## Engine
 - A two-player game never enters new code paths: `getOpponent`, turn order, loss and winning behave as before.
-- `DefaultSwccgGame(format, seatPlan, decks, ...)` makes the game. The state of its seats is `TableSeats` (`GameState.getTableSeats()`, null for two players): who is in, the round, who faces whom. It is part of every snapshot, so a revert restores it; whoever conceded or ran out of time stays out.
+- `DefaultSwccgGame(format, seatPlan, decks, ...)` makes the game. The state of its seats is `SeatsInPlay` (`GameState.getSeatsInPlay()`, null for two players): who is in, the round, who faces whom. It is part of every snapshot, so a revert restores it; whoever conceded or ran out of time stays out.
 - About 1,800 files ask `getOpponent(player)`. In a bigger game that method answers **the opponent this player is facing now**, so existing cards work without being rewritten:
   1. while a card is asked about one opponent (see below): that opponent;
   2. in a battle, attack, duel, lightsaber combat, sabacc game or Force drain: the player on the other side of it;

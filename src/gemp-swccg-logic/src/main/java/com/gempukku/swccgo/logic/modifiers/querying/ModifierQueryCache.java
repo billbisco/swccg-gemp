@@ -117,7 +117,7 @@ final class ModifierQueryCache {
     }
 
     private static int facing(GameState gameState) {
-        return gameState == null || gameState.getTableSeats() == null ? 0 : gameState.getTableSeats().getFacingId();
+        return gameState == null || gameState.getSeatsInPlay() == null ? 0 : gameState.getSeatsInPlay().getFacingId();
     }
 
     /**

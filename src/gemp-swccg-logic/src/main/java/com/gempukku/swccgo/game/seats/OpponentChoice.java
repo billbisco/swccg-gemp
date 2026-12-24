@@ -35,7 +35,7 @@ public final class OpponentChoice {
     private record Answer<T>(List<T> list, boolean askedForOpponent) {
     }
 
-    private static <T> Answer<T> ask(TableSeats seats, String playerId, String opponent, Supplier<List<T>> card) {
+    private static <T> Answer<T> ask(SeatsInPlay seats, String playerId, String opponent, Supplier<List<T>> card) {
         List<T> list = new ArrayList<>();
         boolean asked = seats.asksForOpponent(playerId, () -> {
             List<T> answer = seats.facing(playerId, opponent, card);
@@ -50,7 +50,7 @@ public final class OpponentChoice {
      * an effect that does not depend on the opponent counts once (ModifiersLogic).
      */
     public static List<Modifier> modifiers(SwccgGame game, String playerId, Supplier<List<Modifier>> card) {
-        TableSeats seats = game.getGameState().getTableSeats();
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         if (seats == null)
             return card.get();
         String facing = game.getGameState().getOpponent(playerId);
@@ -80,7 +80,7 @@ public final class OpponentChoice {
     /** Gathers the top-level actions a player has from one card. */
     public static List<Action> topLevelActions(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
         GameState gameState = game.getGameState();
-        TableSeats seats = gameState.getTableSeats();
+        SeatsInPlay seats = gameState.getSeatsInPlay();
         // In a battle, duel or attack the opponent of the two in it is the other one
         if (seats != null && seats.isFighting(gameState, playerId))
             return seats.facing(playerId, gameState.getOpponent(playerId), gather);
@@ -116,7 +116,7 @@ public final class OpponentChoice {
 
     private static <A extends Action> List<A> actions(SwccgGame game, String playerId, PhysicalCard card, String causedBy, boolean alwaysAskForEach, Supplier<List<A>> gather) {
         GameState gameState = game.getGameState();
-        TableSeats seats = gameState.getTableSeats();
+        SeatsInPlay seats = gameState.getSeatsInPlay();
         if (seats == null || playerId == null)
             return gather.get();
         boolean location = card.getBlueprint().getCardCategory() == CardCategory.LOCATION;
@@ -186,7 +186,7 @@ public final class OpponentChoice {
         Action action = byOpponent.get(opponent);
         action.setActionsByOpponent(playerId, Collections.<String, Action>emptyMap());
         action.setChosenOpponent(opponent);
-        gameState.getTableSeats().faced(playerId, opponent);
+        gameState.getSeatsInPlay().faced(playerId, opponent);
         goOn.accept(action);
     }
 

@@ -89,7 +89,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
             // ... or, at a sabacc table (swccg-guild/work#89), the table's hands in place of the whole game
             _gameProcess = _game.getSabaccTable() != null
                     ? new SabaccTableGameProcess(_game, _game.getSabaccTable())
-                    : _game.getGameState().getTableSeats() != null
+                    : _game.getGameState().getSeatsInPlay() != null
                     ? new StartSeatsGameProcess()
                     : new PlayStartingEffectsGameProcess(_game);
         }
@@ -179,10 +179,10 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
     /** Takes players who are out off the table (more than two players only). A turn of one of them ends. */
     private boolean playersLeave() {
         GameState gameState = _game.getGameState();
-        if (gameState.getTableSeats() == null || gameState.getTableSeats().getLeaving().isEmpty())
+        if (gameState.getSeatsInPlay() == null || gameState.getSeatsInPlay().getLeaving().isEmpty())
             return false;
         Phase phase = gameState.getCurrentPhase();
-        boolean turnEnds = gameState.getTableSeats().isLeaving(gameState.getCurrentPlayerId()) && phase.compareTo(Phase.ACTIVATE) >= 0 && phase.compareTo(Phase.DRAW) <= 0;
+        boolean turnEnds = gameState.getSeatsInPlay().isLeaving(gameState.getCurrentPlayerId()) && phase.compareTo(Phase.ACTIVATE) >= 0 && phase.compareTo(Phase.DRAW) <= 0;
         _actionStack.stackAction(new PlayersLeaveAction(_game));
         if (turnEnds) {
             _gameProcess = new EndOfTurnGameProcess();

@@ -16,7 +16,7 @@ import java.util.Collection;
 class PlayersLeaveAction extends SystemQueueAction {
 
     PlayersLeaveAction(SwccgGame game) {
-        for (final String playerId : game.getGameState().getTableSeats().getLeaving()) {
+        for (final String playerId : game.getGameState().getSeatsInPlay().getLeaving()) {
             appendEffect(new PassthruEffect(this) {
                 @Override
                 protected void doPlayEffect(SwccgGame game) {
