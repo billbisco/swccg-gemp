@@ -30,10 +30,11 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
                         Battle battle, Duel duel, Map<Integer, Float> powerAtLocations) {
 
     /**
+     * @param attacker on the side that started the battle
      * @param power with several players on a side the player's own part of it; the side's numbers are in {@link BattleSideStats}
      * @param addedBattleDestiny battle destinies that the player's own cards add to the side's, still to be drawn
      */
-    public record Battle(float power, int addedBattleDestiny, int numBattleDestiny, int numDestinyToPower, int numDestinyToAttrition,
+    public record Battle(boolean attacker, float power, int addedBattleDestiny, int numBattleDestiny, int numDestinyToPower, int numDestinyToAttrition,
                          float damageRemaining, float attritionRemaining, boolean immuneToRemainingAttrition) {
     }
 
@@ -101,7 +102,7 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
             if (!battle.isBaseAttritionCalculated())
                 added = Math.max(0, game.getModifiersQuerying().getNumBattleDestinyAddedBy(game.getGameState(), player));
         }
-        return new Battle(power, added, GuiUtils.getNumBattleDestinyLeftToDraw(game, player),
+        return new Battle(battle.getSides().getAttackers().contains(player), power, added, GuiUtils.getNumBattleDestinyLeftToDraw(game, player),
                 GuiUtils.getNumDestinyToTotalPowerLeftToDraw(game, player), GuiUtils.getNumDestinyToAttritionLeftToDraw(game, player),
                 GuiUtils.getBattleDamageRemaining(game, player), GuiUtils.getBattleAttritionRemaining(game, player), GuiUtils.isImmuneToRemainingAttrition(game, player));
     }

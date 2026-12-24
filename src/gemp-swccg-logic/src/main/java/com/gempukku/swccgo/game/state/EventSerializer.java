@@ -267,6 +267,7 @@ public class EventSerializer {
         if (seat.outOfGame())
             element.setAttribute("outOfGame", "true");
         if (seat.battle() != null) {
+            element.setAttribute("battleRole", seat.battle().attacker() ? "attacker" : "defender");
             element.setAttribute("battlePower", number(seat.battle().power()));
             if (seat.battle().addedBattleDestiny() > 0)
                 element.setAttribute("addedBattleDestiny", String.valueOf(seat.battle().addedBattleDestiny()));

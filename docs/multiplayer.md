@@ -141,7 +141,7 @@ Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only
 | the same | `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition="true"` | What the whole side still has to satisfy, one number each; missing: nothing |
 | the same | `go="true"` | This side is asked now: weapons segment, battle destiny, or forfeiting; missing on both otherwise |
 | the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go, the same when the side is asked for battle destiny or to forfeit (somebody asked again is taken out of `passed`) |
-| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
+| `GS`, `<playerZones name>` of everybody in the battle | `battleRole` = `attacker` or `defender`; `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
 | `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
 
 Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
