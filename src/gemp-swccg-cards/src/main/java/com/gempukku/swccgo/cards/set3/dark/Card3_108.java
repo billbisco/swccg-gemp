@@ -76,7 +76,10 @@ public class Card3_108 extends AbstractImmediateEffect {
         String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
-        if (TriggerConditions.isEndOfEachTurn(game, effectResult)) {
+        // With more than two players: "every player" are this player and the opponent
+        String currentPlayer = game.getGameState().getCurrentPlayerId();
+        if (TriggerConditions.isEndOfEachTurn(game, effectResult)
+                && (currentPlayer.equals(self.getOwner()) || currentPlayer.equals(opponent))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose 1 Force");

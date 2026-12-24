@@ -28,6 +28,7 @@ import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
 import java.util.function.Function;
 import java.util.ArrayList;
@@ -257,10 +258,16 @@ class SeatsTable {
             public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
                 if (done[0])
                     return null;
-                done[0] = true;
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(source, source.getCardId());
                 action.setPerformingPlayer(player);
                 action.setText("Test");
+                // Another required response can come first; then this one is gathered again
+                action.appendEffect(new PassthruEffect(action) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        done[0] = true;
+                    }
+                });
                 action.appendEffect(effect.apply(action));
                 return Collections.singletonList(action);
             }

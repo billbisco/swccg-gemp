@@ -6,6 +6,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.BattleSides;
@@ -56,6 +57,13 @@ final class TableChecks {
     /** After a pass in the damage segment: one of them is asked next. */
     private List<String> _passedTo;
     private float _dueAtPass;
+    private static final java.util.regex.Pattern OTHERS_FORCE = java.util.regex.Pattern.compile("^(.+) uses \\d+ of (.+)'s Force");
+    /** Whose Force was used by whom in a turn. */
+    private final Map<String, String> _whoseForce = new HashMap<>();
+    private final Map<String, Integer> _special = new java.util.TreeMap<>();
+    private String _paysToo;
+    /** Bots that joined the battle now going on. */
+    private final Set<String> _botJoined = new HashSet<>();
     private int _payments, _passes, _podraces, _podracesWithoutWinner;
     private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
@@ -67,7 +75,7 @@ final class TableChecks {
     /** Kind and card, with where it was first seen. */
     String getCounts() {
         return (_podraces == 0 ? "" : "a Podrace (" + (_game.getGameState().getPodraceWinner() != null ? "won by " + _game.getGameState().getPodraceWinner() + ", lost by " + _game.getGameState().getPodraceLoser()
-                : _podracesWithoutWinner > 0 ? "ended without a winner" : "never finished") + "), ") + _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+                : _podracesWithoutWinner > 0 ? "ended without a winner" : "never finished") + "), ") + _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, special cards " + _special + ", Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -232,6 +240,10 @@ final class TableChecks {
         BattleSides sides = battle == null ? null : battle.getSides();
         if (sides == null || !battle.isReachedDamageSegment())
             return;
+        for (String player : _botJoined)
+            if (sides.isIn(player))
+                note(battle.isWinner(player) ? "a bot joined and won" : battle.isLoser(player) ? "a bot joined and lost" : "a bot joined, nobody won");
+        _botJoined.clear();
         for (String player : sides.getPlayers()) {
             if (!_game.getGameState().getSeatsInPlay().isIn(player))
                 continue;
@@ -265,12 +277,30 @@ final class TableChecks {
 
     /** A player answered: remembers who chose a player or a card since nothing was being played. */
     void answered(String player, AwaitingDecision decision, String answer) {
+        if ("Choose whose Force is used too".equals(decision.getText())) {
+            String[] others = decision.getDecisionParameters().get("results");
+            SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+            _paysToo = others[SafeAnswers.number(new String[]{answer}, 0)];
+            boolean opponentOffered = false;
+            for (String other : others) {
+                opponentOffered |= seats.areOpponents(player, other);
+                if (other.equals(player) || !seats.isIn(other) || _game.getGameState().getForcePile(other).isEmpty())
+                    breach("offered to pay, but cannot", null, other + " by " + player);
+            }
+            note(isPartner(seats, player, _paysToo) ? "a partner pays for a Jawa" : "an opponent pays for a Jawa");
+            if (opponentOffered && isPartner(seats, player, _paysToo) && Player.isBot(player))
+                breach("a bot lets a partner pay though an opponent could", null, player + " chose " + _paysToo);
+        }
         String[] choose = decision.getDecisionParameters().get("choose");
         if (choose != null && choose[0].equals("join")) {
             if ("0".equals(answer))
                 _stayedOut++;
             else
+            {
                 _joined++;
+                if (Player.isBot(player))
+                    _botJoined.add(player);
+            }
         }
         BattleState battle = _game.getGameState().getBattleState();
         if ((answer == null || answer.isEmpty()) && battle != null && isPayment(battle, decision) && !passTo(decision).isEmpty()) {
@@ -345,6 +375,7 @@ final class TableChecks {
                 breach("a second Podrace in the game", null, "");
             if (event.getMessage().equals("The Podrace ends without a winner"))
                 _podracesWithoutWinner++;
+            atForceUsed(event.getMessage().replaceAll("<[^>]*>", ""));
             _messages.add(event.getMessage().replaceAll("<[^>]*>", ""));
             if (event.getMessage().contains(System.getProperty("hunt.print", "\n")))
                 System.out.println("[at] " + _turn + ": " + _messages);
@@ -370,6 +401,65 @@ final class TableChecks {
         }
         if (partners != null)
             breach("a card that says opponent affects only a partner's card", source, performer + " on " + partners.getOwner() + "'s " + partners.getTitle());
+    }
+
+    /** Bill's rulings on single cards that can be seen on the table (docs/multiplayer-special-cards.md). */
+    private void atSpecialCards(GameState state, SeatsInPlay seats, Set<PhysicalCard> cards) {
+        for (String player : seats.getPlayersIn()) {
+            Map<String, PhysicalCard> inserts = new HashMap<>();
+            for (PhysicalCard card : state.getReserveDeck(player, false))
+                if (card.isInserted() && !card.getOwner().equals(player)) {
+                    note("insert cards seen");
+                    if (inserts.put(card.getTitle(), card) != null)
+                        breach("two insert cards of a name in a Reserve Deck", card, "deck of " + player);
+                }
+        }
+        for (PhysicalCard card : cards) {
+            if (card.isBluffCard() && card.getStackedOn() != null) {
+                note("bluff cards seen");
+                String owner = card.getStackedOn().getOwner();
+                if (!owner.equals(card.getOwner()) && !isPartner(seats, owner, card.getOwner()))
+                    breach("a bluff card of an opponent", card, card.getOwner() + " at the Bluffs of " + owner);
+            }
+            if (card.getBlueprintId(true).equals("2_2") && card.getZone() != null && card.getZone().isInPlay()
+                    && state.isCardInPlayActive(card) && seats.isIn(card.getOwner())) {
+                note("Brainiac seen");
+                int most = 0;
+                for (String opponent : seats.getOpponents(card.getOwner()))
+                    most = Math.max(most, state.getHand(opponent).size());
+                float forfeit = _game.getModifiersQuerying().getForfeit(state, card);
+                if (forfeit != most && _game.getModifiersQuerying().getModifiersAffecting(state, card).stream().noneMatch(modifier -> modifier.getClass().getSimpleName().equals("ForfeitModifier")))
+                    breach("Brainiac's forfeit is not the largest hand of an opponent", card, forfeit + " instead of " + most + ", owner " + card.getOwner() + ", modifiers " + _game.getModifiersQuerying().getModifiersAffecting(state, card).stream().map(modifier -> modifier.getClass().getSimpleName() + " of " + (modifier.getSource(state) == null ? null : modifier.getSource(state).getTitle())).toList());
+            }
+        }
+    }
+
+    /** "p1 uses 2 of p2's Force", "p2 uses 1 Force": who pays for whom. */
+    private void atForceUsed(String message) {
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+        java.util.regex.Matcher other = OTHERS_FORCE.matcher(message);
+        if (other.find()) {
+            note("somebody else's Force used");
+            if (!seats.areOpponents(other.group(1), other.group(2)))
+                breach("uses the Force of a partner", null, message);
+            String before = _whoseForce.put(_turn + other.group(1), other.group(2));
+            if (before != null && !before.equals(other.group(2)))
+                breach("uses the Force of two opponents in a turn", null, message + ", before that " + before + "'s");
+        }
+        if (_paysToo != null && message.contains(" uses ") && message.contains(" Force")) {
+            if (!message.startsWith(_paysToo + " uses "))
+                breach("somebody else than the player chosen pays", null, _paysToo + " was chosen: " + message);
+            _paysToo = null;
+        }
+    }
+
+    /** Kalit and Wittin: "your Jawa Siesta is not unique". */
+    private boolean isMadeNotUnique(GameState state, PhysicalCard card) {
+        return _game.getModifiersQuerying().getModifiersAffecting(state, card).stream().anyMatch(modifier -> modifier.getClass().getSimpleName().equals("NotUniqueModifier"));
+    }
+
+    private void note(String what) {
+        _special.merge(what, 1, Integer::sum);
     }
 
     private void atTurn(GameState state, SeatsInPlay seats) throws Exception {
@@ -413,7 +503,7 @@ final class TableChecks {
             if (zone != null && zone.isInPlay() && card.getZoneOwner() != null && !location
                     && !seats.isIn(card.getZoneOwner()) && !seats.isLeaving(card.getZoneOwner()) && zone != Zone.ATTACHED)
                 breach("a card stands on the side of a player who is out", card, "owner " + card.getOwner() + ", side of " + card.getZoneOwner());
-            if (zone != null && zone.isInPlay() && blueprint.getUniqueness() == Uniqueness.UNIQUE && !location) {
+            if (zone != null && zone.isInPlay() && blueprint.getUniqueness() == Uniqueness.UNIQUE && !location && !isMadeNotUnique(state, card)) {
                 PhysicalCard other = uniques.put(card.getOwner() + "|" + card.getTitle(), card);
                 if (other != null)
                     breach("a unique card twice on the table for one owner", card, "owner " + card.getOwner() + ", " + other.getZone() + " and " + zone);
@@ -421,6 +511,7 @@ final class TableChecks {
         }
         if (state.isDuringPodrace() && places.keySet().stream().noneMatch(card -> card.getZone() != null && card.getZone().isInPlay() && state.isDuringPodraceStartedByCard(card)))
             breach("a Podrace whose card has left the table", null, "");
+        atSpecialCards(state, seats, places.keySet());
         for (String player : seats.getPlayersIn())
             if (state.getPlayerLifeForce(player) <= 0)
                 breach("a player with no Life Force plays on", null, player);

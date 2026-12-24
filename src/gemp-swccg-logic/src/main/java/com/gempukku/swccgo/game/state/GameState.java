@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.state;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.game.seats.SideTurns;
 import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.filters.Filter;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.game.state.actions.PlayCardState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
@@ -829,6 +831,25 @@ public class GameState implements Snapshotable<GameState> {
         return _seatsInPlay;
     }
 
+    /**
+     * With more than two players an opponent can convert Tatooine: Bluffs with their own. Then the 'bluff cards' of those who
+     * may not bluff there any more go to their Used Piles: nobody could reveal them, and they would do nothing.
+     */
+    private void returnOpponentsBluffCards(PhysicalCard location, List<PhysicalCard> stackedCards) {
+        if (_seatsInPlay == null)
+            return;
+        List<PhysicalCard> returned = new ArrayList<PhysicalCard>();
+        for (PhysicalCard card : stackedCards)
+            if (card.isBluffCard() && areOpponents(location.getOwner(), card.getOwner()))
+                returned.add(card);
+        if (returned.isEmpty())
+            return;
+        removeCardsFromZone(returned);
+        for (PhysicalCard card : returned)
+            addCardToTopOfZone(card, Zone.USED_PILE, card.getOwner());
+        sendMessage("The 'bluff cards' of " + returned.get(0).getOwner() + "'s side go to Used Pile");
+    }
+
     /** A player who is out leaves: all their cards that are not on table go to their Lost Pile. Locations stay on table. */
     public void playerLeavesTable(String playerId) {
         List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
@@ -840,10 +861,10 @@ public class GameState implements Snapshotable<GameState> {
             cards.addAll(pile.get(playerId));
         // Locations stay on table, with what others stacked on them (race destinies on the player's Podrace Arena)
         cards.removeIf(card -> card.getStackedOn() != null && !playerId.equals(card.getOwner()) && card.getStackedOn().getBlueprint().getCardCategory() == CardCategory.LOCATION);
-        // Race destinies of the player are stacked on somebody's Podrace Arena
+        // Race destinies of the player are stacked on somebody's Podrace Arena, 'bluff cards' on a teammate's Bluffs
         for (List<PhysicalCard> stacked : _stacked.values())
             for (PhysicalCard card : stacked)
-                if (card.getRaceDestinyForPlayer() != null && playerId.equals(card.getOwner()) && !cards.contains(card))
+                if ((card.getRaceDestinyForPlayer() != null || card.isBluffCard()) && playerId.equals(card.getOwner()) && !cards.contains(card))
                     cards.add(card);
         // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
         for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
@@ -996,6 +1017,17 @@ public class GameState implements Snapshotable<GameState> {
     /** With more than two players: whether there is a battle and this player is not in it. */
     public boolean isBystanderOfBattle(String playerId) {
         return _battleState != null && _battleState.getSides() != null && !_battleState.getSides().isIn(playerId);
+    }
+
+    /** Whether it is the turn of an opponent of this player. */
+    public boolean isOpponentsTurn(String playerId) {
+        return _seatsInPlay != null ? _seatsInPlay.isOpponentsTurn(this, playerId) : areOpponents(playerId, _currentPlayerId);
+    }
+
+    /** What a card calls "opponent's turn": only one player's when the card is about one ({@link OpponentChoice#getOpponentMeant}). */
+    public boolean isOpponentsTurn(PhysicalCard card) {
+        String meant = OpponentChoice.getOpponentMeant(this, card);
+        return meant != null ? meant.equals(_currentPlayerId) : isOpponentsTurn(card.getOwner());
     }
 
     /** Whether these are two players of one team. */
@@ -2697,6 +2729,7 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard stackedCard : stackedCardList) {
                 stackedCard.stackOn(card, stackedCard.isStackedAsInactive(), stackedCard.isStackedAsViaJediTest5());
             }
+            returnOpponentsBluffCards(card, stackedCardList);
 
             // Update cards at location to the converted location
             for (PhysicalCard cardAtLocation : atLocationCardList) {

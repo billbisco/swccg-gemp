@@ -79,7 +79,7 @@ public class Card225_006 extends AbstractNormalEffect {
         Filter hereFilter = Filters.here(self);
         Condition onLukeOrLeia = new AttachedCondition(self, Filters.or(Filters.Luke, Filters.Leia));
         Condition unlessOpponentsMovePhase = new UnlessCondition((gameState, modifiersQuerying) ->
-                gameState.getCurrentPhase() == Phase.MOVE && gameState.areOpponents(playerId, gameState.getCurrentPlayerId()));
+                gameState.getCurrentPhase() == Phase.MOVE && gameState.isOpponentsTurn(self));
 
         modifiers.add(new MayNotBeTargetedByModifier(self, characterFilter, Filters.Clash_Of_Sabers));
         modifiers.add(new MayNotMoveModifier(self, characterFilter, new AndCondition(onLukeOrLeia, unlessOpponentsMovePhase)));

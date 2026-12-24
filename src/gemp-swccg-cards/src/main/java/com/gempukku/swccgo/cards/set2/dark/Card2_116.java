@@ -41,7 +41,7 @@ public class Card2_116 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.opponents(self), Filters.starship, Icon.NAV_COMPUTER), 1));
+        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.owner(game.getOpponent(self.getOwner())), Filters.starship, Icon.NAV_COMPUTER), 1));
         return modifiers;
     }
 }

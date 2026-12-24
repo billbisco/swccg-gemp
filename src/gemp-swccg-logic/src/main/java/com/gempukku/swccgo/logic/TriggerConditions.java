@@ -99,7 +99,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return isStartOfOpponentsTurn(game, effectResult, card.getOwner());
+        return effectResult.getType() == EffectResult.Type.START_OF_TURN && game.getGameState().isOpponentsTurn(card);
     }
 
     /**
@@ -111,7 +111,7 @@ public class TriggerConditions {
      */
     public static boolean isStartOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.START_OF_TURN
-                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
+                && game.getGameState().isOpponentsTurn(playerId);
     }
 
     /**
@@ -160,7 +160,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isStartOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return isStartOfOpponentsPhase(game, effectResult, phase, card.getOwner());
+        return effectResult.getType() == EffectResult.Type.START_OF_PHASE
+                && game.getGameState().getCurrentPhase() == phase
+                && game.getGameState().isOpponentsTurn(card);
     }
 
     /**
@@ -174,7 +176,7 @@ public class TriggerConditions {
     public static boolean isStartOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
         return effectResult.getType() == EffectResult.Type.START_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
+                && game.getGameState().isOpponentsTurn(playerId);
     }
 
     /**
@@ -247,7 +249,9 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsPhase(SwccgGame game, PhysicalCard card, EffectResult effectResult, Phase phase) {
-        return isEndOfOpponentsPhase(game, effectResult, phase, card.getOwner());
+        return effectResult.getType() == EffectResult.Type.END_OF_PHASE
+                && game.getGameState().getCurrentPhase() == phase
+                && game.getGameState().isOpponentsTurn(card);
     }
 
     /**
@@ -261,7 +265,7 @@ public class TriggerConditions {
     public static boolean isEndOfOpponentsPhase(SwccgGame game, EffectResult effectResult, Phase phase, String playerId) {
         return effectResult.getType() == EffectResult.Type.END_OF_PHASE
                 && game.getGameState().getCurrentPhase() == phase
-                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
+                && game.getGameState().isOpponentsTurn(playerId);
     }
 
     /**
@@ -305,7 +309,7 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, PhysicalCard card) {
-        return isEndOfOpponentsTurn(game, effectResult, card.getOwner());
+        return effectResult.getType() == EffectResult.Type.END_OF_TURN && game.getGameState().isOpponentsTurn(card);
     }
 
     /**
@@ -317,7 +321,7 @@ public class TriggerConditions {
      */
     public static boolean isEndOfOpponentsTurn(SwccgGame game, EffectResult effectResult, String playerId) {
         return effectResult.getType() == EffectResult.Type.END_OF_TURN
-                && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
+                && game.getGameState().isOpponentsTurn(playerId);
     }
 
 
