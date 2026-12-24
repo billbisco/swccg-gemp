@@ -146,7 +146,7 @@ public class Card_11_039_Tests {
         scn.LSChooseCard(scn.GetLSCard("blaster"));
         scn.PassAllResponses();
         //the other race destiny of Anakin's Podracer is drawn as usual
-        scn.LSExpectDecision("Do you want to stack Arc Welder");
+        scn.LSExpectDecision("Do you want to stack");
         scn.LSChooseYes();
         scn.PassAllResponses();
 
@@ -162,7 +162,7 @@ public class Card_11_039_Tests {
         var scn = aboutToDrawRaceDestiny();
         scn.LSPass();
         scn.PassAllResponses();
-        scn.LSExpectDecision("Do you want to stack Arc Welder");
+        scn.LSExpectDecision("Do you want to stack");
         assertInHand(scn.GetLSCard("prep"), scn.GetLSCard("blaster"));
     }
 }

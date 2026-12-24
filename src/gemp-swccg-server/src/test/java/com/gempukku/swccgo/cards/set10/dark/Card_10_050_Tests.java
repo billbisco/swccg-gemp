@@ -189,11 +189,8 @@ public class Card_10_050_Tests {
         scn.PrepareDSDestiny(5);
         scn.PrepareLSDestiny(3);
         scn.SkipToPowerSegment();
-        com.gempukku.swccgo.framework.ZzD.d(scn,"1");
         scn.PassDestinyDrawResponses();
-        com.gempukku.swccgo.framework.ZzD.d(scn,"2");
         scn.PassDestinyDrawResponses();
-        com.gempukku.swccgo.framework.ZzD.d(scn,"3");
         assertEquals(6, scn.GetDSTotalPower());
         assertEquals(4, scn.GetLSTotalPower());
         assertEquals(0, scn.GetDSTotalDestiny());

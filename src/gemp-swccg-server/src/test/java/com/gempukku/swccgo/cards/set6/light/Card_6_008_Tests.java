@@ -163,7 +163,6 @@ public class Card_6_008_Tests {
         scn.PassAllResponses();
 
         scn.SkipToPhase(Phase.MOVE);
-        com.gempukku.swccgo.framework.ZzD.d(scn);
         assertTrue(scn.LSCardActionAvailable(scn.GetLSFiller(1), "Embark"));
         assertFalse(scn.LSCardActionAvailable(monkOnTable, "Embark"));
     }
