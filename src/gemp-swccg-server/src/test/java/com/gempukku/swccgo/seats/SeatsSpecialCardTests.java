@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.seats;
 
+import com.gempukku.swccgo.cards.effects.PaySimultaneousDeployCostEffect;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Zone;
@@ -173,24 +174,141 @@ public class SeatsSpecialCardTests extends SeatsCardScenario {
 
     @Test
     public void BeggarUsesTheForceOfOneOpponent() throws Exception {
-        //test7: p1 has no Force and pays 2 with Force of p3, whom they choose; after that Beggar has only p3
-        freeForAll(new Side[]{L, D, D}, "p1", BEGGAR, "p2", MOS_EISLEY);
+        //test7: p1 has no Force and pays 2 with Force of p3, whom they choose; after that Beggar has only p3. The combo card too
+        for (String card : Arrays.asList(BEGGAR, "15_24")) {
+            freeForAll(new Side[]{L, D, D}, "p1", card, "p2", MOS_EISLEY);
+            PhysicalCard beggar = beggarAt(card);
+            setCards("p2", Zone.FORCE_PILE, 5);
+            setCards("p3", Zone.FORCE_PILE, 3);
+            assertEquals(5, getOpponentsForce("p1"));
+            uses("p1", beggar, 2);
+            assertTrue(card + " " + table.pending(), table.playUntil(() -> asked("p1", "whom?"), 20));
+            assertEquals(Arrays.asList("p2", "p3"), choices("p1"));
+            says("p1", "p3");
+            waitFor("p1", "Choose amount of opponent's Force");
+            table.answers("p1", "2");
+            assertTrue(table.pending(), table.playUntil(() -> table.state().getForcePile("p3").size() == 1, 20));
+            assertEquals(5, table.state().getForcePile("p2").size());
+            assertEquals(1, getOpponentsForce("p1"));
+        }
+    }
+
+    @Test
+    public void BeggarNeverUsesTheForceOfATeammate() throws Exception {
+        //test11: 2 against 2: partner p3 has the most Force, and only p2 and p4 can be chosen
+        setUp(SeatPlan.Mode.TWO_ON_TWO, new Side[]{L, D, L, D}, "p1", BEGGAR, "p2", MOS_EISLEY);
+        PhysicalCard beggar = beggarAt(BEGGAR);
+        setCards("p2", Zone.FORCE_PILE, 2);
+        setCards("p3", Zone.FORCE_PILE, 9);
+        setCards("p4", Zone.FORCE_PILE, 3);
+        assertEquals(3, getOpponentsForce("p1"));
+        uses("p1", beggar, 1);
+        assertTrue(table.pending(), table.playUntil(() -> asked("p1", "whom?"), 20));
+        assertEquals(Arrays.asList("p2", "p4"), choices("p1"));
+    }
+
+    private PhysicalCard beggarAt(String blueprintId) {
         PhysicalCard site = location("p2", MOS_EISLEY);
-        PhysicalCard beggar = table.take("p1", BEGGAR);
+        PhysicalCard beggar = table.take("p1", blueprintId);
         table.state().attachCard(beggar, site);
         setCards("p1", Zone.FORCE_PILE, 0);
-        setCards("p2", Zone.FORCE_PILE, 5);
-        setCards("p3", Zone.FORCE_PILE, 3);
-        assertEquals(5, table.game.getModifiersQuerying().getOpponentsForceAvailableToUse(table.state(), "p1"));
-        table.willPerform("p1", beggar, action -> new UseForceEffect(action, "p1", 2));
-        assertTrue(table.pending(), table.playUntil(() -> asked("p1", "whom?"), 20));
-        assertEquals(Arrays.asList("p2", "p3"), choices("p1"));
-        says("p1", "p3");
+        return beggar;
+    }
+
+    private int getOpponentsForce(String player) {
+        return table.game.getModifiersQuerying().getOpponentsForceAvailableToUse(table.state(), player);
+    }
+
+    private void uses(String player, PhysicalCard source, int amount) {
+        table.willPerform(player, source, action -> new UseForceEffect(action, player, amount));
+    }
+
+    @Test
+    public void RticUsesOneForceOfTheChosenOpponent() throws Exception {
+        //test12: R'tic H'weei, two versions, "you may use 1 Force in opponent's Force Pile": p1 pays 2 in p2's turn and chooses p3
+        for (String card : Arrays.asList("200_89", "1281_6")) {
+            freeForAll(new Side[]{D, L, L}, "p1", card + "," + MOS_EISLEY);
+            PhysicalCard rtic = table.at(location("p1", MOS_EISLEY), "p1", card);
+            table.playTo("p2", Phase.CONTROL);
+            setForce(5, 5, 5);
+            uses("p1", rtic, 2);
+            usesForceOf("p3", "Use 1 Force in opponent's Force Pile");
+            assertTrue(table.pending(), table.playUntil(() -> table.state().getForcePile("p1").size() == 4, 30));
+            assertForce(4, 5, 4);
+        }
+    }
+
+    @Test
+    public void TheTraceUsesTheForceOfTheChosenOpponent() throws Exception {
+        //test13: If The Trace Was Correct with Maul escorting Amidala, "up to 3 Force in opponent's Force Pile"
+        freeForAll(new Side[]{D, L, L}, "p1", "11_80,11_54", "p2", "11_9");
+        PhysicalCard site = table.site();
+        PhysicalCard maul = table.at(site, "p1", "11_54"), amidala = table.at(site, "p2", "11_9");
+        table.state().seizeCharacter(table.game, amidala, maul);
+        onSideOfTable("p1", "11_80");
+        setForce(5, 5, 5);
+        uses("p1", maul, 4);
+        usesForceOf("p3", "Use opponent's Force");
         waitFor("p1", "Choose amount of opponent's Force");
-        table.answers("p1", "2");
-        assertTrue(table.pending(), table.playUntil(() -> table.state().getForcePile("p3").size() == 1, 20));
-        assertEquals(5, table.state().getForcePile("p2").size());
-        assertEquals(1, table.game.getModifiersQuerying().getOpponentsForceAvailableToUse(table.state(), "p1"));
+        table.answers("p1", "3");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().getForcePile("p1").size() == 4, 30));
+        assertForce(4, 5, 2);
+    }
+
+    private void usesForceOf(String opponent, String action) throws Exception {
+        assertTrue(table.pending(), table.playUntil(() -> isOffered("p1", action), 20));
+        table.picks("p1", action);
+        assertTrue(asked("p1", "whom?"));
+        says("p1", opponent);
+    }
+
+    private void setForce(int... sizes) {
+        for (int i = 0; i < sizes.length; i++)
+            setCards("p" + (i + 1), Zone.FORCE_PILE, sizes[i]);
+    }
+
+    private void assertForce(int... sizes) {
+        for (int i = 0; i < sizes.length; i++)
+            assertEquals("p" + (i + 1), sizes[i], table.state().getForcePile("p" + (i + 1)).size());
+    }
+
+    @Test
+    public void AJawaWithAnotherCardIsPaidByOneOtherPlayer() throws Exception {
+        //test14: a Jawa deployed at the same time as his Sandcrawler: p1 pays, and p3, whom p1 chooses, as much
+        freeForAll(new Side[]{D, L, L}, "p1", JAWA + ",1_309," + MOS_EISLEY);
+        PhysicalCard site = location("p1", MOS_EISLEY), jawa = table.inHand("p1", JAWA), crawler = table.inHand("p1", "1_309");
+        setForce(9, 9, 9);
+        table.willPerform("p1", site, action -> new PaySimultaneousDeployCostEffect(action, crawler, false, 0, jawa, false, 0, site, null));
+        waitFor("p1", "whose Force");
+        says("p1", "p3");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().getForcePile("p1").size() < 9, 30));
+        int left = table.state().getForcePile("p1").size();
+        assertForce(left, 9, left);
+    }
+
+    @Test
+    public void TheVirtualBrainiacsPiNeedsOneOpponentWithFewerCards() throws Exception {
+        //test15: p1 has 5 cards. One opponent with fewer is enough, though the other has more; with none it is not offered
+        for (String id : Arrays.asList("1210_90", "1115_8")) {
+            assertTrue(id, isPiOffered(id, 9, 3));
+            assertFalse(id, isPiOffered(id, 9, 7));
+        }
+    }
+
+    private boolean isPiOffered(String id, int handOfP2, int handOfP3) throws Exception {
+        freeForAll(new Side[]{L, D, D}, "p1", id + "," + LUKE, "p2", TROOPER);
+        PhysicalCard site = table.site();
+        table.at(site, "p1", id);
+        table.at(site, "p1", LUKE);
+        table.at(site, "p2", TROOPER);
+        attack("p2");
+        hands(5, handOfP2, handOfP3);
+        boolean[] offered = {false};
+        table.playUntil(() -> {
+            offered[0] |= table.feedback.getAwaitingDecision("p1") != null && table.actions("p1").stream().anyMatch(action -> action.contains("Reset destiny"));
+            return offered[0] || !table.state().isDuringBattle();
+        }, 200);
+        return offered[0];
     }
 
     // U-3PO
