@@ -61,8 +61,15 @@ public class Card_8_163_Tests {
             add(Icon.DARK_FORCE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+    }
+
+    @Test
+    public void EndorEwokVillageDarkHasTheseForceIcons() {
+        var scn = GetScenario();
+        var location = scn.GetDSCard("starting-location");
+        scn.StartGame();
+        assertEquals(1, scn.GetLSIconsOnLocation(location));
+        assertEquals(1, scn.GetDSIconsOnLocation(location));
     }
 
     private int GetForceDrain(boolean dark, String drainer, String ewokAt) {

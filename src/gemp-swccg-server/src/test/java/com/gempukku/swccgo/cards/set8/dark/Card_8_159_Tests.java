@@ -60,8 +60,15 @@ public class Card_8_159_Tests {
             add(Icon.DARK_FORCE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
+    }
+
+    @Test
+    public void EndorBackDoorDarkHasTheseForceIcons() {
+        var scn = GetScenario();
+        var location = scn.GetDSCard("starting-location");
+        scn.StartGame();
+        assertEquals(2, scn.GetLSIconsOnLocation(location));
+        assertEquals(2, scn.GetDSIconsOnLocation(location));
     }
 
     private VirtualTableScenario GetStartedScenario() {
