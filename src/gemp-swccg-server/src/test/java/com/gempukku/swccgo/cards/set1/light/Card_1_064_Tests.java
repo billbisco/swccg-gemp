@@ -4,7 +4,6 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -14,6 +13,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -77,7 +77,6 @@ public class Card_1_064_Tests {
     /**
      * Luke Skywalker (1_19) is a Light warrior with printed power 3.
      * Four copies of Sai'torr Kal Fas (1_64) on him still add only 1 power, not 4.
-     * AttachCardsTo resets play option, so option 2 (Deploy on warrior) is set after attach.
      */
     @Test
     public void SaitorrKalFasWarriorPowerBonusDoesNotStackFromFourCopies() {
@@ -93,13 +92,16 @@ public class Card_1_064_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(site, luke);
 
-        scn.AttachCardsTo(luke, skf1, skf2, skf3, skf4);
-        skf1.setPlayCardOptionId(PlayCardOptionId.PLAY_CARD_OPTION_2);
-        skf2.setPlayCardOptionId(PlayCardOptionId.PLAY_CARD_OPTION_2);
-        skf3.setPlayCardOptionId(PlayCardOptionId.PLAY_CARD_OPTION_2);
-        skf4.setPlayCardOptionId(PlayCardOptionId.PLAY_CARD_OPTION_2);
+        scn.MoveCardsToLSHand(skf1, skf2, skf3, skf4);
 
-        scn.SkipToPhase(Phase.CONTROL);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        for (var skf : List.of(skf1, skf2, skf3, skf4)) {
+            scn.LSPlayCard(skf, "Deploy on warrior");
+            scn.LSChooseCard(luke);
+            scn.PassAllResponses();
+            assertTrue(scn.IsAttachedTo(luke, skf));
+            scn.DSPass();
+        }
 
         // Luke printed power 3, plus 1 from Sai'torr Kal Fas, not plus 4 from four copies
         assertEquals(4, scn.GetPower(luke));

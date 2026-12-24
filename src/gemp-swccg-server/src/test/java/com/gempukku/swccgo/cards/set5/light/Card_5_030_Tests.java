@@ -1,25 +1,28 @@
 package com.gempukku.swccgo.cards.set5.light;
 
-import com.gempukku.swccgo.common.Zone;
-import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_5_030_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -29,8 +32,17 @@ public class Card_5_030_Tests {
                     put("lefty1", "5_054"); //Into The Ventilation Shaft, Lefty
                     put("lefty2", "5_054");
                     put("rifle", "1_153"); //Blaster Rifle
+                    put("cloudCity", "5_77");
+                    put("bespin", "5_76");
+                    put("falcon", "1_143");
+                    put("han", "1_11");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
+                    put("destroyer", "1_302");
+                    put("vader", "1_168");
+                    put("boba", "5_91");
+                    put("alter", "1_234");
                 }},
                 10,
                 10,
@@ -105,5 +117,136 @@ public class Card_5_030_Tests {
         assertInZone(Zone.LOST_PILE, trooper1); //test2
         assertInZone(Zone.LOST_PILE, rifle); //test3
         assertTrue(scn.IsStackedOn(vane, trooper2)); //test4
+    }
+
+    /** Puts a Light Side trooper on Weather Vane and a ship of each named player at Bespin: Cloud City. */
+    private void SetUpVane(VirtualTableScenario scn, PhysicalCardImpl character, PhysicalCardImpl... ships) {
+        var cloudCity = scn.GetLSCard("cloudCity");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("bespin"));
+        scn.MoveLocationToTable(cloudCity);
+        scn.MoveCardsToSideOfTable(scn.GetLSCard("vane"));
+        scn.StackCardsOn(scn.GetLSCard("vane"), character);
+        scn.MoveCardsToLocation(cloudCity, ships);
+        scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("han"));
+    }
+
+    @Test
+    public void WeatherVaneDeploysOnTableAndIsImmuneToAlter() {
+        var scn = GetScenario();
+
+        var vane = scn.GetLSCard("vane");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(vane);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(vane);
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, vane);
+
+        scn.MoveCardsToDSHand(scn.GetDSCard("alter"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("alter")));
+    }
+
+    @Test
+    public void WeatherVaneCharacterMayBeRescuedByItsOwnersStarshipControllingCloudCity() {
+        var scn = GetScenario();
+        //test1: not in opponent's control phase
+        //test2: Dark Side has no action, because Light Side controls Cloud City
+        //test3: Light Side's starship takes the character aboard in Light Side's control phase
+
+        var vane = scn.GetLSCard("vane");
+        var trooper = scn.GetLSFiller(1);
+        var falcon = scn.GetLSCard("falcon");
+
+        SetUpVane(scn, trooper, falcon);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardActionAvailable(vane)); //test2
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(vane)); //test1
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSUseCardAction(vane, "Rescue");
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAboardAsPassenger(falcon, trooper)); //test3
+    }
+
+    @Test
+    public void WeatherVaneCharacterMayNotBeRescuedOrCapturedWhileNobodyControlsCloudCity() {
+        var scn = GetScenario();
+
+        var vane = scn.GetLSCard("vane");
+
+        SetUpVane(scn, scn.GetLSFiller(1), scn.GetLSCard("falcon"), scn.GetDSCard("destroyer"));
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(vane));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(vane));
+    }
+
+    @Test
+    public void WeatherVaneCharacterMayBeCapturedByOpponentsStarshipControllingCloudCity() {
+        var scn = GetScenario();
+        //test1: with nobody aboard who can escort, the captive escapes to Used Pile
+        //test2: a warrior aboard may seize the captive
+
+        var vane = scn.GetLSCard("vane");
+        var trooper = scn.GetLSFiller(1);
+
+        SetUpVane(scn, trooper, scn.GetDSCard("destroyer"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(vane, "Capture");
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_USED_PILE, trooper); //test1
+
+        scn = GetScenario();
+        vane = scn.GetLSCard("vane");
+        trooper = scn.GetLSFiller(1);
+        var destroyer = scn.GetDSCard("destroyer");
+        var boba = scn.GetDSCard("boba");
+        SetUpVane(scn, trooper, destroyer);
+        scn.BoardAsPassenger(destroyer, boba);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(vane, "Capture");
+        scn.PassAllResponses();
+        assertTrue(scn.DSCaptureDecisionAvailable());
+        scn.DSChooseSeizeCaptive();
+        scn.PassAllResponses();
+        assertTrue(trooper.isCaptive()); //test2
+        assertTrue(scn.IsAttachedTo(boba, trooper)); //test2
+    }
+
+    @Test
+    public void WeatherVaneDarkSideCharacterMayBeRescuedByDarkSideButNotCapturedByLightSide() {
+        var scn = GetScenario();
+        //test1: Light Side controls Cloud City but may not capture
+        //test2: Dark Side rescues with its starship
+
+        var vane = scn.GetLSCard("vane");
+        var trooper = scn.GetDSFiller(1);
+        var destroyer = scn.GetDSCard("destroyer");
+
+        SetUpVane(scn, trooper, scn.GetLSCard("falcon"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardActionAvailable(vane)); //test1
+
+        scn = GetScenario();
+        vane = scn.GetLSCard("vane");
+        trooper = scn.GetDSFiller(1);
+        destroyer = scn.GetDSCard("destroyer");
+        SetUpVane(scn, trooper, destroyer);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(vane, "Rescue");
+        scn.DSChooseCard(destroyer);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAboardAsPassenger(destroyer, trooper)); //test2
     }
 }
