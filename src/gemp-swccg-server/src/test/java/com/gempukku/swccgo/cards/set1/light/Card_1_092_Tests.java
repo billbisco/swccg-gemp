@@ -93,7 +93,6 @@ public class Card_1_092_Tests {
         assertEquals(1, scn.GetPower(jawa));
         assertEquals(chewiePower, scn.GetPower(chewie));
         scn.SkipToDamageSegment();
-        System.out.println("DBG DoublesPowerOfAllOth DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.DSPayRemainingBattleDamageFromReserveDeck();
         scn.PassAllResponses();
         assertFalse(scn.IsActiveBattle());

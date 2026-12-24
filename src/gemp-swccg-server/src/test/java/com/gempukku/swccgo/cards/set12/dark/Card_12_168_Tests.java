@@ -47,8 +47,6 @@ public class Card_12_168_Tests {
         assertEquals(ExpansionSet.CORUSCANT, card.getExpansionSet());
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
@@ -60,6 +58,17 @@ public class Card_12_168_Tests {
             add(Icon.PLANET);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
+    }
+
+    @Test
+    public void MalastareHasTwoDarkAndOneLightForceIcons() {
+        var scn = GetScenario();
+        var malastare = scn.GetDSCard("malastare");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(malastare);
+        assertEquals(2, scn.GetDSIconsOnLocation(malastare));
+        assertEquals(1, scn.GetLSIconsOnLocation(malastare));
     }
 
     /** Malastare is on table with a piloted TIE/ln (Dark controls) or the Falcon (Light controls). */

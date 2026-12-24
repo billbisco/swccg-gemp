@@ -186,7 +186,6 @@ public class Card_12_023_Tests {
         scn.MoveCardsToLSHand(amidala, luke, palpatine);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSUseCardAction(defer);
-        System.out.println("DBG MayBePlacedOnYourPol DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         assertTrue(scn.LSHasCardChoicesAvailable(amidala, palpatine));
         assertTrue(scn.LSHasCardChoiceNotAvailable(luke)); //test1
         scn.LSChooseCard(amidala);

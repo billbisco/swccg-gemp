@@ -214,7 +214,6 @@ public class Card_12_180_Tests {
         scn.LSPass();
         scn.DSUseCardAction(saber);
         scn.PassAllResponses();
-        System.out.println("DBG Dark Side Force drai DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         assertTrue(scn.GetForceDrainTotal() >= 2);
         scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();

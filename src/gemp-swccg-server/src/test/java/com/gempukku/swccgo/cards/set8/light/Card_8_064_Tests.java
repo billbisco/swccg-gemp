@@ -85,9 +85,7 @@ public class Card_8_064_Tests {
         PlayToSearchReserveDeck(scn);
         assertEquals(4, scn.LSGetSelectableCount()); //test1
         scn.LSChooseCard(k3po);
-        System.out.println("DBG TakesProtocolAndComm DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.PassAllResponses();
-        System.out.println("DBG TakesProtocolAndComm DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.LSChooseCard(cz3);
         scn.PassAllResponses();
         assertTrue(scn.AwaitingDSControlPhaseActions()); //test2
@@ -104,9 +102,7 @@ public class Card_8_064_Tests {
 
         PlayToSearchReserveDeck(scn);
         scn.LSChooseCard(k3po);
-        System.out.println("DBG TakesTwoProtocolDroi DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.PassAllResponses();
-        System.out.println("DBG TakesTwoProtocolDroi DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.LSChooseCard(r3po);
         scn.PassAllResponses();
         assertInHand(k3po, r3po);

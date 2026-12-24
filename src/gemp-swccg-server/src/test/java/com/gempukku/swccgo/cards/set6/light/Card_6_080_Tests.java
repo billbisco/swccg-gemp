@@ -125,7 +125,6 @@ public class Card_6_080_Tests {
         scn.PassAllResponses();
         assertTrue(scn.LSHasCardChoiceAvailable(rennek)); //test1
         scn.LSChooseCard(rennek);
-        System.out.println("DBG DeploysAlienFromRese DS: " + scn.DescribeDecision(scn.DS) + " | LS: " + scn.DescribeDecision(scn.LS) + " phase " + scn.GetCurrentPhase() + " ACTIONS " + (scn.DSAnyDecisionsAvailable() && scn.DSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.DSGetADParam("actionText")) : "") + (scn.LSAnyDecisionsAvailable() && scn.LSGetADParam("actionText") != null ? java.util.Arrays.toString(scn.LSGetADParam("actionText")) : ""));
         scn.PassAllResponses();
         assertAtLocation(chamber, rennek); //test2
         assertEquals(force - 2, scn.GetLSForcePileCount());
