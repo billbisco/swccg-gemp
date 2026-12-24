@@ -93,7 +93,8 @@ public class Card1108_032 extends AbstractStartingEffect {
     }
 
     private boolean isSearchClauseActive(SwccgGame game, PhysicalCard self) {
-        return !GameConditions.canSpot(game, self, THROWN_BACK_V);
+        return !LegacyRepeatedSearchBenefit.isStoppedForDrop(game, self)
+                && !GameConditions.canSpot(game, self, THROWN_BACK_V);
     }
 
     @Override

@@ -51,8 +51,13 @@ public class Card_1108_032_Tests {
     };
 
     protected VirtualTableScenario GetScenario() {
+        return GetScenario("1_1");
+    }
+
+    private VirtualTableScenario GetScenario(String extraLightCard) {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("extra", extraLightCard);
                     put("thrown", "12_49");
                     put("thrownv", "1262_23");
                     put("wedge", "2_23");
@@ -273,6 +278,21 @@ public class Card_1108_032_Tests {
     @Test
     public void DropGivesNothingWithThrownBackVirtualOnTable() {
         var scn = twoUploadsWith("thrownv");
+        assertFalse(clauseOffered(scn, scn.LS));
+    }
+
+    @Test
+    public void DropGivesNothingWithTheSet15AngerFearAggressionOnTable() {
+        var scn = GetScenario("1115_1");
+        scn.StartGame();
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("extra"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("search1"), scn.GetDSCard("search2"));
+        scn.SkipToDSTurn();
+        scn.EnsureDSForcePile(4);
+        scn.SkipToPhase(Phase.CONTROL);
+        darkUploads(scn, 1);
+        scn.LSPass();
+        darkUploads(scn, 2);
         assertFalse(clauseOffered(scn, scn.LS));
     }
 }

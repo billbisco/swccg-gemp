@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1.dark;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -150,5 +151,48 @@ public class Card_1_205_Tests {
 
         assertFalse(scn.IsCardActive(ax));
         assertEquals(lukeBasePower, scn.GetPower(luke));
+    }
+
+    @Test
+    public void RestrainingBoltMayBeTransferredForFreeToAnotherDroidAtSameSite() {
+        var scn = GetScenario();
+        var lin = scn.GetLSCard("lin");
+        var luke = scn.GetLSCard("luke");
+        var bolt = scn.GetDSCard("restraining_bolt");
+        var dsDroid = scn.GetDSCard("ds_droid");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, lin, luke, dsDroid);
+        scn.AttachCardsTo(lin, bolt);
+
+        //test1: only during your deploy phase
+        scn.SkipToPhase(Phase.CONTROL);
+        assertFalse(scn.DSCardActionAvailable(bolt, "Transfer")); //test1
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+
+        //test2: from the opponent's droid to the other droid there, for free
+        scn.DSUseCardAction(bolt, "Transfer");
+        scn.DSChooseCard(dsDroid);
+        scn.PassAllResponses();
+        assertEquals(dsDroid, bolt.getAttachedTo()); //test2
+        assertEquals(force, scn.GetDSForcePileCount()); //test2
+        assertTrue(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), dsDroid)); //test2
+        assertFalse(scn.game().getModifiersQuerying().mayNotMove(scn.gameState(), lin)); //test2
+    }
+
+    @Test
+    public void RestrainingBoltMayNotBeTransferredWithoutAnotherDroidAtSameSite() {
+        var scn = GetScenario();
+        var lin = scn.GetLSCard("lin");
+        var bolt = scn.GetDSCard("restraining_bolt");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), lin, scn.GetLSCard("luke"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("ds_droid"));
+        scn.AttachCardsTo(lin, bolt);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(bolt, "Transfer"));
     }
 }

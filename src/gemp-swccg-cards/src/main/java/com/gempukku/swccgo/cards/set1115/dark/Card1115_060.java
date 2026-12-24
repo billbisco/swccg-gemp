@@ -27,6 +27,9 @@ import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardInUsedPileFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RespondableWeaponFiringEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
+import com.gempukku.swccgo.logic.effects.PlaceCardInLostPileFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -45,6 +48,18 @@ import java.util.List;
  * Title: SD-17 Homing Missile
  */
 public class Card1115_060 extends AbstractCharacterWeapon {
+    // Looks only at the cards on the character: Filters.hasAttached goes through all active cards, which asks again whether this weapon may be used
+    private static final Filter WEARS_JET_PACK = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            for (PhysicalCard attached : gameState.getAttachedCards(physicalCard)) {
+                if (Filters.Jet_Pack.accepts(gameState, modifiersQuerying, attached) && gameState.isCardInPlayActive(attached))
+                    return true;
+            }
+            return false;
+        }
+    };
+
     public Card1115_060() {
         super(Side.DARK, 5, Title.SD_17_Homing_Missile, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setLore("Originally developed by smugglers and pirates as defense against starfighters. Adapted by the Empire to serve as onboard defense for slow moving bombers.");
@@ -60,7 +75,7 @@ public class Card1115_060 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.or(Filters.Boba_Fett, Filters.Jodo, Filters.hasAttached(Filters.Jet_Pack));
+        return Filters.or(Filters.Boba_Fett, Filters.Jodo, WEARS_JET_PACK);
     }
 
     @Override
@@ -79,10 +94,32 @@ public class Card1115_060 extends AbstractCharacterWeapon {
                     protected void cardTargeted(final int targetGroupId, PhysicalCard cardTargeted) {
                         action.addAnimationGroup(cardTargeted);
                         game.getGameState().getWeaponFiringState().setTarget(cardTargeted);
-                        action.appendCost(
-                                new PlaceCardInUsedPileFromTableEffect(action, self, false, Zone.LOST_PILE));
-                        action.appendCost(
-                                new UseForceEffect(action, playerId, 2));
+                        final PhysicalCard firedBy = self.getAttachedTo();
+                        final PlaceCardInUsedPileFromTableEffect placeInUsedPile = new PlaceCardInUsedPileFromTableEffect(action, self, false, Zone.LOST_PILE);
+                        // Jango Fett, The Assassin: "when fired may go to Lost Pile instead"
+                        if (firedBy != null && Filters.title("Jango Fett, The Assassin").accepts(game, firedBy) && !firedBy.isGameTextCanceled()) {
+                            action.appendCost(
+                                    new PlayoutDecisionEffect(action, playerId,
+                                            new YesNoDecision("Place " + GameUtils.getCardLink(self) + " in Lost Pile instead of Used Pile?") {
+                                                @Override
+                                                protected void yes() {
+                                                    action.appendCost(
+                                                            new PlaceCardInLostPileFromTableEffect(action, self));
+                                                }
+                                                @Override
+                                                protected void no() {
+                                                    action.appendCost(placeInUsedPile);
+                                                }
+                                            }));
+                        }
+                        else {
+                            action.appendCost(placeInUsedPile);
+                        }
+                        int firingCost = forFree ? 0 : (int) Math.ceil(game.getModifiersQuerying().getFireWeaponCost(game.getGameState(), self, firedBy, cardTargeted, 2));
+                        if (firingCost > 0) {
+                            action.appendCost(
+                                    new UseForceEffect(action, playerId, firingCost));
+                        }
                         action.allowResponses("Fire " + GameUtils.getCardLink(self) + " at " + GameUtils.getCardLink(cardTargeted),
                                 new RespondableWeaponFiringEffect(action) {
                                     @Override
