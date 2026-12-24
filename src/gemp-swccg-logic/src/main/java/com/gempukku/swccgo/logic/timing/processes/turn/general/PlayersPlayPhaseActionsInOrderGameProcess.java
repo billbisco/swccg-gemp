@@ -55,7 +55,7 @@ public class PlayersPlayPhaseActionsInOrderGameProcess implements GameProcess {
                         else {
                             final Action picked = getSelectedAction(result);
                             if (picked != null) {
-                                OpponentChoice.choose(game, playerId, picked, action -> {
+                                OpponentChoice.choose(game, picked, action -> {
 
                                     // Take game snapshot before top-level action performed
                                     String snapshotSourceCardInfo = action.getActionSource() != null ? (": " + GameUtils.getCardLink(action.getActionSource())) : "";

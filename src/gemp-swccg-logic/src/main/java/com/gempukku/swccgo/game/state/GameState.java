@@ -811,25 +811,6 @@ public class GameState implements Snapshotable<GameState> {
         return _tableSeats;
     }
 
-    /** The player chose which opponent to face from now on. */
-    public void chooseOpponent(String playerId, String opponent) {
-        _tableSeats.choose(playerId, opponent);
-        opponentsChanged();
-    }
-
-    /**
-     * Cards in play that name an opponent keep who that was when their game text took effect: in a game with more than
-     * two players, apply them again when their players face someone else.
-     */
-    private void opponentsChanged() {
-        if (_tableSeats == null)
-            return;
-        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
-            if (card.isAffectingGame() && card.getBlueprint().getCardCategory() != CardCategory.LOCATION)
-                reapplyAffectingForCard(_game, card);
-        }
-    }
-
     /** A player who is out leaves: all their cards that are not on table go to their Lost Pile. Locations stay on table. */
     public void playerLeavesTable(String playerId) {
         List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
@@ -846,7 +827,11 @@ public class GameState implements Snapshotable<GameState> {
         }
         _tableSeats.left(playerId);
         _playerOrder = _tableSeats.getPlayerOrder();
-        opponentsChanged();
+        // Lasting effects against the player who left go; what is left is built for the opponents who are still here
+        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
+            if (card.isAffectingGame())
+                reapplyAffectingForCard(_game, card);
+        }
         sendMessage(playerId + " leaves the table");
     }
 
@@ -913,6 +898,21 @@ public class GameState implements Snapshotable<GameState> {
         if (_tableSeats != null)
             return _tableSeats.getOpponent(this, playerId);
         return playerId.equals(_darkSidePlayer) ? _lightSidePlayer : _darkSidePlayer;
+    }
+
+    /** Who gets a card that changes sides: the opponent who makes it change, else the one its owner is facing. */
+    public String getNewOwner(String oldOwner, String performingPlayer) {
+        return _tableSeats != null && areOpponents(oldOwner, performingPlayer) ? performingPlayer : getOpponent(oldOwner);
+    }
+
+    /** The opponent this action of the player is about: the card's player, when that is an opponent. */
+    public String getOpponentWithCard(String playerId, PhysicalCard card) {
+        return _tableSeats != null && areOpponents(playerId, card.getOwner()) ? card.getOwner() : getOpponent(playerId);
+    }
+
+    /** Who responds first to something this player did: the other side of it, else the next opponent in turn order. */
+    public String getFirstToRespond(String playerId) {
+        return _tableSeats != null ? _tableSeats.getFirstToRespond(this, playerId) : getOpponent(playerId);
     }
 
     /** The player's side: the seat's in a game for two players, the player's own deck's in a bigger game. */
@@ -2813,16 +2813,20 @@ public class GameState implements Snapshotable<GameState> {
         return cardsToPlaceInLostPile;
     }
 
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+        return crossOverCharacterOnTable(character, getOpponent(character.getOwner()));
+    }
+
     /**
      * Crosses over a character on table.
      * @param character the character
+     * @param newOwner the player who has it from now on
      * @return cards to place in Lost Pile
      */
-    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character, String newOwner) {
         List<PhysicalCard> cardsToPlaceInLostPile = new ArrayList<PhysicalCard>();
 
         String oldOwner = character.getOwner();
-        String newOwner = getOpponent(oldOwner);
         character.setOwner(newOwner);
         character.setZoneOwner(newOwner);
         character.setCrossedOver(true);
@@ -4194,7 +4198,6 @@ public class GameState implements Snapshotable<GameState> {
 
         for (GameStateListener listener : getAllGameStateListeners())
             listener.setCurrentPlayerId(_currentPlayerId);
-        opponentsChanged();
     }
 
     public boolean isCardInPlayActive(PhysicalCard card) {
@@ -4405,7 +4408,6 @@ public class GameState implements Snapshotable<GameState> {
 
         for (PhysicalCard currentParticipant : allCardsParticipating)
             _game.getModifiersQuerying().participatedInBattle(currentParticipant, location);
-        opponentsChanged();
 
         for (GameStateListener listener : getAllGameStateListeners())
             listener.startBattle(location, allCardsParticipating);
@@ -4465,7 +4467,6 @@ public class GameState implements Snapshotable<GameState> {
 
             _game.getModifiersEnvironment().removeEndOfBattle();
             _game.getActionsEnvironment().removeEndOfBattleActionProxies();
-            opponentsChanged();
 
             for (GameStateListener listener : getAllGameStateListeners())
                 listener.finishBattle();
@@ -4982,7 +4983,7 @@ public class GameState implements Snapshotable<GameState> {
     // Sabacc state info
     //
     public void beginSabacc(PhysicalCard sabaccInterrupt, PhysicalCard sabaccPlayer1, PhysicalCard sabaccPlayer2) {
-        _sabaccState = new SabaccState(sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
+        _sabaccState = new SabaccState(getDarkPlayer(), getLightPlayer(), sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
 
         // Tell user interface to show sabacc area
         for (GameStateListener listener : getAllGameStateListeners())

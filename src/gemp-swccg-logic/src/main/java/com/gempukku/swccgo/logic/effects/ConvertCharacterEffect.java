@@ -32,8 +32,8 @@ public class ConvertCharacterEffect extends AbstractSuccessfulEffect {
     protected void doPlayEffect(SwccgGame game) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        String newOwner = game.getOpponent(_characterToConvert.getOwner());
-        String newZoneOwner = game.getOpponent(_characterToConvert.getZoneOwner());
+        String newOwner = gameState.getNewOwner(_characterToConvert.getOwner(), _action.getPerformingPlayer());
+        String newZoneOwner = _characterToConvert.getZoneOwner().equals(_characterToConvert.getOwner()) ? newOwner : _characterToConvert.getOwner();
         PhysicalCard location = modifiersQuerying.getLocationThatCardIsAt(gameState, _characterToConvert);
 
         List<PhysicalCard> allCardsToChangeOwner = gameState.getAttachedCards(_characterToConvert);

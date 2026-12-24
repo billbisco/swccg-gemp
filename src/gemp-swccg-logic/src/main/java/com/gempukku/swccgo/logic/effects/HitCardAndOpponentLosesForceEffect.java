@@ -66,7 +66,7 @@ public class HitCardAndOpponentLosesForceEffect extends AbstractSubActionEffect 
 
         final SubAction subAction = new SubAction(_action);
         final String playerId = _action.getPerformingPlayer();
-        final String opponent = game.getOpponent(playerId);
+        final String opponent = game.getGameState().getOpponentWithCard(playerId, _cardHit);
 
         subAction.appendEffect(
                 new PassthruEffect(subAction) {

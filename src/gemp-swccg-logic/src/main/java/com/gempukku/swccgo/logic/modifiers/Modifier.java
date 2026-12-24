@@ -39,6 +39,13 @@ public interface Modifier {
     boolean isEvenIfUnpilotedInPlay();
     String getLocationSidePlayer();
     void setLocationSidePlayer(String player);
+
+    /**
+     * With more than two players a card's effect is made once for each opponent. Copies made by the same line of the same
+     * card have the same mark; null for all other modifiers.
+     */
+    Object getSameLineMark();
+    void setSameLineMark(Object mark);
     void setFromPermanentPilot(boolean value);
     boolean isFromPermanentPilot();
     void setFromPermanentAstromech(boolean value);

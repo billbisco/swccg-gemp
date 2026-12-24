@@ -1,0 +1,141 @@
+package com.gempukku.swccgo.seats;
+
+import com.gempukku.swccgo.common.GameEndReason;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/** Unchanged cards that say "opponent" at a table with more than one. */
+public class SeatsCardTests {
+    private static final Side D = Side.DARK, L = Side.LIGHT;
+
+    private static SeatsTable table(Side[] sides, String... playersAndCards) {
+        Map<String, String> cards = new HashMap<>();
+        for (int i = 0; i < playersAndCards.length; i += 2)
+            cards.put(playersAndCards[i], playersAndCards[i + 1]);
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", cards, sides);
+        table.game.startGame();
+        return table;
+    }
+
+    @Test
+    public void ALastingEffectReachesEveryOpponentOnce() {
+        //test1: Dark Waters, "opponent's Force drains here are -1"; when a player leaves, the effect stays for the others
+        SeatsTable table = table(new Side[]{D, L, D}, "p1", "2_119");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        Map<String, Float> before = drains(table, site);
+        table.state().attachCard(table.take("p1", "2_119"), site);
+        Map<String, Float> after = drains(table, site);
+        assertEquals(before.get("p1"), after.get("p1"));
+        assertEquals(before.get("p2") - 1, after.get("p2"), 0);
+        assertEquals(before.get("p3") - 1, after.get("p3"), 0);
+        table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getTableSeats().isLeaving("p2"), 50));
+        assertEquals(before.get("p3") - 1, drains(table, site).get("p3"), 0);
+    }
+
+    private static Map<String, Float> drains(SeatsTable table, PhysicalCard site) {
+        Map<String, Float> amounts = new HashMap<>();
+        for (String player : table.plan.getPlayers()) {
+            float amount = table.game.getModifiersQuerying().getForceDrainAmount(table.state(), site, player);
+            amounts.put(player, amount);
+        }
+        return amounts;
+    }
+
+    @Test
+    public void ACardIsOfferedAgainstThoseItCanBePlayedAgainst() throws Exception {
+        //test2: Radar Scanner needs an opponent with a hand. The player facing it has none, but another one has
+        SeatsTable table = table(new Side[]{L, D, D}, "p1", "1_104");
+        table.playTo("p1", Phase.CONTROL);
+        table.inHand("p1", "1_104");
+        PhysicalCard vehicle = vehicleOrStarship(table);
+        table.giveForce("p1", 3);
+        emptyHand(table, "p2");
+        table.playTo("p1", Phase.DEPLOY);
+        assertTrue(vehicle.getZone().toString(), vehicle.getZone().isInPlay());
+        table.picks("p1", "Peek at opponent's hand");
+        assertTrue(table.playUntil(() -> showsHand(table, "p1", "p3"), 60));
+    }
+
+    @Test
+    public void ThePlayerPicksWhenACardCanBePlayedAgainstSeveralOpponents() throws Exception {
+        //test3: the same card with two opponents to choose from is one action
+        SeatsTable table = table(new Side[]{L, D, D}, "p1", "1_104");
+        table.playTo("p1", Phase.CONTROL);
+        table.inHand("p1", "1_104");
+        vehicleOrStarship(table);
+        table.giveForce("p1", 3);
+        table.playTo("p1", Phase.DEPLOY);
+        assertEquals(1, Collections.frequency(table.actions("p1"), "Peek at opponent's hand"));
+        table.picks("p1", "Peek at opponent's hand");
+        assertEquals(Arrays.asList("p2", "p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        table.answers("p1", "1");
+        assertTrue(table.playUntil(() -> showsHand(table, "p1", "p3"), 60));
+        assertEquals("p3", table.game.getOpponent("p1"));
+    }
+
+    @Test
+    public void TheOwnerPicksWhoPaysWhenNobodyCausedATrigger() throws Exception {
+        //test4: Your Destiny, "at the start of your turn opponent loses 3 Force" is one trigger, against the opponent picked
+        SeatsTable table = table(new Side[]{D, L, L}, "p1", "9_134");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard battleground = table.site();
+        table.state().attachCard(table.take("p1", "9_134"), battleground);
+        PhysicalCard vader = table.take("p1", "1_168");
+        table.state().playCardToLocation(vader, battleground, "p1");
+        assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getTableSeats().getRound() == 2, 2000));
+        int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
+        assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().startsWith("Choose an opponent: "));
+        table.answers("p1", "1");
+        assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.ACTIVATE, 100));
+        assertEquals(second, table.state().getPlayerLifeForce("p2"));
+        assertEquals(third - 3, table.state().getPlayerLifeForce("p3"));
+    }
+
+    /** Whether a player is shown exactly the cards in another player's hand. */
+    private static boolean showsHand(SeatsTable table, String player, String owner) {
+        AwaitingDecision decision = table.feedback.getAwaitingDecision(player);
+        String[] shown = decision == null ? null : decision.getDecisionParameters().get("blueprintId");
+        List<String> hand = new ArrayList<>();
+        for (PhysicalCard card : table.state().getHand(owner))
+            hand.add(card.getBlueprintId(true));
+        return shown != null && decision.getDecisionType() == AwaitingDecisionType.ARBITRARY_CARDS && Arrays.asList(shown).equals(hand);
+    }
+
+    private static PhysicalCard vehicleOrStarship(SeatsTable table) {
+        for (PhysicalCard card : new ArrayList<>(table.state().getReserveDeck("p1"))) {
+            if (card.getBlueprint().getCardCategory() == com.gempukku.swccgo.common.CardCategory.STARSHIP) {
+                table.state().removeCardsFromZone(Collections.singleton(card));
+                table.state().playCardToLocation(card, table.site(), "p1");
+                return card;
+            }
+        }
+        throw new IllegalStateException("No starship");
+    }
+
+    private static void emptyHand(SeatsTable table, String player) {
+        List<PhysicalCard> hand = new ArrayList<>(table.state().getHand(player));
+        table.state().removeCardsFromZone(hand);
+        for (PhysicalCard card : hand)
+            table.state().addCardToZone(card, Zone.RESERVE_DECK, player);
+    }
+}

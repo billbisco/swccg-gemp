@@ -18,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -29,21 +30,26 @@ import java.util.function.Supplier;
  * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent;</li>
  * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it;</li>
  * <li>while an action is being played: the opponent chosen for it, and for everyone else the player playing it;</li>
- * <li>otherwise the player whose turn it is; and for that player the opponent they last chose, else the next one.</li>
+ * <li>otherwise the player whose turn it is, when that is an opponent; else, on the player's own or a partner's turn and
+ * for a player who is out, the living opponent they last faced, else the next living opponent in turn order.</li>
  * </ol>
+ * The answer is never null and never a partner. In 1 to 3 it goes both ways: the opponent of a player's opponent is that
+ * player.
  */
 public final class TableSeats implements Snapshotable<TableSeats> {
     private SeatPlan _plan;
     private final Set<String> _out = new LinkedHashSet<>();
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
-    private final Map<String, String> _lastChosen = new HashMap<>();
+    private final Map<String, String> _lastFaced = new HashMap<>();
     private final Set<Integer> _drainedThisRound = new HashSet<>();
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
     private final transient Deque<Pair> _facing = new ArrayDeque<>();
     private transient String _locationTextReader;
+    private transient String _watched;
+    private transient boolean _watchedAsked;
 
     /** Two players on opposite sides of something. */
     private record Pair(String dark, String light) {
@@ -66,7 +72,7 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         snapshot._out.addAll(_out);
         snapshot._leaving.addAll(_leaving);
         snapshot._lostBecause.putAll(_lostBecause);
-        snapshot._lastChosen.putAll(_lastChosen);
+        snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
         snapshot._round = _round;
     }
@@ -171,9 +177,10 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         return _plan.getSeat(playerId).getDeckSide();
     }
 
-    /** The player chose whom to face; it holds for them until they choose again. */
-    public void choose(String playerId, String opponent) {
-        _lastChosen.put(playerId, opponent);
+    /** These two faced each other. It holds for both until they face someone else. */
+    public void faced(String playerId, String opponent) {
+        _lastFaced.put(playerId, opponent);
+        _lastFaced.put(opponent, playerId);
     }
 
     /**
@@ -189,6 +196,33 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         }
     }
 
+    /** Runs the computation and tells if a card asked for the opponent of this player meanwhile. */
+    public boolean asksForOpponent(String playerId, Runnable computation) {
+        String watchedBefore = _watched;
+        boolean askedBefore = _watchedAsked;
+        _watched = playerId;
+        _watchedAsked = false;
+        try {
+            computation.run();
+            return _watchedAsked;
+        } finally {
+            _watchedAsked = askedBefore || (_watchedAsked && playerId.equals(watchedBefore));
+            _watched = watchedBefore;
+        }
+    }
+
+    /** A card asks for the opponent of this player (the engine's own questions do not count). */
+    public void cardAsksForOpponent(String playerId) {
+        if (playerId != null && playerId.equals(_watched))
+            _watchedAsked = true;
+    }
+
+    /** Whether this player is one of the two in the battle, duel, attack, ... that goes on now. */
+    public boolean isFighting(GameState gameState, String playerId) {
+        Pair fight = fight(gameState);
+        return fight != null && fight.other(playerId) != null;
+    }
+
     /** Tells apart the answers computed for different opponents ({@link #facing}); 0 outside of that. */
     public int getFacingId() {
         if (_facing.isEmpty())
@@ -201,13 +235,13 @@ public final class TableSeats implements Snapshotable<TableSeats> {
      * A location's game text is for every player on that side of it. Gathers what the text gives each player in turn;
      * {@link #readsLocationText} tells the location whose turn that is.
      */
-    public <T> List<T> forEveryReader(GameState gameState, Supplier<List<T>> locationText) {
+    public <T> List<T> forEveryReader(Function<String, List<T>> locationText) {
         List<T> all = new ArrayList<>();
         for (String player : getPlayersIn()) {
             String readerBefore = _locationTextReader;
             _locationTextReader = player;
             try {
-                all.addAll(facing(player, getOpponent(gameState, player), locationText));
+                all.addAll(locationText.apply(player));
             } finally {
                 _locationTextReader = readerBefore;
             }
@@ -232,7 +266,7 @@ public final class TableSeats implements Snapshotable<TableSeats> {
 
         List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
         for (int i = actions.size() - 1; i >= 0; i--) {
-            String performer = actions.get(i).getPerformingPlayer();
+            String performer = getPerformer(actions.get(i));
             String chosen = actions.get(i).getChosenOpponent();
             if (performer == null)
                 continue;
@@ -253,8 +287,8 @@ public final class TableSeats implements Snapshotable<TableSeats> {
             String acting = gameState.getCurrentPlayerId();
             List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
             for (int i = actions.size() - 1; i >= 0; i--) {
-                if (actions.get(i).getPerformingPlayer() != null) {
-                    acting = actions.get(i).getPerformingPlayer();
+                if (getPerformer(actions.get(i)) != null) {
+                    acting = getPerformer(actions.get(i));
                     break;
                 }
             }
@@ -270,11 +304,18 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         return getSide(playerId) == Side.DARK ? new Pair(playerId, opponent) : new Pair(opponent, playerId);
     }
 
+    /** A required trigger has no performing player, but its card's player can have chosen an opponent for it. */
+    private static String getPerformer(Action action) {
+        return action.getPerformingPlayer() != null ? action.getPerformingPlayer() : action.getOpponentChooser();
+    }
+
     private Pair fight(GameState gameState) {
         if (gameState.getLightsaberCombatState() != null)
             return fight(gameState.getLightsaberCombatState().getDarkPlayer(), gameState.getLightsaberCombatState().getLightPlayer());
         if (gameState.getDuelState() != null)
             return fight(gameState.getDuelState().getDarkPlayer(), gameState.getDuelState().getLightPlayer());
+        if (gameState.getSabaccState() != null)
+            return fight(gameState.getSabaccState().getDarkPlayer(), gameState.getSabaccState().getLightPlayer());
         if (gameState.getForceDrainState() != null)
             return pair(gameState.getForceDrainState().getPlayerId(), gameState.getForceDrainState().getOpponent());
         if (gameState.getBattleState() != null)
@@ -294,14 +335,25 @@ public final class TableSeats implements Snapshotable<TableSeats> {
 
     private String standing(GameState gameState, String playerId) {
         String current = gameState.getCurrentPlayerId();
-        if (current != null && !current.equals(playerId)) {
-            if (areOpponents(playerId, current))
-                return current;
-            return standing(gameState, current);
+        if (current != null && areOpponents(playerId, current) && isIn(current))
+            return current;
+        String lastFaced = _lastFaced.get(playerId);
+        if (lastFaced != null && isIn(lastFaced))
+            return lastFaced;
+        List<String> opponents = getOpponents(playerId);
+        return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
+    }
+
+    /** See GameState.getFirstToRespond. */
+    public String getFirstToRespond(GameState gameState, String playerId) {
+        Pair fight = fight(gameState);
+        if (fight != null && fight.other(playerId) != null)
+            return fight.other(playerId);
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            if (playerId.equals(actions.get(i).getPerformingPlayer()) && actions.get(i).getChosenOpponent() != null)
+                return actions.get(i).getChosenOpponent();
         }
-        String chosen = _lastChosen.get(playerId);
-        if (chosen != null && isIn(chosen))
-            return chosen;
         List<String> opponents = getOpponents(playerId);
         return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
     }

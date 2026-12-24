@@ -263,8 +263,10 @@ public class DefaultSwccgGame implements SwccgGame {
 
     @Override
     public String getOpponent(String playerId) {
-        if (_gameState != null && _gameState.getTableSeats() != null)
+        if (_gameState != null && _gameState.getTableSeats() != null) {
+            _gameState.getTableSeats().cardAsksForOpponent(playerId);
             return _gameState.getOpponent(playerId);
+        }
         if (playerId.equals(_darkPlayerId))
             return _lightPlayerId;
         else
