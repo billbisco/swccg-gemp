@@ -37,7 +37,7 @@ public class Card201_011 extends AbstractUsedInterrupt {
     public Card201_011() {
         super(Side.LIGHT, 5, Title.Ascension_Guns, Uniqueness.UNIQUE, ExpansionSet.SET_1, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Modified S-5 security blasters can be used for a wide array of purposes");
+        setLore("Modified S-5 security blasters can be used for a wide array of purposes.");
         setGameText("During your deploy phase, use X Force (minimum 1) to relocate X of your characters at an interior Theed Palace site to Theed Palace Throne Room. [Immune to Sense] OR If opponent occupies your location, peek at top two cards of your Reserve Deck and take one into hand.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.VIRTUAL_SET_1);
     }

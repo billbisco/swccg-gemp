@@ -74,7 +74,7 @@ public class Card1115_017 extends AbstractLocationDevice {
 
     private static Filter vaporatorTakeFilter() {
         return Filters.or(LegacyPersonaFilters.BIGGS, Filters.title("Camie"), Filters.Ardon_Crell, Filters.Fixer,
-                Filters.title("Moisture Farmer"), Filters.Owen, Filters.Beru,
+                Filters.title("Moisture Farmer"), Filters.Owen, Filters.Beru, Filters.title("Cliegg Lars"),
                 Filters.and(Filters.Tatooine_site, Icon.SPECIAL_EDITION));
     }
 }

@@ -57,7 +57,7 @@ public class Card221_070 extends AbstractCharacterWeapon {
 
     @Override
     protected Filter getGameTextValidToUseWeaponFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.or(Filters.QuiGon, Filters.ObiWan);
+        return Filters.or(Filters.QuiGon, Filters.and(Icon.EPISODE_I, Filters.ObiWan));
     }
 
     @Override

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -56,7 +57,7 @@ public class Card227_025 extends AbstractNormalEffect {
 
         // While your Jedi Anakin is in battle alone.
         Condition jediAnakinInBattleAlone = new DuringBattleWithParticipantCondition(
-            Filters.and(Filters.Anakin, Filters.Jedi, Filters.alone));
+            Filters.and(Filters.your(self), Filters.Anakin, Filters.Jedi, Filters.alone));
 
         // Your total battle destiny is +1 for each of opponent's characters in the battle.
         modifiers.add(new TotalBattleDestinyModifier(self, jediAnakinInBattleAlone,
@@ -69,15 +70,19 @@ public class Card227_025 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
 
-        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone))
-            && GameConditions.canSpot(game, self, Filters.and(Filters.Anakin, Filters.armedWith(Filters.weapon)))
+        Filter jediAnakinInBattleAlone = Filters.and(Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone);
+        Filter anakinsWeapon = Filters.and(Filters.weapon, Filters.attachedTo(jediAnakinInBattleAlone));
+
+        // Check condition(s)
+        if (GameConditions.isDuringBattleWithParticipant(game, jediAnakinInBattleAlone)
+            && GameConditions.canSpot(game, self, anakinsWeapon)
             && GameConditions.canBePlacedOutOfPlay(game, self)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Fire a weapon twice");
             action.setActionMsg("Place out of place to fire a weapon twice");
             action.appendTargeting(
-                new ChooseCardOnTableEffect(action, playerId, "Choose weapon", Filters.and(Filters.your(self), Filters.weapon, Filters.presentInBattle)) {
+                new ChooseCardOnTableEffect(action, playerId, "Choose weapon", anakinsWeapon) {
                     @Override
                     protected void cardSelected(final PhysicalCard weapon) {
                         action.appendCost(

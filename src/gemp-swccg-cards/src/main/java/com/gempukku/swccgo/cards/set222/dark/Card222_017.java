@@ -48,7 +48,7 @@ public class Card222_017 extends AbstractLostInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.WALKER_GARRISON_V__UPLOAD_CARD;
 
         // Check condition(s)
-        if (GameConditions.canSpot(game, self, Filters.and(Filters.icon(Icon.HOTH), Filters.Objective))
+        if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.Objective))
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
@@ -70,10 +70,10 @@ public class Card222_017 extends AbstractLostInterrupt {
 
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         // Check condition(s)
-        if (GameConditions.canSpot(game, self, Filters.and(Filters.icon(Icon.HOTH), Filters.Objective))) {
+        if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.Objective))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
-            action.setText("Retrieve AT-AT Canon");
+            action.setText("Retrieve AT-AT Cannon");
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {
@@ -94,8 +94,8 @@ public class Card222_017 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
         // Check condition(s)
         if (TriggerConditions.forceDrainInitiatedAt(game, effectResult, Filters.and(Filters.site, Filters.relatedLocationTo(self,
-                Filters.and(Filters.occupies(playerId), Filters.sameSiteAs(self, Filters.and(Filters.your(self), Filters.AT_AT, Filters.piloted))))))
-                && GameConditions.canSpot(game, self, Filters.and(Filters.icon(Icon.HOTH), Filters.Objective))
+                Filters.and(Filters.battleground_site, Filters.occupies(playerId), Filters.sameSiteAs(self, Filters.and(Filters.your(self), Filters.AT_AT, Filters.piloted))))))
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.icon(Icon.HOTH), Filters.Objective))
                 && GameConditions.canCancelForceDrain(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

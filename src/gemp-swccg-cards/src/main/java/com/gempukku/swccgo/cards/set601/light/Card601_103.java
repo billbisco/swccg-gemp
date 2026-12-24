@@ -40,14 +40,19 @@ public class Card601_103 extends AbstractCharacterDevice {
         setAsLegacy(true);
     }
 
+    private Filter hanOrALars(PhysicalCard self) {
+        return Filters.and(Filters.your(self), Filters.character,
+                Filters.or(Filters.Han, Filters.Owen, Filters.Beru, Filters.titleContains("Lars")));
+    }
+
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Owen, Filters.Beru));
+        return hanOrALars(self);
     }
 
     @Override
     protected Filter getGameTextValidToUseDeviceFilter(final SwccgGame game, final PhysicalCard self) {
-        return Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Owen, Filters.Beru));
+        return hanOrALars(self);
     }
 
     @Override

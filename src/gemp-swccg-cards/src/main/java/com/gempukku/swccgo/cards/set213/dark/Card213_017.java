@@ -106,7 +106,7 @@ public class Card213_017 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
         // Check condition(s)
         if (GameConditions.isDuringBattle(game)
-                && TriggerConditions.weaponJustFired(game, effectResult, Filters.and(Filters.blaster, Filters.icon(Icon.VIRTUAL_SET_13)))
+                && TriggerConditions.weaponJustFiredBy(game, effectResult, Filters.and(Filters.blaster, Filters.icon(Icon.VIRTUAL_SET_13)), Filters.your(self))
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

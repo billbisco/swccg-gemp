@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set216.dark;
 
 import com.gempukku.swccgo.cards.AbstractSith;
+import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OnCondition;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -74,7 +75,8 @@ public class Card216_006 extends AbstractSith {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.lightsaber, Filters.Vader)) {
+        if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.lightsaber, Filters.Vader)
+                && GameConditions.isDuringBattle(game)) {
             PhysicalCard character = ((HitResult) effectResult).getCardHit();
             if (Filters.character.accepts(game, character)) {
                 boolean isAmidala = Filters.Amidala.accepts(game, character);

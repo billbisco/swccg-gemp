@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set225.dark;
 
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -63,7 +64,7 @@ public class Card225_023 extends AbstractUsedInterrupt {
                             @Override
                             protected void cardSelected(final PhysicalCard weapon) {
                                 action.addAnimationGroup(weapon);
-                                action.allowResponses("Fire" + GameUtils.getCardLink(weapon),
+                                action.allowResponses("Fire " + GameUtils.getCardLink(weapon),
                                     new RespondablePlayCardEffect(action) {
                                         @Override
                                         protected void performActionResults(Action targetingAction) {
@@ -110,16 +111,21 @@ public class Card225_023 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (GameConditions.isDuringBattle(game)
+        GameTextActionId gameTextActionId = GameTextActionId.MORE_MORE__FIRE_WEAPON_AGAIN;
+        if (GameConditions.isOncePerGame(game, self, gameTextActionId)
+                && GameConditions.isDuringBattle(game)
+                && playerId.equals(effectResult.getPerformingPlayerId())
                 && TriggerConditions.weaponJustFired(game, effectResult, 
                     Filters.and(Filters.weapon, Filters.icon(Icon.EPISODE_VII), Filters.not(Filters.lightsaber)))) {
 
-            GameTextActionId gameTextActionId = GameTextActionId.MORE_MORE__FIRE_WEAPON_AGAIN;
             FiredWeaponResult weaponFiredResult = (FiredWeaponResult) effectResult;
             final PhysicalCard weaponCard = (weaponFiredResult.getPermanentWeaponFired() != null) ? weaponFiredResult.getPermanentWeaponFired().getPhysicalCard(game) : weaponFiredResult.getWeaponCardFired();
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
             action.setText("Allow " + GameUtils.getCardLink(weaponCard) + " to fire again");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerGameEffect(action));
             // Allow response(s)
             action.allowResponses(
                     new RespondablePlayCardEffect(action) {

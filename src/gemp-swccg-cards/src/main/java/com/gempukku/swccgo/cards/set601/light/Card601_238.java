@@ -49,7 +49,7 @@ public class Card601_238 extends AbstractUsedOrLostInterrupt {
     public Card601_238() {
         super(Side.LIGHT, 4, Title.Alter, Uniqueness.UNRESTRICTED, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
-        setLore("The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.");
+        setLore("The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.'");
         setGameText("USED: Cancel Sense. LOST: Target an Effect, Political Effect, or Utinni Effect, and one of your characters on table. Draw destiny. If destiny < character's ability, target Effect is canceled (you lose no Force to There Is No Try). (Immune to opponent's Objective.)");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.LEGACY_BLOCK_7);
         setImmuneToOpponentsObjective(true);

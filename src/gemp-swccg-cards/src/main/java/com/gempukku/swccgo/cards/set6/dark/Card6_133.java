@@ -32,7 +32,7 @@ public class Card6_133 extends AbstractAlien {
     public Card6_133() {
         super(Side.DARK, 2, 4, 2, 1, 2, "Weequay Skiff Master", Uniqueness.RESTRICTED_3, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Many of the Weequay at Jabba's palace work for Barada. Enjoy racing their skiffs. Dislike the Nikto guards at Jabba's palace.");
-        setGameText("Deploys only on Tatooine. Power +2 When defending a battle or when with another Weequay in battle. Adds 3 to power of any Skiff he drives.");
+        setGameText("Deploys only on Tatooine. Power +2 when defending a battle or when with another Weequay in battle. Adds 3 to power of any skiff he drives.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.WEEQUAY);
     }

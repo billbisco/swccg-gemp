@@ -40,7 +40,7 @@ import java.util.List;
 public class Card222_016 extends AbstractNormalEffect {
     public Card222_016() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Vader's Machination", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
-        setLore("Join me, and together we can rule the galaxy as father and son.");
+        setLore("'Join me, and together we can rule the galaxy as father and son.'");
         setGameText("If Vader's Malediction on table, deploy on table. " +
                 "Once per turn, may [download] a Mustafar location or a lightsaber. " +
                 "At start of opponent's control phase, " +
