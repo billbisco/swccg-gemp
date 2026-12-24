@@ -68,6 +68,8 @@ public class TableSeatsRequestTests {
         verify(f.hall).addBotToSeat(eq("t1"), any(), eq(4), eq("RANDO"), eq("mine"), eq(false), isNull());
         post("/t1/seat/4/removeBot", "");
         verify(f.hall).removeBotFromSeat(eq("t1"), any(), eq(4));
+        post("/t1/seat/2/removePerson", "");
+        verify(f.hall).removePersonFromSeat(eq("t1"), any(), eq(2));
         post("/t1/start", "");
         verify(f.hall).startTable(eq("t1"), any());
         post("/t1/leave", "");

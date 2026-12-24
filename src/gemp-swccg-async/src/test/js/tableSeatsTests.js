@@ -59,4 +59,11 @@ assert.deepStrictEqual(T.seatsForBot(table("ffa4", [person("Bill"), {}, bot("~B"
 var groups = T.groups(table("2v2", [person("A"), {}, person("C"), person("D", "LIGHT")]));
 assert.deepStrictEqual(groups, [{label: "Team 1", players: [0, 1]}, {label: "Team 2", players: [2]}]);
 assert.deepStrictEqual(T.groups(table("ffa3", [person("A"), {}, person("C")])), [{label: "", players: [0, 1]}]);
+//test8: the host may take out a person, not themselves; someone who was taken out is told so and can't join again
+t = table("ffa3", [person("Bill"), person("Leia"), {}], {yourSeat: 1, youAreHost: true});
+assert.deepStrictEqual(ids(t, 2, true), ["removePerson"]);
+assert.deepStrictEqual(ids(t, 1, true), ["join"]);
+t = table("ffa3", [person("Bill"), {}, {}], {removedBy: "Bill"});
+assert.deepStrictEqual(ids(t, 2, true), []);
+assert.strictEqual(T.status(t, name), "Bill removed you from this table. You can join another table or open your own.");
 console.log("table seats passed");

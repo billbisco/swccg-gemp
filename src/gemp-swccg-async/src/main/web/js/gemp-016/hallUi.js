@@ -4595,7 +4595,7 @@ var GempSwccgHallUI = Class.extend({
 
     appendSeatsButtons: function(field, tableId, table, row) {
         var that = this;
-        var mayJoin = table.taken < table.total && (row.getAttribute("isInviteOnly") !== "true" || row.getAttribute("invitedYou") === "true");
+        var mayJoin = !table.removedBy && table.taken < table.total && (row.getAttribute("isInviteOnly") !== "true" || row.getAttribute("invitedYou") === "true");
         $("<button type='button' class='seats-button'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
             .button().click(function () { that.seatsPanel.open(tableId); }).appendTo(field);
         if (table.yourSeat)
@@ -5438,7 +5438,8 @@ var GempSwccgHallUI = Class.extend({
                         }
                     } else if (status == "FINISHED") {
                         if (winner != null) {
-                            lastField.text(playerNameText(winner));
+                            // a team that won is several names
+                            lastField.text(tableSeats != null ? this.playerListText(winner) : playerNameText(winner));
                             var winnerI = $.inArray(winner, $.map(players, function (p) { return tablePlayerName(p); }));
                             if (winner && typeof PlayerMenu !== "undefined")
                                 PlayerMenu.bind(lastField.wrapInner("<span></span>").children()[0],

@@ -1,9 +1,10 @@
 package com.gempukku.swccgo.hall;
 
 import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.BotIds;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgGameParticipant;
@@ -54,6 +55,8 @@ public final class TableSeats {
     private final SwccgCardBlueprintLibrary _library;
     private final Seat[] _seats;
     private String _host;
+    /** People the host took out, with that host's name. They can't sit down here again. */
+    private final Map<String, String> _removed = new LinkedHashMap<>();
 
     /**
      * @param anySide      in 2 against 2, whether a seat takes a deck of either side ("Deck: same side allowed")
@@ -168,17 +171,19 @@ public final class TableSeats {
     }
 
     /**
-     * Puts a bot in an open seat, or replaces the bot in it.
-     * @param baseId the skill's bot name; a second one here gets a number ("~OzzelBot 2")
+     * Puts a bot in an open seat, or replaces the bot in it. A second bot of the same skill gets a number (see
+     * {@link BotIds#nextId}).
      */
-    public String seatBot(int index, String baseId, String skill, SwccgDeck deck) throws HallException {
+    public String seatBot(int index, String skill, SwccgDeck deck) throws HallException {
         checkIndex(index);
         if (_seats[index].isPerson())
             throw new HallException("Seat " + (index + 1) + " is taken. Choose an open seat.");
-        String id = baseId;
-        for (int number = 2; indexOf(id) >= 0 && indexOf(id) != index; number++)
-            id = Player.numberedBot(baseId, number);
-        put(index, index, new Seat(id, deck, deck.getSide(_library), skill));
+        List<String> others = new ArrayList<>();
+        for (int i = 0; i < _seats.length; i++)
+            if (i != index && !_seats[i].isOpen())
+                others.add(_seats[i].getPlayerId());
+        String id = BotIds.nextId(skill, others);
+        put(index, index, new Seat(id, deck, deck.getSide(_library), BotIds.normalizeSkill(skill)));
         return id;
     }
 
@@ -187,6 +192,27 @@ public final class TableSeats {
         if (!_seats[index].isBot())
             throw new HallException("There is no bot in seat " + (index + 1) + ".");
         _seats[index] = OPEN;
+    }
+
+    /**
+     * The host takes another person out of their seat, for good.
+     * @return who it was
+     */
+    public String removePersonForHost(int index) throws HallException {
+        checkIndex(index);
+        if (!_seats[index].isPerson())
+            throw new HallException("Nobody sits in seat " + (index + 1) + ".");
+        String person = _seats[index].getPlayerId();
+        if (isHost(person))
+            throw new HallException("You can't remove yourself. Leave the table instead.");
+        removePerson(person);
+        _removed.put(person, _host);
+        return person;
+    }
+
+    /** The host who took this person out, or null. */
+    public String getRemovedBy(String playerId) {
+        return _removed.get(playerId);
     }
 
     /** Frees a person's seat. A leaving host hands the table to the next person in seat order. */
@@ -255,17 +281,25 @@ public final class TableSeats {
                         + teammate.getPlayerId() + ". Choose another deck.");
     }
 
-    /** The titles teammates may not share: unique cards (each title of a combo card) and Objectives; lower case to as printed. */
+    /**
+     * What teammates may not both bring: a unique card, by title (each title of a combo card) and by persona (two
+     * different Darth Vader cards are both Darth Vader), and an Objective. Locations and Defensive Shields don't count.
+     * @return what is compared, to how it is named to the player
+     */
     private Map<String, String> limitedTitles(SwccgDeck deck) {
         Map<String, String> titles = new LinkedHashMap<>();
         List<String> cards = new ArrayList<>(deck.getCards());
         cards.addAll(deck.getCardsOutsideDeck());
         for (String blueprintId : cards) {
             SwccgCardBlueprint card = _library.getSwccgoCardBlueprint(blueprintId);
-            if (card == null || (card.getUniqueness() != Uniqueness.UNIQUE && card.getCardCategory() != CardCategory.OBJECTIVE))
+            if (card == null || card.getCardCategory() == CardCategory.LOCATION || card.getCardCategory() == CardCategory.DEFENSIVE_SHIELD)
+                continue;
+            if (card.getUniqueness() != Uniqueness.UNIQUE && card.getCardCategory() != CardCategory.OBJECTIVE)
                 continue;
             for (String title : card.getTitles())
                 titles.put(title.toLowerCase(Locale.ROOT), title);
+            for (Persona persona : card.getPersonas())
+                titles.put("persona " + persona.name(), persona.getHumanReadable());
         }
         return titles;
     }

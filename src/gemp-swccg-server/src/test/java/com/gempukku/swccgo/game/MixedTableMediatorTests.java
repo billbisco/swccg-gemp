@@ -2,11 +2,15 @@ package com.gempukku.swccgo.game;
 
 import com.gempukku.swccgo.ai.AiRegistry;
 import com.gempukku.swccgo.ai.models.BeginnerAi;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.PlayNowSide;
 import org.junit.After;
 import org.junit.Test;
+
+import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -19,8 +23,11 @@ public class MixedTableMediatorTests {
             if (Player.isBot(players[i]))
                 AiRegistry.register("mixed", players[i], new BeginnerAi());
         }
-        return new SwccgGameMediator("mixed", VirtualTableScenario._formatLibrary.getFormat("open"), null, participants,
-                VirtualTableScenario._cardLibrary, 60, true, true, true, true, 60, false, false);
+        var open = VirtualTableScenario._formatLibrary.getFormat("open");
+        if (players.length == 2)
+            return new SwccgGameMediator("mixed", open, null, participants, VirtualTableScenario._cardLibrary, 60, true, true, true, true, 60, false, false);
+        return new SwccgGameMediator("mixed", open, SeatPlan.of(SeatPlan.Mode.FREE_FOR_ALL_3, List.of(players), List.of(Side.DARK, Side.LIGHT, Side.DARK)),
+                participants, VirtualTableScenario._cardLibrary, 60, true, 60, false);
     }
 
     @After

@@ -43,9 +43,14 @@ public class PlayNowTestServer {
 
     /** @param engine a stand-in for {@link HallServer#createMultiSeatMediator}, or null to leave it as it is */
     public PlayNowTestServer(MultiSeatEngine engine) {
+        this(engine, null);
+    }
+
+    /** @param created runs on each new game for more than two players before it starts (to set its random seed), or null */
+    public PlayNowTestServer(MultiSeatEngine engine, java.util.function.Consumer<SwccgGameMediator> created) {
         swccgoServer = new SwccgoServer(mock(DeckDAO.class), VirtualTableScenario._cardLibrary, chatServer,
                 gameRecorder, mock(InGameStatisticsDAO.class));
-        hallServer = engine == null ? new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+        hallServer = engine == null && created == null ? new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
                 mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
@@ -59,8 +64,12 @@ public class PlayNowTestServer {
                 mock(LeagueScheduleService.class)) {
             @Override
             SwccgGameMediator createMultiSeatMediator(SeatPlan plan, SwccgGameParticipant[] participants, SwccgFormat format,
-                    String tournamentName, boolean isPrivate, HallGameTimer timer) {
-                return engine.create(plan, participants, format, timer);
+                    String tournamentName, boolean isPrivate, HallGameTimer timer) throws HallException {
+                if (engine != null)
+                    return engine.create(plan, participants, format, timer);
+                SwccgGameMediator mediator = super.createMultiSeatMediator(plan, participants, format, tournamentName, isPrivate, timer);
+                created.accept(mediator);
+                return mediator;
             }
         };
     }
