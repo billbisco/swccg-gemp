@@ -29,7 +29,7 @@ public class Card2_037 extends AbstractNormalEffect {
     public Card2_037() {
         super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Scanner_Techs, Uniqueness.UNRESTRICTED, ExpansionSet.A_NEW_HOPE, Rarity.U1);
         setLore("Specialized scanner technicians examine scanner output to identify the presence of life forms. Experienced operators can even identify species and gender.");
-        setGameText("Deploy on your side of table. Radar Scanner is immune to Sense. If Radar Scanner is played against an opponent who has more than 13 cards in hand, opponent loses all Jawas, Tusken Raiders and stormtroopers found there.");
+        setGameText("Deploy on your side of table. Radar Scanner is now immune to Sense. If Radar Scanner is played against an opponent who has more than 13 cards in hand, opponent loses all Jawas, Tusken Raiders and Stormtroopers found there.");
         addIcons(Icon.A_NEW_HOPE);
     }
 
@@ -40,7 +40,7 @@ public class Card2_037 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmuneToTitleModifier(self, Filters.Radar_Scanner, Title.Sense));
         modifiers.add(new ModifyGameTextModifier(self, Filters.and(Filters.your(self), Filters.Radar_Scanner),
-                new CardsInHandEqualToOrMoreThanCondition(opponent, 13), ModifyGameTextType.RADAR_SCANNER__JAWAS_TUSKEN_RAIDERS_AND_STORMTROOPERS_LOST));
+                new CardsInHandEqualToOrMoreThanCondition(opponent, 14), ModifyGameTextType.RADAR_SCANNER__JAWAS_TUSKEN_RAIDERS_AND_STORMTROOPERS_LOST));
         return modifiers;
     }
 }

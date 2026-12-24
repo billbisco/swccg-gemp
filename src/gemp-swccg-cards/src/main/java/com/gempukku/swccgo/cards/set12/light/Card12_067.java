@@ -39,7 +39,7 @@ public class Card12_067 extends AbstractUsedOrLostInterrupt {
     public Card12_067() {
         super(Side.LIGHT, 2, "Reveal Ourselves To The Jedi", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.C);
         setLore("Darth Maul was eager to make his presence known.");
-        setGameText("Use 5 Force to reveal opponent's hand. If opponent has no duplicate cards there, place this Interrupt in Used Pile. Otherwise USED: place a revealed card in opponent's Used Pile. LOST: all cards opponent has two or more of are lost. (Immune to Sense.)");
+        setGameText("Use 5 Force to reveal opponent's hand. If opponent has no duplicate cards there, place this Interrupt in Used Pile. Otherwise USED: place a card revealed in opponent's Used Pile, LOST: all cards opponent has two or more of are lost. (Immune to Sense.)");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 
