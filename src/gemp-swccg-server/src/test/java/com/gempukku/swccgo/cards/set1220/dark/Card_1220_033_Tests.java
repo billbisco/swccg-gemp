@@ -49,7 +49,7 @@ public class Card_1220_033_Tests {
 
         assertEquals("Forced Landing", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(5, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
