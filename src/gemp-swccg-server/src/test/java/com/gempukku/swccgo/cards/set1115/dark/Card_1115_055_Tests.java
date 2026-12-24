@@ -191,13 +191,12 @@ public class Card_1115_055_Tests {
             }
 
             @Override public void Setup(VirtualTableScenario scn) {
-                for (int i = 0; i < 10 && scn.LSGetDecision() != null; i++) {
-                    if (scn.LSDecisionAvailable("On which side")) scn.LSChoose("Left");
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("junkyard"))) scn.LSChooseCard(scn.GetLSCard("junkyard"));
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("outskirts"))) scn.LSChooseCard(scn.GetLSCard("outskirts"));
-                    else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("credits"))) scn.LSChooseCard(scn.GetLSCard("credits"));
-                    else return;
-                }
+                scn.LSExpectDecision("On which side");
+                scn.LSChoose("Left");
+                scn.LSExpectDecision("Choose a location to deploy");
+                scn.LSChooseCard(scn.GetLSCard("junkyard"));
+                scn.LSExpectDecision("On which side");
+                scn.LSChoose("Left");
             }
         });
         var site = scn.GetDSCard("site");
@@ -233,21 +232,19 @@ public class Card_1115_055_Tests {
         fail();
     }
 
+    /** Dark Side draws its battle destiny of 1, Light Side declines; the Rebel is forfeited to the attrition. */
     private void finishBattle(VirtualTableScenario scn) {
-        for (int i = 0; i < 100 && scn.gameState().getBattleState() != null; i++) {
-            if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseYes();
-            else if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseNo();
-            else if (scn.AwaitingDSForceLossPayment()) scn.DSPayRemainingForceLossFromReserveDeck();
-            else if (scn.AwaitingLSForceLossPayment()) scn.LSPayRemainingForceLossFromReserveDeck();
-            else if (scn.AwaitingLSAttritionPayment()) {
-                assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("obi")));
-                scn.LSChooseCard(scn.GetLSCard("rebel"));
-            } else if (scn.AwaitingDSBattleDamagePayment()) scn.DSPayBattleDamageFromReserveDeck();
-            else if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
-            else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
-            else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail();
-        }
+        scn.SkipToPowerSegment();
+        scn.DSExpectDecision("battle destiny?");
+        scn.DSChooseYes();
+        scn.PassAllResponsesUntil("battle destiny?");
+        scn.LSChooseNo();
+        scn.PassAllResponses();
+        scn.PassDamageSegmentActions();
+        scn.LSChooseCard(scn.GetLSCard("rebel"));
+        scn.PassAllResponses();
+        scn.LSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassAllResponses();
         assertNull(scn.gameState().getBattleState());
     }
 }

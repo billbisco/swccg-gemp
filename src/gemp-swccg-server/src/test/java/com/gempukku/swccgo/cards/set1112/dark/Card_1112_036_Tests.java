@@ -313,6 +313,7 @@ public class Card_1112_036_Tests {
         scn.MoveLocationToTable(warroom);
         // The back of the objective limits Dark Side's Force generation to 1 at each non-battleground location
         scn.MoveCardsToLSSideOfTable(objective);
+        objective.setObjectiveDeploymentComplete(true);
         scn.gameState().flipCard(scn.game(), objective, true);
 
         assertEquals(1, generationAt(scn, warroom));

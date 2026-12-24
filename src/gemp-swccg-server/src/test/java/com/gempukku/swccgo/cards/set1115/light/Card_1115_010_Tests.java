@@ -24,7 +24,6 @@ import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 public class Card_1115_010_Tests {
     private static final String UNSTACK = "Place a card from Crash Site Memorial in Used Pile";
@@ -323,23 +322,13 @@ public class Card_1115_010_Tests {
         }
     }
 
-    private void ResolvePileOrder(VirtualTableScenario scn) {
-        for (int i = 0; i < 12; i++) {
-            scn.PassAllResponses();
-            boolean chose = false;
-            if (scn.LSAnyDecisionsAvailable()) {
-                for (String name : List.of("droid", "rogue", "memorial")) {
-                    if (scn.LSHasCardChoiceAvailable(scn.GetLSCard(name))) {
-                        assertTrue(scn.LSGetDecision().getText(), scn.LSGetDecision().getText().toLowerCase().contains("pile"));
-                        scn.LSChooseCard(scn.GetLSCard(name));
-                        chose = true;
-                        break;
-                    }
-                }
-            }
-            if (!chose) return;
+    /** Passes all responses, choosing the order in which cards go to the named pile if several go there together. */
+    private void ResolvePileOrder(VirtualTableScenario scn, String... inOrder) {
+        for (String name : inOrder) {
+            scn.PassAllResponsesUntil("Choose card to put on");
+            scn.LSChooseCard(scn.GetLSCard(name));
         }
-        fail("Pile ordering did not finish");
+        scn.PassAllResponsesUntil("Choose Control action");
     }
 
     @Test
@@ -347,7 +336,7 @@ public class Card_1115_010_Tests {
         var scn = MemorialReady(false);
         scn.DrainLSForcePileTo(0);
         PlayAlter(scn, false, "memorial");
-        ResolvePileOrder(scn);
+        ResolvePileOrder(scn, "droid");
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("memorial"));
         assertInZone(Zone.USED_PILE, scn.GetLSCard("droid"));
         assertInZone(Zone.USED_PILE, scn.GetLSCard("rogue"));
@@ -359,7 +348,7 @@ public class Card_1115_010_Tests {
     public void FixerDoesNotSaveMemorialCardsWhenYourOwnCardCancelsIt() {
         var scn = MemorialReady(true);
         PlayAlter(scn, true, "memorial");
-        ResolvePileOrder(scn);
+        ResolvePileOrder(scn, "droid", "rogue");
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("memorial"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("droid"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("rogue"));
@@ -370,7 +359,7 @@ public class Card_1115_010_Tests {
         var scn = MemorialReady(false);
         scn.MoveCardsToLSHand(scn.GetLSCard("fixer"));
         PlayAlter(scn, false, "memorial");
-        ResolvePileOrder(scn);
+        ResolvePileOrder(scn, "droid", "rogue");
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("droid"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("rogue"));
     }
