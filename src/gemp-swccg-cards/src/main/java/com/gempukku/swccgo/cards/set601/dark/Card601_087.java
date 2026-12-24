@@ -190,9 +190,9 @@ public class Card601_087 extends AbstractObjective {
                 if (hitCharacter != null && !Filters.onTable.accepts(game, hitCharacter)) {
                     // Already left table (lost by the hit-outside-battle rule resolved first).
                     PhysicalCard objective = game.findCardByPermanentId(permCardIdSelf);
-                    game.getGameState().sendMessage(GameUtils.getCardLink(objective) + " makes " + game.getOpponent(objective.getOwner())
+                    game.getGameState().sendMessage(GameUtils.getCardLink(objective) + " makes " + game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter)
                             + " lose 2 Force because " + GameUtils.getCardLink(hitCharacter) + ", hit by Galen's Lightsaber or Vader's Lightsaber, left table");
-                    action.appendEffect(new LoseForceTargetingCardEffect(action, game.getOpponent(objective.getOwner()), 2, hitCharacter));
+                    action.appendEffect(new LoseForceTargetingCardEffect(action, game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter), 2, hitCharacter));
                     return;
                 }
                 action.appendEffect(new AddUntilEndOfTurnActionProxyEffect(action, new AbstractActionProxy() {
@@ -213,7 +213,7 @@ public class Card601_087 extends AbstractObjective {
                             action1.setSingletonTrigger(true);
                             action1.setText("Lose 2 Force");
                             action1.setActionMsg("Lose 2 Force whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table");
-                            action1.appendEffect(new LoseForceTargetingCardEffect(action1, game.getOpponent(objective.getOwner()), 2, hitCharacter));
+                            action1.appendEffect(new LoseForceTargetingCardEffect(action1, game.getGameState().getOpponentWithCard(objective.getOwner(), hitCharacter), 2, hitCharacter));
                             actions1.add(action1);
                         }
                         return actions1;

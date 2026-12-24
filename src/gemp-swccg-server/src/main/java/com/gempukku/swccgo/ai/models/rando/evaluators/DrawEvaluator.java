@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.ai.models.rando.evaluators;
 
+import com.gempukku.swccgo.ai.common.DrawLimit;
 import com.gempukku.swccgo.ai.models.rando.RandoConfig;
 import com.gempukku.swccgo.ai.models.rando.strategy.DeployPhasePlanner;
 import com.gempukku.swccgo.ai.models.rando.strategy.DeployStrategy;
@@ -175,6 +176,12 @@ public class DrawEvaluator extends ActionEvaluator {
 
         // Get force generation for forward planning
         int forceGeneration = calculateForceGeneration(context);
+
+        // === The last cards of Life Force stay where they are, whatever the hand ===
+        if (!DrawLimit.isEndless(gameState, playerId) && DrawLimit.leavesTooLittle(remainingLifeForce, DrawLimit.LEAST)) {
+            action.addReasoning("Drawing the last Life Force (" + remainingLifeForce + ") loses the game", VERY_BAD_DELTA * 10);
+            return;
+        }
 
         // === CRITICAL: LIFE FORCE BASED HAND LIMIT ===
         if (remainingLifeForce < CRITICAL_LIFE_FORCE) {

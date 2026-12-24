@@ -2,6 +2,7 @@ package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.ai.common.AiCardHelper;
+import com.gempukku.swccgo.ai.common.DrawLimit;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -25,9 +26,12 @@ import java.util.Set;
  * Games for two players never use it, so their bots decide exactly as before.
  */
 public final class MultiSeatAi implements SwccgAiController {
+    private static final int FULL_HAND = 12, LEAST_LIFE_FORCE = 4;
+
     private final SwccgAiController _bot;
     private final OpponentPicker _choice;
     private GameTable _table;
+    private boolean _drawsFreely;
     /** The card of the bot's latest action: a battle or Force drain action belongs to its location. */
     private PhysicalCard _lastActionCard;
     /** Where the bot looked at a battle in this turn and thought better of it. */
@@ -294,7 +298,7 @@ public final class MultiSeatAi implements SwccgAiController {
         }
         List<Integer> kept = new ArrayList<>();
         for (int i = 0; i < texts.length; i++)
-            if (!isBattle(texts[i]) || canWin(player, texts[i], cards[i]))
+            if (DrawLimit.isDraw(texts[i]) ? !drawsTooMuch(player) : !isBattle(texts[i]) || canWin(player, texts[i], cards[i]))
                 kept.add(i);
         boolean mayPass = !"true".equals(first(decision.getDecisionParameters().get("noPass")));
         if (kept.isEmpty() && mayPass)
@@ -318,6 +322,22 @@ public final class MultiSeatAi implements SwccgAiController {
         _lastReason = isBattle(texts[chosen]) ? OpponentPicker.Reason.FIGHT
                 : isDrain(texts[chosen]) ? OpponentPicker.Reason.DRAIN : OpponentPicker.Reason.TARGET;
         return String.valueOf(chosen);
+    }
+
+    /**
+     * With several opponents Life Force goes fast, and the bots behind this one draw as long as they can. Keeps two rounds
+     * of what the opponents can do now, and stops at a full hand. Nearly without cards: one round is enough.
+     */
+    private boolean drawsTooMuch(String player) {
+        if (_drawsFreely || _table.isEndless(player))
+            return false;
+        int hand = _table.getHandSize(player), threat = _table.getThreat(player);
+        return hand >= FULL_HAND || DrawLimit.leavesTooLittle(_table.getLifeForce(player), LEAST_LIFE_FORCE + (hand <= 2 ? threat : 2 * threat));
+    }
+
+    /** Measurements only: draws as the bot itself likes. */
+    void drawFreely() {
+        _drawsFreely = true;
     }
 
     private static boolean isBattle(String text) {

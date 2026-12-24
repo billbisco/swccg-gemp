@@ -96,7 +96,8 @@ public class Card9_061_BACK extends AbstractObjective {
                         Filters.escortedBy(self, Filters.and(Filters.Imperial, Filters.except(Filters.Vader)))));
         if (captiveLuke != null) {
             PhysicalCard vader = Filters.findFirstActive(game, self, Filters.and(Filters.Vader, Filters.presentWith(captiveLuke), Filters.canEscortCaptive(captiveLuke)));
-            if (vader != null) {
+            // With more than two players: whoever has Vader
+            if (vader != null && (game.getGameState().getSeatsInPlay() == null || vader.getOwner().equals(playerId))) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
                 action.setText("Transfer Luke to Vader");
@@ -115,7 +116,6 @@ public class Card9_061_BACK extends AbstractObjective {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_4;
-        final String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
@@ -123,6 +123,7 @@ public class Card9_061_BACK extends AbstractObjective {
             final PhysicalCard vader = Filters.findFirstActive(game, self,
                     Filters.and(Filters.Vader, Filters.presentWith(self, SpotOverride.INCLUDE_CAPTIVE, Filters.Luke)));
             if (vader != null) {
+                final String opponent = game.getGameState().getOpponentWithCard(playerId, vader);
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Shuffle Reserve Deck and draw destiny");
