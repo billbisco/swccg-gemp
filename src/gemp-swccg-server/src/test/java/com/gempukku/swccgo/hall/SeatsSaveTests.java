@@ -351,6 +351,119 @@ public class SeatsSaveTests extends SeatsHallGame {
         stopServer();
     }
 
+    private void answer(String name, String answer) throws Exception {
+        Person person = _people.get(name);
+        _game.playerAnswered(person.player, person.channel, _game.getAwaitingDecision(name).getAwaitingDecisionId(), answer);
+    }
+
+    /** Someone goes back to the earliest state still kept, and everyone agrees. */
+    private void revertToTheEarliest() throws Exception {
+        String asked = null;
+        for (int i = 0; asked == null && i < 5000; i++) {
+            for (String name : _people.keySet())
+                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action"))
+                    asked = name;
+            if (asked == null)
+                for (Person person : _people.values())
+                    if (person.answer())
+                        break;
+        }
+        assertNotNull(asked);
+        answer(asked, "revert");
+        assertTrue(_game.getAwaitingDecision(asked).getText(), _game.getAwaitingDecision(asked).getText().contains("revert"));
+        answer(asked, "0");
+        for (int i = 0; i < 2; i++)
+            for (String name : _people.keySet())
+                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Do you want to allow game to be reverted"))
+                    answer(name, "0");
+        assertTrue(_game.getGameState().getLastMessages().toString(), _game.getGameState().getLastMessages().stream().anyMatch(m -> m.contains("Reverted to previous game state")));
+    }
+
+    @Test
+    public void RevertsReplayAlsoAfterALoadFromASnapshot() throws Exception {
+        //test1: a revert to before the last snapshot: the snapshot can't repeat it, the whole log can
+        start("ffa3", "Bill:dark", "Leia:light", "Han:dark");
+        assertTrue(playUntil(() -> turns() >= 5));
+        revertToTheEarliest();
+        stopServer();
+        newServer();
+        everyoneIsBack();
+        //test2: after a load from a snapshot there is less to go back to; the log of such a game replays as well
+        assertTrue(playUntil(() -> turns() >= 5));
+        stopServer();
+        newServer();
+        everyoneIsBack();
+        int turns = turns();
+        assertTrue(playUntil(() -> turns() >= turns + 2));
+        revertToTheEarliest();
+        assertTrue(playUntil(() -> turns() >= turns + 3));
+        _database.snapshots = false;
+        stopServer();
+        GameSave save = _database.load(_gameId);
+        assertTrue(save.getLog().getEntries().stream().anyMatch(e -> DecisionLog.Mark.in(e.player()) == DecisionLog.Mark.LOADED));
+        newServer();
+        everyoneIsBack();
+        assertEquals(save.getHeader().turn, turns());
+        playToTheEnd("ffa3 with reverts and restarts");
+    }
+
+    /** For a long run: {@code -Dseats.saveGames=N} plays N seeds of each table with a restart every few turns, in turn by snapshot and by log. */
+    @Test
+    public void ManyRestarts() throws Exception {
+        int games = Integer.getInteger("seats.saveGames", 0);
+        org.junit.Assume.assumeTrue("not asked for", games > 0);
+        String[][] tables = {{"ffa3", "Bill:dark", "RANDO:light", "Leia:dark"}, {"2v2", "Bill:dark", "Leia:light", "RANDO:dark", "ADVANCED:light"},
+                {"2v2", "Bill:light", "BEGINNER:dark", "ADVANCED:light", "BEGINNER:dark"}, {"ffa5", "Bill:dark", "Leia:light", "RANDO:dark", "ADVANCED:light", "BEGINNER:dark"}};
+        List<String> broken = new ArrayList<>();
+        long first = _seed;
+        for (String[] table : tables)
+            for (_seed = first; _seed < first + games; _seed++) {
+                String label = String.join(" ", table) + " seed " + _seed;
+                _people.clear();
+                openTheHall();
+                saveGames();
+                int restarts = 0;
+                long longest = 0;
+                try {
+                    start(table[0], java.util.Arrays.copyOfRange(table, 1, table.length));
+                    while (!_game.isFinished()) {
+                        int next = turns() + 3;
+                        // stop anywhere, also in the middle of a battle
+                        int answers = _people.get("Bill").answers + (int) (_seed * 7 + restarts * 13) % 23;
+                        if (!playUntil(() -> turns() >= next && _people.get("Bill").answers >= answers))
+                            break;
+                        _database.snapshots = restarts % 2 == 0;
+                        stopServer();
+                        if (_database.ids().isEmpty())
+                            break;
+                        GameSave saved = _database.load(_gameId);
+                        long started = System.currentTimeMillis();
+                        newServer();
+                        if (!saved.getHeader().hasPersonIn()) {
+                            assertNull("only bots were left", _game);
+                            break;
+                        }
+                        longest = Math.max(longest, System.currentTimeMillis() - started);
+                        assertNotNull("lost at turn " + next, _game);
+                        everyoneIsBack();
+                        restarts++;
+                    }
+                    if (_game != null)
+                        assertEquals("Finished", _game.getGameStatus());
+                    System.out.println("[seat saves] " + label + ": " + restarts + " restarts, longest " + longest + " ms, "
+                            + (_game != null ? "won by " + _game.getWinnerNames() : "ended when only bots were left"));
+                } catch (Exception | AssertionError e) {
+                    broken.add(label + " after " + restarts + " restarts: " + e);
+                    System.out.println("[seat saves] BROKEN " + broken.get(broken.size() - 1).replaceAll("\\s+", " "));
+                }
+                for (String id : new ArrayList<>(_database.ids()))
+                    _database.delete(id);
+                AiRegistry.unregisterGame(_gameId);
+            }
+        _seed = first;
+        assertTrue(String.join("\n", broken), broken.isEmpty());
+    }
+
     @Test
     public void AGameForTwoWritesNothingNew() {
         //test1: the header of a two-player save has none of the new fields, and the log none of the marks
@@ -361,5 +474,44 @@ public class SeatsSaveTests extends SeatsHallGame {
         assertNull(GameSaveHeader.fromJson(header.toJson()).toSeatPlan());
         assertNull(DecisionLog.Mark.in("Bill"));
         assertNull(DecisionLog.Mark.in("~OzzelBot"));
+    }
+
+    /** The position hash of a game for two as it was written before games for more than two were saved. */
+    private static String hashBefore(com.gempukku.swccgo.game.SwccgGame game) throws Exception {
+        var gs = game.getGameState();
+        var sb = new StringBuilder();
+        var players = List.of(game.getDarkPlayer(), game.getLightPlayer());
+        for (String p : players)
+            sb.append(p).append(':').append(gs.getPlayersLatestTurnNumber(p)).append(';');
+        sb.append('|').append(gs.getCurrentPhase()).append('|').append(gs.getCurrentPlayerId()).append('|').append(game.getWinner()).append('\n');
+        var all = new ArrayList<>(gs.getAllPermanentCards());
+        all.sort(java.util.Comparator.comparingInt(com.gempukku.swccgo.game.PhysicalCard::getPermanentCardId));
+        for (var c : all)
+            sb.append(c.getPermanentCardId()).append(':').append(c.getBlueprintId(true)).append(':').append(c.getZone()).append(':').append(c.getZoneOwner())
+                    .append(':').append(id(c.getAtLocation())).append(':').append(id(c.getAttachedTo())).append(':').append(id(c.getStackedOn())).append('\n');
+        for (String p : players)
+            for (var z : List.of(com.gempukku.swccgo.common.Zone.HAND, com.gempukku.swccgo.common.Zone.RESERVE_DECK, com.gempukku.swccgo.common.Zone.FORCE_PILE,
+                    com.gempukku.swccgo.common.Zone.USED_PILE, com.gempukku.swccgo.common.Zone.LOST_PILE, com.gempukku.swccgo.common.Zone.OUT_OF_PLAY)) {
+                sb.append(p).append(z);
+                if (gs.getCardPile(p, z) != null)
+                    for (var c : gs.getCardPile(p, z))
+                        sb.append(',').append(c.getPermanentCardId());
+                sb.append('\n');
+            }
+        byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return java.util.HexFormat.of().formatHex(h, 0, 8);
+    }
+
+    private static int id(com.gempukku.swccgo.game.PhysicalCard card) {
+        return card == null ? -1 : card.getPermanentCardId();
+    }
+
+    @Test
+    public void AGameForTwoHasTheHashesItAlwaysHad() throws Exception {
+        //test1: hashes in saves from before still match, so those games go on
+        String gameId = _server.hallServer.startPlayNowGame("Bill", _server.member(1, "Bill"), com.gempukku.swccgo.guest.PlayNowSide.DARK,
+                com.gempukku.swccgo.guest.PlayNowBot.OZZEL, "10.0.0.1");
+        var game = _server.swccgoServer.getGameById(gameId).getSwccgGame();
+        assertEquals(hashBefore(game), GameStateHash.of(game));
     }
 }

@@ -95,6 +95,8 @@ public class InitiateAttackCreatureAction extends AbstractTopLevelRuleAction {
                 _creatureChosen = true;
 
                 Collection<PhysicalCard> possibleCreaturesToAttack = Filters.filterActive(game, null, Filters.creatureAtLocationCanBeAttackedByPlayer(performingPlayer, _location));
+                if (game.getGameState().getSeatsInPlay() != null && !Filters.canSpot(possibleCreaturesToAttack, game, Filters.owner(_owner)))
+                    _owner = InitiateAttackNonCreatureAction.someoneHere(game.getGameState().getSeatsInPlay(), performingPlayer, possibleCreaturesToAttack);
                 _creature = GameUtils.getRandomCards(game, Filters.filter(possibleCreaturesToAttack, game, Filters.owner(_owner)), 1).get(0);
             }
 

@@ -40,6 +40,8 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - A player who is out leaves once the action in progress is finished; the engine answers for them until then. Their cards on table are lost by the usual rules (captives are released), their other cards go to their Lost Pile, their locations stay, and their turn ends.
 
 ## Rules used until Bill decides (the suggested defaults on #18 and #25)
+**Decided by Bill (24 December 2026):** with several opponents, a player first chooses whom a Force drain is against, and the same for cards that affect "opponent" (Fear, for example: the player chosen then picks 2 Force from hand or 1 from Reserve Deck). Everything else in the table is still a suggested default.
+
 | Question | Used now |
 |---|---|
 | Turn order | Seat order; teams alternate. A round is one turn for every player still in the game. The first seat begins, whatever cards say about "Light Side goes first" |
@@ -60,6 +62,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | "At the start or end of opponent's turn, opponent..." | The player whose turn it is |
 | Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
+| Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
 | Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |

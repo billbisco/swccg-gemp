@@ -372,4 +372,29 @@ public class SeatsRulesTests {
         assertEquals(amounts.get(1) + 1, amounts.get(0), 0);
         assertEquals(amounts.get(0), amounts.get(2));
     }
+
+    @Test
+    public void CardsOnTheSideOfAPlayerWhoIsOutAreLost() {
+        //test: a card deployed on somebody's side of the table goes to its owner's Lost Pile when that player is out, an opponent's and a partner's alike
+        SeatsTable table = twoAgainstTwo();
+        table.playTo("p1", Phase.CONTROL);
+        List<PhysicalCard> onSide = new ArrayList<>();
+        for (String owner : Arrays.asList("p2", "p3")) {
+            PhysicalCard card = table.state().getReserveDeck(owner).get(0);
+            table.state().removeCardFromZone(card);
+            table.state().addCardToZone(card, Zone.SIDE_OF_TABLE, "p1");
+            onSide.add(card);
+        }
+        PhysicalCard elsewhere = table.state().getReserveDeck("p2").get(0);
+        table.state().removeCardFromZone(elsewhere);
+        table.state().addCardToZone(elsewhere, Zone.SIDE_OF_TABLE, "p4");
+        table.game.playerLost("p1", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getPlayerOrder().getAllPlayers().contains("p1"), 50));
+        for (PhysicalCard card : onSide) {
+            assertTrue(card.getOwner() + ": " + card.getZone(), card.getZone() == Zone.LOST_PILE || card.getZone() == Zone.TOP_OF_LOST_PILE);
+            assertTrue(table.state().getLostPile(card.getOwner()).contains(card));
+        }
+        assertEquals(Zone.SIDE_OF_TABLE, elsewhere.getZone());
+    }
 }

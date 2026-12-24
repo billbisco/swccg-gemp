@@ -1013,7 +1013,10 @@ var GempSwccgHallUI = Class.extend({
                 });
             },
             players:function () { return that.hallPlayerNames || []; },
-            self:function () { return (that.userInfo && that.userInfo.name) ? that.userInfo.name : ""; }
+            self:function () { return (that.userInfo && that.userInfo.name) ? that.userInfo.name : ""; },
+            // with several to invite, a name picked from the list needs no second tap on Add
+            onPick:function () { if (that.isMoreThanTwo()) that.addInvitee(); },
+            chosen:function () { return that.isMoreThanTwo() ? that.inviteeNames : []; }
         });
         if (this.hallPlayerNames && this.hallPlayerNames.length)
             this.invitePicker.setPlayers(this.hallPlayerNames);
@@ -1359,7 +1362,8 @@ var GempSwccgHallUI = Class.extend({
 
         this.joinSingleDeckBlock = $("<div class='join-single-deck'></div>");
         var deckRow = $("<div class='play-form-row play-form-deck-row'></div>");
-        deckRow.append("<span class='play-form-label'>Your Deck</span>");
+        this.joinDeckLabel = $("<span class='play-form-label'>Your Deck</span>");
+        deckRow.append(this.joinDeckLabel);
         deckRow.append(this.joinPlayerDeckSelect);
         this.joinSingleDeckBlock.append(deckRow);
 
@@ -1557,6 +1561,7 @@ var GempSwccgHallUI = Class.extend({
         var isDual = pending.kind === "playerTournament" || pending.kind === "lockDecks";
         var isBot = pending.kind === "bot";
         this.seatBotRows.toggle(isBot);
+        this.joinDeckLabel.text(isBot ? "The bot's deck, from your decks" : "Your Deck");
         this.seatBotEvery.prop("checked", false).closest("label").toggle(isBot && !pending.changing);
         this.joinTitleEl.text(isBot ? (pending.changing ? "Change bot" : "Add bot")
             : pending.seat ? (pending.changing ? "Change Deck" : "Take Seat " + pending.seat)
@@ -2931,6 +2936,8 @@ var GempSwccgHallUI = Class.extend({
         if (form == null || form.rows == null || form.rows.players == null || this.playersRows == null)
             return;
         this.playersRows.toggle(!form.rows.players.input.prop("disabled"));
+        if (!form.rows.players.input.prop("disabled"))
+            this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
         var more = this.isMoreThanTwo();
         var teams = form.rows.teamNoDuplicates;
         if (teams != null) {
@@ -5351,7 +5358,9 @@ var GempSwccgHallUI = Class.extend({
                     var tableOptions = table.getAttribute("options") || "";
 
                     row.append($("<td></td>").append(gameFormatWithChips(formatName, tableOptions)));
-                    row.append(this.cell(tournamentName));
+                    // an invite-only table keeps the names of those invited in its description
+                    row.append(this.cell(table.getAttribute("isInviteOnly") === "true" && tournamentName
+                        ? tournamentName.replace(" - ", " - invited: ") : tournamentName));
                     var statusCell = $("<td></td>");
                     if (statusDescription)
                         statusCell.text(statusDescription);

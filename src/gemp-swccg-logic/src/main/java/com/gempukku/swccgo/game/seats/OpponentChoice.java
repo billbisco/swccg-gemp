@@ -5,12 +5,16 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.AbstractAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.TargetCardsAtSameLocationEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.TargetingEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -192,6 +196,16 @@ public final class OpponentChoice {
             offered.computeIfAbsent(numbered(seen, action.getClass().getName() + "|" + withoutName(action, opponent)), key -> new LinkedHashMap<>()).put(opponent, action);
     }
 
+    /** Which card asks for an opponent, what for, and what the answer is needed for besides. */
+    private static String getQuestion(Action picked) {
+        PhysicalCard source = picked.getActionSource();
+        String asks = source == null ? "" : (source.getBlueprint().getCardCategory() == CardCategory.LOCATION ? " at " : " for ") + GameUtils.getCardLink(source);
+        TargetingEffect next = picked instanceof AbstractAction ? ((AbstractAction) picked).getNextTargeting() : null;
+        String cards = next instanceof ChoosesOnTable && ((ChoosesOnTable) next).getMaximum() > 1 || next instanceof TargetCardsAtSameLocationEffect
+                ? " (the cards you choose next belong to that player)" : "";
+        return "Choose an opponent" + asks + ": " + withoutNames(picked, picked.getActionsByOpponent().keySet()) + cards;
+    }
+
     private static String withoutNames(Action action, Collection<String> opponents) {
         String text = action.getText() == null ? "" : action.getText();
         for (String opponent : opponents)
@@ -222,7 +236,7 @@ public final class OpponentChoice {
         new OpponentByTarget(game, playerId, byOpponent, against, () -> {
             final String[] opponents = byOpponent.keySet().toArray(new String[0]);
             game.getUserFeedback().sendAwaitingDecision(playerId,
-                    new MultipleChoiceAwaitingDecision("Choose an opponent: " + withoutNames(picked, picked.getActionsByOpponent().keySet()), opponents) {
+                    new MultipleChoiceAwaitingDecision(getQuestion(picked), opponents) {
                         @Override
                         protected void validDecisionMade(int index, String result) {
                             against.accept(opponents[index]);

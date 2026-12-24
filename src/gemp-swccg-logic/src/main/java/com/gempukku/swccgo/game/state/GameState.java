@@ -824,10 +824,16 @@ public class GameState implements Snapshotable<GameState> {
         }
         for (Map<String, List<PhysicalCard>> pile : Arrays.asList(_stacked, _hands, _reserveDecks, _forcePiles, _frozenPiles, _usedPiles, _unresolvedDestinyDraws, _sabaccHands))
             cards.addAll(pile.get(playerId));
+        // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
+        for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
+            for (PhysicalCard card : reserveDeck.getValue())
+                if (!playerId.equals(reserveDeck.getKey()) && playerId.equals(card.getOwner()))
+                    cards.add(card);
         if (!cards.isEmpty()) {
             removeCardsFromZone(cards);
+            // Cards of others that were stacked here go to their owners' Lost Piles
             for (PhysicalCard card : cards)
-                addCardToTopOfZone(card, Zone.LOST_PILE, playerId);
+                addCardToTopOfZone(card, Zone.LOST_PILE, card.getOwner());
         }
         _seatsInPlay.left(playerId);
         _playerOrder = _seatsInPlay.getPlayerOrder();
@@ -835,6 +841,15 @@ public class GameState implements Snapshotable<GameState> {
         for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
             if (card.isAffectingGame())
                 reapplyAffectingForCard(_game, card);
+        }
+        // Undercover spies and unattended captives of others lie on a player's side of a location
+        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
+            if (playerId.equals(card.getZoneOwner()) && !playerId.equals(card.getOwner())) {
+                List<String> opponents = getOpponents(card.getOwner());
+                card.setZoneOwner(opponents.isEmpty() ? card.getOwner() : opponents.get(0));
+                for (GameStateListener listener : getAllGameStateListeners())
+                    listener.cardMoved(card, this);
+            }
         }
         sendMessage(playerId + " leaves the table");
     }
@@ -923,6 +938,12 @@ public class GameState implements Snapshotable<GameState> {
     /** Whether the two players are opponents, whoever they are facing now. */
     public boolean areOpponents(String playerId, String otherPlayerId) {
         return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
+    }
+
+    /** With more than two players: whether there is a battle and this player is not in it. */
+    public boolean isBystanderOfBattle(String playerId) {
+        return _seatsInPlay != null && _battleState != null
+                && !playerId.equals(_battleState.getDarkPlayer()) && !playerId.equals(_battleState.getLightPlayer());
     }
 
     /** Whether these are two players of one team. */

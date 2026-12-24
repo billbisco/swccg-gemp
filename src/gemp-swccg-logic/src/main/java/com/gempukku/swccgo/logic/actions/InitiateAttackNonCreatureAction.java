@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.effects.AttackEffect;
@@ -17,6 +18,7 @@ import com.gempukku.swccgo.logic.timing.results.ForceLossInitiatedResult;
 import com.gempukku.swccgo.logic.timing.rules.CreatureAttacksNonCreatureRule;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * The action to initiate an attack on a non-creature.
@@ -83,6 +85,17 @@ public class InitiateAttackNonCreatureAction extends RequiredRuleTriggerAction {
         return "Initiate attack";
     }
 
+    /** More than two players: the opponent faced now has nothing here to attack. The next opponent who has, else anyone. */
+    static String someoneHere(SeatsInPlay seats, String performingPlayer, Collection<PhysicalCard> cards) {
+        List<String> players = seats.getOpponents(performingPlayer);
+        players.addAll(seats.getPlayersIn());
+        for (String player : players)
+            for (PhysicalCard card : cards)
+                if (player.equals(card.getOwner()))
+                    return player;
+        return cards.iterator().next().getOwner();
+    }
+
     @Override
     public Effect nextEffect(SwccgGame game) {
         GameState gameState = game.getGameState();
@@ -133,6 +146,8 @@ public class InitiateAttackNonCreatureAction extends RequiredRuleTriggerAction {
                 _targetChanged = false;
 
                 Collection<PhysicalCard> possibleNonCreaturesToAttack = Filters.filterActive(game, _creature, SpotOverride.INCLUDE_ALL, Filters.nonCreatureCanBeAttackedByCreature(_creature, false));
+                if (gameState.getSeatsInPlay() != null && !Filters.canSpot(possibleNonCreaturesToAttack, game, Filters.owner(_owner)))
+                    _owner = someoneHere(gameState.getSeatsInPlay(), performingPlayer, possibleNonCreaturesToAttack);
                 _target = GameUtils.getRandomCards(game, Filters.filter(possibleNonCreaturesToAttack, game, Filters.owner(_owner)), 1).get(0);
                 gameState.sendMessage(GameUtils.getCardLink(_target) + " randomly chosen to be attacked");
                 gameState.cardAffectsCard(_creature.getOwner(), _creature, _target);
