@@ -658,8 +658,16 @@ class TableView {
         return "<strong class='nt-waiting'>Waiting for " + list + "</strong>";
     }
 
+    /** An open strip lies over its neighbors: not while one of them is an answer, or has a card that is. A click still opens it. */
+    coversChoice() {
+        const chosen = (c) => c.state === "can" || c.state === "picked" || (c.attached || []).some(chosen);
+        return this.model.choice != null || this.model.battleChoice != null
+            || this.model.players.some((p) => !p.mine && p.side.concat(Object.keys(p.piles).map((k) => p.piles[k])).some(chosen));
+    }
+
     draw(model) {
         this.model = model;
+        if (this.coversChoice()) this.seatPointed = null; // also when the mouse has been there since before the question
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
         const other = model.other.concat(model.sabacc);
@@ -1075,7 +1083,7 @@ class TableView {
         this.root.delegate(".nt-slot", "mouseenter", function () {
             const id = that.ui.allPlayerIds[Number($("[data-seat]", this).attr("data-seat"))];
             clearTimeout(pointed);
-            if (!that.touching && !that.model.choice && !that.model.battleChoice) pointed = setTimeout(() => point(id), 250);
+            if (!that.touching && !that.coversChoice()) pointed = setTimeout(() => point(id), 250);
         });
         this.root.delegate(".nt-slot", "mouseleave", function () { clearTimeout(pointed); point(null); });
         // The keyboard: what has it is enlarged; Enter is the click, Shift+Enter the details, Shift+arrows move a card in its list

@@ -233,6 +233,18 @@ def big_log_and_strips(p, report):
             t.page.wait_for_timeout(200)
             opened = t.page.evaluate(strip)
             report("the cards on a small strip: a count, whole when opened", closed == [0, "5 cards"] and opened == [True] * 5, str([closed, opened]))
+            t.page.evaluate("gameViews.view.seatOpen = null; ui.replayMode = false; ui.decisionFunction = () => {}; gameViews.changed()")
+            t.page.mouse.move(640, 500)
+            t.page.wait_for_timeout(200)
+            strip = t.page.locator(".nt-who[data-seat='2']").bounding_box()
+            t.page.mouse.move(strip["x"] + 40, strip["y"] + 8)
+            t.page.wait_for_timeout(600)
+            pointed = t.page.evaluate("$('.nt-open').length")
+            t.feed('<ge type="D" id="3" participantId="p1" decisionType="CARD_SELECTION" text="Choose a card"><parameter name="min" value="1"/><parameter name="max" value="1"/><parameter name="cardId" value="700"/><parameter name="cardId" value="701"/></ge>')
+            t.page.wait_for_timeout(500)
+            t.page.mouse.move(strip["x"] + 60, strip["y"] + 12)
+            t.page.wait_for_timeout(500)
+            report("a strip under the mouse opens, but not over one with a card to choose", pointed == 1 and t.page.evaluate("$('.nt-open').length") == 0 and not reachable(t.page), str(pointed))
 
 
 def clicks(p, report):
