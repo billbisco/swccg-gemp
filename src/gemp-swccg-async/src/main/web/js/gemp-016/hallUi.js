@@ -2934,6 +2934,11 @@ var GempSwccgHallUI = Class.extend({
         "These games are not recorded and do not count for statistics."
     ],
 
+    howBigGamesWork:function() {
+        return $("<details class='players-help'><summary>How big games work</summary></details>").append(
+            $("<ul></ul>").append($.map(this.HOW_BIG_GAMES_WORK, function (line) { return $("<li></li>").text(line)[0]; })));
+    },
+
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
         var rows = this.gameOptionsForm.rows;
@@ -2941,8 +2946,7 @@ var GempSwccgHallUI = Class.extend({
         if (rows.players == null)
             return;
         rows.players.row.find(".play-form-label").text("Players");
-        this.playersHelp = $("<details class='players-help'><summary>How big games work</summary></details>").append(
-            $("<ul></ul>").append($.map(this.HOW_BIG_GAMES_WORK, function (line) { return $("<li></li>").text(line)[0]; })));
+        this.playersHelp = this.howBigGamesWork();
         this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
         this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
         for (var id in this.BIG_GAME_OPTIONS)
@@ -5424,7 +5428,7 @@ var GempSwccgHallUI = Class.extend({
                     var lastField = $("<td></td>");
                     if (this.seatsPanel != null) {
                         if (tableSeats != null && status == "WAITING")
-                            this.seatsPanel.update(id, {table: tableSeats,
+                            this.seatsPanel.update(id, {table: tableSeats, options: tableOptions,
                                 mayJoin: table.getAttribute("isInviteOnly") !== "true" || table.getAttribute("invitedYou") === "true",
                                 formatName: formatName, formatCode: table.getAttribute("formatCode"), collectionCode: table.getAttribute("collectionCode")});
                         else
