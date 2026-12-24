@@ -5629,7 +5629,7 @@ public class GameConditions {
             return false;
 
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        return (modifiersQuerying.getHighestRaceTotal(gameState, playerId) > modifiersQuerying.getHighestRaceTotal(gameState, game.getOpponent(playerId)));
+        return isTrueForNoOpponent(game, playerId, opponent -> modifiersQuerying.getHighestRaceTotal(gameState, opponent) >= modifiersQuerying.getHighestRaceTotal(gameState, playerId));
     }
 
     /**

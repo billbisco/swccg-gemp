@@ -48,7 +48,6 @@ public class Card1_270 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
-        final String opponent = game.getOpponent(playerId);
         Filter rebelOpponents = Filters.and(Filters.opponents(self), Filters.Rebel_starfighter, Filters.presentAt(Filters.system_or_sector), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
         Filter independentOrRepublicOpponents = Filters.and(Filters.opponents(self), CardSubtype.STARFIGHTER, Filters.or(Icon.INDEPENDENT, Icon.REPUBLIC), Filters.presentAt(Filters.system_or_sector), Filters.canBeTargetedBy(self, TargetingReason.TO_BE_LOST));
         Filter yourTIEBase = Filters.and(Filters.your(self), CardSubtype.STARFIGHTER, Filters.piloted, Filters.TIE_ln);
@@ -84,6 +83,7 @@ public class Card1_270 extends AbstractUsedInterrupt {
                                                             // This needs to be done in case the target(s) were changed during the responses.
                                                             final PhysicalCard yourFinalTarget = targetingAction.getPrimaryTargetCard(targetGroupId1);
                                                             final PhysicalCard opponentsFinalTarget = targetingAction.getPrimaryTargetCard(targetGroupId2);
+                                                            final String opponent = opponentsFinalTarget.getOwner();
 
                                                             // Perform result(s)
                                                             action.appendEffect(

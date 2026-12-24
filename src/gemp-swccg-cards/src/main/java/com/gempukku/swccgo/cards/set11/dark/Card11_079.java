@@ -122,6 +122,7 @@ public class Card11_079 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
+                && game.getGameState().getCurrentPlayerId().equals(self.getOwner())
                 && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.canDrawRaceDestiny(game, playerId)) {
 
@@ -142,7 +143,6 @@ public class Card11_079 extends AbstractEpicEventDeployable {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         if(TriggerConditions.isStartOfYourTurn(game, effectResult, self)){
             self.setWhileInPlayData(null);
@@ -155,19 +155,8 @@ public class Card11_079 extends AbstractEpicEventDeployable {
                 && GameConditions.isDuringEitherPlayersPhase(game, Phase.MOVE)) {
             GameState gameState = game.getGameState();
             ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-            float playersRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, playerId);
-            float opponentsRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, opponent);
-            String winner = null;
-            String loser = null;
-            if (playersRaceTotal > 24 && playersRaceTotal > opponentsRaceTotal) {
-                winner = playerId;
-                loser = opponent;
-            }
-            else if (opponentsRaceTotal > 24 && opponentsRaceTotal > playersRaceTotal) {
-                winner = opponent;
-                loser = playerId;
-            }
-            if (winner != null && loser != null) {
+            String winner = modifiersQuerying.getPlayerLeadingPodrace(gameState);
+            if (winner != null && modifiersQuerying.getHighestRaceTotal(gameState, winner) > 24) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setSingletonTrigger(true);

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1109.dark;
 
+import com.gempukku.swccgo.logic.conditions.NotCondition;
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.evaluators.OnTableEvaluator;
@@ -49,11 +51,10 @@ public class Card1109_032 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         Evaluator yourSystems = new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(playerId)));
-        Evaluator opponentSystems = new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(opponent)));
-        Condition moreSystemsThanOpponent = new GreaterThanCondition(yourSystems, opponentSystems);
+        Condition moreSystemsThanOpponent = new NoOpponentCondition(game, playerId, opponent -> new NotCondition(
+                new GreaterThanCondition(yourSystems, new OnTableEvaluator(self, Filters.and(Filters.system, Filters.owner(opponent))))));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostToLocationModifier(self, Filters.and(Filters.your(self), Filters.capital_starship), moreSystemsThanOpponent, -2, Filters.battleground));

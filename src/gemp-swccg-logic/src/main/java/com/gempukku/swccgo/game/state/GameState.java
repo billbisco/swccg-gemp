@@ -879,6 +879,14 @@ public class GameState implements Snapshotable<GameState> {
         return players;
     }
 
+    /** "Dark Side cards in hand": the cards in the hands of every player of that side. */
+    public int getCardsInHandsOfSide(Side side) {
+        int cards = 0;
+        for (String player : getPlayersOnSide(side))
+            cards += getHand(player).size();
+        return cards;
+    }
+
     /**
      * Who pays when a card says "Dark Side loses" or "Light Side loses" because a location is blown away: the location's
      * owner when that is their side, else the player of that side who is involved.

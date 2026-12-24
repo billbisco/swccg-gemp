@@ -30,6 +30,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
   The answer is never null and never a partner. In 1 to 3 the opponent of a player's opponent is that player.
 - **A card is asked once for each opponent** (`OpponentChoice`). When a card asks for its player's opponent while the game gathers its lasting effects, triggers or actions, it is asked again for every other opponent, and the answers are joined: a lasting effect reaches every opponent, but what does not depend on the opponent counts once; the same action against several opponents is offered once and its player picks one. A response is against the player who caused it; if no opponent did, the card's owner picks.
 - `Filters.opponents`, "opponent's turn" and `GameState.areOpponents` know teams. `getOpponents(player)` lists every opponent still in the game, `getOtherPlayers(player)` everyone else, partners too. Card code for "unless opponent..." uses `NoOpponentCondition` or `GameConditions.isTrueForNoOpponent`, for "each player" `getOtherPlayers`.
+- `docs/multiplayer-study/cards.csv` lists every card that names an opponent. The columns `status` and `status_note` say for the cards of part 4 of the study whether they are done, fine as they are or open.
 - `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. `getSide(player)` is the side of the player's own deck. New code uses seats, not colors.
 - A player who is out leaves once the action in progress is finished; the engine answers for them until then. Their cards on table are lost by the usual rules (captives are released), their other cards go to their Lost Pile, their locations stay, and their turn ends.
 
@@ -41,16 +42,22 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
-| Control | You have presence and no opponent has. Partners do not block each other |
+| Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there, once a round for the two of them. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
-| Podrace, Jawas and Kalit/Wittin paid by "each player" | Between two players: the one who acts and the opponent they face |
+| Podrace | Everyone may draw one race destiny a round: the owner of Boonta Eve Podrace and each opponent. The winner has more than 24 and more than every opponent. The loser is the winner's opponent with the lowest total (the next in turn order if equal), also one who did not race. All race destinies and Podracers leave |
+| Kalit, Wittin: "6 Force from each player" | Every player pays, so all must have the Force |
+| Jawa (12_9, 12_108): 1 Force from each player's Force Pile | From the owner and the opponent they face, not from everyone |
+| Brainiac: Dark Side and Light Side hand cards | The cards in the hands of all players of that side |
+| U-3PO | Adds his power for the Light player in the battle. When his cover is broken, the Light player of the battle may steal him; outside a battle, the Light player the engine has in focus |
+| "More than opponent" (you) / "opponent has more" | More than each opponent / any one opponent has more. "Unless opponent occupies more..." fails as soon as one does. An Objective flips back when any one opponent controls more |
+| "At the start or end of opponent's turn, opponent..." | The player whose turn it is |
 | Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
 | Winning | Last team with a player left |
-| Battle | The initiating player picks one opponent present; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
-| Force drain | The player picks which opponent loses the Force; a location can be drained once each round |
+| Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
+| Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |
 | A card says "opponent" | The player picks one opponent when the card is played. A lasting effect applies to every opponent |
 | "Unless opponent...", "if opponent does not..." | Unless any opponent does, if no opponent does |
 | "Opponent's turn" | The turn of any opponent, so of each one in a round |

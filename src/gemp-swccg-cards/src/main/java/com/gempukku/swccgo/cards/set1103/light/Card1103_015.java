@@ -74,11 +74,9 @@ public class Card1103_015 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        final String opponent = game.getOpponent(playerId);
-
         if (TriggerConditions.isAboutToLoseForce(game, effectResult, playerId)
                 && GameConditions.canReduceForceLoss(game)
-                && GameConditions.numCardsInLostPile(game, opponent) <= GameConditions.numCardsInLostPile(game, playerId)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, opponent -> GameConditions.numCardsInLostPile(game, opponent) > GameConditions.numCardsInLostPile(game, playerId))) {
             AboutToLoseForceResult result = (AboutToLoseForceResult) effectResult;
             if (!result.isCannotBeReduced(game)) {
                 final int lostPileSize = GameConditions.numCardsInLostPile(game, playerId);
