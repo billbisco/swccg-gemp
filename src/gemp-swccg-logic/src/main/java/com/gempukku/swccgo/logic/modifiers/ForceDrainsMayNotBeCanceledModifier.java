@@ -8,6 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents a specified player from canceling a specified player's Force drains at specified locations.
  */
@@ -89,5 +91,10 @@ public class ForceDrainsMayNotBeCanceledModifier extends AbstractModifier {
     @Override
     public boolean cantCancelForceDrain(GameState gameState, ModifiersQuerying modifiersQuerying, String playerCanceling, String playerDraining) {
         return (_playerCanceling == null || playerCanceling.equals(_playerCanceling)) && (_playerDraining == null || playerDraining.equals(_playerDraining));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerCanceling, _playerDraining);
     }
 }

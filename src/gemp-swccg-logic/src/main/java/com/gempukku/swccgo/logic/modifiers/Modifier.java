@@ -46,6 +46,8 @@ public interface Modifier {
      */
     Object getSameLineMark();
     void setSameLineMark(Object mark);
+    /** The players the effect depends on: copies with the same mark count once only if these are the same, too. */
+    Object getPlayersNamed();
     void setFromPermanentPilot(boolean value);
     boolean isFromPermanentPilot();
     void setFromPermanentAstromech(boolean value);

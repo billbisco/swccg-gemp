@@ -5,6 +5,8 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.conditions.Condition;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents total battle destiny from being modified.
  */
@@ -98,5 +100,10 @@ public class MayNotModifyTotalBattleDestinyModifier extends AbstractModifier {
     public boolean mayNotModifyBattleDestiny(String playerDrawing, String playerToModify) {
         return (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToModify == null || _playerToModify.equals(playerToModify));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToModify);
     }
 }
