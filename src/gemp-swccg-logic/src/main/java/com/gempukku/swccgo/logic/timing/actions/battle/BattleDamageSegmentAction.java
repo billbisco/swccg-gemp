@@ -70,7 +70,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         );
         BattleSides sides = game.getGameState().getBattleState().getSides();
         if (sides != null) {
-            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(), BattleSides.LAST_PAYER_IS_ASKED_FIRST);
+            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder());
             appendEffect(new AskNextPayerEffect(this));
             return;
         }
@@ -199,10 +199,13 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
             _that = this;
         }
 
-        /** Goes on after a card was forfeited or Force was lost, by this choice or by another card. */
-        private void paid(SwccgGame game, SubAction subAction) {
+        /**
+         * Goes on after a card was forfeited or Force was lost, by this choice or by another card.
+         * @param amount what it was worth: the forfeit value or the Force; 0 if another card did it
+         */
+        private void paid(SwccgGame game, SubAction subAction, float amount) {
             if (_payments != null) {
-                _payments.paid();
+                _payments.paid(amount);
                 subAction.appendEffect(new AskNextPayerEffect(_action));
                 return;
             }
@@ -293,7 +296,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                         protected void doPlayEffect(final SwccgGame game) {
                             battleState.setCurrentLoseOrForfeitEffect(null);
                             if (_alreadyFulfilled) {
-                                paid(game, subAction);
+                                paid(game, subAction, 0);
                                 return;
                             }
 
@@ -438,7 +441,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
             SubAction forfeitCardSubAction = new SubAction(subAction);
             forfeitCardSubAction.appendEffect(new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
             subAction.stackSubAction(forfeitCardSubAction);
-            paid(game, subAction);
+            paid(game, subAction, game.getModifiersQuerying().getForfeit(game.getGameState(), card));
         }
 
         private void chooseCardDecision(final SwccgGame game, final SubAction subAction, final List<PhysicalCard> selectableCards, final boolean isOptionalSelection) {
@@ -479,7 +482,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                                     subAction.stackSubAction(loseForceSubAction);
                                                     
                                                     // Check other player next
-                                                    paid(game, subAction);
+                                                    paid(game, subAction, 1);
                                                 }
                                                 @Override
                                                 protected void no() {
@@ -495,7 +498,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                     subAction.stackSubAction(loseForceSubAction);
 
                                     // Check other player next
-                                    paid(game, subAction);
+                                    paid(game, subAction, 1);
                                 }
                             }
                             else {

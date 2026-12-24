@@ -186,7 +186,7 @@ public class SeatsChosenOpponentTests {
         PhysicalCard command = ready(tables, "9_137", false, Phase.CONTROL, D);
         tables[0].picksCard("p1", command);
         for (int i = 0; i < 12; i++) {
-            assertFalse(tables[0].pending(), tables[0].pending().contains("Choose an opponent"));
+            assertFalse(tables[0].pending(), tables[0].pending().contains("whom?"));
             int step = i;
             tables[0].playUntil(() -> step < 0, 1);
         }
@@ -228,7 +228,7 @@ public class SeatsChosenOpponentTests {
         PhysicalCard recoil = ready(tables, "4_58", false, Phase.CONTROL, L);
         SeatsTable table = tables[0];
         table.picksCard("p1", recoil);
-        assertFalse(table.pending(), table.pending().contains("Choose an opponent"));
+        assertFalse(table.pending(), table.pending().contains("whom?"));
         assertTrue(table.playUntil(() -> table.plan.getPlayers().stream().allMatch(player -> table.state().getUsedPile(player).isEmpty()
                 && table.state().getHand(player).size() > 0), 60));
     }
