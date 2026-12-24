@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set6.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.SubtractFromOpponentsTotalPowerAndAttritionEffect;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -49,7 +50,7 @@ public class Card6_071 extends AbstractUsedInterrupt {
             final BattleState battleState = game.getGameState().getBattleState();
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
-                final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
                 action.setText("Reduce opponent's attrition and total power");
                 // Allow response(s)
                 action.allowResponses(
