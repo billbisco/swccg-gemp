@@ -68,7 +68,7 @@ public class Card_1108_023_Tests {
     }
 
     @Test
-    public void UltimatumMakesYourDestinyPlusOneAndInterruptsUncancelableOncePerTurnInJabbasPalaceBattle() {
+    public void UltimatumMakesYourInterruptsUncancelableOncePerTurnInJabbasPalaceBattle() {
         var scn = GetScenario();
         var ultimatum = scn.GetLSCard("ultimatum");
         var chamber = scn.GetLSCard("chamber");
@@ -96,7 +96,8 @@ public class Card_1108_023_Tests {
             scn.DSPass();
         }
 
-        assertEquals(alterDestiny + 1, (int) scn.game().getModifiersQuerying().getDestiny(scn.gameState(), alter));
+        //the destiny number of a card in hand does not change
+        assertEquals(alterDestiny, (int) scn.game().getModifiersQuerying().getDestiny(scn.gameState(), alter));
         assertTrue(scn.game().getModifiersQuerying().mayNotBeCanceled(scn.gameState(), alter));
         assertFalse(scn.game().getModifiersQuerying().mayNotBeCanceled(scn.gameState(), trooper));
         assertFalse(scn.LSCardActionAvailable(ultimatum, "Destiny draws +1; Interrupts may not be canceled"));
@@ -120,5 +121,32 @@ public class Card_1108_023_Tests {
 
         assertEquals(Zone.OUT_OF_PLAY, ultimatum.getZone());
         assertEquals(lsForce + 2, scn.GetLSForcePileCount());
+    }
+
+    /** Luke and a stormtrooper battle at the Audience Chamber; returns Light Side's battle destiny drawn with a 3. */
+    private int BattleDestiny(boolean useUltimatum) {
+        var scn = GetScenario();
+        var ultimatum = scn.GetLSCard("ultimatum");
+        var chamber = scn.GetLSCard("chamber");
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLSSideOfTable(ultimatum);
+        scn.MoveCardsToLocation(chamber, scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(chamber);
+        if (useUltimatum) {
+            scn.LSUseCardAction(ultimatum, "Destiny draws +1");
+            scn.PassAllResponses();
+        }
+        scn.SkipToPowerSegment();
+        scn.PrepareLSDestiny(3);
+        scn.SkipBattleDestinyDraws(true);
+        return scn.GetLSTotalDestiny();
+    }
+
+    @Test
+    public void UltimatumAddsOneToYourBattleDestinyDraw() {
+        assertEquals(4, BattleDestiny(true));
+        assertEquals(3, BattleDestiny(false));
     }
 }
