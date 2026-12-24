@@ -5,7 +5,9 @@
 class DisplaySettings {
     static CHOICES = [
         {key: "virtual", label: "V on virtual cards", on: true},
-        {key: "type", label: "Card color", on: true},
+        // Off: next to the picture and the owner's bar a second stripe on every card says little (people, ships). It is
+        // useful only for the cards beside the table, and there the details are one hover away.
+        {key: "type", label: "Card color", on: false},
         {key: "owner", label: "Whose card", on: true},
         {key: "icons", label: "Force icons", on: true},
         {key: "power", label: "Total power", on: true},
