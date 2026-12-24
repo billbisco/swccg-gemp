@@ -272,6 +272,9 @@ final class TableChecks {
             Action action = actions.get(i);
             String performer = action.getPerformingPlayer();
             PhysicalCard source = cardOf(action);
+            // A required trigger is nobody's action: its card's owner stands for it
+            if (performer == null && source != null)
+                performer = source.getOwner();
             if (performer == null || source == null)
                 continue;
             String clear = performer.equals(loser) ? "own action" : !seats.areOpponents(performer, loser) ? "partner"
