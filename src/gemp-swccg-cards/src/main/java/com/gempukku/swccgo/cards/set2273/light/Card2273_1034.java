@@ -64,10 +64,8 @@ public class Card2273_1034 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        final PhysicalCard communing = Filters.findFirstActive(game, self, Filters.and(Filters.your(playerId), Filters.Communing));
-        if (communing == null)
-            return null;
-        final int x = game.getGameState().getStackedCards(communing).size();
+        // Everybody's Communing: the text does not say "your"
+        final int x = Filters.countStacked(game, Filters.stackedOn(self, Filters.Communing));
         if (x < 1)
             return null;
 

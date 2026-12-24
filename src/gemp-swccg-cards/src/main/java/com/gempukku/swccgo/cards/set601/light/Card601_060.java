@@ -51,7 +51,7 @@ public class Card601_060 extends AbstractSite {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__OBIWANS_HUT__DEPLOY_EFFECT;
 
         if (GameConditions.canSpot(game, self, Filters.and(Filters.Communing, Filters.hasStacked(Filters.ObiWan)))) {
-            PhysicalCard communing = Filters.findFirstActive(game, self, Filters.Communing);
+            PhysicalCard communing = Filters.findFirstActive(game, self, Filters.and(Filters.Communing, Filters.hasStacked(Filters.ObiWan)));
             PhysicalCard obiwan = Filters.findFirstFromStacked(game, Filters.and(Filters.ObiWan, Filters.stackedOn(communing)));
             // Check condition(s)
             if (game.getModifiersQuerying().isCommuning(game.getGameState(), obiwan)
