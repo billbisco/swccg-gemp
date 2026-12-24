@@ -162,7 +162,7 @@ public class Card_213_017_Tests {
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
     }
 
-    private boolean MayFlip(String character, String location, boolean opponentsTurn, Phase phase) {
+    private VirtualTableScenario ReadyToFlip(String character, String location, boolean opponentsTurn, Phase phase) {
         var scn = Start();
         var site = location.equals("chambers") ? scn.GetDSCard("chambers") : scn.GetLSStartingLocation();
         scn.MoveCardsToLocation(site, scn.GetDSCard(character));
@@ -173,25 +173,33 @@ public class Card_213_017_Tests {
         } else {
             scn.SkipToPhase(phase);
         }
-        if (!scn.DSCardPlayAvailable(scn.GetDSCard("lawless"), "Flip")) return false;
         assertFalse(scn.GetDSCard("collective").isFlipped());
+        return scn;
+    }
+
+    private void Flips(String character, String location, boolean opponentsTurn, Phase phase) {
+        var scn = ReadyToFlip(character, location, opponentsTurn, phase);
         scn.DSPlayCard(scn.GetDSCard("lawless"), "Flip");
         scn.DSChooseCard(scn.GetDSCard("collective"));
         scn.PassAllResponses();
         assertTrue(scn.GetDSCard("collective").isFlipped());
-        return true;
+    }
+
+    private void MayNotFlip(String character, String location, boolean opponentsTurn, Phase phase) {
+        var scn = ReadyToFlip(character, location, opponentsTurn, phase);
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("lawless"), "Flip"));
     }
 
     @Test
     public void ALawlessTimeFlipsShadowCollectiveInAnyControlPhaseIfMaulOrVosAtBattlegroundSite() {
         //test1: Vos or Maul in your control phase; test2: in opponent's control phase; test3: not another character
         //test4: not another phase; test5: not at a site that is no battleground
-        assertTrue(MayFlip("vos", "battleground", false, Phase.CONTROL)); //test1
-        assertTrue(MayFlip("maul", "battleground", false, Phase.CONTROL));
-        assertTrue(MayFlip("vos", "battleground", true, Phase.CONTROL)); //test2
-        assertFalse(MayFlip("enforcer", "battleground", false, Phase.CONTROL)); //test3
-        assertFalse(MayFlip("vos", "battleground", false, Phase.DEPLOY)); //test4
-        assertFalse(MayFlip("vos", "chambers", false, Phase.CONTROL)); //test5
+        Flips("vos", "battleground", false, Phase.CONTROL); //test1
+        Flips("maul", "battleground", false, Phase.CONTROL);
+        Flips("vos", "battleground", true, Phase.CONTROL); //test2
+        MayNotFlip("enforcer", "battleground", false, Phase.CONTROL); //test3
+        MayNotFlip("vos", "battleground", false, Phase.DEPLOY); //test4
+        MayNotFlip("vos", "chambers", false, Phase.CONTROL); //test5
     }
 
     private boolean DSOnlySees(VirtualTableScenario scn, String card) {

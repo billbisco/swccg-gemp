@@ -20,6 +20,7 @@ public class Card_212_002_Tests {
                     put("luke", "1_19");
                     put("trooper", "1_28");
                     put("wioslea", "1_15"); // Kal'Falnl C'ndros (alien)
+                    put("uutkik", "1283_19"); // steals a weapon from opponent's Lost Pile
                 }},
                 new HashMap<>() {{
                     put("gideon", "212_2");
@@ -119,13 +120,27 @@ public class Card_212_002_Tests {
 
     @Test
     public void MoffGideonWithYourEWebBlasterHereMakesRebelsAtAdjacentSitesPowerMinusOne() {
-        //test1: your E-web blaster here; test2: opponent's (stolen) E-web blaster does not count
         var scn = WithRebels();
         scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetDSCard("eweb"));
-        assertEquals(0, scn.GetPower(scn.GetLSCard("trooper"))); //test1
+        assertEquals(0, scn.GetPower(scn.GetLSCard("trooper")));
         assertEquals(3 - 1, scn.GetPower(scn.GetLSCard("luke")));
-        scn.GetDSCard("eweb").setOwner(VirtualTableScenario.LS);
-        assertEquals(1, scn.GetPower(scn.GetLSCard("trooper"))); //test2
+    }
+
+    @Test
+    public void MoffGideonGetsNothingFromAnEWebBlasterOpponentStole() {
+        var scn = WithRebels();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("uutkik"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("eweb"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSPass();
+        scn.LSUseCardAction(scn.GetLSCard("uutkik"));
+        scn.LSChooseCard(scn.GetDSCard("eweb"));
+        scn.PassAllResponses();
+        assertEquals(VirtualTableScenario.LS, scn.GetDSCard("eweb").getOwner());
+
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetDSCard("eweb"));
+        assertTrue(scn.IsAttachedTo(scn.GetDSStartingLocation(), scn.GetDSCard("eweb")));
+        assertEquals(1, scn.GetPower(scn.GetLSCard("trooper")));
     }
 
     private VirtualTableScenario Deployed(int force) {
