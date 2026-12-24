@@ -3581,19 +3581,13 @@ public class GameState implements Snapshotable<GameState> {
         // the card is not a location.
         for (PhysicalCard physicalCard : _inPlay) {
             boolean offered = areOpponents(playerId, physicalCard.getOwner())
-                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner())
-                    || isPartnersCardForEverybody(playerId, physicalCard);
+                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner());
             if (offered && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
                     && physicalCard.getZone().isInPlay())
                 if (physicalCardVisitor.visitPhysicalCard(physicalCard))
                     return true;
         }
         return false;
-    }
-
-    /** Boonta Eve Podrace: "either player" starts the Podrace and "each player" races, partners of its owner too. */
-    private boolean isPartnersCardForEverybody(String playerId, PhysicalCard card) {
-        return _seatsInPlay != null && !playerId.equals(card.getOwner()) && Title.Boonta_Eve_Podrace.equals(card.getBlueprint().getTitle());
     }
 
     public PhysicalCard findCardById(Integer cardId) {

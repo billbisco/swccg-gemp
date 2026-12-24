@@ -16,6 +16,7 @@ public class UseForceEffect extends AbstractSubActionEffect {
     private String _playerId;
     private int _amountOfForce;
     private int _amountForOpponentToUse;
+    private String _opponent;
     private boolean _onlyOwnForce;
     private int _amountSubstituted;
     private boolean _substitutionDeclined;
@@ -45,6 +46,21 @@ public class UseForceEffect extends AbstractSubActionEffect {
         if (_onlyOwnForce)
             return; // limited to the player's own Force Pile cards
         _amountForOpponentToUse = amount;
+    }
+
+    /** The same, and whose Force it is: with more than two players a payment uses the Force of one opponent only. */
+    public void setAmountForOpponentToUse(int amount, String opponent) {
+        setAmountForOpponentToUse(amount);
+        _opponent = opponent;
+    }
+
+    /** Whether Force of this opponent can be used, or of another one already. */
+    public boolean canUseForceOf(String opponent) {
+        return _amountForOpponentToUse == 0 || _opponent == null || _opponent.equals(opponent);
+    }
+
+    private String getOpponent(SwccgGame game) {
+        return _opponent != null ? _opponent : game.getOpponent(_playerId);
     }
 
     public int getAmountForOpponentToUse() {
@@ -114,7 +130,7 @@ public class UseForceEffect extends AbstractSubActionEffect {
         final List<UseOneForceEffect> useOneForceEffects = new LinkedList<UseOneForceEffect>();
         final int amountOfForce = getTotalAmountOfForceToUse();
         for (int i = 0; i < amountOfForce; i++) {
-            final UseOneForceEffect effect = new UseOneForceEffect(subAction, i < _amountForOpponentToUse ? game.getOpponent(_playerId) : _playerId,
+            final UseOneForceEffect effect = new UseOneForceEffect(subAction, i < _amountForOpponentToUse ? getOpponent(game) : _playerId,
                     i==0 || i==_amountForOpponentToUse, i==(_amountForOpponentToUse-1) || i==(amountOfForce-1));
             subAction.appendEffect(effect);
             useOneForceEffects.add(effect);
@@ -141,7 +157,7 @@ public class UseForceEffect extends AbstractSubActionEffect {
                         }
                         if (opponentUsedCount > 0) {
                             String cardsUsedForMsg = game.getGameState().isUsedPilesTurnedOver() ? " - " + GameUtils.getAppendedNames(cardsUsedAsForceByOpponent) : "";
-                            game.getGameState().sendMessage(_playerId + " uses " + opponentUsedCount + " of " + game.getOpponent(_playerId) + "'s Force" + cardsUsedForMsg);
+                            game.getGameState().sendMessage(_playerId + " uses " + opponentUsedCount + " of " + getOpponent(game) + "'s Force" + cardsUsedForMsg);
                             // Achievements: a player just used Force from the opponent's Force Pile (Beggar, If The Trace Was Correct...).
                             AchievementListener listener = game.getAchievementListener();
                             if (listener != null)
