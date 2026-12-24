@@ -22,7 +22,6 @@ public class Card_221_039_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("barrier", "1_105"); // Rebel Barrier
-                    put("barrier2", "1_105"); // Rebel Barrier
                     put("stew", "1_72"); // Beru Stew
                     put("stew2", "1_72"); // Beru Stew
                 }},

@@ -30,7 +30,6 @@ public class Card_227_006_Tests {
                 new HashMap<>() {{
                     put("vader", "1_168");
                     put("storm", "1_194");
-                    put("storm2", "1_194");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,

@@ -24,7 +24,6 @@ public class Card_218_026_Tests {
                     put("luke", "1_19");
                     put("trooper", "1_28");
                     put("compactor", "1_125"); // Death Star: Trash Compactor (no battleground)
-                    put("xwing", "1_146");
                     put("tibrin", "6_87");
                 }},
                 new HashMap<>() {{

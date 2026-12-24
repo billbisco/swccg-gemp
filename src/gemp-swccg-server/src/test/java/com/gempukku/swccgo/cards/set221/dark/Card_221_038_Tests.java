@@ -36,7 +36,6 @@ public class Card_221_038_Tests {
                 new HashMap<>() {{
                     put("obiwan", "1_21");
                     put("saber", "1_155"); // Jedi Lightsaber
-                    put("luke", "1_19");
                     put("blaster", "1_152");
                 }},
                 new HashMap<>() {{

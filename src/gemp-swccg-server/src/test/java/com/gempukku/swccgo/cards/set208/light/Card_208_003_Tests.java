@@ -22,7 +22,6 @@ public class Card_208_003_Tests {
                     put("oddball", "208_3");
                     put("luke", "1_19");
                     put("falcon", "1_143");
-                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("droid", "12_181"); // Droid Starfighter
