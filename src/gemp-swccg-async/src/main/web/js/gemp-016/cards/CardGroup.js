@@ -27,15 +27,23 @@ var CardGroup = Class.extend({
     },
 
     getCardElems:function () {
+        // Runs for every group at every layout, over every card: without jQuery's search it is several times faster
         var cardsToLayout = new Array();
-        var that = this;
-        $(".card", this.container).each(function (index) {
-            var card = $(this).data("card");
-            if (that.belongTestFunc(card, $(this))) {
-                cardsToLayout.push($(this));
+        for (var c = 0; c < this.container.length; c++) {
+            var elements = this.container[c].querySelectorAll(".card");
+            for (var i = 0; i < elements.length; i++) {
+                var cardElem = $(elements[i]);
+                if (this.belongTestFunc($.data(elements[i], "card"), cardElem)) {
+                    cardsToLayout.push(cardElem);
+                }
             }
-        });
+        }
         return cardsToLayout;
+    },
+
+    /** With more than two players the new table is the only view: this table's cards are not placed, dialogs' cards are. */
+    isNeverSeen:function () {
+        return window.gameViews != null && window.gameViews.hidesTable() && this.container.attr("id") == "main";
     },
 
     cardBelongs:function (cardData) {
@@ -119,6 +127,9 @@ var NormalCardGroup = CardGroup.extend({
     },
 
     layoutCards:function () {
+        if (this.isNeverSeen()) {
+            return;
+        }
         var cardsToLayout = this.getCardElems();
         if (cardsToLayout.length == 0) {
             return;
@@ -310,6 +321,9 @@ var TableCardGroup = CardGroup.extend({
     * Performs laying out the cards in the group.
     */
     layoutCards:function () {
+        if (this.isNeverSeen()) {
+            return;
+        }
         // Get the cards to layout
         var cardsToLayout = this.getCardElems();
         if (cardsToLayout.length == 0) {

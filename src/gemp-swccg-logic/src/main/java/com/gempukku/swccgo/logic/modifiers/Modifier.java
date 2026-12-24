@@ -94,6 +94,12 @@ public interface Modifier {
     void applyClauseIdentityFromAction(Action action);
 
     String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self);
+
+    /** The text for the card details, with the player's name where "Dark side" does not tell who it is. */
+    default String getTextWithNames(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
+        return gameState.nameSide(getForPlayer(), getText(gameState, modifiersQuerying, self));
+    }
+
     ModifierType getModifierType();
     Condition getCondition();
     Condition getAdditionalCondition(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self);

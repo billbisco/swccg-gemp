@@ -24,6 +24,7 @@ class TableView {
         this.plan = null;
         this.planFor = null;
         this.menuOpen = false;
+        this.helpOpen = false; // in the menu's place
         this.handOpen = false;
         this.seatOpen = null;
         this.seatPointed = null; // the short strip the mouse is over
@@ -32,6 +33,7 @@ class TableView {
         this.turned = false; // the enlarged card shows its other side
         this.result = null; // how the game ended
         this.watchesOn = false; // I am out, and chose to watch on
+        this.widths = {}; // the size a plan ended at
         this.lifted = null; // the card under a finger
         this.moved = false; // a card was dragged: letting go is no click
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
@@ -143,7 +145,10 @@ class TableView {
     }
 
     /** While the game asks which player: what makes the strip or group of one of them the answer. */
-    choice(player) {
+    choice(player, place) {
+        const battle = this.model.battleChoice;
+        if (battle && battle.kind === "battle" && (!place || place.index === battle.locationIndex) && battle.options.some((o) => o.players.indexOf(player.id) >= 0))
+            return " data-enemy='" + player.index + "' aria-pressed='" + this.isEnemy(player.id) + "'";
         return this.model.choice && this.model.choice.indexOf(player.id) >= 0 ? " data-pick='" + player.index + "'" : "";
     }
 
@@ -152,6 +157,12 @@ class TableView {
     }
 
     // ---- a player's strip
+
+    /** Life Force as the rules count it: also frozen Force, destiny being drawn and a sabacc hand. */
+    life(player) {
+        const number = (key) => parseInt((player.piles[key] || {}).count, 10) || 0;
+        return number("reserve") + number("force") + number("used") + (parseInt(player.frozen, 10) || 0) + (player.piles.destiny ? 1 : 0) + (parseInt(player.sabaccHand, 10) || 0);
+    }
 
     /** The back of this player's cards, once one is seen, for the hand. */
     back(player) {
@@ -174,15 +185,13 @@ class TableView {
      * at or tapped. Every card is in the strip at every level, so one that can be chosen is never out of reach.
      */
     seat(player, level) {
-        const number = (key) => parseInt((player.piles[key] || {}).count, 10) || 0;
-        // As the rules count it: also frozen Force, destiny being drawn and a sabacc hand
-        const life = number("reserve") + number("force") + number("used") + (parseInt(player.frozen, 10) || 0) + (player.piles.destiny ? 1 : 0) + (parseInt(player.sabaccHand, 10) || 0);
+        const life = this.life(player);
         const stat = (value, label, more) => "<div class='nt-stat" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const out = player.outOfPlay && player.outOfPlay !== "0"
             ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
-        const inFight = this.model.fight && this.model.fight.sides.some((s) => s.player === player);
+        const inFight = this.model.fight && this.model.fight.sides.some((s) => s.player === player || (s.parties || []).some((p) => p.player === player));
         const cards = player.side.concat(Object.keys(player.piles).map((k) => player.piles[k]));
-        const small = level !== "full", open = small && (this.seatOpen === player.id || this.seatPointed === player.id) && !this.model.choice; // an open strip would cover its neighbors
+        const small = level !== "full", open = small && (this.seatOpen === player.id || this.seatPointed === player.id) && !this.model.choice && !this.model.battleChoice; // an open strip would cover its neighbors
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
@@ -221,19 +230,19 @@ class TableView {
         return bars(facts.darkIcons, "dark") + bars(facts.lightIcons, "light");
     }
 
-    group(group, side, key) {
+    group(group, side, key, place) {
         const n = group.cards.length, power = group.power === "" || group.power == null ? "" : TableView.esc(group.power);
         const seat = " nt-s" + this.color(group.player);
         const across = [2, 3, 4, 5, 6].map((most) => "--c" + most + ":" + TableLayout.across(n, most)).join(";");
         const cards = "<div class='nt-group' style='" + across + "'>" + group.cards.map((c) => this.unit(c)).join("") + "</div>";
         if (this.many())
-            return n === 0 ? "" : "<div" + this.choice(group.player) + " data-key='" + TableView.esc("group " + key + " " + group.player.index) + "' class='nt-player" + seat + "' title='" + TableView.esc(group.player.name) + "'><div class='nt-chip'>" + this.badge(group.player) + (power ? "<b class='nt-total'>" + power + "</b>" : "") + "</div>" + cards + "</div>";
+            return n === 0 ? "" : "<div" + this.choice(group.player, place) + " data-key='" + TableView.esc("group " + key + " " + group.player.index) + "' class='nt-player" + seat + "' title='" + TableView.esc(group.player.name) + "'><div class='nt-chip'>" + this.badge(group.player) + (power ? "<b class='nt-total'>" + power + "</b>" : "") + "</div>" + cards + "</div>";
         const total = power === "" ? "" : "<div class='nt-total" + seat + "'>" + power + "</div>";
         return side === "near" ? cards + total : total + cards;
     }
 
     half(place, side) {
-        return "<div class='nt-half nt-half-" + side + "'>" + place.groups.filter((g) => g.near === (side === "near")).map((g) => this.group(g, side, TableView.placeKey(place))).join("") + "</div>";
+        return "<div class='nt-half nt-half-" + side + "'>" + place.groups.filter((g) => g.near === (side === "near")).map((g) => this.group(g, side, TableView.placeKey(place), place)).join("") + "</div>";
     }
 
     static isBare(place) {
@@ -259,6 +268,11 @@ class TableView {
         const again = this.canFoldAgain(place, this.crowd) ? "<button type='button' class='nt-fold-again' data-system='" + TableView.esc(TableView.placeKey(place)) + "' aria-expanded='true'>Fold</button>" : "";
         return "<div" + TableView.placeAttr(place) + " class='nt-place" + (TableView.isBare(place) ? " nt-bare" : "") + (shown && TableView.isSystem(shown) ? " nt-system" : "") + "'>"
             + this.half(place, "far") + "<div class='nt-site'>" + again + this.site(place) + "</div>" + this.half(place, "near") + "</div>";
+    }
+
+    /** A battle here is asked about: the cards have to be seen, and tapped. */
+    askedAbout(place) {
+        return this.model.battleChoice != null && this.model.battleChoice.locationIndex === place.index;
     }
 
     fought(place) {
@@ -292,7 +306,7 @@ class TableView {
      * or my team and without two opponents facing each other, then all without ours. A tap opens or folds any of them.
      */
     folds(group, crowd) {
-        if (crowd === 0 || group.places.some((p) => this.fought(p)))
+        if (crowd === 0 || group.places.some((p) => this.fought(p) || this.askedAbout(p)))
             return false;
         if (this.systemOpen[group.name] !== undefined)
             return !this.systemOpen[group.name];
@@ -304,7 +318,7 @@ class TableView {
 
     /** The last step: in the open systems, a location without a card of mine or my team shows who is there, not their cards. */
     foldsPlace(place, crowd) {
-        if (crowd < TableView.CROWDED || this.fought(place) || TableView.isBare(place) || !place.cards.length)
+        if (crowd < TableView.CROWDED || this.fought(place) || this.askedAbout(place) || TableView.isBare(place) || !place.cards.length)
             return false;
         const open = this.systemOpen[TableView.placeKey(place)];
         return open === undefined ? !place.groups.some((g) => g.near && g.cards.length) : !open;
@@ -400,10 +414,10 @@ class TableView {
         return cards.length ? "<div class='nt-fasides'><span>Not taking part</span><div class='nt-group'>" + cards.map((c) => this.unit(c)).join("") + "</div></div>" : "";
     }
 
-    /** How much of the table a fight takes, 1 to 3: by its larger side, and never less than before in the same fight. */
+    /** How much of the table a fight takes, 1 to 4: by its larger side, most with several players on one, and never less than before in the same fight. */
     fightShare(fight) {
         const most = Math.max.apply(null, fight.sides.map((s) => s.cards.length + (s.player && s.player.piles.destiny ? 1 : 0)));
-        const share = fight.kind === "Sabacc" || most > 4 ? 3 : most > 2 ? 2 : 1, key = fight.kind + fight.index;
+        const share = fight.several && fight.sides.some((s) => s.parties.length > 1) ? 4 : fight.kind === "Sabacc" || most > 4 ? 3 : most > 2 ? 2 : 1, key = fight.kind + fight.index;
         this.share = {key: key, share: this.share && this.share.key === key ? Math.max(share, this.share.share) : share};
         return this.share.share;
     }
@@ -416,17 +430,136 @@ class TableView {
         const place = fight.index == null ? null : this.model.locations[fight.index];
         const shown = place && place.cards.length ? this.facts.get(place.cards[place.cards.length - 1].blueprintId) : null;
         const rest = (fight.rest || []).map((s) => "<div class='nt-player nt-s" + this.color(s.player) + "'>" + (this.many() ? "<div class='nt-chip'>" + this.badge(s.player) + "</div>" : "") + "<div class='nt-group'>" + s.aside.map((c) => this.unit(c)).join("") + "</div></div>").join("");
-        return "<section class='nt-fight-panel nt-fight-" + fight.kind.split(" ")[0].toLowerCase() + " nt-share" + this.fightShare(fight) + "'><h3>" + fight.kind + (shown ? " at " + TableView.esc(shown.title) : "") + "</h3><div class='nt-fbody'>"
-            + fight.sides.map((s, i) => this.fightSide(s, fight, i === fight.sides.length - 1) + (i === 0 && place ? "<div class='nt-fsite'><div class='nt-site'>" + this.site(place) + "</div>"
+        return "<section class='nt-fight-panel nt-fight-" + fight.kind.split(" ")[0].toLowerCase() + " nt-share" + this.fightShare(fight) + "'><h3>" + fight.kind + (shown ? " at " + TableView.esc(shown.title) : "") + (fight.several ? this.whoseGo(fight) : "") + "</h3><div class='nt-fbody" + (fight.several ? " nt-several" : "") + "'>"
+            + fight.sides.map((s, i) => (fight.several ? this.severalSide(s, i === fight.sides.length - 1) : this.fightSide(s, fight, i === fight.sides.length - 1)) + (i === 0 && place ? "<div class='nt-fsite'><div class='nt-site'>" + this.site(place) + "</div>"
                 + (rest ? "<div class='nt-frest'><span>Not taking part</span>" + rest + "</div>" : "") + "</div>" : "")).join("") + "</div></section>";
+    }
+
+    /** A side of several players: its totals, then everybody with their cards, their part of the power and what they still have to settle. */
+    severalSide(side, last) {
+        const number = (value, label, more) => value === "" || value == null ? "" : "<div class='nt-fnumber" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
+        const names = side.parties.map((p) => "<span class='nt-fwho nt-s" + this.color(p.player) + "'>" + this.badge(p.player) + "</span>").join("");
+        const head = "<div class='nt-fhead" + (side.go ? " nt-go" : "") + "'><div class='nt-fname'><b>" + side.role + "</b>" + names + "</div>" + number(side.total, "Power", " nt-fmain")
+            + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + "</div>";
+        const state = {turn: "Now", acted: "Acted", passed: "Passed"};
+        const parties = side.parties.map((p) => {
+            const share = [p.damage !== "" ? "<b>" + TableView.esc(p.damage) + "</b> damage" : "", p.attrition !== "" ? "<b" + (p.immune ? " class='nt-immune'" : "") + ">" + TableView.esc(p.attrition) + "</b> attrition" + (p.immune ? " (immune)" : "") : ""].filter(Boolean).join(", ");
+            const drawn = p.player.piles.destiny ? "<div class='nt-fdestiny'>" + this.full(p.player.piles.destiny) + "<span>Destiny</span></div>" : "";
+            return "<div class='nt-party nt-s" + this.color(p.player) + (p.turn === "turn" ? " nt-now" : "") + "' data-key='party " + p.player.index + "'><div class='nt-chip'>" + this.badge(p.player) + "<strong>" + TableView.esc(p.player.name) + "</strong>"
+                + (p.power === "" ? "" : "<b class='nt-part'>" + TableView.esc(p.power) + "</b>") + (p.joined ? "<em>Helps</em>" : "") + (state[p.turn] ? "<em class='nt-did-" + p.turn + "'>" + state[p.turn] + "</em>" : "") + "</div>"
+                + "<div class='nt-fgroup'>" + p.cards.map((c) => this.unit(c)).join("") + drawn + "</div>" + (share ? "<div class='nt-share-left'>Left: " + share + "</div>" : "") + this.asideCards(p.aside) + "</div>";
+        }).join("");
+        const cards = "<div class='nt-fcards nt-parties'>" + parties + "</div>";
+        return "<div class='nt-fside " + (last ? "nt-fnear" : "nt-ffar") + "'>" + (last ? cards + head : head + cards) + "</div>";
+    }
+
+    /** Whose move it is in the weapons segment. */
+    whoseGo(fight) {
+        const now = [].concat(...fight.sides.map((s) => s.parties || [])).find((p) => p.turn === "turn");
+        return now ? "<em class='nt-whosego'>" + (now.player.mine && !this.model.spectator ? "Your move" : TableView.esc(now.player.name) + "'s move") + "</em>" : "";
+    }
+
+    // ---- whom to battle, and whether to help
+
+    /** Chosen so far. A new question starts with nobody. */
+    isEnemy(id) {
+        const key = this.model.battleChoice.key;
+        if (!this.enemies || this.enemies.key !== key)
+            this.enemies = {key: key, ids: []};
+        return this.enemies.ids.indexOf(id) >= 0;
+    }
+
+    /** Players who are in every choice together, a team, are switched together. */
+    toggleEnemy(id) {
+        const options = this.model.battleChoice.options, on = !this.isEnemy(id);
+        const same = (other) => options.every((o) => (o.players.indexOf(id) >= 0) === (o.players.indexOf(other) >= 0));
+        const together = this.model.players.map((p) => p.id).filter(same);
+        this.enemies.ids = this.enemies.ids.filter((e) => together.indexOf(e) < 0).concat(on ? together : []);
+    }
+
+    powerThere(ids) {
+        const place = this.model.locations[this.model.battleChoice.locationIndex];
+        return ids.reduce((sum, id) => sum + (Number(((place ? place.groups : []).find((g) => g.player.id === id) || {}).power) || 0), 0);
+    }
+
+    battleQuestion(model) {
+        const ask = model.battleChoice;
+        if (!ask)
+            return "";
+        const me = (model.players.find((p) => p.mine) || {}).id;
+        const badges = (ids) => ids.map((id) => model.players.find((p) => p.id === id)).filter(Boolean).map((p) => this.badge(p)).join("");
+        const sides = (ours, theirs) => "<span class='nt-sums'><span>" + badges(ours) + "<b>" + this.powerThere(ours) + "</b></span> against <span>" + badges(theirs) + "<b>" + (theirs.length ? this.powerThere(theirs) : "?") + "</b></span></span>";
+        const frame = (inside) => "<div class='nt-whom' role='group' aria-label='A battle' data-key='whom'><div class='nt-what'>" + model.choiceText + "</div>" + inside + "</div>";
+        if (ask.kind === "join")
+            return frame("<div class='nt-answers'>" + ask.options.map((o, i) => "<button type='button' class='nt-answer nt-help-" + (o.side || "none") + "' data-battle='" + i + "'><strong>" + TableView.esc(o.label) + "</strong>"
+                + sides(ask.attackers.concat(o.side === "attackers" ? [me] : []), ask.defenders.concat(o.side === "defenders" ? [me] : [])) + "</button>").join("") + "</div>");
+        const place = model.locations[ask.locationIndex];
+        const who = model.players.filter((p) => ask.options.some((o) => o.players.indexOf(p.id) >= 0));
+        const chosen = who.map((p) => p.id).filter((id) => this.isEnemy(id));
+        const matches = (o) => o.players.length === chosen.length && o.players.every((id) => chosen.indexOf(id) >= 0);
+        const go = chosen.length ? ask.options.findIndex(matches) : -1, cancel = ask.options.findIndex((o) => !o.players.length);
+        return frame("<div class='nt-answers" + (who.length > 3 ? " nt-many" : "") + "'>" + who.map((p) => {
+            const cards = (((place || {}).groups || []).find((g) => g.player === p) || {cards: []}).cards.length;
+            return "<button type='button' class='nt-answer nt-toggle nt-s" + this.color(p) + "' data-enemy='" + p.index + "' aria-pressed='" + this.isEnemy(p.id) + "'><strong>" + this.badge(p) + TableView.esc(p.name) + "</strong><span class='nt-facts'><span><b>" + this.powerThere([p.id])
+                + "</b> Power</span><span><b>" + cards + "</b> " + (cards === 1 ? "Card" : "Cards") + "</span></span></button>";
+        }).join("") + "</div><div class='nt-sumline'>Power " + sides([me], chosen) + "</div><div class='nt-decide'><button type='button' data-battle='" + go + "'" + (go < 0 ? " disabled" : "") + ">Battle</button>"
+            + (cancel >= 0 ? "<button type='button' data-battle='" + cancel + "'>Cancel</button>" : "") + "</div>");
+    }
+
+    // ---- "whom?"
+
+    /**
+     * The game asks which player. Their strips and cards glow and are answers; here they stand once more in one place, with
+     * the numbers the choice depends on.
+     */
+    whom(model) {
+        if (!model.choice)
+            return "";
+        const count = (player, key) => (player.piles[key] || {}).count || "0";
+        const place = this.placeNamed(model);
+        const answers = model.players.filter((p) => model.choice.indexOf(p.id) >= 0).map((p) => {
+            const there = place ? (place.groups.find((g) => g.player === p) || {}).power : "";
+            const fact = (value, label) => "<span><b>" + TableView.esc(value) + "</b> " + label + "</span>";
+            return "<button type='button' class='nt-answer nt-s" + this.color(p) + "' data-pick='" + p.index + "'><strong>" + this.badge(p) + TableView.esc(p.name) + "</strong><span class='nt-facts'>"
+                + fact(this.life(p), "Life") + fact(p.handSize || "0", "Hand") + fact(count(p, "reserve"), "Reserve") + (there === "" || there == null ? "" : fact(there, "Power there")) + "</span></button>";
+        }).join("");
+        return "<div class='nt-whom' role='group' aria-label='Choose a player' data-key='whom'><div class='nt-what'>" + model.choiceText + "</div><div class='nt-answers" + (model.choice.length > 3 ? " nt-many" : "") + "'>" + answers + "</div></div>";
+    }
+
+    /** The location the question names, when it is on the table. */
+    placeNamed(model) {
+        const named = /value=["']([^"']+)["']/.exec(model.choiceText);
+        return named ? model.locations.find((place) => place.cards.length && place.cards[place.cards.length - 1].blueprintId === named[1]) : null;
     }
 
     // ---- the whole table
 
+    /** What the marks mean, in one screen. Only shown when asked for. */
+    help() {
+        const touch = this.touching || this.phone(), bar = (n) => "<i class='nt-hbar nt-s" + n + "'></i>";
+        const rows = [
+            [this.many() ? this.model.players.slice(0, 3).map((p) => this.badge(p)).join("") : bar(0) + bar(1), this.many() ? "Every player has a number and a color, the same for everybody." : this.model.spectator ? "The player below is gold, the other one violet." : "You are gold, your opponent is violet."],
+            [bar(0), "The bar under a card: its owner's color."],
+            ["<b class='nt-htotal nt-s0'>12</b>", "Total power of a player's cards at that place."],
+            ["<i class='nt-hicon nt-hdark'></i><i class='nt-hicon nt-hlight'></i>", "Force icons of a location: red is Dark, blue is Light."],
+            ["<b class='nt-hv'>V</b>", "A virtual card: its text is not the first printed one."],
+            ["<b class='nt-hnote'>Hit</b>", "What happened to a card."],
+            ["<i class='nt-hframe nt-hcan'></i>", "Green frame: you can choose this. White: chosen. Yellow: in use now."],
+            ["<i class='nt-htops'></i>", "Card tops above a card: what is on it, or aboard."],
+            ["<b class='nt-htile'>Hoth +</b>", "A small tile: a folded system, so that the rest is larger. " + (touch ? "Tap" : "Click") + " it to open."],
+            ["<i class='nt-hstripe'></i>", "Card color (off at first): gray people, blue ships and vehicles, green weapons and devices, red effects, light blue shields, violet objectives."],
+            [touch ? "Tap" : "Mouse", touch ? "Tap a card to enlarge it; hold it for its details; hold and move it to put it elsewhere." : "Point at a card to enlarge it, Shift for its other side; right-click for its details; drag to put it elsewhere."]
+        ].concat(touch ? [] : [["Keys", "Tab to go from card to card, Enter to choose, Shift+Enter for details, Shift+arrows to move a card, Esc to close."]]);
+        return "<div class='nt-menu nt-help' role='dialog' aria-label='What the marks mean'><div class='nt-menuhead'><h2>What the marks mean</h2><button type='button' data-tool='help'>Back</button></div><dl>"
+            + rows.map((row) => "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>").join("") + "</dl></div>";
+    }
+
     menu() {
         const choices = DisplaySettings.CHOICES.map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
-        return "<div class='nt-menu'><h2>Table and display</h2>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
+        if (this.helpOpen)
+            return this.help();
+        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
             + "<div class='nt-choices'>" + choices + "</div></div>";
     }
 
@@ -463,13 +596,13 @@ class TableView {
         const html = seats.far + this.news(model) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + this.whom(model) + this.battleQuestion(model) + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked)
-            .toggleClass("nt-choosing", model.choice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
+            .toggleClass("nt-choosing", model.choice != null || model.battleChoice != null).toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         this.root.attr("data-ground", model.background).toggleClass("nt-foils", model.foil !== "");
         this.root[0].style.setProperty("--nt-foil", model.foil ? "url('" + model.foil + "')" : "none");
         const focus = this.focused();
@@ -544,27 +677,30 @@ class TableView {
 
     /** The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. */
     static search(guess, least, most, fits) {
-        let low = least, high = most + 1, step = 4;
+        // Every try makes the browser lay out the whole table. The guess is mostly right or one off, so first steps are small
+        let low = least, high = most + 1, step = 1, last = null;
+        const tries = (w) => fits(last = w);
         const start = Math.max(least, Math.min(most, guess));
-        if (fits(start)) {
+        if (tries(start)) {
             low = start;
             for (let w = start + step; low < most && w < high; w = Math.min(most, w + (step *= 2))) {
-                if (!fits(w)) { high = w; break; }
+                if (!tries(w)) { high = w; break; }
                 low = w;
                 if (w === most) break;
             }
         } else {
             high = start;
             for (let w = start - step; w > least; w -= (step *= 2)) {
-                if (fits(w)) { low = w; break; }
+                if (tries(w)) { low = w; break; }
                 high = w;
             }
         }
         while (high - low > 1) {
             const mid = (low + high) >> 1;
-            if (fits(mid)) low = mid; else high = mid;
+            if (tries(mid)) low = mid; else high = mid;
         }
-        fits(low);
+        if (last !== low)
+            fits(low);
         return low;
     }
 
@@ -639,10 +775,13 @@ class TableView {
         }
         if (again)
             return;
-        this.width = TableView.search(plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
+        // The page allows a little more or less than the plan; the same plan mostly ends at the same size
+        const known = JSON.stringify([space, plan.w, plan.most, plan.per, plan.quiet]);
+        this.width = TableView.search(this.widths[known] || plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
             this.measureTo("--nt-w", w);
             return blocks.scrollHeight <= space.height && blocks.scrollWidth <= space.width;
         });
+        this.widths[known] = this.width;
         this.planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(items, this.crowd), this.systemOpen, this.opening, space, options]);
     }
 
@@ -783,14 +922,45 @@ class TableView {
         this.root.delegate(".nt-slot", "mouseenter", function () {
             const id = that.ui.allPlayerIds[Number($("[data-seat]", this).attr("data-seat"))];
             clearTimeout(pointed);
-            if (!that.touching && !that.model.choice) pointed = setTimeout(() => point(id), 250);
+            if (!that.touching && !that.model.choice && !that.model.battleChoice) pointed = setTimeout(() => point(id), 250);
         });
         this.root.delegate(".nt-slot", "mouseleave", function () { clearTimeout(pointed); point(null); });
+        // The keyboard: what has it is enlarged; Enter is the click, Shift+Enter the details, Shift+arrows move a card in its list
+        this.root[0].addEventListener("focusin", (e) => {
+            if (!this.touching && e.target.matches("[data-card]:focus-visible")) {
+                const box = e.target.getBoundingClientRect();
+                this.turned = false;
+                this.read(e.target.getAttribute("data-card"), box.left + box.width / 2);
+            }
+        });
+        this.root[0].addEventListener("focusout", (e) => {
+            if (!this.touching && this.reading !== null && e.target.isConnected && e.target.getAttribute("data-card") === String(this.reading.id) && !e.target.matches(":hover"))
+                this.closeReader();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape")
+                return;
+            if ($(".contextMenu").length) $(document).triggerHandler("click");
+            else if (this.menuOpen) { this.menuOpen = this.helpOpen = false; this.actions.redraw(); $("[data-tool=menu]", this.board).focus(); }
+            else this.closeReader();
+        });
         this.root.delegate("[data-card]", "keydown", function (e) {
+            const id = $(this).attr("data-card");
+            if (e.shiftKey && e.which === 13) {
+                that.details(id);
+                return false;
+            }
+            if (e.shiftKey && (e.which === 37 || e.which === 39)) {
+                const list = this.closest(TableView.LISTS), cards = list ? Array.from(list.querySelectorAll("[data-card]:not(.nt-top)")) : [];
+                const beside = cards[cards.indexOf(this) + (e.which === 39 ? 1 : -1)];
+                if (cards.indexOf(this) >= 0 && beside) that.actions.moveCard(id, beside.getAttribute("data-card"), e.which === 39);
+                return false;
+            }
             if (e.which === 13 || e.which === 32) {
                 const box = this.getBoundingClientRect();
                 e.pageX = box.left + box.width / 2; e.pageY = box.top + box.height / 2;
-                that.choose($(this).attr("data-card"), e);
+                that.choose(id, e);
+                $("#main > .contextMenu a").first().focus();
                 return false;
             }
         });
@@ -927,8 +1097,8 @@ class TableView {
 
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch"]) {
-            const element = plain && name === "data-pick" ? null : node.closest("[" + name + "]");
+        for (const name of ["data-pick", "data-enemy", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch", "data-battle"]) {
+            const element = plain && (name === "data-pick" || name === "data-enemy") ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
         }
@@ -938,10 +1108,12 @@ class TableView {
     /** question: the one that was asked when the mouse was pressed. A press never answers a question that came after it. */
     act(target, e, question) {
         const value = target.value, player = this.ui.allPlayerIds[Number(value)];
-        if ((target.name === "data-pick" || target.name === "data-card") && question !== this.ui.pendingDecisionId)
+        if (/^data-(pick|card|enemy|battle)$/.test(target.name) && question !== this.ui.pendingDecisionId)
             return;
         switch (target.name) {
             case "data-pick": return this.actions.pickPlayer(player);
+            case "data-battle": return Number(value) < 0 ? undefined : this.actions.answerAt(Number(value));
+            case "data-enemy": this.toggleEnemy(player); break;
             case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
             case "data-watch": this.seatOpen = this.seatPointed = null; return this.actions.watchFrom(player);
             case "data-turn": return this.turn();
@@ -961,8 +1133,11 @@ class TableView {
             case "data-choice": this.settings.toggle(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);
             default:
-                if (value === "menu")
+                if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
+                    this.helpOpen = false;
+                } else if (value === "help")
+                    this.helpOpen = !this.helpOpen;
                 else if (value === "hall")
                     return this.actions.hall();
                 else if (value === "watch")

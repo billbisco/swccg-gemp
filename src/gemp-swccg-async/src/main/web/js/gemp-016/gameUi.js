@@ -3088,7 +3088,8 @@ var GempSwccgGameUI = Class.extend({
 
         var that = this;
         this.smallDialog
-            .html(text);
+            .html(text)
+            .data("decision", decision); // the new table reads what it can show better (docs/multiplayer.md)
 
         if (!asButtons && (results.length > 2 || this.settingsAlwaysDropDown || defaultIndex >= 0)) {
             var html = "<br /><select id='multipleChoiceDecision'>";

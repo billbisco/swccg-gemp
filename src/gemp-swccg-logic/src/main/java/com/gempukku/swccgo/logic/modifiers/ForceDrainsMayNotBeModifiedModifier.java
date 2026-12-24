@@ -47,10 +47,10 @@ public class ForceDrainsMayNotBeModifiedModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         if (_playerModifying == null) {
-            return (_playerDraining == null ? "" : ((gameState.getSide(_playerDraining)== Side.DARK) ? "Dark side's " : "Light side's ")) + "Force drains may not be modified";
+            return (_playerDraining == null ? "" : gameState.getSideOrPlayer(_playerDraining) + "'s ") + "Force drains may not be modified";
         }
-        String sideCancelingText = (gameState.getSide(_playerModifying)== Side.DARK) ? "Dark side " : "Light side ";
-        String sideDrainingText = (_playerDraining == null ? "" : ((gameState.getSide(_playerDraining)== Side.DARK) ? " dark side's " : "light side's "));
+        String sideCancelingText = gameState.getSideOrPlayer(_playerModifying) + " ";
+        String sideDrainingText = (_playerDraining == null ? "" : gameState.isNamedByPlayer() ? _playerDraining + "'s " : gameState.getSide(_playerDraining) == Side.DARK ? " dark side's " : "light side's ");
         return sideCancelingText + "may not modify " + sideDrainingText + "Force drain";
     }
 
