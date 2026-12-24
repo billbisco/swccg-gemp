@@ -344,6 +344,21 @@ public class SeatsHallTests {
         when(Hall.game.isFinished()).thenReturn(true);
         hall.hallServer.startTable(id, host);
         assertNotNull(last.getStartedGameId());
+        //test3: a finished game counts until it is removed from memory
+        List<String> players = Arrays.asList("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8");
+        List<Side> sides = new ArrayList<>();
+        SwccgGameParticipant[] participants = new SwccgGameParticipant[8];
+        for (int i = 0; i < 8; i++) {
+            sides.add(i % 2 == 0 ? Side.DARK : Side.LIGHT);
+            participants[i] = new SwccgGameParticipant(players.get(i), GuestDecks.deck(i % 2 == 0 ? PlayNowSide.DARK : PlayNowSide.LIGHT));
+        }
+        SwccgGameMediator real = hall.swccgoServer.createGameForSeats(SeatPlan.of(SeatPlan.Mode.FREE_FOR_ALL_8, players, sides),
+                last.getSwccgoFormat(), "Casual", participants, false, 300, 3600);
+        assertEquals("not finished: the hall's own list counts it", 0, hall.swccgoServer.countSeatsOfFinishedBigGames());
+        real.getSwccgGame().performAutoCancelGame();
+        assertEquals(8, hall.swccgoServer.countSeatsOfFinishedBigGames());
+        hall.swccgoServer.removeGame(real.getGameId());
+        assertEquals(0, hall.swccgoServer.countSeatsOfFinishedBigGames());
         AiRegistry.unregisterGame("game1");
     }
 

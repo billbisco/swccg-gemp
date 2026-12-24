@@ -7,7 +7,7 @@ A game for two plays exactly as before: none of the choosing code below runs in 
 | Part | What it does |
 |---|---|
 | `game/BotIds` (logic) | Names bots (`~OzzelBot`, `~OzzelBot 2`) and says which bot and skill a name belongs to. Ask it; never compare names |
-| `SwccgGameMediator` | Asks the bots in turn. Two seats: right away, inside the answer or start that led to it. More seats: one answer at a time on `BotThreads`, with the game's lock free in between |
+| `SwccgGameMediator` | Asks the bots in turn. Two seats: right away, inside the answer or start that led to it. More seats: on `BotThreads`, for at most 15 ms at a time, with the game's lock free in between; it also passes for people who have nothing to choose |
 | `ai/seats/BotThreads` | Threads all big games share, at lower priority. `-Dgemp.botThreads=N`, default one less than the cores, at most 2 |
 | `ai/seats/BotLoopGuard` | Counts bot answers in one phase. Over 500 (plus 250 for each seat above two): the bots pass. Twice that: the bot that is asked loses by "Decision timeout". A person's answer or a new phase starts the count again |
 | `ai/seats/SafeAnswers` | What a bot answers when its own answer is refused or its code fails: pass, else the first choice that is accepted |
@@ -69,19 +69,35 @@ mvn -pl gemp-swccg-server -am test -Dtest=MultiSeatBotBatchTests -Dsurefire.fail
 
 A mode the engine can't start is skipped, and the output says so. The same seed plays the same game with BEGINNER and ADVANCED; RANDO rolls its own dice. Two runs with equal fingerprints made the same decisions: that is how to check that a change leaves games for two alone.
 
+## Where the time of a round goes
+The server writes one line to the log when a game with more than two seats is taken off it ("Pace of game ..."): how long it took, how many answers bots and people gave, how long bots waited, thought and kept the engine busy, and how long people took. `SeatsPaceTests` measures it with two people and bots.
+
+Bots have no delay built in; they answer in well under a millisecond and take turns without waiting. The time went to **questions without a choice**: "Optional responses" to a person who has none, one after the other, for every effect of every player. The page passes them by itself after a quarter of a second, plus the way to the server and back. In a game for eight that was 9 out of 10 questions a person got, more than 300 a round for each of the two. The server now passes for them, and the page never hears of the question.
+
+| Two people and bots, 40-card decks; a person answers in 1 s, the page passes in 0.4 s | Before | After |
+|---|---|---|
+| ffa4: setup and first round, measured in real time | 209 s | 63 s |
+| ffa8: setup and first round, measured in real time | 473 s | 83 s |
+| ffa4: average of three rounds, played ten times as fast and scaled up | about 225 s | about 85 s |
+| ffa8: average of three rounds, played ten times as fast and scaled up | about 385 s | about 105 s |
+
+- The numbers of the status bar (`GameStats`, for every seat) took more than half of the engine's time. While bots answer in a row nobody can look at the game, so they are now worked out once at the end of the run, before the lock is given back (`SwccgGame.holdGameStats`). `HeldGameStatsTests` plays the same games both ways and compares the numbers at every question to a player: they are equal. Three rounds of ffa8 with people ten times as fast went from 54 to 37 s; nearly all of the rest is people.
+- A pause now tells the others that a player had something to choose. With two seats nothing changed: the page still hides that by waiting.
+- `stopAtEveryPhase()` switches the passing off for the look checks.
+- A bot no longer uses a card's search again in the same game when it found nothing. **This also changes what bots do in games for two**: 39 of 50 test games went differently. Without this one rule all 50 were the same as before.
+
 ## What a game costs
-32 whole games with only bots on one core of the test machine (24 December 2026), with the engine keeping at most 20 earlier states for a revert. Without that limit one game for eight held 0.7 to 1.4 GB, and one with 60-card decks ran out of memory.
+With at most 20 kept states for a revert (24 December 2026), one core of the test machine, only bots, 60-card decks unless it says otherwise. 99 whole games, all played to the end without an exception or a refused answer. Memory was measured in 41 games of the same kinds, not in every one of these.
 
-| Game | Decisions | Processor time | Per decision | Slowest decision | Most decisions in one phase | Memory at the end |
-|---|---|---|---|---|---|---|
-| ffa3, 60 cards | 2,400 to 4,900 | 2 to 6 s | 0.9 to 1.4 ms | 31 ms | 248 | 8 to 9 MB |
-| ffa4 | 2,300 to 11,800 | 2 to 10 s | 0.8 to 1.0 ms | 24 ms | 465 | 7 to 11 MB |
-| 2v2, 60 cards | 4,800 to 6,900 | 3 to 6 s | 0.6 to 1.4 ms | 48 ms | 465 | 9 to 10 MB |
-| ffa6 | 6,700 to 19,400 | 7 to 37 s | 1.0 to 2.2 ms | 42 ms | 818 | 10 to 15 MB |
-| ffa8, 40 cards | 10,400 to 18,100 | 15 to 33 s | 1.5 to 2.2 ms | 51 ms | 694 | 12 to 13 MB |
-| ffa8, 60 cards | 21,000 to 31,700 | 39 to 68 s | 2.0 to 2.4 ms | 75 ms | 1,141 | 16 to 18 MB |
+| Game | Games | Decisions | Processor time for a round | Memory at the end |
+|---|---|---|---|---|
+| ffa3 | 25 | 1,700 to 4,900 | 0.3 s, at most 0.8 | 8 to 9 MB |
+| 2v2 | 26 | 4,100 to 10,300 | 0.5 s, at most 0.8 | 9 to 10 MB |
+| ffa4 | 21 | 4,400 to 11,800 | 0.4 s, at most 0.8 | 10 to 11 MB |
+| ffa6 | 11 | 10,600 to 19,000 | 2 s, one game 27 | 10 to 15 MB |
+| ffa8, 40 cards | 6 | 10,400 to 18,100 | 2.8 s, at most 3.5 | 12 to 13 MB |
+| ffa8 | 10 | 20,300 to 31,600 | 4.1 s, at most 6.2 | 16 to 18 MB |
 
-The first game of a run is left out of the time per decision, slowest decision and memory columns: loading the cards is in it.
-
-- Memory is not the limit, the processor is. In a game for eight the bots give about 2,000 to 2,500 answers in a round, 4 to 6 seconds of one core. That is what a person at the table waits for between two of their turns when every other seat is a bot; games at the same time share the bot threads.
-- **Recommended limit: 4 games with more than two seats at a time**, and no more than one of them without a person. Four games for eight with 60-card decks hold about 75 MB; with one bot thread a person then waits up to about 25 seconds a round, with two about 12, on a processor as fast as this one. The hall enforces a stricter one for now: all these games together have at most `multiplayer.maxSeats` (8) seats. Raise it once the engine keeps fewer earlier states. Measure again on the server before raising it.
+- `multiplayer.maxSeats` is 24: three games for eight or six for four, about 55 to 65 MB. A finished game counts until it is removed (5 minutes). Up to 64 would fit in memory; look at the "Pace of game" lines of the real server before going higher.
+- A game with nobody but bots left never waits for anyone. Only one is played at a time, the others wait and say so (`BotThreads.mayPlayAlone`).
+- One ffa6 game took 27 s a round (seed 101). Most likely several copies of Kiffex are in play (read from samples of the running code, not checked in the game): its condition asks who occupies the system, which asks for the modifiers of every ship there, which asks the other Kiffex cards. See `OccupiesWithCondition`.

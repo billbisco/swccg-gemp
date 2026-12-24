@@ -172,6 +172,15 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
         // cannot observe the intermediate values in any case: the game's write lock is held for
         // the whole loop, so a polling client cannot consume any of the events the loop produces
         // until the loop has exited and this call has run.
+        //
+        // A run of bot answers in a game with more than two players holds the lock for all of them, so it waits
+        // with this until the last one (SwccgGame.holdGameStats).
+        if (!_game.isHoldingGameStats())
+            refreshGameStats();
+    }
+
+    /** Works out the numbers of the status bar and sends them if any changed. */
+    void refreshGameStats() {
         if (_gameStats.updateGameStats(_game))
             _game.getGameState().sendGameStats(_gameStats);
     }

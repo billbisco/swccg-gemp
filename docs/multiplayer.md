@@ -15,7 +15,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
 - During the game: a person who concedes or runs out of time is out and may keep watching; the others play on. Clocks run while more than one person is in. A game that is left to bots is called off when nobody is looking.
-- All such games together have at most `multiplayer.maxSeats` (8) seats, because of the memory they need: one game for 8, or two for 4. The next table stays open and its host is told.
+- All such games together have at most `multiplayer.maxSeats` (24) seats: three games for 8, or six for 4. A finished game counts until it is removed from memory (5 minutes). Games with nobody but bots left take turns: one is played, the others wait. The next table stays open and its host is told.
 - At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics, achievements or saves.
 
 ## Engine
@@ -29,6 +29,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 
   The answer is never null and never a partner. In 1 to 3 the opponent of a player's opponent is that player.
 - **A card is asked once for each opponent** (`OpponentChoice`). When a card asks for its player's opponent while the game gathers its lasting effects, triggers or actions, it is asked again for every other opponent, and the answers are joined: a lasting effect reaches every opponent, but what does not depend on the opponent counts once; the same action against several opponents is offered once and its player picks one. A response is against the player who caused it; if no opponent did, the card's owner picks.
+- Asking once per opponent is kept cheap by `ModifierQueryCache`: an answer that was found without asking who faces whom (`SeatsInPlay.getFacingReads`) is reused for the next opponent. Code that depends on the opponent has to ask `getOpponent` or `getPlayer(side)` for it, so that this is noticed.
 - `Filters.opponents`, "opponent's turn" and `GameState.areOpponents` know teams. `getOpponents(player)` lists every opponent still in the game, `getOtherPlayers(player)` everyone else, partners too. Card code for "unless opponent..." uses `NoOpponentCondition` or `GameConditions.isTrueForNoOpponent`, for "each player" `getOtherPlayers`.
 - `docs/multiplayer-study/cards.csv` lists every card that names an opponent. The columns `status` and `status_note` say for the cards of part 4 of the study whether they are done, fine as they are or open.
 - `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. `getSide(player)` is the side of the player's own deck. New code uses seats, not colors.

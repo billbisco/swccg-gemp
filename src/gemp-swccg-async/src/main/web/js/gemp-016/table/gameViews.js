@@ -59,6 +59,7 @@ class GameViews {
         const html = $("<div class='tableViewSwitch'><label for='tableView'>Table: </label><select id='tableView'>" + GameViews.LIST.map((v) => "<option value='" + v.id + "'>" + v.label + "</option>").join("") + "</select></div>");
         if (box) box.prepend(html);
         else $("#main").before(html.addClass("tableViewCorner")); // replays have no settings tab
+        if (box) box.delegate("select", "change", () => this.changed()); // background and foil
         this.select = $("#tableView");
         this.select.change(() => this.use(this.select.val()));
     }
@@ -115,6 +116,7 @@ class GameViews {
             this.changed();
         } else {
             this.view.root.hide();
+            if (this.ui.cardInfoDialog && this.ui.cardInfoDialog.stacked) this.ui.cardInfoDialog.stack(false);
             this.view.html = null;
             if (!starting) this.ui.layoutUI(true);
         }
