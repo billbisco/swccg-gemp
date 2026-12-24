@@ -86,7 +86,7 @@ LookCheckPanel.prototype.waitInEveryPhase = function () {
     ui.cardActionChoiceDecision = function (decision) {
         var id = decision.getAttribute("id");
         var text = decision.getAttribute("text");
-        if (ui.getDecisionParameters(decision, "cardId").length > 0 || !/ action or Pass$/.test(text) || ui.alertButtons == null)
+        if (ui.getDecisionParameters(decision, "cardId").length > 0 || !/ or Pass$/.test(text) || ui.alertButtons == null)
             return usual.call(ui, decision);
         ui.alertText.html(text);
         ui.alertBox.css({ "border-radius": "0px", "border-color": "#7f7fff", "border-width": "1px" });
