@@ -43,7 +43,7 @@ public class Card217_023 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new ArrayList<>();
         modifiers.add(new MayBeTargetedByModifier(self, Filters.and(Filters.your(self), Filters.Sidious), new OnTableCondition(self, Filters.Revenge_Of_The_Sith), Title.Force_Lightning));
-        modifiers.add(new ModifyGameTextModifier(self, Filters.title("Lord Sidious"), ModifyGameTextType.TRAGEDY_OF_PLAGUEIS__LORD_SIDIOUS_MAY_USE_GAME_TEXT_AS_IF_ALONE));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.title("Lord Sidious"), new OnTableCondition(self, Filters.Revenge_Of_The_Sith), ModifyGameTextType.TRAGEDY_OF_PLAGUEIS__LORD_SIDIOUS_MAY_USE_GAME_TEXT_AS_IF_ALONE));
         return modifiers;
     }
 
