@@ -24,14 +24,15 @@ public class Card_200_055_Tests {
                     put("down", "200_55");
                     put("luke", "1_19");
                     put("ben", "15_9"); // Old Ben Kenobi
-                    put("han", "1_11");
-                    put("sense", "1_109");
+                    put("xwing", "1_146"); // X-wing
                 }},
                 new HashMap<>() {{
                     put("fett", "105_4"); // Boba Fett
                     put("shot", "6_154"); // Projective Telepathy
                     put("vader", "1_168");
-                    put("sense", "1_267"); // Sense
+                    put("tie", "1_304"); // TIE/ln
+                    put("roll", "1_270"); // Tallon Roll
+                    put("dantooine", "1_282"); // Dantooine
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -160,6 +161,26 @@ public class Card_200_055_Tests {
         scn.LSPlayCard(scn.GetLSCard("down"), "Activate 2 Force");
         for (int i = 0; i < 6 && scn.GetLSForcePileCount() < pile + 2; i++) Step(scn);
         assertEquals(pile + 2, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void PutThatDownMakesStarshipAboutToBeLostHitInstead() {
+        var scn = Start();
+        scn.MoveLocationToTable(scn.GetDSCard("dantooine"));
+        scn.MoveCardsToLocation(scn.GetDSCard("dantooine"), scn.GetDSCard("tie"), scn.GetLSCard("xwing"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("down"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("roll"));
+        scn.EnsureDSForcePile(3);
+        scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSCard("dantooine"));
+        scn.DSPlayCard(scn.GetDSCard("roll"));
+        scn.PrepareDSDestiny(6);
+        scn.PrepareLSDestiny(1);
+        PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("down"), "instead");
+        scn.LSPlayCard(scn.GetLSCard("down"), "instead");
+        for (int i = 0; i < 20 && !scn.LSDecisionAvailable("weapons segment action"); i++) Step(scn);
+        assertAtLocation(scn.GetDSCard("dantooine"), scn.GetLSCard("xwing"));
+        assertTrue(scn.GetLSCard("xwing").isHit());
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("down"));
     }
 
     private void Step(VirtualTableScenario scn) {
