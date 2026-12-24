@@ -57,7 +57,7 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
      * @return the amount of Force generation
      */
     default float getForceGenerationFromLocation(GameState gameState, PhysicalCard physicalCard, String playerId, ModifierCollector modifierCollector) {
-        float result = getIconCount(gameState, physicalCard, gameState.getSide(playerId) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
+        float result = getIconCount(gameState, physicalCard, gameState.getSideOfLocation(playerId, physicalCard) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
 
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FORCE_GENERATION_AT_LOCATION, physicalCard)) {
             if (modifier.isForPlayer(playerId)) {
@@ -174,11 +174,10 @@ public interface Force extends BaseQuery, PrivateQuery, Flags, Icons, Captives, 
      */
     default float getTotalForceIconCount(GameState gameState, String playerId) {
         float total = 0;
-        Icon icon = gameState.getSide(playerId) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE;
         // Add Force generation from locations
         List<PhysicalCard> locations = gameState.getTopLocations();
         for (PhysicalCard location : locations) {
-            total += getIconCount(gameState, location, icon);
+            total += getIconCount(gameState, location, gameState.getSideOfLocation(playerId, location) == Side.DARK ? Icon.DARK_FORCE : Icon.LIGHT_FORCE);
         }
 
         // Add 1 for each character with matching Force icon

@@ -228,4 +228,67 @@ public class SeatsBattleFromCardTests {
         return table.game.getModifiersQuerying().getModifiersAffecting(table.state(), character).stream()
                 .anyMatch(modifier -> modifier instanceof MayNotApplyAbilityForBattleDestinyModifier);
     }
+
+    @Test
+    public void CounterattackKeepsTheSamePlayers() throws Exception {
+        //test6: p3 helped p1 against p2; in the battle Counterattack starts p3 is on p1's side again and nobody is asked to join
+        SeatsTable table = table("p1", "8_138", "p3", LUKE);
+        PhysicalCard site = table.site();
+        for (int i = 0; i < 4; i++) {
+            table.characterAt("p1", site);
+            table.characterAt("p2", site);
+            table.characterAt("p3", site);
+        }
+        PhysicalCard counterattack = table.take("p1", "8_138");
+        for (String player : Arrays.asList("p1", "p2", "p3"))
+            table.giveForce(player, 5);
+        table.playTo("p2", Phase.BATTLE);
+        table.picks("p2", "Initiate battle");
+        says(table, "p2", "p1");
+        waitFor(table, "p3", "join?");
+        says(table, "p3", "Help p1");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().isDuringBattle(), 50));
+        assertTrue(table.pending(), table.playUntil(() -> {
+            if (table.state().isDuringBattle())
+                keepInHand(table, counterattack);
+            return isOffered(table, "p1", "Initiate a new battle");
+        }, 400));
+        table.picks("p1", "Initiate a new battle");
+        boolean[] asked = {false};
+        assertTrue(table.pending(), table.playUntil(() -> {
+            asked[0] |= asked(table, "p3", "join?") || asked(table, "p1", "whom?");
+            return table.state().isDuringBattle();
+        }, 50));
+        assertFalse(asked[0]);
+        BattleSides sides = table.state().getBattleState().getSides();
+        assertEquals(Arrays.asList("p1", "p3"), sides.getAttackers());
+        assertEquals(Collections.singletonList("p2"), sides.getDefenders());
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 400));
+    }
+
+    @Test
+    public void ABattleForFreeIsAnOrdinaryBattle() throws Exception {
+        //test7: You Overestimate Their Chances (V), "initiate a battle for free": p1 chooses whom to battle, p3 may join and
+        // p1 pays nothing
+        SeatsTable table = table("p1", "601_268");
+        PhysicalCard site = table.site();
+        for (String player : Arrays.asList("p1", "p2", "p3"))
+            table.characterAt(player, site);
+        table.inHand("p1", "601_268");
+        table.playTo("p1", Phase.BATTLE);
+        int force = table.state().getForcePile("p1").size();
+        table.picks("p1", "USED: Initiate a battle for free");
+        table.answers("p1", ids(site));
+        waitFor(table, "p1", "whom?");
+        assertEquals(Arrays.asList("p2", "p3", "p2 and p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        says(table, "p1", "p2");
+        waitFor(table, "p3", "join?");
+        says(table, "p3", "Help p2");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().isDuringBattle(), 50));
+        BattleSides sides = table.state().getBattleState().getSides();
+        assertEquals(Collections.singletonList("p1"), sides.getAttackers());
+        assertEquals(Arrays.asList("p2", "p3"), sides.getDefenders());
+        assertEquals(force, table.state().getForcePile("p1").size());
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 400));
+    }
 }

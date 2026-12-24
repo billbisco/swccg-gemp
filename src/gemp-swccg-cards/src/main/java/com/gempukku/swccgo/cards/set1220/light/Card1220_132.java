@@ -43,6 +43,7 @@ public class Card1220_132 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Imbalance in a converter's inverse energy field can improperly polarize the negative axis, causing hyperdrive failure. Replacement often requires an inverted engineer.");
         setGameText("Deploy on table. Whenever a player plays a Used Interrupt, their opponent may stack it here. Either player may use 2 Force to place a card here in owner's Used Pile or may lose 2 Force to place a card here in owner's Lost Pile.");
+        setForEveryPlayer();
         addIcons(Icon.DAGOBAH, Icon.GRABBER);
     }
 

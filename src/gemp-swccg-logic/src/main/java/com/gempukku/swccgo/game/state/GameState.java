@@ -969,6 +969,16 @@ public class GameState implements Snapshotable<GameState> {
         return !playerId.equals(otherPlayerId) && !areOpponents(playerId, otherPlayerId);
     }
 
+    /**
+     * Which side of a location a player uses: the side of their deck. At Tatooine: Bluffs with more than two players only
+     * who played it, with their teammates, uses the Dark side, and everybody else the Light side.
+     */
+    public Side getSideOfLocation(String playerId, PhysicalCard location) {
+        if (_seatsInPlay == null || !location.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, location))
+            return getSide(playerId);
+        return areOpponents(location.getOwner(), playerId) ? Side.LIGHT : Side.DARK;
+    }
+
     public String getPlayer(Side side) {
         if (_seatsInPlay != null)
             return _seatsInPlay.getPlayer(this, side);
@@ -3506,13 +3516,16 @@ public class GameState implements Snapshotable<GameState> {
      *
      * @param physicalCardVisitor the card visitor
      * @param playerId the player
+     * @param teammatesToo also a teammate's cards that offer something to "each player"
      * @return true if visitor did not need to visit all cards, otherwise false
      */
-    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId) {
+    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId, boolean teammatesToo) {
         // The player may use the "active" card in play if the player does not own the card and
         // the card is not a location.
         for (PhysicalCard physicalCard : _inPlay) {
-            if (areOpponents(playerId, physicalCard.getOwner()) && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
+            boolean offered = areOpponents(playerId, physicalCard.getOwner())
+                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner());
+            if (offered && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
                     && physicalCard.getZone().isInPlay())
                 if (physicalCardVisitor.visitPhysicalCard(physicalCard))
                     return true;

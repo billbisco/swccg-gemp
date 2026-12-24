@@ -22,6 +22,7 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 **Tatooine: Bluffs**
 - Free-for-all: one orientation only: the Dark player who played it. Everybody else, other Dark players too, uses the other ("Light") side. One set of bluff cards.
 - Teams: every teammate of the player who played it may place their own bluff cards there, as if they were Dark; each player's bluff cards are a stack of their own. Every player of the other team may reveal them in their deploy phase as the Light Side does.
+- Built (`GameState.getSideOfLocation`, SeatsBluffsTests): the side a player uses is asked for this one location; it decides who places, who reveals, and whose Force icons count for Force generation and Force drains there. One card a turn, as before. "In their deploy phase" is read as in the game for two: in the deploy phase of the player whose 'bluff cards' are revealed, and only that player's. **To ask Bill**: did he mean the deploy phase of the one who reveals?
 
 **"Insert" cards**
 - A Reserve Deck holds at most one insert card of the same name that opponents put there, whoever played it.

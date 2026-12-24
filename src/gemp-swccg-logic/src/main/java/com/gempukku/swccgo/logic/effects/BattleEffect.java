@@ -57,6 +57,14 @@ public class BattleEffect extends AbstractSubActionEffect {
         _defenders = defenders;
     }
 
+    /**
+     * Creates an effect that performs a battle between these players only; nobody is asked to join.
+     */
+    public BattleEffect(Action action, PhysicalCard location, BattleSides sides, Collection<Modifier> extraModifiers) {
+        this(action, location, false, null, extraModifiers);
+        _sides = sides;
+    }
+
     public BattleEffect(Action action, PhysicalCard location, boolean isLocalTrouble, final Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers) {
         super(action);
         _performingPlayerId = action.getPerformingPlayer();
@@ -78,7 +86,7 @@ public class BattleEffect extends AbstractSubActionEffect {
         SubAction subAction = new SubAction(_action);
 
         // With more than two players: who fights whom
-        if (game.getGameState().getSeatsInPlay() != null) {
+        if (game.getGameState().getSeatsInPlay() != null && _sides == null) {
             _sides = _defenders != null ? new BattleSides(_performingPlayerId, _defenders)
                     : BattleStart.getSides(game, _performingPlayerId, _location, _isLocalTrouble ? _localTroubleParticipants : _besiegedParticipants);
             for (final String player : _defenders != null ? BattleStart.getMayJoin(game, _sides, _location) : Collections.<String>emptyList()) {
