@@ -76,36 +76,30 @@ public class Card_1115_027_Tests {
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
-
     @Test
     public void RepublicTrooperWithBlasterRifleDeploysForTwoWithRepublicLeaderAtSameSite() {
         checkDeployment("leader", true, 2);
     }
-
 
     @Test
     public void RepublicTrooperWithBlasterRiflePaysThreeWithoutLeader() {
         checkDeployment(null, false, 3);
     }
 
-
     @Test
     public void RepublicTrooperWithBlasterRifleLeaderAtOtherSiteDoesNotReduceDeployCost() {
         checkDeployment("leader", false, 3);
     }
-
 
     @Test
     public void RepublicTrooperWithBlasterRifleRebelLeaderDoesNotReduceDeployCost() {
         checkDeployment("rebelLeader", true, 3);
     }
 
-
     @Test
     public void RepublicTrooperWithBlasterRifleRepublicNonleaderDoesNotReduceDeployCost() {
         checkDeployment("nonleader", true, 3);
     }
-
 
     private void checkDeployment(String companion, boolean sameSite, int cost) {
         var scn = scenario();
@@ -125,18 +119,15 @@ public class Card_1115_027_Tests {
         assertEquals(force - cost, scn.GetLSForcePileCount());
     }
 
-
     @Test
     public void RepublicTrooperWithBlasterRifleDestinyPlusOneEqualToDefenseMisses() {
         checkCharacterShot(0, false);
     }
 
-
     @Test
     public void RepublicTrooperWithBlasterRifleHitReducesForfeitByTwoForFree() {
         checkCharacterShot(1, true);
     }
-
 
     private void checkCharacterShot(int destiny, boolean hit) {
         var scn = scenario();
@@ -160,7 +151,6 @@ public class Card_1115_027_Tests {
         assertEquals(forfeit - (hit ? 2 : 0), scn.GetForfeit(target));
         assertEquals(force, scn.GetLSForcePileCount());
     }
-
 
     @Test
     public void RepublicTrooperWithBlasterRifleMayHitCreatureForFree() {

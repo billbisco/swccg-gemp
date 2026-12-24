@@ -18,6 +18,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -228,5 +229,83 @@ public class Card_1106_038_Tests {
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         return false;
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("farm", "1_132");
+                    put("cantina", "1_128");
+                    put("anger", "4_16");
+                    put("system", "1_127");
+                    put("luke", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("t4", "1_194");
+                    put("t3", "1_194");
+                    put("t2", "1_194");
+                    put("t1", "1_194");
+                    put("decree", "1106_38");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private boolean mayUse(VirtualTableScenario scn, String text) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response")
+                && !(scn.DSDecisionAvailable("response") && scn.DSCardActionAvailable(scn.GetDSCard("decree"), text)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn.DSDecisionAvailable("response") && scn.DSCardActionAvailable(scn.GetDSCard("decree"), text);
+    }
+
+    /** You must lose 4 Force to Anger, Fear, Aggression while you occupy the given number of battlegrounds. */
+    private VirtualTableScenario aboutToLoseFourForce(int battlegrounds) {
+        var scn = GetScenarioWithOtherCards();
+        var anger = scn.GetLSCard("anger");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("decree"));
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveLocationToTable(scn.GetLSCard("farm"));
+        var sites = List.of(scn.GetDSStartingLocation(), scn.GetLSStartingLocation(), scn.GetLSCard("cantina"), scn.GetLSCard("farm"));
+        for (int i = 0; i < battlegrounds; i++) {
+            scn.MoveCardsToLocation(sites.get(i), scn.GetDSCard("t" + (i + 1)));
+        }
+        scn.MoveCardsToTopOfDSReserveDeck(anger, scn.GetDSFiller(1));
+        anger.setInserted(true);
+        scn.DSChooseAction("Activate Force");
+        scn.DSDecided(1);
+        scn.PassAllResponses();
+        scn.LSPass();
+        scn.DSPass();
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSPass();
+        scn.LSPass();
+        return scn;
+    }
+
+    private void reducesLossTo(int battlegrounds, int loss) {
+        var scn = aboutToLoseFourForce(battlegrounds);
+        int before = scn.GetDSLostPileCount();
+        assertTrue(mayUse(scn, "Reduce Force loss"));
+        scn.DSUseCardAction(scn.GetDSCard("decree"), "Reduce Force loss");
+        scn.PassAllResponsesUntil("Force to lose");
+        while (scn.AwaitingDSForceLossPayment()) {
+            scn.DSPayForceLossFromReserveDeck();
+            scn.PassAllResponses();
+        }
+        assertEquals(before + loss, scn.GetDSLostPileCount());
+    }
+
+    @Test
+    public void ImperialDecreeReducesForceLossByTheNumberOfBattlegroundsYouOccupy() {
+        reducesLossTo(2, 2);
     }
 }

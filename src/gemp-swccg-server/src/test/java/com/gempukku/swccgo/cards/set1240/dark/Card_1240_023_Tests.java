@@ -1,16 +1,32 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class Card_1240_023_Tests {
     private static final String DOWNLOAD = "Deploy a squadron there";
@@ -40,6 +56,8 @@ public class Card_1240_023_Tests {
             put("squadron", "9_172"); put("replacement", "2_153"); put("wrongIcon", "7_303");
             put("hoth", "3_143"); put("deathStar", "2_143"); put("rendili", "7_287");
             put("yards", "7_238"); put("piett", "9_98"); put("terminal", "1_228");
+                    put("finalizer", "204_54");
+                    put("jakku", "204_51");
         }}, 40, 40, StartingSetup.DefaultLSSpaceSystem, StartingSetup.DefaultDSSpaceSystem,
                 StartingSetup.DeclineLSStartingInterrupt, StartingSetup.DeclineDSStartingInterrupt,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
@@ -291,5 +309,20 @@ public class Card_1240_023_Tests {
             if (decision == null || !decision.getText().toLowerCase().contains("optional response")) break;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
+    }
+
+    @Test
+    public void DreadedImperialStarfleetIsNotUsedWhenAnotherReductionAloneIsMoreThanThree() {
+        var scn = Ready(true);
+        scn.MoveLocationToTable(scn.GetDSCard("jakku"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("finalizer"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.EnsureDSForcePile(13);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCard(scn.GetDSCard("finalizer"));
+        scn.DSChooseCard(scn.GetDSCard("jakku"));
+        passOptional(scn);
+        assertAtLocation(scn.GetDSCard("jakku"), scn.GetDSCard("finalizer"));
+        assertEquals(force - (13 - 4), scn.GetDSForcePileCount());
     }
 }

@@ -38,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_059 extends AbstractCharacterWeapon {
     public Card1230_059() {
-        super(Side.DARK, 1, Title.Darth_Vaders_Lightsaber, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_059(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, Title.Darth_Vaders_Lightsaber, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Vader's lightsaber. Symbol of the most feared man in the galaxy. Vader's control of the dark side of the Force allows him to wield this weapon in surprising ways.");
         setGameText("Deploy on Vader. May add 1 to Force drain where present. May target a Jedi or Skywalker for free. Draw 3 destiny and choose 2. Target hit (may place any Interrupt from opponent's Lost Pile out of play) and forfeit = 0, if total destiny > defense value.");
@@ -90,7 +95,7 @@ public class Card1230_059 extends AbstractCharacterWeapon {
                 final OptionalGameTextTriggerAction interruptAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 interruptAction.setText("Place Interrupt from Lost Pile out of play");
                 interruptAction.appendEffect(
-                        new PlaceCardOutOfPlayFromLostPileEffect(interruptAction, playerId, opponent, Filters.Interrupt, true));
+                        new PlaceCardOutOfPlayFromLostPileEffect(interruptAction, playerId, opponent, Filters.Interrupt, false));
                 actions.add(interruptAction);
             }
         }

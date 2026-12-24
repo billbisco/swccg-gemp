@@ -22,6 +22,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 public class Card_1230_076_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -206,5 +207,69 @@ public class Card_1230_076_Tests {
         int before = scn.GetPower(xwing);
         scn.BoardAsPilot(xwing, scn.GetLSCard("masterLuke"));
         assertEquals(before + 2, scn.GetPower(xwing));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("masterLuke", "1230_76");
+                    put("xwing", "1_146");
+                    put("tatooine", "1_127");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("alien", "1_196");
+                    put("rep", "6_113");
+                    put("repCopy", "6_113");
+                    put("jabba", "6_109");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** The Light Side initiates a battle with Luke against these Dark Side cards; the Force Piles hold these amounts. */
+    private VirtualTableScenario Battle(int lsForce, int dsForce, String... opponents) {
+        var scn = GetScenarioWithOtherCards();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("masterLuke"));
+        for (String opponent : opponents) {
+            scn.MoveCardsToLocation(site, scn.GetDSCard(opponent));
+        }
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSUseForceCheat(scn.GetLSForcePileCount());
+        scn.LSActivateForceCheat(lsForce + 1);
+        scn.DSUseForceCheat(scn.GetDSForcePileCount());
+        scn.DSActivateForceCheat(dsForce);
+        scn.LSInitiateBattle(site);
+        scn.PassBattleStartResponses();
+        return scn;
+    }
+
+    private void UseLuke(VirtualTableScenario scn) {
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        scn.LSUseCardAction(scn.GetLSCard("masterLuke"), "Place alien");
+        scn.LSChooseCard(scn.GetDSCard("alien"));
+        scn.PassAllResponsesUntil("Opponent may use or lose");
+    }
+
+    @Test
+    public void MasterLukePlacesAlienInOwnersForcePileOncePerBattle() {
+        var scn = Battle(4, 3, "alien", "trooper");
+        var alien = scn.GetDSCard("alien");
+        UseLuke(scn);
+        assertEquals(2, scn.GetLSForcePileCount());
+        scn.DSChoose("Place alien");
+        scn.PassAllResponses();
+        assertInZone(Zone.FORCE_PILE, alien);
+        assertEquals(alien, scn.GetTopOfDSForcePile());
+        assertEquals(4, scn.GetDSForcePileCount());
     }
 }

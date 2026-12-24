@@ -12,12 +12,14 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1210_142_Tests {
@@ -27,11 +29,16 @@ public class Card_1210_142_Tests {
                     put("undercover", "1210_142");
                     put("spy", "1_020");
                     put("sabotage", "2_056");
+                    put("trooper", "1_28");
+                    put("obi", "1_21");
                 }},
                 new HashMap<>() {{
-                    put("ig88", "1_179");
+                    put("vader", "1_168");
+                    put("fett", "108_5");
+                    put("saber", "1_324");
+                    put("cantina", "1_290");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -111,5 +118,72 @@ public class Card_1210_142_Tests {
         scn.PassAllResponses();
 
         assertEquals(Zone.HAND, sabotage.getZone());
+    }
+
+    private void FireAtLight(String shooter, String target, String spyAt, int destiny, boolean hit) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var spy = scn.GetLSCard("spy");
+        scn.MoveLocationToTable(scn.GetDSCard("cantina"));
+        scn.MoveCardsToLocation(spyAt.equals("same") ? site : spyAt.equals("related") ? scn.GetDSCard("cantina") : scn.GetLSStartingLocation(), spy);
+        scn.MoveCardsToLocation(site, scn.GetDSCard(shooter), scn.GetLSCard("trooper"), scn.GetLSCard("obi"));
+        scn.AttachCardsTo(spy, scn.GetLSCard("undercover"));
+        if (!target.equals("spy"))
+            scn.MakeCardGoUndercover(spy);
+        if (shooter.equals("vader"))
+            scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.DSActivateForceCheat(3);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        if (shooter.equals("vader"))
+            scn.PrepareDSDestiny(0);
+        scn.PrepareDSDestiny(destiny);
+        scn.DSUseCardAction(shooter.equals("vader") ? scn.GetDSCard("saber") : scn.GetDSCard(shooter), "Fire");
+        scn.DSChooseCard(scn.GetLSCard(target));
+        scn.PassAllResponses();
+        assertEquals(hit, scn.GetLSCard(target).isHit());
+    }
+
+    @Test
+    public void UndercoverMakesOpponentsPermanentWeaponDestinyMinusOneAtSameSite() {
+        FireAtLight("fett", "trooper", "same", 1, false);
+    }
+
+    @Test
+    public void UndercoverMakesOpponentsPermanentWeaponDestinyMinusOneAtRelatedSite() {
+        FireAtLight("fett", "trooper", "related", 1, false);
+    }
+
+    @Test
+    public void UndercoverStillLetsAHighEnoughPermanentWeaponDestinyHit() {
+        FireAtLight("fett", "trooper", "related", 2, true);
+    }
+
+    @Test
+    public void UndercoverDoesNotReducePermanentWeaponDestinyAtUnrelatedSite() {
+        FireAtLight("fett", "trooper", "unrelated", 1, true);
+    }
+
+    @Test
+    public void UndercoverDoesNotReduceDestinyOfLightsaberCard() {
+        FireAtLight("vader", "trooper", "related", 2, true);
+    }
+
+    @Test
+    public void UndercoverMakesDestinyMinusTwoWhenTargetingThisCharacter() {
+        // Defense value 3 (ability): 4 - 2 + 1 is not enough, 5 - 2 + 1 is
+        FireAtLight("fett", "spy", "same", 4, false);
+        FireAtLight("fett", "spy", "same", 5, true);
+    }
+
+    @Test
+    public void UndercoverMayNotDeployOnSpyWhoIsAlreadyUndercoverOrOnNonSpy() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("spy"), scn.GetLSCard("trooper"));
+        scn.MakeCardGoUndercover(scn.GetLSCard("spy"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("undercover"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("undercover")));
     }
 }

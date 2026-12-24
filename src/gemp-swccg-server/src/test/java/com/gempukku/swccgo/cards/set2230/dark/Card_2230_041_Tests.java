@@ -55,7 +55,7 @@ public class Card_2230_041_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(5, card.getDestiny(), scn.epsilon);
-        assertEquals(CardSubtype.USED, card.getCardSubtype());
+        assertEquals(CardSubtype.LOST, card.getCardSubtype());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.INTERRUPT);
         }});
@@ -70,7 +70,7 @@ public class Card_2230_041_Tests {
     }
 
     @Test
-    public void DeadEwokIsAUsedInterruptInHand() {
+    public void DeadEwokIsALostInterruptInHand() {
         var scn = GetScenario();
         var ewok = scn.GetDSCard("ewok");
         scn.StartGame();
@@ -130,7 +130,7 @@ public class Card_2230_041_Tests {
 
         assertEquals(0, scn.GetDSForcePileCount());
         assertTrue(spearman.isGameTextCanceled());
-        assertInZone(Zone.USED_PILE, deadEwok);
+        assertInZone(Zone.LOST_PILE, deadEwok);
         scn.LSPass();
         scn.SkipToPhase(Phase.DRAW);
         assertTrue(spearman.isGameTextCanceled());

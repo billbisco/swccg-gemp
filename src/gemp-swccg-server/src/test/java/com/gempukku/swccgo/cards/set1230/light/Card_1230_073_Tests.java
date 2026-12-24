@@ -16,11 +16,13 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.Zone;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 
 public class Card_1230_073_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -170,29 +172,58 @@ public class Card_1230_073_Tests {
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("bay94"), "transit"));
     }
 
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("leslomy", "1230_73");
+                    put("cantina", "1_128");
+                    put("eisley", "1_133");
+                    put("jawacamp", "1_131");
+                    put("bay94", "1_129");
+                    put("bay327", "1_124");
+                    put("yavinbay", "1_136");
+                    put("audience", "6_81");
+                    put("shuda", "6_54");
+                    put("madak", "1108_7");
+                    put("mig", "1108_25");
+                    put("other", "1_45");
+                    put("xwing", "1_147");
+                    put("trooper", "1_28");
+                    put("tibrin", "6_87");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
     @Test
-    public void LeslomyTacemaDeploysBoShudaFromReserveDeckOncePerDeployPhase() {
-        var scn = GetScenario();
-        var leslomy = scn.GetLSCard("leslomy");
-        var bo = scn.GetLSCard("bo");
-        var chamber = scn.GetLSCard("chamber");
+    public void LeslomyTacemaDeploysBoShudaEllorrsMadakOrYerkaMigOncePerDeployPhase() {
+        var scn = GetScenarioWithOtherCards();
         scn.StartGame();
-        scn.MoveLocationToTable(chamber);
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), leslomy, scn.GetDSCard("trooper"));
-        scn.MoveCardsToBottomOfLSReserveDeck(bo, scn.GetLSCard("ellorrs"), scn.GetLSCard("yerka"), scn.GetLSCard("xwing"));
+        scn.MoveLocationToTable(scn.GetLSCard("audience"));
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leslomy"));
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.LSUseCardAction(leslomy, "Deploy card from Reserve Deck");
-        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, bo));
-        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("ellorrs")));
-        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("yerka")));
-        assertFalse(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("xwing")));
-        scn.LSChooseCard(bo);
+        scn.LSActivateForceCheat(4);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("shuda"), scn.GetLSCard("madak"), scn.GetLSCard("mig"), scn.GetLSCard("other"));
+        scn.LSUseCardAction(scn.GetLSCard("leslomy"), "Deploy card from Reserve Deck");
         scn.PassAllResponses();
-        assertTrue(scn.IsAttachedTo(chamber, bo));
-        if (scn.AwaitingDSDeployPhaseActions()) {
-            scn.DSPass();
-        }
-        assertTrue(scn.AwaitingLSDeployPhaseActions());
-        assertFalse(scn.LSCardActionAvailable(leslomy, "Deploy card from Reserve Deck"));
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("shuda")));
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("mig")));
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.LS, scn.GetLSCard("other")));
+        scn.LSChooseCard(scn.GetLSCard("madak"));
+        scn.PassAllResponses();
+        assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("madak"));
+        scn.DSPass();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("leslomy")));
     }
 }

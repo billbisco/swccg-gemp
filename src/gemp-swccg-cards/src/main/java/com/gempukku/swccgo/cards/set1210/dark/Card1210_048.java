@@ -24,8 +24,9 @@ import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardAndAttachFromTableEffect;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.effects.choose.StealCardToLocationEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -41,7 +42,12 @@ import java.util.List;
  */
 public class Card1210_048 extends AbstractUtinniEffect {
     public Card1210_048() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Send_A_Detachment_Down, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_048(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Send_A_Detachment_Down, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Vader sent Imperial stormtroopers to the surface of Tatooine in search of the stolen Death Star plans. 'There'll be no one to stop us this time.'");
         setGameText("Deploy on opponent's card (a device, droid, or weapon) that may be stolen by a character. Target your trooper at another location. When reached by target, place this Utinni Effect on target; target is power +2, steals opponent's card, and you may retrieve 3 Force.");
@@ -101,8 +107,10 @@ public class Card1210_048 extends AbstractUtinniEffect {
             action.appendEffect(
                     new AttachCardFromTableEffect(action, self, target));
             if (host != null && !host.equals(target)) {
-                action.appendEffect(
-                        new StealCardAndAttachFromTableEffect(action, host, target));
+                // A stolen droid goes to your side of the location; a device or weapon goes on the trooper
+                action.appendEffect(Filters.droid.accepts(game, host)
+                        ? new StealCardToLocationEffect(action, host)
+                        : new StealCardAndAttachFromTableEffect(action, host, target));
             }
             action.appendEffect(
                     new PlayoutDecisionEffect(action, playerId,

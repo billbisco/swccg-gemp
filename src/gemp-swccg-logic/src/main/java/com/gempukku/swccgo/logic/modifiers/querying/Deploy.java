@@ -337,6 +337,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     totalReduceCostModifiers -= modifierValue;
+                                    reduceCostModifiersBySource.merge(modifier.getSource(gameState), -modifierValue, Float::sum);
                                     modifierCollector.addModifier(modifier);
                                 }
                             }
@@ -352,6 +353,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                             result += modifierValue;
                             if (modifierValue < 0) {
                                 totalReduceCostModifiers -= modifierValue;
+                                reduceCostModifiersBySource.merge(modifier.getSource(gameState), -modifierValue, Float::sum);
                                 modifierCollector.addModifier(modifier);
                             }
                         }
@@ -372,6 +374,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAX_AMOUNT_TO_REDUCE_DEPLOY_COST_BY_TO_TARGET, cardToDeploy)) {
                 if (modifier.isAffectedTarget(gameState, query(), targetCard)) {
                     maxToReduceCostBy = Math.max(0, Math.min(maxToReduceCostBy, modifier.getMaximumToReduceDeployCostBy(gameState, query(), cardToDeploy)));
+                    reductionByCardsWithMaximum += reduceCostModifiersBySource.getOrDefault(modifier.getSource(gameState), 0f);
                     modifierCollector.addModifier(modifier);
                 }
             }

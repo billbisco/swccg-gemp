@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class Card1230_082 extends AbstractAlien {
     public Card1230_082() {
-        super(Side.LIGHT, 2, 3, 3, 4, 4, Title.Tawss_Khaa, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_082(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 2, 3, 3, 4, 4, Title.Tawss_Khaa, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Female Nimbanel fortune teller. Roams the wastes of Tatooine. Trained in the ways of a Sakiyan hunter. Now tracks them for the Alliance. Risk-taker.");
         setGameText("While at a battleground planet site, your Force drains and Force drain bonuses here and at same site as Sergeant Doallyn may not be canceled. Immune to attrition < 3.");
@@ -54,8 +59,8 @@ public class Card1230_082 extends AbstractAlien {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, locations, bothSites, null, playerId));
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), onlyThisSite, null, playerId));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, bothSites, Filters.your(self), locations));
-        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, onlyThisSite, Filters.your(self), Filters.here(self)));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, bothSites, Filters.or(Filters.your(self), Filters.location), locations));
+        modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, onlyThisSite, Filters.or(Filters.your(self), Filters.location), Filters.here(self)));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, 3));
         return modifiers;
     }

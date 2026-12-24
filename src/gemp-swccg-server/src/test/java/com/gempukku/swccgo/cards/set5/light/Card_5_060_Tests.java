@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -33,7 +34,7 @@ public class Card_5_060_Tests {
                 {{
                     put("ds_lando", "5_099");
                     put("barrier","1_249");
-                    //put("swindler","5_137"); //Double-Crossing, No-Good Swindler (not implemented yet)
+                    put("swindler","5_137"); //Double-Crossing, No-Good Swindler
                 }},
                 10,
                 10,
@@ -230,6 +231,95 @@ public class Card_5_060_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(scn.GetTopOfDSUsedPile())); //test8
     }
 
-    //add test for cancelling swindler, when added
+    @Test
+    public void OldPiratesAppliesToItsOwnerToo() {
+        var scn = GetScenario();
 
+        var pirates = scn.GetLSCard("pirates");
+        var held = scn.GetLSFiller(1);
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("han"), scn.GetDSCard("ds_lando"), scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3), scn.GetDSFiller(4));
+        scn.MoveCardsToLSHand(pirates, held);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.LSPlayCard(pirates);
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_LOST_PILE, pirates.getZone());
+
+        scn.SkipToDamageSegment();
+        assertTrue(scn.AwaitingLSBattleDamagePayment());
+        assertTrue(scn.LSHasCardChoiceAvailable(held));
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetTopOfLSReserveDeck()));
+
+        scn.LSPayBattleDamageFromCardInHand(held);
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetTopOfLSReserveDeck()));
+    }
+
+    @Test
+    public void OldPiratesNotPlayedLeavesLifeForceAvailable() {
+        var scn = GetScenario();
+
+        var pirates = scn.GetLSCard("pirates");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("han"), scn.GetLSCard("ls_lando"), scn.GetDSFiller(1));
+        scn.MoveCardsToLSHand(pirates);
+        scn.MoveCardsToDSHand(scn.GetDSFiller(2));
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        assertTrue(scn.LSCardPlayAvailable(pirates));
+        scn.PassAllResponses();
+
+        scn.SkipToDamageSegment();
+        assertTrue(scn.AwaitingDSBattleDamagePayment());
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetTopOfDSReserveDeck()));
+    }
+
+    @Test
+    public void OldPiratesNotPlayableWithoutLando() {
+        var scn = GetScenario();
+
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("han"), scn.GetDSFiller(1));
+        scn.MoveCardsToLSHand(scn.GetLSCard("pirates"));
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.LSActivateForceCheat(1);
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("pirates")));
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void OldPiratesCancelsDoubleCrossingNoGoodSwindler() {
+        var scn = GetScenario();
+
+        var pirates = scn.GetLSCard("pirates");
+        var swindler = scn.GetDSCard("swindler");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("han"), scn.GetDSCard("ds_lando"));
+        scn.MoveCardsToLSHand(pirates);
+        scn.MoveCardsToDSHand(swindler);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        int lifeForce = scn.GetLSLifeForceRemaining();
+        scn.DSPlayCard(swindler);
+        scn.LSPlayCard(pirates);
+        scn.PassAllResponses();
+
+        assertTrue(scn.GetDSLostPile().contains(swindler));
+        assertTrue(scn.GetLSLostPile().contains(pirates));
+        assertEquals(lifeForce, scn.GetLSLifeForceRemaining());
+        assertFalse(scn.AwaitingLSForceLossPayment());
+    }
 }

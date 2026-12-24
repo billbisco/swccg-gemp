@@ -1,6 +1,6 @@
 package com.gempukku.swccgo.cards.set1230.dark;
 
-import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
+import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -26,18 +26,24 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
 /**
  * Set: Virtual Block 3
  * Type: Interrupt
- * Subtype: Used
+ * Subtype: Lost
  * Title: Dead Ewok
  */
-public class Card1230_041 extends AbstractUsedInterrupt {
+public class Card1230_041 extends AbstractLostInterrupt {
     public Card1230_041() {
-        super(Side.DARK, 5, Title.Dead_Ewok, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_041(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, Title.Dead_Ewok, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Many Ewoks gave their lives in the Battle of Endor.");
         setGameText("Cancel Ellorrs Madak. (Immune to Sense.) OR Use 2 Force to cancel the game text of an opponent's alien for remainder of turn. OR Place an Ewok Catapult in opponent's Used Pile. OR Make an Ewok power and forfeit = 0 for remainder of turn.");
@@ -141,7 +147,7 @@ public class Card1230_041 extends AbstractUsedInterrupt {
             PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setImmuneTo(Title.Sense);
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
-            return java.util.Collections.singletonList(action);
+            return Collections.singletonList(action);
         }
         return null;
     }

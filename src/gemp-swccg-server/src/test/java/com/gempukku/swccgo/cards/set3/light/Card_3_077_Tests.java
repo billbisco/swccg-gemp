@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Ignore;
@@ -37,10 +38,26 @@ public class Card_3_077_Tests {
                     put("mando1","216_030"); //heavy infantry mandolorian (warrior with landspeed = 3)
                     put("mando2","216_030");
                     put("yutani","8_001"); //captain yutani
+                    put("destiny1","1_028"); //rebel trooper
+                    put("destiny1b","1_028");
+                    put("destiny2","202_007");
+                    put("destiny2b","202_007");
+                    put("sandcrawler","1_150"); //enclosed
+                    put("landspeeder","1_151"); //open
+                    put("generator","4_013"); //portable fusion generator
+                    put("blaster","1_152");
+                    put("guard","1_026"); //rebel guard (may not move)
+                    put("generators","3_061"); //hoth: main power generators
+                    put("trench","3_063"); //hoth: snow trench
                 }},
                 new HashMap<>()
                 {{
                     put("barrier","1_249");
+                    put("bubo","6_138"); //creature
+                    put("eg6","1_175"); //opponent's power droid
+                    put("disarmed","1_214");
+                    put("barrage","3_140"); //walker barrage
+                    put("atat","104_005"); //imperial walker
                 }},
                 10,
                 10,
@@ -959,4 +976,220 @@ public class Card_3_077_Tests {
     //  racing swoop can follow either of 2 warriors that carried MRBC
     //  grand admiral thrawn (V)
 
+    private VirtualTableScenario cannonAtCantinaWith(String... lightCards) {
+        var scn = GetScenario();
+        var cantina = scn.GetLSCard("cantina");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetLSFiller(1), scn.GetDSFiller(1), scn.GetDSFiller(2));
+        for (String name : lightCards) {
+            scn.MoveCardsToLocation(cantina, scn.GetLSCard(name));
+        }
+        scn.AttachCardsTo(cantina, scn.GetLSCard("mrbc"));
+        return scn;
+    }
+
+    private void initiateBattle(VirtualTableScenario scn) {
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(scn.GetLSCard("cantina"));
+        scn.PassBattleStartResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    private void fireAtBothStormtroopers(VirtualTableScenario scn, String destiny1, String destiny2) {
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard(destiny1), scn.GetLSCard(destiny2));
+        scn.LSUseCardAction(scn.GetLSCard("mrbc"), "at 2 targets");
+        scn.LSChooseCard(scn.GetLSFiller(1));
+        scn.LSChooseCards(scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.PassAllResponses();
+        scn.PassAllResponses();
+    }
+
+    private void chooseHitOrder(VirtualTableScenario scn) {
+        scn.LSExpectDecision("Choose effect to be performed first");
+        scn.LSDecided(0);
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void MRBCHitsBothTargetsWhenTotalDestinyIsMoreThanTotalDefenseValue() {
+        var scn = cannonAtCantinaWith("eg4");
+        initiateBattle(scn);
+        int force = scn.GetLSForcePileCount();
+
+        fireAtBothStormtroopers(scn, "destiny1", "destiny2"); //1 + 2 > 1 + 1
+        chooseHitOrder(scn);
+
+        assertTrue(scn.GetDSFiller(1).isHit());
+        assertTrue(scn.GetDSFiller(2).isHit());
+        assertEquals(force - 2, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void MRBCMissesBothTargetsWhenTotalDestinyEqualsTotalDefenseValue() {
+        var scn = cannonAtCantinaWith("eg4");
+        initiateBattle(scn);
+
+        fireAtBothStormtroopers(scn, "destiny1", "destiny1b"); //1 + 1 = 1 + 1
+
+        assertFalse(scn.GetDSFiller(1).isHit());
+        assertFalse(scn.GetDSFiller(2).isHit());
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void MRBCHitsACreature() {
+        //test1: only one creature takes part in an attack, so no option for two targets
+        //test2: total destiny (2 + 1) + (2 + 1) hits defense value 5, which 2 + 2 would not
+        var scn = GetScenario();
+        var cantina = scn.GetLSCard("cantina");
+        var bubo = scn.GetDSCard("bubo");
+        var mrbc = scn.GetLSCard("mrbc");
+        var trooper = scn.GetLSFiller(1);
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, trooper);
+        scn.AttachCardsTo(trooper, scn.GetLSCard("generator"));
+        scn.AttachCardsTo(cantina, mrbc);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToLocation(cantina, bubo);
+        scn.PassDeployActions();
+        scn.PassAllResponses();
+        scn.LSUseCardAction(cantina, "Initiate attack on creature");
+        scn.PassAllResponses();
+
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardActionAvailable(mrbc, "at 2 targets")); //test1
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("destiny2"), scn.GetLSCard("destiny2b"));
+        scn.LSUseCardAction(mrbc, "Fire");
+        scn.LSChooseCard(trooper);
+        scn.LSChooseCard(bubo);
+        scn.PassAllResponses();
+        assertEquals(5, scn.GetDefense(bubo));
+        assertTrue(bubo.isHit()); //test2
+    }
+
+    @Test
+    public void MRBCPowerDroidMustBePresentAndYours() {
+        //test1: opponent's power droid does not count
+        var scn = cannonAtCantinaWith();
+        scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetDSCard("eg6"));
+        initiateBattle(scn);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Fire")); //test1
+    }
+
+    @Test
+    public void MRBCNotPoweredByPowerDroidAboardEnclosedVehicle() {
+        var scn = cannonAtCantinaWith("sandcrawler");
+        scn.BoardAsPassenger(scn.GetLSCard("sandcrawler"), scn.GetLSCard("eg4"));
+        initiateBattle(scn);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Fire"));
+    }
+
+    @Test
+    public void MRBCPoweredByPortableFusionGenerator() {
+        var scn = cannonAtCantinaWith();
+        scn.AttachCardsTo(scn.GetLSFiller(1), scn.GetLSCard("generator"));
+        initiateBattle(scn);
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Fire"));
+
+        fireAtBothStormtroopers(scn, "destiny1", "destiny1b"); //(1 + 1) + (1 + 1) > 2 with the generator
+        chooseHitOrder(scn);
+        assertTrue(scn.GetDSFiller(1).isHit());
+        assertTrue(scn.GetDSFiller(2).isHit());
+    }
+
+    @Test
+    public void MRBCCountsAsTheWeaponItsWarriorFiresThisBattle() {
+        var scn = cannonAtCantinaWith("eg4");
+        var blaster = scn.GetLSCard("blaster");
+        scn.AttachCardsTo(scn.GetLSFiller(1), blaster);
+        scn.EnsureLSForcePile(8);
+        initiateBattle(scn);
+        assertTrue(scn.LSCardActionAvailable(blaster, "Fire"));
+
+        fireAtBothStormtroopers(scn, "destiny1", "destiny1b");
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardActionAvailable(blaster, "Fire"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Fire"));
+    }
+
+    @Test
+    public void MRBCCannotBeCarriedByWarriorWhoMayNotCarryWeapons() {
+        var scn = cannonAtCantinaWith();
+        var second = scn.GetLSFiller(2);
+        var disarmed = scn.GetDSCard("disarmed");
+        scn.MoveCardsToLocation(scn.GetLSCard("cantina"), second);
+
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertTrue(scn.GetLSForcePileCount() >= 3);
+        scn.AttachCardsTo(second, disarmed);
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.LSMoveAvailable(second));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Move using two warriors"));
+    }
+
+    @Test
+    public void MRBCCannotBeCarriedByRebelGuard() {
+        var scn = cannonAtCantinaWith("guard");
+        scn.SkipToLSTurn(Phase.MOVE);
+        assertTrue(scn.LSMoveAvailable(scn.GetLSFiller(1)));
+        assertFalse(scn.LSMoveAvailable(scn.GetLSCard("guard")));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Move using two warriors"));
+    }
+
+    @Test
+    public void MRBCCannotBeCarriedByWarriorAboardVehicle() {
+        var scn = cannonAtCantinaWith("landspeeder");
+        var second = scn.GetLSFiller(2);
+        scn.BoardAsPassenger(scn.GetLSCard("landspeeder"), second);
+        scn.SkipToLSTurn(Phase.MOVE);
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("mrbc"), "Move using two warriors"));
+    }
+
+    @Test
+    public void MRBCFollowsHothSitesText() {
+        //test1: the forfeit value printed in its box is 1
+        //test2: powered at Main Power Generators without a power droid
+        var scn = GetScenario();
+        var generators = scn.GetLSCard("generators");
+        var mrbc = scn.GetLSCard("mrbc");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(generators);
+        scn.MoveCardsToLocation(generators, scn.GetLSFiller(1), scn.GetDSFiller(1));
+        scn.AttachCardsTo(generators, mrbc);
+        assertEquals(1, scn.GetForfeit(mrbc)); //test1
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(generators);
+        scn.PassBattleStartResponses();
+        assertTrue(scn.LSCardActionAvailable(mrbc, "Fire")); //test2
+    }
+
+    @Test
+    public void MRBCMayBeLostToWalkerBarrage() {
+        var scn = GetScenario();
+        var trench = scn.GetLSCard("trench");
+        var mrbc = scn.GetLSCard("mrbc");
+        var barrage = scn.GetDSCard("barrage");
+        var atat = scn.GetDSCard("atat");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(trench);
+        scn.MoveCardsToLocation(trench, atat);
+        scn.AttachCardsTo(trench, mrbc);
+        scn.MoveCardsToHand(barrage);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.PrepareDSDestiny(1); //1 + 1 > 1
+        scn.DSPlayCard(barrage);
+        scn.DSChooseCard(atat);
+        scn.DSChooseCard(mrbc);
+        scn.PassAllResponses();
+        assertEquals(Zone.TOP_OF_LOST_PILE, mrbc.getZone());
+    }
 }
