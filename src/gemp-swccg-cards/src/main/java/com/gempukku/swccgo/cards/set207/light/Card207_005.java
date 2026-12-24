@@ -36,7 +36,7 @@ import java.util.List;
 public class Card207_005 extends AbstractResistance {
     public Card207_005() {
         super(Side.LIGHT, 1, 4, 4, 5, 8, "General Leia Organa", Uniqueness.UNIQUE, ExpansionSet.SET_7, Rarity.V);
-        setLore("Leader.");
+        setLore("Female leader.");
         setGameText("While at a war room or battleground, " +
                     "game text of Admiral's Orders is canceled and whenever you initiate a battle with a Resistance character, " +
                     "retrieve 1 Force (2 if initiating against a First Order character). Immune to attrition < 4.");
