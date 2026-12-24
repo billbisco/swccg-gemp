@@ -7,8 +7,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -16,7 +19,7 @@ import java.util.Set;
  * (docs/multiplayer-battles.md). Attrition and battle damage are one total for the side.
  * <p>
  * The sides take turns; one turn of a side is a go and ends after ONE payment. In a go the players are asked in the side's
- * order. A player may pass to a teammate after them who can pay; the last one who can must. When a side has nothing to
+ * order, which {@link Order} says. A player may pass to a teammate after them who can pay; the last one who can must. When a side has nothing to
  * pay, or nobody who can or wants to, it is finished, and the other side goes on alone until it is finished too.
  * <p>
  * With one player on each side this is the order of a game for two. {@link SideTurns} does the same for the weapons segment,
@@ -35,13 +38,27 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
         MUST
     }
 
+    /** Who of a side has the first choice in each go. In the first go it is always the order drawn when the battle started. */
+    public enum Order {
+        /** Whoever paid last comes first the next time: they can pass, so the others pay in turn. */
+        LAST_PAYER_FIRST,
+        /** The drawn order for the whole battle: the first can always pass, and the last pays until nothing is left. */
+        FIXED,
+        /** Whoever paid most in this battle comes first, so whoever paid least has to pay in the end. Equal: who paid last. */
+        MOST_PAID_FIRST;
+
+        public static final Order DEFAULT = LAST_PAYER_FIRST;
+    }
+
     /** Looked at anew for each question, because every payment changes it. */
     public interface Debt {
         Owes of(String player);
     }
 
     private final List<List<String>> _sides = new ArrayList<>(Arrays.asList(new ArrayList<>(), new ArrayList<>()));
-    private boolean _lastPayerFirst;
+    private Order _order = Order.DEFAULT;
+    /** What each player paid in this battle: forfeit value and Force lost. */
+    private final Map<String, Float> _paid = new HashMap<>();
     private int _side;
     /** Who is being asked; null between an answer and the next question. */
     private String _asked;
@@ -58,25 +75,26 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
      * @param second the other side, in its order
      */
     public SidePayments(Collection<String> first, Collection<String> second) {
-        this(first, second, false);
+        this(first, second, Order.DEFAULT);
     }
 
-    /** @param lastPayerFirst whoever paid is asked first in their side's next go; otherwise each go begins with the side's first player */
-    public SidePayments(Collection<String> first, Collection<String> second, boolean lastPayerFirst) {
+    /** @param order who of a side has the first choice after somebody paid */
+    public SidePayments(Collection<String> first, Collection<String> second, Order order) {
         Set<String> all = new HashSet<>(first);
         all.addAll(second);
         if (first.isEmpty() || second.isEmpty() || all.size() != first.size() + second.size())
             throw new IllegalArgumentException("Two sides with different players are needed: " + first + " against " + second);
         _sides.get(0).addAll(first);
         _sides.get(1).addAll(second);
-        _lastPayerFirst = lastPayerFirst;
+        _order = order;
     }
 
     @Override
     public void generateSnapshot(SidePayments snapshot, SnapshotData snapshotData) {
         for (int side = 0; side < 2; side++)
             snapshot._sides.get(side).addAll(_sides.get(side));
-        snapshot._lastPayerFirst = _lastPayerFirst;
+        snapshot._order = _order;
+        snapshot._paid.putAll(_paid);
         snapshot._side = _side;
         snapshot._asked = _asked;
         snapshot._passed.addAll(_passed);
@@ -116,14 +134,20 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
         return after;
     }
 
-    /** The player who was asked forfeited a card or lost Force, or another card did it for them: the other side is next. */
-    public void paid() {
+    /**
+     * The player who was asked forfeited a card or lost Force, or another card did it for them: the other side is next.
+     * @param amount the forfeit value or the Force lost; 0 when nothing was paid with
+     */
+    public void paid(float amount) {
         List<String> side = _sides.get(_side);
         String player = asked();
-        if (_lastPayerFirst) {
+        _paid.merge(player, Math.max(0, amount), Float::sum);
+        if (_order != Order.FIXED) {
             side.remove(player);
             side.add(0, player);
         }
+        if (_order == Order.MOST_PAID_FIRST)
+            side.sort(Comparator.comparing((String each) -> _paid.getOrDefault(each, 0f)).reversed());
         _asked = null;
         if (_otherSideFinished)
             _passed.clear();
