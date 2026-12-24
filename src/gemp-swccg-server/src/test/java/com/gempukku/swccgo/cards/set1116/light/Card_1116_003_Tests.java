@@ -35,11 +35,12 @@ public class Card_1116_003_Tests {
     }
 
     @Test
-    public void SenatorLeiaOrganaPrintedIdentityStatsIconsAndCharacteristicsAreCorrect() {
+    public void SenatorLeiaOrganaStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var bp = scn.GetLSCard("leia").getBlueprint();
         assertEquals("Senator Leia Organa", bp.getTitle());
         assertFalse(bp.hasVirtualSuffix());
+        assertEquals("Adopted by Bail Organa. Former senator of Alderaan. Natural leader. Helped steal the Death Star plans. A key figure in the Rebel Alliance.", bp.getLore());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(Side.LIGHT, bp.getSide());
         assertEquals(2, bp.getDestiny(), scn.epsilon);
@@ -54,7 +55,7 @@ public class Card_1116_003_Tests {
         assertEquals(Species.ALDERAANIAN, bp.getSpecies());
         assertEquals(CardCategory.CHARACTER, bp.getCardCategory());
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.REBEL, CardType.REPUBLIC)));
-        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.REPUBLIC, Icon.WARRIOR, Icon.SPECIAL_EDITION)));
+        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.REPUBLIC, Icon.WARRIOR, Icon.SPECIAL_EDITION, Icon.EPISODE_I)));
         scn.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.SENATOR, Keyword.LEADER, Keyword.FEMALE)));
     }
 
@@ -83,22 +84,24 @@ public class Card_1116_003_Tests {
         scn.StackCardsOn(fear, scn.GetLSCard("s1"), scn.GetLSCard("s2"), scn.GetLSCard("s3"), scn.GetLSCard("s4"));
     }
 
-    private void ReachShield(VirtualTableScenario scn) {
-        for (int i = 0; i < 40; i++) {
-            if (scn.LSAnyActionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Defensive Shield")) return;
-            assertNotNull(scn.GetCurrentDecision());
-            assertTrue(scn.GetCurrentDecision().getText(), scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"));
-            scn.PlayerPass(scn.GetDecidingPlayer());
-        }
-        fail("Leia's just-deployed shield permission missing");
+    private boolean ShieldOffered(VirtualTableScenario scn) {
+        return scn.LSAnyActionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Defensive Shield");
     }
 
-    /** Passes the responses to Leia's deployment, asserting her shield permission is never offered. */
+    private boolean AwaitingResponse(VirtualTableScenario scn) {
+        return scn.GetCurrentDecision() != null
+                && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response");
+    }
+
+    private void ReachShield(VirtualTableScenario scn) {
+        while (AwaitingResponse(scn) && !ShieldOffered(scn)) scn.PlayerPass(scn.GetDecidingPlayer());
+        assertTrue(ShieldOffered(scn));
+    }
+
+    /** Passes the responses to Leia's deployment, checking that her shield permission is never offered. */
     private void PassDeploymentWithoutShield(VirtualTableScenario scn) {
-        for (int i = 0; i < 40 && scn.GetCurrentDecision() != null
-                && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
-            if (scn.LSDecisionAvailable("optional response"))
-                assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Defensive Shield"));
+        while (AwaitingResponse(scn)) {
+            assertFalse(ShieldOffered(scn));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
     }
@@ -244,7 +247,6 @@ public class Card_1116_003_Tests {
         ReachShield(scn);
         scn.LSUseCardAction(scn.GetLSCard("leia"), "Defensive Shield");
         // With one shield left under the Starting Effect, it is selected automatically.
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("s4"))) scn.LSChooseCard(scn.GetLSCard("s4"));
         scn.PassAllResponses();
         assertTrue(scn.GetLSCard("s4").getZone().isInPlay());
     }
@@ -316,11 +318,7 @@ public class Card_1116_003_Tests {
         scn.PrepareDSDestiny(7);
         scn.PrepareLSDestiny(0);
         scn.DSInitiateBattle(scn.GetDSCard("dantooine"));
-        for (int i = 0; i < 40 && !scn.IsReachedDamageSegment(); i++) {
-            if (scn.LSDecisionAvailable("destiny?")) scn.LSChooseYes();
-            else if (scn.DSDecisionAvailable("destiny?")) scn.DSChooseYes();
-            else scn.PassResponses();
-        }
+        scn.SkipToEndOfPowerSegment(true);
         scn.PassResponses("INITIAL_ATTRITION_CALCULATED");
         assertEquals(7, scn.GetDSTotalDestiny());
         // Light draws no battle destiny here, so there is no attrition against Dark to satisfy.

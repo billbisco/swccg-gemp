@@ -38,11 +38,12 @@ public class Card_1116_020_Tests {
     }
 
     @Test
-    public void WookieeRoarStatsAndIconsMatchOfficialImage() {
+    public void WookieeRoarStatsAndIconsAreCorrect() {
         var scn = scenario();
         var card = scn.GetLSCard("roar").getBlueprint();
         assertEquals("Wookiee Roar", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
+        assertEquals("\"GHRRRRAARRRRHG!\"", card.getLore());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(3, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.LOST, card.getCardSubtype());

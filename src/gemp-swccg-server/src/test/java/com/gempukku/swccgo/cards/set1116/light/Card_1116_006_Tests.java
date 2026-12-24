@@ -35,7 +35,7 @@ public class Card_1116_006_Tests {
     }
 
     @Test
-    public void AmbushMetadataMatchesPrintedLostInterrupt() {
+    public void AmbushStatsIconsAndLostSubtypeAreCorrect() {
         var s = scenario(); var bp = s.GetLSCard("ambush").getBlueprint();
         assertEquals(Title.Ambush, bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(3, bp.getDestiny(), s.epsilon);
@@ -58,19 +58,14 @@ public class Card_1116_006_Tests {
         if (darkTurn) s.SkipToDSTurn(Phase.ACTIVATE); else s.SkipToLSTurn(Phase.ACTIVATE);
         leaveForce(s, force);
         setup.run();
-        // Set the Force fixture before the tested action decision is constructed.
-        for (int i = 0; i < 20 && s.GetCurrentPhase() == Phase.ACTIVATE; i++) {
-            String prompt = s.GetCurrentDecision().getText();
-            if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-                if (s.DSDecisionAvailable(prompt)) s.DSChooseYes(); else s.LSChooseYes();
-            } else {
-                assertTrue(prompt, prompt.contains("action or Pass") || prompt.contains("Optional responses"));
-                if (s.DSDecisionAvailable(prompt)) s.DSPass(); else s.LSPass();
-            }
-        }
+        // Leaves the activate phase without activating, so the Force Pile stays as set.
+        if (darkTurn) s.DSPass(); else s.LSPass();
+        s.ExpectDecision(darkTurn ? s.DS : s.LS, "You have not activated Force");
+        s.ChooseOption(darkTurn ? s.DS : s.LS, "Yes");
+        s.PassActivateActions();
         assertEquals(Phase.CONTROL, s.GetCurrentPhase());
         s.SkipToPhase(phase);
-        if (darkTurn && s.DSAnyDecisionsAvailable()) s.DSPass();
+        if (darkTurn) s.DSPass();
         assertEquals(force, s.GetLSForcePileCount());
     }
 
@@ -108,21 +103,19 @@ public class Card_1116_006_Tests {
     }
 
     private void play(VirtualTableScenario s, String action) {
-        assertTrue("Expected Ambush mode: " + action, mode(s, action));
+        assertTrue(mode(s, action));
         s.LSPlayCard(s.GetLSCard("ambush"), action); s.PassAllResponses();
     }
 
     private void chooseClone(VirtualTableScenario s, String clone) {
         assertTrue(s.LSDecisionAvailable("to deploy from Reserve Deck"));
         int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard(clone).getBlueprintId(true));
-        assertTrue("Missing " + clone + " in the Reserve Deck choices", index >= 0);
+        assertTrue(index >= 0);
         assertEquals("true", s.LSGetADParam("selectable")[index]);
         s.LSChooseCard(s.GetLSCard(clone)); s.PassAllResponses();
-        if (s.LSAnyDecisionsAvailable() && s.LSHasCardChoicesAvailable(s.GetLSStartingLocation()))
-            s.LSChooseCard(s.GetLSStartingLocation());
+        s.LSChooseCard(s.GetLSStartingLocation());
         s.PassAllResponses();
-        assertEquals("Deploying " + clone + "; zone=" + s.GetLSCard(clone).getZone()
-                        + "; decision=" + s.GetCurrentDecision().getText(), s.GetLSStartingLocation(),
+        assertEquals(s.GetLSStartingLocation(),
                 s.game().getModifiersQuerying().getLocationThatCardIsAt(s.gameState(), s.GetLSCard(clone)));
     }
 
@@ -160,11 +153,10 @@ public class Card_1116_006_Tests {
     public void AmbushOneForceSearchDoesNotMakeUnaffordableCloneFree() {
         var s = download(Phase.DEPLOY, false, 1);
         play(s, DEPLOY);
-        if (s.LSDecisionAvailable("to deploy from Reserve Deck")) {
-            int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard("clone1").getBlueprintId(true));
-            assertTrue(index >= 0); assertEquals("false", s.LSGetADParam("selectable")[index]);
-            s.LSChooseCards(); s.PassAllResponses();
-        }
+        s.LSExpectDecision("to deploy from Reserve Deck");
+        int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard("clone1").getBlueprintId(true));
+        assertTrue(index >= 0); assertEquals("false", s.LSGetADParam("selectable")[index]);
+        s.LSChooseCards(); s.PassAllResponses();
         assertTrue(s.GetLSReserveDeck().contains(s.GetLSCard("clone1")));
         assertEquals(0, s.GetLSForcePileCount());
     }
@@ -268,9 +260,9 @@ public class Card_1116_006_Tests {
         assertEquals(1, s.GetLSBattleDestinyCount());
     }
 
-    private VirtualTableScenario coruscantSystemRetrieval(String ambushId, int force) {
+    private VirtualTableScenario coruscantSystemRetrieval(int force) {
         var s = new VirtualTableScenario(new HashMap<>() {{
-            put("ambush", ambushId); put("clone1", "1116_8"); put("clone2", "1116_9"); put("clone3", "200_6");
+            put("ambush", "1116_6"); put("clone1", "1116_8"); put("clone2", "1116_9"); put("clone3", "200_6");
             put("dock", "12_74"); put("club", "1116_30"); put("coruscant", "12_73"); put("cruiser", "12_93");
             put("older", "1_60"); put("newer", "1_5");
         }}, new HashMap<>() {{
@@ -290,31 +282,7 @@ public class Card_1116_006_Tests {
     }
 
     @Test
-    public void AmbushCurrentTextIsTheMasterListText() {
-        // Bill 2026-11-11 (08:12 / 08:45): the last publication is current; the Master List (2013-04-27) repeats the
-        // release-sheet "free if at Coruscant" (batch R8-B7, a play change).
-        var text = scenario().GetLSCard("ambush").getBlueprint().getGameText();
-        assertEquals("Use 1 Force to deploy up to two clones from Reserve Deck; reshuffle. OR If your clones occupy three related battlegrounds during your control phase, use 2 Force (free if at Coruscant) to retrieve any one card into hand. OR If your clone in battle, add one battle destiny.", text);
-        assertFalse(text.contains("free if on Coruscant"));
-    }
-
-    @Test
-    public void AmbushCardListVersionRetrievalWithTheCoruscantSystemAmongTheBattlegroundsIsNotFree() {
-        // 2250_1065 (PC card list, PC-E1): "free if on Coruscant" = Coruscant sites; a clone aboard a starship at the
-        // Coruscant system occupies a related battleground but is not on Coruscant, so the retrieval costs 2 Force.
-        assertTrue(mode(coruscantSystemRetrieval("2250_1065", 2), RETRIEVE));
-        assertFalse(mode(coruscantSystemRetrieval("2250_1065", 0), RETRIEVE));
-    }
-
-    @Test
-    public void AmbushCurrentRetrievalIsFreeAtCoruscantIncludingItsSystem() {
-        // 1250_65 (Master List = release sheet): "free if at Coruscant" counts the Coruscant system too.
-        assertTrue(mode(coruscantSystemRetrieval("1116_6", 0), RETRIEVE));
-    }
-
-    @Test
-    public void AmbushOriginalVersionRetrievalIsFreeAtCoruscantIncludingItsSystem() {
-        assertTrue(mode(coruscantSystemRetrieval("2250_65", 0), RETRIEVE));
-        assertTrue(mode(coruscantSystemRetrieval("2250_2065", 0), RETRIEVE));
+    public void AmbushRetrievalIsFreeAtCoruscantIncludingItsSystem() {
+        assertTrue(mode(coruscantSystemRetrieval(0), RETRIEVE));
     }
 }

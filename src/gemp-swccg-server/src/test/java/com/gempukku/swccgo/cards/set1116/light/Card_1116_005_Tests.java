@@ -23,7 +23,7 @@ public class Card_1116_005_Tests {
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
     @Test
-    public void LibertyDiesMetadataMatchesPrinted62PoliticalEffect() {
+    public void SoThisIsHowLibertyDiesStatsIconsAndSubtypeAreCorrect() {
         var scn = scenario(); var bp = scn.GetLSCard("liberty").getBlueprint();
         assertEquals("So This Is How Liberty Dies", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(3, bp.getDestiny(), scn.epsilon);
@@ -34,7 +34,7 @@ public class Card_1116_005_Tests {
         scn.BlueprintKeywordCheck(bp, new ArrayList<>());
     }
     @Test
-    public void LibertyDiesActuallyDeploysOnlyToSenateNotLandingPlatform() {
+    public void SoThisIsHowLibertyDiesActuallyDeploysOnlyToSenateNotLandingPlatform() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); var platform = scn.GetLSCard("platform");
         scn.MoveLocationToTable(senate); scn.MoveLocationToTable(platform); scn.MoveCardsToHand(scn.GetLSCard("liberty"));
         scn.SkipToLSTurn(Phase.DEPLOY); scn.LSDeployCard(scn.GetLSCard("liberty"));
@@ -42,7 +42,7 @@ public class Card_1116_005_Tests {
         scn.LSChooseCard(senate); scn.PassAllResponses(); assertEquals(senate, scn.GetLSCard("liberty").getAttachedTo());
     }
     @Test
-    public void LibertyDiesDeploymentLosesOnlyYourCoruscantPoliticalEffects() {
+    public void SoThisIsHowLibertyDiesDeploymentLosesOnlyYourCoruscantPoliticalEffects() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.MoveCardsToLSSideOfTable(scn.GetLSCard("political")); scn.MoveCardsToDSSideOfTable(scn.GetDSCard("political"));
         scn.MoveCardsToLocation(senate, scn.GetLSCard("palpatine")); scn.MoveCardsToHand(scn.GetLSCard("liberty"));
@@ -52,22 +52,22 @@ public class Card_1116_005_Tests {
         assertEquals(senate, scn.GetLSCard("palpatine").getAtLocation()); assertEquals(senate, scn.GetLSCard("liberty").getAttachedTo());
     }
     @Test
-    public void LibertyDiesAlsoLosesCoruscantPoliticalEffectDeployedLater() {
+    public void SoThisIsHowLibertyDiesAlsoLosesCoruscantPoliticalEffectDeployedLater() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty")); scn.MoveCardsToHand(scn.GetLSCard("political"));
         scn.SkipToLSTurn(Phase.DEPLOY); scn.LSDeployCard(scn.GetLSCard("political")); scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("political")));
     }
     @Test
-    public void LibertyDiesBoostsActualRebelBattlegroundDrainAndPreventsControl() { checkDrain(true, true, true, false, 2, false); }
+    public void SoThisIsHowLibertyDiesBoostsActualRebelBattlegroundDrainAndPreventsControl() { checkDrain(true, true, true, false, 2, false); }
     @Test
-    public void LibertyDiesNeedsRebellionAgendaAtSenate() { checkDrain(false, true, true, false, 1, true); }
+    public void SoThisIsHowLibertyDiesNeedsRebellionAgendaAtSenate() { checkDrain(false, true, true, false, 1, true); }
     @Test
-    public void LibertyDiesNeedsARebelAtDrainLocation() { checkDrain(true, false, true, false, 1, true); }
+    public void SoThisIsHowLibertyDiesNeedsARebelAtDrainLocation() { checkDrain(true, false, true, false, 1, true); }
     @Test
-    public void LibertyDiesDoesNotProtectNonBattlegroundDrain() { checkDrain(true, true, false, false, 0, true); }
+    public void SoThisIsHowLibertyDiesDoesNotProtectNonBattlegroundDrain() { checkDrain(true, true, false, false, 0, true); }
     @Test
-    public void LibertyDiesCountsRebelPassengerAtBattleground() { checkDrain(true, true, true, true, 2, false); }
+    public void SoThisIsHowLibertyDiesCountsRebelPassengerAtBattleground() { checkDrain(true, true, true, true, 2, false); }
     private void checkDrain(boolean rebellionHere, boolean rebel, boolean battleground, boolean passenger, int expected, boolean cancelable) {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty"));
@@ -85,7 +85,7 @@ public class Card_1116_005_Tests {
         else { scn.DSPass(); scn.PassForceDrainStartResponses(); assertEquals(expected, scn.GetForceDrainTotal()); }
     }
     @Test
-    public void LibertyDiesDrainBonusExpiresWhenRebellionCharacterLeavesSenate() {
+    public void SoThisIsHowLibertyDiesDrainBonusExpiresWhenRebellionCharacterLeavesSenate() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty")); scn.MoveCardsToLocation(senate, scn.GetLSCard("bail"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("trooper"));
@@ -95,7 +95,7 @@ public class Card_1116_005_Tests {
         assertEquals(1, scn.GetForceDrainTotal());
     }
     @Test
-    public void LibertyDiesCannotBeCanceledByActualAlter() {
+    public void SoThisIsHowLibertyDiesCannotBeCanceledByActualAlter() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); var bay = scn.GetLSCard("bay");
         scn.MoveLocationToTable(senate); scn.MoveLocationToTable(bay);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty")); scn.AttachCardsTo(bay, scn.GetLSCard("planners"));
@@ -109,9 +109,9 @@ public class Card_1116_005_Tests {
         assertEquals(senate, scn.GetLSCard("liberty").getAttachedTo());
     }
     @Test
-    public void LibertyDiesCannotBePlacedInUsedByActualHyperwaveScan() { checkScan(true); }
+    public void SoThisIsHowLibertyDiesCannotBePlacedInUsedByActualHyperwaveScan() { checkScan(true); }
     @Test
-    public void LibertyDiesUsedProtectionDoesNotPreventOtherPoliticalEffectBeingPlaced() { checkScan(false); }
+    public void SoThisIsHowLibertyDiesUsedProtectionDoesNotPreventOtherPoliticalEffectBeingPlaced() { checkScan(false); }
     private void checkScan(boolean protectedEffect) {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty"));
@@ -126,9 +126,9 @@ public class Card_1116_005_Tests {
         assertEquals(!protectedEffect, scn.GetDSUsedPile().contains(scn.GetDSCard("political")));
     }
     @Test
-    public void LibertyDiesAlsoPreventsOwnerCancelingProtectedDrain() { checkOwnerControl(true); }
+    public void SoThisIsHowLibertyDiesAlsoPreventsOwnerCancelingProtectedDrain() { checkOwnerControl(true); }
     @Test
-    public void LibertyDiesOwnerCanCancelDrainWithoutRebellionCondition() { checkOwnerControl(false); }
+    public void SoThisIsHowLibertyDiesOwnerCanCancelDrainWithoutRebellionCondition() { checkOwnerControl(false); }
     private void checkOwnerControl(boolean rebellionHere) {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty"));
@@ -143,7 +143,7 @@ public class Card_1116_005_Tests {
         else { scn.PassForceDrainStartResponses(); assertEquals(2, scn.GetForceDrainTotal()); }
     }
     @Test
-    public void LibertyDiesDoesNotBoostOrProtectDarkDrain() {
+    public void SoThisIsHowLibertyDiesDoesNotBoostOrProtectDarkDrain() {
         var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
         scn.AttachCardsTo(senate, scn.GetLSCard("liberty")); scn.MoveCardsToLocation(senate, scn.GetLSCard("bail"));
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("emperor"));

@@ -14,7 +14,7 @@ public class Card_1116_017_Tests {
         HashMap<String, String> light = new HashMap<>();
         light.put("haven", "1116_17"); light.put("forest", "1116_16");
         light.put("chewie", "8_2"); light.put("wookiee", "7_50"); light.put("rebel", "1_28");
-        light.put("vehicle", "3_69"); light.put("system", "2_64");
+        light.put("vehicle", "3_69");
         for (int i = 0; i < 9; i++) light.put("hand" + i, "1_28");
         return new VirtualTableScenario(light, new HashMap<>() {{ put("snoova", "10_48"); }}, 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -23,7 +23,7 @@ public class Card_1116_017_Tests {
     }
 
     @Test
-    public void KashyyykWookieeHavenMetadataMatchesPrintedImage() {
+    public void KashyyykWookieeHavenStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario();
         var bp = scn.GetLSCard("haven").getBlueprint();
         assertEquals("Kashyyyk: Wookiee Haven (Forest)", bp.getTitle());
@@ -38,8 +38,8 @@ public class Card_1116_017_Tests {
             add(Icon.LIGHT_FORCE); add(Icon.DARK_FORCE);
         }});
         scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{ add(Keyword.FOREST); }});
-        assertEquals(2, bp.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, bp.getIconCount(Icon.DARK_FORCE));
+        assertEquals(2, scn.GetLSIconsOnLocation(scn.GetLSCard("haven")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("haven")));
     }
 
     @Test

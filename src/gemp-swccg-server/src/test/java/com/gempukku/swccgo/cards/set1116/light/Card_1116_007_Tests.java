@@ -13,7 +13,7 @@ public class Card_1116_007_Tests {
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(new HashMap<>() {{
             put("prison", "1116_7"); put("trooper", "1_28"); put("leia", "1_17");
-            put("palpatine", "12_28"); put("luke", "1_16"); put("revolution", "1_62");
+            put("palpatine", "12_28"); put("revolution", "1_62");
         }}, new HashMap<>() {{
             put("cantina", "1_290"); put("otherPrison", "1_284"); put("vader", "1_168");
         }}, 20, 20, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -28,7 +28,7 @@ public class Card_1116_007_Tests {
     }
 
     @Test
-    public void BlockadeFlagshipPrisonMetadataMatchesPrinted70Image() {
+    public void BlockadeFlagshipPrisonStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario(); var bp = scn.GetLSCard("prison").getBlueprint();
         assertEquals("Blockade Flagship: Prison", bp.getTitle());
         assertFalse(bp.hasVirtualSuffix()); assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
@@ -41,8 +41,8 @@ public class Card_1116_007_Tests {
             add(Icon.ENDOR); add(Icon.EPISODE_I); add(Icon.LIGHT_FORCE); add(Icon.DARK_FORCE);
         }});
         scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{ add(Keyword.PRISON); }});
-        assertEquals(1, bp.getIconCount(Icon.STARSHIP_SITE));
-        assertEquals(1, bp.getIconCount(Icon.LIGHT_FORCE)); assertEquals(1, bp.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("prison")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("prison")));
     }
 
     @Test

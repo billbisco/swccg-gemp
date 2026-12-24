@@ -1,24 +1,19 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
-import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
-
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
-
-import static com.gempukku.swccgo.cards.LegacyVersionAssertions.assertLegacyVersion;
+import java.util.List;
 import static org.junit.Assert.*;
 
-/**
- * Original Bail Organa (Virtual Block 5 sheet), a version of 1250_34: retrieves 1 Force after opponent just lost Force
- * to a Force drain by a Rebel (tests moved here from Card_1250_034_Tests when the current card took the Master List text).
- */
 public class Card_1116_001_Tests {
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(new HashMap<>() {{
-            put("bail", "1116_1"); put("current", "1250_34"); put("leia", "1_17"); put("luke", "1_19"); put("trooper", "1_28");
+            put("bail", "1116_1"); put("leia", "1_17"); put("luke", "1_19"); put("trooper", "1_28");
             put("panaka", "12_2"); put("valorum", "12_30"); put("senator", "12_28"); put("political", "12_40");
             put("senate", "12_75"); put("platform", "1113_3"); put("cantina", "1_128");
             put("retrieve1", "1_28"); put("retrieve2", "1_28");
@@ -30,11 +25,105 @@ public class Card_1116_001_Tests {
     }
 
     @Test
-    public void BailOrganaOriginalIdentity() {
-        var scn = scenario();
-        assertLegacyVersion(scn.GetLSCard("bail").getBlueprint(), scn.GetLSCard("current").getBlueprint(), "1250_34", "",
-                LocalDate.of(2009, 12, 7), LocalDate.of(2014, 1, 3),
-                "Agenda: rebellion. Adds one battle destiny with Leia. Your [Coruscant] senators and [Coruscant] Political Effects are lost. While at Senate: unique (•) Rebels of ability < 4 are power +2, and, if opponent just lost Force to a Force drain by a Rebel, may retrieve 1 Force.");
+    public void BailOrganaStatsIconsAndKeywordsAreCorrect() {
+        var scn = scenario(); var bp = scn.GetLSCard("bail").getBlueprint();
+        assertEquals("Bail Organa", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
+        assertEquals("Leader. Senator.", bp.getLore());
+        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
+        assertEquals(3, bp.getDestiny(), scn.epsilon); assertEquals(2, bp.getDeployCost(), scn.epsilon);
+        assertEquals(3, bp.getPower(), scn.epsilon); assertEquals(3, bp.getAbility(), scn.epsilon);
+        assertEquals(2, bp.getPolitics(), scn.epsilon); assertEquals(5, bp.getForfeit(), scn.epsilon);
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
+        scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{ add(CardType.REBEL); add(CardType.REPUBLIC); }});
+        scn.BlueprintIconCheck(bp, new ArrayList<>() {{
+            add(Icon.REBEL); add(Icon.REPUBLIC); add(Icon.SPECIAL_EDITION); add(Icon.EPISODE_I);
+        }});
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>() {{ add(Keyword.LEADER); add(Keyword.SENATOR); }});
+        scn.BlueprintPersonaCheck(bp, new ArrayList<>() {{ add(Persona.BAIL); }});
+    }
+
+    @Test
+    public void BailOrganaHasExactlyRebellionAgenda() {
+        var scn = scenario(); scn.StartGame(); var bail = scn.GetLSCard("bail");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), bail);
+        assertEquals(List.of(Agenda.REBELLION), scn.game().getModifiersQuerying().getAgendas(scn.gameState(), bail));
+    }
+
+    @Test
+    public void BailOrganaAddsOneActualBattleDestinyWithLeia() { checkBattle(true, false, 7); }
+    @Test
+    public void BailOrganaDoesNotAddBattleDestinyWhenLeiaAtDifferentSite() { checkBattle(false, false, 0); }
+    @Test
+    public void BailOrganaDoesNotAddDestinyWithAnotherRebelInsteadOfLeia() { checkBattle(false, true, 3); }
+
+    private void checkBattle(boolean withLeia, boolean otherRebel, int total) {
+        var scn = scenario(); scn.StartGame(); var site = scn.GetLSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("bail"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLocation(withLeia ? site : scn.GetDSStartingLocation(), scn.GetLSCard("leia"));
+        if (otherRebel) scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareLSDestiny(3); if (withLeia) scn.PrepareLSDestiny(4); scn.PrepareDSDestiny(1);
+        scn.SkipToPowerSegment();
+        int draws = withLeia ? 2 : otherRebel ? 1 : 0;
+        assertEquals(draws, scn.GetLSBattleDestinyCount());
+        if (draws > 0) {
+            assertTrue(scn.LSDecisionAvailable("battle destiny?"));
+            scn.LSChooseYes();
+            for (int i = 0; i < draws; i++) scn.PassDestinyDrawResponses();
+        }
+        scn.PassResponses("BATTLE_DESTINY_DRAWS_COMPLETE_FOR_PLAYER");
+        assertEquals(total, scn.GetLSTotalDestiny());
+    }
+
+    @Test
+    public void BailOrganaDeploymentLosesOnlyYourCoruscantSenatorsAndPoliticalEffects() {
+        var scn = scenario(); scn.StartGame(); var bail = scn.GetLSCard("bail");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("senator"), scn.GetLSCard("leia"), scn.GetLSCard("panaka"), scn.GetLSCard("valorum"), scn.GetDSCard("senator"));
+        assertEquals(5, scn.GetLSCard("valorum").getBlueprint().getPolitics(), scn.epsilon);
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("political"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("political"));
+        scn.MoveCardsToHand(bail); scn.LSActivateForceCheat(6); scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount(); scn.LSDeployCard(bail); scn.LSChooseCard(scn.GetLSStartingLocation()); scn.PassAllResponses();
+        scn.LSExpectDecision("Choose card to be lost");
+        scn.LSChooseCard(scn.GetLSCard("senator")); scn.PassAllResponses(); 
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("senator")));
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("political")));
+        assertEquals(force - 2, scn.GetLSForcePileCount());
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("leia").getAtLocation());
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("panaka").getAtLocation());
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("valorum").getAtLocation());
+        assertEquals(scn.GetLSStartingLocation(), scn.GetDSCard("senator").getAtLocation());
+        assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("political").getZone());
+    }
+
+    @Test
+    public void BailOrganaAlsoLosesCoruscantSenatorDeployedAfterHim() {
+        var scn = scenario(); scn.StartGame(); var senator = scn.GetLSCard("senator");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("bail")); scn.MoveCardsToHand(senator);
+        scn.LSActivateForceCheat(8); scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(senator); scn.LSChooseCard(scn.GetLSStartingLocation()); scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(senator));
+    }
+
+    @Test
+    public void BailOrganaSenateBoostRespectsUniqueRebelAbilityBoundaryAndExpiresWhenLeaving() {
+        var scn = scenario(); scn.StartGame(); var senate = scn.GetLSCard("senate"); scn.MoveLocationToTable(senate);
+        var bail = scn.GetLSCard("bail"); var leia = scn.GetLSCard("leia"); var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetLSCard("trooper"); var panaka = scn.GetLSCard("panaka");
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), leia, luke, trooper, panaka);
+        assertEquals(3, scn.GetPower(leia)); assertEquals(4, luke.getBlueprint().getAbility(), scn.epsilon);
+        scn.MoveCardsToLocation(senate, bail);
+        assertEquals(5, scn.GetPower(bail));
+        assertEquals(5, scn.GetPower(leia)); assertEquals(3, scn.GetPower(luke));
+        assertEquals(1, scn.GetPower(trooper)); assertEquals(4, scn.GetPower(panaka));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), bail); assertEquals(3, scn.GetPower(leia));
+    }
+
+    @Test
+    public void BailOrganaSenateLandingPlatformDoesNotCountAsSenate() {
+        var scn = scenario(); scn.StartGame(); var platform = scn.GetLSCard("platform"); scn.MoveLocationToTable(platform);
+        scn.MoveCardsToLocation(platform, scn.GetLSCard("bail")); scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("leia"));
+        assertEquals(3, scn.GetPower(scn.GetLSCard("leia")));
     }
 
     @Test

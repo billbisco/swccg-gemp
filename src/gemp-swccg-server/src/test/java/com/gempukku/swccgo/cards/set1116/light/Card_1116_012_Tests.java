@@ -35,11 +35,12 @@ public class Card_1116_012_Tests {
     }
 
     @Test
-    public void BowcasterMetadataMatchesPrintedSource() {
+    public void BowcasterStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario();
         var card = scn.GetLSCard("bowcaster").getBlueprint();
         assertEquals("Bowcaster", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
+        assertEquals("Hand-crafted weapon of choice among Wookiees. Fires explosive 'quarrels' (which look like blaster bolts). Requires great strength to use. Extra ammo carried on bandoliers.", card.getLore());
         assertEquals(2, card.getDestiny(), scn.epsilon);
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(CardSubtype.CHARACTER, card.getCardSubtype());
@@ -112,11 +113,6 @@ public class Card_1116_012_Tests {
         checkShot(false, 2, false, 5, false, true);
     }
 
-    private String prompt(VirtualTableScenario scn, boolean dark) {
-        var decision = dark ? scn.DSGetDecision() : scn.LSGetDecision();
-        return decision == null ? "none" : decision.getText();
-    }
-
     private void checkShot(boolean vehicle, int controlledSites, boolean contestSecondSite,
             int destiny, boolean takeIntoHand) {
         checkShot(vehicle, controlledSites, contestSecondSite, destiny, takeIntoHand, false);
@@ -152,13 +148,10 @@ public class Card_1116_012_Tests {
             scn.PassResponses("Fire ");
             scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
             scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
-            if (scn.DSDecisionAvailable("DESTINY_DRAWN")) {
-                scn.DSPass();
-            }
+            scn.DSPass();
             assertNotNull(scn.GetADParam(scn.LS, "cardId"));
             assertNotNull(scn.GetADParam(scn.LS, "actionText"));
-            assertTrue("Expected destiny response; LS=" + prompt(scn, false) + "; DS=" + prompt(scn, true),
-                    scn.LSCardActionAvailable(weapon, "Take destiny card into hand"));
+            assertTrue(scn.LSCardActionAvailable(weapon, "Take destiny card into hand"));
             scn.LSUseCardAction(weapon, "Take destiny card into hand");
             scn.PassAllResponses();
             assertTrue(scn.GetLSHand().contains(destinyCard));
@@ -167,8 +160,7 @@ public class Card_1116_012_Tests {
             scn.PassWeaponFireWithDestinyDraw();
             assertFalse(scn.GetLSHand().contains(destinyCard));
             scn.PassAllResponses();
-            assertTrue("Expected resolved destiny in Used Pile; LS=" + prompt(scn, false) + "; DS=" + prompt(scn, true),
-                    scn.GetLSUsedPile().contains(destinyCard));
+            assertTrue(scn.GetLSUsedPile().contains(destinyCard));
         }
         scn.PassAllResponses();
         int bonus = specialEditionWookiee ? 1 : controlledSites - (contestSecondSite ? 1 : 0);

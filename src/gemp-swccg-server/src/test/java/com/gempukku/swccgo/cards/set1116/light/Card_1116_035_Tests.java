@@ -39,7 +39,7 @@ public class Card_1116_035_Tests {
     }
 
     @Test
-    public void PloKoonMetadataMatchesPrintedJediMaster() {
+    public void PloKoonStatsIconsAndKeywordsAreCorrect() {
         var s = scenario(); var bp = s.GetLSCard("plo").getBlueprint();
         assertEquals("Plo Koon", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
@@ -110,7 +110,7 @@ public class Card_1116_035_Tests {
         if (s.GetLSForcePileCount() < 2) s.LSActivateForceCheat(2);
         s.MoveOutOfPlay(s.GetLSCard("cost"));
         s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("rifle"), s.GetLSCard("nonWeapon"));
-        if (darkTurn && s.DSAnyDecisionsAvailable()) s.DSPass();
+        if (darkTurn) s.DSPass();
         return s;
     }
 
@@ -148,18 +148,7 @@ public class Card_1116_035_Tests {
     public void PloKoonWeaponDownloadDoesNotRefreshOnLaterTurn() {
         var s = download(false); deployWeapon(s, false);
         int old = s.gameState().getPlayersLatestTurnNumber(s.LS);
-        for (int i = 0; i < 200; i++) {
-            if (s.GetCurrentPlayer().equals(s.LS) && s.gameState().getPlayersLatestTurnNumber(s.LS) == old + 1
-                    && s.GetCurrentPhase() == Phase.DEPLOY) break;
-            String prompt = s.GetCurrentDecision().getText();
-            if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-                if (s.DSDecisionAvailable(prompt)) s.DSChooseYes(); else s.LSChooseYes();
-            } else {
-                assertTrue(prompt, prompt.contains("action or Pass") || prompt.contains("Optional responses")
-                        || prompt.contains("RECIRCULATED"));
-                if (s.DSDecisionAvailable(prompt)) s.DSPass(); else s.LSPass();
-            }
-        }
+        s.SkipToLSTurn(Phase.DEPLOY);
         assertEquals(old + 1, s.gameState().getPlayersLatestTurnNumber(s.LS));
         assertEquals(Phase.DEPLOY, s.GetCurrentPhase());
         assertTrue(s.AwaitingLSDeployPhaseActions());
@@ -182,7 +171,7 @@ public class Card_1116_035_Tests {
         assertEquals(piloting, s.IsAboardAsPilot(speeder, plo));
         s.SkipToPhase(Phase.BATTLE);
         assertEquals("Duel Of The Fates", objective.getBlueprint().getTitle());
-        assertEquals("Only the pilot overrides the Objective", piloting, s.game().getModifiersQuerying()
+        assertEquals(piloting, s.game().getModifiersQuerying()
                 .ignoresObjectiveRestrictionsWhenInitiatingBattleAtLocation(s.gameState(), site, objective, s.LS));
         return s;
     }
@@ -226,22 +215,17 @@ public class Card_1116_035_Tests {
     }
 
     private boolean offer(VirtualTableScenario s) {
-        for (int i = 0; i < 24; i++) {
-            if (action(s, REDUCE)) return true;
-            if (s.DSDecisionAvailable("optional")) s.DSPass();
-            else if (s.LSDecisionAvailable("optional")) s.LSPass();
-            else return false;
-        }
-        return false;
+        while (!action(s, REDUCE) && s.GetCurrentDecision().getText().toLowerCase().contains("optional response"))
+            s.PlayerPass(s.GetDecidingPlayer());
+        return action(s, REDUCE);
     }
 
     private void payWeapon(VirtualTableScenario s) {
         assertTrue(offer(s)); s.LSUseCardAction(s.GetLSCard("plo"), REDUCE);
-        if (s.LSDecisionAvailable("Choose your weapon here")) {
-            assertTrue(s.LSHasCardChoiceAvailable(s.GetLSCard("cost")));
-            assertFalse(s.LSHasCardChoiceAvailable(s.GetDSCard("rifle")));
-            s.LSChooseCard(s.GetLSCard("cost"));
-        }
+        s.LSExpectDecision("Choose your weapon here");
+        assertTrue(s.LSHasCardChoiceAvailable(s.GetLSCard("cost")));
+        assertFalse(s.LSHasCardChoiceAvailable(s.GetDSCard("rifle")));
+        s.LSChooseCard(s.GetLSCard("cost"));
         s.PassAllResponses(); assertTrue(s.GetLSUsedPile().contains(s.GetLSCard("cost")));
         assertFalse(s.GetLSLostPile().contains(s.GetLSCard("cost")));
     }

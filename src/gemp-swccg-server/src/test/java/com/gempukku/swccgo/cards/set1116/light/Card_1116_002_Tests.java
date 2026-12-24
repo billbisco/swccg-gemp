@@ -33,7 +33,7 @@ public class Card_1116_002_Tests {
     }
 
     @Test
-    public void SenatorJarJarMetadataMatchesStandardAndAlternateFullTemplates() {
+    public void SenatorJarJarBinksStatsIconsAndKeywordsAreCorrect() {
         var s = scenario(); var bp = s.GetLSCard("jarJar").getBlueprint();
         assertEquals("Senator Jar Jar Binks", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
@@ -44,12 +44,12 @@ public class Card_1116_002_Tests {
         assertEquals("Gungan.", bp.getLore());
         s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.ALIEN, CardType.REPUBLIC)));
         s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.ALIEN, Icon.REPUBLIC,
-                Icon.THEED_PALACE, Icon.EPISODE_I)));
+                Icon.THEED_PALACE, Icon.EPISODE_I, Icon.WARRIOR)));
         s.BlueprintKeywordCheck(bp, new ArrayList<>());
     }
 
     @Test
-    public void SenatorJarJarHasOnlyJusticeAndOrderAgendasOnTable() {
+    public void SenatorJarJarBinksHasOnlyJusticeAndOrderAgendasOnTable() {
         var s = scenario(); s.StartGame(); var jarJar = s.GetLSCard("jarJar");
         s.MoveCardsToLocation(s.GetLSStartingLocation(), jarJar);
         assertEquals(List.of(Agenda.JUSTICE, Agenda.ORDER), s.game().getModifiersQuerying().getAgendas(s.gameState(), jarJar));
@@ -67,14 +67,14 @@ public class Card_1116_002_Tests {
         if (s.GetLSForcePileCount() < 2) s.LSActivateForceCheat(2);
         s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("electropole"), s.GetLSCard("plains"), s.GetLSCard("speeder"),
                 s.GetLSCard("snow"), s.GetLSCard("wrongNaboo"), s.GetLSCard("dock"), s.GetLSCard("mace"));
-        if (darkTurn && s.DSAnyDecisionsAvailable()) s.DSPass();
+        if (darkTurn) s.DSPass();
         return s;
     }
 
     private void assertSelectable(VirtualTableScenario s, String label, boolean expected) {
         int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard(label).getBlueprintId(true));
-        assertTrue(label + " missing from Reserve", index >= 0);
-        assertEquals(label, Boolean.toString(expected), s.LSGetADParam("selectable")[index]);
+        assertTrue(index >= 0);
+        assertEquals(Boolean.toString(expected), s.LSGetADParam("selectable")[index]);
     }
 
     private void deployFromReserve(VirtualTableScenario s, String target, boolean audit) {
@@ -85,10 +85,8 @@ public class Card_1116_002_Tests {
             for (String ineligible : List.of("snow", "wrongNaboo", "dock", "mace")) assertSelectable(s, ineligible, false);
         }
         s.LSChooseCard(card); s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose where to deploy") || s.LSDecisionAvailable("Choose location where to deploy")) {
-            s.LSChooseCard(s.GetLSCard(target.equals("electropole") ? "jarJar" : "home"));
-        }
-        if (s.LSDecisionAvailable("On which side")) s.LSChooseOption("Right");
+        // Only the speeder has more than one place to go.
+        if (target.equals("speeder")) s.LSChooseCard(s.GetLSCard("home"));
         s.PassAllResponses();
         switch (target) {
             case "electropole" -> assertEquals(s.GetLSCard("jarJar"), card.getAttachedTo());
@@ -99,7 +97,7 @@ public class Card_1116_002_Tests {
     }
 
     @Test
-    public void SenatorJarJarSearchesOnlyTheThreePrintedClassesAndReshuffles() {
+    public void SenatorJarJarBinksSearchesOnlyTheThreePrintedClassesAndReshuffles() {
         var s = search(false); var marker = s.GetLSCard("snow");
         s.gameState().markCardsRevealedFromPile(List.of(marker)); assertTrue(s.gameState().isCardRevealedFromPile(marker));
         deployFromReserve(s, "electropole", true);
@@ -107,7 +105,7 @@ public class Card_1116_002_Tests {
     }
 
     @Test
-    public void SenatorJarJarDownloadsNamedElectropolesToo() {
+    public void SenatorJarJarBinksDownloadsNamedElectropolesToo() {
         var s = search(false); s.LSActivateForceCheat(3);
         s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("jarJarPole"), s.GetLSCard("tarpalsPole"));
         assertTrue(action(s, DOWNLOAD));
@@ -116,43 +114,28 @@ public class Card_1116_002_Tests {
         assertSelectable(s, "electropole", true);
         var pole = s.GetLSCard("jarJarPole");
         s.LSChooseCard(pole); s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose where to deploy") || s.LSDecisionAvailable("Choose location where to deploy")) {
-            s.LSChooseCard(s.GetLSCard("jarJar"));
-        }
-        s.PassAllResponses();
         assertEquals(s.GetLSCard("jarJar"), pole.getAttachedTo());
     }
 
     @Test
-    public void SenatorJarJarActuallyDownloadsCoruscantNabooSite() { deployFromReserve(search(false), "plains", false); }
+    public void SenatorJarJarBinksActuallyDownloadsCoruscantNabooSite() { deployFromReserve(search(false), "plains", false); }
 
     @Test
-    public void SenatorJarJarActuallyDownloadsTheedVehicleAtNormalCost() {
+    public void SenatorJarJarBinksActuallyDownloadsTheedVehicleAtNormalCost() {
         var s = search(false); int force = s.GetLSForcePileCount();
         deployFromReserve(s, "speeder", false); assertEquals(force - 2, s.GetLSForcePileCount());
     }
 
     @Test
-    public void SenatorJarJarCannotDownloadOnOpponentsControlPhase() { assertFalse(action(search(true), DOWNLOAD)); }
+    public void SenatorJarJarBinksCannotDownloadOnOpponentsControlPhase() { assertFalse(action(search(true), DOWNLOAD)); }
 
     @Test
-    public void SenatorJarJarDownloadLimitResetsInNextLightDeployPhase() {
+    public void SenatorJarJarBinksDownloadLimitResetsInNextLightDeployPhase() {
         var s = search(false); deployFromReserve(s, "electropole", false);
         int turn = s.gameState().getPlayersLatestTurnNumber(s.LS);
-        if (s.AwaitingDSDeployPhaseActions()) s.DSPass();
+        s.DSPass();
         assertTrue(s.AwaitingLSDeployPhaseActions()); assertFalse(action(s, DOWNLOAD));
-        for (int i = 0; i < 100 && !(s.GetCurrentPlayer().equals(s.DS) && s.GetCurrentPhase() == Phase.CONTROL); i++) {
-            String prompt = s.GetCurrentDecision().getText();
-            if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-                if (s.DSDecisionAvailable(prompt)) s.DSChooseYes(); else s.LSChooseYes();
-            } else {
-                assertTrue(prompt, prompt.contains("action or Pass") || prompt.contains("Optional responses")
-                        || prompt.contains("RECIRCULATED"));
-                if (s.DSDecisionAvailable(prompt)) s.DSPass(); else s.LSPass();
-            }
-        }
-        assertEquals(s.DS, s.GetCurrentPlayer()); assertEquals(Phase.CONTROL, s.GetCurrentPhase());
-        if (s.DSAnyDecisionsAvailable()) s.DSPass();
+        s.SkipToDSTurn(Phase.CONTROL); s.DSPass();
         assertFalse(action(s, DOWNLOAD));
         s.SkipToLSTurn(Phase.DEPLOY);
         assertEquals(turn + 1, s.gameState().getPlayersLatestTurnNumber(s.LS));
@@ -175,22 +158,22 @@ public class Card_1116_002_Tests {
     }
 
     @Test
-    public void SenatorJarJarMakesSameSiteVehicleWeaponMissAtEquality() { darkShot("home", true, 5, false); }
+    public void SenatorJarJarBinksMakesSameSiteVehicleWeaponMissAtEquality() { darkShot("home", true, 5, false); }
 
     @Test
-    public void SenatorJarJarDoesNotPreventVehicleHitAboveReducedBoundary() { darkShot("home", true, 6, true); }
+    public void SenatorJarJarBinksDoesNotPreventVehicleHitAboveReducedBoundary() { darkShot("home", true, 6, true); }
 
     @Test
-    public void SenatorJarJarAlsoReducesVehicleWeaponAtRelatedSite() { darkShot("related", true, 5, false); }
+    public void SenatorJarJarBinksAlsoReducesVehicleWeaponAtRelatedSite() { darkShot("related", true, 5, false); }
 
     @Test
-    public void SenatorJarJarDoesNotReduceVehicleWeaponAtUnrelatedSite() { darkShot("plains", true, 5, true); }
+    public void SenatorJarJarBinksDoesNotReduceVehicleWeaponAtUnrelatedSite() { darkShot("plains", true, 5, true); }
 
     @Test
-    public void SenatorJarJarDoesNotReduceOrdinaryCharacterWeapon() { darkShot("home", false, 5, true); }
+    public void SenatorJarJarBinksDoesNotReduceOrdinaryCharacterWeapon() { darkShot("home", false, 5, true); }
 
     @Test
-    public void SenatorJarJarReducesFriendlyVehicleWeaponToo() {
+    public void SenatorJarJarBinksReducesFriendlyVehicleWeaponToo() {
         var s = scenario(); s.StartGame(); var site = s.GetLSCard("home"); s.MoveLocationToTable(site);
         var snow = s.GetLSCard("snow"); var dual = s.GetLSCard("dual"); var yularen = s.GetDSCard("yularen");
         s.MoveCardsToLocation(site, s.GetLSCard("jarJar"), snow, yularen);
@@ -224,26 +207,25 @@ public class Card_1116_002_Tests {
         assertFalse(s.LSHasCardChoiceAvailable(s.GetLSCard("ordinary")));
         assertFalse(s.LSHasCardChoiceAvailable(s.GetDSCard("wrongPolitical")));
         s.LSChooseCard(chosen); s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose card to place out of play")) {
-            s.LSChooseCard(jarJar); s.PassAllResponses();
-        }
+        s.LSExpectDecision("Choose card to place out of play");
+        s.LSChooseCard(jarJar); s.PassAllResponses();
         assertEquals(Zone.OUT_OF_PLAY, jarJar.getZone()); assertEquals(Zone.OUT_OF_PLAY, chosen.getZone());
         assertNotEquals(Zone.OUT_OF_PLAY, (dark ? own : opp).getZone());
     }
 
     @Test
-    public void SenatorJarJarAtSenateCanPlaceHimselfAndDarkCoruscantPoliticalEffectOutOfPlay() { placeOut(true); }
+    public void SenatorJarJarBinksAtSenateCanPlaceHimselfAndDarkCoruscantPoliticalEffectOutOfPlay() { placeOut(true); }
 
     @Test
-    public void SenatorJarJarAtSenateCanPlaceHimselfAndLightCoruscantPoliticalEffectOutOfPlay() { placeOut(false); }
+    public void SenatorJarJarBinksAtSenateCanPlaceHimselfAndLightCoruscantPoliticalEffectOutOfPlay() { placeOut(false); }
 
     @Test
-    public void SenatorJarJarCannotPlaceCardsOutOfPlayFromSenateLandingPlatform() {
+    public void SenatorJarJarBinksCannotPlaceCardsOutOfPlayFromSenateLandingPlatform() {
         assertFalse(action(politics("platform", true), OUT_OF_PLAY));
     }
 
     @Test
-    public void SenatorJarJarCannotPlaceHimselfOutWithoutMatchingPoliticalEffect() {
+    public void SenatorJarJarBinksCannotPlaceHimselfOutWithoutMatchingPoliticalEffect() {
         assertFalse(action(politics("senate", false), OUT_OF_PLAY));
     }
 }
