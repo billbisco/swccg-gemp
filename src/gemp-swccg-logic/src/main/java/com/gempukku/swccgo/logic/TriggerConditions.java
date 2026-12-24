@@ -3126,6 +3126,27 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if an opponent just initiated a battle that the player may 'react' to. With more than two players that is
+     * a battle the player is in, or one a partner has to defend; somebody else's battle is not.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player who would 'react'
+     * @return true or false
+     */
+    public static boolean mayReactToBattle(SwccgGame game, EffectResult effectResult, String playerId) {
+        if (!battleInitiated(game, effectResult, game.getOpponent(playerId)))
+            return false;
+        GameState gameState = game.getGameState();
+        if (!gameState.isBystanderOfBattle(playerId))
+            return true;
+        for (String partner : gameState.getSeatsInPlay().getPlayersIn()) {
+            if (gameState.arePartners(playerId, partner) && !gameState.isBystanderOfBattle(partner))
+                return true;
+        }
+        return false;
+    }
+
+    /**
      * Determines if a battle was just initiated by the specified player.
      * @param game the game
      * @param effectResult the effect result
