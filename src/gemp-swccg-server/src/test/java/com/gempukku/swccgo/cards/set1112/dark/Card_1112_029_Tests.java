@@ -4,14 +4,17 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
+import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
-import com.gempukku.swccgo.common.Zone;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -178,5 +181,35 @@ public class Card_1112_029_Tests {
         scn.DSUseCardAction(crush, "Subtract influence from a character");
         assertTrue(scn.DSHasCardChoiceAvailable(leia));
         assertFalse(scn.DSHasCardChoiceAvailable(luke));
+    }
+
+    @Test
+    public void CrushTheRebellionLogisticsAgendaReducesForfeitAndImmunityUntilEndOfTurn() {
+        var scn = GetScenario();
+        var crush = scn.GetDSCard("crush");
+        var room = scn.GetDSCard("room");
+        var site = scn.GetDSCard("site");
+        var luke = scn.GetLSCard("luke");
+        scn.StartGame();
+        scn.MoveLocationToTable(room);
+        scn.MoveLocationToTable(site);
+        scn.MoveCardsToDSSideOfTable(crush);
+        scn.MoveCardsToLocation(room, scn.GetDSCard("aloo"));
+        scn.MoveCardsToLocation(site, luke);
+        scn.StackCardsOn(crush, scn.GetDSCard("yularen"));
+        scn.ApplyAdHocModifier(new ImmuneToAttritionLessThanModifier(luke, 8));
+        scn.SkipToPhase(Phase.CONTROL);
+        int x = (int) scn.game().getModifiersQuerying().getTotalInfluenceAtLocation(scn.gameState(), scn.DS, room);
+        assertTrue(x > 0);
+        scn.DSUseCardAction(crush, "Subtract influence from a character");
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        assertEquals(luke.getBlueprint().getForfeit() - x, scn.GetForfeit(luke), scn.epsilon);
+        assertEquals(8 - x, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), luke), scn.epsilon);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(luke.getBlueprint().getForfeit(), scn.GetForfeit(luke), scn.epsilon);
+        assertEquals(8, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), luke), scn.epsilon);
+        scn.LSPass();
+        assertTrue(scn.DSCardActionAvailable(crush, "Subtract influence from a character"));
     }
 }
