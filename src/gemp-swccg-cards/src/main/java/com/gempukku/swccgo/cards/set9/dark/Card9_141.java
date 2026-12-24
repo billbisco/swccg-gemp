@@ -68,7 +68,7 @@ public class Card9_141 extends AbstractLostInterrupt {
                             protected void performActionResults(Action targetingAction) {
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new PlaceCardOutOfPlayFromOffTableEffect(action, justLostCard));
+                                        new PlaceCardOutOfPlayFromOffTableEffect(action, justLostCard, true));
                             }
                         }
                 );
