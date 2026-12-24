@@ -87,7 +87,7 @@ public class Card1273_002 extends AbstractImperial {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ADMIRAL_PELLAEON__MOVE_JUSTIFIER_AWAY;
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if (TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.canSpot(game, self, Filters.and(JUSTIFIER, Filters.hasAboard(self)))) {
             final PhysicalCard justifier = Filters.findFirstActive(game, self, Filters.and(JUSTIFIER, Filters.hasAboard(self),

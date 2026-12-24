@@ -105,7 +105,7 @@ public class Card206_013 extends AbstractUsedInterrupt {
         GameTextActionId gameTextActionId = GameTextActionId.ANY_METHODS_NECESSARY__UPLOAD_OR_DOWNLOAD_CARD;
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if ((TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
 

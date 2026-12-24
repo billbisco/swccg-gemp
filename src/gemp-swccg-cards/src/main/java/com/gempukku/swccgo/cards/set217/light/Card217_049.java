@@ -79,7 +79,7 @@ public class Card217_049 extends AbstractUsedOrStartingInterrupt {
 
         // Check condition(s)
         if ((TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && GameConditions.canTarget(game, self, ep7jediFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
