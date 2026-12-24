@@ -12,10 +12,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** Starships that "may deploy with a pilot as a 'react'": never without one. */
+/** Starships that "may deploy with a pilot as a 'react'": never without one, not even into a Star Destroyer's hold. */
 public class StarshipsThatReactWithAPilotTests {
 
-    /** Light Side starts a battle at the system where Dark Side has the given starship; the reacting one is in hand. */
+    /** Light Side starts a battle where Dark Side has the given starship and a Star Destroyer; the reacting one is in hand. */
     private VirtualTableScenario GetDarkScenario(String reacting, String pilot, String present, boolean pilotInHand) {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
@@ -25,6 +25,7 @@ public class StarshipsThatReactWithAPilotTests {
                     put("reacting", reacting);
                     put("pilot", pilot);
                     put("present", present);
+                    put("destroyer", "1_302"); // Imperial-Class Star Destroyer
                     put("presentPilot", "1_180"); // Imperial Pilot
                 }},
                 20, 20,
@@ -35,7 +36,7 @@ public class StarshipsThatReactWithAPilotTests {
         var system = scn.GetDSStartingLocation();
 
         scn.StartGame();
-        scn.MoveCardsToLocation(system, scn.GetDSCard("present"), scn.GetLSCard("xwing"));
+        scn.MoveCardsToLocation(system, scn.GetDSCard("present"), scn.GetDSCard("destroyer"), scn.GetLSCard("xwing"));
         scn.BoardAsPilot(scn.GetDSCard("present"), scn.GetDSCard("presentPilot"));
         scn.MoveCardsToDSHand(scn.GetDSCard("reacting"));
         if (pilotInHand) {

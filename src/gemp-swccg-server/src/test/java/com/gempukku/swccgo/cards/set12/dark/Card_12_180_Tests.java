@@ -274,6 +274,16 @@ public class Card_12_180_Tests {
     }
 
     @Test
+    public void NoMoneyNoPartsNoDealSevenSideIsYoureASlave() {
+        var scn = GetScenario();
+        var objective = scn.GetDSCard("objective");
+
+        FlipToSeven(scn);
+        assertEquals("You're A Slave?", objective.getBlueprint().getTitle());
+        assertEquals(7, objective.getBlueprint().getDestiny(), scn.epsilon);
+    }
+
+    @Test
     public void NoMoneyNoPartsNoDealFlipsBackWhenWattoLeavesJunkyard() {
         var scn = GetScenario();
         var objective = scn.GetDSCard("objective");

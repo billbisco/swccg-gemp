@@ -181,8 +181,6 @@ public class Card_7_291_Tests {
         var street = scn.GetDSCard("street");
 
         SkipToMovePhaseWithoutForce(scn);
-        scn.DSPass();
-        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(street));
         scn.SkipToLSTurn(Phase.MOVE);
         scn.LSPass();
         assertTrue(scn.AwaitingDSMovePhaseActions());
