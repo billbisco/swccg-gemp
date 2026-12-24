@@ -126,7 +126,7 @@ public class Card1283_023 extends AbstractLostInterrupt {
         if (!GameConditions.isDuringBattle(game)) {
             return false;
         }
-        Filter lukeOrJedi = Filters.and(Filters.your(self), Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
+        Filter lukeOrJedi = Filters.and(Filters.or(Filters.Luke, Filters.Jedi), Filters.participatingInBattle);
         for (PhysicalCard card : Filters.filterActive(game, self, lukeOrJedi)) {
             if (GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.alien, Filters.participatingInBattle, Filters.not(card)))) {
                 return true;

@@ -8,6 +8,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents battles from being canceled.
  */
@@ -70,5 +72,10 @@ public class MayNotCancelBattleModifier extends AbstractModifier {
 
     public boolean mayNotCancelBattle(SwccgGame game, String playerToCancel, PhysicalCard battleLocation) {
         return (_playerToCancel == null || _playerToCancel.equals(playerToCancel)) && _locationFilter.accepts(game, battleLocation);
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerToCancel);
     }
 }

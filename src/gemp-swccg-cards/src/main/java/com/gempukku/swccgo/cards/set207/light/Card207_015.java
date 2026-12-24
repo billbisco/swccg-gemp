@@ -43,7 +43,7 @@ public class Card207_015 extends AbstractUsedOrLostInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self) {
-        Filter filter = Filters.and(Filters.your(self), Filters.Ghost, Filters.hasPiloting(self, Filters.Hera), Filters.participatingInBattle, Filters.canBeTargetedBy(self));
+        Filter filter = Filters.and(Filters.Ghost, Filters.hasPiloting(self, Filters.Hera), Filters.participatingInBattle, Filters.canBeTargetedBy(self));
 
         // Check condition(s)
         if (TriggerConditions.isInitialAttritionJustCalculated(game, effectResult)

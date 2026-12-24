@@ -194,14 +194,14 @@ public class SidePaymentsTests {
 
     @Test
     public void WhoJoinedCanBeAskedLast() {
-        //test13: with the switch on, chosen defenders come before those who joined, but people still before bots
+        //test13: in a free-for-all the chosen defenders come before those who joined, a bot too; within each group people come first
         Random random = new Random(1);
         for (int game = 0; game < 50; game++) {
             BattleSides sides = new BattleSides("Ann", Arrays.asList("~YodaBot", "Bill"));
             sides.join("Cleo", false);
             sides.join("~OzzelBot", false);
             sides.drawOrder(random, true);
-            assertEquals(Arrays.asList("Bill", "Cleo", "~YodaBot", "~OzzelBot"), sides.getDefendersInAskingOrder());
+            assertEquals(Arrays.asList("Bill", "~YodaBot", "Cleo", "~OzzelBot"), sides.getDefendersInAskingOrder());
         }
     }
 

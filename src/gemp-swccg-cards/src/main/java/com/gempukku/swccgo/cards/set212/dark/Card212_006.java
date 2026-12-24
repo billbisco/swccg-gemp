@@ -49,7 +49,7 @@ public class Card212_006 extends AbstractFirstOrder {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new AddsBattleDestinyModifier(self, new WithCondition(self, Filters.and(Filters.opponents(self.getOwner()), Filters.Resistance_character)), 1));
+        modifiers.add(new AddsBattleDestinyModifier(self, new WithCondition(self, Filters.Resistance_character), 1));
         modifiers.add(new AttritionModifier(self, Filters.here(self), new AndCondition(new OnTableCondition(self, Filters.Emperor),
                 new NotCondition(new AndCondition(new GameTextModificationCondition(self, ModifyGameTextType.PRYDE__DOES_NOT_ADD_ATTRITION_AT_JAKKU_SYSTEM), new AtCondition(self, Filters.Jakku_system)))),
                 new MaxLimitEvaluator(new HereEvaluator(self, Filters.First_Order_character), 3), game.getOpponent(self.getOwner())));
