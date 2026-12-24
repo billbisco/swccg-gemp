@@ -47,6 +47,7 @@ public class GameRecorder {
     private SoloDraftDefinitions _soloDraftDefinitions;
     private final PlayerDAO _playerDAO;
     private final File _replayRoot;
+    private boolean _unfinishedCleared;
     private AchievementAwardDAO _awardDAO;
     private LongRunningEventService _leagueEvents;
 
@@ -248,7 +249,7 @@ public class GameRecorder {
         if (_gameHistoryService == null || !_gameHistoryService.keepsBigGames())
             return;
         Map<String, Integer> accounts = new HashMap<>();
-        Map<String, GameCommunicationChannel> channels = new LinkedHashMap<>();
+        Map<String, ReplayOnDisk> replays = new LinkedHashMap<>();
         Map<String, String> deckNames = new HashMap<>();
         for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
             String player = participant.getPlayerId();
@@ -257,9 +258,13 @@ public class GameRecorder {
             if (account == null)
                 continue;
             accounts.put(player, account);
-            GameCommunicationChannel channel = new GameCommunicationChannel(player, 0);
-            game.addGameStateListener(player, channel);
-            channels.put(player, channel);
+            try {
+                ReplayOnDisk replay = new ReplayOnDisk(player, new File(unfinishedReplays(), game.getGameId() + "-" + account + ".xml"));
+                game.addGameStateListener(player, replay);
+                replays.put(player, replay);
+            } catch (Exception exp) {
+                LOG.error("No replay for " + player + " in game " + game.getGameId(), exp);
+            }
         }
         game.addGameResultListener(new GameResultListener() {
             @Override
@@ -269,7 +274,12 @@ public class GameRecorder {
             @Override
             public void gameFinishedForSeats(SeatPlan seats, List<String> winners, String winReason, Map<String, String> losers) {
                 try {
-                    Map<String, String> recordings = saveRecordedChannels(channels, game.getGameRulesSummary());
+                    Map<String, String> recordings = new HashMap<>();
+                    replays.forEach((player, replay) -> {
+                        String folder = folderFor(player), id = getRecordingId(folder);
+                        if (replay.finish(getRecordingFile(folder, id), game.getGameRulesSummary()))
+                            recordings.put(player, id);
+                    });
                     List<BigGameDAO.Seat> stored = new ArrayList<>();
                     for (FinishOrder.Place place : game.getFinishOrder())
                         for (String player : place.players()) {
@@ -288,6 +298,7 @@ public class GameRecorder {
 
             @Override
             public void gameCancelled() {
+                replays.values().forEach(ReplayOnDisk::giveUp);
             }
         });
     }
@@ -307,10 +318,25 @@ public class GameRecorder {
                 AchievementGrants.GOLD, null, System.currentTimeMillis())));
     }
 
+    /** Where replays grow while their games are played. What an earlier run of the server left there is deleted at the first use. */
+    private synchronized File unfinishedReplays() {
+        File folder = new File(replayRoot(), "~unfinished");
+        if (!_unfinishedCleared) {
+            _unfinishedCleared = true;
+            File[] left = folder.listFiles((dir, name) -> name.endsWith(".xml"));
+            if (left != null)
+                for (File file : left)
+                    file.delete();
+        }
+        return folder;
+    }
+
+    private File replayRoot() {
+        return _replayRoot != null ? _replayRoot : new File(ApplicationConfiguration.getProperty("application.root"), "replays");
+    }
+
     private File getRecordingFile(String playerId, String gameId) {
-        File gameReplayFolder = _replayRoot != null ? _replayRoot
-                : new File(ApplicationConfiguration.getProperty("application.root"), "replays");
-        File playerReplayFolder = new File(gameReplayFolder, playerId);
+        File playerReplayFolder = new File(replayRoot(), playerId);
         return new File(playerReplayFolder, gameId + ".xml.gz");
     }
 
