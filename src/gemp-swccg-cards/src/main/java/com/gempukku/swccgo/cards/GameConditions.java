@@ -1321,6 +1321,9 @@ public class GameConditions {
         if (cardToGrab.getStackedOn() != null && Filters.grabber.accepts(game, cardToGrab.getStackedOn())) {
             return false;
         }
+        if (source.getBlueprint().getCardCategory() != CardCategory.LOCATION && Filters.partners(source).accepts(game, cardToGrab)) {
+            return false;
+        }
         return !game.getModifiersQuerying().mayNotBeGrabbed(game.getGameState(), cardToGrab);
     }
 

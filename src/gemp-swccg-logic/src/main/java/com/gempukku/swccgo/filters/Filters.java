@@ -427,6 +427,22 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts cards of the other players in the team of the source card's owner (only with more than two
+     * players).
+     * @param sourceCard the source card
+     * @return Filter
+     */
+    public static Filter partners(PhysicalCard sourceCard) {
+        final Integer permSourceCardId = sourceCard.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return gameState.arePartners(gameState.findCardByPermanentId(permSourceCardId).getOwner(), physicalCard.getOwner());
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards owned by the opponent of the specified player.
      *
      * @param yourPlayerId the player
