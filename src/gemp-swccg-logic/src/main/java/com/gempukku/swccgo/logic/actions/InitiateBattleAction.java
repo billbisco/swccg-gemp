@@ -20,6 +20,8 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
     private boolean _useForceCostApplied;
     private boolean _battleInitiated;
     private boolean _free;
+    private List<String> _defenders;
+    private boolean _canceled;
 
     /**
      * Needed to generate snapshot.
@@ -36,6 +38,8 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
         snapshot._useForceCostApplied = _useForceCostApplied;
         snapshot._battleInitiated = _battleInitiated;
         snapshot._free = _free;
+        snapshot._defenders = _defenders;
+        snapshot._canceled = _canceled;
     }
 
     /**
@@ -47,6 +51,20 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
         super(location, playerId);
         _location = location;
         _free = free;
+    }
+
+    public PhysicalCard getLocation() {
+        return _location;
+    }
+
+    /** With more than two players: whom the attacker chose to battle, not empty. */
+    public void setDefenders(List<String> defenders) {
+        _defenders = defenders;
+    }
+
+    /** The attacker looked whom to battle and changed their mind: nothing happens and nothing is paid. */
+    public void cancelBattle() {
+        _canceled = true;
     }
 
     @Override
@@ -63,6 +81,8 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
 
     @Override
     public Effect nextEffect(SwccgGame game) {
+        if (_canceled)
+            return null;
         if (!isAnyCostFailed()) {
             Effect cost = getNextCost();
             if (cost != null)
@@ -78,7 +98,7 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
             if (!_battleInitiated) {
                 _battleInitiated = true;
 
-                return new BattleEffect(this, _location, false, null, getAddedModifiers());
+                return new BattleEffect(this, _location, _defenders, getAddedModifiers());
             }
 
             Effect effect = getNextEffect();

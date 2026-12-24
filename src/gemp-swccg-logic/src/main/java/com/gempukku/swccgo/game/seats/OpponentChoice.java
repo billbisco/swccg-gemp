@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.AbstractAction;
+import com.gempukku.swccgo.logic.actions.InitiateBattleAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.effects.TargetCardsAtSameLocationEffect;
@@ -87,8 +88,8 @@ public final class OpponentChoice {
     public static List<Action> topLevelActions(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
         GameState gameState = game.getGameState();
         SeatsInPlay seats = gameState.getSeatsInPlay();
-        // In a battle, duel or attack the opponent of the two in it is the other one
-        if (seats != null && seats.isFighting(gameState, playerId))
+        // In a duel or attack, or against one player in a battle, the opponent is the other one
+        if (seats != null && seats.isFighting(gameState, playerId) && (gameState.getBattleState() == null || seats.getOpponentsToChoose(gameState, playerId).size() <= 1))
             return seats.facing(playerId, gameState.getOpponent(playerId), gather);
         // Battles and Force drains start at locations
         return actions(game, playerId, card, null, card.getBlueprint().getCardCategory() == CardCategory.LOCATION, gather);
@@ -163,7 +164,7 @@ public final class OpponentChoice {
             return actions;
         }
 
-        boolean opponentCausedIt = seats.areOpponents(playerId, causedBy);
+        boolean opponentCausedIt = seats.areOpponents(playerId, causedBy) && !gameState.areAlliesInBattle(playerId, causedBy);
         String facing = opponentCausedIt ? causedBy : gameState.getOpponent(playerId);
         Answer<A> first = ask(seats, playerId, facing, gather);
         if (!alwaysAskForEach && !first.askedForOpponent())
@@ -171,7 +172,7 @@ public final class OpponentChoice {
 
         Map<String, Map<String, Action>> offered = new LinkedHashMap<>();
         offer(offered, facing, first.list());
-        for (String opponent : seats.getOpponents(playerId)) {
+        for (String opponent : seats.getOpponentsToChoose(gameState, playerId)) {
             if (!opponent.equals(facing))
                 offer(offered, opponent, ask(seats, playerId, opponent, gather).list());
         }
@@ -231,6 +232,18 @@ public final class OpponentChoice {
         for (Action action : byOpponent.values())
             action.setAllowAbort(picked.isAllowAbort());
         picked.setActionsByOpponent(playerId, Collections.<String, Action>emptyMap());
+        if (picked instanceof InitiateBattleAction) {
+            BattleStart.chooseDefenders(game, playerId, ((InitiateBattleAction) picked).getLocation(), byOpponent.keySet(), defenders -> {
+                if (defenders.isEmpty()) {
+                    ((InitiateBattleAction) picked).cancelBattle();
+                    goOn.accept(picked);
+                    return;
+                }
+                ((InitiateBattleAction) byOpponent.get(defenders.get(0))).setDefenders(defenders);
+                goOn(gameState, playerId, defenders.get(0), byOpponent, goOn);
+            });
+            return;
+        }
         if (byOpponent.size() > 1 && byOpponent.entrySet().stream().noneMatch(against -> OpponentInAction.isMeant(against.getValue(), against.getKey()))) {
             goOn.accept(picked);
             return;

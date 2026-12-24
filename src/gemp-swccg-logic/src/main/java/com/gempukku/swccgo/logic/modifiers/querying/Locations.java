@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.DeploymentRestrictionsOption;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.*;
 
@@ -422,10 +423,21 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
             return false;
 
         if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.not(physicalCard), Filters.at(location),
-                Filters.owner(physicalCard.getOwner()), Filters.or(CardCategory.CHARACTER, Filters.abilityMoreThan(0, true)))))
+                ownerOrAlly(gameState, physicalCard), Filters.or(CardCategory.CHARACTER, Filters.abilityMoreThan(0, true)))))
             return false;
 
         return true;
+    }
+
+    /** In a battle nobody is alone who has an ally beside them. */
+    private Filter ownerOrAlly(GameState gameState, PhysicalCard card) {
+        BattleSides sides = gameState.getBattleState() == null ? null : gameState.getBattleState().getSides();
+        if (sides == null || sides.alliesOf(card.getOwner()).isEmpty() || !gameState.getBattleState().isCardParticipatingInBattle(card))
+            return Filters.owner(card.getOwner());
+        List<Filter> allies = new ArrayList<>();
+        for (String ally : sides.alliesOf(card.getOwner()))
+            allies.add(Filters.owner(ally));
+        return Filters.or(Filters.owner(card.getOwner()), Filters.and(Filters.participatingInBattle, Filters.or(allies.toArray(new Filter[0]))));
     }
 
     default boolean isStarshipOrVehicleAlone(GameState gameState, PhysicalCard physicalCard) {
@@ -449,7 +461,7 @@ public interface Locations extends BaseQuery, Flags, Icons, Presence, Podracing 
         if (location==null)
             return false;
 
-        if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.at(location), Filters.owner(physicalCard.getOwner()),
+        if (Filters.canSpot(gameState.getGame(), null, spotOverrides, Filters.and(Filters.at(location), ownerOrAlly(gameState, physicalCard),
                 Filters.or(CardCategory.CHARACTER, CardCategory.STARSHIP, CardCategory.VEHICLE),
                 Filters.not(Filters.or(physicalCard, Filters.aboardOrAboardCargoOf(physicalCard))))))
             return false;

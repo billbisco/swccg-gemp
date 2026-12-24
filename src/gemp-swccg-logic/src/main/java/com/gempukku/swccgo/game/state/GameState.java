@@ -15,6 +15,7 @@ import com.gempukku.swccgo.game.state.actions.GameTextActionState;
 import com.gempukku.swccgo.game.state.actions.PlayCardState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
@@ -943,10 +944,22 @@ public class GameState implements Snapshotable<GameState> {
         return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
     }
 
+    /**
+     * Whether a card is an opponent's card for this player. In a free-for-all two opponents can fight on one side of a
+     * battle: what the ally has in the battle is no opponent's card then.
+     */
+    public boolean isOpponentsCard(String playerId, PhysicalCard card) {
+        return areOpponents(playerId, card.getOwner())
+                && !(areAlliesInBattle(playerId, card.getOwner()) && _battleState.isCardParticipatingInBattle(card));
+    }
+
+    public boolean areAlliesInBattle(String playerId, String otherPlayerId) {
+        return _battleState != null && _battleState.getSides() != null && playerId != null && _battleState.getSides().areAllies(playerId, otherPlayerId);
+    }
+
     /** With more than two players: whether there is a battle and this player is not in it. */
     public boolean isBystanderOfBattle(String playerId) {
-        return _seatsInPlay != null && _battleState != null
-                && !playerId.equals(_battleState.getDarkPlayer()) && !playerId.equals(_battleState.getLightPlayer());
+        return _battleState != null && _battleState.getSides() != null && !_battleState.getSides().isIn(playerId);
     }
 
     /** Whether these are two players of one team. */
@@ -4522,7 +4535,14 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void beginBattle(String playerId, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers) {
+        beginBattle(playerId, location, isLocalTrouble, localTroubleParticipants, isBesieged, besiegedParticipants, extraModifiers, null);
+    }
+
+    /** @param sides who fights whom when the game has more than two players; null for the player and the opponent they face */
+    public void beginBattle(String playerId, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers, BattleSides sides) {
         _battleState = new BattleState(getGame(), playerId, location, isLocalTrouble, isBesieged);
+        if (sides != null)
+            _battleState.setSides(sides);
 
         if (isLocalTrouble) {
             _battleState.setLocalTroubleParticipants(localTroubleParticipants);

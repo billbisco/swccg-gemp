@@ -45,7 +45,7 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
         Set<String> inBattle = new HashSet<>(), inDuel = new HashSet<>();
         BattleState battle = gameState.getBattleState();
         if (battle != null)
-            Collections.addAll(inBattle, battle.getDarkPlayer(), battle.getLightPlayer());
+            inBattle.addAll(battle.getSides().getPlayers());
         DuelState duel = gameState.getDuelState();
         if (duel != null)
             Collections.addAll(inDuel, duel.getDarkPlayer(), duel.getLightPlayer());
