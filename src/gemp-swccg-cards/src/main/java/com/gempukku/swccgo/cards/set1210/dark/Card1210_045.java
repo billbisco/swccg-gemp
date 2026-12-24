@@ -15,6 +15,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
@@ -39,7 +40,12 @@ import java.util.List;
  */
 public class Card1210_045 extends AbstractNormalEffect {
     public Card1210_045() {
-        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Maneuver Check", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_045(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Maneuver Check", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Luke, at that speed will you be able to pull out in time?'");
         setGameText("Deploy on table. Starships may not move the turn they are deployed (or carried) to Death Star. Once per game, if Alderaan 'blown away,' may target a system. Unless opponent has a capital (or [Episode I]) starship there, Objectives treat target as a Subjugated planet. (Immune to Alter.)");
@@ -78,15 +84,9 @@ public class Card1210_045 extends AbstractNormalEffect {
                                     new UnrespondableEffect(action) {
                                         @Override
                                         protected void performActionResults(Action targetingAction) {
-                                            String opponent = game.getOpponent(playerId);
-                                            Filter blockingStarship = Filters.and(Filters.opponents(self), Filters.starship,
-                                                    Filters.or(Filters.capital_starship, Icon.EPISODE_I), Filters.at(targetedCard));
-                                            if (!GameConditions.canSpot(game, self, blockingStarship)
-                                                    && game.getGameState().getSubjugatedPlanet() == null) {
-                                                String systemName = targetedCard.getBlueprint().getSystemName();
-                                                if (systemName != null) {
-                                                    game.getGameState().setSubjugatedPlanet(systemName);
-                                                }
+                                            if (game.getGameState().getSubjugatedPlanet() == null) {
+                                                self.setWhileInPlayData(new WhileInPlayData(targetedCard));
+                                                updateSubjugatedPlanet(game, self);
                                             }
                                         }
                                     });
@@ -97,8 +97,25 @@ public class Card1210_045 extends AbstractNormalEffect {
         return null;
     }
 
+    /**
+     * Objectives treat the target as a Subjugated planet unless (while) opponent has a capital (or [Episode I]) starship there.
+     */
+    private void updateSubjugatedPlanet(SwccgGame game, PhysicalCard self) {
+        if (!GameConditions.cardHasWhileInPlayDataSet(self)) {
+            return;
+        }
+        PhysicalCard system = self.getWhileInPlayData().getPhysicalCard();
+        boolean blocked = GameConditions.canSpot(game, self, Filters.and(Filters.opponents(self), Filters.starship,
+                Filters.or(Filters.capital_starship, Icon.EPISODE_I), Filters.at(system)));
+        game.getGameState().setSubjugatedPlanet(blocked ? null : system.getBlueprint().getSystemName());
+    }
+
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        if (TriggerConditions.isTableChanged(game, effectResult)) {
+            updateSubjugatedPlanet(game, self);
+        }
+
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
         Filter deathStar = Filters.Death_Star_system;
 
@@ -116,7 +133,11 @@ public class Card1210_045 extends AbstractNormalEffect {
 
         if (TriggerConditions.movedToLocation(game, effectResult, Filters.starship, deathStar)) {
             MovedResult movedResult = (MovedResult) effectResult;
-            Collection<PhysicalCard> starships = Filters.filter(movedResult.getMovedCards(), game, Filters.starship);
+            // "carried": aboard a starship that moved there
+            Collection<PhysicalCard> starships = new LinkedList<PhysicalCard>();
+            for (PhysicalCard moved : movedResult.getMovedCards()) {
+                starships.addAll(Filters.filterAllOnTable(game, Filters.and(Filters.starship, Filters.aboard(moved))));
+            }
             for (PhysicalCard starship : starships) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Prevent " + GameUtils.getFullName(starship) + " from moving");

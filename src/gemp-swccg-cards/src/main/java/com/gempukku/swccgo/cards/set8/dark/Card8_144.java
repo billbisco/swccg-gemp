@@ -67,7 +67,12 @@ public class Card8_144 extends AbstractUsedInterrupt {
                                                                 Filters.or(Filters.scout, Filters.speeder_bike),
                                                                 Filters.battleLocation,
                                                                 true,
-                                                                DeployRevealedCardsFromReserveDeckEffect.LeftoverMode.LEAVE_ON_TOP));
+                                                                DeployRevealedCardsFromReserveDeckEffect.LeftoverMode.LEAVE_ON_TOP) {
+                                                            @Override
+                                                            protected boolean isDeployRequired() {
+                                                                return true;
+                                                            }
+                                                        });
                                             }
                                         }
                                 );

@@ -111,7 +111,7 @@ public class Card1210_070 extends AbstractUsedInterrupt {
             return actions;
         }
 
-        boolean modified = Math.abs(drawDestinyEffect.getDestinyDrawValueModification()) > 0.001f;
+        boolean modified = drawDestinyEffect.isDrawnDestinyModifiedBy(game.getOpponent(playerId));
         if (modified && GameConditions.canCancelDestinyAndCauseRedraw(game, playerId)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Cancel and redraw battle destiny");

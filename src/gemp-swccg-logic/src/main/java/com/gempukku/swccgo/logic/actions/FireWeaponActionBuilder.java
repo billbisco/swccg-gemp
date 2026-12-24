@@ -3400,6 +3400,20 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic) {
+        return buildFireWeaponDrawXChooseYWithHitAction(drawX, chooseY, plusOrMinus, statistic, false);
+    }
+
+    /**
+     * Builds a fire weapon action that targets a card present with the weapon, draws X destiny and choose Y, and if successful target is hit
+     * (and, if specified, its forfeit is reset to 0).
+     * @param drawX the number of weapon destiny to draw
+     * @param chooseY the number of weapon destiny to choose
+     * @param plusOrMinus the amount to add to or subtract from total destiny during the calculation
+     * @param statistic the statistic to compare total weapon destiny against
+     * @param forfeitBecomesZero true if the forfeit of the target is reset to 0 when hit
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic, final boolean forfeitBecomesZero) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -3468,8 +3482,15 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
-                                                            action.appendEffect(
-                                                                    new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            if (forfeitBecomesZero) {
+                                                                float resetValue = PermanentWeaponForfeitReset.adjustResetValue(game, gameState, _permanentWeapon, _weaponOrCardWithPermanentWeapon, 0, cardFiredAt);
+                                                                action.appendEffect(
+                                                                        new HitCardAndResetForfeitEffect(action, cardFiredAt, resetValue, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon(), _repeatedFiring));
+                                                            }
+                                                            else {
+                                                                action.appendEffect(
+                                                                        new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            }
                                                         }
                                                         else {
                                                             gameState.sendMessage("Result: Failed");
@@ -5018,8 +5039,25 @@ public class FireWeaponActionBuilder {
             return;
         }
 
-        final PhysicalCard cardFiredAt = remainingTargets.get(0);
-        final List<PhysicalCard> rest = new ArrayList<PhysicalCard>(remainingTargets.subList(1, remainingTargets.size()));
+        if (remainingTargets.size() == 1) {
+            IG88sPulseCannonDrawDestinyForTarget(action, remainingTargets.get(0), new ArrayList<PhysicalCard>());
+            return;
+        }
+
+        // The player firing chooses which target each destiny is drawn for
+        action.appendEffect(
+                new ChooseCardOnTableEffect(action, _playerId, "Choose target to draw weapon destiny for", Filters.in(remainingTargets)) {
+                    @Override
+                    protected void cardSelected(PhysicalCard selectedCard) {
+                        List<PhysicalCard> rest = new ArrayList<PhysicalCard>(remainingTargets);
+                        rest.remove(selectedCard);
+                        IG88sPulseCannonDrawDestinyForTarget(action, selectedCard, rest);
+                    }
+                }
+        );
+    }
+
+    private void IG88sPulseCannonDrawDestinyForTarget(final FireSingleWeaponAction action, final PhysicalCard cardFiredAt, final List<PhysicalCard> rest) {
         _game.getGameState().getWeaponFiringState().setTarget(cardFiredAt);
 
         action.appendEffect(
@@ -5041,7 +5079,7 @@ public class FireWeaponActionBuilder {
 
                         // If destiny = 0, character is power -1 and forfeit -1 until end of turn
                         if (totalDestiny == 0 && Filters.character.accepts(game, cardFiredAt)) {
-                            gameState.sendMessage("Result: Destiny 0 — " + GameUtils.getCardLink(cardFiredAt) + " is power -1 and forfeit -1 until end of turn");
+                            gameState.sendMessage("Result: Destiny 0 - " + GameUtils.getCardLink(cardFiredAt) + " is power -1 and forfeit -1 until end of turn");
                             action.appendEffect(
                                     new ModifyPowerUntilEndOfTurnEffect(action, cardFiredAt, -1));
                             action.appendEffect(

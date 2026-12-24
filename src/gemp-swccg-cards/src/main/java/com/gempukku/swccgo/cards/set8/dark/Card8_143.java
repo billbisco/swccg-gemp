@@ -39,7 +39,7 @@ import java.util.List;
 public class Card8_143 extends AbstractUsedInterrupt {
     public Card8_143() {
         super(Side.DARK, 6, "Freeze!", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.U);
-        setLore("Despite Wicket's warnings, an Imperial scout got the drop on Leia.");
+        setLore("Despite Wicket's warnings, an Imperial scout still got the drop on Leia.");
         setGameText("If a Rebel just deployed or moved to a site where you have a trooper present armed with a weapon, use 1 Force. For remainder of turn, that Rebel may not battle or move and battle damage against you is limited to 4 at that location.");
         addIcons(Icon.ENDOR);
     }

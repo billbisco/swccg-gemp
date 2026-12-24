@@ -31,6 +31,7 @@ public class Card_2271_027_Tests {
             put("iceHeart", "601_189");
             put("otherIsard", "200_92");
             put("storm2", "1_179");
+            put("bay", "12_166");
         }}, 10, 10, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts, StartingSetup.NoLSShields,
                 StartingSetup.NoDSShields, VirtualTableScenario.Open);
@@ -61,7 +62,7 @@ public class Card_2271_027_Tests {
                 s.MoveCardsToDSHand(inHand);
                 s.SkipToDSTurn(Phase.DEPLOY);
                 s.EnsureDSForcePile(10);
-                assertEquals("current on table=" + currentOnTable + ", other out=" + otherOut, !otherOut, s.DSCardPlayAvailable(inHand));
+                assertEquals(!otherOut, s.DSCardPlayAvailable(inHand));
             }
         }
     }
@@ -98,5 +99,31 @@ public class Card_2271_027_Tests {
     @Test
     public void OriginalInTheHandsOfTheISBDoesNotCountAnotherYsanneIsardAsIceHeart() {
         assertFalse(relocateOffered("otherIsard"));
+    }
+
+    @Test
+    public void OriginalInTheHandsOfTheISBEscortRelocatedToDockingBayMayNotRelocateAgainThisTurn() {
+        String toBay = "Relocate escort and captive to related docking bay";
+        var s = scenario();
+        var isb = s.GetDSCard("isb");
+        var bay = s.GetDSCard("bay");
+        s.StartGame();
+        s.MoveLocationToTable(bay);
+        var office = MissionTestSupport.putLocationOnTable(s, 9201, s.DS, MissionTestSupport.isbCentralOffice());
+        s.AttachCardsTo(office, isb);
+        var agent = MissionTestSupport.putInHand(s, 9202, s.DS, MissionTestSupport.isbAgent());
+        s.MoveCardsToLocation(office, agent);
+        s.CaptureCardWith(agent, s.GetLSCard("luke"));
+        s.SkipToDSTurn(Phase.MOVE);
+        s.DSActivateForceCheat(4);
+        s.DSUseCardAction(isb, toBay);
+        s.DSChooseCard(agent);
+        s.DSChooseCard(bay);
+        s.PassAllResponses();
+        assertAtLocation(bay, agent);
+        s.MoveCardsToLocation(office, agent);
+        s.LSPass();
+        assertTrue(s.AwaitingDSMovePhaseActions());
+        assertFalse(s.DSActionAvailable(toBay));
     }
 }

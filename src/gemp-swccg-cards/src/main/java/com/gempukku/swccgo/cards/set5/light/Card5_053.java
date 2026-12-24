@@ -67,7 +67,8 @@ public class Card5_053 extends AbstractUsedOrLostInterrupt {
                 return null;
             }
 
-            final Filter retargetFilter = Filters.weaponMayRetargetTo(oldTarget);
+            // The new target must be one the opponent could fire at, not one of the opponent's own cards
+            final Filter retargetFilter = Filters.and(Filters.your(self), Filters.weaponMayRetargetTo(oldTarget));
             final boolean canRetarget = GameConditions.canTarget(game, self, retargetFilter);
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
@@ -104,7 +105,7 @@ public class Card5_053 extends AbstractUsedOrLostInterrupt {
                                         )
                                 );
                             } else {
-                                // No legal retarget — opponent is forced to lose 2 Force
+                                // No legal retarget - opponent is forced to lose 2 Force
                                 game.getGameState().sendMessage(opponent + " cannot select a new target and must lose 2 Force");
                                 action.appendEffect(
                                         new LoseForceEffect(action, opponent, 2));

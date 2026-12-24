@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1110.dark;
 import com.gempukku.swccgo.cards.AbstractLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.DestinyType;
+import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
@@ -46,6 +47,7 @@ import java.util.List;
 public class Card1110_013 extends AbstractLostInterrupt {
     public Card1110_013() {
         super(Side.DARK, 5, "Vader's Anger", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_10, Rarity.V);
+        setCardSubtype(CardSubtype.OUT_OF_PLAY);
         setVirtualSuffix(true);
         setLore("Anger and aggression fuel the dark side of the Force.");
         setGameText("Target a Jedi present with Vader. Initiate an epic duel between them. Both players draw two destiny and add power. Loser (lowest total) is placed out of play and losing player loses 5 Force. OR If Vader just hit a Jedi, retrieve any three cards.");

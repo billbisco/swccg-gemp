@@ -1,16 +1,6 @@
 package com.gempukku.swccgo.cards.set1106.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Title;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -18,20 +8,22 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1106_009_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("down", "1106_9");
+                    put("leia", "108_2");
+                    put("luke", "1_19");
+                    put("lukeSaber", "9_90");
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -78,5 +70,18 @@ public class Card_1106_009_Tests {
         scn.LSPlayCard(down);
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, down);
+    }
+
+    @Test
+    public void DownWithTheEmperorStopsYourPermanentWeaponsButNotYourLightsaberCard() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetLSStartingLocation();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("down"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("leia"), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("lukeSaber"));
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("lukeSaber"), "Fire"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("leia"), "Fire"));
     }
 }

@@ -27,12 +27,20 @@ public class Card_1230_003_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("antilles", "7_83");
+                    put("red9", "7_148");
+                    put("red8", "7_147");
+                    put("wedge", "2_23");
+                    put("laser", "7_162");
+                    put("pivot", "7_98");
                 }},
                 new HashMap<>() {{
                     put("yorr", "1230_3");
+                    put("black3", "1_300");
+                    put("ship", "1_301");
+                    put("dantooine", "1_282");
                 }},
-                10,
-                10,
+                40, 40,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -76,4 +84,107 @@ public class Card_1230_003_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
+    @Test
+    public void CaptainYorrAddsThreeToStarfightersAndTwoToAnythingElse() {
+        var scn = GetScenario();
+        var yorr = scn.GetDSCard("yorr");
+        var fighter = scn.GetDSCard("black3");
+        var dantooine = scn.GetDSCard("dantooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, fighter);
+        scn.BoardAsPilot(fighter, yorr);
+        assertEquals(4, scn.GetPower(fighter)); //1 printed
+    }
+
+    @Test
+    public void CaptainYorrAddsTwoToPowerOfACapitalStarship() {
+        var scn = GetScenario();
+        var yorr = scn.GetDSCard("yorr");
+        var ship = scn.GetDSCard("ship");
+        var dantooine = scn.GetDSCard("dantooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, ship);
+        int withoutYorr = scn.GetPower(ship);
+        scn.BoardAsPilot(ship, yorr);
+        assertEquals(withoutYorr + 2, scn.GetPower(ship));
+    }
+
+    private void startBattleAgainstLukeAndWedge(VirtualTableScenario scn) {
+        var fighter = scn.GetDSCard("black3");
+        var red9 = scn.GetLSCard("red9");
+        var red8 = scn.GetLSCard("red8");
+        var dantooine = scn.GetDSCard("dantooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, fighter, red9, red8);
+        scn.BoardAsPilot(fighter, scn.GetDSCard("yorr"));
+        scn.BoardAsPilot(red9, scn.GetLSCard("luke"));
+        scn.BoardAsPilot(red8, scn.GetLSCard("wedge"));
+        scn.AttachCardsTo(red9, scn.GetLSCard("laser"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("antilles"), scn.GetLSCard("pivot"));
+        scn.LSActivateForceCheat(8);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSStartBattleAndSkipToWeaponsSegment(dantooine);
+    }
+
+
+    @Test
+    public void CaptainYorrMayHaveYourStarshipHitInsteadOfExcludedFromBattle() {
+        var scn = GetScenario();
+        var yorr = scn.GetDSCard("yorr");
+        var black3 = scn.GetDSCard("black3");
+        var antilles = scn.GetLSCard("antilles");
+        startBattleAgainstLukeAndWedge(scn);
+        scn.LSPlayCard(antilles, "Exclude");
+        scn.LSChooseCard(black3);
+        scn.PassCardPlayResponses();
+        scn.DSUseCardAction(yorr, "'Hit' Black 3 instead");
+        scn.PassAllResponses();
+        assertTrue(black3.isHit());
+        assertTrue(scn.IsParticipatingInBattle(black3));
+    }
+
+    @Test
+    public void CaptainYorrMayLetYourStarshipBeExcludedFromBattle() {
+        var scn = GetScenario();
+        var black3 = scn.GetDSCard("black3");
+        var antilles = scn.GetLSCard("antilles");
+        startBattleAgainstLukeAndWedge(scn);
+        scn.LSPlayCard(antilles, "Exclude");
+        scn.LSChooseCard(black3);
+        scn.PassAllResponses();
+        assertFalse(black3.isHit());
+        assertFalse(scn.IsParticipatingInBattle(black3));
+    }
+
+    @Test
+    public void CaptainYorrMayHaveYourStarshipHitInsteadOfMadeLostByOpponent() {
+        var scn = GetScenario();
+        var yorr = scn.GetDSCard("yorr");
+        var black3 = scn.GetDSCard("black3");
+        var pivot = scn.GetLSCard("pivot");
+        var laser = scn.GetLSCard("laser");
+        startBattleAgainstLukeAndWedge(scn);
+        scn.PrepareLSDestiny(7);
+        scn.LSUseCardAction(laser, "Fire");
+        scn.LSChooseCard(black3);
+        scn.LSDecided(0);
+        scn.PassForceUseResponses();
+        scn.PassResponses("Fire ");
+        scn.PassDestinyDrawResponses();
+        scn.PassResponses("ABOUT_TO_BE_HIT");
+        scn.DSPass();
+        scn.LSPlayCard(pivot, "Make Black 3 lost");
+        scn.LSChooseCard(black3);
+        scn.PassCardPlayResponses();
+        scn.DSUseCardAction(yorr, "'Hit' Black 3 instead");
+        scn.PassAllResponses();
+        assertTrue(black3.isHit());
+        assertTrue(scn.IsParticipatingInBattle(black3));
+    }
 }

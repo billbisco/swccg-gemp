@@ -73,7 +73,7 @@ public class Card1108_009 extends AbstractAlien {
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));
             action.appendEffect(
-                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.gameTextContains("Jawa"), true));
+                    new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.or(Filters.gameTextContains("Jawa"), Filters.gameTextContains("Jawas")), true));
             return java.util.Collections.singletonList(action);
         }
         return null;

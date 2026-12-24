@@ -105,4 +105,10 @@ public class Card6_032 extends AbstractRebel {
         }
         return null;
     }
+
+    /** When released with the 'escape' option she is already in Used Pile. */
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextLeavesTableRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getGameTextRequiredAfterTriggers(game, effectResult, self, gameTextSourceCardId);
+    }
 }

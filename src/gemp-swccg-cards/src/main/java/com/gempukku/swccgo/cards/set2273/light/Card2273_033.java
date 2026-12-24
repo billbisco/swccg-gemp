@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2273.light;
 
+import com.gempukku.swccgo.cards.effects.StackCardFromOutOfPlayEffect;
 import com.gempukku.swccgo.common.LegacyVersion;
 import java.time.LocalDate;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
@@ -124,7 +125,7 @@ public class Card2273_033 extends AbstractEpicEventDeployable {
                 if (TriggerConditions.justLost(game, effectResult, Filters.Jedi)) {
                     action.appendEffect(new StackOneCardFromLostPileEffect(action, jedi, self, false, false, true));
                 } else {
-                    //TODO probably need a new StackCardFromOutOfPlayEffect
+                    action.appendEffect(new StackCardFromOutOfPlayEffect(action, jedi, self));
                 }
                 actions.add(action);
             }

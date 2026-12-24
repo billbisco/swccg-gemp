@@ -97,7 +97,7 @@ public class Card2_052 extends AbstractUsedInterrupt {
                                                                             gameState.sendMessage("Spy's ability: " + GuiUtils.formatAsString(spyAbility));
                                                                             gameState.sendMessage("Captives's ability: " + GuiUtils.formatAsString(captiveAbility));
 
-                                                                            if (((totalDestiny != null ? totalDestiny : 0) + spyAbility) > captiveAbility) {
+                                                                            if (totalDestiny != null && (totalDestiny + spyAbility) > captiveAbility) {
                                                                                 gameState.sendMessage("Result: Succeeded");
                                                                                 action.appendEffect(
                                                                                         new ReleaseCaptiveEffect(action, captive));

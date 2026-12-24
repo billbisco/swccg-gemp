@@ -94,7 +94,7 @@ public class Card3_102 extends AbstractImmediateEffect {
                 if (GameConditions.canSpot(game, self, Filters.and(Filters.opponents(self), Filters.lightsaber, Filters.present(self)))
                         || (game.getModifiersQuerying().getTotalAbilityPresentAtLocation(game.getGameState(), opponent, location) > 4)) {
 
-                    TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setSingletonTrigger(true);
                     action.setText("Cancel");
                     action.setActionMsg("Cancel " + GameUtils.getCardLink(self));

@@ -35,7 +35,7 @@ public class Card217_014 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Blast_Door_Controls, Uniqueness.UNIQUE, ExpansionSet.SET_17, Rarity.V);
         setLore("Panels control blast doors and key security lock-downs during alerts. Luke destroyed one, locking Imperial forces out of Hangar Bay 327.");
         setGameText("Deploy on table. Cancels Blast The Door, Kid!, Narrow Escape, and Rebel Barrier. If opponent just canceled a battle (or just moved a character, starship, or vehicle away from a battle), opponent loses 1 Force.");
-        addIcons(Icon.VIRTUAL_SET_24);
+        addIcons(Icon.VIRTUAL_SET_17);
         setVirtualSuffix(true);
     }
 

@@ -45,6 +45,7 @@ public class Card219_027 extends AbstractCharacterWeapon {
         addPersona(Persona.VADERS_LIGHTSABER);
         addKeywords(Keyword.LIGHTSABER);
         addIcon(Icon.EPISODE_I);
+        addIcon(Icon.VIRTUAL_SET_19);
         setMatchingCharacterFilter(Filters.Vader);
     }
 

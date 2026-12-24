@@ -44,7 +44,7 @@ public class Card1_020 extends AbstractAlien {
 
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter targetFilter = Filters.and(Filters.or(Filters.bantha, Filters.Dewback, Filters.wampa, Filters.Rancor, Filters.Bubo, Filters.Dragonsnake), Filters.present(self), Filters.atSameSite(self));
+        Filter targetFilter = Filters.and(Filters.opponents(self), Filters.or(Filters.bantha, Filters.Dewback, Filters.wampa, Filters.Rancor, Filters.Bubo, Filters.Dragonsnake), Filters.present(self), Filters.atSameSite(self));
         TargetingReason targetingReason = TargetingReason.TO_BE_STOLEN;
 
         // Check condition(s)

@@ -2,7 +2,8 @@
 
     python3 tools/look/shots.py OUT_FOLDER [look-check-id[:other] ...]
 
-LOOK_SERVER is a running Test-like server (default http://localhost:8791), LOOK_USER and LOOK_PASSWORD an account on it.
+LOOK_SERVER is a running Test-like server (default http://localhost:8791), LOOK_USER and LOOK_PASSWORD an account on it;
+without them it plays as a guest.
 A last picture is taken after reloading the page: it must show the same table as the one before it.
 See tools/look/README.md for starting such a server on your own machine.
 """
@@ -22,10 +23,11 @@ def settle(page, pause):
 
 def play(browser, out, name, other):
     context = browser.new_context(viewport={"width": 1440, "height": 900})
-    answer = context.request.post(SERVER + "/gemp-swccg-server/login", headers={"Origin": SERVER},
-                                  form={"login": os.environ["LOOK_USER"], "password": os.environ["LOOK_PASSWORD"]})
-    if not answer.ok:
-        sys.exit("Sign-in failed: %d" % answer.status)
+    if os.environ.get("LOOK_USER"):
+        answer = context.request.post(SERVER + "/gemp-swccg-server/login", headers={"Origin": SERVER},
+                                      form={"login": os.environ["LOOK_USER"], "password": os.environ["LOOK_PASSWORD"]})
+        if not answer.ok:
+            sys.exit("Sign-in failed: %d" % answer.status)
     page = context.new_page()
     page.on("pageerror", lambda error: print("  page error:", error))
     page.goto(SERVER + "/gemp-swccg/lookchecks.html")

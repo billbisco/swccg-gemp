@@ -1,14 +1,6 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
@@ -17,21 +9,22 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1105_041_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("leia", "108_2");
                 }},
                 new HashMap<>() {{
                     put("inhibitor", "1105_41");
                     put("ig88", "1105_40");
                     put("dengar", "1105_34");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -139,5 +132,27 @@ public class Card_1105_041_Tests {
     private float deployCostTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
         return scn.game().getModifiersQuerying().getDeployCost(
                 scn.gameState(), card, card, target, false, null, false, 0, null, false);
+    }
+
+    @Test
+    public void IG88sNeuralInhibitorMakesOpponentLoseTwoForceWhenTargetHasPermanentWeapon() {
+        var scn = GetScenario();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        var leia = scn.GetLSCard("leia");
+        scn.MoveCardsToLocation(site, scn.GetDSCard("ig88"), leia);
+        scn.AttachCardsTo(scn.GetDSCard("ig88"), scn.GetDSCard("inhibitor"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(6);
+        int lost = scn.GetLSLostPileCount();
+        scn.DSUseCardAction(scn.GetDSCard("inhibitor"), "Fire");
+        scn.DSChooseCard(leia);
+        scn.PassAllResponses();
+        scn.DSChooseOption("Escape");
+        scn.PassAllResponses();
+        scn.LSPayForceLossFromReserveDeck();
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertEquals(lost + 2, scn.GetLSLostPileCount());
     }
 }

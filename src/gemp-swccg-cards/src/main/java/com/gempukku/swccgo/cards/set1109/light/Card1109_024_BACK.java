@@ -25,6 +25,7 @@ import com.gempukku.swccgo.logic.effects.choose.DrawCardIntoHandFromBottomOfRese
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceGenerationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
+import com.gempukku.swccgo.logic.modifiers.LegacyPlaceCardFromHandToDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotDeployToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotMoveToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -35,7 +36,6 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-
 
 /**
  * Set: Virtual Set 9: Sanctuary Moon
@@ -57,11 +57,11 @@ public class Card1109_024_BACK extends AbstractObjective {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmuneToTitleModifier(self, Filters.Corellia_site, Title.No_Escape));
-        //TODO add extra cost to deploying a non-Corellian card with ability to Corellia
+        modifiers.add(new LegacyPlaceCardFromHandToDeployToLocationModifier(self, Filters.and(Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.not(Filters.Corellian)), Filters.Corellia_location));
         modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.not(Filters.blaster), Filters.character_weapon, Filters.at(Filters.Corellia_site)), -2));
         modifiers.add(new ForceGenerationModifier(self, Filters.and(Filters.Corellia_site, Filters.spaceport_site), 1, playerId));
-        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.at(Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
-        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.at(Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
+        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.sameSiteAs(self, Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
+        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.sameSiteAs(self, Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
         modifiers.add(new ModifyGameTextModifier(self, Filters.title("Palejo Reshad"), ModifyGameTextType.LEGACY__PALEJO_RESHAD__TREAT_AUDIENCE_CHAMBER_AS_CORELLIA));
         return modifiers;
     }

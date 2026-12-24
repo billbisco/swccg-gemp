@@ -107,15 +107,26 @@ public class DuelState {
         float darkSideTotal = getFinalDuelTotal(_darkPlayer);
         float lightSideTotal = getFinalDuelTotal(_lightPlayer);
 
-        // Set winner and loser
-        if (darkSideTotal > lightSideTotal) {
+        boolean darkSideFailed = isAllDuelDestinyDrawsFailed(_darkPlayer);
+        boolean lightSideFailed = isAllDuelDestinyDrawsFailed(_lightPlayer);
+
+        // Set winner and loser. A player without a duel destiny total loses, and if neither has one, there is no result.
+        if (darkSideFailed && lightSideFailed) {
+            return;
+        }
+        if (lightSideFailed || (!darkSideFailed && darkSideTotal > lightSideTotal)) {
             setWinner(_darkPlayer);
             setLoser(_lightPlayer);
         }
-        else if (lightSideTotal > darkSideTotal) {
+        else if (darkSideFailed || lightSideTotal > darkSideTotal) {
             setWinner(_lightPlayer);
             setLoser(_darkPlayer);
         }
+    }
+
+    private boolean isAllDuelDestinyDrawsFailed(String player) {
+        return getNumDuelDestinyDrawn(player) == 0
+                && _game.getModifiersQuerying().getNumDuelDestinyDraws(_game.getGameState(), player) > 0;
     }
 
     public boolean isReachedResults() {

@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+
+
 /**
  * This enum represents the different modifications of game text the involve cards affecting other specific cards in
  * specific ways. Only use these if there is not a reasonable way to have the change be handled in a more general way by
@@ -104,6 +106,7 @@ public enum ModifyGameTextType {
     YOU_CAN_EITHER_PROFIT_BY_THIS__DO_NOT_DEPLOY_HAN_AT_START_OF_GAME("Do not deploy Han at start of game"),
     YOU_OVERESTIMATE_THEIR_CHANCES__TRIPLE_RESULT("Triple result"),
     YOURE_A_SLAVE__DRAW_TOP_CARD_OF_RESERVE_DECK_WHEN_PLACING_A_CARD_IN_USED_PILE("Draw top card of Reserve Deck when you place a card in Used Pile."),
+    LEGACY__YERKA_MIG__IGNORES_JEDI("Ignores Jedi"),
     LEGACY__YOURE_A_SLAVE__FREE_MAY_BE_TREATED_AS_2_FORCE("'Free' may be treated as '2 Force'"),
     REMOVE_TWO_MORE_CARDS("Remove two more cards"),
     REMOVE_THREE_MORE_CARDS("Remove three more cards"),
@@ -162,6 +165,10 @@ public enum ModifyGameTextType {
     JEDI_TEST_2__MAY_DEPLOY_ON_JEDI_AS_IF_COMPLETED_APPLIES_ONLY_AT_THAT_SITE("May deploy on any Jedi (as if completed), but applies only at that site"),
     OCCUPY_IN_GAME_TEXT_IS_CONTROL("'Occupy' in game text is treated as 'control'"),
     LEGACY__ROYAL_ESCORT_V__EMPEROR_MAY_BE_TREATED_AS_SIDIOUS("'Emperor' may be treated as 'Sidious'"),
+    LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE("Ignores 'power -1' in its game text"),
+    LEGACY__BANE_MALAR_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HIS_SITE("Affects Force drains only at his site"),
+    LEGACY__TAWSS_KHAA_V__AFFECTS_FORCE_DRAINS_ONLY_AT_HER_SITE("Affects Force drains only at her site"),
+    LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1("Each '2' treated as '1'"),
     ;
 
 

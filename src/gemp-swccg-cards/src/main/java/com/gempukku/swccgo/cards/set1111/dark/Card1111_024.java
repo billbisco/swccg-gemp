@@ -42,7 +42,7 @@ public class Card1111_024 extends AbstractNormalEffect {
         setVirtualSuffix(true);
         setLore("Like nerf herders herding nerfs, Imperial commanders often use TIE fighters to drive fleeing Rebel ships into tractor beam range.");
         setGameText("Deploy on your battleground. During battle, whenever opponent's card is hit by a non-[Permanent Weapon] (once per card targeted), opponent's total power is cumulatively -4 (-2 if hit by a lightsaber).");
-        addIcons(Icon.CLOUD_CITY);
+        addIcons(Icon.DAGOBAH);
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
     }
 

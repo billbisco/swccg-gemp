@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class Card_1105_003_Tests {
                 new HashMap<>() {{
                     put("bron", "1105_3");
                     put("rifle", "1_153");
+                    put("pistol", "1_152");
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -124,5 +126,37 @@ public class Card_1105_003_Tests {
         scn.AttachCardsTo(bron, rifle);
         assertTrue(scn.game().getModifiersQuerying().isMatchingPair(scn.gameState(), bron, rifle));
         assertEquals(4, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), bron), scn.epsilon);
+    }
+
+    @Test
+    public void BronBursFiresABlasterRifleForFree() {
+        var scn = GetScenario();
+        var bron = scn.GetLSCard("bron");
+        var rifle = scn.GetLSCard("rifle");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, bron, stormtrooper);
+        scn.AttachCardsTo(bron, rifle);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        int force = scn.GetLSForcePileCount();
+        scn.PrepareLSDestiny(6);
+        scn.LSUseCardAction(rifle, "Fire");
+        scn.LSChooseCard(stormtrooper);
+        scn.PassAllResponses();
+        assertTrue(stormtrooper.isHit());
+        assertEquals(force, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void BronBursIsNotImmuneWithAnotherWeapon() {
+        var scn = GetScenario();
+        var bron = scn.GetLSCard("bron");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), bron);
+        scn.AttachCardsTo(bron, scn.GetLSCard("pistol"));
+        assertFalse(scn.game().getModifiersQuerying().isMatchingPair(scn.gameState(), bron, scn.GetLSCard("pistol")));
+        assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), bron), scn.epsilon);
     }
 }

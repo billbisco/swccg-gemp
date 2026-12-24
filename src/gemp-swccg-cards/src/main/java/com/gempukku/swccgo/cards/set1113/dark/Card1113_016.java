@@ -15,7 +15,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
@@ -23,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.ResetPowerUntilEndOfTurnEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.results.ResetOrModifyCardAttributeResult;
@@ -133,9 +133,10 @@ public class Card1113_016 extends AbstractUsedInterrupt {
         }
 
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
-        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.title(Title.Hidden_Base)));
-        cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(faceDown, Filters.at(Filters.location))));
-        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(faceDown, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
+        // The Hidden Base indicator is the system stacked face down on that Objective
+        Filter faceDown = Filters.and(Filters.face_down, Filters.not(Filters.stackedOn(self, Filters.title(Title.Hidden_Base))));
+        cardsFaceDown.addAll(Filters.filterAllOnTable(game, faceDown));
+        cardsFaceDown.addAll(Filters.filterStacked(game, faceDown));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

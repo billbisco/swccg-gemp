@@ -40,7 +40,7 @@ public class Card206_008 extends AbstractStarfighter {
         super(Side.LIGHT, 2, 3, 3, null, 4, 6, 7, "The Falcon", Uniqueness.UNIQUE, ExpansionSet.SET_6, Rarity.V);
         setGameText("May add 2 pilots and 2 passengers. Once per game, during your move phase, may make an additional move. While [Episode VII] Chewie, [Episode VII] Han, or Rey piloting, maneuver = 6 and immune to attrition < 5.");
         addPersona(Persona.FALCON);
-        addIcons(Icon.EPISODE_VII, Icon.NAV_COMPUTER, Icon.RESISTANCE, Icon.SCOMP_LINK);
+        addIcons(Icon.EPISODE_VII, Icon.NAV_COMPUTER, Icon.RESISTANCE, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_6);
         addModelType(ModelType.HEAVILY_MODIFIED_LIGHT_FREIGHTER);
         setPilotCapacity(2);
         setPassengerCapacity(2);

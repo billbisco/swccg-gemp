@@ -10,7 +10,6 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -28,9 +27,9 @@ import com.gempukku.swccgo.logic.modifiers.MayNotFireWeaponsModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.TargetingActionUtils;
 
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
 
 /**
@@ -66,8 +65,9 @@ public class Card1108_006 extends AbstractUsedOrLostInterrupt {
         }
 
         if (effect instanceof RespondableEffect
+                && !effect.isCanceled()
                 && effect.getAction() != null
-                && TriggerConditions.isTargetedForReason(game, effect, effect.getAction().getPerformingPlayer(), Filters.droid, EnumSet.allOf(TargetingReason.class))) {
+                && TargetingActionUtils.isTargeting(game, effect.getAction(), Filters.droid)) {
             final RespondableEffect respondableEffect = (RespondableEffect) effect;
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Cancel targeting");

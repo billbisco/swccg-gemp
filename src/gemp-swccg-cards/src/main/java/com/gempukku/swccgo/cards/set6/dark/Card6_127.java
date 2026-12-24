@@ -79,8 +79,10 @@ public class Card6_127 extends AbstractAlien {
                                             gameState.sendMessage(playerId + "'s destiny: " + (playersTotalDestiny != null ? GuiUtils.formatAsString(playersTotalDestiny) : "Failed destiny draw"));
                                             gameState.sendMessage(opponent + "'s destiny: " + (opponentsTotalDestiny != null ? GuiUtils.formatAsString(opponentsTotalDestiny) : "Failed destiny draw"));
 
-                                            final String loser = ((playersTotalDestiny != null ? playersTotalDestiny : 0) > (opponentsTotalDestiny != null ? opponentsTotalDestiny : 0)) ? opponent :
-                                                    (((opponentsTotalDestiny != null ? opponentsTotalDestiny : 0) > (playersTotalDestiny != null ? playersTotalDestiny : 0)) ? playerId : null);
+                                            // A failed destiny draw loses to any number drawn, even 0
+                                            float playersNumber = playersTotalDestiny != null ? playersTotalDestiny : -1;
+                                            float opponentsNumber = opponentsTotalDestiny != null ? opponentsTotalDestiny : -1;
+                                            final String loser = playersNumber > opponentsNumber ? opponent : (opponentsNumber > playersNumber ? playerId : null);
 
                                             if (loser != null) {
                                                 gameState.sendMessage("Result: " + loser + " loses the 'wager'");

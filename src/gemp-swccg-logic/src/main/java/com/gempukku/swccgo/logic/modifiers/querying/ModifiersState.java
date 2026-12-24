@@ -173,6 +173,14 @@ public interface ModifiersState {
     void targetedByPermanentWeapon(PhysicalCard target, SwccgBuiltInCardBlueprint permanentWeapon);
 
     /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card.
+     *
+     * @param playerId the player
+     * @return the number of such searches by the player this turn, including this one
+     */
+    int reserveDeckSearched(String playerId);
+
+    /**
      * Records that a Force drain was initiated (or that something was done "instead of Force draining") at the specified
      * location.
      *

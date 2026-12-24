@@ -14,6 +14,9 @@ import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainInitiatedResult;
 
+import java.util.Collection;
+import java.util.Collections;
+
 /**
  * An effect that performs a Force drain.
  */
@@ -101,7 +104,7 @@ public class ForceDrainEffect extends AbstractSubActionEffect {
                         if (gameState.getForceDrainState().canContinue()) {
 
                             // Automatic and optional responses from Force drain setFulfilledByOtherAction
-                            game.getActionsEnvironment().emitEffectResult(new ForceDrainCompletedResult(subAction, _location));
+                            game.getActionsEnvironment().emitEffectResult(new ForceDrainCompletedResult(subAction, _location, gameState.getForceDrainState().getForceTotal()));
                         }
 
                         game.getGameState().endForceDrain();

@@ -1,23 +1,24 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -27,9 +28,16 @@ public class Card_1108_013_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("masterLuke", "1108_13");
+                    put("tessek", "6_44");
+                    put("tube", "1_148");
+                    put("xwing", "1_146");
+                    put("system", "1_127");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
+                    put("djas", "1_171");
+                    put("djas2", "1_171");
+                    put("jabba", "6_109");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -79,5 +87,122 @@ public class Card_1108_013_Tests {
         scn.StartGame();
         scn.MoveCardsToLocation(site, card);
         assertTrue(card.getZone() == Zone.AT_LOCATION || card.getZone() == Zone.ATTACHED);
+    }
+
+    private static final String PLACE = "Place alien in Force Pile";
+
+    /** Battle at your site with Luke and the named Dark cards, in the weapons segment. */
+    private VirtualTableScenario inBattle(int yourForce, int theirForce, String... dark) {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard("masterLuke"));
+        for (String key : dark) {
+            scn.MoveCardsToLocation(site, scn.GetDSCard(key));
+        }
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(yourForce + 1);
+        scn.DrainLSForcePileTo(yourForce + 1);
+        scn.EnsureDSForcePile(theirForce);
+        scn.DrainDSForcePileTo(theirForce);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    private void useOnDjas(VirtualTableScenario scn) {
+        scn.LSUseCardAction(scn.GetLSCard("masterLuke"), PLACE);
+        scn.LSChooseCard(scn.GetDSCard("djas"));
+        scn.PassAllResponsesUntil("use or lose 3 Force");
+    }
+
+    @Test
+    public void MasterLukePlacesOpponentsAlienInTheirForcePileForTwoForce() {
+        var scn = inBattle(2, 0, "djas", "trooper");
+        useOnDjas(scn);
+        assertEquals(0, scn.GetLSForcePileCount());
+        //without 3 Force to use, opponent may only lose 3 Force
+        assertFalse(scn.DSChoiceAvailable("Use 3 Force instead"));
+        scn.DSChoose(PLACE);
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSForcePile().contains(scn.GetDSCard("djas")));
+    }
+
+    @Test
+    public void MasterLukeOpponentMayUseThreeForceInstead() {
+        var scn = inBattle(2, 3, "djas", "trooper");
+        useOnDjas(scn);
+        scn.DSChoose("Use 3 Force instead");
+        scn.PassAllResponses();
+        assertEquals(0, scn.GetDSForcePileCount());
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetDSCard("djas"));
+    }
+
+    @Test
+    public void MasterLukeOpponentMayLoseThreeForceInstead() {
+        var scn = inBattle(2, 3, "djas", "trooper");
+        useOnDjas(scn);
+        int before = scn.GetDSLostPileCount();
+        scn.DSChoose("Lose 3 Force instead");
+        scn.PassAllResponsesUntil("Force to lose");
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        assertEquals(before + 3, scn.GetDSLostPileCount());
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetDSCard("djas"));
+    }
+
+    @Test
+    public void MasterLukeNeedsTwoForce() {
+        var scn = inBattle(1, 0, "djas");
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("masterLuke"), PLACE));
+    }
+
+    @Test
+    public void MasterLukeCannotTargetJabbaOrANonAlien() {
+        var scn = inBattle(2, 0, "jabba", "trooper");
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("masterLuke"), PLACE));
+    }
+
+    @Test
+    public void MasterLukeCannotTargetOpponentsRep() {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.gameState().setRep(scn.DS, scn.GetDSCard("djas2"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("masterLuke"), scn.GetDSCard("djas"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("masterLuke"), PLACE));
+    }
+
+    @Test
+    public void MasterLukeImmunityToAttritionIsHigherWithAnAlienLeader() {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("masterLuke");
+        var tube = scn.GetLSCard("tube");
+        var site = scn.GetLSStartingLocation();
+        var querying = scn.game().getModifiersQuerying();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, luke, tube, scn.GetDSCard("djas"));
+        //test1: with an alien who is no leader
+        assertEquals(4, querying.getImmunityToAttritionLessThan(scn.gameState(), luke), scn.epsilon);
+        //test2: an alien leader here is with Luke even when enclosed in a vehicle
+        scn.BoardAsPassenger(tube, scn.GetLSCard("tessek"));
+        assertEquals(7, querying.getImmunityToAttritionLessThan(scn.gameState(), luke), scn.epsilon);
+    }
+
+    @Test
+    public void MasterLukeAddsTwoToPowerOfAnythingHePilots() {
+        var scn = GetScenario();
+        var xwing = scn.GetLSCard("xwing");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("system"));
+        scn.MoveCardsToLocation(scn.GetLSCard("system"), xwing);
+        int before = scn.GetPower(xwing);
+        scn.BoardAsPilot(xwing, scn.GetLSCard("masterLuke"));
+        assertEquals(before + 2, scn.GetPower(xwing));
     }
 }

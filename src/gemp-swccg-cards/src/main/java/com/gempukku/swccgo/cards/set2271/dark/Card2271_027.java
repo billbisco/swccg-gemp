@@ -115,9 +115,9 @@ public class Card2271_027 extends AbstractMission {
                 && GameConditions.canUseForce(game, playerId, 2)) {
             // Ice-Heart: Ysanne Isard's display title on the Virtual Block 7.1 sheet, i.e. the [Legacy Block 7] Ysanne Isard
             // only (not other Ysanne Isard cards, which the Master List's "Ysanne Isard" also covers).
-            Filter isbWithIsardHere = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.here(self),
+            Filter isbWithIsardHere = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.here(self),
                     Filters.presentWith(self, Filters.and(Filters.title("Ysanne Isard"), Icon.LEGACY_BLOCK_7)));
-            Filter siteYouControl = Filters.and(Filters.site, Filters.controls(playerId));
+            Filter siteYouControl = Filters.and(Filters.site, Filters.controls(playerId), Filters.not(Filters.here(self)));
             if (GameConditions.canTarget(game, self, isbWithIsardHere)
                     && GameConditions.canSpotLocation(game, siteYouControl)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
@@ -148,7 +148,7 @@ public class Card2271_027 extends AbstractMission {
         }
         if (GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)
                 && GameConditions.canUseForce(game, playerId, 1)) {
-            Filter escorting = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.escorting(Filters.captive));
+            Filter escorting = Filters.and(Filters.your(self), Filters.ISB_agent, Filters.hasNotPerformedRegularMove, Filters.escorting(Filters.captive));
             Filter relatedDockingBay = Filters.and(Filters.docking_bay, Filters.relatedSiteTo(self, escorting));
             if (GameConditions.canTarget(game, self, escorting)
                     && GameConditions.canSpotLocation(game, relatedDockingBay)) {

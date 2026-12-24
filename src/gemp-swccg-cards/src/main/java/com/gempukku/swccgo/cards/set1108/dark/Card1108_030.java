@@ -14,6 +14,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.PutCardFromVoidInLostPileEffect;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -48,17 +49,25 @@ public class Card1108_030 extends AbstractStartingInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             Filter relatedSystem = Filters.and(
                                     Filters.system,
-                                    Filters.relatedLocation(startingLocation),
-                                    Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, 4));
-                            Filter relatedOtherLocation = Filters.and(
-                                    Filters.location,
-                                    Filters.relatedLocation(startingLocation),
-                                    Filters.not(Filters.system),
+                                    Filters.relatedLocationEvenWhenNotInPlay(startingLocation),
                                     Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, 4));
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, relatedSystem, 0, 1, true, false));
                             action.appendEffect(
-                                    new DeployCardsFromReserveDeckEffect(action, relatedOtherLocation, 0, 1, true, false));
+                                    new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            // One of the two locations must be a system, and the two together have fewer than four [Dark Side Force]
+                                            PhysicalCard system = Filters.findFirstFromTopLocationsOnTable(game,
+                                                    Filters.and(Filters.your(self), Filters.system, Filters.relatedLocation(startingLocation)));
+                                            if (system != null) {
+                                                int iconsLeft = 4 - system.getBlueprint().getIconCount(Icon.DARK_FORCE);
+                                                action.insertEffect(
+                                                        new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.location, Filters.not(Filters.system),
+                                                                Filters.relatedLocationEvenWhenNotInPlay(startingLocation), Filters.forceIconCountLessThan(self, Icon.DARK_FORCE, iconsLeft)), 0, 1, true, false));
+                                            }
+                                        }
+                                    });
                             action.appendEffect(
                                     new DeployCardsFromReserveDeckEffect(action, Filters.and(Filters.Effect, Filters.always_immune_to_Alter), 0, 3, true, false));
                             action.appendEffect(

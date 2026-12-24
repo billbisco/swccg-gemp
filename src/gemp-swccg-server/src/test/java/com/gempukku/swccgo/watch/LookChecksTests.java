@@ -9,7 +9,9 @@ import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -236,5 +238,223 @@ public class LookChecksTests {
         assertSame(table.lightStart(), table.card("chewie").getAtLocation());
         assertEquals(Set.of(table.card("chewie"), table.card("boba")),
                 Set.copyOf(table.gameState().getBattleState().getAllCardsParticipating()));
+    }
+
+    private static List<PhysicalCard> row(LookTable table) {
+        return table.gameState().getVisualRowCardsInOrder();
+    }
+
+    private static void assertNextToEachOther(LookTable table, String... names) {
+        List<PhysicalCard> cards = Arrays.stream(names).map(table::card).toList();
+        List<PhysicalCard> backwards = new ArrayList<>(cards);
+        Collections.reverse(backwards);
+        List<PhysicalCard> row = row(table);
+        assertTrue(Collections.indexOfSubList(row, cards) >= 0 || Collections.indexOfSubList(row, backwards) >= 0);
+    }
+
+    @Test
+    public void FrozenAssetsIsClickedToPayBattleDamageWithFrozenForce() {
+        LookTable table = board("frozen-assets-battle-damage");
+        table.playStep(1);
+        assertEquals(5, table.gameState().getFrozenForceSize(DS));
+        assertEquals(0, table.gameState().getForcePileSize(DS));
+
+        table.playStep(2);
+        assertEquals(3, table.gameState().getFrozenForceSize(DS));
+        assertFalse(inLostPile(table.card("frozenAssets")));
+    }
+
+    @Test
+    public void RestrictedAccessKeepsItsPlaceWhenASiteIsDeployedBesideIt() {
+        LookTable table = board("restricted-access-between");
+        table.playStep(1);
+        assertNextToEachOther(table, "warRoom", "restrictedAccess", "corridor");
+
+        table.playStep(2);
+        assertNextToEachOther(table, "warRoom", "conference", "restrictedAccess", "corridor");
+        int force = table.gameState().getForcePileSize(LS);
+
+        table.playStep(3);
+        assertSame(table.card("conference"), table.card("luke").getAtLocation());
+        assertSame(table.card("corridor"), table.card("trooper").getAtLocation());
+        assertEquals(force - 2, table.gameState().getForcePileSize(LS));
+    }
+
+    @Test
+    public void HeartOfTheChasmKeepsTheCardBetweenTwoSitesOnTheTable() {
+        LookTable table = board("heart-of-the-chasm-between");
+        table.playStep(1);
+        assertNextToEachOther(table, "chamber", "accessDenied", "dining");
+
+        table.playStep(2);
+        assertEquals(List.of("corridor", "dining", "chamber"), order(table, "chamber", "dining", "corridor"));
+        assertEquals(Zone.BETWEEN_SITES, table.card("accessDenied").getZone());
+        assertEquals(1, Collections.frequency(row(table), table.card("accessDenied")));
+        assertSame(table.card("chamber"), table.card("vader").getAtLocation());
+        assertSame(table.card("corridor"), table.card("lando").getAtLocation());
+    }
+
+    @Test
+    public void CyborgConstructHoldsThreeFaceDownCards() {
+        LookTable table = board("cyborg-construct-examine");
+        table.playAll();
+        List<PhysicalCard> stored = table.gameState().getStackedCards(table.card("construct"));
+        assertEquals(Set.of(table.card("luke"), table.card("leia"), table.card("han")), Set.copyOf(stored));
+        assertTrue(stored.stream().allMatch(card -> card.getZone() == Zone.STACKED_FACE_DOWN));
+    }
+
+    @Test
+    public void TightSqueezeLosesTwoTiesAndTheOthersPullUp() {
+        LookTable table = board("tight-squeeze");
+        table.playStep(1);
+        for (String name : List.of("red2", "tie1", "tie2", "tie3"))
+            assertSame(table.card("trench"), table.card(name).getAtLocation());
+
+        table.playStep(2);
+        assertTrue(inLostPile(table.card("squeeze")));
+
+        table.playStep(3);
+        assertTrue(inLostPile(table.card("tie1")) && inLostPile(table.card("tie2")));
+        assertSame(table.card("deathStar"), table.card("red2").getAtLocation());
+        assertSame(table.card("deathStar"), table.card("tie3").getAtLocation());
+        assertFalse(table.card("deathStar").isBlownAway());
+    }
+
+    @Test
+    public void AttackRunBlowsAwayTheDeathStarWithEverythingAtItsSites() {
+        LookTable table = board("attack-run");
+        table.playStep(1);
+        assertNextToEachOther(table, "corridor", "accessDenied", "warRoom");
+
+        table.playStep(2);
+        assertTrue(table.card("deathStar").isBlownAway());
+        assertTrue(inLostPile(table.card("tarkin")));
+        assertTrue(inLostPile(table.card("accessDenied")));
+        for (String site : List.of("trench", "corridor", "warRoom", "accessDenied"))
+            assertFalse(row(table).contains(table.card(site)));
+        assertTrue(row(table).containsAll(List.of(table.lightStart(), table.darkStart())));
+    }
+
+    @Test
+    public void SetYourCourseFlipsWhenAlderaanIsBlownAway() {
+        LookTable table = board("set-your-course");
+        assertFalse(table.card("objective").isFlipped());
+
+        table.playAll();
+        assertTrue(table.card("alderaan").isBlownAway());
+        assertTrue(table.card("objective").isFlipped());
+        assertSame(table.card("deathStar"), table.card("laser").getAttachedTo());
+    }
+
+    @Test
+    public void LandingClawCarriesTheXwingWithTheStarDestroyer() {
+        LookTable table = board("landing-claw");
+        table.playStep(1);
+        assertSame(table.card("destroyer"), table.card("xwing").getAttachedTo());
+
+        table.playStep(2);
+        assertSame(table.card("roche"), table.card("destroyer").getAtLocation());
+        assertSame(table.card("destroyer"), table.card("xwing").getAttachedTo());
+
+        table.playStep(3);
+        assertSame(table.card("roche"), table.card("xwing").getAtLocation());
+        assertSame(table.card("xwing"), table.card("luke").getAttachedTo());
+        assertSame(table.card("xwing"), table.card("claw").getAttachedTo());
+    }
+
+    @Test
+    public void DoubleAgentGivesTheTonnikaSistersToTheOtherPlayer() {
+        LookTable table = board("double-agent");
+        table.playAll();
+        assertEquals(LS, table.card("sisters").getOwner());
+        assertEquals(LS, table.card("sisters").getZoneOwner());
+        assertSame(table.darkStart(), table.card("sisters").getAtLocation());
+    }
+
+    @Test
+    public void SlipSlidingAwayTakesLukeOffTheWeatherVane() {
+        LookTable table = board("slip-sliding-away");
+        assertSame(table.card("vane"), table.card("luke").getStackedOn());
+
+        table.playAll();
+        assertTrue(inLostPile(table.card("luke")));
+        assertSame(table.card("darkVane"), table.card("trooper").getStackedOn());
+        assertEquals(Zone.SIDE_OF_TABLE, table.card("vane").getZone());
+        assertEquals(Zone.SIDE_OF_TABLE, table.card("darkVane").getZone());
+    }
+
+    @Test
+    public void SecurityTowerKeepsBothCaptives() {
+        LookTable table = board("security-tower");
+        assertSame(table.card("boba"), table.card("han").getAttachedTo());
+
+        table.playAll();
+        for (String captive : List.of("han", "leia")) {
+            assertTrue(table.card(captive).isImprisoned());
+            assertSame(table.card("tower"), table.card(captive).getAttachedTo());
+        }
+    }
+
+    @Test
+    public void FrozenCaptiveStaysWhenHisEscortLeaves() {
+        LookTable table = board("frozen-captive");
+        table.playStep(1);
+        assertNull(table.card("han").getEscort());
+
+        table.playStep(2);
+        assertTrue(table.card("han").isFrozen());
+        assertSame(table.card("dining"), table.card("han").getAtLocation() != null ? table.card("han").getAtLocation() : table.card("han").getAttachedTo());
+        assertSame(table.lightStart(), table.card("boba").getAtLocation());
+    }
+
+    @Test
+    public void ConvertedSiteKeepsEverybodyThere() {
+        LookTable table = board("converted-site");
+        table.playAll();
+        assertTrue(row(table).contains(table.card("cantina")));
+        assertFalse(row(table).contains(table.card("darkCantina")));
+        for (String name : List.of("luke", "vader", "trooper"))
+            assertSame(table.card("cantina"), table.card(name).getAtLocation());
+    }
+
+    @Test
+    public void ElisHelrotTakesTheChosenCharactersAcross() {
+        LookTable table = board("elis-helrot");
+        table.playAll();
+        assertSame(table.lightStart(), table.card("vader").getAtLocation());
+        assertSame(table.lightStart(), table.card("tarkin").getAtLocation());
+        assertSame(table.card("vader"), table.card("saber").getAttachedTo());
+        assertSame(table.darkStart(), table.card("boba").getAtLocation());
+        assertSame(table.darkStart(), table.card("luke").getAtLocation());
+    }
+
+    @Test
+    public void UndercoverSpyCrossesOverWhenHeBreaksCover() {
+        LookTable table = board("undercover-spy");
+        table.playStep(1);
+        assertTrue(table.card("spy").isUndercover());
+        assertEquals(DS, table.card("spy").getZoneOwner());
+
+        table.playStep(2);
+        assertFalse(table.card("spy").isUndercover());
+        assertEquals(LS, table.card("spy").getZoneOwner());
+        assertSame(table.card("corridor"), table.card("spy").getAtLocation());
+    }
+
+    @Test
+    public void AratechCorporationSendsTheSpeederBikeAfterLuke() {
+        LookTable table = board("aratech-corporation");
+        table.playAll();
+        assertSame(table.card("dark"), table.card("luke").getAtLocation());
+        assertSame(table.card("dark"), table.card("bike").getAtLocation());
+        assertSame(table.card("bike"), table.card("scout").getAttachedTo());
+    }
+
+    @Test
+    public void JediArchivesStandsBesideTheCouncilChamber() {
+        LookTable table = board("jedi-archives");
+        table.playAll();
+        assertNextToEachOther(table, "archives", "council");
+        assertSame(table.card("council"), table.card("luke").getAtLocation());
     }
 }

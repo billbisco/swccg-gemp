@@ -43,7 +43,7 @@ public class Card11_039 extends AbstractLostOrStartingInterrupt {
     public Card11_039() {
         super(Side.LIGHT, 3, "Podrace Prep", Uniqueness.UNIQUE, ExpansionSet.TATOOINE, Rarity.U);
         setLore("Advanced preparation in Podracing is usually the key to winning. A little extra work at the start can mean a lot in the long run.");
-        setGameText("LOST: Instead of drawing race destiny, use a card from hand. STARTING: Deploy Podrace Arena (with a Podracer, opponent may also deploy a Podracer there), Boonta Eve Podrace and any Effect that deploys for free. Place Interrupt in Reserve Deck.");
+        setGameText("LOST: Instead of drawing race destiny, use a card from hand. STARTING: Deploy Podrace Arena (with a Podracer, opponent may also deploy a Podracer there), Boonta Eve Podrace, and any Effect that deploys for free. Place Interrupt in Reserve Deck.");
         addIcons(Icon.TATOOINE, Icon.EPISODE_I);
     }
 

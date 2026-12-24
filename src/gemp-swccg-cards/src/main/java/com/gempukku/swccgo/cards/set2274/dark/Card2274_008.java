@@ -43,7 +43,7 @@ public class Card2274_008 extends AbstractNormalEffect {
         setGameText("Deploy on Agents Of Black Sun. Mistryl are lost. Once per game, may [upload] Secret Plans. May use 3 Force to [download] Imperial Square, and once per turn, if Emperor Palpatine there, may draw a card from Force Pile (and if you occupy three battlegrounds, opponent loses 1 Force). [Immune to Alter.]");
         setLegacyVersion(new LegacyVersion("1274_8", "",
                 "Virtual Block 7.4 release sheet (2011-12-16)", LocalDate.of(2011, 12, 16), LocalDate.of(2012, 7, 21)));
-        addIcons(Icon.DAGOBAH);
+        addIcons(Icon.DAGOBAH, Icon.SETUP);
         addImmuneToCardTitle(Title.Alter);
     }
 

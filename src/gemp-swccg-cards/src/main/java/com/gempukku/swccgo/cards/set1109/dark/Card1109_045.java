@@ -61,7 +61,7 @@ public class Card1109_045 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__PINNED_DOWN_V__CANCEL_REACT;
-        if (TriggerConditions.isMovingAsReact(game, effect, Filters.any)) {
+        if (TriggerConditions.isReact(game, effect)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Place in Used Pile to cancel 'react'");
             action.appendCost(

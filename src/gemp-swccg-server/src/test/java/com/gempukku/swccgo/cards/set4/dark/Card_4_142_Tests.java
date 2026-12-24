@@ -1423,9 +1423,8 @@ public class Card_4_142_Tests {
 			fail("Unhandled after Shocking Information");
 		}
 
-		assertEquals("DS should lose 4 Force to Shocking Information", dsForceBefore - 4, scn.GetDSLifeForceRemaining());
-		assertTrue("Frustration should be in Lost Pile after Shocking Information",
-				frustration.getZone() == Zone.LOST_PILE || frustration.getZone() == Zone.TOP_OF_LOST_PILE);
+		assertEquals(dsForceBefore - 4, scn.GetDSLifeForceRemaining());
+		assertTrue(frustration.getZone() == Zone.LOST_PILE || frustration.getZone() == Zone.TOP_OF_LOST_PILE);
 	}
 
 	@Test
