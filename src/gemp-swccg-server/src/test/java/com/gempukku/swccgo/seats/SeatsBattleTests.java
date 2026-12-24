@@ -372,7 +372,7 @@ public class SeatsBattleTests {
         return decision != null && decision.getText().matches("Choose (Force to lose or )?a card from battle to forfeit.*");
     }
 
-    private static final String LEAVE_IT = ", or click 'Done' to leave it to ";
+    private static final String LEAVE_IT = ", or pass to ";
 
     @Test
     public void AttritionMayBeLeftToATeammateWhoIsAble() throws Exception {
@@ -441,6 +441,23 @@ public class SeatsBattleTests {
             sides.drawOrder(new Random(seed));
             assertEquals(List.of("e", "~a"), sides.getAttackersInAskingOrder());
             assertEquals("c", sides.getDefendersInAskingOrder().get(0));
+        }
+    }
+
+    @Test
+    public void ALatePartnerIsAskedBeforeTheBots() {
+        //test22: somebody who 'reacts' after the order was drawn comes after the people and before the bots of the side
+        for (int seed = 0; seed < 20; seed++) {
+            BattleSides sides = new BattleSides("a", List.of("~b", "c"));
+            sides.drawOrder(new Random(seed));
+            sides.join("d", false);
+            assertEquals(List.of("c", "d", "~b"), sides.getDefendersInAskingOrder());
+            // In a free-for-all who was there first comes first, bot or not
+            sides = new BattleSides("a", List.of("~b", "c"));
+            sides.join("~e", false);
+            sides.drawOrder(new Random(seed), true);
+            sides.join("d", false);
+            assertEquals(List.of("c", "~b", "d", "~e"), sides.getDefendersInAskingOrder());
         }
     }
 

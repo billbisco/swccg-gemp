@@ -29,6 +29,8 @@ public final class BattleSides implements Snapshotable<BattleSides> {
     private final List<String> _joined = new ArrayList<>();
     private final List<String> _attackersAsked = new ArrayList<>();
     private final List<String> _defendersAsked = new ArrayList<>();
+    private boolean _drawn;
+    private boolean _joinedLast;
 
     /** Needed to generate snapshot. */
     public BattleSides() {
@@ -51,15 +53,22 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         snapshot._joined.addAll(_joined);
         snapshot._attackersAsked.addAll(_attackersAsked);
         snapshot._defendersAsked.addAll(_defendersAsked);
+        snapshot._drawn = _drawn;
+        snapshot._joinedLast = _joinedLast;
     }
 
-    /** A player at the location who was not in the battle helps one side. */
+    /**
+     * A player who was not in the battle helps one side. Who comes in after the order was drawn, with a 'react', is asked
+     * last among those of the same kind: a person still before the bots.
+     */
     public void join(String playerId, boolean attackersSide) {
         if (isIn(playerId))
             throw new IllegalArgumentException(playerId + " is in the battle already");
         (attackersSide ? _attackers : _defenders).add(playerId);
         (attackersSide ? _attackersAsked : _defendersAsked).add(playerId);
         _joined.add(playerId);
+        if (_drawn)
+            sort(attackersSide ? _attackersAsked : _defendersAsked);
     }
 
     /**
@@ -75,16 +84,22 @@ public final class BattleSides implements Snapshotable<BattleSides> {
      *                   joined it: the rule in free-for-all
      */
     public void drawOrder(Random random, boolean joinedLast) {
+        _drawn = true;
+        _joinedLast = joinedLast;
         for (List<String> side : Arrays.asList(_attackersAsked, _defendersAsked)) {
             // A side of one draws nothing, so that such battles use the same random numbers as before
             if (side.size() < 2)
                 continue;
             Collections.shuffle(side, random);
-            // Sorting keeps the drawn order among equals; the last one counts most
-            side.sort(Comparator.comparing(Player::isBot));
-            if (joinedLast)
-                side.sort(Comparator.comparing(this::hasJoined));
+            sort(side);
         }
+    }
+
+    private void sort(List<String> side) {
+        // Sorting keeps the drawn order among equals; the last one counts most
+        side.sort(Comparator.comparing(Player::isBot));
+        if (_joinedLast)
+            side.sort(Comparator.comparing(this::hasJoined));
     }
 
     /** This player's side in the order drawn for being asked. */

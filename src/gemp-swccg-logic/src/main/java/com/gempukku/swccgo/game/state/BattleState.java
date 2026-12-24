@@ -35,6 +35,10 @@ public class BattleState implements Snapshotable<BattleState> {
     private String _darkPlayer;
     private String _lightPlayer;
     private BattleSides _sides;
+    /** For the page: who is asked for their side now, and who of the side has acted or passed before. */
+    private String _asked;
+    private final Set<String> _acted = new HashSet<String>();
+    private final Set<String> _passed = new HashSet<String>();
     private PhysicalCard _location;
     private boolean _isLocalTrouble;
     private boolean _isBesieged;
@@ -138,6 +142,9 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._darkPlayer = _darkPlayer;
         snapshot._lightPlayer = _lightPlayer;
         snapshot._sides = snapshotData.getDataForSnapshot(_sides);
+        snapshot._asked = _asked;
+        snapshot._acted.addAll(_acted);
+        snapshot._passed.addAll(_passed);
         snapshot._location = snapshotData.getDataForSnapshot(_location);
         snapshot._isLocalTrouble = _isLocalTrouble;
         snapshot._isBesieged = _isBesieged;
@@ -236,6 +243,31 @@ public class BattleState implements Snapshotable<BattleState> {
     /** Who fights whom when the game has more than two players; null in a game for two. */
     public BattleSides getSides() {
         return _sides;
+    }
+
+    /**
+     * Notes who is asked for their side: in the weapons segment, for battle destiny, or to forfeit. Only shown, never used
+     * by the rules.
+     * @param playerId the player, or null when that part of the battle is over
+     */
+    public void setAsked(String playerId, Collection<String> acted, Collection<String> passed) {
+        _asked = playerId;
+        _acted.clear();
+        _acted.addAll(acted);
+        _passed.clear();
+        _passed.addAll(passed);
+    }
+
+    public String getAsked() {
+        return _asked;
+    }
+
+    public boolean hasActed(String playerId) {
+        return _acted.contains(playerId);
+    }
+
+    public boolean hasPassed(String playerId) {
+        return _passed.contains(playerId);
     }
 
     /** Before the first card is added. */
