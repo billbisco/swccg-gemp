@@ -74,6 +74,7 @@ public class BlownAwayDeathStarOrDeathStarIIRule implements Rule {
                                 int forceLoss = iconCount * 2;
 
                                 RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
+                                action.setText("Add to Force loss");
                                 action.skipInitialMessageAndAnimation();
                                 // Perform result(s)
                                 action.appendEffect(
