@@ -26,7 +26,6 @@ public class Card_204_043_Tests {
                 new HashMap<>() {{
                     put("kylo", "204_43");
                     put("shuttle", "204_55");
-                    put("lambda_", "1_194");
                     put("storm", "1_194");
                     put("diningroom", "5_168");
                     put("tie", "1_304");

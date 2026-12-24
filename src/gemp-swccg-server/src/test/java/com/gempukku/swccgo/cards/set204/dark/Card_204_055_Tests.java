@@ -23,7 +23,6 @@ public class Card_204_055_Tests {
                     put("shuttle", "204_55");
                     put("kylo", "204_43");
                     put("tie", "1_304");
-                    put("dantooine", "1_282");
                     put("tatooine", "1_289");
                     put("diningroom", "5_168");
                 }},

@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set225.light;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -23,7 +24,6 @@ public class Card_225_059_Tests {
                     put("son", "4_1");
                     put("luke", "1_19");
                     put("saber", "3_71");
-                    put("vsaber", "210_3");
                     put("bensaber", "1_157");
                 }},
                 new HashMap<>() {{
@@ -137,14 +137,31 @@ public class Card_225_059_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
+            scn.LSChooseCard(scn.GetLSCard("goto"));
+            PassUntilOffered(scn, scn.GetLSCard("hero"));
+            assertTrue(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("opee")));
+            assertFalse(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("honor")));
+            assertFalse(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("wokling")));
+            scn.LSChooseCard(scn.GetLSCard("hero"));
+            for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions(); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+
+        private void PassUntilOffered(VirtualTableScenario scn, PhysicalCardImpl card) {
+            for (int i = 0; i < 40 && !mayChoose(scn, VirtualTableScenario.LS, card); i++) scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    };
+
+    private static final StartingSetup MAY_NOT_START = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>();
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions(); i++) {
-                String decider = scn.GetDecidingPlayer();
-                if (mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("goto"))) scn.LSChooseCard(scn.GetLSCard("goto"));
-                else if (scn.LSDecisionAvailable("Choose card to deploy from Reserve Deck")) {
-                    assertFalse(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("honor")));
-                    assertFalse(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("wokling")));
-                    scn.LSChooseCard(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("hero")) ? scn.GetLSCard("hero") : scn.GetLSCard("opee"));
-                } else scn.PlayerPass(decider);
+                assertFalse(mayChoose(scn, VirtualTableScenario.LS, scn.GetLSCard("goto")));
+                scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
     };
@@ -152,7 +169,7 @@ public class Card_225_059_Tests {
     @Test
     public void YouWillGoToTheDagobahSystemDeploysTwoFreeEffectsAtStartAndReturnsToHand() {
         //test1: two Effects always immune to Alter; test2: not Honor Of The Jedi, not Wokling; test3: the Interrupt is in hand
-        var scn = StartedWith(MIND_WHAT_YOU_HAVE_LEARNED);
+        var scn = StartedWith(MIND_WHAT_YOU_HAVE_LEARNED, PLAY_AS_STARTING_INTERRUPT);
         scn.StartGame(false);
         assertEquals(Zone.SIDE_OF_TABLE, scn.GetLSCard("hero").getZone()); //test1
         assertEquals(Zone.SIDE_OF_TABLE, scn.GetLSCard("opee").getZone());
@@ -163,13 +180,13 @@ public class Card_225_059_Tests {
 
     @Test
     public void YouWillGoToTheDagobahSystemMayNotStartWithoutYourDagobahObjective() {
-        var scn = StartedWith(StartingSetup.DefaultLSGroundLocation);
+        var scn = StartedWith(StartingSetup.DefaultLSGroundLocation, MAY_NOT_START);
         scn.StartGame();
         assertNotEquals(Zone.SIDE_OF_TABLE, scn.GetLSCard("hero").getZone());
         assertNotEquals(Zone.SIDE_OF_TABLE, scn.GetLSCard("opee").getZone());
     }
 
-    private VirtualTableScenario StartedWith(StartingSetup start) {
+    private VirtualTableScenario StartedWith(StartingSetup start, StartingSetup interrupt) {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("goto", "225_59");
@@ -180,7 +197,7 @@ public class Card_225_059_Tests {
                 }},
                 new HashMap<>(),
                 30, 30, start, StartingSetup.DefaultDSGroundLocation,
-                PLAY_AS_STARTING_INTERRUPT, StartingSetup.NoDSStartingInterrupts,
+                interrupt, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
