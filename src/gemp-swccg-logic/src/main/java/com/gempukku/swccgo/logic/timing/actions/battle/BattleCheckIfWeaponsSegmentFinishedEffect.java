@@ -20,7 +20,14 @@ class BattleCheckIfWeaponsSegmentFinishedEffect extends AbstractSuccessfulEffect
     protected void doPlayEffect(SwccgGame game) {
         BattleWeaponsSegmentAction battleWeaponsSegmentAction = (BattleWeaponsSegmentAction) _action;
 
-        if (game.getGameState().getBattleState().canContinue(game) && (battleWeaponsSegmentAction.getConsecutivePasses() < battleWeaponsSegmentAction.getPlayOrder().getPlayerCount())) {
+        if (battleWeaponsSegmentAction.getSideTurns() != null) {
+            if (game.getGameState().getBattleState().canContinue(game)) {
+                battleWeaponsSegmentAction.updateSides(game);
+                if (battleWeaponsSegmentAction.getSideTurns().next() != null)
+                    battleWeaponsSegmentAction.appendEffect(new BattlePlayerPlaysNextActionEffect(battleWeaponsSegmentAction));
+            }
+        }
+        else if (game.getGameState().getBattleState().canContinue(game) && (battleWeaponsSegmentAction.getConsecutivePasses() < battleWeaponsSegmentAction.getPlayOrder().getPlayerCount())) {
             battleWeaponsSegmentAction.appendEffect(
                     new BattlePlayerPlaysNextActionEffect(battleWeaponsSegmentAction));
         }

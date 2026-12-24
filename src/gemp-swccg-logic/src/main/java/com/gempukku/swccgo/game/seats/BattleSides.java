@@ -1,10 +1,13 @@
 package com.gempukku.swccgo.game.seats;
 
+import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.logic.timing.SnapshotData;
 import com.gempukku.swccgo.logic.timing.Snapshotable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -17,6 +20,11 @@ import java.util.Random;
  * has no cards left in the battle for BattleState.
  */
 public final class BattleSides implements Snapshotable<BattleSides> {
+    /** The most battle destinies a side draws; there is no limit. */
+    public static final int MOST_BATTLE_DESTINY = Integer.MAX_VALUE;
+    /** Whether the player who paid last for damage or attrition is asked first the next time; otherwise always the first of the order. */
+    public static final boolean LAST_PAYER_IS_ASKED_FIRST = false;
+
     // In the order they came in: the attacker or the first defender chosen, the others, then who joined
     private final List<String> _attackers = new ArrayList<>();
     private final List<String> _defenders = new ArrayList<>();
@@ -56,13 +64,23 @@ public final class BattleSides implements Snapshotable<BattleSides> {
         _joined.add(playerId);
     }
 
-    /** Draws the order in which the players of each side are asked; called once, when everybody has joined. */
+    /**
+     * Draws the order in which the players of each side are asked; called once, when everybody has joined. People come
+     * before bots, whose names say that they are bots ({@link Player#isBot}).
+     */
     public void drawOrder(Random random) {
         // A side of one draws nothing, so that such battles use the same random numbers as before
-        if (_attackersAsked.size() > 1)
-            Collections.shuffle(_attackersAsked, random);
-        if (_defendersAsked.size() > 1)
-            Collections.shuffle(_defendersAsked, random);
+        for (List<String> side : Arrays.asList(_attackersAsked, _defendersAsked)) {
+            if (side.size() > 1) {
+                Collections.shuffle(side, random);
+                side.sort(Comparator.comparing(Player::isBot));
+            }
+        }
+    }
+
+    /** This player's side in the order drawn for being asked. */
+    public List<String> getAskingOrder(String playerId) {
+        return isAttacking(playerId) ? getAttackersInAskingOrder() : getDefendersInAskingOrder();
     }
 
     public String getAttacker() {
@@ -138,19 +156,5 @@ public final class BattleSides implements Snapshotable<BattleSides> {
     public String getSideKey(String playerId) {
         List<String> side = sideOf(playerId);
         return side.isEmpty() ? playerId : side.get(0);
-    }
-
-    /**
-     * What each player of a side has to take of a whole: evenly in whole numbers, and what does not divide, a fraction
-     * too, goes to the first ones.
-     * @param players the players to share it, the most power first
-     */
-    public static float getShare(float whole, List<String> players, String playerId) {
-        int place = players.indexOf(playerId);
-        if (place < 0 || whole <= 0)
-            return 0;
-        int full = (int) Math.floor(whole);
-        float share = full / players.size() + (place < full % players.size() ? 1 : 0);
-        return place == 0 ? share + (whole - full) : share;
     }
 }

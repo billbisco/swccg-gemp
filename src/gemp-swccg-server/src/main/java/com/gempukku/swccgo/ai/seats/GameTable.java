@@ -1,10 +1,14 @@
 package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.ai.common.AiBoardAnalyzer;
+import com.gempukku.swccgo.ai.common.AiCardHelper;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.GameState;
 
 import java.util.Collections;
 import java.util.List;
@@ -47,6 +51,39 @@ class GameTable implements OpponentPicker.TableFacts {
     @Override
     public int getLifeForce(String player) {
         return _game.getGameState().getPlayerLifeForce(player);
+    }
+
+    @Override
+    public float getLossPerPoint(String player) {
+        GameState state = _game.getGameState();
+        BattleState battle = state.getBattleState();
+        float least = Float.POSITIVE_INFINITY;
+        if (battle == null)
+            return least;
+        for (PhysicalCard card : Filters.filterActive(_game, null, Filters.and(Filters.owner(player), Filters.participatingInBattle, Filters.mayBeForfeited)))
+            least = Math.min(least, (AiCardHelper.getModifiedPower(_game, card) + AiCardHelper.getAbility(card)) / (float) Math.max(1, AiCardHelper.getModifiedForfeit(_game, card)));
+        int lifeForce = getLifeForce(player);
+        // One Force hurts more the fewer are left
+        if (lifeForce > 0 && battle.getBattleDamageRemaining(_game, player) > 0)
+            least = Math.min(least, 1 + 10f / lifeForce);
+        return least;
+    }
+
+    @Override
+    public float getAverageDestiny(String player) {
+        List<PhysicalCard> cards = _game.getGameState().getReserveDeck(player);
+        float sum = 0;
+        for (PhysicalCard card : cards)
+            sum += Math.max(0, AiCardHelper.getDestiny(card));
+        return cards.isEmpty() ? -1 : sum / cards.size();
+    }
+
+    /** The location with this number on the page, or null. */
+    PhysicalCard locationAt(int index) {
+        for (PhysicalCard location : _game.getGameState().getTopLocations())
+            if (location.getLocationZoneIndex() == index)
+                return location;
+        return null;
     }
 
     /** The location this card is or is at, or null. */

@@ -2,6 +2,8 @@ package com.gempukku.swccgo.logic.effects;
 
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
+import com.gempukku.swccgo.game.seats.BattleStart;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -21,6 +23,7 @@ class RecordBattleInitiatedEffect extends AbstractSuccessfulEffect {
     private boolean _isBesieged;
     private Collection<PhysicalCard> _besiegedParticipants;
     private Collection<Modifier> _extraModifiers;
+    private BattleSides _sides;
 
     /**
      * Creates an effect that records the battle being initiated at a location for the purposes of the game keeping
@@ -29,12 +32,9 @@ class RecordBattleInitiatedEffect extends AbstractSuccessfulEffect {
      * @param location the battle location
      * @param isLocalTrouble true if battle is a Local Trouble battle, otherwise false
      * @param localTroubleParticipants the Local Trouble battle participants, or null if not a Local Trouble battle
+     * @param sides who fights whom in a game with more than two players, otherwise null
      */
-    public RecordBattleInitiatedEffect(Action action, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, Collection<Modifier> extraModifiers) {
-        this(action, location, isLocalTrouble, localTroubleParticipants, false, null, extraModifiers);
-    }
-
-    public RecordBattleInitiatedEffect(Action action, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers) {
+    public RecordBattleInitiatedEffect(Action action, PhysicalCard location, boolean isLocalTrouble, Collection<PhysicalCard> localTroubleParticipants, boolean isBesieged, Collection<PhysicalCard> besiegedParticipants, Collection<Modifier> extraModifiers, BattleSides sides) {
         super(action);
         _performingPlayerId = action.getPerformingPlayer();
         _location = location;
@@ -43,6 +43,7 @@ class RecordBattleInitiatedEffect extends AbstractSuccessfulEffect {
         _isBesieged = isBesieged;
         _besiegedParticipants = besiegedParticipants;
         _extraModifiers = extraModifiers;
+        _sides = sides;
     }
 
     @Override
@@ -52,7 +53,11 @@ class RecordBattleInitiatedEffect extends AbstractSuccessfulEffect {
         // Begin battle
         String battleType = _isBesieged ? "Besieged " : (_isLocalTrouble ? "Local Trouble " : "");
         String msgText = _performingPlayerId + " initiates " + battleType + "battle at " + GameUtils.getCardLink(_location);
+        if (_sides != null) {
+            msgText += " against " + BattleStart.names(_sides.getDefenders());
+            _sides.drawOrder(gameState.getRandom());
+        }
         gameState.sendMessage(msgText);
-        gameState.beginBattle(_performingPlayerId, _location, _isLocalTrouble, _localTroubleParticipants, _isBesieged, _besiegedParticipants, _extraModifiers);
+        gameState.beginBattle(_performingPlayerId, _location, _isLocalTrouble, _localTroubleParticipants, _isBesieged, _besiegedParticipants, _extraModifiers, _sides);
     }
 }

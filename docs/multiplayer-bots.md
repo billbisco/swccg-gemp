@@ -19,6 +19,9 @@ A game for two plays exactly as before: none of the choosing code below runs in 
 - **Force drain, and a card's "opponent"**: the opponent with the least Life Force.
 - **Equal**: the one chosen least often so far, then the next in turn order.
 - **Where to deploy or move**: every opponent there counts, not only the one faced now. A place is left out when the strongest has more than our power there plus the card's plus 3, or all together have more than twice that plus 3, as long as another place is left.
+- **Whom to battle, join or stay out**: see "What bots do" in [multiplayer-battles.md](multiplayer-battles.md).
+- **Attrition and battle damage of the side**: passes only when it costs a teammate after it less: power plus ability of the cheapest card in the battle for each point of forfeit, or a Force (dearer the less Life Force is left). Equal: pays itself, so bots never push it back and forth.
+- **Battle destiny for the side**: draws, unless a bot asked later has a higher average destiny in its Reserve Deck.
 - **Teammates**: never chosen as an opponent; their cards are taken out of a choice of targets when enough other cards are left. When being chosen is good for the player (retrieve, draw), it is the bot itself, then a teammate.
 
 `MultiSeatAi` knows an opponent question by its choices: a multiple-choice decision whose choices all start with a player's name. The words "drain" and "battle", "attack" or "duel" in its text say what it is about; otherwise the bot's last action does.
