@@ -25,6 +25,7 @@ public class WhileInPlayData implements Snapshotable<WhileInPlayData> {
     private Map<String, Boolean> _stringBooleanMap = new HashMap<String, Boolean>();
     private Species _speciesValue;
     private ForceLossState _forceLossState;
+    private String _opponentMeant;
 
     @Override
     public void generateSnapshot(WhileInPlayData selfSnapshot, SnapshotData snapshotData) {
@@ -45,12 +46,24 @@ public class WhileInPlayData implements Snapshotable<WhileInPlayData> {
         snapshot._stringBooleanMap.putAll(_stringBooleanMap);
         snapshot._speciesValue = _speciesValue;
         snapshot._forceLossState = _forceLossState;
+        snapshot._opponentMeant = _opponentMeant;
     }
 
     /**
      * Creates data that is stored in while in play data.
      */
     public WhileInPlayData() {
+    }
+
+    /** With more than two players: the one opponent the card is about, for example who lost the starship it was deployed for. */
+    public WhileInPlayData againstOpponent(String playerId) {
+        _opponentMeant = playerId;
+        return this;
+    }
+
+    /** The opponent the card is about, or null when it did not remember one. */
+    public String getOpponentMeant() {
+        return _opponentMeant;
     }
 
     /**

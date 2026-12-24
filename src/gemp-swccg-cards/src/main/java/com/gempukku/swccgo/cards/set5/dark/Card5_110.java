@@ -65,7 +65,7 @@ public class Card5_110 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)) {
-            if (Filters.countActive(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility))
+            if (Filters.countActive(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.owner(opponent), Filters.hasAbilityOrHasPermanentPilotWithAbility))
                     > Filters.countActive(game, self, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.and(Filters.your(self), Filters.hasAbilityOrHasPermanentPilotWithAbility))) {
 
                 RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

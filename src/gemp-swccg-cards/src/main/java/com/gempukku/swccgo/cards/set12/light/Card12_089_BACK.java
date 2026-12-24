@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set12.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractObjective;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -112,7 +113,7 @@ public class Card12_089_BACK extends AbstractObjective {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+        if (GameConditions.isOnceForForceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Queens_Royal_Starship, Filters.at(Filters.planet_system)))
                 && GameConditions.canActivateForce(game, playerId)) {
             int maxForceToActivate = Math.min(2, game.getGameState().getReserveDeckSize(playerId));
@@ -123,6 +124,8 @@ public class Card12_089_BACK extends AbstractObjective {
                 // Update usage limit(s)
                 action.appendUsage(
                         new OncePerPhaseEffect(action));
+                action.appendUsage(
+                        new ForceInOpponentsTurnEffect(action, playerId));
                 // Pay cost(s)
                 action.appendCost(
                         new PlayoutDecisionEffect(action, playerId,

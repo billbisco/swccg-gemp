@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set223.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractSite;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
@@ -54,7 +55,7 @@ public class Card223_038 extends AbstractSite {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canActivateForce(game, playerOnLightSideOfLocation)
                 && GameConditions.occupiesWith(game, self, playerOnLightSideOfLocation, Filters.here(self), Filters.and(Filters.your(playerOnLightSideOfLocation), Filters.or(Filters.character, Filters.vehicle), Filters.icon(Icon.HOTH)))) {
 
@@ -63,6 +64,8 @@ public class Card223_038 extends AbstractSite {
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerOnLightSideOfLocation));
 
             // Perform result(s)
             action.appendEffect(

@@ -72,9 +72,7 @@ public class Card1261_092 extends AbstractUsedOrLostInterrupt {
             actions.add(action);
         }
 
-        int yours = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.hasAbilityOrHasPermanentPilotWithAbility));
-        int theirs = Filters.countActive(game, self, Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility));
-        if (theirs > yours && GameConditions.isOncePerGame(game, self, RETRIEVE)
+        if (GameConditions.isAnyOpponentAhead(game, self, Filters.hasAbilityOrHasPermanentPilotWithAbility) && GameConditions.isOncePerGame(game, self, RETRIEVE)
                 && GameConditions.canSearchLostPile(game, playerId, self, RETRIEVE)) {
             PlayInterruptAction action = new PlayInterruptAction(game, self, RETRIEVE, CardSubtype.LOST);
             action.setText("Draw destiny to retrieve Rebels");
