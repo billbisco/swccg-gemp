@@ -30,6 +30,8 @@ class TableView {
         this.reading = null; // the card enlarged now
         this.pressed = null;
         this.turned = false; // the enlarged card shows its other side
+        this.result = null; // how the game ended
+        this.watchesOn = false; // I am out, and chose to watch on
         this.lifted = null; // the card under a finger
         this.moved = false; // a card was dragged: letting go is no click
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
@@ -105,7 +107,12 @@ class TableView {
     top(card) {
         const facts = this.facts.get(card.blueprintId);
         const url = TableView.esc(card.image);
-        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.notes(card) + this.mark(facts) + "</div>";
+    }
+
+    /** What happened to this card: "Hit", "Missing", ... Long words are set smaller, so that they fit the card. */
+    notes(card) {
+        return (card.notes || []).map((n) => "<span class='nt-note' style='--n:" + n.length + "'>" + TableView.esc(n) + "</span>").join("");
     }
 
     unit(card, extra) {
@@ -116,7 +123,7 @@ class TableView {
             + "<div" + this.attrs(card, facts, "nt-card" + (type ? " nt-t-" + type : "") + (color == null ? "" : " nt-o" + color)
                 + (card.sideways ? " nt-sideways" : "") + (card.inverted && card.zone !== "LOCATIONS" ? " nt-inverted" : "")) + ">"
             + this.picture(card, facts) + this.mark(facts)
-            + (card.notes || []).map((n) => "<span class='nt-note'>" + n + "</span>").join("") + "</div></div>";
+            + this.notes(card) + "</div></div>";
     }
 
     /** A whole card, as in the hand. */
@@ -179,9 +186,13 @@ class TableView {
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
-        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
-        const html = "<div" + this.choice(player) + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
-            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (small ? "</button>" : "</div>")
+        let words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
+        // Somebody who only watches looks from the place they tap
+        const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
+        if (this.model.spectator && player.mine) words = ["You look from here", words].filter(Boolean).join(", ");
+        const button = small || watch !== "";
+        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
+            + (watch ? "<button type='button' class='nt-who' aria-label='Look at the table from the place of " + TableView.esc(player.name) + "'>" : small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (button ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
             + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'>" + this.back(player) + "</div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
@@ -419,6 +430,27 @@ class TableView {
             + "<div class='nt-choices'>" + choices + "</div></div>";
     }
 
+    /** The end of the game, or that I am out of it while the others play on: what happened, and the way to the hall. */
+    news(model) {
+        this.result = model.result || this.result; // the log grows on; the result stays
+        const me = model.spectator ? null : model.players.find((p) => p.mine), many = model.players.length > 2;
+        const name = (id) => TableView.esc((model.players.find((p) => p.id === id) || {name: id}).name);
+        const hall = this.ui.replayMode ? "" : "<button type='button' data-tool='hall'>Back to the hall</button>";
+        let title, more, buttons = hall;
+        if (this.result) {
+            const winners = this.result.winners, won = me != null && winners.indexOf(me.id) >= 0;
+            const who = winners.map(name).join(" and ");
+            title = won && !this.ui.replayMode ? (winners.length > 1 ? "Your team won" : "You won") : who + (winners.length > 1 ? " win" : " wins") + " the game";
+            more = (won && !this.ui.replayMode && winners.length > 1 ? who + ": " : "") + TableView.esc(this.result.reason.charAt(0).toLowerCase() + this.result.reason.slice(1));
+        } else if (many && me && me.gone && !this.watchesOn && !this.ui.replayMode) {
+            title = "You are out of the game";
+            more = model.players.some((p) => p.near && !p.mine && !p.gone) ? "Your team plays on; if it wins, you win too." : "The others play on.";
+            buttons = "<button type='button' data-tool='watch'>Watch on</button>" + hall;
+        } else
+            return "";
+        return "<div class='nt-news' data-key='news' role='status'><div><b>" + title + "</b><span>" + more + "</span></div>" + buttons + "</div>";
+    }
+
     draw(model) {
         this.model = model;
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
@@ -428,7 +460,7 @@ class TableView {
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
         const hand = model.spectator ? "" : model.hand.map((c) => this.full(c)).join("");
         const seats = this.seats(model);
-        const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
+        const html = seats.far + this.news(model) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
             + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
@@ -895,7 +927,7 @@ class TableView {
 
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next"]) {
+        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch"]) {
             const element = plain && name === "data-pick" ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
@@ -911,6 +943,7 @@ class TableView {
         switch (target.name) {
             case "data-pick": return this.actions.pickPlayer(player);
             case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
+            case "data-watch": this.seatOpen = this.seatPointed = null; return this.actions.watchFrom(player);
             case "data-turn": return this.turn();
             case "data-next": {
                 const stack = this.stackOf(this.reading.id);
@@ -930,6 +963,10 @@ class TableView {
             default:
                 if (value === "menu")
                     this.menuOpen = !this.menuOpen;
+                else if (value === "hall")
+                    return this.actions.hall();
+                else if (value === "watch")
+                    this.watchesOn = true;
                 else if (value === "log") {
                     this.settings.toggle("log"); this.handOpen = false;
                 } else {

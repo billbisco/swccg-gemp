@@ -86,6 +86,7 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | the same | `duelOrLightsaberCombatTotal`, `duelOrLightsaberCombatNumDestiny` | Only for the players in it |
 | the same | `outOfGame="true"` | The player has no Life Force left |
 | `GS` | `<powerAtLocations name="..." locationIndex0="5" .../>`, one for every seat | Power at each location, -1 is none |
+| `GS` | `cardStates="12:Hit,Undercover 34:Missing"`, also with two players | One or two words for what happened to a card in play (`CardStates`) |
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
 

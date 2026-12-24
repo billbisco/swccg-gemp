@@ -66,7 +66,15 @@ assert.strictEqual(model.players[1].piles.lost.count, '3');
 
 all.find((e) => e.card.cardId === '8').card.count = '';
 const counted = {tag: 'playerZones', attributes: [{name: 'LOST_PILE', value: '4'}], getAttribute: () => 'me'};
-assert.strictEqual(TableModel.read(Object.assign({}, two, {lastGameStats: {getElementsByTagName: () => [counted]}})).players[1].piles.lost.count, '4', 'a new top card without its number yet: the last statistics count');
+assert.strictEqual(TableModel.read(Object.assign({}, two, {lastGameStats: {getAttribute: () => null, getElementsByTagName: () => [counted]}})).players[1].piles.lost.count, '4', 'a new top card without its number yet: the last statistics count');
+
+// What happened to a card: the server's words, also on attached cards; an old recording has only the three old marks
+const said = {getAttribute: () => '3:Hit,Undercover 6:Captive', getElementsByTagName: () => []};
+const spoken = TableModel.read(Object.assign({}, two, {lastGameStats: said})).locations[0].groups[0].cards[0];
+assert.deepStrictEqual(plain([spoken.notes, spoken.attached.map((c) => c.notes)]), [['Hit', 'Undercover'], [['Captive'], []]]);
+all.find((e) => e.card.cardId === '3').card.suspended = true;
+assert.deepStrictEqual(plain([TableModel.read(Object.assign({}, two, {lastGameStats: said})), TableModel.read(two)].map((m) => m.locations[0].groups[0].cards[0].notes)), [['Hit', 'Undercover'], ['Suspended']], 'the words of the server count');
+all.find((e) => e.card.cardId === '3').card.suspended = false;
 
 // The fight: mine is the last side, cards that do not take part are apart, and numbers go with their side
 let fight = model.fight;
@@ -105,7 +113,7 @@ assert.deepStrictEqual([box('', 0), box(' ', 0), box('Choose', 0), box('', 1), {
 
 // More than two players: numbers come from the server's last statistics, by player
 const xml = (tag, attributes) => ({tag, attributes: Object.keys(attributes).map((name) => ({name, value: String(attributes[name])})), getAttribute: (n) => attributes[n]});
-const event = (...children) => ({getElementsByTagName: (tag) => children.filter((c) => c.tag === tag)});
+const event = (...children) => ({getAttribute: () => null, getElementsByTagName: (tag) => children.filter((c) => c.tag === tag)});
 const names = ['ann', 'me', 'cat', 'dan', 'eve', 'fay', 'gus', 'hal'];
 const seated = (n, teams, more) => Object.assign({
     allPlayerIds: names.slice(0, n), playerTeams: teams || null, bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'cat', locationDivs: [div('')],

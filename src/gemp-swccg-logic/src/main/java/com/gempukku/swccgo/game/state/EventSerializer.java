@@ -158,6 +158,12 @@ public class EventSerializer {
             eventElem.setAttribute("lightPoliticsTotal", GuiUtils.formatAsString(gameStats.getLightPoliticsTotal(), true));
 
 
+            // Read by the new table only: "12:Hit,Disarmed 34:Missing"
+            List<String> cardStates = new ArrayList<>();
+            for (Map.Entry<Integer, String> cardState : gameStats.getCardStates().entrySet())
+                cardStates.add(cardState.getKey() + ":" + cardState.getValue());
+            eventElem.setAttribute("cardStates", String.join(" ", cardStates));
+
             for (Map.Entry<String, Map<Zone, Integer>> playerZoneSizes : gameStats.getZoneSizes().entrySet()) {
                 final Element playerZonesElem = doc.createElement("playerZones");
                 playerZonesElem.setAttribute("name", playerZoneSizes.getKey());
