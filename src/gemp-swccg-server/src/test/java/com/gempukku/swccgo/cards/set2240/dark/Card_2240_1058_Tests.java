@@ -64,12 +64,12 @@ public class Card_2240_1058_Tests {
     public void FrontIsTheSameCardWithTheOldText() {
         LegacyVersionAsserts.assertVersionOf(library.getSwccgoCardBlueprint("1240_58"), library.getSwccgoCardBlueprint("2240_1058"),
                 "Deploy Coruscant system, Imperial City, and a Sith's Plans. May also deploy If The Trace Was Correct.\nFor remainder of game, you may not deploy [Episode I] Dark Jedi. Opponent loses 2 Force when a character hit by Vader's (or Galen's) Lightsaber leaves table on the same turn.\nWhile this side up, may ▲ Galen's Fighter. Galen's immunity to attrition is +2 for each Jedi present.\nFlip this card if Galen or Vader at a battleground site and opponent does not have a unique (•) character of ability > 3 present at a battleground site.",
-                "1240_58", "PC-E1", LocalDate.of(2011, 9, 12), LocalDate.of(2013, 4, 27));
+                "1240_58", "PC-E1", LocalDate.of(2011, 9, 12), LocalDate.of(2013, 2, 25));
     }
 
     @Test
     public void BackHasTheSameTextAsTheCurrentBack() {
-        // The Virtual Cards Master List (PC-E2, the current card) did not change the back: the PC-E1 back text is the
+        // The PC card image (PC-E2) and the Virtual Cards Master List (PC-E3, the current card) did not change the back: the PC-E1 back text is the
         // current back text, so this back differs from the current back only in its version info.
         var current = library.getSwccgoCardBlueprintBack("1240_58");
         var version = library.getSwccgoCardBlueprintBack("2240_1058");
@@ -81,7 +81,7 @@ public class Card_2240_1058_Tests {
         assertEquals("1240_58_BACK", version.getLegacyVersion().currentPrintingId());
         assertEquals("PC-E1", version.getLegacyVersion().label());
         assertEquals(LocalDate.of(2011, 9, 12), version.getLegacyVersion().printedOn());
-        assertEquals(LocalDate.of(2013, 4, 27), version.getLegacyVersion().supersededOn());
+        assertEquals(LocalDate.of(2013, 2, 25), version.getLegacyVersion().supersededOn());
     }
 
     @Test

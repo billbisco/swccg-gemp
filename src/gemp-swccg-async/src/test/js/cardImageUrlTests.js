@@ -1454,4 +1454,14 @@ assert.strictEqual(thumb('https://swccg.com/wiki/images/f/f1/CC-D-projectivetele
 assert.strictEqual(configured.CardUnderTest.thumbnailUrl('https://assets.example.test/cards/Premiere-Light/large/lukeskywalker.gif'), 'https://assets.example.test/cards/Premiere-Light/large/thumb/lukeskywalker.jpg');
 assert.strictEqual(configured.CardUnderTest.thumbnailUrl('https://res.starwarsccg.org/cards/Premiere-Light/hires/escapepod.png'), 'https://assets.example.test/cards/Premiere-Light/hires/thumb/escapepod.jpg');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('1_19'), 'https://swccg.com/cards/Premiere-Light/large/lukeskywalker.gif');
+// Virtual Legacy states coded 24 December 2026: each id shows a face that prints its own words
+const dec24 = {
+    '1261_119': 'VB6-83-Rebel_Fleet-original-sheet.png', '2240_10': 'VB4-9E-Mara_Jade_With_Lightsaber.png', '1240_10': 'VL-history-1240-10-front-master.png',
+    '2240_1010': 'VirtualBlock4-Dark/large/marajadewithlightsaber.gif', '2240_3058': 'VB4-D-huntdownanddestroythejedi-pre.gif', '2240_3058_BACK': 'VB4-D-theirfirehasgoneoutoftheuniverse-pre.gif',
+    '2272_14': 'VB7-03-Bail_Organa_Father_Of_Rebellion.png', '1272_14': 'VL-history-1272-14-front-master.png', '2272_2014': 'VirtualBlock7-Light/large/bailorganafatherofrebellion.gif',
+    '2273_4010': 'VB7-00-Kessel_Surveillance_System-PC-E3-cardmaker.png', '2281_4032': 'VB8-03-Imperial_Navigation_Charts-PC-E3-cardmaker.png', '2281_4037': 'VirtualBlock8-Light/large/scoundrelsluck.gif'
+};
+for (const [id, file] of Object.entries(dec24))
+    assert(defaults.ImagesUnderTest[id].endsWith('/' + file), id + ' ' + defaults.ImagesUnderTest[id]);
+
 console.log('thumbnail urls passed');
