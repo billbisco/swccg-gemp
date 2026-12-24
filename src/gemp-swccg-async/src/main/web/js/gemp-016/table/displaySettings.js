@@ -1,0 +1,46 @@
+/**
+ * What the new table shows (swccg-guild/work#1458). One list describes every choice, its default and its label; the
+ * menu, the saved values and the drawing all read it, so a new choice is one new line here.
+ */
+class DisplaySettings {
+    static CHOICES = [
+        {key: "virtual", label: "V on virtual cards", on: true},
+        {key: "type", label: "Card color", on: true},
+        {key: "owner", label: "Whose card", on: true},
+        {key: "icons", label: "Force icons", on: true},
+        {key: "power", label: "Total power", on: true},
+        {key: "log", label: "Chat and actions", on: true, phone: false}
+    ];
+    static STORE = "gempTableDisplay";
+
+    constructor(store, phone) {
+        this.store = store;
+        this.phone = phone;
+        this.saved = {};
+        try {
+            const saved = JSON.parse(store.getItem(DisplaySettings.STORE));
+            if (saved && typeof saved === "object")
+                this.saved = saved;
+        } catch (e) { /* nothing saved, or storage is blocked: the defaults apply */ }
+    }
+
+    // A phone keeps its own values: what fits a desktop does not fit a phone.
+    storedKey(key) {
+        return (this.phone ? "phone." : "") + key;
+    }
+
+    get(key) {
+        const value = this.saved[this.storedKey(key)];
+        if (typeof value === "boolean")
+            return value;
+        const choice = DisplaySettings.CHOICES.find((c) => c.key === key);
+        return this.phone && choice.phone !== undefined ? choice.phone : choice.on;
+    }
+
+    toggle(key) {
+        this.saved[this.storedKey(key)] = !this.get(key);
+        try {
+            this.store.setItem(DisplaySettings.STORE, JSON.stringify(this.saved));
+        } catch (e) { /* kept for this page only */ }
+    }
+}
