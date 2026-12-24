@@ -72,7 +72,10 @@ public class Card219_044 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.justDeployed(game, effectResult, self.getOwner(), Filters.and(Filters.your(self), Filters.alien))) {
+        // The deploy cost was only reduced while you had more battlegrounds on table
+        if (TriggerConditions.justDeployed(game, effectResult, self.getOwner(), Filters.and(Filters.your(self), Filters.alien))
+                && Filters.countTopLocationsOnTable(game, Filters.and(Filters.your(self), Filters.battleground))
+                > Filters.countTopLocationsOnTable(game, Filters.and(Filters.opponents(self), Filters.battleground))) {
             //need to account for deploying simultaneously with another card
             PhysicalCard card1 = ((PlayCardResult) effectResult).getPlayedCard();
             PhysicalCard card2 = ((PlayCardResult) effectResult).getOtherPlayedCard();
