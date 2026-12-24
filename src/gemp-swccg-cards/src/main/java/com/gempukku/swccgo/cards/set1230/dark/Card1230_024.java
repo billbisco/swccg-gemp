@@ -41,7 +41,12 @@ import java.util.List;
  */
 public class Card1230_024 extends AbstractNormalEffect {
     public Card1230_024() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Bantha_Herd, Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_024(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Bantha_Herd, Uniqueness.RESTRICTED_2, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("While banthas are found on many worlds, the largest herds are found on Tatooine. The Sand People of that planet learned to tame the beasts.");
         setGameText("Deploy on a Tatooine site. Once per turn, may place up to 3 cards from hand face down here. If a battle was just initiated against your lone Tusken Raider, may 'react' by deploying (for free) any Tusken Raider(s) and/or Bantha(s) here. (Immune to Alter.)");
@@ -58,7 +63,6 @@ public class Card1230_024 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsIfFromHandModifier(self, Filters.and(Filters.or(Filters.Tusken_Raider, Filters.bantha), Filters.stackedOn(self))));
         return modifiers;
     }
 

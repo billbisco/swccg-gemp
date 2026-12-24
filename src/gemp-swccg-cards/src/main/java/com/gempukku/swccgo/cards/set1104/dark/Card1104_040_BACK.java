@@ -105,7 +105,7 @@ public class Card1104_040_BACK extends AbstractObjective {
             action.appendUsage(
                     new OncePerTurnEffect(action));
             action.appendEffect(
-                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.and(Filters.not(Filters.Interrupt), Filters.not(Filters.vehicle)), true));
+                    new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.and(Filters.not(Filters.Interrupt), Filters.not(Filters.vehicle)), false));
             return Collections.singletonList(action);
         }
         return null;

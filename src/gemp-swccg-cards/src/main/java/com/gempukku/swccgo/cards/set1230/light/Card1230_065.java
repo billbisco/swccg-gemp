@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set1230.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.PresentWithCondition;
+import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1230_065 extends AbstractAlien {
     public Card1230_065() {
-        super(Side.LIGHT, 3, 2, 1, 3, 4, Title.Aved_Luun, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_065(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, 2, 1, 3, 4, Title.Aved_Luun, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Shaman of her Jawa tribe. Mate of Kalit. Suspects betrayal from her mate's rival, Wittin.");
         setGameText("Deploys only on Tatooine. Adds one battle destiny with Kalit. Your Jawas and sandcrawlers are destiny +2. May [download] one Jawa Camp, Sergeant Doallyn, or Thedit.");
@@ -52,7 +57,7 @@ public class Card1230_065 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsBattleDestinyModifier(self, new PresentWithCondition(self, Filters.Kalit), 1));
+        modifiers.add(new AddsBattleDestinyModifier(self, new WithCondition(self, Filters.Kalit), 1));
         modifiers.add(new DestinyModifier(self, Filters.and(Filters.your(self), Filters.or(Filters.Jawa, Filters.sandcrawler)), 2));
         return modifiers;
     }

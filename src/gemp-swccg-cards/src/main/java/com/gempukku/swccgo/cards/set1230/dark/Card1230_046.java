@@ -22,7 +22,7 @@ import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -33,7 +33,12 @@ import java.util.List;
  */
 public class Card1230_046 extends AbstractUsedInterrupt {
     public Card1230_046() {
-        super(Side.DARK, 6, Title.Outflank, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_046(ExpansionSet expansionSet) {
+        super(Side.DARK, 6, Title.Outflank, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Commander Igar's defense of Endor called for the use of speeder bikes to harass any attacking Rebels.");
         setGameText("If opponent just initiated battle at a site where their total power is greater than yours, may use 1 Force (or cause opponent to use 1 Force) to relocate one of your characters or vehicles to that site from a related location.");
@@ -49,41 +54,46 @@ public class Card1230_046 extends AbstractUsedInterrupt {
             float theirPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, opponent, false, false);
             float yourPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleLocation, playerId, false, false);
             if (theirPower > yourPower) {
-                Filter relocatable = Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.vehicle), Filters.at(Filters.relatedLocationTo(self, Filters.sameCardId(battleLocation))));
+                Filter relocatable = Filters.and(Filters.your(self), Filters.or(Filters.character, Filters.vehicle), Filters.at(Filters.relatedLocationTo(self, Filters.sameCardId(battleLocation))),
+                        Filters.canBeRelocatedToLocation(Filters.sameCardId(battleLocation), true, 0));
                 if (GameConditions.canTarget(game, self, relocatable)
                         && (GameConditions.canUseForce(game, playerId, 1) || GameConditions.canUseForce(game, opponent, 1))) {
-                    final PhysicalCard site = battleLocation;
-                    final PlayInterruptAction action = new PlayInterruptAction(game, self);
-                    action.setText("Relocate character or vehicle to battle");
-                    action.appendTargeting(
-                            new TargetCardOnTableEffect(action, playerId, "Choose character or vehicle to relocate", relocatable) {
-                                @Override
-                                protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
-                                    action.addAnimationGroup(targetedCard);
-                                    if (GameConditions.canUseForce(game, playerId, 1)) {
-                                        action.appendCost(
-                                                new UseForceEffect(action, playerId, 1));
-                                    }
-                                    else {
-                                        action.appendCost(
-                                                new UseForceEffect(action, opponent, 1));
-                                    }
-                                    action.allowResponses("Relocate " + GameUtils.getCardLink(targetedCard) + " to the battle",
-                                            new RespondablePlayCardEffect(action) {
-                                                @Override
-                                                protected void performActionResults(Action targetingAction) {
-                                                    PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
-                                                    action.appendEffect(
-                                                            new RelocateBetweenLocationsEffect(action, finalTarget, site));
-                                                }
-                                            }
-                                    );
-                                }
-                            });
-                    return Collections.singletonList(action);
+                    List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
+                    for (String payingPlayer : new String[]{playerId, opponent}) {
+                        if (GameConditions.canUseForce(game, payingPlayer, 1)) {
+                            actions.add(getRelocateAction(game, self, relocatable, battleLocation, payingPlayer));
+                        }
+                    }
+                    return actions;
                 }
             }
         }
         return null;
+    }
+
+    private PlayInterruptAction getRelocateAction(final SwccgGame game, final PhysicalCard self, Filter relocatable, final PhysicalCard site, final String payingPlayer) {
+        final String playerId = self.getOwner();
+        final PlayInterruptAction action = new PlayInterruptAction(game, self);
+        action.setText(payingPlayer.equals(playerId) ? "Use 1 Force to relocate card to battle" : "Make opponent use 1 Force to relocate card to battle");
+        action.appendTargeting(
+                new TargetCardOnTableEffect(action, playerId, "Choose character or vehicle to relocate", relocatable) {
+                    @Override
+                    protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
+                        action.addAnimationGroup(targetedCard);
+                        action.appendCost(
+                                new UseForceEffect(action, payingPlayer, 1));
+                        action.allowResponses("Relocate " + GameUtils.getCardLink(targetedCard) + " to the battle",
+                                new RespondablePlayCardEffect(action) {
+                                    @Override
+                                    protected void performActionResults(Action targetingAction) {
+                                        PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
+                                        action.appendEffect(
+                                                new RelocateBetweenLocationsEffect(action, finalTarget, site));
+                                    }
+                                }
+                        );
+                    }
+                });
+        return action;
     }
 }

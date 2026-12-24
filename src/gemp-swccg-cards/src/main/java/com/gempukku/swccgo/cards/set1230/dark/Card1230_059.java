@@ -95,7 +95,7 @@ public class Card1230_059 extends AbstractCharacterWeapon {
                 final OptionalGameTextTriggerAction interruptAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 interruptAction.setText("Place Interrupt from Lost Pile out of play");
                 interruptAction.appendEffect(
-                        new PlaceCardOutOfPlayFromLostPileEffect(interruptAction, playerId, opponent, Filters.Interrupt, true));
+                        new PlaceCardOutOfPlayFromLostPileEffect(interruptAction, playerId, opponent, Filters.Interrupt, false));
                 actions.add(interruptAction);
             }
         }
