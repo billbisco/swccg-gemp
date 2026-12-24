@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.GoMissingEffect;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
@@ -86,7 +87,10 @@ public class Card_5_036_Tests {
         assertTrue(card.isCardType(CardType.INTERRUPT));
         assertEquals(CardSubtype.USED_OR_LOST, card.getCardSubtype());
         assertEquals(4, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.CLOUD_CITY));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.INTERRUPT);
+            add(Icon.CLOUD_CITY);
+        }});
     }
 
     @Test

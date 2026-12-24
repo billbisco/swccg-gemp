@@ -8,6 +8,7 @@ import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.Battle;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.*;
@@ -88,7 +89,10 @@ public class Card_4_014_Tests {
         assertEquals(Side.LIGHT, card.getSide());
         assertTrue(card.isCardType(CardType.DEVICE));
         assertEquals(5, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.DAGOBAH));
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DEVICE);
+            add(Icon.DAGOBAH);
+        }});
     }
 
 
