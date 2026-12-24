@@ -5098,6 +5098,22 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
+        return canInitiateBattleAtLocation(player, game, location, forFree, false, skipPhaseCheck, skipPresenceCheck, skipBattleOccurredCheck);
+    }
+
+    /**
+     * Determines if the specified player can initiate a battle at the location using a card that says to "initiate a
+     * battle for free" (so no other card needs to make battles there free).
+     * @param player the player
+     * @param game the game
+     * @param location the location
+     * @return true or false
+     */
+    public static boolean canInitiateBattleAtLocationForFreeByCard(String player, SwccgGame game, PhysicalCard location) {
+        return canInitiateBattleAtLocation(player, game, location, true, true, false, false, false);
+    }
+
+    private static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean madeFreeByCard, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -5120,7 +5136,7 @@ public class GameConditions {
         }
 
         // Check if player can initiate battle for free
-        if (forFree) {
+        if (forFree && !madeFreeByCard) {
             if (!modifiersQuerying.alwaysInitiateBattleForFreeAtLocation(gameState, location, player)
                     && !modifiersQuerying.mayInitiateBattleForFreeAtLocation(gameState, location, player))
                 return false;
