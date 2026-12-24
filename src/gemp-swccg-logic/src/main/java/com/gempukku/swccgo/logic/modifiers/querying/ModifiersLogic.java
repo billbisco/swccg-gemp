@@ -2939,7 +2939,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private boolean foundCumulativeConflict(GameState gameState, Collection<Modifier> modifierList, Modifier modifier) {
         if (modifier.getSameLineMark() != null) {
             for (Modifier liveModifier : modifierList) {
-                if (liveModifier.getSameLineMark() == modifier.getSameLineMark() && java.util.Objects.equals(liveModifier.getForPlayer(), modifier.getForPlayer()))
+                if (liveModifier.getSameLineMark() == modifier.getSameLineMark() && java.util.Objects.equals(liveModifier.getPlayersNamed(), modifier.getPlayersNamed()))
                     return true;
             }
         }

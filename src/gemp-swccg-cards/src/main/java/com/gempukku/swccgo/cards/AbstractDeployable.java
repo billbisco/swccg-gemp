@@ -2522,7 +2522,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
 
         // Check for 'react' actions
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId))
-                || TriggerConditions.battleInitiated(game, effectResult, game.getOpponent(playerId))) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
 
             if (self.getZone().isInPlay()) {
                 // Move as 'react'

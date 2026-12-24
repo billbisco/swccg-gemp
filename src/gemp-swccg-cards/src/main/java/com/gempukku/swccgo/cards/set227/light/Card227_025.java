@@ -56,7 +56,7 @@ public class Card227_025 extends AbstractNormalEffect {
 
         // While your Jedi Anakin is in battle alone.
         Condition jediAnakinInBattleAlone = new DuringBattleWithParticipantCondition(
-            Filters.and(Filters.your(self), Filters.Anakin, Filters.Jedi, Filters.alone));
+            Filters.and(Filters.Anakin, Filters.Jedi, Filters.alone));
 
         // Your total battle destiny is +1 for each of opponent's characters in the battle.
         modifiers.add(new TotalBattleDestinyModifier(self, jediAnakinInBattleAlone,
@@ -69,7 +69,7 @@ public class Card227_025 extends AbstractNormalEffect {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
 
-        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone))
+        if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Jedi, Filters.Anakin, Filters.participatingInBattle, Filters.alone))
             && GameConditions.canSpot(game, self, Filters.and(Filters.Anakin, Filters.armedWith(Filters.weapon)))
             && GameConditions.canBePlacedOutOfPlay(game, self)) {
 

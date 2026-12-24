@@ -79,7 +79,7 @@ public class Card8_056 extends AbstractLostInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Han))
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Han, Filters.defendingBattle))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, true)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);

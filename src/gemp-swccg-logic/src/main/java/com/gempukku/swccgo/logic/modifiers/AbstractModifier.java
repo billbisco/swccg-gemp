@@ -121,6 +121,11 @@ public abstract class AbstractModifier implements Modifier {
     }
 
     @Override
+    public Object getPlayersNamed() {
+        return getForPlayer();
+    }
+
+    @Override
     public void setFromPermanentPilot(boolean value) {
         _fromPermanentPilot = value;
     }

@@ -841,7 +841,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
         // Check for 'react' actions
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId))
-                || TriggerConditions.battleInitiated(game, effectResult, game.getOpponent(playerId))) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
 
             // Deploy other cards as 'react'
             List<TriggerAction> deployOtherCardsAsReactActions = getDeployOtherCardsAsReactAction(playerId, game, self);

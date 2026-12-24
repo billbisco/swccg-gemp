@@ -1315,7 +1315,7 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
 
         // Check for 'react' actions
         if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, game.getOpponent(playerId))
-                || TriggerConditions.battleInitiated(game, effectResult, game.getOpponent(playerId))) {
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId)) {
 
             if (self.getZone() == Zone.STACKED) {
                 if (!game.getModifiersQuerying().isGameTextCanceled(game.getGameState(), self)) {

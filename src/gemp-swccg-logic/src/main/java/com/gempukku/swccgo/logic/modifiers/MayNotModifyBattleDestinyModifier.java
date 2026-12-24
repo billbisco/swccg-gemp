@@ -7,6 +7,8 @@ import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 /**
  * A modifier that prevents battle destiny draws from being modified.
  */
@@ -105,5 +107,10 @@ public class MayNotModifyBattleDestinyModifier extends AbstractModifier {
     public boolean mayNotModifyBattleDestiny(String playerDrawing, String playerToModify) {
         return (_playerDrawing == null || _playerDrawing.equals(playerDrawing))
                 && (_playerToModify == null || _playerToModify.equals(playerToModify));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerDrawing, _playerToModify);
     }
 }

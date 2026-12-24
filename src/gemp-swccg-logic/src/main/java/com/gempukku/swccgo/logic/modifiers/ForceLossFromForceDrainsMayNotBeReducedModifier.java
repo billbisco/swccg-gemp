@@ -7,6 +7,8 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
+import java.util.Arrays;
+
 public class ForceLossFromForceDrainsMayNotBeReducedModifier extends AbstractModifier {
 
     private String _playerReducing;
@@ -41,5 +43,10 @@ public class ForceLossFromForceDrainsMayNotBeReducedModifier extends AbstractMod
     @Override
     public boolean cantModifyForceLossFromForceDrain(GameState gameState, ModifiersQuerying modifiersQuerying, String playerModifying, String playerDraining) {
         return (_playerReducing == null || playerModifying.equals(_playerReducing)) && (_playerDraining == null || playerDraining.equals(_playerDraining));
+    }
+
+    @Override
+    public Object getPlayersNamed() {
+        return Arrays.asList(getForPlayer(), _playerReducing, _playerDraining);
     }
 }

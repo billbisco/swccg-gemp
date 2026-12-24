@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -49,6 +50,7 @@ public class ExcludeBattleParticipantsRule implements Rule {
                         List<TriggerAction> actions = new ArrayList<TriggerAction>();
 
                         if (TriggerConditions.isTableChanged(game, effectResult)) {
+                            letPartnersIn(game, battleState);
 
                             // Find any cards that are participating in the battle that are not allowed to be participating in the battle.
                             Collection<PhysicalCard> ineligibleParticipants = Filters.filterActive(game, null,
@@ -96,5 +98,28 @@ public class ExcludeBattleParticipantsRule implements Rule {
                     }
                 }
         );
+    }
+
+    /**
+     * With more than two players: a partner of a defender who had nobody there is in the battle as soon as one of their
+     * cards 'reacts' to it.
+     */
+    private static void letPartnersIn(SwccgGame game, BattleState battleState) {
+        BattleSides sides = battleState.getSides();
+        if (sides == null || battleState.isReachedPowerSegment() || battleState.isLocalTrouble() || battleState.isBesieged())
+            return;
+        GameState gameState = game.getGameState();
+        for (String playerId : gameState.getOpponents(sides.getAttacker())) {
+            if (!TriggerConditions.isPartnerOfDefender(game, sides, playerId))
+                continue;
+            for (PhysicalCard card : Filters.filterActive(game, null, Filters.and(Filters.owner(playerId),
+                    Filters.or(Filters.character, Filters.starship, Filters.vehicle), Filters.at(battleState.getBattleLocation())))) {
+                if (!game.getModifiersQuerying().hasParticipatedInBattle(card)) {
+                    sides.join(playerId, false);
+                    gameState.sendMessage(playerId + " is in the battle now");
+                    break;
+                }
+            }
+        }
     }
 }
