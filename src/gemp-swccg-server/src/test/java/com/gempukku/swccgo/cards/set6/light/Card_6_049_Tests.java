@@ -112,7 +112,6 @@ public class Card_6_049_Tests {
         //test2: Han is no longer a captive
         var welder = scn.GetLSCard("welder");
         var han = scn.GetLSCard("han");
-        var vader = scn.GetDSCard("vader");
 
         scn.StartGame();
         VaderEscortsHan(scn, scn.GetDSStartingLocation());

@@ -20,7 +20,6 @@ public class Card_13_041_Tests {
                     put("luke", "1_19");
                     put("blaster", "1_152");
                     put("traffic", "1_66");
-                    put("colols", "13_11");
                 }},
                 new HashMap<>() {{
                     put("colo", "13_60");

@@ -18,7 +18,6 @@ public class Card_7_219_Tests {
                     put("obiwan", "1_21");
                     put("luke", "1_19");
                     put("lando", "5_5");
-                    put("homeone", "9_74");
                     put("falcon", "1_143");
                     put("alter", "1_71");
                     put("yavin", "1_135");
@@ -34,7 +33,6 @@ public class Card_7_219_Tests {
                     put("ignition", "2_130");
                     put("corridor", "1_286");
                     put("warroom", "1_287");
-                    put("core", "1_283");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -135,7 +133,6 @@ public class Card_7_219_Tests {
         var day = scn.GetDSCard("day");
         var hoth = scn.GetDSCard("hoth");
         var luke = scn.GetLSCard("luke");
-        var homeone = scn.GetLSCard("homeone");
         var xwing = scn.GetLSCard("xwing");
 
         scn.StartGame();
@@ -182,7 +179,6 @@ public class Card_7_219_Tests {
         var vader = scn.GetDSCard("vader");
         var luke = scn.GetLSCard("luke");
         var lando = scn.GetLSCard("lando");
-        var homeone = scn.GetLSCard("homeone");
         var falcon = scn.GetLSCard("falcon");
         var xwing = scn.GetLSCard("xwing");
 

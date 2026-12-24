@@ -26,15 +26,9 @@ public class Card_109_004_Tests {
                     put("car", "5_88");
                     put("z95", "109_5");
                     put("xwing", "1_146");
-                    put("falcon", "2_71");
-                    put("tech1", "5_2");
-                    put("tech2", "5_2");
                 }},
                 new HashMap<>() {{
-                    put("bsystem", "5_164");
-                    put("dcorridor", "5_171");
                     put("dining", "5_168");
-                    put("vader", "1_168");
                     put("trooper1", "1_194");
                     put("trooper2", "1_194");
                     put("trooper3", "1_194");
@@ -271,7 +265,6 @@ public class Card_109_004_Tests {
         var objective = scn.GetLSCard("objective");
         var chamber = scn.GetLSCard("chamber");
         var corridor = scn.GetLSCard("corridor");
-        var dcorridor = scn.GetDSCard("dcorridor");
         var dining = scn.GetDSCard("dining");
         var trooper1 = scn.GetDSCard("trooper1");
 
@@ -306,7 +299,6 @@ public class Card_109_004_Tests {
         var car = scn.GetLSCard("car");
         var z95 = scn.GetLSCard("z95");
         var xwing = scn.GetLSCard("xwing");
-        var trooper1 = scn.GetDSCard("trooper1");
 
         scn.StartGame();
         Flip(scn);
@@ -459,7 +451,6 @@ public class Card_109_004_Tests {
         var core = scn.GetDSCard("core");
         var military = scn.GetDSCard("military");
         var conference = scn.GetDSCard("conference");
-        var bespin = scn.GetLSCard("bespin");
         scn.MoveLocationToTable(deathstar);
         for (var site : new PhysicalCardImpl[]{warroom, core, military, conference}) {
             scn.MoveLocationToTable(site);

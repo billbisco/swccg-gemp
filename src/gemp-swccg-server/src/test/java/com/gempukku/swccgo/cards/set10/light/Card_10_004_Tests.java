@@ -17,7 +17,6 @@ public class Card_10_004_Tests {
                 new HashMap<>() {{
                     put("combo", "10_4");
                     put("combo2", "10_4");
-                    put("luke", "1_19");
                     put("traffic", "1_66");
                 }},
                 new HashMap<>() {{

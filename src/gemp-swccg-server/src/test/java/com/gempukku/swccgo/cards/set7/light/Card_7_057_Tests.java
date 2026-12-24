@@ -223,7 +223,6 @@ public class Card_7_057_Tests {
         var celebration = scn.GetLSCard("celebration");
         var traffic = scn.GetLSCard("traffic");
         var alter = scn.GetDSCard("alter");
-        var vader = scn.GetDSCard("vader");
 
         scn.StartGame();
         OccupyBothSitesWithCelebrationOnTable(scn);

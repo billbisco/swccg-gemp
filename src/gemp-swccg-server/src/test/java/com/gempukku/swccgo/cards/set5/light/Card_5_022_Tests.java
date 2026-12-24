@@ -17,7 +17,6 @@ public class Card_5_022_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("dismantle", "5_22");
-                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("p59", "12_114");
