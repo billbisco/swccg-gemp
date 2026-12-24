@@ -842,6 +842,15 @@ public class GameState implements Snapshotable<GameState> {
             if (card.isAffectingGame())
                 reapplyAffectingForCard(_game, card);
         }
+        // Undercover spies and unattended captives of others lie on a player's side of a location
+        for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
+            if (playerId.equals(card.getZoneOwner()) && !playerId.equals(card.getOwner())) {
+                List<String> opponents = getOpponents(card.getOwner());
+                card.setZoneOwner(opponents.isEmpty() ? card.getOwner() : opponents.get(0));
+                for (GameStateListener listener : getAllGameStateListeners())
+                    listener.cardMoved(card, this);
+            }
+        }
         sendMessage(playerId + " leaves the table");
     }
 
@@ -929,6 +938,12 @@ public class GameState implements Snapshotable<GameState> {
     /** Whether the two players are opponents, whoever they are facing now. */
     public boolean areOpponents(String playerId, String otherPlayerId) {
         return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
+    }
+
+    /** With more than two players: whether there is a battle and this player is not in it. */
+    public boolean isBystanderOfBattle(String playerId) {
+        return _seatsInPlay != null && _battleState != null
+                && !playerId.equals(_battleState.getDarkPlayer()) && !playerId.equals(_battleState.getLightPlayer());
     }
 
     /** Whether these are two players of one team. */
