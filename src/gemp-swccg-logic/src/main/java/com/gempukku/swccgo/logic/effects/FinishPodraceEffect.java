@@ -6,7 +6,9 @@ import java.util.Set;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
@@ -64,13 +66,24 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
                         // Set winner/loser
                         String leader = modifiersQuerying.getPlayerLeadingPodrace(gameState);
                         String winner = leader != null ? leader : game.getLightPlayer();
-                        String loser = modifiersQuerying.getPlayerLastInPodrace(gameState, winner);
                         gameState.setPodraceWinner(winner);
-                        gameState.setPodraceLoser(loser);
                         gameState.setPodraceWinnerRaceTotal(modifiersQuerying.getHighestRaceTotal(gameState, winner));
-                        gameState.setPodraceLoserRaceTotal(modifiersQuerying.getHighestRaceTotal(gameState, loser));
+                        chooseLoser(game, subAction, winner);
+                    }
+                }
+        );
 
-                        // Force retrieval/loss for winner/loser
+        // Force retrieval/loss for winner/loser
+        subAction.appendEffect(
+                new PassthruEffect(subAction) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        SeatsInPlay seats = gameState.getSeatsInPlay();
+                        if (seats != null && seats.isEverybodyElseLosesPodrace()) {
+                            subAction.stackSubAction(getEverybodyElseLosesAction(game, subAction));
+                            return;
+                        }
+
                         SubAction retrieveOrLoseForceAction = new SubAction(subAction);
                         List<StandardEffect> effectsToOrder = new ArrayList<>();
                         float winnersForceRetrieval = modifiersQuerying.getPodraceForceRetrieval(gameState, _forceRetrievedByWinner);
@@ -84,7 +97,7 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
 
                         }
                         float losersForceLoss = modifiersQuerying.getPodraceForceLoss(gameState, _forceLostByLoser);
-                        if (losersForceLoss > 0) {
+                        if (losersForceLoss > 0 && gameState.getPodraceLoser() != null) {
                             effectsToOrder.add(new LoseForceEffect(retrieveOrLoseForceAction, gameState.getPodraceLoser(), losersForceLoss));
                         }
                         if (!effectsToOrder.isEmpty()) {
@@ -105,6 +118,7 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
                     protected void doPlayEffect(SwccgGame game) {
                         Set<String> racers = new LinkedHashSet<>(Arrays.asList(gameState.getPodraceWinner(), gameState.getPodraceLoser()));
                         racers.addAll(gameState.getSeatedPlayers());
+                        racers.remove(null);
 
                         SubAction raceDestinyAndPodraceAction = new SubAction(subAction);
 
@@ -140,6 +154,78 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
         );
 
         return subAction;
+    }
+
+    private static void setLoser(SwccgGame game, String loser) {
+        game.getGameState().setPodraceLoser(loser);
+        game.getGameState().setPodraceLoserRaceTotal(game.getModifiersQuerying().getHighestRaceTotal(game.getGameState(), loser));
+    }
+
+    /** The last of the winner's opponents. If several are last, the winner chooses among them. */
+    private static void chooseLoser(final SwccgGame game, SubAction subAction, final String winner) {
+        final List<String> last = game.getModifiersQuerying().getPlayersLastInPodrace(game.getGameState(), winner);
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        // Every opponent just went out
+        if (last.isEmpty())
+            return;
+        if (last.size() == 1 || seats == null || seats.isEverybodyElseLosesPodrace()) {
+            setLoser(game, last.get(0));
+            return;
+        }
+        subAction.insertEffect(
+                new PassthruEffect(subAction) {
+                    @Override
+                    protected void doPlayEffect(final SwccgGame game) {
+                        game.getUserFeedback().sendAwaitingDecision(winner,
+                                new MultipleChoiceAwaitingDecision("You won the Podrace. Choose which player loses it", last.toArray(new String[0])) {
+                                    @Override
+                                    protected void validDecisionMade(int index, String result) {
+                                        game.getGameState().sendMessage(winner + " chooses " + result + " to lose the Podrace");
+                                        setLoser(game, result);
+                                    }
+                                });
+                    }
+                });
+    }
+
+    /** Table option: the winner retrieves Force, then every opponent loses Force in turn order, each by their own race total. */
+    private SubAction getEverybodyElseLosesAction(SwccgGame game, SubAction subAction) {
+        final SubAction action = new SubAction(subAction);
+        GameState gameState = game.getGameState();
+        final String lastOfAll = gameState.getPodraceLoser();
+        float retrieved = game.getModifiersQuerying().getPodraceForceRetrieval(gameState, _forceRetrievedByWinner);
+        if (retrieved > 0) {
+            action.appendEffect(
+                    new RetrieveForceEffect(action, gameState.getPodraceWinner(), retrieved) {
+                        @Override
+                        public boolean mayBeTakenIntoHand() {
+                            return _takeRetrievedForceIntoHand;
+                        }
+                    });
+        }
+        List<String> losers = new ArrayList<>(gameState.getOpponents(gameState.getPodraceWinner()));
+        for (final String loser : losers) {
+            action.appendEffect(
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            if (game.getGameState().isOut(loser))
+                                return;
+                            setLoser(game, loser);
+                            float lost = game.getModifiersQuerying().getPodraceForceLoss(game.getGameState(), _forceLostByLoser);
+                            if (lost > 0)
+                                action.insertEffect(new LoseForceEffect(action, loser, lost));
+                        }
+                    });
+        }
+        action.appendEffect(
+                new PassthruEffect(action) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        setLoser(game, lastOfAll);
+                    }
+                });
+        return action;
     }
 
     @Override

@@ -56,7 +56,7 @@ final class TableChecks {
     /** After a pass in the damage segment: one of them is asked next. */
     private List<String> _passedTo;
     private float _dueAtPass;
-    private int _payments, _passes;
+    private int _payments, _passes, _podraces, _podracesWithoutWinner;
     private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
 
@@ -66,7 +66,8 @@ final class TableChecks {
 
     /** Kind and card, with where it was first seen. */
     String getCounts() {
-        return _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+        return (_podraces == 0 ? "" : "a Podrace (" + (_game.getGameState().getPodraceWinner() != null ? "won by " + _game.getGameState().getPodraceWinner() + ", lost by " + _game.getGameState().getPodraceLoser()
+                : _podracesWithoutWinner > 0 ? "ended without a winner" : "never finished") + "), ") + _turns + " turns, " + _battles + " battles" + " (" + _bigBattles + " with 3 or more players, " + _joined + " joined, " + _stayedOut + " stayed out), " + _payments + " payments, " + _passes + " passed on, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -130,6 +131,9 @@ final class TableChecks {
                 break;
             }
         }
+        String winner = state.getPodraceWinner(), last = state.getPodraceLoser();
+        if (winner != null && last != null && isPartner(seats, winner, last))
+            breach("a partner of the winner loses the Podrace", null, last + " to " + winner);
         if (newTurn)
             _turns++;
         if (newTurn)
@@ -337,6 +341,10 @@ final class TableChecks {
     /** What the page is told: a card affecting others. */
     void onEvent(GameEvent event) {
         if (event.getType() == GameEvent.Type.M && event.getMessage() != null) {
+            if (event.getMessage().endsWith(" initiates a Podrace") && ++_podraces > 1)
+                breach("a second Podrace in the game", null, "");
+            if (event.getMessage().equals("The Podrace ends without a winner"))
+                _podracesWithoutWinner++;
             _messages.add(event.getMessage().replaceAll("<[^>]*>", ""));
             if (event.getMessage().contains(System.getProperty("hunt.print", "\n")))
                 System.out.println("[at] " + _turn + ": " + _messages);
