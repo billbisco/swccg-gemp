@@ -43,10 +43,14 @@ var GameAnimations = Class.extend({
             var cellWidth = Math.max(16, Math.round((forceGroup.x + forceGroup.width / 2) - (faLeft + faWidth / 2)));
             $forceCount.text("");
             $faCount.html(
-                "<div class='faPileCounts'><span>" + c.frozen + "</span><span>" + c.force + "</span></div>" +
-                "<div class='faPileTotal'>(" + (c.force + c.frozen) + ")</div>");
+                "<div class='faPileCounts'><span>" + c.frozen + "</span><span>" + c.force + "</span>" +
+                "<span class='faPileTotal'>(" + (c.force + c.frozen) + ")</span></div>");
             $faCount.css({width: 2 * cellWidth, marginLeft: Math.round(faWidth / 2 - cellWidth / 2)});
-            $faCount.find(".faPileCounts > span").css({width: cellWidth});
+            $faCount.find(".faPileCounts > span").not(".faPileTotal").css({width: cellWidth});
+            // The total stands right after the Force count: a second line would run into the question box below
+            $faCount.find(".faPileCounts").css({position: "relative"});
+            $faCount.find(".faPileTotal").css({position: "absolute", top: 0, whiteSpace: "nowrap",
+                left: Math.round(1.5 * cellWidth) + 3 + 3 * String(c.force).length});
         }
     },
     game:null,

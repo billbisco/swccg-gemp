@@ -197,6 +197,12 @@ public final class LookTable {
             put(card(name), Zone.SIDE_OF_TABLE);
     }
 
+    /** Puts an Objective on table as if its own deployment had been done. */
+    public void objective(String name) {
+        card(name).setObjectiveDeploymentComplete(true);
+        sideOfTable(name);
+    }
+
     public void hand(String... names) {
         for (String name : names)
             put(card(name), Zone.HAND);

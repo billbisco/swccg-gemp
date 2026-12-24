@@ -174,11 +174,12 @@ public final class LookGames {
 
     /**
      * What to answer to this person's pending decision to carry on with the written steps, or null.
-     * @param finishing true to play no new move, only finish what the last one began
+     * @param step the step being played; when this person is past it, no new move is played, only what the last one
+     *             began is finished
      */
-    public LookTable.Reply next(String gameId, String owner, boolean finishing) {
+    public LookTable.Reply next(String gameId, String owner, int step) {
         return withSeat(gameId, owner, seat -> {
-            if (finishing && seat.table().isSettled(seat.human()))
+            if (seat.table().currentStep(seat.side()) > step && seat.table().isSettled(seat.human()))
                 return null;
             LookTable.Reply reply = seat.table().nextReply(seat.human());
             if (reply != null)

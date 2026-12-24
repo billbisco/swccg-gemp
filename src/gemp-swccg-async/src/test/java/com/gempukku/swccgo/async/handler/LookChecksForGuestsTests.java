@@ -139,7 +139,7 @@ public class LookChecksForGuestsTests {
         assertEquals("frozen-assets", panel.getString("id"));
         assertEquals(0, panel.getIntValue("step"));
 
-        JSONObject next = JSON.parseObject(post("/next", "gameId=" + gameId + "&finishing=false", cookie).body);
+        JSONObject next = JSON.parseObject(post("/next", "gameId=" + gameId + "&step=0", cookie).body);
         assertNotNull(next.get("answer"));
         assertEquals(1, next.getIntValue("step"));
 
@@ -160,7 +160,7 @@ public class LookChecksForGuestsTests {
                     Requests.post("/x", "participantId=Light%20Side", cookie), TEST, IP));
             assertStatus(401, () -> send(chat, "/Game" + gameId, Requests.get("/x", cookie), TEST, IP));
             assertStatus(404, () -> get("/game?gameId=" + gameId, cookie));
-            assertStatus(404, () -> post("/next", "gameId=" + gameId, cookie));
+            assertStatus(404, () -> post("/next", "gameId=" + gameId + "&step=0", cookie));
             assertStatus(404, () -> post("/result", "gameId=" + gameId + "&looksRight=true", cookie));
         }
         assertTrue(results.all().isEmpty());

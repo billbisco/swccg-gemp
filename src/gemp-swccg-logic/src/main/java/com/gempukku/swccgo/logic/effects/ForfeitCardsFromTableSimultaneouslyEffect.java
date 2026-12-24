@@ -147,7 +147,7 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                                 _forfeitedFromPlay.add(cardToForfeit);
                         }
 
-                        gameState.sendMessage(_action.getPerformingPlayer() + " choose to forfeit " + GameUtils.getAppendedNames(_forfeitedCards));
+                        gameState.sendMessage(forfeitingPlayer(_forfeitedCards) + " chooses to forfeit " + GameUtils.getAppendedNames(_forfeitedCards));
 
                         // Outside of a battle (e.g. at the end of an Attack Run) there is no battle damage or attrition to satisfy
                         float battleDamageRemaining = battleState == null ? 0 : battleState.getBattleDamageRemaining(game, _action.getPerformingPlayer());
@@ -372,11 +372,11 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                             }
 
                             if (!_forfeitedFromPlay.isEmpty()) {
-                                game.getGameState().sendMessage(_action.getPerformingPlayer() + " forfeits " + GameUtils.getAppendedNames(_forfeitedFromPlay) + " from table");
+                                game.getGameState().sendMessage(forfeitingPlayer(_forfeitedFromPlay) + " forfeits " + GameUtils.getAppendedNames(_forfeitedFromPlay) + " from table");
                             }
 
                             if (!_forfeitedAndRemainsInPlay.keySet().isEmpty()) {
-                                game.getGameState().sendMessage(_action.getPerformingPlayer() + " 'forfeits' " + GameUtils.getAppendedNames(_forfeitedAndRemainsInPlay.keySet()));
+                                game.getGameState().sendMessage(forfeitingPlayer(_forfeitedAndRemainsInPlay.keySet()) + " 'forfeits' " + GameUtils.getAppendedNames(_forfeitedAndRemainsInPlay.keySet()));
                             }
 
                             if (!_lostFromPlay.isEmpty()) {
@@ -485,5 +485,12 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
     @Override
     public boolean isEffectOnCardPrevented(PhysicalCard card) {
         return _preventedCards.contains(card);
+    }
+
+    /** Who forfeits, for the messages. A required response (Tight Squeeze) has no performing player: then it is the cards' owner. */
+    private String forfeitingPlayer(Collection<PhysicalCard> cards) {
+        if (_action.getPerformingPlayer() != null || cards.isEmpty())
+            return _action.getPerformingPlayer();
+        return cards.iterator().next().getOwner();
     }
 }

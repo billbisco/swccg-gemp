@@ -448,15 +448,16 @@ public final class LookChecks {
                     table.force(DARK, 5);
                     table.skipTo(LIGHT, Phase.DEPLOY);
                 })
-                .step("Pass until you have lost the battle (your opponent plays Frozen Assets on your Force Pile and starts a battle by themselves).",
+                .step("Pass until your opponent has started a battle (they play Frozen Assets on your Force Pile first, all by themselves).",
                         use(LIGHT, "frozenAssets", "on top of opponent's Force Pile"),
-                        passUntil(LIGHT, LIGHT, Phase.BATTLE),
+                        passUntil(DARK, LIGHT, Phase.BATTLE),
                         use(LIGHT, "light-start", "Initiate battle"))
-                .step("Click Frozen Assets, on your Force Pile, to pay 1 battle damage. Click it once more.",
+                .step("Pass until you are asked to pay battle damage. Click Frozen Assets, on your Force Pile, to pay 1. Click it once more.",
                         pick(DARK, "", "frozenAssets"),
                         pick(DARK, "", "frozenAssets"))
-                .shouldSee("After step 1: Frozen Assets lies face up on your Force Pile with 5 under it, and it lights up with the other cards you may lose.",
-                        "After step 2: each click took 1 card from under Frozen Assets. 3 are left under it, and 2 more cards are in your Lost Pile.",
+                .shouldSee("After step 1: Frozen Assets lies face up on your Force Pile with 5 under it.",
+                        "When you have to pay battle damage, Frozen Assets lights up with the other cards you may lose.",
+                        "After step 2: each click took 1 card from under Frozen Assets, so 3 are left under it. The rest of the damage is paid from your Reserve Deck.",
                         "Frozen Assets itself is still on the pile.");
     }
 
@@ -478,7 +479,7 @@ public final class LookChecks {
                         use(DARK, "restrictedAccess", "between"),
                         pick(DARK, "Choose", "corridor"),
                         pick(DARK, "Choose", "warRoom"))
-                .step("Deploy the Conference Room to the left of the War Room.",
+                .step("Deploy the Conference Room to the right of the War Room.",
                         use(DARK, "conference", "Deploy"),
                         pick(DARK, "", "warRoom"),
                         choose(DARK, "", "Right"))
@@ -488,7 +489,7 @@ public final class LookChecks {
                         pick(LIGHT, "Choose", "conference"),
                         passUntil(DARK, LIGHT, Phase.DRAW))
                 .shouldSee("After step 1: Restricted Access stands alone between the two sites, with nobody on it, and you can read it.",
-                        "After step 2: from left to right: Detention Block Corridor, Restricted Access, Conference Room, War Room.",
+                        "After step 2: from left to right: War Room, Conference Room, Restricted Access, Detention Block Corridor.",
                         "After step 3: Luke is at the Conference Room and your opponent used 2 Force. The Rebel trooper is still at the Detention Block Corridor.");
     }
 
@@ -540,7 +541,7 @@ public final class LookChecks {
                         use(LIGHT, "construct", "'Store' a card from hand"))
                 .shouldSee("Three cards lie face down with Cyborg Construct on Lobot.",
                         "Pointing at one of them, or right-click and \"Examine\", shows you its picture and its card information.",
-                        "On the other side of the table (\"Sit on the other side\") you see three card backs, and right-click shows nothing about them.");
+                        "On the other side of the table (\"Sit on the other side\") you see three card backs, and right-click shows a card back too.");
     }
 
     private static LookCheck tightSqueeze() {
@@ -601,9 +602,10 @@ public final class LookChecks {
                         pick(LIGHT, "Choose", "warRoom"))
                 .step("Go to your move phase, click Attack Run and choose \"Attempt to 'blow away' Death Star\". Pass until it is over.",
                         passUntil(LIGHT, LIGHT, Phase.MOVE),
-                        use(LIGHT, "attackRun", "Attempt to 'blow away'"))
+                        use(LIGHT, "attackRun", "Attempt to 'blow away'"),
+                        passUntil(LIGHT, LIGHT, Phase.MOVE))
                 .shouldSee("Before: the Death Star system, its Trench and two more Death Star sites stand on the table, with Tarkin at the War Room.",
-                        "After step 2: the Death Star system shows that it is blown away.",
+                        "After step 2: the Death Star system lies face down, because it is blown away.",
                         "Its sites, Tarkin and Access Denied are gone, no gap is left in the row, and the other locations have not changed.");
     }
 
@@ -616,7 +618,7 @@ public final class LookChecks {
                 .dark("corridor", "1_284").dark("bay", "1_285").dark("objective", "111_6").dark("draw", "5_128")
                 .arrange(table -> {
                     table.locations("deathStar", "alderaan", "corridor", "bay");
-                    table.sideOfTable("objective");
+                    table.objective("objective");
                     table.attach("deathStar", "laser");
                     table.orbit("deathStar", "Alderaan");
                     table.hand("ignition");
@@ -627,7 +629,7 @@ public final class LookChecks {
                 .step("Click Commence Primary Ignition in your hand.",
                         use(DARK, "ignition", ""))
                 .shouldSee("Before: the Death Star orbits Alderaan, with the Superlaser on it, and Set Your Course For Alderaan is on your side of the table.",
-                        "After: Alderaan shows that it is blown away.",
+                        "After: Alderaan lies face down in its place, because it is blown away.",
                         "The Objective has turned over: it now shows The Ultimate Power In The Universe.",
                         "The Death Star, its Superlaser and its sites are still there.");
     }
@@ -765,8 +767,7 @@ public final class LookChecks {
                 })
                 .step("Deploy your Tatooine: Cantina from your hand.",
                         use(LIGHT, "cantina", "Deploy"))
-                .shouldSee("Before: your opponent's Cantina is upside down for you, as every location of your opponent is.",
-                        "After: your Cantina is in the same place, the right way up for you, and only one Cantina can be seen.",
+                .shouldSee("After: your Cantina, with its own picture, is in the place of your opponent's, and only one Cantina can be seen.",
                         "Luke, Darth Vader and the stormtrooper are still there, each on his own side.");
     }
 
@@ -813,7 +814,7 @@ public final class LookChecks {
                 .step("Pass until your move phase. Click TK-422 and choose \"'Break cover'\".",
                         passUntil(LIGHT, LIGHT, Phase.MOVE),
                         use(LIGHT, "spy", "reak cover"))
-                .shouldSee("After step 1: TK-422 stands with Darth Vader and the stormtrooper on your opponent's side, and you can tell that he is undercover.",
+                .shouldSee("After step 1: TK-422 stands with Darth Vader and the stormtrooper on your opponent's side, the only Light Side card there.",
                         "The power numbers do not count him.",
                         "After step 2: he stands beside Leia on your side and his power counts for you.");
     }

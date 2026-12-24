@@ -147,7 +147,7 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
                         throw new HttpProcessingException(404);
                     Map<String, Object> answer = new LinkedHashMap<>();
                     LookTable.Reply reply = _games.next(gameId, owner,
-                            Boolean.parseBoolean(getFormParameterSafely(form, "finishing")));
+                            step(getFormParameterSafely(form, "step")));
                     if (reply != null) {
                         answer.put("decisionId", reply.decisionId());
                         answer.put("answer", reply.answer());
@@ -201,6 +201,14 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
         shown.remove("user");
         shown.remove("game");
         return shown;
+    }
+
+    private static int step(String value) throws HttpProcessingException {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            throw new HttpProcessingException(400);
+        }
     }
 
     private static Map<String, Object> describe(LookCheck check) {
