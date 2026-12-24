@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.cards.set211.light;
 
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.LocationPlacementDirection;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.game.layout.LocationPlacement;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -23,11 +25,13 @@ public class Card_211_059_Tests {
                     put("kanan", "203_6"); // Kanan Jarrus (Padawan)
                     put("kananJedi", "217_38"); // Kanan Jarrus, Jedi Knight
                     put("luke", "1_19");
+                    put("platform", "5_83"); // Cloud City: Platform 327 (Docking Bay)
                     put("backdoor", "8_69"); // Endor: Back Door
                     put("dense", "8_72"); // Endor: Dense Forest
                     put("trail", "8_75"); // Endor: Hidden Forest Trail
                 }},
                 new HashMap<>() {{
+                    put("east", "5_169"); // Cloud City: East Platform (Docking Bay)
                     put("maul", "11_54"); // Darth Maul
                     put("vader", "1_168");
                     put("vaderSaber", "108_6"); // Darth Vader With Lightsaber
@@ -171,6 +175,26 @@ public class Card_211_059_Tests {
         StepTo(scn, VirtualTableScenario.LS, Phase.MOVE);
         assertFalse(scn.LSMoveAvailable(scn.GetLSCard("ahsoka"))); //test2
         assertTrue(scn.LSMoveAvailable(scn.GetLSCard("kanan")));
+    }
+
+    @Test
+    public void AhsokaTanoMovesUsingLandspeedOnlyBetweenDockingBays() {
+        //no choice of docking bay transit
+        var scn = GetScenario();
+        scn.StartGame();
+        var platform = scn.GetLSCard("platform");
+        var east = scn.GetDSCard("east");
+        scn.MoveLocationToTable(platform);
+        scn.MoveLocationToTable(east, new LocationPlacement(Title.Bespin, null, null, platform, LocationPlacementDirection.RIGHT_OF));
+        assertTrue(scn.IsAdjacentTo(platform, east));
+        scn.MoveCardsToLocation(platform, scn.GetLSCard("ahsoka"));
+        scn.MoveCardsToLocation(east, scn.GetDSCard("maul"));
+        StepTo(scn, VirtualTableScenario.LS, Phase.DEPLOY);
+        scn.LSUseCardAction(scn.GetLSCard("ahsoka"), "Move");
+        scn.LSChooseCard(east);
+        scn.PassAllResponses();
+        assertAtLocation(east, scn.GetLSCard("ahsoka"));
+        assertTrue(scn.game().getModifiersQuerying().hasPerformedRegularMoveThisTurn(scn.GetLSCard("ahsoka")));
     }
 
     @Test
