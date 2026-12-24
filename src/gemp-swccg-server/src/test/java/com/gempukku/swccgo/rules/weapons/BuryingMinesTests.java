@@ -18,7 +18,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Appendix C Mining Droid Rules - Burying Mines (issue #231).
+ * Appendix C Mining Droid Rules - Burying Mines (issue
  * Reuses under-site face-down stacking (same model as Tatooine: Bluffs).
  */
 public class BuryingMinesTests {
@@ -56,7 +56,6 @@ public class BuryingMinesTests {
         );
     }
 
-
     private String decisionText(VirtualTableScenario scn) {
         try {
             var d = scn.GetCurrentDecision();
@@ -71,18 +70,6 @@ public class BuryingMinesTests {
         scn.RemoveCardZone(card);
         scn.gameState().stackCard(card, site, true, false, false);
         card.setBuriedMine(true);
-    }
-
-    private void buryFromHand(VirtualTableScenario scn, PhysicalCardImpl site, PhysicalCardImpl card) {
-        scn.MoveCardsToDSHand(card);
-        assertTrue(scn.DSCardActionAvailable(site, "Bury card under site"));
-        scn.DSUseCardAction(site, "Bury card under site");
-        if (scn.DSHasCardChoiceAvailable(card)) {
-            scn.DSChooseCard(card);
-        }
-        assertTrue(card.isBuriedMine());
-        assertEquals(Zone.STACKED_FACE_DOWN, card.getZone());
-        assertEquals(site, card.getStackedOn());
     }
 
     @Test
@@ -158,10 +145,9 @@ public class BuryingMinesTests {
         scn.PassAllResponses();
 
         // Mining droid present on owner's turn offers defuse first; decline to reach own-trip discard path
-        if (scn.DSDecisionAvailable("Defuse buried mines")) {
-            scn.DSChoose("Do not defuse");
-            scn.PassAllResponses();
-        }
+        assertTrue(scn.DSDecisionAvailable("Defuse buried mines"));
+        scn.DSChoose("Do not defuse");
+        scn.PassAllResponses();
 
         // Own trip: no destiny draw / character-loss choice - Timer simply discarded (lost pile)
         assertFalse(scn.DSDecisionAvailable("COST_TO_DRAW_DESTINY_CARD"));
@@ -204,21 +190,15 @@ public class BuryingMinesTests {
         }
         scn.PassAllResponses();
 
-        if (scn.LSDecisionAvailable("Choose cards to be lost")) {
-            assertEquals(2, scn.LSGetChoiceMax());
-            assertEquals(2, scn.LSGetChoiceMin());
-            assertTrue(scn.LSHasCardChoicesAvailable(trooper, trooper2, trooper3));
-            scn.LSChooseCards(trooper2, trooper3);
-            scn.PassAllResponses();
-            if (scn.LSDecisionAvailable("Choose card to be lost")) {
-                scn.LSChooseCard(trooper3);
-                scn.PassAllResponses();
-            }
-            if (scn.LSDecisionAvailable("Choose card to be lost")) {
-                scn.LSChooseCard(trooper2);
-                scn.PassAllResponses();
-            }
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose cards to be lost"));
+        assertEquals(2, scn.LSGetChoiceMax());
+        assertEquals(2, scn.LSGetChoiceMin());
+        assertTrue(scn.LSHasCardChoicesAvailable(trooper, trooper2, trooper3));
+        scn.LSChooseCards(trooper2, trooper3);
+        scn.PassAllResponses();
+        assertTrue(scn.LSDecisionAvailable("Choose card to be lost"));
+        scn.LSChooseCard(trooper3);
+        scn.PassAllResponses();
 
         assertTrue(timer.getZone() == Zone.LOST_PILE || timer.getZone() == Zone.TOP_OF_LOST_PILE);
         assertTrue(scn.GetLSLostPileCount() >= 2);
@@ -320,13 +300,6 @@ public class BuryingMinesTests {
         scn.PassAllResponses();
 
         // Dud + non-mine automated resolve as lost; Infantry uses weapon destiny against tripper
-        if (scn.DSDecisionAvailable("COST_TO_DRAW_DESTINY_CARD") || scn.LSDecisionAvailable("COST_TO_DRAW_DESTINY_CARD")) {
-            if (scn.gameState().isDuringWeaponFiring()) {
-                scn.PassDestinyDrawResponses();
-            } else {
-                scn.PassDestinyDrawResponses();
-            }
-        }
         scn.PassAllResponses();
         scn.PassCardLeavingTable();
         scn.PassAllResponses();
@@ -367,11 +340,10 @@ public class BuryingMinesTests {
         scn.PassAllResponses();
 
         // Second mine still buried - offered again
-        if (scn.DSDecisionAvailable("Defuse buried mines")) {
-            scn.DSChoose("Defuse Infantry Mine");
-            scn.PassForceUseResponses();
-            scn.PassAllResponses();
-        }
+        assertTrue(scn.DSDecisionAvailable("Defuse buried mines"));
+        scn.DSChoose("Defuse Infantry Mine");
+        scn.PassForceUseResponses();
+        scn.PassAllResponses();
 
         assertEquals(forceBefore - 2, scn.GetDSForcePileCount());
         assertTrue(mine.getZone() == Zone.LOST_PILE || mine.getZone() == Zone.TOP_OF_LOST_PILE);
@@ -403,10 +375,9 @@ public class BuryingMinesTests {
         scn.PassCardAndForceUseResponses();
         scn.PassAllResponses();
 
-        if (scn.LSDecisionAvailable("Defuse buried mines")) {
-            scn.LSChoose("Do not defuse");
-            scn.PassAllResponses();
-        }
+        assertTrue(scn.LSDecisionAvailable("Defuse buried mines"));
+        scn.LSChoose("Do not defuse");
+        scn.PassAllResponses();
 
         assertFalse(scn.gameState().isDuringWeaponFiring());
         assertFalse(orbital.isBuriedMine());
