@@ -89,6 +89,10 @@ public class TripBuriedMinesEffect extends AbstractSubActionEffect {
         if (stillBuried.isEmpty()) {
             return;
         }
+        if (game.getModifiersQuerying().getForceAvailableToUse(game.getGameState(), mineOwner) < 1) {
+            explodeOrLoseAll(game, subAction, stillBuried);
+            return;
+        }
         List<String> options = new ArrayList<String>();
         options.add("Do not defuse");
         for (PhysicalCard card : stillBuried) {
