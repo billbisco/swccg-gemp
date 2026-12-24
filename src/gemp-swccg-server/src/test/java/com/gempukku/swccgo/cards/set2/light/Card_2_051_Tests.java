@@ -26,7 +26,7 @@ public class Card_2_051_Tests {
                     put("trooper3", "1_194");
                     put("trooper4", "1_194");
                     put("trooper5", "1_194");
-                    put("speeder", "1_310");
+                    put("atst", "8_171");
                     put("nysad", "6_117");
                     put("vader", "1_168");
                     put("chamber", "6_162");
@@ -71,15 +71,15 @@ public class Card_2_051_Tests {
         var trooper3 = scn.GetDSCard("trooper3");
         var trooper4 = scn.GetDSCard("trooper4");
         var trooper5 = scn.GetDSCard("trooper5");
-        var speeder = scn.GetDSCard("speeder");
+        var atst = scn.GetDSCard("atst");
         var troopers = new PhysicalCardImpl[] { trooper1, trooper2, trooper3, trooper4 };
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), luke, trooper5);
-        scn.MoveCardsToDSHand(trooper1, trooper2, trooper3, trooper4, speeder);
+        scn.MoveCardsToDSHand(trooper1, trooper2, trooper3, trooper4, atst);
         scn.MoveCardsToLSHand(feeling);
         scn.DSActivateForceCheat(12);
         scn.SkipToPhase(Phase.DEPLOY);
-        scn.DSDeployCard(speeder);
+        scn.DSDeployCard(atst);
         scn.DSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         scn.LSPass();
@@ -99,16 +99,85 @@ public class Card_2_051_Tests {
         return Filters.canParticipateInBattleAt(scn.GetDSStartingLocation(), scn.DS).accepts(scn.game(), card);
     }
 
+    private void InitiateBattleAtChamber(VirtualTableScenario scn) {
+        var feeling = scn.GetLSCard("feeling");
+        var luke = scn.GetLSCard("luke");
+        var nysad = scn.GetDSCard("nysad");
+        var vader = scn.GetDSCard("vader");
+        var chamber = scn.GetDSCard("chamber");
+        scn.StartGame();
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, luke, vader);
+        scn.MoveCardsToDSHand(nysad);
+        scn.MoveCardsToLSHand(feeling);
+        scn.DSActivateForceCheat(4);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(chamber);
+    }
+
     @Test
     public void IHaveAVeryBadFeelingAboutThisPreventsFourCharactersDeployedToSameLocationFromBattlingThisTurn() {
         var scn = GetScenario();
         //test1: the four characters
         //test2: not a vehicle deployed there this turn, nor a character that was there before
         var feeling = scn.GetLSCard("feeling");
+        var trooper1 = scn.GetDSCard("trooper1");
+        var trooper2 = scn.GetDSCard("trooper2");
+        var trooper3 = scn.GetDSCard("trooper3");
+        var trooper4 = scn.GetDSCard("trooper4");
+        var trooper5 = scn.GetDSCard("trooper5");
+        var atst = scn.GetDSCard("atst");
 
         DeployTroopers(scn, 4);
         scn.LSPlayCard(feeling, "Prevent characters from battling");
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_USED_PILE, feeling);
+        assertFalse(MayBattle(scn, trooper1)); //test1
+        assertFalse(MayBattle(scn, trooper2));
+        assertFalse(MayBattle(scn, trooper3));
+        assertFalse(MayBattle(scn, trooper4));
+        assertTrue(MayBattle(scn, atst)); //test2
+        assertTrue(MayBattle(scn, trooper5));
+    }
+
+    @Test
+    public void IHaveAVeryBadFeelingAboutThisCannotBePlayedWhenOpponentDeployedOnlyThreeCharacters() {
+        var scn = GetScenario();
+        var feeling = scn.GetLSCard("feeling");
+
+        DeployTroopers(scn, 3);
+        assertFalse(scn.LSAnyActionsAvailable() && scn.LSCardPlayAvailable(feeling));
+    }
+
+    @Test
+    public void IHaveAVeryBadFeelingAboutThisCancelsBattleToWhichOpponentJustReacted() {
+        var scn = GetScenario();
+        var feeling = scn.GetLSCard("feeling");
+        var luke = scn.GetLSCard("luke");
+        var nysad = scn.GetDSCard("nysad");
+        var vader = scn.GetDSCard("vader");
+        var chamber = scn.GetDSCard("chamber");
+
+        InitiateBattleAtChamber(scn);
+        scn.DSPlayCard(nysad);
+        scn.DSChooseCard(chamber);
+        scn.PassForceUseResponses();
+        scn.PassResponses("Deploying");
+        scn.LSPlayCard(feeling, "Cancel battle");
+        scn.PassAllResponses();
+        assertFalse(scn.IsActiveBattle());
+        assertAtLocation(chamber, luke, vader, nysad);
+        assertInZone(Zone.TOP_OF_USED_PILE, feeling);
+    }
+
+    @Test
+    public void IHaveAVeryBadFeelingAboutThisCannotCancelBattleWithoutReact() {
+        var scn = GetScenario();
+        var feeling = scn.GetLSCard("feeling");
+
+        InitiateBattleAtChamber(scn);
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(feeling));
     }
 }

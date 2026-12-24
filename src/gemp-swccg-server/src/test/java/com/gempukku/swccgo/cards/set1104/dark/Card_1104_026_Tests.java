@@ -80,19 +80,11 @@ public class Card_1104_026_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(cave);
         assertTrue(scn.DSCardPlayAvailable(darkTime, "Take a cave into hand from Reserve Deck"));
         scn.DSPlayCard(darkTime, "Take a cave into hand from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if (cave.getZone() == Zone.HAND
-                    && (darkTime.getZone() == Zone.USED_PILE || darkTime.getZone() == Zone.TOP_OF_USED_PILE || darkTime.getZone() == Zone.VOID)) {
-                break;
-            }
-            if (scn.DSHasCardChoiceAvailable(cave)) {
-                scn.DSChooseCard(cave);
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        assertEquals(Zone.HAND, cave.getZone());
-        assertTrue(darkTime.getZone() == Zone.USED_PILE || darkTime.getZone() == Zone.TOP_OF_USED_PILE || darkTime.getZone() == Zone.VOID);
+        scn.PassAllResponses();
+        scn.DSChooseCard(cave);
+        scn.PassAllResponses();
+        assertInZone(Zone.HAND, cave);
+        assertInZone(Zone.TOP_OF_USED_PILE, darkTime);
     }
 
     @Test
