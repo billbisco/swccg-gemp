@@ -146,6 +146,7 @@ public class BigGameHistoryTests extends SeatsHallGame {
             for (Element card : hands)
                 assertEquals(player, card.getAttribute("participantId"));
         }
+        assertEquals("nothing is left of the files that grew with the game", 0, new java.io.File(_replays.getRoot(), "~unfinished").list().length);
         //test3: nothing that counts heard of the game: not the games for two, the statistics or a league
         verify(_twoPlayerHistory, never()).addGameHistory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
                 any(), any(), any(), any(), any(), any(), any());
