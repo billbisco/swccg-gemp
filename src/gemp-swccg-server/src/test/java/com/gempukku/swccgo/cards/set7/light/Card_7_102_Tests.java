@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.function.BooleanSupplier;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
@@ -76,15 +77,22 @@ public class Card_7_102_Tests {
         scn.LSChooseCard(vader);
     }
 
-    /** Passes responses while the player has no action to take; returns whether the Interrupt was offered. */
-    private boolean IsOfferedAfterFiring(VirtualTableScenario scn) {
-        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().contains("esponses"); i++) {
-            if (scn.LSAnyDecisionsAvailable() && scn.GetLSAvailableActions().stream().anyMatch(x -> x.contains("Add one battle destiny"))) {
-                return true;
-            }
+    /** Passes responses until the condition holds. */
+    private void PassResponsesUntil(VirtualTableScenario scn, BooleanSupplier condition) {
+        for (int i = 0; i < 40 && !condition.getAsBoolean(); i++) {
+            assertTrue(scn.GetCurrentDecision().getText().contains("esponses"));
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return false;
+        assertTrue(condition.getAsBoolean());
+    }
+
+    /** Passes all responses; Light Side may not play the Interrupt at any of them. */
+    private void PassResponsesWithoutInterruptOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("esponses"); i++) {
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.GetLSAvailableActions().stream().anyMatch(x -> x.contains("Add one battle destiny")));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertFalse(scn.GetCurrentDecision().getText().contains("esponses"));
     }
 
     @Test
@@ -96,7 +104,7 @@ public class Card_7_102_Tests {
         scn.StartGame();
         Fire(scn, rifle);
         int before = scn.GetLSBattleDestinyCount();
-        assertTrue(IsOfferedAfterFiring(scn));
+        PassResponsesUntil(scn, () -> scn.LSAnyDecisionsAvailable() && scn.GetLSAvailableActions().stream().anyMatch(x -> x.contains("Add one battle destiny")));
         scn.LSPlayCard(slight);
         scn.PassAllResponses();
         assertEquals(before + 1, scn.GetLSBattleDestinyCount());
@@ -110,7 +118,7 @@ public class Card_7_102_Tests {
 
         scn.StartGame();
         Fire(scn, saber);
-        assertFalse(IsOfferedAfterFiring(scn));
+        PassResponsesWithoutInterruptOffered(scn);
     }
 
     @Test
@@ -130,6 +138,6 @@ public class Card_7_102_Tests {
         scn.PrepareDSDestiny(0);
         scn.DSUseCardAction(rifle2);
         scn.DSChooseCard(luke);
-        assertFalse(IsOfferedAfterFiring(scn));
+        PassResponsesWithoutInterruptOffered(scn);
     }
 }

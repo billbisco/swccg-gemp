@@ -5,6 +5,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.*;
@@ -27,6 +28,35 @@ public class Card_224_014_Tests {
                 StartingSetup.NoDSShields,
                 VirtualTableScenario.Open
         );
+    }
+
+    @Test
+    public void CorporalRushingStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("rushing").getBlueprint();
+
+        assertEquals("Corporal Rushing", card.getTitle());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(ExpansionSet.SET_24, card.getExpansionSet());
+        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(2, card.getDeployCost(), scn.epsilon);
+        assertEquals(3, card.getPower(), scn.epsilon);
+        assertEquals(2, card.getAbility(), scn.epsilon);
+        assertEquals(5, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.REPUBLIC);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.THEED_PALACE);
+            add(Icon.EPISODE_I);
+            add(Icon.REPUBLIC);
+            add(Icon.WARRIOR);
+            add(Icon.VIRTUAL_SET_24);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.ROYAL_NABOO_SECURITY);
+        }});
     }
 
     /** Passes responses until Corporal Rushing may add to a destiny. */
