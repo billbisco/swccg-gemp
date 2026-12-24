@@ -78,8 +78,9 @@ public class Card_1116_026_Tests {
         assertTrue(scn.LSDeployAvailable(artoo));
         assertTrue(scn.LSDeployAvailable(arfive));
         scn.LSDeployCard(artoo);
+        scn.LSChooseCard(bravo);
         scn.PassAllResponses();
-        assertTrue(scn.IsAboard(bravo, artoo));
+        assertEquals(bravo, artoo.getAttachedTo());
         scn.DSPass();
         assertTrue(scn.AwaitingLSDeployPhaseActions());
         assertFalse(scn.LSDeployAvailable(arfive));

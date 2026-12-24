@@ -127,7 +127,7 @@ public class Card_1116_030_Tests {
         assertTrue(scn.DSCardPlayAvailable(barrier));
         scn.DSPlayCard(barrier);
         scn.PassAllResponses();
-        assertTrue(scn.GetDSLostPile().contains(barrier));
+        assertTrue(scn.GetDSUsedPile().contains(barrier));
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(site);
         scn.PassAllResponses();

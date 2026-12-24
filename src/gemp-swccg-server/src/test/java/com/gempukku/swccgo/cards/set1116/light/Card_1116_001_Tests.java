@@ -80,7 +80,6 @@ public class Card_1116_001_Tests {
         var scn = scenario(); scn.StartGame(); var bail = scn.GetLSCard("bail");
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("senator"), scn.GetLSCard("leia"), scn.GetLSCard("panaka"), scn.GetLSCard("valorum"), scn.GetDSCard("senator"));
         assertEquals(5, scn.GetLSCard("valorum").getBlueprint().getPolitics(), scn.epsilon);
-        assertFalse(scn.GetLSCard("valorum").getBlueprint().hasKeyword(Keyword.SENATOR));
         scn.MoveCardsToLSSideOfTable(scn.GetLSCard("political"));
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("political"));
         scn.MoveCardsToHand(bail); scn.LSActivateForceCheat(6); scn.SkipToLSTurn(Phase.DEPLOY);

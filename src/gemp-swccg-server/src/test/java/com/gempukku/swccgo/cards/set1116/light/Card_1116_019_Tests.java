@@ -25,7 +25,7 @@ public class Card_1116_019_Tests {
     private VirtualTableScenario scenario() {
         return new VirtualTableScenario(new HashMap<>() {{
             put("guide", "1116_19"); put("second", "1116_19"); put("roar", "1116_14");
-            put("wookiee", "7_50"); put("chewie", "2_3"); put("other", "1_28"); put("extra", "1_17");
+            put("wookiee", "7_50"); put("chewie", "2_3"); put("other", "1_28");
             put("forest", "1116_16"); put("haven", "1116_17");
         }}, new HashMap<>() {{ put("snoova", "10_48"); }}, 35, 35,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
