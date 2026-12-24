@@ -164,11 +164,9 @@ public class Card_1230_024_Tests {
         scn.DSUseCardAction(scn.GetDSCard("herd"), "React");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("vader")));
         scn.DSChooseCards(scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
-        for (int i = 0; i < 8 && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
-            scn.PassAllResponses();
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()))
-                scn.DSChooseCard(scn.GetDSStartingLocation());
-        }
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("tusken2")));
         assertInZone(Zone.STACKED_FACE_DOWN, scn.GetDSCard("vader"));

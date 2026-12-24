@@ -11,12 +11,15 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1114_017_Tests {
@@ -25,11 +28,18 @@ public class Card_1114_017_Tests {
                 new HashMap<>() {{
                     put("luke", "1_19");
                     put("xwing", "1_146");
+                    put("alderaan", "1_121");
+                    put("hit", "7_99");
+                    put("artoo", "6_3");
+                    put("threepio", "1_5");
                 }},
                 new HashMap<>() {{
                     put("ozzel", "1114_17");
                     put("devastator", "1_301");
                     put("tatooine", "1_289");
+                    put("avenger", "4_166");
+                    put("vader", "1_168");
+                    put("attack", "7_248");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -124,5 +134,133 @@ public class Card_1114_017_Tests {
         scn.PassAllResponses();
         assertTrue(scn.game().getModifiersQuerying().mayNotCancelBattleDestinyDraws(
                 scn.gameState(), scn.DS, scn.LS, false));
+    }
+
+    /** A battle at the Alderaan system (each of the Dark Side's battle destiny draws -1); Ozzel is at the Tatooine system. */
+    private VirtualTableScenario BattleAtAlderaan(boolean ozzelPiloting) {
+        var scn = GetScenario();
+        var alderaan = scn.GetLSCard("alderaan");
+        var tatooine = scn.GetDSCard("tatooine");
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveLocationToTable(alderaan);
+        scn.MoveCardsToLocation(tatooine, scn.GetDSCard("devastator"));
+        scn.MoveCardsToLocation(alderaan, scn.GetDSCard("avenger"), scn.GetLSCard("xwing"));
+        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("vader"));
+        scn.BoardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke"));
+        if (ozzelPiloting) {
+            scn.BoardAsPilot(scn.GetDSCard("devastator"), scn.GetDSCard("ozzel"));
+        }
+        scn.MoveCardsToLSHand(scn.GetLSCard("hit"));
+        scn.EnsureLSForcePile(4);
+        scn.EnsureDSForcePile(3);
+        scn.game().getModifiersEnvironment().addUntilEndOfTurnModifier(
+                new AddsBattleDestinyModifier(scn.GetDSCard("vader"), 1, VirtualTableScenario.DS));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(alderaan);
+        scn.SkipToPowerSegment();
+        // Drawn in the opposite order: 5, then 2
+        scn.PrepareDSDestiny(2);
+        scn.PrepareDSDestiny(5);
+        return scn;
+    }
+
+    private void DrawUntilJustDrawn(VirtualTableScenario scn) {
+        scn.PassResponses("COST_TO_DRAW_DESTINY_CARD");
+        scn.PassResponses("ABOUT_TO_DRAW_DESTINY_CARD");
+    }
+
+    private void FinishDraw(VirtualTableScenario scn) {
+        scn.PassResponses("DESTINY_DRAWN");
+        scn.PassResponses("COMPLETE_DESTINY_DRAW");
+    }
+
+    @Test
+    public void AdmiralOzzelFirstBattleDestinyDrawInAnyBattleMayNotBeReducedButTheSecondMay() {
+        var scn = BattleAtAlderaan(true);
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        // Darth Vader adds 1 to each
+        assertEquals((5 + 1) + (2 + 1 - 1), scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void AdmiralOzzelNotPilotingDoesNotProtectBattleDestiny() {
+        var scn = BattleAtAlderaan(false);
+        scn.DSChooseYes();
+        DrawUntilJustDrawn(scn);
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("hit")));
+        scn.PassAllResponses();
+        assertEquals((5 + 1 - 1) + (2 + 1 - 1), scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void AdmiralOzzelOpponentWhoCancelsLaterBattleDestinyLosesOneForce() {
+        var scn = BattleAtAlderaan(true);
+        var hit = scn.GetLSCard("hit");
+        scn.DSChooseYes();
+        DrawUntilJustDrawn(scn);
+        assertFalse(scn.LSCardPlayAvailable(hit));
+        FinishDraw(scn);
+        DrawUntilJustDrawn(scn);
+        assertTrue(scn.LSCardPlayAvailable(hit));
+        int lost = scn.GetLSLostPileCount();
+        scn.LSPlayCard(hit);
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.LSPayForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        // The lost Interrupt and the 1 Force
+        assertEquals(lost + 2, scn.GetLSLostPileCount());
+        assertEquals(5 + 1, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void AdmiralOzzelOpponentLosesNothingForCancelingWhileOzzelIsNotPiloting() {
+        var scn = BattleAtAlderaan(false);
+        var hit = scn.GetLSCard("hit");
+        scn.DSChooseYes();
+        DrawUntilJustDrawn(scn);
+        int lost = scn.GetLSLostPileCount();
+        scn.LSPlayCard(hit);
+        scn.PassAllResponses();
+        assertEquals(lost + 1, scn.GetLSLostPileCount());
+        assertEquals(2 + 1 - 1, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void AdmiralOzzelProtectsTheOpponentsFirstBattleDestinyToo() {
+        var scn = BattleAtAlderaan(true);
+        var attack = scn.GetDSCard("attack");
+        scn.MoveCardsToDSHand(attack);
+        scn.EnsureDSForcePile(4);
+        scn.DSChooseNo();
+        scn.PassAllResponses();
+        scn.LSChooseYes();
+        DrawUntilJustDrawn(scn);
+        assertTrue(scn.DSDecisionAvailable("DESTINY_DRAWN"));
+        assertFalse(scn.DSCardPlayAvailable(attack));
+    }
+
+    @Test
+    public void AdmiralOzzelFirstBattleDestinyMayNotBeReducedByOpponentsAction() {
+        var scn = GetScenario();
+        var tatooine = scn.GetDSCard("tatooine");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        scn.MoveCardsToLocation(tatooine, scn.GetDSCard("devastator"));
+        scn.BoardAsPilot(scn.GetDSCard("devastator"), scn.GetDSCard("ozzel"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"),
+                scn.GetLSCard("artoo"), scn.GetLSCard("threepio"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.SkipToPowerSegment();
+        scn.PrepareDSDestiny(4);
+        scn.DSChooseYes();
+        DrawUntilJustDrawn(scn);
+        scn.LSUseCardAction(scn.GetLSCard("artoo"));
+        scn.PassAllResponses();
+        assertEquals(4 + 1, scn.GetDSTotalDestiny());
     }
 }

@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1230.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -31,6 +32,7 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -42,7 +44,12 @@ import java.util.List;
  */
 public class Card1230_076 extends AbstractRebel {
     public Card1230_076() {
-        super(Side.LIGHT, 1, 5, 5, 5, 7, Title.Master_Luke, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_076(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 1, 5, 5, 5, 7, Title.Master_Luke, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Until being reunited with Yoda, Luke suspected that he had completed his training. Has a strong influence on the weak minded.");
         setGameText("Adds 2 to power of anything he pilots. During battle, may use 2 Force to place an opponent's alien (except Jabba or a Rep) present with Luke on owner's Force Pile (opponent may use or lose 3 Force instead). Immune to attrition < 4 (< 7 if with an alien leader).");
@@ -55,7 +62,7 @@ public class Card1230_076 extends AbstractRebel {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, new CardMatchesEvaluator(4, 7,
-                Filters.presentWith(self, Filters.and(Filters.alien, Filters.leader)))));
+                Filters.with(self, Filters.and(Filters.alien, Filters.leader)))));
         return modifiers;
     }
 
@@ -66,16 +73,19 @@ public class Card1230_076 extends AbstractRebel {
         Filter alienFilter = Filters.and(Filters.opponents(self), Filters.alien, Filters.presentWith(self), Filters.not(Filters.Jabba));
         PhysicalCard oppRep = game.getGameState().getRep(opponent);
         if (oppRep != null) {
-            alienFilter = Filters.and(alienFilter, Filters.not(Filters.sameCardId(oppRep)));
+            alienFilter = Filters.and(alienFilter, Filters.not(Filters.sameTitle(oppRep)));
         }
 
         if (GameConditions.isDuringBattle(game)
                 && GameConditions.isInBattle(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canTarget(game, self, TargetingReason.OTHER, alienFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Place alien in Force Pile");
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             final Filter finalAlienFilter = alienFilter;
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose alien", TargetingReason.OTHER, finalAlienFilter) {
@@ -127,7 +137,7 @@ public class Card1230_076 extends AbstractRebel {
                         }
                     }
             );
-            return java.util.Collections.singletonList(action);
+            return Collections.singletonList(action);
         }
         return null;
     }
