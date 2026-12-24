@@ -55,7 +55,7 @@ public class SeatsChosenOpponentTests {
     private static void assertAskedForOpponent(SeatsTable table, String... opponents) {
         assertEquals(Collections.singleton("p1"), new java.util.HashSet<>(table.feedback.getUsersPendingDecision()));
         AwaitingDecision question = table.feedback.getAwaitingDecision("p1");
-        assertTrue(question.getText(), question.getText().startsWith("Choose an opponent"));
+        assertTrue(question.getText(), question.getText().contains(": whom?"));
         assertEquals(Arrays.asList(opponents), Arrays.asList(question.getDecisionParameters().get("results")));
     }
 
@@ -138,12 +138,12 @@ public class SeatsChosenOpponentTests {
             assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isLeaving("p2"), 100));
             PhysicalCard fear = fearInHand(table);
             table.picksCard("p1", fear);
-            assertFalse(table.pending(), table.pending().contains("Choose an opponent"));
+            assertFalse(table.pending(), table.pending().contains("whom?"));
             chooses(table, last(mode), "Reserve Deck");
             table.playTo("p1", Phase.CONTROL);
             Map<String, Integer> before = lifeForce(table);
             table.picks("p1", "Force drain");
-            assertFalse(table.pending(), table.pending().contains("Choose an opponent"));
+            assertFalse(table.pending(), table.pending().contains("whom?"));
             assertTrue(table.playUntil(() -> table.state().getPlayerLifeForce(last(mode)) < before.get(last(mode)) && !table.state().isDuringForceDrain(), 60));
             assertEquals(before.get("p1").intValue(), table.state().getPlayerLifeForce("p1"));
         }

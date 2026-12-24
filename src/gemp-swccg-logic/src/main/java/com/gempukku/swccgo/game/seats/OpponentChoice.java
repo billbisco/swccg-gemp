@@ -196,14 +196,22 @@ public final class OpponentChoice {
             offered.computeIfAbsent(numbered(seen, action.getClass().getName() + "|" + withoutName(action, opponent)), key -> new LinkedHashMap<>()).put(opponent, action);
     }
 
-    /** Which card asks for an opponent, what for, and what the answer is needed for besides. */
+    /**
+     * What the opponent is chosen for, short enough to read at once: "Force drain at Hoth: whom?",
+     * "Fear - Make opponent lose Force: whom?"; and what the answer is needed for besides.
+     */
     private static String getQuestion(Action picked) {
-        PhysicalCard source = picked.getActionSource();
-        String asks = source == null ? "" : (source.getBlueprint().getCardCategory() == CardCategory.LOCATION ? " at " : " for ") + GameUtils.getCardLink(source);
+        String text = withoutNames(picked, picked.getActionsByOpponent().keySet());
+        // A Force drain has no source; it is offered at its location
+        PhysicalCard source = picked.getActionSource() != null ? picked.getActionSource() : picked.getActionAttachedToCard();
+        if (source != null) {
+            boolean location = source.getBlueprint().getCardCategory() == CardCategory.LOCATION;
+            text = location ? text + " at " + GameUtils.getCardLink(source) : GameUtils.getCardLink(source) + (text.isEmpty() ? "" : " - " + text);
+        }
         TargetingEffect next = picked instanceof AbstractAction ? ((AbstractAction) picked).getNextTargeting() : null;
         String cards = next instanceof ChoosesOnTable && ((ChoosesOnTable) next).getMaximum() > 1 || next instanceof TargetCardsAtSameLocationEffect
                 ? " (the cards you choose next belong to that player)" : "";
-        return "Choose an opponent" + asks + ": " + withoutNames(picked, picked.getActionsByOpponent().keySet()) + cards;
+        return text + ": whom?" + cards;
     }
 
     private static String withoutNames(Action action, Collection<String> opponents) {
@@ -234,7 +242,9 @@ public final class OpponentChoice {
             action.setAllowAbort(picked.isAllowAbort());
         Consumer<String> against = opponent -> goOn(gameState, playerId, opponent, byOpponent, goOn);
         new OpponentByTarget(game, playerId, byOpponent, against, () -> {
-            final String[] opponents = byOpponent.keySet().toArray(new String[0]);
+            List<String> inSeatOrder = new ArrayList<>(gameState.getSeatsInPlay().getOpponents(playerId));
+            inSeatOrder.retainAll(byOpponent.keySet());
+            final String[] opponents = inSeatOrder.toArray(new String[0]);
             game.getUserFeedback().sendAwaitingDecision(playerId,
                     new MultipleChoiceAwaitingDecision(getQuestion(picked), opponents) {
                         @Override
