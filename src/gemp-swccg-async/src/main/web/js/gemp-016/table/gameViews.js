@@ -4,6 +4,8 @@
  * The original always runs, visible or not: it holds the game and asks the questions. The new table watches it and
  * draws on top. So switching changes only what is shown, a view added later is one more entry in LIST, and if the new
  * table fails the player is back on the original at once.
+ *
+ * The original has places for two players only. With more, the new table is the only view (#25).
  */
 class GameViews {
     static LIST = [{id: "original", label: "Original"}, {id: "new", label: "New (prototype)"}];
@@ -13,12 +15,13 @@ class GameViews {
         this.ui = ui;
         this.current = "original";
         this.pending = null;
+        this.onlyNew = false;
         const phone = window.matchMedia ? window.matchMedia("(max-width: 700px)") : {matches: false};
         this.settings = new DisplaySettings(GameViews.storage(), phone.matches);
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST, use: (id) => this.use(id), redraw: () => this.changed()
+            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed()
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
@@ -60,9 +63,20 @@ class GameViews {
         this.select.change(() => this.use(this.select.val()));
     }
 
+    /** The original tells how many players there are, at the start and after every revert. */
+    seatsKnown(count) {
+        if (count <= 2 || this.onlyNew)
+            return;
+        this.onlyNew = true;
+        if (this.select)
+            this.select.closest(".tableViewSwitch").hide();
+        this.use("new", true);
+    }
+
     use(id, starting) {
         this.current = id;
-        this.select.val(id);
+        if (this.select)
+            this.select.val(id);
         $("body").toggleClass("new-table", id === "new");
         this.observer.disconnect();
         if (id === "new") {
@@ -108,7 +122,8 @@ class GameViews {
             if (window.console && console.error) console.error("The new table failed; back to the original", e);
             this.use("original");
             if (this.ui.chatBox)
-                this.ui.chatBox.appendMessage("The new table had a problem, so this is the original table. Your game is not affected.", "warningMessage");
+                this.ui.chatBox.appendMessage("The new table had a problem, so this is the original table. Your game is not affected."
+                    + (this.onlyNew ? " It has places for two players only: reload the page to get the new table back." : ""), "warningMessage");
         }
     }
 }
