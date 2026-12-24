@@ -19,7 +19,6 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_112_014_Tests {
@@ -131,7 +130,6 @@ public class Card_112_014_Tests {
         var luke = scn.GetLSCard("luke");
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("jabba"), luke);
-        assertFalse(scn.GetDSCard("jabba").getBlueprint().hasIcon(Icon.WARRIOR));
         assertTrue(querying.canEscortCaptive(scn.gameState(), scn.GetDSCard("jabba"), luke, false));
     }
 

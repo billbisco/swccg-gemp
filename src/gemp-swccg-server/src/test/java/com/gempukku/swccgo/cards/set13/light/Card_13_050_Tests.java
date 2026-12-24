@@ -78,21 +78,19 @@ public class Card_13_050_Tests {
         return scn;
     }
 
-    /** Plays a hand of sabacc to its end, drawing no extra cards. */
-    private void finishSabacc(VirtualTableScenario scn) {
-        for (int i = 0; i < 40 && !scn.GetCurrentDecision().getText().contains("Choose Deploy action"); i++) {
-            var player = scn.GetDecidingPlayer();
-            if (scn.DecisionAvailable(player, "draw another sabacc card")) {
-                scn.PlayerChooseNo(player);
-            }
-            else if (scn.DecisionAvailable(player, "Choose")) {
-                scn.PlayerDecided(player, scn.GetADParamAsList(player, "cardId").getFirst());
-            }
-            else {
-                scn.PlayerPass(player);
-            }
-        }
-        scn.ExpectDecision(scn.GetDecidingPlayer(), "Choose Deploy action");
+    /** Plays a hand of sabacc to its end; neither player draws extra cards. */
+    private void finishSabacc(VirtualTableScenario scn, String player, String opponent) {
+        scn.PassAllResponses();
+        scn.PlayerChooseNo(opponent);
+        scn.PlayerChooseNo(player);
+        scn.PassAllResponses();
+        scn.ExpectDecision(opponent, "Choose card to place in Used Pile");
+        scn.PlayerDecided(opponent, scn.GetADParamAsList(opponent, "cardId").getFirst());
+        scn.PassAllResponses();
+        scn.ExpectDecision(player, "Choose card to place in Used Pile");
+        scn.PlayerDecided(player, scn.GetADParamAsList(player, "cardId").getFirst());
+        scn.PassAllResponses();
+        scn.ExpectDecision(opponent, "Choose Deploy action");
     }
 
     private void lightPlaysTrooperSabacc(VirtualTableScenario scn) {
@@ -132,7 +130,7 @@ public class Card_13_050_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(scn.LSCardPlayAvailable(second));
         lightPlaysTrooperSabacc(scn);
-        finishSabacc(scn);
+        finishSabacc(scn, scn.LS, scn.DS);
 
         //your card played does not count against opponent
         assertTrue(scn.DSCardPlayAvailable(opponents));
@@ -158,7 +156,7 @@ public class Card_13_050_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(second));
         darkPlaysTrooperSabacc(scn);
-        finishSabacc(scn);
+        finishSabacc(scn, scn.DS, scn.LS);
         scn.LSPass();
         assertFalse(scn.DSCardPlayAvailable(second));
     }
@@ -194,7 +192,7 @@ public class Card_13_050_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         darkPlaysTrooperSabacc(scn);
         assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("ship")));
-        finishSabacc(scn);
+        finishSabacc(scn, scn.DS, scn.LS);
         assertInHand(scn.GetLSCard("spare"));
         assertInZone(Zone.TOP_OF_USED_PILE, sabacc);
     }
