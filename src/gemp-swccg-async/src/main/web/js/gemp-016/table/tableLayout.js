@@ -6,6 +6,31 @@
  * picture each allows, and takes the best. The order of the systems never changes: the server's order is the table's.
  */
 const TableLayout = {
+    /**
+     * The hand: n whole cards that never scroll. On one line they overlap when they do not fit side by side, and shrink
+     * only when less than STRIP of each would show. On a phone they stand in lines, as large as fits.
+     * Returns {w, gap}; a negative gap is the overlap.
+     */
+    HAND: {w: 77, gap: 5, strip: 18, phone: 110, ratio: 1.403},
+    hand: function (n, width, height, lines) {
+        const o = TableLayout.HAND;
+        if (n === 0)
+            return {w: o.w, gap: o.gap};
+        if (!lines) {
+            const gap = n === 1 ? o.gap : Math.min(o.gap, Math.floor((width - n * o.w) / (n - 1)));
+            if (o.w + gap >= o.strip)
+                return {w: o.w, gap: gap};
+            const w = Math.max(20, Math.floor(width - (n - 1) * o.strip)); // shows a strip of each and one whole card
+            return {w: Math.min(o.w, w), gap: Math.min(o.gap, Math.floor((width - n * Math.min(o.w, w)) / (n - 1)))};
+        }
+        let best = 20;
+        for (let across = 1; across <= n; across++) {
+            const down = Math.ceil(n / across);
+            best = Math.max(best, Math.floor(Math.min(o.phone, (width - (across - 1) * o.gap) / across, ((height - (down - 1) * o.gap) / down) / o.ratio)));
+        }
+        return {w: best, gap: o.gap};
+    },
+
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,

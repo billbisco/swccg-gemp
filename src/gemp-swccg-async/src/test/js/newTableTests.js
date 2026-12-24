@@ -203,4 +203,22 @@ crowded.systemOpen = {}; crowded.crowd = 3;
 const drawnBlocks = [...TableView.systems(crowded.model.locations)].map((g) => crowded.block(g, 3)).join('');
 crowded.model.locations.forEach((l) => l.cards.concat(...l.groups.map((g) => g.cards)).forEach((c) => assert.strictEqual(drawnBlocks.split("data-card='" + c.id + "'").length, 2, 'folded cards are still there, once: ' + c.id)));
 assert.strictEqual(crowded.items(1)[0].groups.length, 2, 'the tiles stand together');
+
+// The hand never scrolls: it overlaps when it must, shrinks last, and stands in lines on a phone
+[1, 8, 12, 20, 40, 60].forEach((n) => [300, 613, 850].forEach((width) => {
+    const h = TableLayout.hand(n, width, 108, false);
+    assert.ok(n * h.w + (n - 1) * h.gap <= width + 1 && (n === 1 || h.w + h.gap >= 4), n + ' cards in ' + width + ': ' + JSON.stringify(h));
+}));
+assert.deepStrictEqual(plain(TableLayout.hand(5, 613, 108, false)), {w: 77, gap: 5});
+assert.strictEqual(TableLayout.hand(20, 613, 108, false).w, 77, '20 cards overlap at full size');
+[8, 12, 20].forEach((n) => { const h = TableLayout.hand(n, 370, 503, true), across = Math.floor((370 + 5) / (h.w + 5)); assert.ok(Math.ceil(n / across) * (h.w * 1.403 + 5) <= 510, n + ' on a phone'); });
+
+// The enlarged card is whole inside the window wherever the card pointed at is
+const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
+[[1040, 992], [1280, 720], [500, 900]].forEach(([width, height]) => [0, 200, 420, 800, width - 100].forEach((left) => [0, 300, height - 60].forEach((top) => [[640, 459], [459, 640]].forEach(([w, h]) => {
+    const at = AutoZoom.placeBeside({left, right: left + 210, top, bottom: top + 150}, w, h, width, height);
+    if (w > width) return;
+    assert.ok(at.left >= 0 && at.top >= 0 && at.left + at.width <= width && at.top + h * at.width / w <= height, JSON.stringify([width, left, top, at]));
+}))));
+assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
 console.log('new table passed');

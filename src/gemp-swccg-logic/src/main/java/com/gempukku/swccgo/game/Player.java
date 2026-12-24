@@ -121,9 +121,7 @@ public class Player {
      * Default hall bots that playtesters can sit against in playtesting formats, numbered ones included.
      */
     public static boolean isDefaultHallBot(String name) {
-        if (isBot(name))
-            name = name.replaceFirst(" [2-9]$", "");
-        return AI_BEGINNER_ID.equals(name) || AI_ADVANCED_ID.equals(name) || AI_ELITE_ID.equals(name);
+        return BotIds.skillOf(name) != null;
     }
 
     public boolean isDefaultHallBot() {

@@ -947,10 +947,11 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    removeSeatBot:function (tableId, seat, callback, errorMap) {
+    /** what: "removeBot" or "removePerson" */
+    emptySeat:function (tableId, seat, what, callback, errorMap) {
         $.ajax({
             type:"POST",
-            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/removeBot",
+            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/" + what,
             cache:false,
             data:{
                 participantId:getUrlParam("participantId")},

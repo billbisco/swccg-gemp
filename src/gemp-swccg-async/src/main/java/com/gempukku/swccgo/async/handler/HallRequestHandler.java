@@ -115,7 +115,7 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else if (uri.startsWith("/") && uri.endsWith("/leave") && request.method() == HttpMethod.POST) {
             leaveTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (SEAT_URI.matcher(uri).matches() && request.method() == HttpMethod.POST) {
-            changeBotSeat(request, SEAT_URI.matcher(uri), responseWriter);
+            changeSeat(request, SEAT_URI.matcher(uri), responseWriter);
         } else if (uri.startsWith("/") && uri.endsWith("/start") && request.method() == HttpMethod.POST) {
             startTable(request, uri.substring(1, uri.length() - 6), responseWriter);
         } else if (uri.startsWith("/") && request.method() == HttpMethod.POST) {
@@ -325,10 +325,10 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
-    /** {@code /<table>/seat/<number>/bot} puts a bot in a seat, {@code .../removeBot} takes it out (docs/multiplayer.md). */
-    private static final java.util.regex.Pattern SEAT_URI = java.util.regex.Pattern.compile("/([^/]+)/seat/([1-8])/(bot|removeBot)");
+    /** {@code /<table>/seat/<number>/bot} puts a bot in a seat, {@code .../removeBot} and {@code .../removePerson} empty it (docs/multiplayer.md). */
+    private static final java.util.regex.Pattern SEAT_URI = java.util.regex.Pattern.compile("/([^/]+)/seat/([1-8])/(bot|removeBot|removePerson)");
 
-    private void changeBotSeat(HttpRequest request, java.util.regex.Matcher uri, ResponseWriter responseWriter) throws Exception {
+    private void changeSeat(HttpRequest request, java.util.regex.Matcher uri, ResponseWriter responseWriter) throws Exception {
         HttpPostRequestDecoder postDecoder = new HttpPostRequestDecoder(request);
         try {
             uri.matches();
@@ -338,6 +338,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             try {
                 if ("removeBot".equals(uri.group(3))) {
                     _hallServer.removeBotFromSeat(tableId, resourceOwner, seat);
+                } else if ("removePerson".equals(uri.group(3))) {
+                    _hallServer.removePersonFromSeat(tableId, resourceOwner, seat);
                 } else {
                     boolean sampleDeck = Boolean.parseBoolean(getFormParameterSafely(postDecoder, "sampleDeck"));
                     _hallServer.addBotToSeat(tableId, resourceOwner, seat, getFormParameterSafely(postDecoder, "aiSkill"),

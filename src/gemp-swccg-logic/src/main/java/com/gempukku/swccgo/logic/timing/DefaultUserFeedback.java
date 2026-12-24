@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.communication.UserFeedback;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.TableSeats;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 
 import java.util.HashMap;
@@ -54,9 +55,10 @@ public class DefaultUserFeedback implements UserFeedback {
         return _warnings.containsKey(playerId);
     }
 
-    /** Whether every player at the table has answered something. */
+    /** Whether every player at the table has answered something. Players who are out do not count. */
     public boolean haveBothPlayersMadeAtLeastOneDecision() {
-        List<String> players = _game.getGameState().getSeatedPlayers();
+        TableSeats seats = _game.getGameState().getTableSeats();
+        List<String> players = seats != null ? seats.getPlayersIn() : _game.getGameState().getSeatedPlayers();
         return !players.isEmpty() && _playersWhoDecided.containsAll(players);
     }
 
