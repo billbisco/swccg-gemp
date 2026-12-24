@@ -12,7 +12,11 @@ import com.gempukku.swccgo.draft2.SoloDraftDefinitions;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.GameRecorder;
 import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.SwccgGameParticipant;
 import com.gempukku.swccgo.game.SwccgoServer;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.league.LeagueScheduleService;
 import com.gempukku.swccgo.league.LeagueService;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
@@ -34,14 +38,35 @@ public class PlayNowTestServer {
     public final HallServer hallServer;
 
     public PlayNowTestServer() {
+        this(null);
+    }
+
+    /** @param engine a stand-in for {@link HallServer#createMultiSeatMediator}, or null to leave it as it is */
+    public PlayNowTestServer(MultiSeatEngine engine) {
         swccgoServer = new SwccgoServer(mock(DeckDAO.class), VirtualTableScenario._cardLibrary, chatServer,
                 gameRecorder, mock(InGameStatisticsDAO.class));
-        hallServer = new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+        hallServer = engine == null ? new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
                 mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
                 mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
                 botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
                 new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
-                mock(LeagueScheduleService.class));
+                mock(LeagueScheduleService.class))
+                : new HallServer(swccgoServer, chatServer, mock(LeagueService.class),
+                mock(TournamentService.class), VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary,
+                mock(CollectionsManager.class), playerDAO, mock(IpBanDAO.class), mock(GempSettingDAO.class),
+                botStatsDAO, mock(AdminService.class), new TournamentPrizeSchemeRegistry(),
+                new PairingMechanismRegistry(), mock(PackagedProductStorage.class), mock(SoloDraftDefinitions.class),
+                mock(LeagueScheduleService.class)) {
+            @Override
+            SwccgGameMediator createMultiSeatMediator(SeatPlan plan, SwccgGameParticipant[] participants, SwccgFormat format,
+                    String tournamentName, boolean isPrivate, HallGameTimer timer) {
+                return engine.create(plan, participants, format, timer);
+            }
+        };
+    }
+
+    public interface MultiSeatEngine {
+        SwccgGameMediator create(SeatPlan plan, SwccgGameParticipant[] participants, SwccgFormat format, HallGameTimer timer);
     }
 
     /** A registered player, known to the mocked player DAO. */
