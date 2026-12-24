@@ -82,7 +82,7 @@ public class Card1281_008 extends AbstractCharacterDevice {
         // Check condition(s)
         if (attachedTo != null
                 && (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && Filters.canMoveAsReactAsActionFromOtherCard(self, false, 1, false).accepts(game, attachedTo)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

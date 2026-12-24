@@ -63,7 +63,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
         final Filter filter = Filters.and(Filters.Jawa, Filters.deployableToTarget(self, Filters.battleLocation, true, false, -1, Filters.Jawa, null, null, null, reactActionOption));
 
         // Check condition(s)
-        if ((TriggerConditions.battleInitiated(game, effectResult, opponent)
+        if ((TriggerConditions.mayReactToBattle(game, effectResult, playerId)
                 || TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent))
                 && GameConditions.hasInHandOrDeployableAsIfFromHand(game, playerId, filter)) {
 
@@ -87,7 +87,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
         final Filter yourJawa = Filters.and(Filters.your(playerId), Filters.Jawa);
 
         if ((TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent)
-                || TriggerConditions.battleInitiated(game, effectResult, opponent))
+                || TriggerConditions.mayReactToBattle(game, effectResult, playerId))
                 && GameConditions.canTarget(game, self, Filters.and(yourJawa, Filters.canMoveAsReactAsActionFromOtherCard(self, false, -1, false)))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);

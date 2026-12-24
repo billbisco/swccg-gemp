@@ -49,7 +49,7 @@ public class Card2_134 extends AbstractUsedInterrupt {
         String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
+        if (TriggerConditions.mayReactToBattleAt(game, effectResult, playerId, Filters.and(Filters.site, Filters.canBeTargetedBy(self)))) {
             final PhysicalCard battleSite = game.getGameState().getBattleLocation();
             // Interrupts cannot spot undercover spies via canSpot() once a battle has started
             // (GameState.iterateActiveCards special rule). filterAllOnTable includes them.

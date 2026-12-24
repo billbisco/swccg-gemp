@@ -74,7 +74,7 @@ public class Card216_024 extends AbstractEpicEventDeployable {
         modifiers.add(new MayNotSearchCardPileModifier(Filters.your(playerId), playerId, Zone.USED_PILE, playerId));
         modifiers.add(new CommuningModifier(self, Filters.and(Filters.stackedOn(self), Filters.Jedi)));
         modifiers.add(new ConsideredOutOfPlayModifier(self, Filters.stackedOn(self)));
-        modifiers.add(new TotalForceGenerationModifier(self, new StackedEvaluator(self, self, Filters.Jedi), playerId));
+        modifiers.add(new TotalForceGenerationModifier(self, new StackedEvaluator(self, Filters.Communing, Filters.Jedi), playerId));
         return modifiers;
     }
 
@@ -83,10 +83,9 @@ public class Card216_024 extends AbstractEpicEventDeployable {
         List<TopLevelGameTextAction> actions = new LinkedList<>();
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-        if (GameConditions.hasStackedCards(game, self, Filters.Jedi)
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
         ) {
-            final int stackedCount = Filters.countStacked(game, Filters.and(Filters.stackedOn(self), Filters.Jedi));
+            final int stackedCount = Filters.countStacked(game, Filters.and(Filters.stackedOn(self, Filters.Communing), Filters.Jedi));
 
             if (stackedCount > 0) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
