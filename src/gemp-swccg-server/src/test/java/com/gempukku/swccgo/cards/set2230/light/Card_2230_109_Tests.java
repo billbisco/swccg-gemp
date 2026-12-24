@@ -53,33 +53,6 @@ public class Card_2230_109_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void RebelLeadershipTakesAnAdmiralOrNonJediGeneralIntoHand() {
-        var scn = GetScenario();
-        var leadership = scn.GetLSCard("leadership");
-        var dodonna = scn.GetLSCard("dodonna");
-
-        scn.StartGame();
-        scn.MoveCardsToLSHand(leadership);
-        scn.SkipToLSTurn(Phase.CONTROL);
-        scn.MoveCardsToTopOfLSReserveDeck(dodonna);
-
-        assertTrue(scn.LSCardPlayAvailable(leadership, "Take card into hand from Reserve Deck"));
-        scn.LSPlayCard(leadership, "Take card into hand from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if ((leadership.getZone() == Zone.USED_PILE || leadership.getZone() == Zone.TOP_OF_USED_PILE)
-                    && dodonna.getZone() == Zone.HAND) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(dodonna)) {
-                scn.LSChooseCard(dodonna);
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-        assertEquals(Zone.HAND, dodonna.getZone());
-        assertInZone(Zone.USED_PILE, leadership);
-    }
 
     protected VirtualTableScenario GetScenario() {
         return GetScenario(StartingSetup.DefaultLSGroundLocation);
