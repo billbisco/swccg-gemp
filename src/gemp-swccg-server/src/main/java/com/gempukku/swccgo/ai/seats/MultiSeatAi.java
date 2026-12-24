@@ -11,10 +11,13 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Lets a bot that knows one opponent play against several (#25). It answers only the questions that do not exist in a
@@ -27,6 +30,9 @@ public final class MultiSeatAi implements SwccgAiController {
     private GameTable _table;
     /** The card of the bot's latest action: a battle or Force drain action belongs to its location. */
     private PhysicalCard _lastActionCard;
+    /** Where the bot looked at a battle in this turn and thought better of it. */
+    private final Set<PhysicalCard> _noBattleAt = new HashSet<>();
+    private String _turn = "";
     private OpponentPicker.Reason _lastReason = OpponentPicker.Reason.TARGET;
 
     public MultiSeatAi(SwccgAiController bot) {
@@ -64,9 +70,15 @@ public final class MultiSeatAi implements SwccgAiController {
         AwaitingDecisionType type = decision.getDecisionType();
         if (_table != null && gameState != null && gameState.getPlayerOrder() != null) {
             if (type == AwaitingDecisionType.MULTIPLE_CHOICE) {
+                String battle = chooseBattleOrSide(player, decision);
+                if (battle != null)
+                    return battle;
                 String answer = choosePlayer(player, decision);
                 if (answer != null)
                     return answer;
+            } else if (type == AwaitingDecisionType.CARD_SELECTION && "pay".equals(first(decision.getDecisionParameters().get("choose")))
+                    && !passTo(decision).isEmpty()) {
+                return payOrPass(player, decision, gameState);
             } else if (type == AwaitingDecisionType.CARD_SELECTION) {
                 AwaitingDecision spared = spareTeammates(player, decision);
                 return _bot.decide(player, lower(decision.getText()).startsWith("choose where to ") ? avoidStrongOpponents(player, spared) : spared, gameState);
@@ -75,6 +87,82 @@ public final class MultiSeatAi implements SwccgAiController {
             }
         }
         return _bot.decide(player, decision, gameState);
+    }
+
+    // ---- battles with several players ------------------------------------------------------------------------------
+
+    /** "Battle at X: whom?" and "Y attacks Z at X: join?" (BattleStart); null when it is another question. */
+    private String chooseBattleOrSide(String player, AwaitingDecision decision) {
+        Map<String, String[]> params = decision.getDecisionParameters();
+        String choose = first(params.get("choose"));
+        PhysicalCard location = _table.locationAt(SafeAnswers.number(params.get("locationIndex"), -1));
+        if ("battle".equals(choose) && params.get("players") != null) {
+            String[] players = params.get("players");
+            List<List<String>> choices = new ArrayList<>();
+            for (String each : players)
+                choices.add(names(each));
+            int chosen = _choice.chooseBattle(player, choices, location, _table);
+            if (chosen < 0) {
+                // Changed our mind: not here again until the next turn, or we would be asked for ever
+                _noBattleAt.add(location);
+                chosen = Math.max(0, choices.indexOf(Collections.<String>emptyList()));
+            }
+            return String.valueOf(chosen);
+        }
+        if ("join".equals(choose) && params.get("side") != null) {
+            int side = _choice.chooseSide(player, names(first(params.get("attackers"))), names(first(params.get("defenders"))), location, _table);
+            String wanted = side == 1 ? "attackers" : side == 2 ? "defenders" : "";
+            for (int i = 0; i < params.get("side").length; i++)
+                if (wanted.equals(params.get("side")[i]))
+                    return String.valueOf(i);
+            return "0";
+        }
+        String[] results = params.get("results");
+        if ("destiny".equals(choose) && results != null) {
+            String wanted = _choice.drawsDestiny(player, passTo(decision), _table) ? "Yes" : "No";
+            for (int i = 0; i < results.length; i++)
+                if (wanted.equals(results[i]))
+                    return String.valueOf(i);
+        }
+        return null;
+    }
+
+    /** The teammates who are asked when the player passes (docs/multiplayer-battles.md). */
+    private static List<String> passTo(AwaitingDecision decision) {
+        return names(first(decision.getDecisionParameters().get("passTo")));
+    }
+
+    /** Forfeit a card or lose Force for the side, or leave it to a teammate: choosing nothing passes. */
+    private String payOrPass(String player, AwaitingDecision decision, GameState gameState) {
+        String[] cards = decision.getDecisionParameters().get("cardId");
+        if (cards == null || cards.length == 0 || _choice.passesPayment(player, passTo(decision), _table))
+            return "";
+        List<Integer> all = new ArrayList<>();
+        for (int i = 0; i < cards.length; i++)
+            all.add(i);
+        // The bot itself knows nothing of passing: for it a card has to be chosen
+        Part mustChoose = new Part(decision, all, cards.length);
+        mustChoose._params.put("min", new String[]{"1"});
+        String answer = _bot.decide(player, mustChoose, gameState);
+        return answer == null || answer.isEmpty() ? cards[0] : answer;
+    }
+
+    private static List<String> names(String joined) {
+        return joined == null || joined.isEmpty() ? Collections.<String>emptyList() : List.of(joined.split(","));
+    }
+
+    /** The opponents at a location in groups that are battled together: a team as a whole. */
+    private List<List<String>> groups(List<String> opponents) {
+        List<List<String>> groups = new ArrayList<>();
+        for (String opponent : opponents) {
+            List<String> team = new ArrayList<>(_table.getTeammates(opponent));
+            team.add(opponent);
+            team.retainAll(opponents);
+            Collections.sort(team);
+            if (!groups.contains(team))
+                groups.add(team);
+        }
+        return groups;
     }
 
     // ---- which player -----------------------------------------------------------------------------------------------
@@ -199,6 +287,11 @@ public final class MultiSeatAi implements SwccgAiController {
         if (texts == null || cards == null || texts.length != cards.length)
             return _bot.decide(player, decision, gameState);
 
+        String turn = gameState.getCurrentPlayerId() + gameState.getPlayersLatestTurnNumber(gameState.getCurrentPlayerId());
+        if (!turn.equals(_turn)) {
+            _turn = turn;
+            _noBattleAt.clear();
+        }
         List<Integer> kept = new ArrayList<>();
         for (int i = 0; i < texts.length; i++)
             if (!isBattle(texts[i]) || canWin(player, texts[i], cards[i]))
@@ -258,10 +351,9 @@ public final class MultiSeatAi implements SwccgAiController {
     private boolean canWin(String player, String text, String cardId) {
         PhysicalCard location = _table.findCard(cardId);
         List<String> opponents = opponentsFor(player, text, location);
-        for (String opponent : opponents)
-            if (_choice.isBeatable(player, opponent, location, _table))
-                return true;
-        return opponents.isEmpty();   // nobody with power there: nothing to fear
+        if (opponents.isEmpty())
+            return true;   // nobody with power there: nothing to fear
+        return !_noBattleAt.contains(location) && _choice.chooseBattle(player, groups(opponents), location, _table) >= 0;
     }
 
     /** Among actions of the same kind, the one where the battle is the surest, or the drained player the weakest. */
@@ -285,8 +377,12 @@ public final class MultiSeatAi implements SwccgAiController {
         PhysicalCard location = _table.findCard(cardId);
         float best = Float.NEGATIVE_INFINITY;
         if (battle) {
-            for (String opponent : opponentsFor(player, text, location))
-                best = Math.max(best, _table.getPower(player, location) - _table.getPower(opponent, location));
+            for (List<String> group : groups(opponentsFor(player, text, location))) {
+                float power = 0;
+                for (String opponent : group)
+                    power += _table.getPower(opponent, location);
+                best = Math.max(best, _table.getPower(player, location) - power);
+            }
         } else {
             String named = longestIn(text);
             for (String opponent : _table.getOpponents(player))

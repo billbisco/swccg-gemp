@@ -22,12 +22,9 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
 import com.gempukku.swccgo.logic.actions.FireWeaponActionBuilder;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.ResetForfeitEffect;
+import com.gempukku.swccgo.cards.effects.AddToForceDrainEffect;
 import com.gempukku.swccgo.logic.effects.choose.PlaceCardOutOfPlayFromLostPileEffect;
-import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
-import com.gempukku.swccgo.logic.timing.results.HitResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -66,17 +63,10 @@ public class Card1110_008 extends AbstractCharacterWeapon {
         FireWeaponActionBuilder actionBuilder = FireWeaponActionBuilder.startBuildPrep(playerId, game, sourceCard, self, forFree, extraForceRequired, repeatedFiring, targetedAsCharacter, defenseValueAsCharacter, fireAtTargetFilter, ignorePerAttackOrBattleLimit)
                 .targetForFree(Filters.or(Filters.Jedi, Filters.Skywalker), TargetingReason.TO_BE_HIT).finishBuildPrep();
         if (actionBuilder != null) {
-            FireWeaponAction action = actionBuilder.buildFireWeaponDrawXChooseYWithHitAction(3, 2, 0, Statistic.DEFENSE_VALUE);
+            FireWeaponAction action = actionBuilder.buildFireWeaponDrawXChooseYWithHitAction(3, 2, 0, Statistic.DEFENSE_VALUE, true);
             return Collections.singletonList(action);
         }
         return null;
-    }
-
-    @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainModifier(self, Filters.wherePresent(self), 1, self.getOwner()));
-        return modifiers;
     }
 
     @Override
@@ -84,16 +74,17 @@ public class Card1110_008 extends AbstractCharacterWeapon {
         List<OptionalGameTextTriggerAction> actions = new LinkedList<OptionalGameTextTriggerAction>();
         String opponent = game.getOpponent(playerId);
 
-        if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
-            PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
-            if (cardHit != null) {
-                final OptionalGameTextTriggerAction forfeitAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
-                forfeitAction.setText("Reset forfeit to 0");
-                forfeitAction.appendEffect(
-                        new ResetForfeitEffect(forfeitAction, cardHit, 0));
-                actions.add(forfeitAction);
-            }
+        if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, playerId, Filters.wherePresent(self))
+                && GameConditions.canUseWeapon(game, self.getAttachedTo(), self)) {
 
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setText("Add 1 to Force drain");
+            action.appendEffect(
+                    new AddToForceDrainEffect(action, 1));
+            actions.add(action);
+        }
+
+        if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
             GameTextActionId gameTextActionId = GameTextActionId.LEGACY__VADER_SABER_V__PLACE_INTERRUPT;
             if (GameConditions.hasLostPile(game, opponent)) {
                 final OptionalGameTextTriggerAction interruptAction = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

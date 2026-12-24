@@ -84,6 +84,7 @@ public class Card12_002 extends AbstractRepublic {
                 && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 2 Force");
             // Update usage limit(s)
             action.appendUsage(

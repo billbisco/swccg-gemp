@@ -51,7 +51,7 @@ public class Card1_271 extends AbstractLostInterrupt {
         if (side == Side.DARK)
             return InterruptPersonaReferences.vader(game, self);
         else
-            return Filters.ObiWan;
+            return Filters.or(Filters.ObiWan, Filters.grantedMayBeTargetedBy(self));
     }
 
     @Override
@@ -60,7 +60,8 @@ public class Card1_271 extends AbstractLostInterrupt {
 
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)) {
             final Filter darkSideFilter = game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.DARK);
-            Filter lightSideFilter = game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.LIGHT);
+            // Another participant is only ever granted for an epic duel
+            Filter lightSideFilter = Filters.and(Filters.ObiWan, game.getModifiersQuerying().getValidDuelParticipant(game.getGameState(), self, Side.LIGHT));
             Filter lightSideToTargetFilter = Filters.and(lightSideFilter, Filters.presentAt(Filters.site), Filters.presentWith(self, darkSideFilter));
             if (GameConditions.canTarget(game, self, TargetingReason.TO_BE_DUELED, lightSideToTargetFilter)) {
 

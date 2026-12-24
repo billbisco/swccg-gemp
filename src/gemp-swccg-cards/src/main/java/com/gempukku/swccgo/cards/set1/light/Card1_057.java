@@ -80,6 +80,7 @@ public class Card1_057 extends AbstractNormalEffect {
                 && GameConditions.canSpot(game, self, Filters.adjacentSite(self))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make a character move away or be lost");
             // Choose target(s)
             action.appendTargeting(

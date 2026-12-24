@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.IconModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -38,7 +39,12 @@ import java.util.List;
  */
 public class Card1220_129 extends AbstractNormalEffect {
     public Card1220_129() {
-        super(Side.LIGHT, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Nick_Of_Time, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1220_129(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 2, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Nick_Of_Time, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Luke barely escaped being crushed by the AT-AT's massive footpad during the Battle of Hoth.");
         setGameText("Deploy on table. Dack Ralter and Wes Janson have [Pilot] 2. During your control phase, may [upload] one Attack Pattern Delta, Desperate Tactics, Lucky Shot, One More Pass, Rapid Fire, or a vehicle weapon. May lose 2 Force to cancel Trample or Walker Barrage. (Immune to Alter.)");
@@ -48,9 +54,11 @@ public class Card1220_129 extends AbstractNormalEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        Filter dackOrWes = Filters.or(Filters.persona(Persona.DACK), Filters.persona(Persona.WES));
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new PowerModifier(self, Filters.hasPiloting(self, dackOrWes), 2));
+        // [Pilot] 2: each is a pilot (Dack Ralter has no pilot icon of his own) and adds 2 to power of anything he pilots
+        modifiers.add(new IconModifier(self, Filters.or(Filters.persona(Persona.DACK), Filters.persona(Persona.WES)), Icon.PILOT));
+        modifiers.add(new PowerModifier(self, Filters.hasPiloting(self, Filters.persona(Persona.DACK)), 2, true));
+        modifiers.add(new PowerModifier(self, Filters.hasPiloting(self, Filters.persona(Persona.WES)), 2, true));
         return modifiers;
     }
 
@@ -77,9 +85,9 @@ public class Card1220_129 extends AbstractNormalEffect {
         if (GameConditions.canTargetToCancel(game, self, cancelFilter)) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Cancel Trample or Walker Barrage");
+            CancelCardActionBuilder.buildCancelCardAction(action, cancelFilter, "Trample or Walker Barrage");
             action.appendCost(
                     new LoseForceEffect(action, playerId, 2));
-            CancelCardActionBuilder.buildCancelCardAction(action, cancelFilter, "Trample or Walker Barrage");
             actions.add(action);
         }
         return actions;
@@ -91,9 +99,9 @@ public class Card1220_129 extends AbstractNormalEffect {
         if (TriggerConditions.isPlayingCard(game, effect, cancelFilter)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             action.appendCost(
                     new LoseForceEffect(action, playerId, 2));
-            CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             return Collections.singletonList(action);
         }
         return null;

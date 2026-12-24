@@ -1,17 +1,23 @@
 package com.gempukku.swccgo.cards.set1220.light;
 
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
+import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.TurnStackedCardsFaceDownInsteadOfUsingForce;
-import com.gempukku.swccgo.cards.AbstractNormalEffect;
-import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
-import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.PlayCardZoneOption;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.EpicEventState;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
@@ -19,13 +25,22 @@ import com.gempukku.swccgo.logic.actions.PlayEpicEventAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
-import com.gempukku.swccgo.logic.effects.*;
+import com.gempukku.swccgo.logic.effects.DeploySingleCardEffect;
+import com.gempukku.swccgo.logic.effects.LightSideGoesFirstEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromCardPilesEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromHandEffect;
+import com.gempukku.swccgo.logic.effects.LoseCardsFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
+import com.gempukku.swccgo.logic.effects.ShuffleReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.StackCardFromHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DuelTotalModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalBattleDestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -36,8 +51,7 @@ import java.util.List;
 
 /** Block 2: It Is The Future You See (V), final Light master p31. */
 public class Card1220_138 extends AbstractEpicEventDeployable {
-    private static final Filter EXCLUDED_START = Filters.or(Icon.CORUSCANT, Icon.REFLECTIONS_III, Icon.SPECIAL_EDITION);
-    private static final Filter INSERT_PRINTING = new Filter() {
+    protected static final Filter INSERT_PRINTING = new Filter() {
         @Override
         public boolean accepts(GameState state, ModifiersQuerying querying, PhysicalCard card) {
             // An insert-capable printing is lost even if it has not yet been inserted.
@@ -45,15 +59,37 @@ public class Card1220_138 extends AbstractEpicEventDeployable {
                     && effect.getInsertCardRevealedAction(state.getGame(), card) != null;
         }
     };
-    private static final Filter BOTH_PLAYERS_LOSE = Filters.or(Filters.title(Title.Revolution), INSERT_PRINTING);
-    private static final Filter LIGHT_PLAYER_LOSES = Filters.or(BOTH_PLAYERS_LOSE, Icon.MAINTENANCE, Icon.PERMANENT_WEAPON);
 
     public Card1220_138() {
-        super(Side.LIGHT, 0, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.It_Is_The_Future_You_See,
-                Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_2, Rarity.V);
+        this(0, ExpansionSet.VIRTUAL_BLOCK_2);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1220_138(float destiny, ExpansionSet expansionSet) {
+        super(Side.LIGHT, destiny, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.It_Is_The_Future_You_See,
+                Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setGameText("If you deployed only 1 location (unless it is [Coruscant], [Reflections III], or [Special Edition]), play instead of a Starting Interrupt. [download] Battle Plan, Do, Or Do Not, and an [Immune to Alter] Effect. Revolution, insert cards, and your [Maintenance] and [Permanent Weapon] cards are lost. You go first. Choose one: Jedi: Deploy on table. At start of your turn, turn all cards here face up. During your turn, may use 1 Force for each card stacked here to stack a card from hand face up here. Instead of using X Force, may turn X cards here face down. Agent of Evil: [upload] Luke and a site. Deploy on opponent's side of table; their total battle and duel destiny is +2.");
         addIcons(Icon.DAGOBAH);
+    }
+
+    /** The single location that does not allow this to be played. */
+    protected Filter getExcludedStartingLocationFilter() {
+        return Filters.or(Icon.CORUSCANT, Icon.REFLECTIONS_III, Icon.SPECIAL_EDITION);
+    }
+
+    /** The cards of both players that are lost. */
+    protected Filter getCardsLostByBothPlayersFilter() {
+        return Filters.or(Filters.title(Title.Revolution), INSERT_PRINTING);
+    }
+
+    private Filter getCardsLostByYouFilter() {
+        return Filters.or(getCardsLostByBothPlayersFilter(), Icon.MAINTENANCE, Icon.PERMANENT_WEAPON);
+    }
+
+    /** The amount Agent Of Evil adds to opponent's total battle and duel destiny. */
+    protected int getAgentOfEvilBonus() {
+        return 2;
     }
 
     @Override
@@ -64,7 +100,7 @@ public class Card1220_138 extends AbstractEpicEventDeployable {
     @Override
     public boolean playableAsStartingInterrupt(SwccgGame game, PhysicalCard self) {
         var locations = Filters.filterAllOnTable(game, Filters.and(Filters.owner(self.getOwner()), Filters.location));
-        return locations.size() == 1 && !EXCLUDED_START.accepts(game, locations.iterator().next());
+        return locations.size() == 1 && !getExcludedStartingLocationFilter().accepts(game, locations.iterator().next());
     }
 
     @Override
@@ -105,11 +141,11 @@ public class Card1220_138 extends AbstractEpicEventDeployable {
             @Override
             protected void doPlayEffect(SwccgGame game) {
                 var opponent = game.getOpponent(playerId);
-                var onTable = Filters.filterAllOnTable(game, Filters.or(BOTH_PLAYERS_LOSE,
-                        Filters.and(Filters.owner(playerId), LIGHT_PLAYER_LOSES)));
+                var onTable = Filters.filterAllOnTable(game, Filters.or(getCardsLostByBothPlayersFilter(),
+                        Filters.and(Filters.owner(playerId), getCardsLostByYouFilter())));
                 if (!onTable.isEmpty()) action.insertEffect(new LoseCardsFromTableEffect(action, onTable));
-                appendPurgeFromPiles(action, game, playerId, LIGHT_PLAYER_LOSES);
-                appendPurgeFromPiles(action, game, opponent, BOTH_PLAYERS_LOSE);
+                appendPurgeFromPiles(action, game, playerId, getCardsLostByYouFilter());
+                appendPurgeFromPiles(action, game, opponent, getCardsLostByBothPlayersFilter());
             }
         });
     }
@@ -129,8 +165,8 @@ public class Card1220_138 extends AbstractEpicEventDeployable {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         if (self.getZone() == Zone.SIDE_OF_TABLE && game.getOpponent(self.getOwner()).equals(self.getZoneOwner())) {
             String opponent = self.getZoneOwner();
-            return List.of(new TotalBattleDestinyModifier(self, 2, opponent),
-                    new DuelTotalModifier(self, Filters.and(Filters.owner(opponent), Filters.character), 2));
+            return List.of(new TotalBattleDestinyModifier(self, getAgentOfEvilBonus(), opponent),
+                    new DuelTotalModifier(self, Filters.and(Filters.owner(opponent), Filters.character), getAgentOfEvilBonus()));
         }
         if (onJediSide(self)) {
             return List.of(TurnStackedCardsFaceDownInsteadOfUsingForce.modifier(self));

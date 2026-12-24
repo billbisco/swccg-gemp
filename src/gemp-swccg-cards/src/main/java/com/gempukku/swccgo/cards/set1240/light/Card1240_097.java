@@ -47,7 +47,12 @@ import java.util.List;
  */
 public class Card1240_097 extends AbstractUsedInterrupt {
     public Card1240_097() {
-        super(Side.LIGHT, 4, "Skull", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1115_28). */
+    protected Card1240_097(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, "Skull", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Bidlo Kwerve was involved in both the procurement and (posthumously) the loss of the rancor.");
         setGameText("During opponent's control phase, your pack attacks. Weapons may only target the lead creature. Pack may then move to an adjacent site. OR If a card was just 'eaten,' card's owner loses 2 Force. OR Use 3 Force to retrieve a creature.");

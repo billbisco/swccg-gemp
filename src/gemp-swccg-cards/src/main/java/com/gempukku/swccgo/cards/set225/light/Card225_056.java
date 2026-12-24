@@ -55,6 +55,7 @@ public class Card225_056 extends AbstractRebel {
         Filter locationFilter = Filters.or(Filters.here(self), Filters.sameSiteAs(self,Filters.and(Filters.your(playerId), Filters.scout, Filters.general)));
         if (TriggerConditions.wonBattleAt(game, effectResult, playerId, locationFilter)) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             String opponent = game.getOpponent(playerId);
             action.setText("Make opponent lose 1 Force");
             action.appendEffect(

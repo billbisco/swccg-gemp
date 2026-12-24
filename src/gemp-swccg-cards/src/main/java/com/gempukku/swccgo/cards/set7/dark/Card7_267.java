@@ -35,8 +35,8 @@ import java.util.Map;
 public class Card7_267 extends AbstractUsedInterrupt {
     public Card7_267() {
         super(Side.DARK, 4, "Trooper Sabacc", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.F);
-        setLore("Sabacc is a popular game for off-duty Imperial stormtroopers throughout the galaxy.");
-        setGameText("Requirements: A gambler or trooper at a site. Wild cards: (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.");
+        setLore("Sabacc is a popular pastime for off-duty Imperial stormtroopers throughout the galaxy.");
+        setGameText("Requirements: A gambler or trooper at a site. Wild cards (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

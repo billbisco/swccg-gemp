@@ -32,7 +32,7 @@ import java.util.List;
 public class Card5_104 extends AbstractAlien {
     public Card5_104() {
         super(Side.DARK, 2, 2, 1, 2, 3, "Ugloste", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
-        setLore("Ugnaught assigned to determine how to use carbon-freezing on humans. Placed in charge or the Ugnaught workers on Cloud City. Formerly enslaved by humans.");
+        setLore("Ugnaught assigned to determine how to use carbon-freezing on humans. Placed in charge of the Ugnaught workers on Cloud City. Formerly enslaved by humans.");
         setGameText("Power +2 at Trash Compactor, Droid Junkheap, Incinerator or Carbonite Chamber. Functions as a leader if present with another Ugnaught. Where present, other Ugnaughts are forfeit +2 and double their bonus to Carbon-Freezing destiny.");
         addIcons(Icon.CLOUD_CITY, Icon.WARRIOR);
         setSpecies(Species.UGNAUGHT);

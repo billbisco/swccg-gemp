@@ -1,30 +1,25 @@
 package com.gempukku.swccgo.cards.set1105.dark;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1105_038_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("corvette", "1_140");
+                    put("xwing", "1_146");
+                    put("claw", "4_11");
                 }},
                 new HashMap<>() {{
                     put("flagship", "1105_38");
@@ -32,8 +27,12 @@ public class Card_1105_038_Tests {
                     put("tatooine", "1_289");
                     put("derdram", "1105_31");
                     put("motti", "1_164");
+                    put("executor", "4_167");
+                    put("assault", "1_238");
+                    put("trooper", "1_194");
+                    put("presence", "1_227");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -107,5 +106,90 @@ public class Card_1105_038_Tests {
         scn.DSChooseCard(derdram);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, derdram.getZone());
+    }
+
+    /** Passes optional responses until the card has one to offer the player. */
+    private boolean Offered(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(player) && scn.ActionAvailable(player, card, null))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    private void BattleDestinyAboard(String ship, boolean flagship, int draws) {
+        var scn = GetScenario();
+        scn.StartGame();
+        var system = scn.GetDSCard("tatooine");
+        scn.MoveLocationToTable(system);
+        scn.MoveCardsToLocation(system, scn.GetDSCard(ship), scn.GetLSCard("corvette"));
+        if (flagship)
+            scn.AttachCardsTo(scn.GetDSCard(ship), scn.GetDSCard("flagship"));
+        scn.DSStartBattleAndSkipToWeaponsSegment(system);
+        assertEquals(draws, scn.GetDSBattleDestinyCount());
+    }
+
+    @Test
+    public void FlagshipDrawsOneBattleDestinyIfUnableToOtherwise() {
+        BattleDestinyAboard("devastator", true, 1);
+    }
+
+    @Test
+    public void FlagshipDrawsTwoBattleDestinyIfExecutor() {
+        BattleDestinyAboard("executor", true, 2);
+    }
+
+    @Test
+    public void FlagshipAbsentLeavesStarDestroyerUnableToDraw() {
+        BattleDestinyAboard("devastator", false, 0);
+    }
+
+    @Test
+    public void FlagshipOffersAdmiralsAndExecutorCardsOnly() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("devastator"));
+        scn.AttachCardsTo(scn.GetDSCard("devastator"), scn.GetDSCard("flagship"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("presence"), scn.GetDSCard("trooper"), scn.GetDSCard("motti"));
+        scn.DSUseCardAction(scn.GetDSCard("flagship"), "Take admiral");
+        scn.PassAllResponses();
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("motti")));
+        scn.DSChooseCard(scn.GetDSCard("motti"));
+        scn.PassAllResponses();
+        assertInHand(scn.GetDSCard("motti"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("flagship")));
+    }
+
+    @Test
+    public void FlagshipCancelsCounterAssault() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("devastator"));
+        scn.AttachCardsTo(scn.GetDSCard("devastator"), scn.GetDSCard("flagship"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("assault"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(2);
+        scn.LSForceDrainAt(scn.GetLSStartingLocation());
+        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("assault")));
+    }
+
+    @Test
+    public void FlagshipCancelsLandingClawHereOnlyDuringYourMovePhase() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveCardsToLocation(scn.GetDSCard("tatooine"), scn.GetDSCard("devastator"), scn.GetLSCard("xwing"));
+        scn.AttachCardsTo(scn.GetDSCard("devastator"), scn.GetDSCard("flagship"));
+        scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("claw"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.GetLSCard("claw").isGameTextCanceled());
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.GetLSCard("claw").isGameTextCanceled());
     }
 }

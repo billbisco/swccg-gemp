@@ -38,7 +38,7 @@ public class Card8_120 extends AbstractNormalEffect {
     public Card8_120() {
         super(Side.DARK, 7, PlayCardZoneOption.ATTACHED, "Closed Door", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.R);
         setLore("Double durasteel doors are often enough to protect important Imperial installations.");
-        setGameText("Deploy on Back Door. Opponent may not deploy or move to Bunker. Effect canceled if opponent controls Back Door or Landing Platform or if you initiate at Force drain at Bunker. (Immune to Alter.)");
+        setGameText("Deploy on Back Door. Opponent may not deploy or move to Bunker. Effect canceled if opponent controls Back Door or Landing Platform or if you initiate a Force drain at Bunker. (Immune to Alter.)");
         addIcons(Icon.ENDOR);
         addImmuneToCardTitle(Title.Alter);
         addKeywords(Keyword.DEPLOYS_ON_SITE);

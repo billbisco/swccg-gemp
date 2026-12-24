@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -29,14 +30,16 @@ public class Card_1115_014_Tests {
                 new HashMap<>() {{
                     put("insurrection", "1115_14");
                     put("nod", "4_28");
-                    put("talon", "1240_75");  // ability 3
-                    put("boshek", "1_4");     // ability 4
+                    put("talon", "1240_75");
+                    put("boshek", "1_4");
                     put("blockFour", "1240_87");
-                    put("yavin", "1_135");    // battleground system
-                    put("cantina", "1_128");  // unique battleground site
+                    put("yavin", "1_135");
+                    put("cantina", "1_128");
+                    put("dutch", "1_8");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
+                    put("vader", "1_168");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -181,5 +184,30 @@ public class Card_1115_014_Tests {
         var blockFour = hiddenBaseGame("blockFour");
         assertTrue(selectable(blockFour, "yavin")); //test3
         assertFalse(selectable(blockFour, "cantina")); //test3
+    }
+
+    @Test
+    public void InsurrectionUsesOnlyYourOwnHigherDefenseValueAndOnlyForAbilityThree() {
+        var scn = GetScenario();
+        var talon = scn.GetLSCard("talon");
+        var dutch = scn.GetLSCard("dutch");
+        var boshek = scn.GetLSCard("boshek");
+        var vader = scn.GetDSCard("vader");
+        var site = scn.GetLSStartingLocation();
+        var mq = scn.game().getModifiersQuerying();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("insurrection"));
+        // Dutch (ability 2) and the opponent's Darth Vader (ability 6) are present with Talon Karrde
+        scn.MoveCardsToLocation(site, talon, dutch, vader);
+        scn.gameState().beginWeaponFiring(vader, null);
+        scn.gameState().getWeaponFiringState().setTarget(talon);
+        assertEquals(3, mq.getDefenseValue(scn.gameState(), talon), scn.epsilon);
+        scn.gameState().finishWeaponFiring();
+        // ability 2 may not use BoShek's defense value
+        scn.MoveCardsToLocation(site, boshek);
+        scn.gameState().beginWeaponFiring(vader, null);
+        scn.gameState().getWeaponFiringState().setTarget(dutch);
+        assertEquals(2, mq.getDefenseValue(scn.gameState(), dutch), scn.epsilon);
+        scn.gameState().finishWeaponFiring();
     }
 }

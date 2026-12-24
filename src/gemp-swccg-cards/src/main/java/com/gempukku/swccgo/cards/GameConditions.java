@@ -77,32 +77,6 @@ public class GameConditions {
 
     // Checks if player has X Force available to be used.
     /**
-     * Checks when action can be performed "X times per Force drain".
-     *
-     * @param game                 the game
-     * @param self                 the source card of the action
-     * @param count                the value for X
-     * @param gameTextSourceCardId the card id of the game text for this action comes from (when copied from another card)
-     * @param gameTextActionId     the identifier for the card's specific action to check the limit of
-     * @return true if condition is satisfied, otherwise false
-     */
-    public static boolean isNumTimesPerForceDrain(SwccgGame game, PhysicalCard self, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
-        if (!gameTextActionId.isPerForceDrain())
-            throw new UnsupportedOperationException(gameTextActionId + " is not a per Force drain action");
-        if (!game.getGameState().isDuringForceDrain())
-            return false;
-
-        for (String title : self.getTitles()) {
-            if (game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(self, title), gameTextActionId).getUsedLimit() >= count) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-
-
-    /**
      * Determines if player can use at least the specified amount of Force.
      *
      * @param game     the game
@@ -876,7 +850,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
     }
 
     /**
@@ -904,7 +878,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, gameTextActionId, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, gameTextActionId, phase);
     }
 
     /**
@@ -2784,7 +2758,7 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean hasInHand(SwccgGame game, String playerId, int count, Filter cardFilter) {
-        return !Filters.filterCount(game.getGameState().getHand(playerId), game, count, cardFilter).isEmpty();
+        return Filters.filterCount(game.getGameState().getHand(playerId), game, count, false, cardFilter).size() >= count;
     }
 
     /**
@@ -3302,9 +3276,7 @@ public class GameConditions {
         if (!asReact && !skipDeployPhaseCheck && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
             return false;
 
-        if (cardPile == Zone.RESERVE_DECK && !asReact
-                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
+        if (cardPile == Zone.RESERVE_DECK && !asReact && mayNotTakeOrDeployFromReserveDeckNow(game, playerId))
             return false;
 
         // Check the player is able to use the card action to search the card pile
@@ -3383,11 +3355,20 @@ public class GameConditions {
      * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId) {
-        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
+        if (mayNotTakeOrDeployFromReserveDeckNow(game, playerId)) {
             return false;
         }
         return canSearchReserveDeck(game, playerId, self, gameTextActionId);
+    }
+
+    /**
+     * Forced Landing (V), Fear Will Keep Them In Line (V) and the like: "players may only take into hand or deploy from
+     * Reserve Deck (except as a 'react' or response) during their deploy phase".
+     */
+    private static boolean mayNotTakeOrDeployFromReserveDeckNow(SwccgGame game, String playerId) {
+        return game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)
+                && !game.getActionsEnvironment().isGatheringResponses();
     }
 
     /**
@@ -5117,6 +5098,22 @@ public class GameConditions {
      * @return true or false
      */
     public static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
+        return canInitiateBattleAtLocation(player, game, location, forFree, false, skipPhaseCheck, skipPresenceCheck, skipBattleOccurredCheck);
+    }
+
+    /**
+     * Determines if the specified player can initiate a battle at the location using a card that says to "initiate a
+     * battle for free" (so no other card needs to make battles there free).
+     * @param player the player
+     * @param game the game
+     * @param location the location
+     * @return true or false
+     */
+    public static boolean canInitiateBattleAtLocationForFreeByCard(String player, SwccgGame game, PhysicalCard location) {
+        return canInitiateBattleAtLocation(player, game, location, true, true, false, false, false);
+    }
+
+    private static boolean canInitiateBattleAtLocation(String player, SwccgGame game, PhysicalCard location, boolean forFree, boolean madeFreeByCard, boolean skipPhaseCheck, boolean skipPresenceCheck, boolean skipBattleOccurredCheck) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
@@ -5139,7 +5136,7 @@ public class GameConditions {
         }
 
         // Check if player can initiate battle for free
-        if (forFree) {
+        if (forFree && !madeFreeByCard) {
             if (!modifiersQuerying.alwaysInitiateBattleForFreeAtLocation(gameState, location, player)
                     && !modifiersQuerying.mayInitiateBattleForFreeAtLocation(gameState, location, player))
                 return false;

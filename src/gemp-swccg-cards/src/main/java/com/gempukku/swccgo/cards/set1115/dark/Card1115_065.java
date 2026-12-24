@@ -61,21 +61,20 @@ public class Card1115_065 extends AbstractSite {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextDarkSideOptionalAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        return getLandingCraftRetrieveAction(game, effectResult, self, gameTextSourceCardId);
+        return getLandingCraftRetrieveAction(playerOnDarkSideOfLocation, game, effectResult, self, gameTextSourceCardId);
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextLightSideOptionalAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
-        return getLandingCraftRetrieveAction(game, effectResult, self, gameTextSourceCardId);
+    protected List<OptionalGameTextTriggerAction> getGameTextDarkSideOpponentsActionOptionalAfterTriggers(String playerOnLightSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        return getLandingCraftRetrieveAction(playerOnLightSideOfLocation, game, effectResult, self, gameTextSourceCardId);
     }
 
-    private List<OptionalGameTextTriggerAction> getLandingCraftRetrieveAction(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+    private List<OptionalGameTextTriggerAction> getLandingCraftRetrieveAction(String retrievingPlayer, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__MOS_EISLEY_V__RETRIEVE_FORCE;
         PhysicalCard landingCraft = getLandingCraftThatTookOffOrLandedHere(game, effectResult, self);
-        if (landingCraft == null) {
+        if (landingCraft == null || !retrievingPlayer.equals(landingCraft.getOwner())) {
             return null;
         }
-        final String retrievingPlayer = landingCraft.getOwner();
         if (!GameConditions.isOncePerTurn(game, self, retrievingPlayer, gameTextSourceCardId, gameTextActionId)) {
             return null;
         }

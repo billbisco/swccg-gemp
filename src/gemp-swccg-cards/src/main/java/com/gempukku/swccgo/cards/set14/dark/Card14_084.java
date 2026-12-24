@@ -37,7 +37,7 @@ public class Card14_084 extends AbstractDroid {
         setArmor(5);
         setComboCard(true);
         setLore("Trade Federation battle droid leader assigned to take a squad and destroy what was left of the Jedi ambassadors. His mission went unaccomplished.");
-        setGameText("Requires +2 Force to use Landspeed. Power +1 for each opponent's Jedi present. While with a battle droid at a site, draws two battle destiny if unable to otherwise. Opponent's Force drains are -1 at adjacent sites.");
+        setGameText("Requires +2 Force to use landspeed. Power +1 for each of opponent's Jedi present. While with a battle droid at a site, draws two battle destiny if unable to otherwise. Opponent's Force drains are -1 at adjacent sites.");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.PRESENCE);
         addKeywords(Keyword.LEADER);
         addModelType(ModelType.BATTLE);

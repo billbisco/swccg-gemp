@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.GameState;
@@ -25,11 +26,40 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
      * @return the number of battle destinies
      */
     default int getNumBattleDestinyDraws(GameState gameState, String player, boolean isGetLimit, boolean isForGui) {
-        BattleState battleState = gameState.getBattleState();
-        if (battleState == null)
+        if (gameState.getBattleState() == null)
             return 0;
 
-        int result = 0; // Number of battle destiny draws for player.
+        List<String> side = getSideInBattle(gameState, player);
+        int draws = getNumBattleDestinyDraws(gameState, side, isGetLimit, isForGui);
+        if (side.size() == 1)
+            return draws;
+        // "May not draw more than X" counts for the side
+        int most = Math.min(draws, BattleSides.MOST_BATTLE_DESTINY);
+        return isGetLimit && most < Integer.MAX_VALUE ? Math.max(0, most - gameState.getBattleState().getNumBattleDestinyDrawnByAllies(player)) : most;
+    }
+
+    /** Whether the ability of this player's side together is enough to draw a battle destiny. */
+    default boolean isEnoughAbilityForBattleDestiny(GameState gameState, String player) {
+        return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).forAbility() > 0;
+    }
+
+    /** The battle destinies this player's own cards add; the player draws them. Less than 0 if they are taken away. */
+    default int getNumBattleDestinyAddedBy(GameState gameState, String player) {
+        return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).added().getOrDefault(player, 0);
+    }
+
+    /** What a side can draw without "if unable to otherwise": one for ability, and what each player's cards add. */
+    record BattleDestinyDraws(int forAbility, Map<String, Integer> added) {
+        int total() {
+            return Math.max(0, forAbility + added.values().stream().mapToInt(Integer::intValue).sum());
+        }
+    }
+
+    private BattleDestinyDraws getBattleDestinyDraws(GameState gameState, List<String> players) {
+        BattleState battleState = gameState.getBattleState();
+
+        int forAbility = 0;
+        Map<String, Integer> added = new LinkedHashMap<>();
 
         float abilityBasicThreshold = 4; // Ability that entitles user to a "normal" battle destiny draw. If not satisfied, the "normal" draw is denied, but added draws are still allowed.
         float abilityHardRequirement = 0; // If set (e.g. Prince Xizor sets this to 6) and not satisfied, the "normal" battle destiny draw AND added battle destiny draws are all denied.
@@ -38,27 +68,30 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
         boolean abilityMoreThanHardRequirementSet = false;
 
         // For cards like Prince Xizor, find the strictest requirement.
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.ABILITY_HARD_REQUIREMENT_FOR_BATTLE_DESTINY, battleState.getBattleLocation())) {
-            if (modifier.isForPlayer(player)) {
-                float value = modifier.getAbilityHardRequirementToDrawBattleDestiny(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.ABILITY_HARD_REQUIREMENT_FOR_BATTLE_DESTINY, battleState.getBattleLocation(), players)) {
+            Modifier modifier = forSide.modifier();
+            if (modifier.isForPlayer(forSide.player())) {
+                float value = modifier.getAbilityHardRequirementToDrawBattleDestiny(forSide.player(), gameState, query());
                 abilityHardRequirement = Math.max(abilityHardRequirement, value);
                 abilityHardRequirementSet = true;
             }
         }
 
         // For cards like Vader's Personal Shuttle,, find the strictest requirement.
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.ABILITY_MORE_THAN_HARD_REQUIREMENT_FOR_BATTLE_DESTINY, battleState.getBattleLocation())) {
-            if (modifier.isForPlayer(player)) {
-                float value = modifier.getAbilityHardRequirementToDrawBattleDestiny(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.ABILITY_MORE_THAN_HARD_REQUIREMENT_FOR_BATTLE_DESTINY, battleState.getBattleLocation(), players)) {
+            Modifier modifier = forSide.modifier();
+            if (modifier.isForPlayer(forSide.player())) {
+                float value = modifier.getAbilityHardRequirementToDrawBattleDestiny(forSide.player(), gameState, query());
                 abilityMoreThanHardRequirement = Math.max(abilityMoreThanHardRequirement, value);
                 abilityMoreThanHardRequirementSet = true;
             }
         }
 
         // Cards like Doikk Na'ts now increase all types of thresholds/requirements that already exist.
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.ABILITY_REQUIRED_FOR_BATTLE_DESTINY_MODIFIER, battleState.getBattleLocation())) {
-            if (modifier.isForPlayer(player)) {
-                float value = modifier.getAbilityRequiredToDrawBattleDestinyModifier(player, gameState, query());
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.ABILITY_REQUIRED_FOR_BATTLE_DESTINY_MODIFIER, battleState.getBattleLocation(), players)) {
+            Modifier modifier = forSide.modifier();
+            if (modifier.isForPlayer(forSide.player())) {
+                float value = modifier.getAbilityRequiredToDrawBattleDestinyModifier(forSide.player(), gameState, query());
                 abilityBasicThreshold += value;
                 if (abilityHardRequirementSet) {
                     abilityHardRequirement += value;
@@ -69,30 +102,39 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
             }
         }
 
-        float abilityForBattle = getTotalAbilityAtLocation(gameState, player, battleState.getBattleLocation(), false, false, true, battleState.getPlayerInitiatedBattle(), true, false, null);
+        float abilityForBattle = 0;
+        for (String player : players)
+            abilityForBattle += getTotalAbilityAtLocation(gameState, player, battleState.getBattleLocation(), false, false, true, battleState.getPlayerInitiatedBattle(), true, false, null);
 
         // Find out if player gets 1 "normal" battle destiny draw for having enough ability. All requirements must be met.
         // Example: A lone IG-88 With Riot Gun fails this step because he never meets the abilityBasicThreshold
         if (abilityForBattle >= abilityBasicThreshold
                 && (!abilityHardRequirementSet || (abilityForBattle >= abilityHardRequirement))
                 && (!abilityMoreThanHardRequirementSet || (abilityForBattle > abilityMoreThanHardRequirement))) {
-            result = 1;
+            forAbility = 1;
         }
 
         // Find out if player is allowed to add battle destiny draws (only the hard requirements, if any exist, must be met).
         // Example: A lone IG-88 With Riot Gun will pass this step, but only if there are no hard requirements.
         if ((!abilityHardRequirementSet || (abilityForBattle >= abilityHardRequirement))
                 && (!abilityMoreThanHardRequirementSet || (abilityForBattle > abilityMoreThanHardRequirement))) {
-            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NUM_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation())) {
-                if (modifier.isForPlayer(player)) {
-                    result += modifier.getValue(gameState, query(), battleState.getBattleLocation());
-                }
+            for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.NUM_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation(), players)) {
+                Modifier modifier = forSide.modifier();
+                added.merge(forSide.player(), (int) modifier.getValue(gameState, query(), battleState.getBattleLocation()), Integer::sum);
             }
         }
+        return new BattleDestinyDraws(forAbility, added);
+    }
 
-        result = Math.max(0, result);
+    private int getNumBattleDestinyDraws(GameState gameState, List<String> players, boolean isGetLimit, boolean isForGui) {
+        BattleState battleState = gameState.getBattleState();
+        int result = getBattleDestinyDraws(gameState, players).total(); // Number of battle destiny draws for player.
+        // "If unable to otherwise" is for a side of which nobody can draw
+        boolean unableToOtherwise = players.size() == 1 || result == 0;
 
-        Collection<PhysicalCard> battleParticipants = battleState.getCardsParticipating(player);
+        Collection<PhysicalCard> battleParticipants = new LinkedList<PhysicalCard>();
+        for (String player : players)
+            battleParticipants.addAll(battleState.getCardsParticipating(player));
 
         // If getting limit, then limit is MAX_BATTLE_DESTINY_DRAWS (or MIN_BATTLE_DESTINY_DRAWS if MIN_BATTLE_DESTINY_DRAWS is larger than the number
         // of destinies determined at query() point and larger than MAX_BATTLE_DESTINY_DRAWS).
@@ -109,9 +151,10 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
                 }
             }
 
-            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAX_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation())) {
-                if (destiniesMayBeLimited && modifier.isForPlayer(player)) {
-                    int limit = modifier.getMaximumBattleDestinyDrawsModifier(player, gameState, query());
+            for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.MAX_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation(), players)) {
+                Modifier modifier = forSide.modifier();
+                if (destiniesMayBeLimited && modifier.isForPlayer(forSide.player())) {
+                    int limit = modifier.getMaximumBattleDestinyDrawsModifier(forSide.player(), gameState, query());
                     if (curMaxLimit == null || limit < curMaxLimit) {
                         curMaxLimit = limit;
                     }
@@ -121,7 +164,7 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
             for (PhysicalCard battleParticipant : battleParticipants) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant)) {
                     int limit = modifier.getMinimumBattleDestinyDrawsModifier(gameState, query());
-                    if (curMinLimit == null || limit > curMinLimit) {
+                    if (unableToOtherwise && (curMinLimit == null || limit > curMinLimit)) {
                         curMinLimit = limit;
                     }
                 }
@@ -151,15 +194,16 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
                     }
                 }
 
-                for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAX_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation())) {
-                    if (destiniesMayBeLimited && modifier.isForPlayer(player)) {
-                        result = Math.min(result, modifier.getMaximumBattleDestinyDrawsModifier(player, gameState, query()));
+                for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.MAX_BATTLE_DESTINY_DRAWS, battleState.getBattleLocation(), players)) {
+                    Modifier modifier = forSide.modifier();
+                    if (destiniesMayBeLimited && modifier.isForPlayer(forSide.player())) {
+                        result = Math.min(result, modifier.getMaximumBattleDestinyDrawsModifier(forSide.player(), gameState, query()));
                     }
                 }
             }
 
             for (PhysicalCard battleParticipant : battleParticipants) {
-                for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant)) {
+                for (Modifier modifier : unableToOtherwise ? getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant) : Collections.<Modifier>emptyList()) {
                     result = Math.max(result, modifier.getMinimumBattleDestinyDrawsModifier(gameState, query()));
                 }
             }
@@ -216,10 +260,11 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
                 }
             }
         }
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.EACH_BATTLE_DESTINY_AT_LOCATION, battleLocation)) {
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.EACH_BATTLE_DESTINY_AT_LOCATION, battleLocation, getSideInBattle(gameState, playerId))) {
+            Modifier modifier = forSide.modifier();
             if (!affectTotalBdInstead || modifier.getSource(gameState) == null || !playerId.equals(modifier.getSource(gameState).getOwner())) {
                 if (!mayNotModifyDestinyDraw(gameState, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
-                    result += BattleDestinyMayNotBeReducedModifier.unlessReduction(query(), gameState, playerId, modifier.getBattleDestinyAtLocationModifier(playerId, gameState, query(), battleLocation));
+                    result += BattleDestinyMayNotBeReducedModifier.unlessReduction(query(), gameState, playerId, modifier.getBattleDestinyAtLocationModifier(forSide.player(), gameState, query(), battleLocation));
                 }
             }
         }
@@ -300,8 +345,9 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
 
         // Check if value was reset to an "unmodifiable value", and use lowest found
         Float lowestResetValue = null;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.UNMODIFIABLE_TOTAL_BATTLE_DESTINY_AT_LOCATION, battleLocation)) {
-            if (modifier.isForPlayer(playerId)) {
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.UNMODIFIABLE_TOTAL_BATTLE_DESTINY_AT_LOCATION, battleLocation, getSideInBattle(gameState, playerId))) {
+            Modifier modifier = forSide.modifier();
+            if (modifier.isForPlayer(forSide.player())) {
                 if (!mayNotResetTotalBattleDestiny(gameState, playerId, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     float modifierAmount = modifier.getValue(gameState, query(), battleLocation);
                     lowestResetValue = (lowestResetValue != null) ? Math.min(lowestResetValue, modifierAmount) : modifierAmount;
@@ -313,8 +359,9 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
         }
 
         float result = baseTotalDestiny;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.TOTAL_BATTLE_DESTINY_AT_LOCATION, battleLocation)) {
-            if (modifier.isForPlayer(playerId)) {
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.TOTAL_BATTLE_DESTINY_AT_LOCATION, battleLocation, getSideInBattle(gameState, playerId))) {
+            Modifier modifier = forSide.modifier();
+            if (modifier.isForPlayer(forSide.player())) {
                 if (!mayNotModifyTotalBattleDestiny(gameState, playerId, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     boolean mayNotIncrease = mayNotIncreaseTotalBattleDestiny(gameState, playerId, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null);
 
@@ -427,6 +474,11 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
         }
 
         return false;
+    }
+
+    /** Whether nobody on this player's side has a battle destiny to draw, for ability or added by a card. */
+    default boolean isSideUnableToDrawBattleDestiny(GameState gameState, String player) {
+        return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).total() == 0;
     }
 
     /**

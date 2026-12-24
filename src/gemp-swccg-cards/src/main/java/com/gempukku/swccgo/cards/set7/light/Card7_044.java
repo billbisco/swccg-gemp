@@ -43,7 +43,7 @@ public class Card7_044 extends AbstractAlien {
     public Card7_044() {
         super(Side.LIGHT, 2, 3, 3, 4, 3, "Tawss Khaa", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("Female Nimbanel fortune teller. Roams the wastes of Tatooine. Trained in the ways of a Sakiyan hunter. Now tracks them for the Alliance. Risk-taker.");
-        setGameText("If you just initiated battle where present, predict the winner. If correct, randomly retrieve 1 Force. If incorrect, lose 1 Force. Power +3 when present with opponent's alien of ability > 3. Immune to attrition < 3.");
+        setGameText("If you just initiated a battle where present, predicts the winner. If correct, randomly retrieve 1 Force. If incorrect, lose 1 Force. Power +3 when present with opponent's alien of ability > 3. Immune to attrition < 3.");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.FEMALE);
         setSpecies(Species.NIMBANEL);

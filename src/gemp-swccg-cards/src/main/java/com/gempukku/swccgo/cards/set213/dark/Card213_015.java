@@ -53,6 +53,7 @@ public class Card213_015 extends AbstractNormalEffect {
                 && GameConditions.canSpot(game, self, opponentsCharacterWithYourInquisitor)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Stack a 'Hatred Card'");
             action.appendUsage(
                     new OncePerTurnEffect(action)

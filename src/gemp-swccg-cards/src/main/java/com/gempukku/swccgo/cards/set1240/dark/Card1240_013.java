@@ -34,11 +34,16 @@ import java.util.List;
  */
 public class Card1240_013 extends AbstractAlien {
     public Card1240_013() {
-        super(Side.DARK, 1, 4, 5, 3, 6, Title.Xizor, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1240_013(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, 4, 5, 3, 6, Title.Xizor, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Falleen gangster and leader. Black Sun agent. Dark Prince of the Black Sun crime syndicate. Fortifies his personal defenses with information gathered by his agents.");
         setGameText("Adds 2 to power of anything he pilots. Other Black Sun agents are forfeit +1. Your unique (\u2022) gamblers, gangsters, smugglers, and thieves are Black Sun agents. Once per turn, may take Unexpected Interruption into hand from Reserve Deck; reshuffle. Immune to attrition < 4.");
-        addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR, Icon.LEGACY_BLOCK_4);
+        addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.GANGSTER, Keyword.LEADER, Keyword.BLACK_SUN_AGENT);
         setSpecies(Species.FALLEEN);
     }

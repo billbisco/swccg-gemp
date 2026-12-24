@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -40,7 +41,8 @@ public class Card1220_019 extends AbstractAlien {
         setGameText("Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-[Permanent Weapon] 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.");
         addPersona(Persona.ZUCKUSS);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.DAGOBAH);
-        addKeywords(Keyword.BOUNTY_HUNTER);
+        addKeywords(Keyword.BOUNTY_HUNTER, Keyword.SCOUT);
+        setSpecies(Species.GAND);
     }
 
     @Override

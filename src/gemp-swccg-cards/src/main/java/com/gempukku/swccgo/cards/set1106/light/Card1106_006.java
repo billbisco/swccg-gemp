@@ -40,7 +40,7 @@ public class Card1106_006 extends AbstractNormalEffect {
         super(Side.LIGHT, 3, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Civil_Disorder, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Attention. This is Lando Calrissian. The Empire has taken control of the city. I advise everyone to leave before more Imperial troops arrive.'");
-        setGameText("Deploy on table. You may not play Rebel Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-lightsaber, non-maintenance character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");
+        setGameText("Deploy on table. You may not play Rebel Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)");
         addIcons(Icon.CLOUD_CITY);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -56,7 +56,7 @@ public class Card1106_006 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter topmostCharacter = Filters.and(Filters.character, Filters.not(Filters.lightsaber), Filters.not(Icon.MAINTENANCE));
+        Filter topmostCharacter = Filters.and(Filters.character, Filters.not(Icon.PERMANENT_WEAPON), Filters.not(Icon.MAINTENANCE));
         if (TriggerConditions.battleInitiated(game, effectResult, playerId)
                 && GameConditions.hasLostPile(game, playerId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);

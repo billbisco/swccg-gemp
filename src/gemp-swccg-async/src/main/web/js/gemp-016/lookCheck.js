@@ -135,23 +135,23 @@ LookCheckPanel.prototype.playStep = function () {
     this.playing = true;
     this.doIt.attr("disabled", "disabled");
     this.message.text("Playing...");
-    this.playOn(this.step, 0, false);
+    this.playOn(this.step, 0);
 };
 
-LookCheckPanel.prototype.playOn = function (step, waited, finishing) {
+LookCheckPanel.prototype.playOn = function (step, waited) {
     var that = this;
     if (this.ui.pendingDecisionId == null || $("#main").queue().length > 0) {
         if (waited > 60000)
             return this.stopPlaying("The game is not asking you anything.");
-        setTimeout(function () { that.playOn(step, waited + 200, finishing); }, 200);
+        setTimeout(function () { that.playOn(step, waited + 200); }, 200);
         return;
     }
-    this.ask("POST", "/next", { finishing: finishing }, function (next) {
+    this.ask("POST", "/next", { step: step }, function (next) {
         if (next.decisionId == null)
             return that.stopPlaying(next.step > step ? "" : "This step has to be done by hand from here.", next.step);
         that.ui.cleanupDecision();
         that.usualAnswer.call(that.ui, next.decisionId, next.answer);
-        setTimeout(function () { that.playOn(step, 0, next.step > step); }, 300);
+        setTimeout(function () { that.playOn(step, 0); }, 300);
     }, function () { that.stopPlaying("The step could not be played."); });
 };
 

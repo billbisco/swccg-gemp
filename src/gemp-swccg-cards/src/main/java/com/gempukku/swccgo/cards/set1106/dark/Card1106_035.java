@@ -35,7 +35,7 @@ import java.util.List;
  */
 public class Card1106_035 extends AbstractUsedOrLostInterrupt {
     public Card1106_035() {
-        super(Side.DARK, 4, Title.Hes_All_Yours_Bounty_Hunter, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
+        super(Side.DARK, 4, Title.Hes_All_Yours_Bounty_Hunter, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);
         setLore("Once Skywalker had taken the bait, Han was of no use to the Empire.");
         setGameText("USED: For remainder of turn, your bounty hunter escorting a captive may make two additional moves (for free if escorting Han). LOST: Your just drawn Carbon-Freezing (or bounty hunter's character weapon) destiny draw is +2.");
@@ -53,7 +53,9 @@ public class Card1106_035 extends AbstractUsedOrLostInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             Filter escortingCaptive = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.any));
-                            Filter escortingHan = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.Han));
+                            // only the two additional moves are for free, not the regular move
+                            Filter escortingHan = Filters.and(Filters.your(self), Filters.bounty_hunter, Filters.escorting(Filters.Han),
+                                    Filters.not(Filters.hasNotPerformedRegularMove));
                             action.appendEffect(
                                     new AddUntilEndOfTurnModifierEffect(action,
                                             new MayMakeAdditionalMovesModifier(self, escortingCaptive, 2),
@@ -61,7 +63,7 @@ public class Card1106_035 extends AbstractUsedOrLostInterrupt {
                             action.appendEffect(
                                     new AddUntilEndOfTurnModifierEffect(action,
                                             new MovesForFreeModifier(self, escortingHan),
-                                            "Moves for free if escorting Han"));
+                                            "Additional moves are for free if escorting Han"));
                         }
                     }
             );

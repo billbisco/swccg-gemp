@@ -12,10 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -27,7 +30,6 @@ public class Card_1115_054_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("looksir", "1115_54");
@@ -38,6 +40,8 @@ public class Card_1115_054_Tests {
                     put("bikergear", "8_119");
                     put("crossfire", "8_121");
                     put("moseisley", "1_295");
+                    put("lom", "109_6");
+                    put("hoth", "3_143");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -156,6 +160,7 @@ public class Card_1115_054_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(bikergear));
         scn.DSChooseCard(bikergear);
         scn.PassAllResponses();
+        scn.DSChooseYes();
         assertTrue(scn.DSDecisionAvailable("which side"));
         scn.DSChoose("Left");
         scn.PassAllResponses();
@@ -164,5 +169,50 @@ public class Card_1115_054_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, bikergear);
         assertEquals(Zone.LOCATIONS, moseisley.getZone());
         assertInHand(looksir);
+    }
+
+    @Test
+    public void LookSirDroidsMayDeclineTheLocationAndIgnoresItWithTwoLocations() {
+        for (boolean second : List.of(false, true)) {
+            var scn = GetScenario();
+            var looksir = scn.GetDSCard("looksir");
+            var moseisley = scn.GetDSCard("moseisley");
+            scn.StartGame();
+            if (second)
+                scn.MoveLocationToTable(scn.GetDSCard("hoth"));
+            scn.DSChooseCard(looksir);
+            scn.PassAllResponses();
+            scn.DSChooseCard(scn.GetDSCard("battleorder"));
+            scn.PassAllResponses();
+            scn.DSChooseCard(scn.GetDSCard("crossfire"));
+            scn.PassAllResponses();
+            assertEquals(!second, scn.DSDecisionAvailable("Deploy Central Office or Mos Eisley"));
+            if (!second)
+                scn.DSChooseNo();
+            scn.PassAllResponses();
+            assertFalse(moseisley.getZone().isInPlay());
+            assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("battleorder"));
+            assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("crossfire"));
+            assertInHand(looksir);
+        }
+    }
+
+    @Test
+    public void LookSirDroidsDoesNotTakeAPermanentWeaponDroidAndNeedsAnotherCardInHand() {
+        var scn = GetScenario();
+        var looksir = scn.GetDSCard("looksir");
+        var lom = scn.GetDSCard("lom");
+        scn.StartGame();
+        scn.DSPass();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSHand().stream().map(c -> (PhysicalCardImpl) c).toArray(PhysicalCardImpl[]::new));
+        scn.MoveCardsToDSHand(looksir);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSCardPlayAvailable(looksir, "Place a card"));
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("probe"), lom);
+        scn.DSPlayCard(looksir, "Take droid");
+        scn.PassAllResponses();
+        int i = scn.DSGetADParamAsList("blueprintId").indexOf(lom.getBlueprintId(true));
+        assertEquals("false", scn.DSGetADParamAsList("selectable").get(i));
     }
 }

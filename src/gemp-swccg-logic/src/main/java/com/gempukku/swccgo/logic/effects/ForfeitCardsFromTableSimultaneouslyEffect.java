@@ -147,10 +147,11 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                                 _forfeitedFromPlay.add(cardToForfeit);
                         }
 
-                        gameState.sendMessage(_action.getPerformingPlayer() + " choose to forfeit " + GameUtils.getAppendedNames(_forfeitedCards));
+                        gameState.sendMessage(forfeitingPlayer(_forfeitedCards) + " chooses to forfeit " + GameUtils.getAppendedNames(_forfeitedCards));
 
-                        float battleDamageRemaining = battleState.getBattleDamageRemaining(game, _action.getPerformingPlayer());
-                        float attritionRemaining = battleState.getAttritionRemaining(game, _action.getPerformingPlayer());
+                        // Outside of a battle (e.g. at the end of an Attack Run) there is no battle damage or attrition to satisfy
+                        float battleDamageRemaining = battleState == null ? 0 : battleState.getBattleDamageRemaining(game, _action.getPerformingPlayer());
+                        float attritionRemaining = battleState == null ? 0 : battleState.getAttritionRemaining(game, _action.getPerformingPlayer());
 
                         // Determine the battle damage and attrition each forfeited card satisfies
                         for (PhysicalCard cardToForfeit : _forfeitedCards) {
@@ -189,18 +190,18 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                         }
 
                         // Satisfy battle damage
-                        if (_satisfyAllBattleDamage) {
+                        if (battleState != null && _satisfyAllBattleDamage) {
                             battleState.satisfyAllBattleDamage(_action.getPerformingPlayer());
-                        } else {
+                        } else if (battleState != null) {
                             for (Float amount : _totalBattleDamageToSatisfyMap.values()) {
                                 battleState.increaseBattleDamageSatisfied(_action.getPerformingPlayer(), amount);
                             }
                         }
 
                         // Satisfy attrition
-                        if (_satisfyAllAttrition) {
+                        if (battleState != null && _satisfyAllAttrition) {
                             battleState.satisfyAllAttrition(_action.getPerformingPlayer());
-                        } else {
+                        } else if (battleState != null) {
                             for (Float amount : _totalAttritionToSatisfyMap.values()) {
                                 battleState.increaseAttritionSatisfied(_action.getPerformingPlayer(), amount);
                             }
@@ -222,7 +223,7 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                         }
 
                         // Set that the current lose or forfeit effect was fulfilled
-                        if (battleState.getCurrentLoseOrForfeitEffect() != null) {
+                        if (battleState != null && battleState.getCurrentLoseOrForfeitEffect() != null) {
                             battleState.getCurrentLoseOrForfeitEffect().setFulfilledByOtherAction();
                         }
                     }
@@ -272,7 +273,7 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                     protected void doPlayEffect(SwccgGame game) {
                         List<PhysicalCard> cardsToCheck = new ArrayList<PhysicalCard>(_lostFromPlay);
                         _lostFromPlay.clear();
-                        _lostFromPlay.addAll(Filters.filter(cardsToCheck, game, Filters.not(Filters.in(_preventedCards))));
+                        _lostFromPlay.addAll(Filters.filter(cardsToCheck, game, Filters.and(Filters.or(Filters.onTable, Filters.stacked), Filters.not(Filters.in(_preventedCards)))));
                         _releasedCaptives.clear();
                         CardsLeavePlayUtils.cardsToLeavePlay(game, _forfeitedFromPlay, _releaseCaptives, new ArrayList<PhysicalCard>(), _releasedCaptives);
 
@@ -371,11 +372,11 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
                             }
 
                             if (!_forfeitedFromPlay.isEmpty()) {
-                                game.getGameState().sendMessage(_action.getPerformingPlayer() + " forfeits " + GameUtils.getAppendedNames(_forfeitedFromPlay) + " from table");
+                                game.getGameState().sendMessage(forfeitingPlayer(_forfeitedFromPlay) + " forfeits " + GameUtils.getAppendedNames(_forfeitedFromPlay) + " from table");
                             }
 
                             if (!_forfeitedAndRemainsInPlay.keySet().isEmpty()) {
-                                game.getGameState().sendMessage(_action.getPerformingPlayer() + " 'forfeits' " + GameUtils.getAppendedNames(_forfeitedAndRemainsInPlay.keySet()));
+                                game.getGameState().sendMessage(forfeitingPlayer(_forfeitedAndRemainsInPlay.keySet()) + " 'forfeits' " + GameUtils.getAppendedNames(_forfeitedAndRemainsInPlay.keySet()));
                             }
 
                             if (!_lostFromPlay.isEmpty()) {
@@ -484,5 +485,12 @@ public class ForfeitCardsFromTableSimultaneouslyEffect extends AbstractSubAction
     @Override
     public boolean isEffectOnCardPrevented(PhysicalCard card) {
         return _preventedCards.contains(card);
+    }
+
+    /** Who forfeits, for the messages. A required response (Tight Squeeze) has no performing player: then it is the cards' owner. */
+    private String forfeitingPlayer(Collection<PhysicalCard> cards) {
+        if (_action.getPerformingPlayer() != null || cards.isEmpty())
+            return _action.getPerformingPlayer();
+        return cards.iterator().next().getOwner();
     }
 }

@@ -43,7 +43,7 @@ public class Card1106_009 extends AbstractNormalEffect {
         super(Side.LIGHT, 6, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Down With The Emperor!", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_6, Rarity.V);
         setVirtualSuffix(true);
         setLore("News of Imperial defeat inspires the citizens of the galaxy. A major loss seriously undermines the Empire's ability to function.");
-        setGameText("Deploy on table. All immunity to attrition is -3. You may not fire lightsaber weapons. If opponent just lost a Dark Jedi or a battle, they lose 1 Force. During your draw phase, use 3 Force or place this Effect in Used Pile. (Immune to Alter.)");
+        setGameText("Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Dark Jedi or a battle, they lose 1 Force. During your draw phase, use 3 Force or place this Effect in Used Pile. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
     }
@@ -52,7 +52,7 @@ public class Card1106_009 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ImmunityToAttritionChangeModifier(self, Filters.any, -3));
-        modifiers.add(new MayNotBeFiredModifier(self, Filters.and(Filters.your(self), Filters.lightsaber)));
+        modifiers.add(new MayNotBeFiredModifier(self, Filters.and(Filters.your(self), Icon.PERMANENT_WEAPON, Filters.weapon)));
         return modifiers;
     }
 

@@ -1,9 +1,11 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -20,8 +22,12 @@ import com.gempukku.swccgo.logic.timing.*;
 import com.gempukku.swccgo.logic.timing.results.AboutToLoseOrForfeitDuringDamageSegmentResult;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * An action that carries out the damage segment of a battle.
@@ -58,7 +64,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                 }
         );
         appendEffect(
-                new CheckIfDamageSegmentFinishedEffect(this, game.getGameState().getBattleState().getPlayerInitiatedBattle(), false));
+                new CheckIfDamageSegmentFinishedEffect(this, game.getGameState().getBattleState().getPlayerInitiatedBattle(), Collections.<String>emptySet()));
     }
 
     /**
@@ -66,36 +72,46 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
      */
     private class CheckIfDamageSegmentFinishedEffect extends AbstractSuccessfulEffect {
         private String _playerId;
-        private boolean _otherPlayerFinished;
+        private Set<String> _finished;
 
         /**
          * Creates a private effect that checks if the damage segment is complete and schedules the next effect.
          * @param action the action performing this effect
          * @param playerId the player to lose or forfeit cards
-         * @param isOtherPlayerFinished true if the other player is done with damage segment actions, otherwise false
+         * @param finished who is done with damage segment actions
          */
-        private CheckIfDamageSegmentFinishedEffect(Action action, String playerId, boolean isOtherPlayerFinished) {
+        private CheckIfDamageSegmentFinishedEffect(Action action, String playerId, Set<String> finished) {
             super(action);
             _playerId = playerId;
-            _otherPlayerFinished = isOtherPlayerFinished;
+            _finished = finished;
         }
 
         @Override
         protected void doPlayEffect(SwccgGame game) {
             BattleState battleState = game.getGameState().getBattleState();
 
+            if (battleState.getSides() != null) {
+                StandardEffect question = new SideOwes(game, _playerId, _finished).getQuestion(0);
+                CheckIfDamageSegmentFinishedEffect next = question == null ? afterFinished(game, _playerId, _finished) : null;
+                if (question != null)
+                    appendEffect(question);
+                else if (next != null)
+                    appendEffect(next);
+                return;
+            }
+
             // Someone who went out has nothing left to lose or forfeit
             if (!game.getGameState().isOut(_playerId)) {
                 // Check if battle damage remaining
                 if (battleState.getBattleDamageRemaining(game, _playerId) > 0) {
-                    appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
+                    appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _finished));
                     return;
                 }
 
                 // Check if any cards must be forfeited
                 if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
                         Filters.participatingInBattle, Filters.mustBeForfeited, Filters.mayBeForfeited))) {
-                    appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
+                    appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _finished));
                     return;
                 }
 
@@ -104,17 +120,105 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                     // Check if any cards can be forfeited
                     if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
                             Filters.participatingInBattle, Filters.mayBeForfeited))) {
-                        appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
+                        appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _finished));
                         return;
                     }
                 }
             }
 
             // If we get this far, then check if other player has anything to lose or forfeit
-            if (!_otherPlayerFinished) {
-                appendEffect(
-                        new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
+            CheckIfDamageSegmentFinishedEffect next = afterFinished(game, _playerId, _finished);
+            if (next != null)
+                appendEffect(next);
+        }
+    }
+
+    /** The two sides pay in turn, one card or Force at a time; who is done is left out. */
+    private CheckIfDamageSegmentFinishedEffect inTurn(SwccgGame game, String playerId, Set<String> finished) {
+        BattleSides sides = game.getGameState().getBattleState().getSides();
+        // A side of several players is asked as one: its first player stands for it
+        if (sides != null)
+            playerId = sides.getSideKey(playerId);
+        List<String> players = Arrays.asList(playerId, sides != null ? sides.enemiesOf(playerId).get(0) : game.getOpponent(playerId));
+        int place = players.indexOf(playerId);
+        for (int i = 1; i <= players.size(); i++) {
+            String next = players.get((place + i) % players.size());
+            if (!finished.contains(next))
+                return new CheckIfDamageSegmentFinishedEffect(this, next, finished);
+        }
+        return null;
+    }
+
+    /** The player has nothing more to pay. Null when that was the last one. */
+    private CheckIfDamageSegmentFinishedEffect afterFinished(SwccgGame game, String playerId, Set<String> finished) {
+        Set<String> allFinished = new HashSet<String>(finished);
+        BattleSides sides = game.getGameState().getBattleState().getSides();
+        allFinished.add(sides != null ? sides.getSideKey(playerId) : playerId);
+        return inTurn(game, playerId, allFinished);
+    }
+
+    /**
+     * What a side in a game with more than two players still owes and who of it is asked: one after the other in the side's
+     * order. A player may leave it to the next one, but the last who is able to pay has to.
+     */
+    private class SideOwes {
+        private final SwccgGame _game;
+        private final BattleState _battleState;
+        private final Set<String> _finished;
+        private final List<String> _players;
+        private final boolean _damage;
+        private final boolean _attrition;
+
+        private SideOwes(SwccgGame game, String playerId, Set<String> finished) {
+            _game = game;
+            _battleState = game.getGameState().getBattleState();
+            _finished = finished;
+            _players = _battleState.getAskingOrder(playerId);
+            _damage = _battleState.getBattleDamageRemaining(game, playerId) > 0;
+            _attrition = _battleState.getAttritionRemaining(game, playerId) > 0;
+        }
+
+        /** @param from the place in the order of the first who is asked; those before have left it to the others */
+        private StandardEffect getQuestion(int from) {
+            for (int i = from; i < _players.size(); i++) {
+                if (isAble(_players.get(i)))
+                    return new ChooseCardToLoseOrForfeitEffect(BattleDamageSegmentAction.this, _players.get(i), _finished, getNextAble(i + 1));
             }
+            for (String player : _players) {
+                if (canForfeit(player, Filters.mustBeForfeited))
+                    return new ChooseCardToLoseOrForfeitEffect(BattleDamageSegmentAction.this, player, _finished);
+            }
+            // All cards that are left are immune: whoever wants to may still forfeit
+            for (int i = from; _attrition && i < _players.size(); i++) {
+                if (canForfeit(_players.get(i), Filters.any))
+                    return new ChooseCardToLoseOrForfeitEffect(BattleDamageSegmentAction.this, _players.get(i), _finished);
+            }
+            return null;
+        }
+
+        private StandardEffect getQuestionAfter(String playerId) {
+            return getQuestion(_players.indexOf(playerId) + 1);
+        }
+
+        private String getNextAble(int from) {
+            for (int i = from; i < _players.size(); i++) {
+                if (isAble(_players.get(i)))
+                    return _players.get(i);
+            }
+            return null;
+        }
+
+        private boolean isAble(String player) {
+            if (_game.getGameState().isOut(player))
+                return false;
+            GameState gameState = _game.getGameState();
+            if (_damage && (!gameState.getHand(player).isEmpty() || gameState.getPlayerLifeForce(player) > 0 || canForfeit(player, Filters.any)))
+                return true;
+            return _attrition && canForfeit(player, Filters.any) && !_battleState.isAttritionIgnorable(_game, player);
+        }
+
+        private boolean canForfeit(String player, Filter filter) {
+            return Filters.canSpot(_game, null, Filters.and(Filters.owner(player), Filters.participatingInBattle, Filters.mayBeForfeited, filter));
         }
     }
 
@@ -126,7 +230,8 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         private String _text = "Choose Force to lose or a card from battle to forfeit";
         private String _playerId;
         private boolean _alreadyFulfilled;
-        private boolean _prevPlayerFinished;
+        private Set<String> _finished;
+        private String _mayLeaveItTo;
         private ChooseCardToLoseOrForfeitEffect _that;
 
         /**
@@ -134,13 +239,29 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
          * forfeit and schedules the next effect.
          * @param action the action performing this effect
          * @param playerId the player to lose or forfeit cards
-         * @param isPrevPlayerFinished true if the other player is done with damage segment actions, otherwise false
+         * @param finished who is done with damage segment actions
          */
-        public ChooseCardToLoseOrForfeitEffect(Action action, String playerId, boolean isPrevPlayerFinished) {
+        public ChooseCardToLoseOrForfeitEffect(Action action, String playerId, Set<String> finished) {
             super(action);
             _playerId = playerId;
-            _prevPlayerFinished = isPrevPlayerFinished;
+            _finished = finished;
             _that = this;
+        }
+
+        /** @param mayLeaveItTo somebody else of the side who is able to pay and is asked next, or null */
+        private ChooseCardToLoseOrForfeitEffect(Action action, String playerId, Set<String> finished, String mayLeaveItTo) {
+            this(action, playerId, finished);
+            _mayLeaveItTo = mayLeaveItTo;
+        }
+
+        /** The player did not choose anything. */
+        private StandardEffect afterNothing(SwccgGame game) {
+            if (game.getGameState().getBattleState().getSides() != null) {
+                StandardEffect question = new SideOwes(game, _playerId, _finished).getQuestionAfter(_playerId);
+                if (question != null)
+                    return question;
+            }
+            return afterFinished(game, _playerId, _finished);
         }
 
         @Override
@@ -207,7 +328,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                             battleState.setCurrentLoseOrForfeitEffect(null);
                             if (_alreadyFulfilled) {
                                 subAction.appendEffect(
-                                        new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                        inTurn(game, _playerId, _finished));
                                 return;
                             }
 
@@ -251,7 +372,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                     PhysicalCard topOfReserveDeck = gameState.getTopOfReserveDeck(_playerId);
                                     if (topOfReserveDeck != null)
                                         selectableCards.add(topOfReserveDeck);
-                                    PhysicalCard topOfForcePile = gameState.getTopOfForcePile(_playerId);
+                                    PhysicalCard topOfForcePile = gameState.getForcePileCardToChooseForLoss(_playerId);
                                     if (topOfForcePile != null)
                                         selectableCards.add(topOfForcePile);
                                     PhysicalCard topOfUsedPile = gameState.getTopOfUsedPile(_playerId);
@@ -324,15 +445,16 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
 
                             // If no cards to lose or forfeit, check other player next.
                             if (selectableCards.isEmpty()) {
-                                if (!_prevPlayerFinished) {
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
-                                }
+                                StandardEffect next = afterNothing(game);
+                                if (next != null)
+                                    subAction.appendEffect(next);
                                 return;
                             }
 
                             // Choose card to lose or forfeit
-                            chooseCardDecision(game, subAction, selectableCards, isOptionalSelection);
+                            if (_mayLeaveItTo != null)
+                                _text += ", or click 'Done' to leave it to " + _mayLeaveItTo;
+                            chooseCardDecision(game, subAction, selectableCards, isOptionalSelection || _mayLeaveItTo != null);
                         }
                     }
             );
@@ -353,7 +475,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
             forfeitCardSubAction.appendEffect(new ForfeitCardFromTableEffect(forfeitCardSubAction, card));
             subAction.stackSubAction(forfeitCardSubAction);
             subAction.appendEffect(
-                    new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                    inTurn(game, _playerId, _finished));
         }
 
         private void chooseCardDecision(final SwccgGame game, final SubAction subAction, final List<PhysicalCard> selectableCards, final boolean isOptionalSelection) {
@@ -363,13 +485,12 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                         public void decisionMade(String result) throws DecisionResultInvalidException {
                             List<PhysicalCard> cards = getSelectedCardsByResponse(result);
                             if (cards.isEmpty()) {
-                                if (!_prevPlayerFinished) {
-                                    subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, game.getOpponent(_playerId), true));
-                                }
+                                StandardEffect next = afterNothing(game);
+                                if (next != null)
+                                    subAction.appendEffect(next);
                                 return;
                             }
-                            final PhysicalCard card = cards.get(0);
+                            final PhysicalCard card = game.getGameState().getForceLostForChosenCard(cards.get(0));
 
                             // Check if selected card was from hand or Life Force to satisfy only battle damage
                             if (card.getZone() == Zone.HAND || card.getZone().isLifeForce()) {
@@ -389,7 +510,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                                                     
                                                     // Check other player next
                                                     subAction.appendEffect(
-                                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                                            inTurn(game, _playerId, _finished));
                                                 }
                                                 @Override
                                                 protected void no() {
@@ -406,7 +527,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
 
                                     // Check other player next
                                     subAction.appendEffect(
-                                            new CheckIfDamageSegmentFinishedEffect(_action, _prevPlayerFinished ? _playerId : game.getOpponent(_playerId), _prevPlayerFinished));
+                                            inTurn(game, _playerId, _finished));
                                 }
                             }
                             else {

@@ -23,6 +23,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.KeywordModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotLookAtOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotRemoveCardsFromOpponentsHandModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -44,6 +45,7 @@ public class Card601_028 extends AbstractNormalEffect {
         setGameText("Deploy on table. Each Amidala stacked on a Political Effect is a senator. While you have < 13 cards in hand, opponent may not peek at or remove them (except with Grimtaash). Once per turn, may ▲ [Virtual] Astromech Shortage or lose 2 Force to cancel a Political Effect. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION, Icon.LEGACY_BLOCK_6);
         addKeywords(Keyword.BOUNTY);
+        addImmuneToCardTitle(Title.Alter);
         setAsLegacy(true);
     }
 
@@ -55,7 +57,7 @@ public class Card601_028 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new KeywordModifier(self, Filters.and(Filters.Amidala, Filters.stackedOn(self, Filters.Political_Effect)), Keyword.SENATOR));
         modifiers.add(new MayNotRemoveCardsFromOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Grimtaash)));
-        //TODO opponent may not peek at cards in your hand either
+        modifiers.add(new MayNotLookAtOpponentsHandModifier(self, opponent, new CardsInHandEqualToOrFewerThanCondition(playerId, 12), Filters.except(Filters.Grimtaash)));
         return modifiers;
     }
 

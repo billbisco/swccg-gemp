@@ -34,6 +34,7 @@ public abstract class AbstractAction implements Action {
 
     private String _performingPlayer;
     private String _chosenOpponent;
+    private String _opponentMeant;
     private String _opponentChooser;
     // Only between offering the action and the player picking it, so not part of a revert snapshot; a saved game can stop
     // there, so it is written into saves (not transient)
@@ -83,6 +84,7 @@ public abstract class AbstractAction implements Action {
         snapshot._processedAfterEffects.addAll(_processedAfterEffects);
         snapshot._performingPlayer = _performingPlayer;
         snapshot._chosenOpponent = _chosenOpponent;
+        snapshot._opponentMeant = _opponentMeant;
         snapshot._opponentChooser = _opponentChooser;
         snapshot._virtualCardAction = _virtualCardAction;
         snapshot._allowAbort = _allowAbort;
@@ -213,10 +215,13 @@ public abstract class AbstractAction implements Action {
     }
 
     /**
-     * Determines if the action is from game text.
-     *
-     * @return true if from game text, otherwise false
+     * For a card whose action asks for the opponent only while it is carried out: with several opponents its player has to
+     * choose one before that.
      */
+    public final void setOpponentMeant(String opponent) {
+        _opponentMeant = opponent;
+    }
+
     /** The next step in which a player chooses, if nothing else comes before it. */
     public final TargetingEffect getNextTargeting() {
         return _preTargetingCosts.isEmpty() ? _targetingCosts.peek() : null;
@@ -229,6 +234,11 @@ public abstract class AbstractAction implements Action {
         _processedTargetingCosts.add(targeting);
     }
 
+    /**
+     * Determines if the action is from game text.
+     *
+     * @return true if from game text, otherwise false
+     */
     @Override
     public boolean isFromGameText() {
         return false;

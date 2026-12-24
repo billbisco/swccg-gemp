@@ -208,6 +208,7 @@ public class Card215_017_BACK extends AbstractObjective {
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.and(Filters.your(self.getOwner()), Filters.blaster))
                 && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 1 Force");
             action.appendUsage(
                     new OncePerTurnEffect(action));

@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -15,6 +16,7 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.CancelCardActionBuilder;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfPlayersNextTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
@@ -47,8 +49,7 @@ public class Card8_062 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (GameConditions.isDuringYourTurn(game, self)) {
-            final PhysicalCard site = Filters.findFirstFromTopLocationsOnTable(game, Filters.and(Filters.battleground_site,
-                    Filters.and(Filters.wherePresent(self, Filters.and(Filters.personaPresentAt(Filters.Han, Filters.battleground_site), Filters.not(Filters.undercover_spy))), Filters.wherePresent(self, Filters.and(Filters.personaPresentAt(Filters.Leia, Filters.battleground_site), Filters.not(Filters.undercover_spy))))));
+            final PhysicalCard site = getSiteWithHanAndLeia(game, self);
             if (site != null) {
 
                 final PlayInterruptAction action1 = new PlayInterruptAction(game, self);
@@ -79,7 +80,7 @@ public class Card8_062 extends AbstractUsedInterrupt {
                                 protected void performActionResults(Action targetingAction) {
                                     // Perform result(s)
                                     action2.appendEffect(
-                                            new AddUntilEndOfTurnModifierEffect(action2,
+                                            new AddUntilEndOfPlayersNextTurnModifierEffect(action2, opponent,
                                                     new ForceDrainModifier(self, Filters.relatedLocationTo(self, Filters.sameLocationId(site)), -1, opponent),
                                                     "Makes Force drains at locations related to " + GameUtils.getCardLink(site) + " -1 next turn"));
                                 }
@@ -91,7 +92,8 @@ public class Card8_062 extends AbstractUsedInterrupt {
         }
 
         // Check condition(s)
-        if (GameConditions.canTargetToCancel(game, self, Filters.This_Is_Still_Wrong)) {
+        if (getSiteWithHanAndLeia(game, self) != null
+                && GameConditions.canTargetToCancel(game, self, Filters.This_Is_Still_Wrong)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             // Build action using common utility
@@ -105,7 +107,8 @@ public class Card8_062 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalBeforeActions(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self) {
         // Check condition(s)
-        if (TriggerConditions.isPlayingCard(game, effect, Filters.This_Is_Still_Wrong)
+        if (getSiteWithHanAndLeia(game, self) != null
+                && TriggerConditions.isPlayingCard(game, effect, Filters.This_Is_Still_Wrong)
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -114,5 +117,19 @@ public class Card8_062 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the battleground site where Han and Leia are present together, neither of them undercover (the condition for
+     * all three choices).
+     * @param game the game
+     * @param self this card
+     * @return the site, or null
+     */
+    private PhysicalCard getSiteWithHanAndLeia(SwccgGame game, PhysicalCard self) {
+        Filter notUndercover = Filters.not(Filters.undercover_spy);
+        return Filters.findFirstFromTopLocationsOnTable(game, Filters.and(Filters.battleground_site,
+                Filters.wherePresent(self, Filters.and(Filters.personaPresentAt(Filters.Han, Filters.battleground_site), notUndercover)),
+                Filters.wherePresent(self, Filters.and(Filters.personaPresentAt(Filters.Leia, Filters.battleground_site), notUndercover))));
     }
 }

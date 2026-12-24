@@ -84,7 +84,7 @@ public class Card12_088_BACK extends AbstractObjective {
                                                     new UseForceEffect(action, playerId, 3));
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new PutRandomCardsFromHandOnUsedPileEffect(action, playerId, opponent, 0, maxCards));
+                                                    new PutRandomCardsFromHandOnUsedPileEffect(action, playerId, opponent, 0, result));
                                         }
                                     }
                             )

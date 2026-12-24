@@ -1,8 +1,9 @@
 package com.gempukku.swccgo.cards.set7.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
-import com.gempukku.swccgo.cards.conditions.OnCondition;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.cards.conditions.IsOnlyExcludedCondition;
+import com.gempukku.swccgo.cards.conditions.OnCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -32,7 +33,6 @@ import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import java.util.LinkedList;
 import java.util.List;
 
-
 /**
  * Set: Special Edition
  * Type: Character
@@ -61,7 +61,8 @@ public class Card7_019 extends AbstractRebel {
         modifiers.add(new DeploysFreeModifier(self, yavinSentryFilter, onYavin4Condition));
         modifiers.add(new ModifyGameTextModifier(self, yavinSentryFilter, onYavin4Condition, ModifyGameTextType.YAVIN_SENTRY__APPLIES_ALL_MODIFIERS));
         modifiers.add(new ImmuneToTitleModifier(self, yavinSentryFilter, onYavin4Condition, Title.Alter));
-        modifiers.add(new PowerModifier(self, new NotCondition(onYavin4Condition), -1));
+        modifiers.add(new PowerModifier(self, new AndCondition(new NotCondition(onYavin4Condition),
+                new NotCondition(new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE))), -1));
         return modifiers;
     }
 

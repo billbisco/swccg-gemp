@@ -64,6 +64,7 @@ public class Card1230_044 extends AbstractUsedInterrupt {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.weapon, Filters.not(Filters.lightsaber), Filters.presentInBattle))) {
             int weapons = Filters.countActive(game, self, Filters.and(Filters.your(self), Filters.weapon, Filters.not(Filters.lightsaber), Filters.presentInBattle));
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Add " + weapons + " to attrition against opponent");
             final int amount = weapons;
             action.allowResponses(

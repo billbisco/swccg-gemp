@@ -37,7 +37,7 @@ public class Card6_108 extends AbstractAlien {
     public Card6_108() {
         super(Side.DARK, 3, 3, 3, 2, 2, "Hermi Odle", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Baragwin assigned by Jabba to be the palace's master weaponsmith. Enemy of Pote Snitkin.");
-        setGameText("When in a battle, you may 'react' by deploying any one non-unique blaster (for free) on Hermi from Reserve Deck. reshuffle. When present with your Advosze at a site, allows your character weapons to transfer for free there.");
+        setGameText("When in a battle, you may 'react' by deploying any one non-unique blaster (for free) on Hermi from Reserve Deck; reshuffle. When present with your Advosze at a site, allows your character weapons to transfer for free there.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.BARAGWIN);
     }

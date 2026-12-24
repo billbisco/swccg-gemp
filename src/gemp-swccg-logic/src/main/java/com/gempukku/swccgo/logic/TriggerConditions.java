@@ -21,7 +21,6 @@ import com.gempukku.swccgo.game.state.DuelState;
 import com.gempukku.swccgo.game.state.ForceDrainState;
 import com.gempukku.swccgo.game.state.ForceRetrievalState;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.game.state.MoveAsReactState;
 import com.gempukku.swccgo.game.state.UsingTractorBeamState;
 import com.gempukku.swccgo.game.state.WeaponFiringState;
 import com.gempukku.swccgo.logic.effects.DrawFerocityDestinyEffect;
@@ -1536,12 +1535,6 @@ public class TriggerConditions {
                 || effect.getType() == Effect.Type.TAKING_OFF_AS_REACT
                 || effect.getType() == Effect.Type.ENTERING_STARSHIP_VEHICLE_SITE_AS_REACT
                 || effect.getType() == Effect.Type.EXITING_STARSHIP_VEHICLE_SITE_AS_REACT) {
-            MoveAsReactState moveAsReactState = game.getGameState().getMoveAsReactState();
-            // Inner regular-move effects keep this type for other listeners; Sense/cancel is only
-            // on the initiation window before embarking.
-            if (moveAsReactState != null && moveAsReactState.isDuringRegularMovement()) {
-                return false;
-            }
             return true;
         }
 
@@ -3318,7 +3311,7 @@ public class TriggerConditions {
     public static boolean wonBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId);
+            return wonResult.isWinner(playerId);
         }
         return false;
     }
@@ -3337,7 +3330,7 @@ public class TriggerConditions {
             BattleState battleState = gameState.getBattleState();
             String winningPlayer = battleResult.getWinner();
             if (winningPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3348,7 +3341,7 @@ public class TriggerConditions {
     public static boolean wonBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable filters) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult wonResult = (BattleResultDeterminedResult) effectResult;
-            return wonResult.getWinner() != null && wonResult.getWinner().equals(playerId)
+            return wonResult.isWinner(playerId)
                     && Filters.and(filters).accepts(game.getGameState(), game.getModifiersQuerying(), wonResult.getLocation());
         }
         return false;
@@ -3370,8 +3363,8 @@ public class TriggerConditions {
             String winningPlayer = battleResult.getWinner();
             String losingPlayer = battleResult.getLoser();
             if (winningPlayer != null && losingPlayer != null) {
-                if (!Filters.filterCount(battleState.getCardsParticipating(winningPlayer), game, 1, winnerFilter).isEmpty()
-                        && !Filters.filterCount(battleState.getCardsParticipating(losingPlayer), game, 1, loserFilter).isEmpty()) {
+                if (!Filters.filterCount(battleState.getCardsParticipatingOnSide(winningPlayer), game, 1, winnerFilter).isEmpty()
+                        && !Filters.filterCount(battleState.getCardsParticipatingOnSide(losingPlayer), game, 1, loserFilter).isEmpty()) {
                     return true;
                 }
             }
@@ -3477,7 +3470,7 @@ public class TriggerConditions {
     public static boolean lostBattle(SwccgGame game, EffectResult effectResult, String playerId) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId);
+            return lostResult.isLoser(playerId);
         }
         return false;
     }
@@ -3493,7 +3486,7 @@ public class TriggerConditions {
     public static boolean lostBattleAt(SwccgGame game, EffectResult effectResult, String playerId, Filterable locationFilter) {
         if (effectResult.getType() == EffectResult.Type.BATTLE_RESULT_DETERMINED) {
             BattleResultDeterminedResult lostResult = (BattleResultDeterminedResult) effectResult;
-            return lostResult.getLoser() != null && lostResult.getLoser().equals(playerId)
+            return lostResult.isLoser(playerId)
                     && Filters.and(locationFilter).accepts(game, lostResult.getLocation());
         }
         return false;

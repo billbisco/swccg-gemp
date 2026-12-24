@@ -452,11 +452,11 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return gameState.areOpponents(yourPlayerId, physicalCard.getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
-                return gameState.areOpponents(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -480,13 +480,13 @@ public class Filters {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
-                return gameState.areOpponents(sourceCard.getOwner(), physicalCard.getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), physicalCard);
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
 
-                return gameState.areOpponents(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.isOpponentsCard(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()));
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -1091,7 +1091,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                PhysicalCard source = gameState.findCardById(permSourceCardId);
+                PhysicalCard source = gameState.findCardByPermanentId(permSourceCardId);
 
                 Collection<PhysicalCard> cards = Filters.filterActive(gameState.getGame(), source, spotOverrides, filters);
                 for (PhysicalCard card : cards) {
@@ -10358,24 +10358,6 @@ public class Filters {
         return mayFireRepeatedly;
     }
 
-    /**
-     * Filter that accepts weapons that may fire repeatedly at the same target (e.g. granted by Lieutenant Greeve).
-     * Distinct from {@link #mayFireRepeatedly}; uses ModifierType.MAY_FIRE_REPEATEDLY_AT_SAME_TARGET_FOR_COST.
-     */
-    public static final Filter mayFireRepeatedlyAtSameTarget = new Filter() {
-        @Override
-        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return modifiersQuerying.mayFireWeaponRepeatedlyAtSameTarget(gameState, physicalCard);
-        }
-    };
-    /**
-     * Wrapper method to allow other static filters to access the wrapped filter.
-     */
-    private static Filter mayFireRepeatedlyAtSameTarget() {
-        return mayFireRepeatedlyAtSameTarget;
-    }
-
-
     //
     //
     // Filters for targeting
@@ -11094,7 +11076,8 @@ public class Filters {
 
                     if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
                             && !physicalCard.getOwner().equals(playerInitiatingBattle)
-                            && !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle)))
+                            && (gameState.getBattleState() != null ? gameState.isBystanderOfBattle(physicalCard.getOwner())
+                                    : !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle))))
                         return false;
 
                     if (modifiersQuerying.hasParticipatedInBattleAtOtherLocation(physicalCard, location))
@@ -14220,12 +14203,8 @@ public class Filters {
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard effectToRelocate = gameState.findCardByPermanentId(permEffectToRelocateCardId);
 
-                // Leaf for effectCanBeRelocatedTo / canRelocateEffectTo(Filter) — keep checks here, not in the
-                // Filter overloads, to avoid circular recursion between those two helpers.
                 return Filters.and(Filters.Effect, Filters.zone(Zone.ATTACHED)).accepts(gameState, modifiersQuerying, effectToRelocate)
-                        && effectToRelocate.getBlueprint().getValidRelocateEffectTargetFilter(playerId, gameState.getGame(), effectToRelocate).accepts(gameState, modifiersQuerying, physicalCard)
-                        && !modifiersQuerying.isProhibitedFromDeployingTo(gameState, effectToRelocate, physicalCard, null)
-                        && modifiersQuerying.canBeTargetedBy(gameState, physicalCard, effectToRelocate);
+                        && effectToRelocate.getBlueprint().getValidRelocateEffectTargetFilter(playerId, gameState.getGame(), effectToRelocate).accepts(gameState, modifiersQuerying, physicalCard);
             }
         };
     }

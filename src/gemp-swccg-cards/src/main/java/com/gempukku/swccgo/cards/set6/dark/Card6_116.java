@@ -41,7 +41,7 @@ public class Card6_116 extends AbstractAlien {
     public Card6_116() {
         super(Side.DARK, 3, 3, 2, 1, 2, "Nizuc Bek", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.R);
         setLore("Guard from Corulag. Former bouncer at the Mos Eisley cantina. Assigned by Jabba to guard celebrities visiting Jabba's palace. Friend of Wuher. Loves juri juice.");
-        setGameText("Power +3 when present with your musician. When present at the start of a battle, may cause one opponent's character of ability < X to move away for free (or that character is immediately lost) where X = the number of your musicians present.");
+        setGameText("Power +3 when present with your musician. When present at start of a battle, may cause one opponent's character of ability < X to move away for free (or that character is immediately lost), where X = the number of your musicians present.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         addKeyword(Keyword.GUARD);
     }
@@ -65,6 +65,7 @@ public class Card6_116 extends AbstractAlien {
                         && GameConditions.canSpot(game, self, Filters.adjacentSite(self))) {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                    action.setOpponentMeant(game.getOpponent(playerId));
                     action.setText("Make a character move away or be lost");
                     // Choose target(s)
                     action.appendTargeting(

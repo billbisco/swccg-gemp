@@ -13,10 +13,9 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilDamageSegmentOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardInLostPileFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForBattleDestinyModifier;
@@ -25,7 +24,7 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeExcludedFromBattle;
 import com.gempukku.swccgo.logic.modifiers.MayNotTargetToBeLostModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.TotalWeaponDestinyModifier;
-import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -45,16 +44,27 @@ public class Card1220_050 extends AbstractNormalEffect {
         addIcons(Icon.CLOUD_CITY);
     }
 
-    private Filter nonReflections3BobaWithVader(PhysicalCard self) {
+    private static Filter nonReflections3BobaWithVader(PhysicalCard self) {
         return Filters.and(Filters.Boba_Fett, Filters.not(Icon.REFLECTIONS_III), Filters.participatingInBattle, Filters.with(self, Filters.Vader));
     }
 
-    private Filter vaderWithNonReflections3Boba(PhysicalCard self) {
-        return Filters.and(Filters.Vader, Filters.participatingInBattle, Filters.with(self, Filters.and(Filters.Boba_Fett, Filters.not(Icon.REFLECTIONS_III))));
-    }
-
-    private Filter bobaAndVaderTogether(PhysicalCard self) {
-        return Filters.or(nonReflections3BobaWithVader(self), vaderWithNonReflections3Boba(self));
+    /**
+     * "During battle, while non-[Reflections 3] Boba Fett with Vader, neither may be excluded or lost until the damage
+     * segment", also when they come together in the course of the battle.
+     */
+    public static List<Modifier> bobaAndVaderStayInBattle(final PhysicalCard self) {
+        Filter bobaAndVader = Filters.or(nonReflections3BobaWithVader(self),
+                Filters.and(Filters.Vader, Filters.participatingInBattle, Filters.with(self, Filters.and(Filters.Boba_Fett, Filters.not(Icon.REFLECTIONS_III)))));
+        Condition beforeDamageSegment = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return gameState.isDuringBattle() && !gameState.getBattleState().isReachedDamageSegment();
+            }
+        };
+        List<Modifier> modifiers = new LinkedList<Modifier>();
+        modifiers.add(new MayNotBeExcludedFromBattle(self, bobaAndVader));
+        modifiers.add(new MayNotTargetToBeLostModifier(self, bobaAndVader, beforeDamageSegment));
+        return modifiers;
     }
 
     @Override
@@ -62,23 +72,8 @@ public class Card1220_050 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DestinyWhenDrawnForWeaponDestinyModifier(self, Filters.Slave_I, 2));
         modifiers.add(new DestinyWhenDrawnForBattleDestinyModifier(self, Filters.Slave_I, 2));
-        modifiers.add(new MayNotBeExcludedFromBattle(self, bobaAndVaderTogether(self)));
+        modifiers.addAll(bobaAndVaderStayInBattle(self));
         return modifiers;
-    }
-
-    @Override
-    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.battleInitiated(game, effectResult)
-                && GameConditions.canSpot(game, self, nonReflections3BobaWithVader(self))) {
-            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("May not be lost until damage segment");
-            action.appendEffect(
-                    new AddUntilDamageSegmentOfBattleModifierEffect(action,
-                            new MayNotTargetToBeLostModifier(self, bobaAndVaderTogether(self)),
-                            "Boba Fett and Vader may not be lost until the damage segment"));
-            return Collections.singletonList(action);
-        }
-        return null;
     }
 
     @Override

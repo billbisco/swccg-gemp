@@ -85,6 +85,29 @@ public class Card1106_039 extends AbstractImmediateEffect {
             }
         }
 
+        // Whenever you lose Force during opponent's control phase (except from a Force drain at a battleground or your card),
+        // that loss is cumulatively -1 (to a minimum of 1).
+        gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
+        if (TriggerConditions.isAboutToLoseForce(game, effectResult, playerId)
+                && GameConditions.isDuringOpponentsPhase(game, playerId, Phase.CONTROL)
+                && !TriggerConditions.isAboutToLoseForceFromCard(game, effectResult, playerId, Filters.or(Filters.your(self), Filters.immuneToCardTitle(self.getTitle())))
+                && !TriggerConditions.isAboutToLoseForceFromForceDrainAt(game, effectResult, playerId, Filters.battleground)
+                && GameConditions.canReduceForceLoss(game)
+                && GameConditions.isOncePerForceLoss(game, self, gameTextSourceCardId, gameTextActionId)) {
+
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setPerformingPlayer(playerId);
+            action.setText("Cumulatively reduce Force loss by 1");
+            action.setActionMsg("Cumulatively reduce Force loss by 1 (to a minimum of 1)");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerForceLossEffect(action));
+            // Perform result(s)
+            action.appendEffect(
+                    new ReduceForceLossEffect(action, playerId, 1, 1));
+            actions.add(action);
+        }
+
         return actions;
     }
 }

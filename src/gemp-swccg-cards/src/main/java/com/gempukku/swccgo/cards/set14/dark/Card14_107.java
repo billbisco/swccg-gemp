@@ -16,7 +16,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
@@ -65,7 +65,7 @@ public class Card14_107 extends AbstractUsedInterrupt {
 
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new AddUntilEndOfTurnModifierEffect(action,
+                                        new AddUntilEndOfBattleModifierEffect(action,
                                                 new PowerModifier(self, Filters.in(battleDroids), 1),
                                                 "Makes " + GameUtils.getAppendedNames(battleDroids) + " power +1"));
                             }

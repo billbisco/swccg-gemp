@@ -1,11 +1,11 @@
 package com.gempukku.swccgo.logic.timing.actions.battle;
 
+import com.gempukku.swccgo.game.seats.SideTurns;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
-import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -29,9 +29,10 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
     protected void doPlayEffect(final SwccgGame game) {
         final BattleWeaponsSegmentAction battleWeaponsSegmentAction = (BattleWeaponsSegmentAction) _action;
 
-        final String playerId = battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
+        final SideTurns sideTurns = battleWeaponsSegmentAction.getSideTurns();
+        final String playerId = sideTurns != null ? sideTurns.next() : battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
         // If this is the first weapons segment action, check if the same player performs the second weapons segment action
-        if (battleWeaponsSegmentAction.isFirstAction() && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.TAKES_FIRST_TWO_BATTLE_WEAPONS_SEGMENT_ACTIONS, playerId)) {
+        if (sideTurns == null && battleWeaponsSegmentAction.isFirstAction() && game.getGameState().getBattleState().isTakingFirstTwoWeaponsSegmentActions(playerId)) {
             battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
         }
 
@@ -65,6 +66,8 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
                                         @Override
                                         protected void doPlayEffect(SwccgGame game) {
                                             if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                if (battleWeaponsSegmentAction.getSideTurns() != null)
+                                                    battleWeaponsSegmentAction.getSideTurns().acted();
                                                 battleWeaponsSegmentAction.setConsecutivePasses(0);
                                                 battleWeaponsSegmentAction.setFirstAction(false);
                                             }
@@ -96,6 +99,8 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
         // Take game snapshot before player passed
         game.takeSnapshot(playerId + " (weapons segment): Pass");
 
+        if (battleWeaponsSegmentAction.getSideTurns() != null)
+            battleWeaponsSegmentAction.getSideTurns().passed();
         battleWeaponsSegmentAction.setConsecutivePasses(battleWeaponsSegmentAction.getConsecutivePasses() + 1);
         battleWeaponsSegmentAction.setFirstAction(false);
     }
@@ -105,6 +110,9 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
      * @param battleWeaponsSegmentAction the weapon segment action
      */
     private void checkPlayerAgain(BattleWeaponsSegmentAction battleWeaponsSegmentAction) {
-        battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
+        if (battleWeaponsSegmentAction.getSideTurns() != null)
+            battleWeaponsSegmentAction.getSideTurns().askAgain();
+        else
+            battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
     }
 }

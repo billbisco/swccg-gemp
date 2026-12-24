@@ -44,7 +44,7 @@ public class SeatsRulesTests {
 
     @Test
     public void TheBattleIsBetweenTheTwoPlayersPicked() throws Exception {
-        //test1: three players at a site; the initiator picks the third one, and the second takes no part
+        //test1: three players at a site; the initiator picks the third one, and the second stays out
         SeatsTable table = threePlayers();
         table.playTo("p1", Phase.CONTROL);
         PhysicalCard site = table.site();
@@ -53,7 +53,7 @@ public class SeatsRulesTests {
         table.playTo("p1", Phase.BATTLE);
         assertEquals(1, Collections.frequency(table.actions("p1"), "Initiate battle"));
         table.picks("p1", "Initiate battle");
-        assertEquals(Arrays.asList("p2", "p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        assertEquals(Arrays.asList("p2", "p3", "p2 and p3", "Cancel"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
         assertEquals(new HashSet<>(Arrays.asList(first, third)), new HashSet<>(table.state().getBattleState().getAllCardsParticipating()));

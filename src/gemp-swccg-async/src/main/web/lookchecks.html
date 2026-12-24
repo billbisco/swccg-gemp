@@ -23,7 +23,8 @@
         button.open { background: #7a5a12; border-color: #d6a531; font-weight: bold; font-size: 16px; }
         button[disabled] { opacity: 0.5; }
         .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        #message { color: #ffd76a; min-height: 1.4em; }
+        #message { color: #ffd76a; min-height: 1.4em; font-size: 17px; }
+        #message.trouble { color: #fff; background: #6a2323; border: 1px solid #b04a4a; border-radius: 6px; padding: 14px; margin: 14px 0; }
         table { border-collapse: collapse; width: 100%; font-size: 13px; }
         #results { overflow-x: auto; }
         td, th { border: 1px solid #444; padding: 5px; text-align: left; vertical-align: top; }
@@ -36,15 +37,16 @@
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/PackImages.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261223-look"></script>
-    <script type="text/javascript" src="js/gemp-016/lookChecks.js?v=20261223"></script>
+    <script type="text/javascript" src="js/gemp-016/lookChecks.js?v=20261224-guest"></script>
 </head>
 <body>
 <main>
     <h1>Look checks</h1>
     <p>Each button opens a real game with the cards already on the table. The computer plays the other side.
         A small box in the game tells you what to do and what you should see. Then press "Looks right" or "Something is wrong".</p>
+    <p id="who"></p>
     <p><a href="hall.html">Back to the game hall</a></p>
-    <div id="message"></div>
+    <div id="message">Loading the list. If it does not appear, reload the page.</div>
     <div id="checks"></div>
     <div id="results"></div>
 </main>

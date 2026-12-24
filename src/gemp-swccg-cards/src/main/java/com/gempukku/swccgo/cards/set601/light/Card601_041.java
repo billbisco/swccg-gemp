@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set601.light;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfForcePileAndReserveDeckAndUsedPileAndReturnOneCardToEachEffect;
+import com.gempukku.swccgo.cards.effects.StackCardFromOutOfPlayEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.StackedEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -125,7 +126,7 @@ public class Card601_041 extends AbstractEpicEventDeployable {
                 if (TriggerConditions.justLost(game, effectResult, Filters.Jedi)) {
                     action.appendEffect(new StackOneCardFromLostPileEffect(action, jedi, self, false, false, true));
                 } else {
-                    //TODO probably need a new StackCardFromOutOfPlayEffect
+                    action.appendEffect(new StackCardFromOutOfPlayEffect(action, jedi, self));
                 }
                 actions.add(action);
             }
@@ -153,8 +154,7 @@ public class Card601_041 extends AbstractEpicEventDeployable {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, Filters.title("I Can't Believe He's Gone"))
-                && GameConditions.canCancelCardBeingPlayed(game, self, effect)
-                && GameConditions.isDuringBattleAt(game, Filters.here(self))) {
+                && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility

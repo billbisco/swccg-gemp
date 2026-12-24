@@ -8,17 +8,24 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.Player;
 import com.gempukku.swccgo.game.SwccgoServer;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.guest.GuestIdentity;
+import com.gempukku.swccgo.guest.GuestLimits;
+import com.gempukku.swccgo.guest.GuestSettings;
+import com.gempukku.swccgo.guest.PlayNowGames;
 import com.gempukku.swccgo.watch.LookCheck;
 import com.gempukku.swccgo.watch.LookChecks;
 import com.gempukku.swccgo.watch.LookGames;
 import com.gempukku.swccgo.watch.LookResults;
 import com.gempukku.swccgo.watch.LookTable;
+import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
+import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -26,14 +33,27 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The look checks: open a prepared board in the real game page and say whether it looks right (lookchecks.html).
  * Test server only, behind the same two locks as the watch scenarios: 404 unless the flag is on and the host is not Play.
+ * No sign-in is needed: a visitor without a session gets the guest cookie of Play now with their first game, sits as
+ * "Light Side" or "Dark Side", and that cookie opens their own look check and nothing else.
  */
 public class LookCheckRequestHandler extends SwccgoServerRequestHandler implements UriRequestHandler {
+    /** What a guest's answers are kept under. */
+    static final String GUEST = "guest";
+    private static final int GUEST_STARTS_PER_IP_PER_HOUR = 120;
+    private static final int GUEST_STARTS_PER_HOUR = 600;
+
     private final LookGames _games;
     private final LookResults _results;
+    private final GuestLimits _limits;
+
+    /** @param owner the username or the guest id; null for a visitor who has opened nothing yet */
+    private record Visitor(String owner, boolean guest, boolean admin) {
+    }
 
     public LookCheckRequestHandler(Map<Type, Object> context) {
         // Beside the replays: that folder outlives a deploy
@@ -42,49 +62,61 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
 
     LookCheckRequestHandler(Map<Type, Object> context, LookResults results) {
         super(context);
-        _games = new LookGames(extractObject(context, SwccgoServer.class), extractObject(context, SwccgoFormatLibrary.class));
+        _games = new LookGames(extractObject(context, SwccgoServer.class), extractObject(context, SwccgoFormatLibrary.class),
+                extractObject(context, PlayNowGames.class));
         _results = results;
+        GuestSettings settings = extractObject(context, GuestSettings.class);
+        // LookGames itself limits how many are open at once
+        _limits = new GuestLimits(new GuestSettings(true, 0, Integer.MAX_VALUE, GUEST_STARTS_PER_IP_PER_HOUR, GUEST_STARTS_PER_HOUR,
+                settings != null ? settings.ipAllowlist() : Set.of(), 0, 0, 0), System::currentTimeMillis);
     }
 
     @Override
     public void handleRequest(String uri, HttpRequest request, Map<Type, Object> context, ResponseWriter responseWriter, String remoteIp) throws Exception {
-        if (!RootUriRequestHandler.watchScenariosEnabled() || RootUriRequestHandler.isPlayHost(request))
+        if (!RootUriRequestHandler.lookChecksOpen(request))
             throw new HttpProcessingException(404);
         if (request.method() == HttpMethod.GET)
             get(uri, request, responseWriter);
         else if (request.method() == HttpMethod.POST)
-            post(uri, request, responseWriter);
+            post(uri, request, responseWriter, remoteIp);
         else
             responseWriter.writeError(404);
     }
 
+    private Visitor visitor(HttpRequest request, String participantId) throws HttpProcessingException {
+        // With -Dtest=true a participantId stands in for a login, as everywhere else
+        if (getLoggedUser(request) == null && !(isTest() && participantId != null))
+            return new Visitor(getGuestId(request), true, false);
+        Player player = getResourceOwnerSafely(request, participantId);
+        return new Visitor(player.getName(), false, player.hasType(Player.Type.ADMIN));
+    }
+
     private void get(String uri, HttpRequest request, ResponseWriter responseWriter) throws Exception {
         Map<String, List<String>> query = new QueryStringDecoder(request.uri()).parameters();
-        Player player = getResourceOwnerSafely(request, first(query, "participantId"));
-        boolean admin = player.hasType(Player.Type.ADMIN);
+        Visitor visitor = visitor(request, first(query, "participantId"));
         switch (path(uri)) {
             case "" -> {
                 Map<String, Map<String, Object>> latest = _results.latest();
                 List<Map<String, Object>> checks = new ArrayList<>();
                 for (LookCheck check : LookChecks.all()) {
                     Map<String, Object> row = describe(check);
-                    row.put("last", latest.get(check.id()));
+                    row.put("last", visitor.guest() ? withoutNames(latest.get(check.id())) : latest.get(check.id()));
                     checks.add(row);
                 }
-                write(responseWriter, Map.of("checks", checks, "admin", admin));
+                write(responseWriter, Map.of("checks", checks, "admin", visitor.admin(), "guest", visitor.guest()));
             }
             case "/game" -> {
                 String gameId = first(query, "gameId");
-                LookCheck check = _games.check(gameId, player.getName());
+                LookCheck check = _games.check(gameId, visitor.owner());
                 if (check == null)
                     throw new HttpProcessingException(404);
                 Map<String, Object> row = describe(check);
-                row.put("otherSide", _games.side(gameId, player.getName()) != check.side());
-                row.put("step", _games.currentStep(gameId, player.getName()));
+                row.put("otherSide", _games.side(gameId, visitor.owner()) != check.side());
+                row.put("step", _games.currentStep(gameId, visitor.owner()));
                 write(responseWriter, row);
             }
             case "/results" -> {
-                if (!admin)
+                if (!visitor.admin())
                     throw new HttpProcessingException(403);
                 write(responseWriter, Map.of("results", _results.all()));
             }
@@ -92,44 +124,47 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
         }
     }
 
-    private void post(String uri, HttpRequest request, ResponseWriter responseWriter) throws Exception {
+    private void post(String uri, HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
         HttpPostRequestDecoder form = new HttpPostRequestDecoder(request);
         try {
-            Player player = getResourceOwnerSafely(request, getFormParameterSafely(form, "participantId"));
-            String name = player.getName();
+            Visitor visitor = visitor(request, getFormParameterSafely(form, "participantId"));
+            String owner = visitor.owner();
             String gameId = getFormParameterSafely(form, "gameId");
             switch (path(uri)) {
                 case "/open" -> {
                     LookCheck check = LookChecks.byId(getFormParameterSafely(form, "id"));
                     if (check == null)
                         throw new HttpProcessingException(404);
-                    String side = getFormParameterSafely(form, "side");
-                    write(responseWriter, Map.of("gameId", _games.open(check, name,
-                            "light".equals(side) ? Side.LIGHT : "dark".equals(side) ? Side.DARK : check.side())));
+                    String sideName = getFormParameterSafely(form, "side");
+                    Side side = "light".equals(sideName) ? Side.LIGHT : "dark".equals(sideName) ? Side.DARK : check.side();
+                    if (visitor.guest())
+                        openForGuest(check, side, request, responseWriter, remoteIp);
+                    else
+                        write(responseWriter, Map.of("gameId", _games.open(check, owner, side), "guest", false));
                 }
                 case "/next" -> {
-                    if (_games.check(gameId, name) == null)
+                    if (_games.check(gameId, owner) == null)
                         throw new HttpProcessingException(404);
                     Map<String, Object> answer = new LinkedHashMap<>();
-                    LookTable.Reply reply = _games.next(gameId, name,
-                            Boolean.parseBoolean(getFormParameterSafely(form, "finishing")));
+                    LookTable.Reply reply = _games.next(gameId, owner,
+                            step(getFormParameterSafely(form, "step")));
                     if (reply != null) {
                         answer.put("decisionId", reply.decisionId());
                         answer.put("answer", reply.answer());
                     }
-                    answer.put("step", _games.currentStep(gameId, name));
+                    answer.put("step", _games.currentStep(gameId, owner));
                     write(responseWriter, answer);
                 }
                 case "/answering" -> {
-                    _games.answering(gameId, name, getFormParameterSafely(form, "answer"));
+                    _games.answering(gameId, owner, getFormParameterSafely(form, "answer"));
                     write(responseWriter, Map.of("noted", true));
                 }
                 case "/result" -> {
-                    LookCheck check = _games.check(gameId, name);
+                    LookCheck check = _games.check(gameId, owner);
                     String looksRight = getFormParameterSafely(form, "looksRight");
                     if (check == null || looksRight == null)
                         throw new HttpProcessingException(check == null ? 404 : 400);
-                    _results.add(check.id(), name, gameId, Boolean.parseBoolean(looksRight), getFormParameterSafely(form, "note"),
+                    _results.add(check.id(), visitor.guest() ? GUEST : owner, gameId, Boolean.parseBoolean(looksRight), getFormParameterSafely(form, "note"),
                             Instant.now().truncatedTo(ChronoUnit.SECONDS).toString());
                     write(responseWriter, Map.of("saved", true));
                 }
@@ -137,6 +172,42 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
             }
         } finally {
             form.destroy();
+        }
+    }
+
+    private void openForGuest(LookCheck check, Side side, HttpRequest request, ResponseWriter responseWriter, String remoteIp) throws Exception {
+        String token = getCookieValue(request, GuestIdentity.COOKIE);
+        if (!GuestIdentity.isToken(token))
+            token = GuestIdentity.newToken();
+        _limits.cleanup();
+        if (!_limits.tryStart(remoteIp, 0).allowed())
+            throw new HttpProcessingException(429);
+        String gameId = _games.openForGuest(check, GuestIdentity.guestIdFor(token), remoteIp, side);
+        if (gameId == null)
+            throw new HttpProcessingException(503);
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put(HttpHeaderNames.CONTENT_TYPE.toString(), "application/json; charset=UTF-8");
+        headers.put(HttpHeaderNames.CACHE_CONTROL.toString(), "no-store");
+        headers.put(HttpHeaderNames.SET_COOKIE.toString(), encodeProtectedCookie(GuestIdentity.COOKIE, token,
+                GuestIdentity.COOKIE_DAYS * 24L * 60 * 60, CookieHeaderNames.SameSite.Lax));
+        responseWriter.writeByteResponse(JSON.toJSONString(Map.of("gameId", gameId, "guest", true)).getBytes(StandardCharsets.UTF_8), headers);
+    }
+
+    /** What was said, but not by whom: that is for signed-in players. */
+    private static Map<String, Object> withoutNames(Map<String, Object> result) {
+        if (result == null)
+            return null;
+        Map<String, Object> shown = new LinkedHashMap<>(result);
+        shown.remove("user");
+        shown.remove("game");
+        return shown;
+    }
+
+    private static int step(String value) throws HttpProcessingException {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            throw new HttpProcessingException(400);
         }
     }
 

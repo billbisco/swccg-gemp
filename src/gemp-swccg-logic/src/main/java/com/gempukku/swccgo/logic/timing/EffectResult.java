@@ -203,6 +203,7 @@ public abstract class EffectResult implements Snapshotable<EffectResult> {
         // Verify card pile
         VERIFY_CARD_PILE,
         LEGACY__SEARCH_NOT_FOUND,
+        LEGACY__REPEATED_RESERVE_DECK_SEARCH,
 
         // Sabacc
         SABACC_TOTAL_CALCULATED,

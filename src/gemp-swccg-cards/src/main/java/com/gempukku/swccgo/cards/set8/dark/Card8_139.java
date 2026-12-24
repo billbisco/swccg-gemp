@@ -103,7 +103,7 @@ public class Card8_139 extends AbstractLostInterrupt {
             action.setText("Make Ewoks lost");
             // Choose target(s)
             action.appendTargeting(
-                    new ChooseCardOnTableEffect(action, playerId, "Choose location with Imperials and Ewoks", Filters.in(locations)) {
+                    new ChooseCardOnTableEffect(action, playerId, "Choose location with Imperials and Ewoks", Filters.in(validLocations)) {
                         @Override
                         protected void cardSelected(final PhysicalCard location) {
                             action.addAnimationGroup(location);
