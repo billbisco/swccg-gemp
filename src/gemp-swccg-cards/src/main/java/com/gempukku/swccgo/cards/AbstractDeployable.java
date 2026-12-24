@@ -60,7 +60,6 @@ import com.gempukku.swccgo.game.state.AttackRunState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.FireWeaponAction;
-
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.RequiredRuleTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
@@ -68,6 +67,7 @@ import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.effects.BreakCoverEffect;
 import com.gempukku.swccgo.logic.effects.DrawAsteroidDestinyEffect;
 import com.gempukku.swccgo.logic.effects.StackActionEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
@@ -2184,6 +2184,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
                 if (game.getGameState().isDuringAttack()
                         && (isInAttack //permanent weapons
                         || (self.getAttachedTo() != null && game.getGameState().isParticipatingInAttack(self.getAttachedTo())) //weapon cards
+                        || mayFireFromOutsideAttack(game, self) //character weapons of other characters there, if permitted
                 )
                 ) {
                     List<FireWeaponAction> attackFire = getFireWeaponActions(playerId, game, self, false, 0, self, false, Filters.none, null, Filters.participatingInAttack, false);
@@ -2591,5 +2592,17 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
     protected final void setReplacementForSquadron(int count, Filter filter) {
         _replacementCountForSquadron = count;
         _replacementFilterForSquadron = filter;
+    }
+
+    /**
+     * Determines if a character weapon may be fired at the creatures in the current attack by a character at that site
+     * who is not participating.
+     */
+    private static boolean mayFireFromOutsideAttack(SwccgGame game, PhysicalCard weapon) {
+        PhysicalCard character = weapon.getAttachedTo();
+        return character != null
+                && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.CHARACTERS_MAY_FIRE_CHARACTER_WEAPONS_DURING_ATTACK_AT_SAME_SITE, weapon.getOwner())
+                && Filters.character_weapon.accepts(game, weapon)
+                && Filters.and(Filters.owner(weapon.getOwner()), Filters.character, Filters.at(game.getGameState().getAttackLocation())).accepts(game, character);
     }
 }

@@ -61,6 +61,11 @@ public class Card1230_086 extends AbstractNormalEffect {
     }
 
     @Override
+    public boolean isActiveWhileAttachedToCaptive() {
+        return true;
+    }
+
+    @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.or(Filters.Leia, Filters.title(Title.Back_Door));
     }

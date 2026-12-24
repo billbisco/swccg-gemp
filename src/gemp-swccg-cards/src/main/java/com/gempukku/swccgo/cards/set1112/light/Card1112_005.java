@@ -16,13 +16,15 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ApplyOwnDeploymentModifiersAtAnyLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.IgnoresLocationDeploymentRestrictionsInGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -60,6 +62,7 @@ public class Card1112_005 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostModifier(self, Filters.title("Ben Kenobi"), 1));
         modifiers.add(new IgnoresLocationDeploymentRestrictionsInGameTextModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi));
+        modifiers.add(new ModifyGameTextModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi, ModifyGameTextType.LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE));
         modifiers.add(new ApplyOwnDeploymentModifiersAtAnyLocationModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi));
         return modifiers;
     }

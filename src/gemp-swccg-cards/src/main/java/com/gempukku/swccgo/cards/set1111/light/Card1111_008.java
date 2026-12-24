@@ -48,7 +48,7 @@ public class Card1111_008 extends AbstractUtinniEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.at(Filters.battleground_site));
+        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.presentAt(Filters.battleground_site));
     }
 
     @Override
@@ -72,7 +72,9 @@ public class Card1111_008 extends AbstractUtinniEffect {
         Filter darkJediTarget = Filters.targetedByCardOnTableAsTargetId(self, TargetId.UTINNI_EFFECT_TARGET_1);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayNotMoveModifier(self, Filters.hasAttached(self)));
+        // The character may not move, nor be carried away by a vehicle or starship he is aboard
+        Filter character = Filters.hasAttached(self);
+        modifiers.add(new MayNotMoveModifier(self, Filters.or(character, Filters.and(Filters.or(Filters.vehicle, Filters.starship), Filters.hasAboard(self, character)))));
         modifiers.add(new LimitForceLossFromForceDrainModifier(self, Filters.sameLocationAs(self, darkJediTarget), 1, playerId));
         return modifiers;
     }

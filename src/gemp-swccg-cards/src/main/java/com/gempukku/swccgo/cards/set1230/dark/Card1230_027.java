@@ -68,7 +68,7 @@ public class Card1230_027 extends AbstractNormalEffect {
                         protected void cardTargeted(int targetGroupId, final PhysicalCard targetedCard) {
                             action.addAnimationGroup(targetedCard);
                             action.appendCost(
-                                    new LoseForceEffect(action, playerId, 1));
+                                    new LoseForceEffect(action, playerId, 1, true));
                             action.allowResponses("Convert " + GameUtils.getCardLink(targetedCard),
                                     new UnrespondableEffect(action) {
                                         @Override

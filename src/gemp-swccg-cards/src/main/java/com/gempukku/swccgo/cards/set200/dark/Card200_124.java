@@ -22,7 +22,6 @@ import com.gempukku.swccgo.logic.timing.EffectResult;
 import java.util.Collections;
 import java.util.List;
 
-
 /**
  * Set: Set 0
  * Type: Interrupt
@@ -44,7 +43,7 @@ public class Card200_124 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult, opponent)
-                && GameConditions.hasHand(game, playerId)) {
+                && GameConditions.hasInHand(game, playerId, Filters.not(self))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Place card from hand on top of Reserve Deck");

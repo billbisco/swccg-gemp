@@ -44,7 +44,7 @@ public class Card1230_033 extends AbstractNormalEffect {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        Filter armedImps = Filters.and(Filters.your(self), Filters.Imperial, Filters.armedWith(Filters.or(Filters.blaster, Filters.rifle)), Filters.at(Filters.battleground_site));
+        Filter armedImps = Filters.and(Filters.Imperial, Filters.armedWith(Filters.or(Filters.blaster, Filters.rifle)), Filters.at(Filters.battleground_site));
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new ForfeitModifier(self, armedImps, 2));
         modifiers.add(new EachWeaponDestinyModifier(self, Filters.any, armedImps, 1));
