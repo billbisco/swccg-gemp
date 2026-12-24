@@ -254,9 +254,7 @@ public class Card_8_054_Tests {
         PlayHwgaAndStartRebattle(scn);
 
         // LS initiated the re-battle, so LS weapons segment is first; pass it so DS Hide can be checked.
-        if (scn.AwaitingLSWeaponsSegmentActions()) {
-            scn.LSPass();
-        }
+        scn.LSPass();
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertFalse(scn.DSCardActionAvailable(retwin, "Hide"));
     }
@@ -296,21 +294,9 @@ public class Card_8_054_Tests {
 
         FinishBattlePayingDamage(scn);
         scn.DSActivateForceCheat(2);
-        boolean found = false;
-        for (int i = 0; i < 8; i++) {
-            if (scn.DSAnyDecisionsAvailable()) {
-                if (scn.DSCardPlayAvailable(counterattack)) {
-                    found = true;
-                    break;
-                }
-                scn.DSPass();
-            } else if (scn.LSAnyDecisionsAvailable()) {
-                scn.LSPass();
-            } else {
-                break;
-            }
+        for (int i = 0; i < 20 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(counterattack)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        assertTrue(found);
         scn.DSPlayCard(counterattack);
         scn.PassAllResponses();
         scn.PassForceUseResponses();

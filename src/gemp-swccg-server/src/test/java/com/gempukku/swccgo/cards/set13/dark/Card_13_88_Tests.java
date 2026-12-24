@@ -238,12 +238,9 @@ public class Card_13_88_Tests {
 		scn.SkipToLSTurn(Phase.DEPLOY);
 		assertTrue(scn.LSCardPlayAvailable(luke));
 		scn.LSPlayCard(luke);
-		if (scn.LSHasCardChoiceAvailable(lsSite)) {
-			scn.LSChooseCard(lsSite);
-		}
+		scn.LSChooseCard(lsSite);
 
-		assertFalse("Imperial Barrier stacked as a combat card cannot play on just deployed",
-				scn.DSCardPlayAvailable(barrier));
+		assertFalse(scn.DSCardPlayAvailable(barrier));
 	}
 
 	@Test

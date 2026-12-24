@@ -278,11 +278,7 @@ public class Card_13_013_Tests {
         scn.LSChooseCard(blaster);
         scn.PassAllResponses();
         // Choose weapon target
-        if (scn.LSHasCardChoiceAvailable(trooper1)) {
-            scn.LSChooseCard(trooper1);
-        } else if (scn.LSHasCardChoiceAvailable(trooper2)) {
-            scn.LSChooseCard(trooper2);
-        }
+        scn.LSChooseCard(trooper1);
         scn.PassAllResponses();
 
         assertTrue(trooper1.isHit() || trooper2.isHit());
@@ -316,9 +312,7 @@ public class Card_13_013_Tests {
         scn.LSChooseCard(trooper1);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        if (scn.AwaitingDSWeaponsSegmentActions()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
         // Even if already fired, Desperate Times may fire it again
         assertTrue(scn.LSCardActionAvailable(desperate));
@@ -326,16 +320,10 @@ public class Card_13_013_Tests {
         scn.LSPlayCard(desperate);
         scn.LSChooseCard(blaster);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(trooper2)) {
-            scn.LSChooseCard(trooper2);
-        } else if (scn.LSHasCardChoiceAvailable(trooper1)) {
-            scn.LSChooseCard(trooper1);
-        }
+        scn.LSChooseCard(trooper2);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        if (scn.AwaitingDSWeaponsSegmentActions()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
         assertTrue(trooper2.isHit() || trooper1.isHit());
         // Does not leave a lasting "may fire again" — normal Fire should not be available after two fires
@@ -367,16 +355,10 @@ public class Card_13_013_Tests {
         scn.LSPlayCard(desperate);
         scn.LSChooseCard(blaster);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(trooper1)) {
-            scn.LSChooseCard(trooper1);
-        } else if (scn.LSHasCardChoiceAvailable(trooper2)) {
-            scn.LSChooseCard(trooper2);
-        }
+        scn.LSChooseCard(trooper1);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        if (scn.AwaitingDSWeaponsSegmentActions()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
         // After DT resolves the first fire, normal Fire should not be available again this battle
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
@@ -406,15 +388,12 @@ public class Card_13_013_Tests {
         scn.LSInitiateBattle(cantina);
 
         // Savareen: fire blaster at battle start response, then may fire again
-        if (scn.LSCardActionAvailable(savareen)) {
-            scn.LSPlayCard(savareen);
-            scn.LSChooseCard(blaster);
-            scn.PassAllResponses();
-            if (scn.LSHasCardChoiceAvailable(trooper1)) {
-                scn.LSChooseCard(trooper1);
-                scn.PassAllResponses();
-            }
-        }
+        scn.LSPlayCard(savareen);
+        scn.LSChooseCard(blaster);
+        scn.PassAllResponses();
+        scn.LSChooseCard(trooper1);
+        scn.PassAllResponses();
+        scn.DSPass();
 
         assertTrue(scn.LSCardActionAvailable(desperate));
     }

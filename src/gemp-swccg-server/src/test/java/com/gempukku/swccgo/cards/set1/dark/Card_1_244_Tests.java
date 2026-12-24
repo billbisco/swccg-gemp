@@ -104,42 +104,20 @@ public class Card_1_244_Tests {
         scn.DSPlayCard(emergency);
         scn.PassAllResponses();
 
-        assertTrue("Expected reveal-count decision; got: " + decisionText(scn),
-                scn.DSDecisionAvailable("Choose number of cards to reveal"));
+        assertTrue(scn.DSDecisionAvailable("Choose number of cards to reveal"));
         scn.DSDecided(2);
 
-        assertTrue("Expected DS reveal UI; got: " + decisionText(scn),
-                scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck"));
+        assertTrue(scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck"));
         scn.DSPass();
-        if (scn.LSDecisionAvailable("Top card") || scn.LSDecisionAvailable("Reserve Deck")) {
-            scn.LSPass();
-        }
+        scn.LSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.DSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.DSGetBPChoices();
-            var ids = scn.DSGetCardChoices();
-            String vaderBp = vader.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(vaderBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Vader should appear in deploy choices; bp=" + bp + " vaderBp=" + vaderBp, idx >= 0);
-            scn.DSDecided(ids.get(idx));
-        }
+        assertTrue(scn.DSDecisionAvailable("Choose card to deploy"));
+        scn.DSChooseCard(vader);
         resolveUntilIdle(scn, 40);
 
-        assertTrue("Emergency Deployment should finish in Used pile; zone=" + emergency.getZone()
-                        + " lastDecision=" + decisionText(scn),
-                emergency.getZone() == Zone.TOP_OF_USED_PILE || emergency.getZone() == Zone.USED_PILE);
-        assertFalse("Non-matching revealed interrupt should not remain in Reserve Deck; zone=" + barrier.getZone(),
-                barrier.getZone() == Zone.RESERVE_DECK || barrier.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertFalse("Vader should not be left in hand after Emergency Deployment; zone=" + vader.getZone(),
-                vader.getZone() == Zone.HAND);
+        assertTrue(emergency.getZone() == Zone.TOP_OF_USED_PILE || emergency.getZone() == Zone.USED_PILE);
+        assertFalse(barrier.getZone() == Zone.RESERVE_DECK || barrier.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertFalse(vader.getZone() == Zone.HAND);
     }
 
     @Test
@@ -158,11 +136,10 @@ public class Card_1_244_Tests {
         scn.MoveCardsToLocation(lsCantina, luke, vader);
 
         scn.SkipToLSTurn(Phase.BATTLE);
-        assertTrue("Expected LS battle actions; decision=" + decisionText(scn), scn.LSAnyDecisionsAvailable());
+        assertTrue(scn.LSAnyDecisionsAvailable());
         scn.LSInitiateBattle(lsCantina);
 
-        assertFalse("Emergency Deployment must not be playable when opponent power is not more than double",
-                scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(emergency));
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(emergency));
     }
 
     @Test
@@ -194,45 +171,24 @@ public class Card_1_244_Tests {
         scn.PassAllResponses();
         scn.DSDecided(2);
         scn.DSPass();
-        if (scn.LSDecisionAvailable("Top card") || scn.LSDecisionAvailable("Reserve Deck")) {
-            scn.LSPass();
-        }
+        scn.LSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.DSDecisionAvailable("Choose card to deploy"));
-        assertTrue("Revealed Vader should still be marked revealed before shuffle",
-                scn.game().getGameState().isCardRevealedFromPile(vader));
-        assertTrue("Revealed Barrier should still be marked revealed before shuffle",
-                scn.game().getGameState().isCardRevealedFromPile(barrier));
+        assertTrue(scn.DSDecisionAvailable("Choose card to deploy"));
+        assertTrue(scn.game().getGameState().isCardRevealedFromPile(vader));
+        assertTrue(scn.game().getGameState().isCardRevealedFromPile(barrier));
         // The act of shuffling ends the reveal even if remaining cards happen to stay in
         // the same order. Decline leftover deploys after the shuffle.
         scn.game().getGameState().shufflePile(scn.DS, Zone.RESERVE_DECK);
-        assertFalse("Shuffle must end Vader revealed-state",
-                scn.game().getGameState().isCardRevealedFromPile(vader));
-        assertFalse("Shuffle must end Barrier revealed-state",
-                scn.game().getGameState().isCardRevealedFromPile(barrier));
-        if (scn.DSDecisionAvailable("Choose card to deploy")) {
-            scn.DSDecided("");
-        }
+        assertFalse(scn.game().getGameState().isCardRevealedFromPile(vader));
+        assertFalse(scn.game().getGameState().isCardRevealedFromPile(barrier));
+        scn.DSDecided("");
         // Pass only optional responses so ED can finish. Do not play out the rest of the
         // battle — Force loss from Reserve would take these cards for an unrelated reason.
-        for (int i = 0; i < 10; i++) {
-            if (scn.DSDecisionAvailable("optional response")) {
-                scn.DSPass();
-            } else if (scn.LSDecisionAvailable("optional response")) {
-                scn.LSPass();
-            } else {
-                break;
-            }
-        }
+        scn.PassAllResponses();
 
-        assertTrue("Shuffled Vader must stay in Reserve (not leftover-lost); zone=" + vader.getZone(),
-                vader.getZone() == Zone.RESERVE_DECK || vader.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertTrue("Shuffled leftover interrupt must stay in Reserve (not leftover-lost); zone=" + barrier.getZone(),
-                barrier.getZone() == Zone.RESERVE_DECK || barrier.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertTrue("Emergency Deployment should finish in Used pile; zone=" + emergency.getZone()
-                        + " lastDecision=" + decisionText(scn),
-                emergency.getZone() == Zone.TOP_OF_USED_PILE || emergency.getZone() == Zone.USED_PILE);
+        assertTrue(vader.getZone() == Zone.RESERVE_DECK || vader.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(barrier.getZone() == Zone.RESERVE_DECK || barrier.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(emergency.getZone() == Zone.TOP_OF_USED_PILE || emergency.getZone() == Zone.USED_PILE);
     }
 
 
@@ -455,21 +411,5 @@ public class Card_1_244_Tests {
         }
     }
 
-    private static String normalizeBp(String bp) {
-        if (bp == null || !bp.contains("_")) {
-            return bp;
-        }
-        String[] parts = bp.split("_", 2);
-        try {
-            return parts[0] + "_" + Integer.parseInt(parts[1]);
-        } catch (NumberFormatException e) {
-            return bp;
-        }
-    }
 
-    private static String decisionText(VirtualTableScenario scn) {
-
-        var d = scn.GetCurrentDecision();
-        return d == null ? "null" : d.getText();
-    }
 }

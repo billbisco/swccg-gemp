@@ -164,9 +164,7 @@ public class Card_8_138_Tests {
         assertTrue(scn.LSCanInitiateBattle(site));
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.DSAnyDecisionsAvailable() && !scn.LSAnyDecisionsAvailable()) {
-            scn.DSPass();
-        }
+        scn.DSPass();
         assertTrue(scn.LSCardPlayAvailable(trap, "Cancel battle"));
         scn.LSPlayCard(trap, "Cancel battle");
         scn.PassAllResponses();

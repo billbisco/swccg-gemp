@@ -109,49 +109,26 @@ public class Card_1_103_Tests {
         scn.LSPlayCard(panic);
         scn.PassAllResponses();
 
-        assertTrue("Expected reveal-count decision; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose number of cards to reveal"));
+        assertTrue(scn.LSDecisionAvailable("Choose number of cards to reveal"));
         scn.LSDecided(2);
 
         // Both players acknowledge the reveal UI (cards remain in Reserve, not drawn to hand)
-        assertTrue("Expected LS reveal UI; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Top card") || scn.LSDecisionAvailable("Reserve Deck"));
+        assertTrue(scn.LSDecisionAvailable("Top card") || scn.LSDecisionAvailable("Reserve Deck"));
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Luke should still be in Reserve after reveal (not drawn into hand); zone=" + luke.getZone(),
-                luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertTrue("Junk should still be in Reserve after reveal; zone=" + junk.getZone(),
-                junk.getZone() == Zone.RESERVE_DECK || junk.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(junk.getZone() == Zone.RESERVE_DECK || junk.getZone() == Zone.TOP_OF_RESERVE_DECK);
 
         // Deploy matching character (Luke) for free, or stop if none offered
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.LSGetBPChoices();
-            var ids = scn.LSGetCardChoices();
-            String lukeBp = luke.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(lukeBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Luke should appear in deploy choices; bp=" + bp + " lukeBp=" + lukeBp, idx >= 0);
-            scn.LSDecided(ids.get(idx));
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
+        scn.LSChooseCard(luke);
         resolveUntilIdle(scn, 40);
 
-        assertTrue("Panic should finish in Used pile; zone=" + panic.getZone() + " lastDecision=" + decisionText(scn),
-                panic.getZone() == Zone.TOP_OF_USED_PILE || panic.getZone() == Zone.USED_PILE);
-        assertFalse("Non-matching revealed interrupt should not remain in Reserve Deck; zone=" + junk.getZone(),
-                junk.getZone() == Zone.RESERVE_DECK || junk.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertTrue("Non-matching leftover should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertFalse("Luke should not be left in hand after Panic; zone=" + luke.getZone(), luke.getZone() == Zone.HAND);
+        assertTrue(panic.getZone() == Zone.TOP_OF_USED_PILE || panic.getZone() == Zone.USED_PILE);
+        assertFalse(junk.getZone() == Zone.RESERVE_DECK || junk.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertFalse(luke.getZone() == Zone.HAND);
     }
 
     @Test
@@ -181,22 +158,16 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(3);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
         // Decline all deploys — leftovers must be lost
         scn.LSDecided("");
         resolveUntilIdle(scn, 20);
 
-        assertTrue("Luke leftover should be lost; zone=" + luke.getZone(),
-                luke.getZone() == Zone.LOST_PILE || luke.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertTrue("Junk leftover should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertTrue("Junk2 leftover should be lost; zone=" + junk2.getZone(),
-                junk2.getZone() == Zone.LOST_PILE || junk2.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(luke.getZone() == Zone.LOST_PILE || luke.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(junk2.getZone() == Zone.LOST_PILE || junk2.getZone() == Zone.TOP_OF_LOST_PILE);
     }
 
     @Test
@@ -229,26 +200,10 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(3);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.LSGetBPChoices();
-            var ids = scn.LSGetCardChoices();
-            String lukeBp = luke.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(lukeBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Luke should be deployable; bp=" + bp, idx >= 0);
-            scn.LSDecided(ids.get(idx));
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
+        scn.LSChooseCard(luke);
 
         // During Luke deploy resolution, simulate destiny drawing top revealed card (Han)
         boolean destinySimulated = false;
@@ -257,8 +212,7 @@ public class Card_1_103_Tests {
                     && (han.getZone() == Zone.RESERVE_DECK || han.getZone() == Zone.TOP_OF_RESERVE_DECK)) {
                 scn.MoveCardsToTopOfOwnUsedPile(han);
                 destinySimulated = true;
-                assertTrue("Destiny-drawn Han should be in Used; zone=" + han.getZone(),
-                        han.getZone() == Zone.USED_PILE || han.getZone() == Zone.TOP_OF_USED_PILE);
+                assertTrue(han.getZone() == Zone.USED_PILE || han.getZone() == Zone.TOP_OF_USED_PILE);
             }
             if (!scn.DSAnyDecisionsAvailable() && !scn.LSAnyDecisionsAvailable()) {
                 break;
@@ -278,9 +232,7 @@ public class Card_1_103_Tests {
                 for (int b = 0; b < bp.size(); b++) {
                     boolean isSelectable = selectable != null && b < selectable.length && "true".equalsIgnoreCase(selectable[b]);
                     if (hanBp.equals(normalizeBp(bp.get(b)))) {
-                        assertFalse("After destiny drop-out Han must not be selectable; bp=" + bp
-                                        + " selectable=" + java.util.Arrays.toString(selectable),
-                                isSelectable);
+                        assertFalse(isSelectable);
                     }
                 }
                 // Decline further deploys so leftovers resolve
@@ -342,13 +294,10 @@ public class Card_1_103_Tests {
             scn.PlayerPass(player);
         }
 
-        assertTrue("Expected destiny simulation during Luke deploy", destinySimulated);
-        assertTrue("Destiny-drawn Han must NOT be lost at Panic end; zone=" + han.getZone(),
-                han.getZone() == Zone.USED_PILE || han.getZone() == Zone.TOP_OF_USED_PILE);
-        assertTrue("Undeployed leftover junk should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertFalse("Luke should have left Reserve; zone=" + luke.getZone(),
-                luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(destinySimulated);
+        assertTrue(han.getZone() == Zone.USED_PILE || han.getZone() == Zone.TOP_OF_USED_PILE);
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertFalse(luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
     }
 
     @Test
@@ -402,26 +351,10 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(3);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.LSGetBPChoices();
-            var ids = scn.LSGetCardChoices();
-            String falconBp = falcon.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(falconBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Falcon should appear in deploy choices when pilot is in hand; bp=" + bp, idx >= 0);
-            scn.LSDecided(ids.get(idx));
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
+        scn.LSChooseCard(falcon);
 
         // Resolve Falcon deploy: may ask for pilot (from hand) and target system
         boolean chosePilotFromHand = false;
@@ -447,8 +380,7 @@ public class Card_1_103_Tests {
                         if (normalizeBp(pilotBp).equals(normalizeBp(bp.get(b)))) {
                             pilotIdx = b;
                         }
-                        assertFalse("Must not offer revealed Luke as simultaneous pilot; bp=" + bp,
-                                normalizeBp(lukeBp).equals(normalizeBp(bp.get(b))));
+                        assertFalse(normalizeBp(lukeBp).equals(normalizeBp(bp.get(b))));
                     }
                     if (pilotIdx >= 0) {
                         scn.LSDecided(ids.get(pilotIdx));
@@ -512,17 +444,14 @@ public class Card_1_103_Tests {
             scn.PlayerPass(player);
         }
 
-        assertTrue("Expected to choose pilot from hand during Falcon deploy", chosePilotFromHand
+        assertTrue(chosePilotFromHand
                 || (pilot.getZone() != Zone.HAND && falcon.getZone() != Zone.RESERVE_DECK && falcon.getZone() != Zone.TOP_OF_RESERVE_DECK));
-        assertTrue("Revealed Luke leftover (not used as pilot) should be lost or still unresolved; zone=" + revealedLuke.getZone(),
-                revealedLuke.getZone() == Zone.LOST_PILE || revealedLuke.getZone() == Zone.TOP_OF_LOST_PILE
+        assertTrue(revealedLuke.getZone() == Zone.LOST_PILE || revealedLuke.getZone() == Zone.TOP_OF_LOST_PILE
                         || revealedLuke.getZone() == Zone.RESERVE_DECK || revealedLuke.getZone() == Zone.TOP_OF_RESERVE_DECK
                         || revealedLuke.getZone() == Zone.AT_LOCATION || revealedLuke.getZone() == Zone.ATTACHED);
-        assertTrue("Junk leftover should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE
                         || junk.getZone() == Zone.RESERVE_DECK || junk.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertFalse("Pilot from hand should have left hand if deployed with Falcon; zone=" + pilot.getZone(),
-                chosePilotFromHand && pilot.getZone() == Zone.HAND);
+        assertFalse(chosePilotFromHand && pilot.getZone() == Zone.HAND);
     }
 
     @Test
@@ -552,26 +481,10 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(2);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.LSGetBPChoices();
-            var ids = scn.LSGetCardChoices();
-            String lukeBp = luke.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(lukeBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Luke should appear in deploy choices; bp=" + bp, idx >= 0);
-            scn.LSDecided(ids.get(idx));
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
+        scn.LSChooseCard(luke);
         resolveUntilWeaponsSegment(scn, 40);
 
         revertFromFirstEligiblePrompt(scn);
@@ -593,19 +506,14 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(2);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice after revert; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
         scn.LSDecided("");
         resolveUntilIdle(scn, 20);
 
-        assertTrue("Luke leftover after revert+decline should be lost; zone=" + luke.getZone(),
-                luke.getZone() == Zone.LOST_PILE || luke.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertTrue("Junk leftover after revert+decline should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(luke.getZone() == Zone.LOST_PILE || luke.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
     }
 
     @Test
@@ -637,37 +545,19 @@ public class Card_1_103_Tests {
         scn.PassAllResponses();
         scn.LSDecided(3);
         scn.LSPass();
-        if (scn.DSDecisionAvailable("Top card") || scn.DSDecisionAvailable("Reserve Deck")) {
-            scn.DSPass();
-        }
+        scn.DSPass();
 
-        assertTrue("Expected deploy choice; got: " + decisionText(scn),
-                scn.LSDecisionAvailable("Choose card to deploy"));
-        {
-            var bp = scn.LSGetBPChoices();
-            var ids = scn.LSGetCardChoices();
-            String lukeBp = luke.getBlueprintId(true);
-            int idx = -1;
-            for (int i = 0; i < bp.size(); i++) {
-                if (normalizeBp(lukeBp).equals(normalizeBp(bp.get(i)))) {
-                    idx = i;
-                    break;
-                }
-            }
-            assertTrue("Luke should be deployable; bp=" + bp, idx >= 0);
-            scn.LSDecided(ids.get(idx));
-        }
+        assertTrue(scn.LSDecisionAvailable("Choose card to deploy"));
+        scn.LSChooseCard(luke);
 
         boolean returnedToReserve = false;
         for (int i = 0; i < 50; i++) {
             if (!returnedToReserve
                     && (han.getZone() == Zone.RESERVE_DECK || han.getZone() == Zone.TOP_OF_RESERVE_DECK)) {
                 scn.MoveCardsToTopOfOwnUsedPile(han);
-                assertFalse("Leaving Reserve must end Han revealed-state",
-                        scn.game().getGameState().isCardRevealedFromPile(han));
+                assertFalse(scn.game().getGameState().isCardRevealedFromPile(han));
                 scn.MoveCardsToTopOfOwnReserveDeck(han);
-                assertFalse("Returning to Reserve must not re-mark Han revealed",
-                        scn.game().getGameState().isCardRevealedFromPile(han));
+                assertFalse(scn.game().getGameState().isCardRevealedFromPile(han));
                 returnedToReserve = true;
             }
             if (panic.getZone() == Zone.USED_PILE || panic.getZone() == Zone.TOP_OF_USED_PILE) {
@@ -700,9 +590,7 @@ public class Card_1_103_Tests {
                 for (int b = 0; b < bp.size(); b++) {
                     boolean isSelectable = selectable != null && b < selectable.length && "true".equalsIgnoreCase(selectable[b]);
                     if (hanBp.equals(normalizeBp(bp.get(b)))) {
-                        assertFalse("Returned Han must not be selectable; bp=" + bp
-                                        + " selectable=" + java.util.Arrays.toString(selectable),
-                                isSelectable);
+                        assertFalse(isSelectable);
                     }
                 }
                 scn.LSDecided("");
@@ -763,13 +651,10 @@ public class Card_1_103_Tests {
             scn.PlayerPass(player);
         }
 
-        assertTrue("Expected Han to leave Reserve and return during Luke deploy", returnedToReserve);
-        assertTrue("Returned Han must stay in Reserve (not leftover-lost); zone=" + han.getZone(),
-                han.getZone() == Zone.RESERVE_DECK || han.getZone() == Zone.TOP_OF_RESERVE_DECK);
-        assertTrue("Undeployed leftover junk should be lost; zone=" + junk.getZone(),
-                junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
-        assertFalse("Luke should have left Reserve; zone=" + luke.getZone(),
-                luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(returnedToReserve);
+        assertTrue(han.getZone() == Zone.RESERVE_DECK || han.getZone() == Zone.TOP_OF_RESERVE_DECK);
+        assertTrue(junk.getZone() == Zone.LOST_PILE || junk.getZone() == Zone.TOP_OF_LOST_PILE);
+        assertFalse(luke.getZone() == Zone.RESERVE_DECK || luke.getZone() == Zone.TOP_OF_RESERVE_DECK);
     }
 
     @Test
@@ -791,8 +676,7 @@ public class Card_1_103_Tests {
         assertTrue(scn.DSAnyDecisionsAvailable());
         scn.DSInitiateBattle(lsCantina);
 
-        assertFalse("Panic must not be playable when opponent power is not more than double",
-                scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(panic));
+        assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(panic));
     }
 
 

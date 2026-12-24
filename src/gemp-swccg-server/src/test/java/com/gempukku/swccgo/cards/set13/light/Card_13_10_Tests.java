@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
 public class Card_13_10_Tests {
 	/**
 	 * DS starts with Let Them Make The First Move objective (+ required deploy targets).
-	 * Do not also give DS a starting-location â€” that conflicts at StartGame.
+	 * Do not also give DS a starting-location - that conflicts at StartGame.
 	 */
 	private static final StartingSetup LetThemMakeTheFirstMove = new StartingSetup() {
 		@Override
@@ -161,7 +161,7 @@ public class Card_13_10_Tests {
 		if (!scn.AwaitingDSMovePhaseActions()) {
 			skipToMoveReady(scn);
 		}
-		assertTrue("Expected initiate lightsaber combat action", scn.DSCardActionAvailable(obj, "Initiate lightsaber combat"));
+		assertTrue(scn.DSCardActionAvailable(obj, "Initiate lightsaber combat"));
 		scn.DSUseCardAction(obj, "Initiate lightsaber combat");
 		scn.DSChooseCard(maul);
 		scn.DSChooseCard(obi);
