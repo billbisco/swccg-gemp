@@ -35,7 +35,8 @@ import static org.junit.Assert.assertTrue;
  * Whole games with bots and every deck of the hall's deck library, looking for card faults with more than two seats
  * (docs/multiplayer-bots.md). Does nothing without hunt.pass. Settings: hunt.pass (a number: the same pass deals the
  * same games), hunt.person (true: one seat is a {@link ScriptedPerson}), hunt.fights (true: the bots seek battles with
- * several players), hunt.modes (such as ffa3,2v2: every deck once in each, instead of the usual mix), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
+ * several players), hunt.modes (such as ffa3,2v2: every deck once in each, instead of the usual mix), hunt.decks (a pattern for
+ * deck names or card numbers), hunt.maxMillis (for each game), hunt.podraces (true: Podraces in every deck), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
  */
 public class SeatsFaultHuntTests {
     private record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
@@ -48,7 +49,18 @@ public class SeatsFaultHuntTests {
         SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
         SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
         long pass = Long.getLong("hunt.pass");
-        List<Deal> deals = deals(library(library), pass, library);
+        List<SwccgDeck> decks = library(library);
+        // Part of the library: decks whose name fits the pattern, or that hold a card with such a number
+        String wanted = System.getProperty("hunt.decks");
+        if (wanted != null)
+            decks.removeIf(deck -> !Pattern.compile(wanted).matcher(deck.getDeckName()).find() && deck.getCards().stream().noneMatch(card -> card.matches(wanted)));
+        // Few decks of the library hold Boonta Eve Podrace: put it with the Podrace Arena and two Podracers in each
+        if (Boolean.getBoolean("hunt.podraces"))
+            for (SwccgDeck deck : decks)
+                for (String card : deck.getSide(library) == Side.DARK ? new String[]{"11_94", "11_94", "11_79", "11_79", "11_97", "11_95"} : new String[]{"11_44", "11_44", "11_24", "11_24", "11_47", "11_47"})
+                    deck.addCard(card);
+        System.out.println("[hunt] " + decks.size() + " decks");
+        List<Deal> deals = deals(decks, pass, library);
         String[] range = System.getProperty("hunt.games", "1-" + deals.size()).split("-");
         Path report = Paths.get(System.getProperty("hunt.report", "target/fault-hunt.txt"));
         int faults = 0;
@@ -64,7 +76,7 @@ public class SeatsFaultHuntTests {
                 config.personSeat = Boolean.getBoolean("hunt.person") ? number % deal.mode.getSeats() : -1;
                 config.eager = Boolean.getBoolean("hunt.fights");
                 config.maxDecisions = 40_000;
-                config.maxMillis = 180_000;
+                config.maxMillis = Long.getLong("hunt.maxMillis", 180_000L);
                 TableChecks[] checks = new TableChecks[1];
                 config.watcher = new MultiSeatBotRunner.Watcher() {
                     private GameCommunicationChannel _page;
