@@ -41,6 +41,24 @@ public class SeatsPageEventsTests {
     }
 
     @Test
+    public void OnlyWhoPlaysSabaccHasATotal() throws Exception {
+        //test: two of four play; the others have no total, so the page leaves them out
+        SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_4, "wc96", D, L, D, L);
+        table.game.startGame();
+        table.playTo("p1", Phase.DEPLOY);
+        PhysicalCard first = table.characterAt("p1", table.site()), second = table.characterAt("p2", table.site());
+        table.state().beginSabacc(first, first, second);
+        table.state().getSabaccState().setInitialCardsDrawn(true);
+        GameStats stats = new GameStats();
+        stats.updateGameStats(table.game);
+        java.util.List<Float> totals = new java.util.ArrayList<>();
+        stats.getSeats().values().forEach(seat -> totals.add(seat.sabaccTotal()));
+        String playing = table.state().getSabaccState().getDarkPlayer() + table.state().getSabaccState().getLightPlayer();
+        for (int i = 0; i < 4; i++)
+            assertEquals("p" + (i + 1), playing.contains("p" + (i + 1)), totals.get(i) >= 0);
+    }
+
+    @Test
     public void EverySeatHasItsOwnNumbers() throws Exception {
         //test2: power, Force generation and piles are each player's own, and the power is what a two-player game computes
         SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_4, "wc96", D, L, D, L);

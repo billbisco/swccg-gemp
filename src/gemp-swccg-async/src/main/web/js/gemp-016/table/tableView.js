@@ -635,18 +635,21 @@ class TableView {
         }
         this.fitQuestion();
         this.fitHand();
-        const table = () => {
-            this.fit();
+        const table = (planNow) => {
+            if (!this.fit(planNow)) {
+                this.tableLater = setTimeout(() => table(true), 0);
+                return;
+            }
             this.showLifted();
             this.keepFocus(focus);
             this.keepReader();
         };
-        // When a fight begins, ends or gets other cards, both are laid out anew: one after the other, the page is free in between
+        // A fight and a new plan of the table are laid out one after the other, so that the page is free in between
         const fight = this.fightShape;
         this.fitFight();
         clearTimeout(this.tableLater);
-        if (fight === this.fightShape) table();
-        else this.tableLater = setTimeout(table, 0);
+        if (fight === this.fightShape) table(this.blocksHtml == null);
+        else this.tableLater = setTimeout(() => table(true), 0);
     }
 
     /** What has the keyboard, so that it still has it after the drawing. */
@@ -821,10 +824,11 @@ class TableView {
     }
 
     /** Rows and sizes from TableLayout; then the real page has the last word on the size. */
-    fit() {
+    /** @return false when the table needs a new plan, and planNow does not allow it */
+    fit(planNow) {
         const middle = $(".nt-table", this.board)[0], blocks = $(".nt-blocks", this.board)[0];
         if (!middle || !blocks)
-            return;
+            return true;
         // During a fight on a phone the fight and the table scroll as one, so the table's room is what the fight leaves
         const panel = this.phone() ? $(".nt-fight-panel", this.board)[0] : null;
         const room = panel ? Math.max(110, middle.parentNode.clientHeight - panel.offsetHeight - 3) : middle.clientHeight;
@@ -832,6 +836,8 @@ class TableView {
         const options = this.options();
         const planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(this.items(this.crowd), this.crowd), this.systemOpen, this.opening, space, options]);
         const again = planFor === this.planFor;
+        if (!again && !planNow)
+            return false;
         if (!again)
             this.plan = this.choosePlan(space, options);
 
@@ -845,12 +851,13 @@ class TableView {
             TablePatch.patch(blocks, next);
         }
         if (again)
-            return;
+            return true;
         // The page allows a little more or less than the plan; the same plan mostly ends at the same size
         const known = JSON.stringify([space, plan.w, plan.most, plan.per, plan.quiet]);
         this.settle("table", this.widths[known] || plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => this.measureTo("--nt-w", w),
             () => Math.max(blocks.scrollHeight / Math.max(1, space.height), blocks.scrollWidth / Math.max(1, space.width)), (w) => this.width = this.widths[known] = w);
         this.planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(items, this.crowd), this.systemOpen, this.opening, space, options]);
+        return true;
     }
 
     /** Moves the drawn systems, locations and players' groups into the lines the plan gives them. */
