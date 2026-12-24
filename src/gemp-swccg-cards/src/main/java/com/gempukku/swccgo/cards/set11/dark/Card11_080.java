@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set11.dark;
 
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.OpponentsForce;
 import com.gempukku.swccgo.cards.conditions.EscortingCaptiveCondition;
 import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -173,6 +174,10 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                 && GameConditions.isDuringYourTurn(game, self)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.escorting(Filters.Amidala))))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
             // Only offer the Force still to be paid for: Force already reserved from opponent's Force Pile is not asked for again
             final int maxForceToUse = Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse() - useForceEffect.getAmountForOpponentToUse());
@@ -188,7 +193,7 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                                     @Override
                                     public void decisionMade(int result) throws DecisionResultInvalidException {
                                         final int validatedResult = Math.min(maxForceToUse, result);
-                                        useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult);
+                                        useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult, opponent);
                                         Float forceUsed = self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : null;
                                         if (forceUsed == null)
                                             forceUsed = (float) validatedResult;
@@ -215,6 +220,10 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                 && GameConditions.isDuringYourTurn(game, self)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Maul, Filters.escorting(Filters.Amidala)))) {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             // Force that another card may stand in for ("instead of using X Force") need not come from opponent's Force Pile
             int minOpponentForceToUse = Math.max(0, useForceEffect.getTotalAmountOfForceToUse() - game.getGameState().getForcePile(playerId).size()
                     - useForceEffect.getSubstitutesStillAvailable(game));
@@ -235,7 +244,7 @@ public class Card11_080 extends AbstractEpicEventDeployable {
                                         @Override
                                         public void decisionMade(int result) throws DecisionResultInvalidException {
                                             final int validatedResult = Math.min(maxForceToUse, result);
-                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult);
+                                            useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + validatedResult, opponent);
                                             Float forceUsed = self.getWhileInPlayData() != null ? self.getWhileInPlayData().getFloatValue() : null;
                                             if (forceUsed == null)
                                                 forceUsed = (float) validatedResult;
