@@ -218,7 +218,7 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
             (button.length ? button : this.panel.find("#table-seats-title")).focus();
         }
         this.startButton.toggle(!!table.youAreHost && TableSeats.hasBot(table)).button(table.canStart ? "enable" : "disable");
-        this.leaveButton.toggle(!!table.yourSeat);
+        this.leaveButton.toggle(!!table.yourSeat).parent().toggle(!!table.yourSeat || !!table.youAreHost);
     },
 
     renderSeat: function (table, seat, mayJoin) {
