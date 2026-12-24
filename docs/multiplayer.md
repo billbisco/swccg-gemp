@@ -35,6 +35,7 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | Event | Added | Meaning |
 |---|---|---|
 | `P` | `teams="0,1,0,1"` | A team for each name in `allParticipantIds`, same order. Without it everybody plays alone |
+| `P` | `sides="DARK,LIGHT,DARK,LIGHT"` | The side of each player's deck, same order |
 | `GS`, each `<playerZones name>` (one for every seat) | `forceGeneration`, `raceTotal`, `politicsTotal`, `sabaccTotal` | That player's number; -1 does not apply, sabacc -2 is hidden |
 | the same | `battlePower`, `battleNumBattleDestiny`, `battleNumDestinyToPower`, `battleNumDestinyToAttrition`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | Only for the players in the battle |
 | the same | `duelOrLightsaberCombatTotal`, `duelOrLightsaberCombatNumDestiny` | Only for the players in it |
@@ -42,6 +43,8 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | `GS` | `<powerAtLocations name="..." locationIndex0="5" .../>`, one for every seat | Power at each location, -1 is none |
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
+
+The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page.
 
 ## Switched on where
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
