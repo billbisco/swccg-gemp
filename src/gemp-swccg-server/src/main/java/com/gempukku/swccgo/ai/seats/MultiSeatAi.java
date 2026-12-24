@@ -76,6 +76,9 @@ public final class MultiSeatAi implements SwccgAiController {
                 String answer = choosePlayer(player, decision);
                 if (answer != null)
                     return answer;
+            } else if (type == AwaitingDecisionType.CARD_SELECTION && "pay".equals(first(decision.getDecisionParameters().get("choose")))
+                    && !passTo(decision).isEmpty()) {
+                return payOrPass(player, decision, gameState);
             } else if (type == AwaitingDecisionType.CARD_SELECTION) {
                 AwaitingDecision spared = spareTeammates(player, decision);
                 return _bot.decide(player, lower(decision.getText()).startsWith("choose where to ") ? avoidStrongOpponents(player, spared) : spared, gameState);
@@ -114,7 +117,34 @@ public final class MultiSeatAi implements SwccgAiController {
                     return String.valueOf(i);
             return "0";
         }
+        String[] results = params.get("results");
+        if ("destiny".equals(choose) && results != null) {
+            String wanted = _choice.drawsDestiny(player, passTo(decision), _table) ? "Yes" : "No";
+            for (int i = 0; i < results.length; i++)
+                if (wanted.equals(results[i]))
+                    return String.valueOf(i);
+        }
         return null;
+    }
+
+    /** The teammates who are asked when the player passes (docs/multiplayer-battles.md). */
+    private static List<String> passTo(AwaitingDecision decision) {
+        return names(first(decision.getDecisionParameters().get("passTo")));
+    }
+
+    /** Forfeit a card or lose Force for the side, or leave it to a teammate: choosing nothing passes. */
+    private String payOrPass(String player, AwaitingDecision decision, GameState gameState) {
+        String[] cards = decision.getDecisionParameters().get("cardId");
+        if (cards == null || cards.length == 0 || _choice.passesPayment(player, passTo(decision), _table))
+            return "";
+        List<Integer> all = new ArrayList<>();
+        for (int i = 0; i < cards.length; i++)
+            all.add(i);
+        // The bot itself knows nothing of passing: for it a card has to be chosen
+        Part mustChoose = new Part(decision, all, cards.length);
+        mustChoose._params.put("min", new String[]{"1"});
+        String answer = _bot.decide(player, mustChoose, gameState);
+        return answer == null || answer.isEmpty() ? cards[0] : answer;
     }
 
     private static List<String> names(String joined) {

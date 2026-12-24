@@ -42,6 +42,19 @@ public interface OpponentPicker {
     int chooseSide(String player, List<String> attackers, List<String> defenders, PhysicalCard location, TableFacts table);
 
     /**
+     * The player's side has to forfeit a card or lose Force, and somebody else of it could.
+     * @param passTo the teammates who can do it when the player passes, at least one
+     * @return whether to pass
+     */
+    boolean passesPayment(String player, List<String> passTo, TableFacts table);
+
+    /**
+     * Whether to draw battle destiny for the side, or leave it to those who are asked next.
+     * @param next the teammates who are asked when the player says no; may be empty
+     */
+    boolean drawsDestiny(String player, List<String> next, TableFacts table);
+
+    /**
      * Whether a card is well placed here when any of the opponents may battle there: seen for all of them, not for one.
      * @param added the power the card brings along
      */
@@ -53,5 +66,14 @@ public interface OpponentPicker {
         float getPower(String player, PhysicalCard location);
 
         int getLifeForce(String player);
+
+        /**
+         * What it costs a player to pay one point of battle damage or attrition now, with the cheapest thing they can use
+         * (a card on the table or a Force; nobody looks into a hand). Infinity when they cannot pay.
+         */
+        float getLossPerPoint(String player);
+
+        /** The average destiny in a player's Reserve Deck; -1 when it is empty. */
+        float getAverageDestiny(String player);
     }
 }

@@ -26,6 +26,8 @@ public class MultiSeatAiTests {
     private List<String> _teammates = Collections.emptyList();
     private final Map<String, PhysicalCard> _cards = new HashMap<>();
     private final Map<String, List<String>> _partnersOf = new HashMap<>();
+    private final Map<String, Float> _loss = new HashMap<>();
+    private final Map<String, Float> _destiny = new HashMap<>();
     private String _botAnswer = "0";
     private AwaitingDecision _botWasAsked;
 
@@ -59,6 +61,10 @@ public class MultiSeatAiTests {
             }
             @Override
             public int getLifeForce(String player) { return _lifeForce.getOrDefault(player, 30); }
+            @Override
+            public float getLossPerPoint(String player) { return _loss.getOrDefault(player, 2f); }
+            @Override
+            public float getAverageDestiny(String player) { return _destiny.getOrDefault(player, 3f); }
             @Override
             PhysicalCard locationOf(PhysicalCard card) { return card; }
             @Override
@@ -282,5 +288,45 @@ public class MultiSeatAiTests {
         _power.put("me@10", 5f);
         _lifeForce.put("me", 4);
         assertEquals("nearly out", "0", bot().decide("me", join("Ann", "Ben"), _state));
+    }
+
+    private static AwaitingDecision pay(String passTo) {
+        return decision(AwaitingDecisionType.CARD_SELECTION, "Choose a card from battle to forfeit", "choose", "pay", "passTo", passTo,
+                "min", passTo.isEmpty() ? "1" : "0", "max", "1", "cardId", new String[]{"10", "11"});
+    }
+
+    @Test
+    public void passesThePaymentOnlyWhenItCostsATeammateLess() {
+        //test12: passes when a teammate's cheapest loss is smaller; equal or dearer: pays, also when the bot itself would choose nothing
+        MultiSeatAi bot = bot();
+        _loss.put("Ben", 1f);
+        assertEquals("", bot.decide("me", pay("Ben"), _state));
+        assertEquals("the second one is cheaper", "", bot.decide("me", pay("Ann,Ben"), _state));
+        _loss.put("Ben", 2f);
+        _botAnswer = "11";
+        assertEquals("11", bot.decide("me", pay("Ben"), _state));
+        assertEquals("1", _botWasAsked.getDecisionParameters().get("min")[0]);
+        _botAnswer = "";
+        assertEquals("10", bot.decide("me", pay("Ben"), _state));
+        _loss.put("Ben", 1f);
+        _botAnswer = "11";
+        assertEquals("nobody to pass to", "11", bot.decide("me", pay(""), _state));
+    }
+
+    private static AwaitingDecision destiny(String passTo) {
+        return decision(AwaitingDecisionType.MULTIPLE_CHOICE, "Do you want to draw 1 battle destiny?", "choose", "destiny", "passTo", passTo,
+                "results", new String[]{"Yes", "No"});
+    }
+
+    @Test
+    public void leavesBattleDestinyToTheBetterDeck() {
+        //test13: draws unless a bot asked later has the better deck; before a person or nobody it always draws
+        MultiSeatAi bot = bot();
+        assertEquals("equal decks", "0", bot.decide("me", destiny("~YodaBot"), _state));
+        _destiny.put("~YodaBot", 4f);
+        assertEquals("1", bot.decide("me", destiny("~YodaBot"), _state));
+        assertEquals("0", bot.decide("me", destiny(""), _state));
+        _destiny.put("Ann", 5f);
+        assertEquals("0", bot.decide("me", destiny("Ann"), _state));
     }
 }

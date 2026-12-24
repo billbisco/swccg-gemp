@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.Player;
 
 import java.util.HashMap;
 import java.util.List;
@@ -90,6 +91,29 @@ public final class WeakestFirst implements OpponentPicker {
         if (attackersRank >= defendersRank && defense + own >= attack + DESTINY)
             return 2;
         return 0;
+    }
+
+    /** Only when it costs a teammate less. Equal cost is no reason to pass, so two bots never push it back and forth. */
+    @Override
+    public boolean passesPayment(String player, List<String> passTo, TableFacts table) {
+        float own = table.getLossPerPoint(player);
+        for (String teammate : passTo)
+            if (table.getLossPerPoint(teammate) < own)
+                return true;
+        return false;
+    }
+
+    /** Draws unless a bot after us has a better deck for it. A person had to be asked before us, so nobody is overruled. */
+    @Override
+    public boolean drawsDestiny(String player, List<String> next, TableFacts table) {
+        float own = table.getAverageDestiny(player);
+        for (String teammate : next)
+            if (!Player.isBot(teammate))
+                return true;
+        for (String teammate : next)
+            if (table.getAverageDestiny(teammate) > own)
+                return false;
+        return true;
     }
 
     private static float power(List<String> players, PhysicalCard location, TableFacts table) {
