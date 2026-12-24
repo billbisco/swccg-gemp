@@ -66,6 +66,7 @@ public class Card701_039 extends AbstractNormalEffect {
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasStackedCards(game, self)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setAboutSideOfBattle();
             action.setText("Take stacked card into hand");
             action.setActionMsg("Prevent all battle destiny draws from being modified or canceled");
             action.appendUsage(new OncePerBattleEffect(action));

@@ -54,6 +54,7 @@ public class Card9_052 extends AbstractUsedInterrupt {
                 && GameConditions.isDuringBattleAt(game, Filters.exterior_planet_site)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Subtract 3 from opponent's total battle destiny");
             // Allow response(s)
             action.allowResponses(

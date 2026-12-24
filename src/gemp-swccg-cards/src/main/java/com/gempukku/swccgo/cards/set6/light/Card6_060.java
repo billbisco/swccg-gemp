@@ -97,6 +97,7 @@ public class Card6_060 extends AbstractLostInterrupt {
             if (numToAdd > 0) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setAboutSideOfBattle();
                 action.setText("Add " + numToAdd + " to attrition");
                 // Allow response(s)
                 action.allowResponses(
@@ -124,6 +125,7 @@ public class Card6_060 extends AbstractLostInterrupt {
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.C3PO)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Make opponent draw no battle destiny");
             // Allow response(s)
             action.allowResponses(

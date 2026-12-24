@@ -113,6 +113,7 @@ public class Card208_020 extends AbstractUsedInterrupt {
             if (numToRemain > 0) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setAboutSideOfBattle();
                 action.setText("Cancel a battle destiny draw");
                 // Allow response(s)
                 action.allowResponses("Cancel an opponent's battle destiny draw",

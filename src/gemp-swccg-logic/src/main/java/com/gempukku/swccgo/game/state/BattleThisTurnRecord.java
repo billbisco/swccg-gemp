@@ -1,8 +1,10 @@
 package com.gempukku.swccgo.game.state;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -12,16 +14,20 @@ import java.util.Set;
  */
 public class BattleThisTurnRecord {
     private final int _locationCardId;
-    private final String _winner;
-    private final String _loser;
+    private final List<String> _winners;
+    private final List<String> _losers;
     private final Map<String, Float> _battleDamageByPlayer;
     private final Set<Integer> _participantCardIds;
 
-    public BattleThisTurnRecord(int locationCardId, String winner, String loser,
+    /**
+     * @param winners everybody on the winning side, empty if there is none
+     * @param losers everybody on the losing side, empty if there is none
+     */
+    public BattleThisTurnRecord(int locationCardId, List<String> winners, List<String> losers,
                                 Map<String, Float> battleDamageByPlayer, Set<Integer> participantCardIds) {
         _locationCardId = locationCardId;
-        _winner = winner;
-        _loser = loser;
+        _winners = new ArrayList<String>(winners);
+        _losers = new ArrayList<String>(losers);
         _battleDamageByPlayer = new HashMap<String, Float>(battleDamageByPlayer);
         _participantCardIds = new HashSet<Integer>(participantCardIds);
     }
@@ -30,16 +36,12 @@ public class BattleThisTurnRecord {
         return _locationCardId;
     }
 
-    public String getWinner() {
-        return _winner;
-    }
-
-    public String getLoser() {
-        return _loser;
+    public boolean wasWonBy(String playerId) {
+        return _winners.contains(playerId);
     }
 
     public boolean wasLostBy(String playerId) {
-        return playerId != null && playerId.equals(_loser);
+        return _losers.contains(playerId);
     }
 
     public float getBattleDamageFor(String playerId) {

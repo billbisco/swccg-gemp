@@ -120,6 +120,7 @@ public class Card1282_026 extends AbstractUsedInterrupt {
 
         if (weaponDestiny || battleDestiny) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText(weaponDestiny ? "Reduce weapon destiny total" : "Reduce battle destiny total");
             action.allowResponses("Lose X cards stacked on I Know That Laugh to reduce " + (weaponDestiny ? "weapon" : "battle") + " destiny total by X",
                     new RespondablePlayCardEffect(action) {
