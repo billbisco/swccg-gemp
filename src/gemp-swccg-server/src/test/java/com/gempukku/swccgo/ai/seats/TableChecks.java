@@ -419,6 +419,8 @@ final class TableChecks {
                     breach("a unique card twice on the table for one owner", card, "owner " + card.getOwner() + ", " + other.getZone() + " and " + zone);
             }
         }
+        if (state.isDuringPodrace() && places.keySet().stream().noneMatch(card -> card.getZone() != null && card.getZone().isInPlay() && state.isDuringPodraceStartedByCard(card)))
+            breach("a Podrace whose card has left the table", null, "");
         for (String player : seats.getPlayersIn())
             if (state.getPlayerLifeForce(player) <= 0)
                 breach("a player with no Life Force plays on", null, player);
