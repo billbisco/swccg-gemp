@@ -11,7 +11,8 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
      keyboard's place and the enlarged card stay; a redraw that changes nothing replaces nothing;
   4. a question that ends without its answer (conceding, out of time, the game is over) leaves the page, which goes on;
   5. what else the original offers: ordering the hand by dragging, a menu of actions that closes with a click elsewhere,
-     the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks;
+     the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks; with a finger:
+     ordering the hand, details by holding, the other side, a face-down stack; background and foil; a large window;
   6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
@@ -68,10 +69,10 @@ def read(path):
 
 
 class Page:
-    def __init__(self, playwright, xml, size, view, server=None):
+    def __init__(self, playwright, xml, size, view, server=None, touch=False):
         """server: a game instead of a replay; it answers (what, parameters) with xml."""
         self.browser = playwright.chromium.launch()
-        self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]})
+        self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
 
@@ -311,6 +312,66 @@ def original_offers(p, report):
         report("no errors in all this either", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+def fingers_and_sizes(p, report):
+    put = '<ge type="PCIP" blueprintId="%s" cardId="%s" participantId="me" zoneOwnerId="me" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"%s/>'
+    start = '<ge type="P" allParticipantIds="you,me" participantId="me"/>'
+    cards = "".join(put % c for c in (("1_3", "1", "HAND", ""), ("1_4*", "2", "HAND", ""), ("1_5", "3", "HAND", ""), ("7_300", "4", "SIDE_OF_TABLE", ""), ("5_30", "6", "SIDE_OF_TABLE", ""),
+                                      ("1_50", "7", "STACKED_FACE_DOWN", ' targetCardId="6"'), ("-1_1", "8", "STACKED_FACE_DOWN", ' targetCardId="6"')))
+    picture = "document.querySelector('#newTableReader img').src"
+    order = "[...document.querySelectorAll('.nt-hand [data-card]')].map((e) => e.dataset.card).join()"
+    with Page(p, '<gameReplay>' + start + '</gameReplay>', (390, 844), "new", touch=True) as t:
+        page = t.page
+        t.feed(start + cards)
+        pointer = page.context.new_cdp_session(page)
+        finger = lambda kind, *at: pointer.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": at[0], "y": at[1]}] if at else []})
+        page.locator("[data-tool=hand]").tap()
+        page.wait_for_timeout(200)
+        first, last = page.locator(".nt-hand [data-card]").first.bounding_box(), page.locator(".nt-hand [data-card]").last.bounding_box()
+        for wait, expected in ((20, "1,2,3"), (450, "2,3,1")):  # a quick swipe moves nothing
+            finger("touchStart", first["x"] + 30, first["y"] + 50)
+            page.wait_for_timeout(wait)
+            for i in range(1, 16):
+                finger("touchMove", first["x"] + 30 + (last["x"] + last["width"] * .9 - first["x"] - 30) * i / 15, first["y"] + 50)
+            finger("touchEnd")
+            page.wait_for_timeout(200)
+            report(f"a finger on the hand, held {wait} ms and moved", page.evaluate(order) == expected and page.locator(".ui-dialog:visible").count() == 0, page.evaluate(order))
+        finger("touchStart", first["x"] + 30, first["y"] + 50)
+        page.wait_for_timeout(500)
+        finger("touchEnd")
+        page.wait_for_timeout(300)
+        report("held and let go: the details, whole on the screen", page.evaluate("(() => { const d = $('.ui-dialog:visible')[0], r = d && d.getBoundingClientRect(); return !!d && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && $('img', d).toArray().some((e) => e.offsetWidth > 150); })()"))
+        page.evaluate("$('.ui-dialog-content:visible').dialog('close')")
+        page.locator("[data-tool=hand]").tap()
+        page.wait_for_timeout(200)
+        for name, card, button in (("the other side", "4", "[data-turn]"), ("the next card of a face-down stack", "8", "[data-next]")):
+            page.touchscreen.tap(12, 600)
+            page.locator(f"#newTable [data-card='{card}']").tap(force=True)
+            page.wait_for_timeout(150)
+            seen = [page.evaluate(picture)]
+            for _ in range(2):
+                page.locator("#newTableReader " + button).tap()
+                page.wait_for_timeout(100)
+                seen.append(page.evaluate(picture))
+            report("a button shows " + name + ", and the first again", seen[0] != seen[1] and seen[0] == seen[2], str(seen))
+        report("no errors with fingers", not t.errors, "" if not t.errors else str(t.errors[:3]))
+    with Page(p, '<gameReplay>' + start + '</gameReplay>', (1920, 1080), "new") as t:
+        page = t.page
+        t.feed(start + cards)
+        size = page.evaluate("(() => { const w = (s) => document.querySelector(s).getBoundingClientRect(); return [w('.nt-hand .nt-handcard').width, w('.nt-mine .nt-pilecard').width, w('.nt-mine .nt-side .nt-card').width, w('.nt-middle').height, w('.nt-hand').bottom]; })()")
+        report("a large window: larger hand, piles and side cards, and the table as high as before", size[0] > 120 and size[1] > 40 and size[2] > 80 and size[3] >= 765 and size[4] <= 1080, str(size))
+        grounds = set()
+        for ground in ("darkHive", "black", "lightGray", "systems"):
+            page.evaluate("(v) => $('#gameBackgroundSetting').val(v).change()", ground)
+            page.wait_for_timeout(150)
+            grounds.add(page.evaluate("getComputedStyle(document.querySelector('#newTable')).background"))
+        foils = []
+        for foil in ("static", "none", "animated"):
+            page.evaluate("(v) => $('#foilPresentation').val(v).change()", foil)
+            page.wait_for_timeout(150)
+            foils.append(page.evaluate("getComputedStyle(document.querySelector(\"#newTable [data-card='2']\"), '::after').backgroundImage"))
+        report("background and foil follow the Settings", len(grounds) == 4 and foils[1] == "none" and len(set(foils)) == 3, str([grounds, foils]))
+
+
 def main(files):
     failed = 0
 
@@ -357,6 +418,7 @@ def main(files):
         clicks(p, report)
         questions(p, report)
         original_offers(p, report)
+        fingers_and_sizes(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

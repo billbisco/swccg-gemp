@@ -228,3 +228,9 @@ body.new-table.nt-phone .ui-dialog:has(.card-info-stacked) { top: 4px !important
 .nt-large .nt-seat { --nt-w: 62px; } .nt-large .nt-lv-full .nt-side { --nt-w: calc(var(--nt-pile) * 1.45); }
 .nt-large .nt-lv-full .nt-pile { width: calc(var(--nt-pile) * .714 + 14px); } .nt-large .nt-lv-full .nt-pilecard { width: calc(var(--nt-pile) * .714); height: var(--nt-pile); }
 .nt-large .nt-seats:first-child .nt-lv-full { padding-left: 119px; } .nt-large .nt-stat b { font-size: 26px; line-height: 28px; } .nt-large .nt-lv-full .nt-name b { font-size: 20px; } .nt-large .nt-lv-full .nt-pile b { font-size: 17px; }
+
+/* A phone: where no question can come (a replay, a watcher) no line is kept for it; otherwise the last action stands there */
+.nt-phone:is(.nt-replaying, .nt-watching) { --nt-ask: 0px !important; }
+.nt-phone.nt-replaying #main > .replay { left: auto !important; right: 3px; top: auto !important; bottom: 4px; width: 122px !important; height: 44px !important; display: flex; gap: 3px; } .nt-phone.nt-replaying .replay br { display: none; } .nt-phone.nt-replaying .replay button { flex: 1; margin: 0; } .nt-phone.nt-replaying #replayButton { flex: none; width: 44px; height: 44px; box-sizing: border-box; }
+.nt-phone.nt-replaying #newTable .nt-tools .nt-last { margin-right: 122px; } .nt-phone.nt-replaying .nt-last b { white-space: normal; } .nt-phone.nt-replaying .nt-last span { display: none; } .nt-phone.nt-replaying #newTable .nt-tools button { padding: 0 6px; }
+.nt-phone:not(.nt-asked):not(.nt-replaying):not(.nt-watching) .nt-last span { position: absolute; left: 3px; right: 3px; bottom: 50px; height: calc(var(--nt-ask, 52px) - 4px); padding: 2px 8px; font-size: 15px; line-height: 19px; background: #1a1f25; }
