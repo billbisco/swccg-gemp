@@ -37,7 +37,7 @@ public class Card8_152 extends AbstractUsedInterrupt {
     public Card8_152() {
         super(Side.DARK, 6, "Scout Recon", Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
         setLore("Familiarity with native terrain is essential to a scout garrison. Imperial command can also put this type of information to effective use.");
-        setGameText("Add 1 to landspeed of your scout at an exterior planet site for remainder of turn. OR If Igar is with Grond or Dyer in battle, draw one destiny and subtract if from opponent's attrition against you.");
+        setGameText("Add 1 to landspeed of your scout at an exterior planet site for remainder of turn. OR If Igar is with Grond or Dyer in battle, draw one destiny and subtract it from opponent's attrition against you.");
         addIcons(Icon.ENDOR);
     }
 
