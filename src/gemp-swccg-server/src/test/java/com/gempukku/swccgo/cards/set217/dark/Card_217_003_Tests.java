@@ -179,8 +179,8 @@ public class Card_217_003_Tests {
         scn.DSUseCardAction(effect, "Deploy docking bay");
         assertTrue(DSMayChoose(scn, "coruscantBay")); //test1
         assertTrue(DSMayChoose(scn, "espaBay"));
-        assertFalse(DSMayChoose(scn, "bay94"));
-        assertFalse(DSMayChoose(scn, "naboo"));
+        assertTrue(DSOnlySees(scn, "bay94"));
+        assertTrue(DSOnlySees(scn, "naboo"));
         scn.DSChooseCard(scn.GetDSCard("coruscantBay"));
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("coruscantBay"));
@@ -215,6 +215,11 @@ public class Card_217_003_Tests {
         scn.MoveCardsToSideOfTable(scn.GetDSCard("effect"));
         assertTrue(ImmuneTo(scn, scn.GetDSCard("effect"), Title.Alter));
         assertFalse(ImmuneTo(scn, scn.GetDSCard("effect"), Title.Sense));
+    }
+
+    private boolean DSOnlySees(VirtualTableScenario scn, String card) {
+        return !mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card))
+                && scn.GetADParamAsList(VirtualTableScenario.DS, "blueprintId").contains(scn.GetDSCard(card).getBlueprintId(true));
     }
 
     private boolean ImmuneTo(VirtualTableScenario scn, PhysicalCardImpl card, String title) {

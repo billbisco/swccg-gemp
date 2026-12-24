@@ -63,8 +63,8 @@ public class Card_221_037_Tests {
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(ExpansionSet.SET_21, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetDSIconsOnLocation(scn.GetDSCard("eisley")));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetDSCard("eisley")));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
