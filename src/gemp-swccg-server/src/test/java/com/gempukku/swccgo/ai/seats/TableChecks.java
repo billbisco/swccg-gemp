@@ -56,6 +56,7 @@ final class TableChecks {
     /** After a pass in the damage segment: one of them is asked next. */
     private List<String> _passedTo;
     private int _payments, _passes;
+    private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
 
     TableChecks(SwccgGame game) {
@@ -158,7 +159,7 @@ final class TableChecks {
                 for (Action action : actions)
                     if (cardOf(action) != null)
                         card = cardOf(action);
-                breach("somebody outside a battle loses Force during it", card, life.getKey() + ", battle of " + sides.getAttackers() + " against " + sides.getDefenders());
+                breach("somebody outside a battle loses Force during it", card, life.getKey() + ", battle of " + sides.getAttackers() + " against " + sides.getDefenders() + ", messages " + _messages);
             }
         if (isPayment(battle, decision))
             atPayment(battle, sides, asked, decision);
@@ -309,6 +310,11 @@ final class TableChecks {
 
     /** What the page is told: a card affecting others. */
     void onEvent(GameEvent event) {
+        if (event.getType() == GameEvent.Type.M && event.getMessage() != null) {
+            _messages.add(event.getMessage().replaceAll("<[^>]*>", ""));
+            if (_messages.size() > 8)
+                _messages.remove(0);
+        }
         if (event.getType() != GameEvent.Type.CAC || event.getOtherCardIds() == null || event.getCardId() == null)
             return;
         _affected++;
