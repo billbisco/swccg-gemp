@@ -3,6 +3,8 @@ package com.gempukku.swccgo.cards.set12.dark;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
 import java.util.HashMap;
@@ -117,5 +119,25 @@ public class Card_12_106_Tests {
 
         scn.DSPayForceLossFromReserveDeck();
         assertEquals(1, scn.GetDSLostPileCount());
+    }
+
+    @Test
+    public void GardullaTheHuttNeedsOneForceToMakeOpponentDrawDestiny() {
+        for (int force : new int[]{0, 1}) {
+            var scn = GetScenario();
+            var gardulla = scn.GetDSCard("gardulla");
+            scn.StartGame();
+            var other = scn.GetDSFiller(1);
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), gardulla, other);
+            scn.SkipToPhase(Phase.CONTROL);
+            scn.DrainDSForcePileTo(force);
+            // any other action first, so that the choices are worked out with this Force Pile
+            scn.DSExecuteAdHocEffect(gardulla, new LoseCardFromTableEffect(new TopLevelGameTextAction(gardulla, gardulla.getCardId()), other));
+            scn.PassAllResponses();
+            scn.LSPass();
+            assertTrue(scn.AwaitingDSControlPhaseActions());
+            assertEquals(force, scn.GetDSForcePileCount());
+            assertEquals(force == 1, scn.DSCardActionAvailable(gardulla));
+        }
     }
 }

@@ -243,4 +243,21 @@ public class Card_601_028_Tests {
         assertTrue(scn.DSActionAvailable("Cancel"));
         return life;
     }
+
+    @Test
+    public void TarkinsBountyVCancelsAPoliticalEffectOnlyOncePerTurnAndThenTakesNoAstromechShortage() {
+        var scn = GetScenario();
+        var bounty = scn.GetDSCard("bounty");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(bounty);
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("court"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSUseCardAction(bounty, "Cancel");
+        scn.PassAllResponsesUntil("lose");
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSControlPhaseActions());
+        assertFalse(scn.DSCardActionAvailable(bounty));
+    }
 }
