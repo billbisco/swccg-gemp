@@ -163,8 +163,6 @@ public class Card_1108_027_Tests {
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("vader")));
         scn.DSChooseCards(scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
         scn.PassAllResponses();
-        scn.DSChooseCard(scn.GetDSStartingLocation());
-        scn.PassAllResponses();
         assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("tusken2"), scn.GetDSCard("bantha"));
         assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("tusken2")));
         assertInZone(Zone.STACKED_FACE_DOWN, scn.GetDSCard("vader"));

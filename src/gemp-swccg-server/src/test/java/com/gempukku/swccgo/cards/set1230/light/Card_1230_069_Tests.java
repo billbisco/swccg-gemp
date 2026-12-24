@@ -11,7 +11,6 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 
 import org.junit.Test;
 
@@ -32,11 +31,12 @@ public class Card_1230_069_Tests {
                     put("corvette", "1_140");
                     put("xwing", "1_146");
                     put("luke", "1_19");
+                    put("strong", "1_116");
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194");
                     put("avenger", "4_166");
-                    put("vader", "1_168");
+                    put("piett", "3_85");
                     put("attack", "7_248");
                 }},
                 10, 10,
@@ -102,17 +102,21 @@ public class Card_1230_069_Tests {
         scn.MoveLocationToTable(alderaan);
         scn.MoveCardsToLocation(tatooine, scn.GetLSCard("corvette"));
         scn.MoveCardsToLocation(alderaan, scn.GetDSCard("avenger"), scn.GetLSCard("xwing"));
-        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("vader"));
+        scn.BoardAsPilot(scn.GetDSCard("avenger"), scn.GetDSCard("piett"));
         scn.BoardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke"));
         if (walexPiloting) {
             scn.BoardAsPilot(scn.GetLSCard("corvette"), scn.GetLSCard("walex"));
         }
         scn.MoveCardsToDSHand(scn.GetDSCard("attack"));
         scn.EnsureDSForcePile(6);
-        scn.game().getModifiersEnvironment().addUntilEndOfTurnModifier(
-                new AddsBattleDestinyModifier(scn.GetLSCard("luke"), 1, VirtualTableScenario.LS));
+        scn.MoveCardsToLSHand(scn.GetLSCard("strong"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(alderaan);
+        scn.PassBattleStartResponses();
+        scn.DSPass();
+        // Two battle destiny draws
+        scn.LSPlayCard(scn.GetLSCard("strong"));
+        scn.PassAllResponses();
         scn.SkipToPowerSegment();
         scn.PrepareDSDestiny(3);
         // Drawn in the opposite order: 5, then 2
@@ -143,8 +147,7 @@ public class Card_1230_069_Tests {
         var scn = BattleAtAlderaan(true);
         scn.DSChooseYes();
         scn.PassAllResponses();
-        // Darth Vader adds 1
-        assertEquals(3 + 1, scn.GetDSTotalDestiny());
+        assertEquals(3, scn.GetDSTotalDestiny());
     }
 
     @Test
@@ -152,7 +155,7 @@ public class Card_1230_069_Tests {
         var scn = BattleAtAlderaan(false);
         scn.DSChooseYes();
         scn.PassAllResponses();
-        assertEquals(3 + 1 - 1, scn.GetDSTotalDestiny());
+        assertEquals(3 - 1, scn.GetDSTotalDestiny());
         scn.LSChooseYes();
         DrawUntilJustDrawn(scn);
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("attack")));
