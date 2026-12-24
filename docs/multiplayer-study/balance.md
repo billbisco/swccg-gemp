@@ -61,7 +61,7 @@ All 38 games for eight after the rulings (37 finished): first player out in roun
 
 ### What the rulings changed
 - **The cards are repaired.** Visage Of The Emperor alone was 41 % of all Force lost in 2 against 2 against 2 and 49 % in 4 against 4; now it is 9 % and 14 %. At a table of eight it went from 10 % to 3 %. In 4 against 4 the first player goes out later and the game lasts longer. *The direction is certain, the exact numbers are not: 4 deals for each of these modes.*
-- **The big rounds at a table of eight are still there.** They never came from those cards.
+- **The big rounds at a table of eight are still there.** They hardly came from those cards.
 
 ### What a big round is made of (8 players, 37 games)
 | | Rounds in which a player lost 15 or more | 20 or more |
