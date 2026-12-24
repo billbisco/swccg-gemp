@@ -163,7 +163,38 @@ Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battl
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 
 ## Switched on where
-`Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
+`Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play until it is opened there (next section): the hall shows no new options and refuses a multiplayer setup.
+
+## Opening big games on Play
+Do this in this order. Nothing here changes games for two players.
+
+1. **The tables first.** Run `src/db-scripts/update_add_big_games.sql` on Play's database. It makes `big_game` and `big_game_player`, touches nothing else and may run twice. Without them big games work, but none is kept in the history, and games played before the script has run are not added later. The table `game_save` (`update_add_game_save.sql`) must be there too: it lets a game go on after a restart, and Play now already uses it.
+2. **Switch on.** Set `MULTIPLAYER_ENABLED=true` in the `.env` of the server's `src` folder and make the container anew (`docker compose up -d --force-recreate build`): a plain restart of the container keeps the old values, and the server reads the setting once, at its start. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
+3. **Look.** The Play form offers "Players". Open a table for 3 with two bots, play a turn, concede. The end shows the order of finish, and My Game History lists the game with a replay that opens.
+
+| Setting | Test | Play |
+|---|---|---|
+| `TEST_ACCOUNTS_ENABLED` | `true`; this alone switches big games on | never set |
+| `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
+| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
+
+**Load and memory.** `MULTIPLAYER_MAX_SEATS` counts the seats of all big games in memory, finished ones too for 5 minutes. 24 is three games for 8 or six for 4. When it is full, the next table stays open and its host is told.
+- The games: 8 to 18 MB each at their end, about 55 to 65 MB for 24 seats (measured, [multiplayer-bots.md](multiplayer-bots.md)).
+- The replays: each person's replay is kept in memory until the game ends. In sample games for 8 it was 2.6 to 4 MB of text for each person. In memory it is more; that was not measured. Allow for 100 to 300 MB for 24 people (an estimate). Play's server runs with up to 15 GB (`docker-compose-prod.yml`), Test's with 4.
+- The processor: with bots only, a round for 8 takes about 4 seconds of one core, at most 6. People play much slower than that. Games left to bots alone take turns, one at a time.
+- Do not raise the limit before looking at the "Pace of game" lines of real games.
+
+**What to watch** in the server's log, the first days:
+- `Pace of game`: where the time of a game went.
+- `is missing in the history`: a finished game could not be stored.
+- `can't go on after the restart` and `is not being saved`: saved games that failed.
+- The server's memory and answer times on an evening with three big games, and the folder `replays`: every person in a big game adds a file.
+
+**Switching off again.** Set `MULTIPLAYER_ENABLED=false` and make the container anew, as above. That takes the big games off the server: let them finish first, or tell the players.
+- The "Players" option is gone and nobody can open such a table. Games for two go on as always.
+- A big game that was running is saved but does not come back while the switch is off. If it is switched on again within 15 days, the game goes on; after that the usual clean-up deletes the save.
+- My Game History keeps showing the big games already played, with their replays. Leave the two tables where they are.
+- To allow fewer games instead, lower `MULTIPLAYER_MAX_SEATS` the same way. At `2` no big game can start, but the option stays visible and the hosts are told that there is no room.
 
 ## What a first version leaves out
 Leagues, tournaments, ranked results, bonus abilities and achievements for more than two seats. Each says so instead of guessing.
