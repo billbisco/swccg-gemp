@@ -37,8 +37,6 @@ public record PodraceStats(List<String> racers, String controlOf, String winner,
                     : gameState.getSeatsInPlay().isEverybodyElseLosesPodrace() ? new ArrayList<>(gameState.getOpponents(winner)) : Collections.singletonList(gameState.getPodraceLoser());
             return new PodraceStats(racers, null, winner, losers);
         }
-        // "Your control phase" on the Dark card, "opponent's" on the Light one: the next opponent after its owner
-        List<String> opponents = gameState.getOpponents(card.getOwner());
-        return new PodraceStats(racers, card.getBlueprint().getSide() == Side.DARK || opponents.isEmpty() ? card.getOwner() : opponents.get(0), null, Collections.emptyList());
+        return new PodraceStats(racers, gameState.getPodraceControlOf(), null, Collections.emptyList());
     }
 }

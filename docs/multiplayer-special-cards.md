@@ -7,6 +7,7 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 - Any player may start the Podrace. One Podrace in the whole game.
 - One winner and one loser. The loser is the player with the lowest total; if several are lowest, the winner chooses among them. A teammate of the winner is never the loser.
 - Table options: (1) "Multiple Podrace losers": everybody who is not on the winner's team loses. (2) "One Podrace per player": another player with their own copy may start one too. (3) "Unlimited Podracing": no once-per-game limit. In all cases only one Podrace at a time.
+- Neck And Neck (11_38), "opponent draws no race destiny next control phase": the next control phase in which people race.
 - In the code: `Podracing.getPlayersLastInPodrace`, `FinishPodraceEffect`, `GameConditions.isOnceDuringPodraceControlPhase` and `getGameLimitTitle`; tests in `SeatsPodraceTests`.
 
 **"Force from each player's Force Pile"** (Jawa 1_12, 1_182, 12_9, 12_108; Jawa Siesta and Jawa Pack 1_51, 1_169, 1_219, 2_9 and the like; Kalit 6_22, Wittin 6_135: "for 6 Force from each player")

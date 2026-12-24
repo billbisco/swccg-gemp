@@ -1930,6 +1930,18 @@ public class GameState implements Snapshotable<GameState> {
         return _podraceLoserKnown;
     }
 
+    /**
+     * With more than two players: in whose control phase everybody draws race destiny: the owner of the card ("your", Dark)
+     * or the next opponent after them ("opponent's", Light). Null without a Podrace.
+     */
+    public String getPodraceControlOf() {
+        if (_podraceInitiatedByCard == null)
+            return null;
+        String owner = _podraceInitiatedByCard.getOwner();
+        List<String> opponents = getOpponents(owner);
+        return _podraceInitiatedByCard.getBlueprint().getSide() == Side.DARK || opponents.isEmpty() ? owner : opponents.get(0);
+    }
+
     /** Whether this player won a Podrace; in a game for two the last one that was finished. */
     public boolean hasWonPodrace(String playerId) {
         return _seatsInPlay == null ? playerId.equals(_podraceWinner) : _podraceWinners.contains(playerId);

@@ -251,12 +251,9 @@ public class GameConditions {
     /**
      * With more than two players: whether the player may draw race destiny now. Everybody draws in the control phase of one
      * player: the owner of the card, or the next opponent after them in turn order.
-     * @param ownersPhase true if the card says "your control phase", false for "opponent's control phase"
      */
-    public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, boolean ownersPhase) {
-        List<String> opponents = game.getGameState().getOpponents(self.getOwner());
-        String whose = ownersPhase || opponents.isEmpty() ? self.getOwner() : opponents.get(0);
-        return isPhaseForPlayer(game, Phase.CONTROL, whose)
+    public static boolean isOnceDuringPodraceControlPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isPhaseForPlayer(game, Phase.CONTROL, game.getGameState().getPodraceControlOf())
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL).getUsedLimit() < 1;
     }
 
