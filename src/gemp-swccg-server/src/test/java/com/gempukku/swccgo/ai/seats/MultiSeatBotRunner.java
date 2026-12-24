@@ -43,6 +43,8 @@ public final class MultiSeatBotRunner {
         public String decks = HeadlessBotVsBotRunner.DECK_OPEN40;
         /** A deck for every seat instead of {@link #decks}; the game is played as Open. */
         public List<SwccgDeck> seatDecks;
+        /** A {@link ScriptedPerson} called Ann sits in this seat, counted from 0; -1 for nobody. */
+        public int personSeat = -1;
         /** Looks at the game while it is played, or null. */
         public Watcher watcher;
         public long seed = 1;
@@ -176,6 +178,8 @@ public final class MultiSeatBotRunner {
         result.mode = config.mode;
         result.seed = config.seed;
         List<String> players = players(config.mode, config.skills);
+        if (config.personSeat >= 0)
+            players.set(config.personSeat, "Ann");
         result.skills = String.join(" ", players);
         Map<String, SwccgAiController> bots = new LinkedHashMap<>();
         Map<String, SwccgDeck> decks = new LinkedHashMap<>();
@@ -187,7 +191,7 @@ public final class MultiSeatBotRunner {
             sides.add(deck.getSide(library));
             decks.put(players.get(seat), deck);
             SwccgAiController bot = newBot(config.skills.get(seat % config.skills.size()));
-            bots.put(players.get(seat), players.size() > 2 ? new MultiSeatAi(bot) : bot);
+            bots.put(players.get(seat), seat == config.personSeat ? new ScriptedPerson(config.seed) : players.size() > 2 ? new MultiSeatAi(bot) : bot);
         }
 
         long heapBefore = config.memory ? usedHeap() : 0;

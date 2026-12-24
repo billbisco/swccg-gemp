@@ -41,6 +41,8 @@ final class TableChecks {
     private final Map<Integer, String> _drained = new HashMap<>();
     private String _turn = "";
     private final Set<String> _chose = new HashSet<>();
+    /** How it was clear who loses Force, and how often. */
+    private final Map<String, Integer> _why = new java.util.TreeMap<>();
     private int _turns, _drains, _losses, _affected;
 
     TableChecks(SwccgGame game) {
@@ -49,7 +51,7 @@ final class TableChecks {
 
     /** Kind and card, with where it was first seen. */
     String getCounts() {
-        return _turns + " turns, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others";
+        return _turns + " turns, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
     }
 
     Map<String, String> getBreaches() {
@@ -103,10 +105,10 @@ final class TableChecks {
             whoChoseThem(seats, actions, asked);
             for (int i = actions.size() - 1; i >= 0; i--) {
                 Action action = actions.get(i);
-                if (action.getPerformingPlayer() == null || action.getActionSource() == null)
+                if (action.getPerformingPlayer() == null || cardOf(action) == null)
                     continue;
-                if (isPartner(seats, action.getPerformingPlayer(), asked) && namesOpponentOnly(action.getActionSource()))
-                    breach("a partner loses Force to a card that says opponent", action.getActionSource(),
+                if (isPartner(seats, action.getPerformingPlayer(), asked) && namesOpponentOnly(cardOf(action)))
+                    breach("a partner loses Force to a card that says opponent", cardOf(action),
                             action.getPerformingPlayer() + "'s action \"" + action.getText() + "\", " + asked + " loses");
                 break;
             }
@@ -141,24 +143,37 @@ final class TableChecks {
         for (int i = actions.size() - 1; i >= 0; i--) {
             Action action = actions.get(i);
             String performer = action.getPerformingPlayer();
-            PhysicalCard source = action.getActionSource();
+            PhysicalCard source = cardOf(action);
             if (performer == null || source == null)
                 continue;
-            if (performer.equals(loser) || !seats.areOpponents(performer, loser) || seats.getOpponents(performer).size() < 2 || _chose.contains(performer))
-                return;
+            String clear = performer.equals(loser) ? "own action" : !seats.areOpponents(performer, loser) ? "partner"
+                    : seats.getOpponents(performer).size() < 2 ? "one opponent left" : _chose.contains(performer) ? "chose a player or card" : null;
             for (Action each : actions)
-                if (each.getChosenOpponent() != null)
-                    return;
+                if (clear == null && each.getChosenOpponent() != null)
+                    clear = "chosen for the action";
+            if (clear != null) {
+                _why.merge(clear, 1, Integer::sum);
+                return;
+            }
             if (battle != null && (loser.equals(battle.getDarkPlayer()) || loser.equals(battle.getLightPlayer()))
-                    && (performer.equals(battle.getDarkPlayer()) || performer.equals(battle.getLightPlayer())))
+                    && (performer.equals(battle.getDarkPlayer()) || performer.equals(battle.getLightPlayer()))) {
+                _why.merge("in battle", 1, Integer::sum);
                 return;
+            }
             String text = text(source);
-            if (text.contains("each opponent") || text.contains("each player") || text.contains("both players") || text.contains("every opponent"))
+            if (text.contains("each opponent") || text.contains("each player") || text.contains("both players") || text.contains("every opponent")) {
+                _why.merge("every opponent", 1, Integer::sum);
                 return;
+            }
             breach("an opponent loses Force and nobody chose which", source, performer + "'s action \"" + action.getText() + "\" ("
                     + action.getClass().getSimpleName() + "), " + loser + " loses");
+            _why.merge("nobody chose", 1, Integer::sum);
             return;
         }
+        StringBuilder chain = new StringBuilder("no action with a card:");
+        for (Action action : actions)
+            chain.append(' ').append(action.getClass().getSimpleName());
+        _why.merge(chain.toString(), 1, Integer::sum);
     }
 
     /** What the page is told: a card affecting others. */
@@ -252,6 +267,10 @@ final class TableChecks {
                     places.computeIfAbsent(card, key -> new ArrayList<>()).add(field.getName() + (owner == null ? "" : " of " + owner));
         }
         return places;
+    }
+
+    private static PhysicalCard cardOf(Action action) {
+        return action.getActionSource() != null ? action.getActionSource() : action.getActionAttachedToCard();
     }
 
     private static boolean isPartner(SeatsInPlay seats, String player, String other) {

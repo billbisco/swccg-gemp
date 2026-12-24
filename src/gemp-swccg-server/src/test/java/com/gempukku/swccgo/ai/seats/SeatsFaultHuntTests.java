@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * Whole games with bots and every deck of the hall's deck library, looking for card faults with more than two seats
  * (docs/multiplayer-bots.md). Does nothing without hunt.pass. Settings: hunt.pass (a number: the same pass deals the
- * same games), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
+ * same games), hunt.person (true: one seat is a {@link ScriptedPerson}), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
  */
 public class SeatsFaultHuntTests {
     private record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
@@ -60,6 +60,7 @@ public class SeatsFaultHuntTests {
                 config.seed = deal.seed;
                 config.seatDecks = deal.decks;
                 config.skills = List.of(BotIds.ADVANCED, BotIds.BEGINNER);
+                config.personSeat = Boolean.getBoolean("hunt.person") ? number % deal.mode.getSeats() : -1;
                 config.maxDecisions = 40_000;
                 config.maxMillis = 180_000;
                 TableChecks[] checks = new TableChecks[1];
