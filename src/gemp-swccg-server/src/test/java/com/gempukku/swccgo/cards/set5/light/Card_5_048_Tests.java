@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set5.light;
 
+import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -12,6 +13,7 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -20,7 +22,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Gambler's Luck call sites pass choose-Y into canDrawDestinyAndChoose (#973).
+ * Gambler's Luck call sites pass choose-Y into canDrawDestinyAndChoose.
  * Real-path max-destinies scenarios are covered in Card_14_116_Tests.
  */
 public class Card_5_048_Tests {
@@ -55,7 +57,14 @@ public class Card_5_048_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(4, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.CLOUD_CITY));
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.INTERRUPT);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.INTERRUPT);
+            add(Icon.CLOUD_CITY);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
         assertEquals(ExpansionSet.CLOUD_CITY, card.getExpansionSet());
         assertEquals(Rarity.R, card.getRarity());
     }
