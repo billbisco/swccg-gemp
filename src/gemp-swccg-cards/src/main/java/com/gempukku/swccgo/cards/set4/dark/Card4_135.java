@@ -17,6 +17,10 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.PlayCardOption;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
@@ -26,6 +30,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.StandardEffect;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -60,7 +65,26 @@ public class Card4_135 extends AbstractNormalEffect {
         String playerId = self.getOwner();
         // Check condition(s)
 
-        if (TriggerConditions.isEndOfEachTurn(game, effectResult)) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (seats != null && !seats.isEveryTurnCounted()) {
+            // With more than two players: at the end of the owner's turn and of the turn after it the owner loses 1 Force,
+            // and so does one opponent the owner chooses each time (docs/multiplayer-special-cards.md)
+            String current = game.getGameState().getCurrentPlayerId();
+            if (TriggerConditions.isEndOfEachTurn(game, effectResult)
+                    && (current.equals(playerId) || current.equals(seats.getPlayerOrder().getPlayerAfter(playerId)))) {
+                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setText("Make each player lose 1 Force");
+                // Perform result(s)
+                action.appendEffect(new PassthruEffect(action) {
+                    @Override
+                    protected void doPlayEffect(SwccgGame game) {
+                        chooseWhoLosesForce(game, action, self);
+                    }
+                });
+                actions.add(action);
+            }
+        }
+        else if (TriggerConditions.isEndOfEachTurn(game, effectResult)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make each player lose 1 Force");
             // Perform result(s)
@@ -74,11 +98,11 @@ public class Card4_135 extends AbstractNormalEffect {
             actions.add(action);
         }
 
-
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeCanceled(game, self)
-                && GameConditions.controls(game, game.getOpponent(self.getOwner()), SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.sameLocation(self))) {
+                && game.getGameState().getOpponents(playerId).stream().anyMatch(opponent ->
+                        GameConditions.controls(game, opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.sameLocation(self)))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);
@@ -90,5 +114,32 @@ public class Card4_135 extends AbstractNormalEffect {
             actions.add(action);
         }
         return actions;
+    }
+
+    private static void chooseWhoLosesForce(SwccgGame game, Action action, PhysicalCard self) {
+        String owner = self.getOwner();
+        List<String> opponents = game.getGameState().getOpponents(owner);
+        if (opponents.size() < 2) {
+            loseForce(game, action, owner, opponents);
+            return;
+        }
+        action.appendEffect(new PlayoutDecisionEffect(action, owner,
+                new MultipleChoiceAwaitingDecision(GameUtils.getCardLink(self) + ": whom?", opponents.toArray(new String[0])) {
+                    @Override
+                    protected void validDecisionMade(int index, String result) {
+                        loseForce(game, action, owner, Collections.singletonList(opponents.get(index)));
+                    }
+                }));
+    }
+
+    /** The player whose turn it is loses last, as in a game for two. */
+    private static void loseForce(SwccgGame game, Action action, String owner, List<String> opponent) {
+        String current = game.getGameState().getCurrentPlayerId();
+        List<String> players = new LinkedList<>(opponent);
+        players.add(owner);
+        if (players.remove(current))
+            players.add(current);
+        for (String each : players)
+            action.appendEffect(new LoseForceEffect(action, each, 1));
     }
 }

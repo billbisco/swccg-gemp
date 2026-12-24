@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
@@ -76,10 +77,11 @@ public class Card3_108 extends AbstractImmediateEffect {
         String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
-        // With more than two players: "every player" are this player and the opponent
+        // With more than two players: "every player" are this player and the opponent, unless the table counts every turn
         String currentPlayer = game.getGameState().getCurrentPlayerId();
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         if (TriggerConditions.isEndOfEachTurn(game, effectResult)
-                && (currentPlayer.equals(self.getOwner()) || currentPlayer.equals(opponent))) {
+                && (seats == null || seats.isEveryTurnCounted() || currentPlayer.equals(self.getOwner()) || currentPlayer.equals(opponent))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose 1 Force");

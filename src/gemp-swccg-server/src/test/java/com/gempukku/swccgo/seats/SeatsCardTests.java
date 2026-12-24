@@ -132,8 +132,9 @@ public class SeatsCardTests {
 
     @Test
     public void EachPlayerMeansEveryone() {
-        //test5: Visage Of The Emperor, "at the end of each player's turn, each player must lose 1 Force"
+        //test5: Visage Of The Emperor, "at the end of each player's turn, each player must lose 1 Force", with the table option that counts every turn
         SeatsTable table = table(new Side[]{D, L, D}, "p1", "4_135");
+        table.state().getSeatsInPlay().setEveryTurnCounted(true);
         table.playTo("p1", Phase.DRAW);
         table.state().attachCard(table.take("p1", "4_135"), table.site());
         Map<String, Integer> before = new HashMap<>();

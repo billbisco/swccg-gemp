@@ -199,6 +199,11 @@ body.foil-none .foilOverlay {
     padding-right: 5px;
 }
 
+/* Long names must not widen the four-column filter table */
+.filterChoice, #filterTable #raritySelect, #filterTable #sortSelect {
+    width: clamp(84px, 9vw, 130px);
+}
+
 .cardFilterText {
     color: #ffffff;
     padding-top: 5px;

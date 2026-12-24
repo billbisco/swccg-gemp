@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set217.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.cards.AbstractAlienImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
@@ -49,7 +50,7 @@ public class Card217_013 extends AbstractAlienImperial {
         // Once during opponent's turn, if with an Imperial on Cloud City, may activate 1 Force.
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
-        if (GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOnceForForceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isWith(game, self, Filters.and(Filters.Imperial, Filters.on_Cloud_City))
                 && GameConditions.canActivateForce(game, playerId)) {
 
@@ -58,6 +59,8 @@ public class Card217_013 extends AbstractAlienImperial {
 
             action.appendUsage(
                     new OncePerTurnEffect(action));
+            action.appendUsage(
+                    new ForceInOpponentsTurnEffect(action, playerId));
 
             action.appendEffect(
                     new ActivateForceEffect(action, playerId, 1));

@@ -50,6 +50,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Map<String, String> _lastFaced = new HashMap<>();
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
+    /** Player and use of a card that activated Force in an opponent's turn, since the player's own last turn. */
+    private final Set<String> _forceInOpponentsTurns = new HashSet<>();
     private boolean _teamDrainsAgain;
     private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
     private boolean _partnersMayJoinAttack;
@@ -57,6 +59,10 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private Podraces _podraces = Podraces.ONE_PER_GAME;
     private boolean _everybodyElseLosesPodrace;
     private boolean _insertCardFromEachPlayer;
+    private boolean _everyTurnCounted;
+    private boolean _forceEachOpponentsTurn;
+    private boolean _sideCardForEachOpponent;
+    private UniqueCards _uniqueCards = UniqueCards.PER_PLAYER;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -96,6 +102,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lostInRound.putAll(_lostInRound);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
+        snapshot._forceInOpponentsTurns.addAll(_forceInOpponentsTurns);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
         snapshot._paymentOrder = _paymentOrder;
         snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
@@ -104,6 +111,10 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._podraces = _podraces;
         snapshot._everybodyElseLosesPodrace = _everybodyElseLosesPodrace;
         snapshot._insertCardFromEachPlayer = _insertCardFromEachPlayer;
+        snapshot._everyTurnCounted = _everyTurnCounted;
+        snapshot._forceEachOpponentsTurn = _forceEachOpponentsTurn;
+        snapshot._sideCardForEachOpponent = _sideCardForEachOpponent;
+        snapshot._uniqueCards = _uniqueCards;
     }
 
     public SeatPlan getPlan() {
@@ -197,10 +208,21 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** Called when a turn starts. A new round starts when the turn comes back to an earlier seat; the first is round 1. */
     public void turnPasses(String fromPlayerId, String toPlayerId) {
+        _forceInOpponentsTurns.removeIf(use -> use.startsWith(toPlayerId + "|"));
         if (_plan.getSeat(toPlayerId).getIndex() <= _plan.getSeat(fromPlayerId).getIndex()) {
             _round++;
             _drainedThisRound.clear();
         }
+    }
+
+    // Cards that activate Force "during opponent's turn": once between two turns of the player, unless the table chose otherwise
+
+    public void activatedForceInOpponentsTurn(String playerId, String use) {
+        _forceInOpponentsTurns.add(playerId + "|" + use);
+    }
+
+    public boolean mayActivateForceInOpponentsTurn(String playerId, String use) {
+        return _forceEachOpponentsTurn || !_forceInOpponentsTurns.contains(playerId + "|" + use);
     }
 
     // Force drains: a team drains the same player at most once a round from one location, unless the table chose otherwise
@@ -296,6 +318,53 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         _insertCardFromEachPlayer = fromEachPlayer;
     }
 
+    /** Whether Visage Of The Emperor and Mournful Roar cost Force at the end of every player's turn, as printed. */
+    public boolean isEveryTurnCounted() {
+        return _everyTurnCounted;
+    }
+
+    public void setEveryTurnCounted(boolean everyTurn) {
+        _everyTurnCounted = everyTurn;
+    }
+
+    /** Whether cards that activate Force "during opponent's turn" do so in each opponent's turn, not once between two turns of their owner. */
+    public boolean isForceEachOpponentsTurn() {
+        return _forceEachOpponentsTurn;
+    }
+
+    public void setForceEachOpponentsTurn(boolean eachTurn) {
+        _forceEachOpponentsTurn = eachTurn;
+    }
+
+    /** Whether a card on one player's side of the table (Goo Nee Tay) works against each opponent, not only that player. */
+    public boolean isSideCardForEachOpponent() {
+        return _sideCardForEachOpponent;
+    }
+
+    public void setSideCardForEachOpponent(boolean eachOpponent) {
+        _sideCardForEachOpponent = eachOpponent;
+    }
+
+    /** How many of the same unique card may be on table. */
+    public enum UniqueCards {
+        /** One for each player. */
+        PER_PLAYER,
+        /** One for each team; only with teams. */
+        PER_TEAM,
+        /** One for the whole table, as in a game for two. */
+        ONE_FOR_ALL,
+        /** No limit, not even for one player. */
+        UNLIMITED
+    }
+
+    public UniqueCards getUniqueCards() {
+        return _uniqueCards;
+    }
+
+    public void setUniqueCards(UniqueCards uniqueCards) {
+        _uniqueCards = uniqueCards;
+    }
+
     public void setPartnersMayJoinAttack(boolean mayJoin) {
         _partnersMayJoinAttack = mayJoin;
     }
@@ -309,6 +378,15 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
             rules.put("partnersJoinAttack", String.valueOf(_partnersMayJoinAttack));
         }
         rules.put("trueOutOfPlay", _trueOutOfPlay ? "everyone" : "owner");
+        rules.put("uniqueCards", switch (_uniqueCards) {
+            case PER_PLAYER -> "perPlayer";
+            case PER_TEAM -> "perTeam";
+            case ONE_FOR_ALL -> "oneForAll";
+            case UNLIMITED -> "unlimited";
+        });
+        rules.put("sideCards", _sideCardForEachOpponent ? "eachOpponent" : "onePlayer");
+        rules.put("everyTurnLosses", _everyTurnCounted ? "everyTurn" : "usual");
+        rules.put("opponentsTurnForce", _forceEachOpponentsTurn ? "eachTurn" : "oncePerRound");
         rules.put("insertCards", _insertCardFromEachPlayer ? "eachPlayer" : "one");
         rules.put("podraces", _podraces == Podraces.UNLIMITED ? "unlimited" : _podraces == Podraces.ONE_PER_PLAYER ? "perPlayer" : "perGame");
         rules.put("podraceLosers", _everybodyElseLosesPodrace ? "everybody" : "one");

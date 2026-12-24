@@ -33,6 +33,14 @@ public final class GameOptions {
     public static final String TRUE_OUT_OF_PLAY = "trueOutOfPlay";
     /** How many 'insert' cards of one name a Reserve Deck may hold: "one" or "eachPlayer". */
     public static final String INSERT_CARDS = "insertCards";
+    /** How many of the same unique card may be on table: "perPlayer", "perTeam" (with teams only), "oneForAll" or "unlimited". */
+    public static final String UNIQUE_CARDS = "uniqueCards";
+    /** Whom a card on one player's side of the table works against: "onePlayer" or "eachOpponent". */
+    public static final String SIDE_CARDS = "sideCards";
+    /** Visage Of The Emperor and Mournful Roar: "usual" or "everyTurn". */
+    public static final String EVERY_TURN_LOSSES = "everyTurnLosses";
+    /** Force activated in an opponent's turn: "oncePerRound" or "eachTurn". */
+    public static final String OPPONENTS_TURN_FORCE = "opponentsTurnForce";
     /** "perGame", "perPlayer" or "unlimited". */
     public static final String PODRACES = "podraces";
     /** Who loses a Podrace: "one" or "everybody" who is not on the winner's team. */
@@ -101,6 +109,40 @@ public final class GameOptions {
                 .defaultValue(f -> "owner")
                 .choice("owner", "Out for their owner only", "Players: out of play for the owner only")
                 .choice("everyone", "Out for everyone", "Players: true out of play")
+                .build());
+        register(GameOption.builder(UNIQUE_CARDS, Kind.MODE, Type.CHOICE, "Players: unique cards")
+                .help("How many of the same unique card may be on the table, for example Darth Vader.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "perPlayer")
+                .choice("perPlayer", "One for each player", "Players: each player their own unique cards")
+                .choice("perTeam", "One for each team", "Players: a unique card once in a team")
+                .choice("oneForAll", "One for the whole table", "Players: a unique card once at the table")
+                .choice("unlimited", "No limit", "Players: unique cards without limit")
+                .build());
+        register(GameOption.builder(SIDE_CARDS, Kind.MODE, Type.CHOICE, "Players: cards on one opponent's side")
+                .help("Whether a card on one opponent's side of the table, such as Goo Nee Tay or Bad Feeling Have I, works against that player only or against each opponent.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "onePlayer")
+                .choice("onePlayer", "Against that opponent only", "Players: cards on one opponent's side against that player only")
+                .choice("eachOpponent", "Against each opponent", "Players: cards on one opponent's side against each opponent")
+                .build());
+        register(GameOption.builder(EVERY_TURN_LOSSES, Kind.MODE, Type.CHOICE, "Players: Visage Of The Emperor, Mournful Roar")
+                .help("At the end of whose turns these two cards cost Force. Usually as often as in a game for two; or at the end of every player's turn, as printed.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "usual")
+                .choice("usual", "As often as in a game for two", "Players: Visage and Mournful Roar as in a game for two")
+                .choice("everyTurn", "At the end of every player's turn", "Players: Visage and Mournful Roar every turn")
+                .build());
+        register(GameOption.builder(OPPONENTS_TURN_FORCE, Kind.MODE, Type.CHOICE, "Players: Force in opponents' turns")
+                .help("How often Another Pathetic Lifeform, Wipe Them Out, All Of Them and similar cards activate Force during opponent's turn.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "oncePerRound")
+                .choice("oncePerRound", "Once between two turns of yours", "Players: Force in an opponent's turn once a round")
+                .choice("eachTurn", "Once in each opponent's turn", "Players: Force in each opponent's turn")
                 .build());
         register(GameOption.builder(INSERT_CARDS, Kind.MODE, Type.CHOICE, "Players: insert cards")
                 .help("How many 'insert' cards of the same name opponents may put in one Reserve Deck.")
@@ -239,7 +281,8 @@ public final class GameOptions {
     }
 
     private static final List<String> ONLY_FOR_TEAMS = List.of(TEAM_NO_DUPLICATES, TEAM_FORCE_DRAINS, PARTNERS_JOIN_ATTACK);
-    private static final List<String> ONLY_FOR_BIG_TABLES = List.of(BATTLE_PAYMENTS, TRUE_OUT_OF_PLAY, INSERT_CARDS, PODRACES, PODRACE_LOSERS);
+    private static final List<String> ONLY_FOR_BIG_TABLES = List.of(BATTLE_PAYMENTS, TRUE_OUT_OF_PLAY, UNIQUE_CARDS, SIDE_CARDS,
+            EVERY_TURN_LOSSES, OPPONENTS_TURN_FORCE, INSERT_CARDS, PODRACES, PODRACE_LOSERS);
 
     private GameOptions() {
     }
@@ -251,6 +294,13 @@ public final class GameOptions {
         if (ONLY_FOR_BIG_TABLES.contains(id) && seats.getSeats() <= 2)
             return "is only for more than two players";
         return null;
+    }
+
+    /** The same for one of its choices. */
+    static String whyNotWith(SeatPlan.Mode seats, String id, String value) {
+        if (UNIQUE_CARDS.equals(id) && "perTeam".equals(value) && !seats.isTeams())
+            return "with one for each team is only for games with teams";
+        return whyNotWith(seats, id);
     }
 
     /** The options for more than two players that count with these seats, with their values: "podraces:perGame,...". */

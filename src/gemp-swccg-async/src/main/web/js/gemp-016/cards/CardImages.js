@@ -8604,4 +8604,18 @@ const fixedImages = {
 "4_123o":"https://wiki.swccg.com/images/3/3a/Dagobah-D-heisnotready-decipher-archive.gif",
 "5_53o":"https://wiki.swccg.com/images/8/8f/CC-L-innocentscoundrel-decipher-archive.gif",
 "7_224o":"https://wiki.swccg.com/images/7/7a/SE-D-comehereyoubigcoward-decipher-archive.gif",
+// Virtual Legacy states with no card before 24 December 2026 (swccg-guild/work#5, #7). Current 1272_14 / 1240_10 show the Master List slip they print.
+"2240_10":"https://wiki.swccg.com/images/6/69/VB4-9E-Mara_Jade_With_Lightsaber.png",
+"2240_1010":"https://res.starwarsccg.org/cards/legacy/VirtualBlock4-Dark/large/marajadewithlightsaber.gif",
+"2240_3058":"https://wiki.swccg.com/images/f/f5/VB4-D-huntdownanddestroythejedi-pre.gif",
+"2240_3058_BACK":"https://wiki.swccg.com/images/5/5a/VB4-D-theirfirehasgoneoutoftheuniverse-pre.gif",
+"1261_119":"https://wiki.swccg.com/images/7/74/VB6-83-Rebel_Fleet-original-sheet.png",
+"2272_14":"https://wiki.swccg.com/images/7/78/VB7-03-Bail_Organa_Father_Of_Rebellion.png",
+"2272_1014":"https://res.starwarsccg.org/cards/legacy/VirtualBlock7-Light/large/bailorganafatherofrebellion.gif",
+"2272_2014":"https://res.starwarsccg.org/cards/legacy/VirtualBlock7-Light/large/bailorganafatherofrebellion.gif",
+"1272_14":"https://wiki.swccg.com/images/7/70/VL-history-1272-14-front-master.png",
+"1240_10":"https://wiki.swccg.com/images/3/33/VL-history-1240-10-front-master.png",
+"2273_4010":"https://wiki.swccg.com/images/0/0d/VB7-00-Kessel_Surveillance_System-PC-E3-cardmaker.png",
+"2281_4032":"https://wiki.swccg.com/images/c/c8/VB8-03-Imperial_Navigation_Charts-PC-E3-cardmaker.png",
+"2281_4037":"https://res.starwarsccg.org/cards/legacy/VirtualBlock8-Light/large/scoundrelsluck.gif",
 };

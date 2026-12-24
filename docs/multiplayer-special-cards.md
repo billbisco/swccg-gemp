@@ -34,3 +34,22 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 **"Insert" cards**
 - A Reserve Deck holds at most one insert card of the same name that opponents put there, whoever played it.
 - Table option "Multiplayer inserts": different players may each have one of that name in the same deck; the same player still only one.
+
+## Second round: Bill's rulings of 24 December 2026, 18:03
+On the list in [next-rulings.md](multiplayer-study/next-rulings.md). The guiding idea: "opponent" on these cards is one particular opponent, and the pace of a card stays what it is in a game for two.
+
+| # | Cards | Rule for more than two players |
+|---|---|---|
+| 1 | Much Anger In Him 4_128, We're The Bait 5_128, Uncontrollable Fury | One particular opponent, in that player's own phase or turn only (as built). We're The Bait: it does not matter whose Han, Leia or Chewie is captured or frozen, and the Luke it targets may be another player's |
+| 2 | Visage Of The Emperor 4_135 | At the end of the owner's turn the owner and one opponent of the owner's choice lose 1 Force each. At the end of the next player's turn the owner loses 1 again, and so does an opponent chosen anew. Nothing at the end of the other turns. Each player may have one, unless the table's rule for unique cards says otherwise |
+| 3 | Mournful Roar 3_108 | The targeted opponent loses 1 at the end of their own turn and 1 at the end of the turn of the owner of Mournful Roar |
+| 2, 3 | Table option | "Every turn counts": both cards literally, at the end of every player's turn |
+| 4 | Legendary Starfighter 7_68, Pride Of The Empire 7_236, Advantage 5_16 | One particular opponent, the one who lost the starship or character, in that player's own move phase only |
+| 5 | Civil Disorder 5_20, Ability, Ability, Ability 5_110 | Compares you with the one opponent on whose side of the table it lies. Never the cards of several opponents added up |
+| 6 | Imperial Reinforcements, Rebel Reinforcements (all versions) | One opponent who has more than you is enough. Never added up |
+| 7 | Another Pathetic Lifeform 12_39, 217_28, Wipe Them Out, All Of Them 12_143, Power Of The Hutt 221_27 | The Force activated "during opponent's turn": at most once between two turns of your own, in an opponent's turn you like. The limit of two battle destinies holds for every opponent. Table option: once in each opponent's turn, as written |
+| 8 | Frozen Assets | One particular opponent (as built) |
+| 9 | Order To Engage 4_30 | Only you and the opponent on whose side it lies: locations where both of you have presence, that player's battle phase, that player loses. Several players may each have one against the same player; that is legal |
+| 10 | Hunt Down And Destroy The Jedi | Only opponents' Luke and Jedi count, not a teammate's; one opponent is enough to keep it from flipping or to flip it back. What it adds to destiny draws for Sense and Alter is added for every player |
+| 11, 12 | Beru Stew, Recoil In Fear, Uncertain Is The Future | Literally: every player |
+| 13 | Goo Nee Tay, Logistical Delay, Astromech Shortage, Restricted Deployment, Wrong Turn, Scramble, Bad Feeling Have I (second sentence), Macroscan | The one opponent on whose side it lies (as built). Table option: each opponent |

@@ -42586,11 +42586,11 @@
     "slug": "chasm",
     "slugWithSetName": "chasm-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Chasm",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -69045,6 +69045,46 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "1261_119",
+    "title": "Rebel Fleet",
+    "slug": "rebel-fleet",
+    "slugWithSetName": "rebel-fleet-virtual-block-6-1-reflections-iv",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Rebel Fleet",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "To avoid unnecessary Imperial entanglements, the Rebel fleet is continuously on the move.",
+    "gameText": "Deploy on table. While all your ability on table is provided by Rebels, Rebel starships, or Jedi: if you just drew a Rebel for destiny, may make that destiny = 3, and, once per battle, if you just drew a Rebel for destiny may retrieve a Rebel starship (or vice versa). (Immune to Alter.)",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "1261_12",
     "title": "Massassi Warrior",
     "slug": "massassi-warrior",
@@ -76629,8 +76669,8 @@
       "REBEL",
       "REPUBLIC"
     ],
-    "lore": "Senator. Leader.",
-    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 Force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "lore": "Leader. Senator.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -85755,11 +85795,11 @@
     "slug": "much-to-learn-you-still-have",
     "slugWithSetName": "much-to-learn-you-still-have-virtual-block-9-1",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Much to Learn, You Still Have",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_9_1",
@@ -173712,11 +173752,11 @@
     "slug": "chasm",
     "slugWithSetName": "chasm-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Chasm",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -196738,6 +196778,69 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "2240_10",
+    "title": "Mara Jade With Lightsaber",
+    "slug": "mara-jade-with-lightsaber",
+    "slugWithSetName": "mara-jade-with-lightsaber-legacy",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Mara Jade With Lightsaber",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "ALIEN",
+      "IMPERIAL"
+    ],
+    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
+    "gameText": "While Luke or Emperor on table, power +1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
+    "deployCost": 5.0,
+    "destiny": 1.0,
+    "credits": 0,
+    "power": 4.0,
+    "ability": 5.0,
+    "forfeit": 7.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
+        "icon": "ALIEN",
+        "count": 1
+      },
+      {
+        "icon": "IMPERIAL",
+        "count": 1
+      },
+      {
+        "icon": "PERMANENT_WEAPON",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "FEMALE"
+    ],
+    "personas": [
+      "MARA_JADE"
+    ]
+  },
+  {
     "cardId": "2240_1001",
     "title": "Arica",
     "slug": "arica",
@@ -197008,6 +197111,69 @@
         "icon": "PLANET",
         "count": 1
       }
+    ]
+  },
+  {
+    "cardId": "2240_1010",
+    "title": "Mara Jade With Lightsaber",
+    "slug": "mara-jade-with-lightsaber",
+    "slugWithSetName": "mara-jade-with-lightsaber-legacy",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Mara Jade With Lightsaber",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "ALIEN",
+      "IMPERIAL"
+    ],
+    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's Palace.",
+    "gameText": "While Luke or Emperor on table, power + 1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
+    "deployCost": 5.0,
+    "destiny": 1.0,
+    "credits": 0,
+    "power": 4.0,
+    "ability": 5.0,
+    "forfeit": 7.0,
+    "landspeed": 1.0,
+    "politics": 0.0,
+    "icons": [
+      {
+        "icon": "PREMIUM",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
+        "icon": "ALIEN",
+        "count": 1
+      },
+      {
+        "icon": "IMPERIAL",
+        "count": 1
+      },
+      {
+        "icon": "PERMANENT_WEAPON",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "FEMALE"
+    ],
+    "personas": [
+      "MARA_JADE"
     ]
   },
   {
@@ -199516,6 +199682,81 @@
     "personas": [
       "JUNO"
     ]
+  },
+  {
+    "cardId": "2240_3058",
+    "title": "Hunt Down And Destroy The Jedi",
+    "slug": "hunt-down-and-destroy-the-jedi",
+    "slugWithSetName": "hunt-down-and-destroy-the-jedi-legacy",
+    "side": "DARK",
+    "titleComponents": [
+      {
+        "name": "Hunt Down And Destroy The Jedi",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "OBJECTIVE",
+    "cardTypes": [
+      "OBJECTIVE"
+    ],
+    "gameText": "Deploy Coruscant system, Imperial City, and A Sith's Plans. May also deploy If The Trace Was Correct.\nFor remainder of game, you may not deploy [Episode I] Dark Jedi. Opponent loses 2 Force when a character hit by Vader's (or Galen's) Lightsaber leaves table on the same turn.\nWhile this side up, may ▲ Rogue Shadow. Galen's immunity to attrition is +2 for each Jedi present.\nFlip this card if Galen or Vader at a battleground site and opponent does not have a unique (•) character of ability > 3 present at a battleground site.",
+    "destiny": 0.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
+        "icon": "OBJECTIVE",
+        "count": 1
+      }
+    ],
+    "isFrontOfDoubleSidedCard": true,
+    "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2240_3058_BACK",
+    "title": "Their Fire Has Gone Out Of The Universe",
+    "slug": "their-fire-has-gone-out-of-the-universe",
+    "slugWithSetName": "their-fire-has-gone-out-of-the-universe-legacy",
+    "side": "DARK",
+    "titleComponents": [
+      {
+        "name": "Their Fire Has Gone Out Of The Universe",
+        "uniqueness": "UNRESTRICTED"
+      }
+    ],
+    "expansionSet": "LEGACY",
+    "rarity": "V",
+    "cardCategory": "OBJECTIVE",
+    "cardTypes": [
+      "OBJECTIVE"
+    ],
+    "gameText": "While this side up, opponent's Force drain bonuses are canceled and your Force drains at battlegrounds may not be canceled. During your control phase, may retrieve 1 Force. During your control phase, may use 2 Force to ▲ any one card without ability. If targeting a vehicle or starship with Lightsaber Parry, Tarkin's Orders, or There Is No Conflict, that destiny draw is +2.\nFlip this card if opponent has a unique (•) character of ability > 3 present at a battleground site or if neither Vader nor Galen is on table.",
+    "destiny": 7.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
+        "icon": "OBJECTIVE",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "2240_3094",
@@ -221508,6 +221749,67 @@
     ]
   },
   {
+    "cardId": "2272_1014",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 Force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
+  },
+  {
     "cardId": "2272_1018",
     "title": "Tarfful, Wookiee Insurgent",
     "slug": "tarfful-wookiee-insurgent",
@@ -221640,6 +221942,67 @@
       }
     ],
     "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2272_14",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
   },
   {
     "cardId": "2272_15",
@@ -221831,6 +222194,67 @@
         "count": 1
       }
     ]
+  },
+  {
+    "cardId": "2272_2014",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
   },
   {
     "cardId": "2272_2020",
@@ -225004,6 +225428,44 @@
       }
     ],
     "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2273_4010",
+    "title": "Kessel Surveillance System",
+    "slug": "kessel-surveillance-system",
+    "slugWithSetName": "kessel-surveillance-system-virtual-block-7-3",
+    "side": "DARK",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Kessel Surveillance System",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_3",
+    "rarity": "V",
+    "cardCategory": "DEVICE",
+    "cardTypes": [
+      "DEVICE"
+    ],
+    "lore": "Remote surveillance viewers with droid controllers supplement security. Can activate alarms and automated weapons when needed, bringing help to endangered locations.",
+    "gameText": "Deploy on a Kessel site. Opponents Force drains are -1 here. Oncer per turn, if you just lost a card from Reserve Deck, may place a 'spice' card in owners Lost Pile to satisfy 1 additional Force loss. Once per game, may deploy Spice Mine Administrator here.",
+    "destiny": 0.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "DEVICE",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "DEPLOYS_ON_LOCATION",
+      "DEPLOYS_ON_SITE"
+    ]
   },
   {
     "cardId": "2273_4027",
@@ -231493,6 +231955,75 @@
     ],
     "species": "TRANDOSHAN",
     "hasVirtualSuffix": true
+  },
+  {
+    "cardId": "2281_4032",
+    "title": "Imperial Navigation Charts",
+    "slug": "imperial-navigation-charts",
+    "slugWithSetName": "imperial-navigation-charts-virtual-block-8-1",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Imperial Navigation Charts",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
+    "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, may 'steal' (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter).",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "cardId": "2281_4037",
+    "title": "Scoundrel's Luck",
+    "slug": "scoundrels-luck",
+    "slugWithSetName": "scoundrels-luck-virtual-block-8-1",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Scoundrel's Luck",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "gameText": "Deploy on Infiltration with three [Scoundrel] cards from Reserve Deck face down under here. Once during your turn, at any time, may deploy a [Scoundrel] Effect from here. If a [Scoundrel] Effect just left table, stack it under here. At the start of your turn, stack all [Scoundrel] Effects under here. Once per turn, may place any card in Lost Pile out of play to deploy a character weapon (except a grenade) from Lost Pile. While two non-droid scoundrels present at battlegrounds, Their Fire Has Gone Out Of The Universe flips and may not flip back. (Immune to Alter.)",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ]
   },
   {
     "cardId": "2281_44",
@@ -265977,7 +266508,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'It has seen the end of Kenobi and will soon see the end of the Rebellion.'",
-    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Jedi or a battle, they lose 1 Force. During your draw phase, lose 1 Force or place this Effect in Used Pile.",
+    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Jedi or a battle, they lose 1 Force. During your draw phase, lose 1 Force or place this Effect in Used Pile. (Immune to Alter.)",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -272217,7 +272748,7 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "Rebel sentries are stationed on raised sensor platforms. On watch for Imperial scouts and other hazards, they supplement data gathered by Yavin Base's main sensors.",
-    "gameText": "Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Episode I] lightsaber weapon destiny draws cannot be increased above their printed value.",
+    "gameText": "Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Reflections III] lightsaber weapon destiny draws cannot be increased above their printed value.",
     "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
@@ -272357,7 +272888,7 @@
     "cardSubtype": "NORMAL",
     "lore": "Imperial facilities like the Death Star and garrison bases have blaster racks at key locations to equip soldiers with weapons like blaster rifles and thermal detonators.",
     "gameText": "Deploy on table. During your deploy phase, if you just deployed a unique (•) character, may [download] a matching weapon on that character. (Immune to Alter.)",
-    "destiny": 4.0,
+    "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
@@ -273219,7 +273750,7 @@
       "ALIEN",
       "IMPERIAL"
     ],
-    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's Palace.",
+    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
     "gameText": "While Luke or Emperor on table, power +1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
     "deployCost": 5.0,
     "destiny": 1.0,

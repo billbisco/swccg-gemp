@@ -104,6 +104,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
                     that.finishCollection();
                 },
                 deferInitialCollection);
+        this.cardFilter.heightChangedFunc = function () {
+            that.layoutUI(true);
+        };
         
         this.autoZoom = new AutoZoom("autoZoomInDeckbuilder");
 
@@ -1557,10 +1560,13 @@ var GempSwccgDeckBuildingUI = Class.extend({
 
             this.bottomBarDiv.css({ position:"absolute", left:padding * 2, top:manageHeight + padding + deckHeight - 50, width:deckWidth - 2 * padding, height:50 });
 
-            this.cardFilter.layoutUi(padding, 0, collectionWidth - padding, 335);
+            // On a low window the filters scroll, so there is always room for a row of cards
+            var filtersHeight = Math.max(200, Math.min(this.cardFilter.getFiltersHeight(), collectionHeight - 40 - 180));
+            var cardsTop = 40 + filtersHeight;
+            this.cardFilter.layoutUi(padding, 0, collectionWidth - padding, filtersHeight);
 
-            this.normalCollectionDiv.css({ position:"absolute", left:padding, top:375, width:collectionWidth - padding, height:collectionHeight - 375 });
-            this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - 375);
+            this.normalCollectionDiv.css({ position:"absolute", left:padding, top:cardsTop, width:collectionWidth - padding, height:collectionHeight - cardsTop });
+            this.normalCollectionGroup.setBounds(padding, 0, collectionWidth, collectionHeight - cardsTop);
 
         } else {
             this.layoutDeck();

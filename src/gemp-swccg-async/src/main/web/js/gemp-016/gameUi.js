@@ -1994,6 +1994,9 @@ var GempSwccgGameUI = Class.extend({
         var HAND_WITH_SABACC_LEFT = SABACC_HAND_LEFT + SABACC_HAND_WIDTH + BORDER_PADDING - 1;
         var HAND_WITH_SABACC_WIDTH = (width - HAND_WITH_SABACC_LEFT) - BORDER_PADDING;
 
+        // The hand ends before the buttons of a replay (or of watching) in the bottom right corner, placed below
+        var CORNER_BUTTONS_WIDTH = this.replayMode ? 70 + 4 + BORDER_PADDING : this.watchMode ? 64 + 8 + BORDER_PADDING : 0;
+
         // Sets the side of table left and width (for with and without Sabacc)
         var SIDE_OF_TABLE_LEFT = CARD_PILE_LEFT_3 + CARD_PILE_WIDTH_3 + BORDER_PADDING - 1;
         var SIDE_OF_TABLE_WIDTH = (width - SIDE_OF_TABLE_LEFT) - BORDER_PADDING;
@@ -2387,14 +2390,14 @@ var GempSwccgGameUI = Class.extend({
                         this.lightSabaccHandTotal.css({ position: "absolute", left: SABACC_HAND_LEFT + SABACC_HAND_WIDTH - SMALL_STAT_BOX_SIZE - STAT_BOX_PADDING + "px", top: PLAYER_ACTION_AREA_AND_HAND_TOP + STAT_BOX_PADDING + "px", width: SMALL_STAT_BOX_SIZE, height: SMALL_STAT_BOX_SIZE, "z-index": 50 });
                         this.lightSabaccHandTotal.show();
                     }
-                    this.hand.setBounds(HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
+                    this.hand.setBounds(HAND_WITH_SABACC_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WITH_SABACC_WIDTH - CORNER_BUTTONS_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
                     this.hand.layoutCards();
                 }
                 else {
                     this.sabaccHand.hide();
                     this.darkSabaccHandTotal.hide();
                     this.lightSabaccHandTotal.hide();
-                    this.hand.setBounds(HAND_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
+                    this.hand.setBounds(HAND_LEFT, PLAYER_ACTION_AREA_AND_HAND_TOP, HAND_WIDTH - CORNER_BUTTONS_WIDTH, PLAYER_ACTION_AREA_AND_HAND_HEIGHT);
                     this.hand.layoutCards();
                 }
             }
