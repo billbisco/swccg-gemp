@@ -99,7 +99,7 @@ public class Card_1114_023_Tests {
 
     private void PlayManeuvers(VirtualTableScenario scn, String key) {
         scn.LSPlayCard(scn.GetLSCard(key));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("xwing"))) scn.LSChooseCard(scn.GetLSCard("xwing"));
+        scn.LSChooseCard(scn.GetLSCard("xwing"));
     }
 
     @Test
@@ -162,7 +162,7 @@ public class Card_1114_023_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("dark"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         scn.DSPlayCard(scn.GetDSCard("dark"));
-        if (scn.DSHasCardChoiceAvailable(tie)) scn.DSChooseCard(tie);
+        scn.DSChooseCard(tie);
         if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
         assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("conquest"), CANCEL));
     }

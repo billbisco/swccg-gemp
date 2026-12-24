@@ -13,7 +13,6 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -97,10 +96,6 @@ public class Card_1116_024_Tests {
         return scn;
     }
 
-    private void Finish(VirtualTableScenario scn, PhysicalCardImpl... choices) {
-        for (var choice : choices) if (scn.LSHasCardChoiceAvailable(choice)) scn.LSChooseCard(choice);
-    }
-
     @Test
     public void BlueSquadron5WhenDeployedMayPlayShieldAndDeployWeaponFromUnderStartingEffect() {
         var scn = Deployed(true, "shield", "cannon");
@@ -109,14 +104,12 @@ public class Card_1116_024_Tests {
         int force = scn.GetLSForcePileCount();
         assertTrue(scn.LSCardActionAvailable(blue, WEAPON));
         scn.LSUseCardAction(blue, SHIELD);
-        Finish(scn, scn.GetLSCard("shield"));
         for (int i = 0; i < 10 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(blue, WEAPON)); i++) {
             if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
             else scn.DSPass();
         }
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("shield"));
         scn.LSUseCardAction(blue, WEAPON);
-        Finish(scn, cannon, blue);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(blue, cannon));
         // SW-4 Ion Cannon costs its normal 1 Force

@@ -67,8 +67,8 @@ public class Card_1116_027_Tests {
         assertEquals(Rarity.V, card.getRarity());
         assertEquals("Once per turn, if you occupy with a Corellian, may activate 1 Force.", card.getLocationLightSideGameText());
         assertEquals("Your starships are hyperspeed +1 when moving from here.", card.getLocationDarkSideGameText());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("corellia")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("corellia")));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE, Icon.PLANET, Icon.A_NEW_HOPE)));
         scn.BlueprintKeywordCheck(card, new ArrayList<>());

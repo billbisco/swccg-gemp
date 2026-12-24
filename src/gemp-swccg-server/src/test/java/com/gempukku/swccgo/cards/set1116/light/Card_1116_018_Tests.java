@@ -84,8 +84,8 @@ public class Card_1116_018_Tests {
         scn.MoveCardsToHand(lightning); scn.SkipToDSTurn(Phase.CONTROL); scn.PrepareDSDestiny(3);
         int hand = scn.GetLSHandCount(); var top = scn.GetTopOfLSReserveDeck();
         scn.DSPlayCard(lightning, "Make target lost");
-        if (scn.DSDecisionAvailable("Choose Emperor")) scn.DSChooseCard(scn.GetDSCard("emperor"));
-        if (scn.DSDecisionAvailable("Choose character")) scn.DSChooseCard(wookiee);
+        scn.DSChooseCard(scn.GetDSCard("emperor"));
+        scn.DSChooseCard(wookiee);
         scn.PassDestinyDrawResponses();
         assertTrue(passToSaveAction(scn, wookiee));
         scn.LSUseCardAction(wookiee, "Save attached cards");
@@ -165,10 +165,11 @@ public class Card_1116_018_Tests {
         assertTrue(scn.LSDecisionAvailable("Draw top card"));
         if (draw) scn.LSChooseYes(); else scn.LSChooseNo();
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose card to put on Lost Pile")) {
+        int unsaved = attached ? 2 - saved : 0;
+        if (unsaved > 0) {
             scn.LSChooseCard(wookiee); scn.PassAllResponses();
         }
-        if (scn.LSDecisionAvailable("Choose card to put on Lost Pile")) {
+        if (unsaved > 1) {
             scn.LSChooseCard(weapon); scn.PassAllResponses();
         }
         assertTrue(scn.GetLSLostPile().contains(wookiee));
@@ -211,7 +212,7 @@ public class Card_1116_018_Tests {
         if (fire) {
             scn.PrepareLSDestiny(0);
             scn.LSUseCardAction(bowcaster, "Fire");
-            if (scn.LSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.LSChooseCard(scn.GetDSCard("vader"));
+            scn.LSChooseCard(scn.GetDSCard("vader"));
             for (int i = 0; i < 6; i++) scn.PassAllResponses();
         }
         scn.PrepareLSDestiny(3); scn.PrepareLSDestiny(3);

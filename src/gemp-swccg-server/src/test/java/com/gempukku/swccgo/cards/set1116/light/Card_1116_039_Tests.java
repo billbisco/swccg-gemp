@@ -69,8 +69,8 @@ public class Card_1116_039_Tests {
             add(Icon.LIGHT_FORCE);
             add(Icon.DARK_FORCE);
         }});
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(2, scn.GetLSIconsOnLocation(scn.GetLSCard("academy")));
+        assertEquals(2, scn.GetDSIconsOnLocation(scn.GetLSCard("academy")));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
@@ -117,9 +117,7 @@ public class Card_1116_039_Tests {
         assertTrue(scn.LSCardActionAvailable(academy, "Deploy Jedi Luke here"));
         scn.LSUseCardAction(academy, "Deploy Jedi Luke here");
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(luke)) {
-            scn.LSChooseCard(luke);
-        }
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertEquals(academy, luke.getAtLocation());
 
@@ -157,10 +155,8 @@ public class Card_1116_039_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(skull);
 
         scn.LSPlayCard(alter);
-        if (scn.LSHasCardChoiceAvailable(blastdoor)) {
-            scn.LSChooseCard(blastdoor);
-        }
-        if (scn.LSHasCardChoiceAvailable(luke)) {
+        scn.LSChooseCard(blastdoor);
+        if (jedi == luke) {
             scn.LSChooseCard(luke);
         }
         for (int i = 0; i < 10 && alter.getZone().isInPlay(); i++) {

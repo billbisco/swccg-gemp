@@ -52,8 +52,8 @@ public class Card_1116_015_Tests {
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
         assertEquals("Total ability of 6 or more required for you to draw battle destiny here.", card.getLocationDarkSideGameText());
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(2, scn.GetLSIconsOnLocation(scn.GetLSStartingLocation()));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSStartingLocation()));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE, Icon.PLANET, Icon.A_NEW_HOPE, Icon.EPISODE_I)));
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
@@ -70,8 +70,7 @@ public class Card_1116_015_Tests {
     private void Deploy(VirtualTableScenario scn, String text, PhysicalCardImpl card) {
         scn.LSUseCardAction(scn.GetLSStartingLocation(), text);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(card)) scn.LSChooseCard(card);
-        if (scn.LSDecisionAvailable("On which side")) scn.LSChoose("Left");
+        scn.LSChooseCard(card);
         scn.PassAllResponses();
         if (scn.AwaitingDSDeployPhaseActions()) scn.DSPass();
     }

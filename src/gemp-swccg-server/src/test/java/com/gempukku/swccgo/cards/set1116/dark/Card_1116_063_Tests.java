@@ -87,11 +87,9 @@ public class Card_1116_063_Tests {
         scn.AttachCardsTo(scn.GetLSCard("drainer"), scn.GetLSCard("saber"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSForceDrainAt(site);
-        for (int i = 0; i < 12 && !scn.AwaitingDSForceLossPayment(); i++) {
-            if (scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("saber"))) scn.LSUseCardAction(scn.GetLSCard("saber"));
-            else if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
-            else scn.DSPass();
-        }
+        scn.DSPass();
+        scn.LSUseCardAction(scn.GetLSCard("saber"));
+        scn.PassAllResponses();
         int before = scn.GetDSLostPileCount();
         scn.DSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();

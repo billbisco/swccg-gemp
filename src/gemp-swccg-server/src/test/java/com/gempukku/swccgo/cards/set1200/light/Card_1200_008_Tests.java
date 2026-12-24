@@ -117,10 +117,7 @@ public class Card_1200_008_Tests {
         for (int i = 0; i < 40 && !luke.isMissing() && q.getLandspeed(scn.gameState(), luke) != 0; i++) {
             if (scn.GetDecidingPlayer() == null)
                 break;
-            if (scn.DSHasCardChoiceAvailable(luke))
-                scn.DSChooseCard(luke);
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, stomach);

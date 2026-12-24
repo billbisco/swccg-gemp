@@ -151,7 +151,6 @@ public class Card_1272_009_Tests {
         scn.LSPlayCard(litw);
         for (int i = 0; i < 6; i++) {
             scn.PassAllResponses();
-            if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(trooper)) scn.LSChooseCard(trooper);
         }
         assertInZone(Zone.LOST_PILE, litw);
         return scn;

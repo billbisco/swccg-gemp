@@ -148,7 +148,7 @@ public class Card_1114_004_Tests {
             var scn = SpaceBattle(4, opponentsTurn);
             var ship = scn.GetLSCard("cruiser");
             scn.LSUseCardAction(scn.GetLSCard("order"), "Make starship immune to attrition");
-            if (scn.LSHasCardChoiceAvailable(ship)) scn.LSChooseCard(ship);
+            scn.LSChooseCard(ship);
             assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSCard("devastator")));
             scn.LSChooseCards(scn.GetLSCard("shield1"), scn.GetLSCard("shield2"), scn.GetLSCard("shield3"));
             scn.PassAllResponses();
@@ -164,8 +164,7 @@ public class Card_1114_004_Tests {
         var scn = SpaceBattle(3, false);
         var ship = scn.GetLSCard("cruiser");
         scn.LSUseCardAction(scn.GetLSCard("order"), "Make starship immune to attrition");
-        if (scn.LSHasCardChoiceAvailable(ship)) scn.LSChooseCard(ship);
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("shield1"))) scn.LSChooseCards(scn.GetLSCard("shield1"), scn.GetLSCard("shield2"), scn.GetLSCard("shield3"));
+        scn.LSChooseCard(ship);
         scn.PassAllResponses();
         assertEquals(Float.MAX_VALUE, ImmunityOf(scn, ship), scn.epsilon);
         scn.SkipToDamageSegment(false);

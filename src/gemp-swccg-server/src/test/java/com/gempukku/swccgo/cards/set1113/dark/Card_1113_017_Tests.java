@@ -56,12 +56,6 @@ public class Card_1113_017_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                if (scn.DSDecisionAvailable("starting") && scn.DSHasCardChoiceAvailable(scn.GetDSCard("operations"))) {
-                    scn.DSChooseCard(scn.GetDSCard("operations"));
-                }
-                if (scn.DSDecisionAvailable("Choose Coruscant location")) {
-                    scn.DSChooseCard(scn.GetDSCard("office"));
-                }
             }
         };
     }
@@ -141,7 +135,6 @@ public class Card_1113_017_Tests {
         scn.PassCardAndForceUseResponses();
         scn.DSChooseCard(location);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("On which side")) scn.DSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, location);
         assertEquals(0, scn.GetDSForcePileCount());

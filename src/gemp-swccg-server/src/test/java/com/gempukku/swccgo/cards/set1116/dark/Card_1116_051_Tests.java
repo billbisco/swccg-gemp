@@ -90,7 +90,6 @@ public class Card_1116_051_Tests {
         var scn = Deployed(true);
         var shield = scn.GetDSCard("shield");
         scn.DSUseCardAction(scn.GetDSCard("droid"), SHIELD);
-        if (scn.DSHasCardChoiceAvailable(shield)) scn.DSChooseCard(shield);
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, shield);
     }
@@ -128,7 +127,7 @@ public class Card_1116_051_Tests {
         var scn = MovePhase(true, true, 1);
         var spy = scn.GetLSCard("spy");
         scn.DSUseCardAction(scn.GetDSCard("droid"), BREAK_COVER);
-        if (scn.DSHasCardChoiceAvailable(spy)) scn.DSChooseCard(spy);
+        scn.DSChooseCard(spy);
         scn.PassAllResponses();
         assertFalse(spy.isUndercover());
         assertEquals(0, scn.GetDSForcePileCount());
@@ -168,7 +167,7 @@ public class Card_1116_051_Tests {
         scn.LSStartBattleAndSkipToWeaponsSegment(site);
         scn.PrepareLSDestiny(6);
         scn.LSUseCardAction(scn.GetLSCard("blaster"), "Fire");
-        if (scn.LSHasCardChoiceAvailable(card)) scn.LSChooseCard(card);
+        scn.LSChooseCard(card);
         for (int i = 0; i < 5; i++) scn.PassAllResponses();
         return scn.GetForfeit(card);
     }

@@ -83,8 +83,8 @@ public class Card_1113_009_Tests {
         assertEquals(Rarity.V, card.getRarity());
         assertEquals("May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine. Non-Jedi scouts are landspeed +1 when moving from here.", card.getLocationLightSideGameText());
         assertEquals("Unless opponent's matching operative at same or adjacent site, those sites are immune to No Escape.", card.getLocationDarkSideGameText());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("outpost")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("outpost")));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE, Icon.PLANET, Icon.EXTERIOR_SITE, Icon.ENDOR)));
         scn.BlueprintKeywordCheck(card, new ArrayList<>());

@@ -50,8 +50,8 @@ public class Card_1113_004_Tests {
         assertEquals(Rarity.V, card.getRarity());
         assertEquals("Your docking bay transit from here is free.", card.getLocationLightSideGameText());
         assertEquals("Your docking bay transit from here requires 2 Force.", card.getLocationDarkSideGameText());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("bay")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetLSCard("bay")));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
         scn.BlueprintIconCheck(card, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE, Icon.PLANET, Icon.INTERIOR_SITE, Icon.EXTERIOR_SITE, Icon.SCOMP_LINK)));
         scn.BlueprintKeywordCheck(card, new ArrayList<>(List.of(Keyword.DOCKING_BAY)));
@@ -77,8 +77,8 @@ public class Card_1113_004_Tests {
         var to = scn.GetLSCard(fromDantooine ? "otherbay" : "bay");
         var traveler = light ? scn.GetLSCard("traveler") : scn.GetDSCard("traveler");
         scn.PlayerDecided(player, scn.GetCardActionId(player, scn.GetLSCard(fromDantooine ? "bay" : "otherbay"), "transit"));
-        if (scn.HasCardChoiceAvailable(player, to)) scn.ChooseCards(player, to);
-        if (scn.HasCardChoiceAvailable(player, traveler)) scn.ChooseCards(player, traveler);
+        scn.ChooseCards(player, to);
+        scn.ChooseCards(player, traveler);
         scn.PassAllResponses();
         assertAtLocation(to, traveler);
     }

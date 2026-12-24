@@ -38,8 +38,6 @@ public class Card_1114_021_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (String key : List.of("bhbm", "throne", "insignificant", "destiny")) {
-                if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard(key))) scn.DSChooseCard(scn.GetDSCard(key));
-                if (scn.DSDecisionAvailable("On which side")) scn.DSChoose("Left");
             }
         }
     };
@@ -203,7 +201,7 @@ public class Card_1114_021_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(rise);
         scn.DSUseCardAction(comlink, TAKE);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(rise)) scn.DSChooseCard(rise);
+        scn.DSChooseCard(rise);
         scn.PassAllResponses();
         assertInHand(rise);
         scn.SkipToLSTurn(Phase.CONTROL);
@@ -223,7 +221,7 @@ public class Card_1114_021_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("luke"));
         scn.SkipToPhase(Phase.DEPLOY);
         scn.LSUseCardAction(scn.GetDSCard("bhbm"), "Deploy Luke from Reserve Deck");
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke"))) scn.LSChooseCard(scn.GetLSCard("luke"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         return scn;
     }
 
@@ -231,7 +229,6 @@ public class Card_1114_021_Tests {
     public void ComlinkMakesLukeDeployToVadersSiteWithYourObjective() {
         var scn = DeployLukeWithObjective(true, true);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("cantina")));
-        if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
         assertEquals(scn.GetLSStartingLocation(), scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), scn.GetLSCard("luke")));
     }

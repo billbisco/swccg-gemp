@@ -52,8 +52,8 @@ public class Card_1113_021_Tests {
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_13, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetDSCard("facility")));
+        assertEquals(2, scn.GetDSIconsOnLocation(scn.GetDSCard("facility")));
         assertEquals("During your control phase, may use 1 Force to place a 'spice' card in owner's Used Pile.", card.getLocationDarkSideGameText());
         assertEquals("If you occupy, may use 3 Force to place a 'spice' card out of play.", card.getLocationLightSideGameText());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>(List.of(CardType.LOCATION)));
@@ -96,11 +96,12 @@ public class Card_1113_021_Tests {
     }
 
     private void UseAndChoose(VirtualTableScenario scn, String player, String text, PhysicalCardImpl spice) {
+        int spiceCards = scn.GetStackedCards(scn.GetDSCard("operations")).size();
         var facility = scn.GetDSCard("facility");
         if (player.equals(scn.DS)) scn.DSUseCardAction(facility, text);
         else scn.LSUseCardAction(facility, text);
         scn.PassAllResponses();
-        if (scn.DecisionAvailable(player, "Choose card") && scn.GetADParam(player, "actionText") == null) {
+        if (spiceCards > 1) {
             if (player.equals(scn.DS)) scn.DSChooseCard(spice);
             else scn.LSChooseCard(spice);
         }

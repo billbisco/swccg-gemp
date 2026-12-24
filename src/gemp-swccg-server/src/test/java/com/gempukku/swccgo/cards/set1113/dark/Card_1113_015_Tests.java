@@ -41,8 +41,8 @@ public class Card_1113_015_Tests {
         assertEquals(Rarity.V, bp.getRarity());
         assertEquals("Once per game, if opponent just played an Interrupt with 'Rebel' in title, may stack it here.", bp.getLocationDarkSideGameText());
         assertEquals("Imperial Council Members are forfeit +2 here. Immune to Revolution.", bp.getLocationLightSideGameText());
-        assertEquals(1, bp.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, bp.getIconCount(Icon.DARK_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetDSCard("academy")));
+        assertEquals(1, scn.GetDSIconsOnLocation(scn.GetDSCard("academy")));
         scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.LOCATION)));
         scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.DARK_FORCE,
                 Icon.SPECIAL_EDITION, Icon.EXTERIOR_SITE, Icon.PLANET, Icon.GRABBER)));
