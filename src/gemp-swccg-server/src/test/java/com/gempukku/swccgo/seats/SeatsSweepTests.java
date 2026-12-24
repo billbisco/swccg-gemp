@@ -41,8 +41,9 @@ public class SeatsSweepTests {
     private static final String DARK_HELP = "1_168,1_179,5_91,8_102,8_169,1_293,1_295,1_181,1_302,1_304,1_303";
     private static final String LIGHT_HELP = "1_19,1_11,2_23,8_83,1_17,1_143,1_146,1_147";
 
-    // What some cards need on table: "place player cards", where the place is a location, "site" for a new one or "here" for
-    // the one where everybody is; cards are joined by +, ">" attaches a card, "<" lets it pilot, "@" is the card being tried, and "!"
+    // What some cards need on table: "place player cards", where the place is a location, "site" for a new one "here" for
+    // the one where everybody is; cards are joined by +, ">" attaches a card, "<" lets it pilot, "&" lets p3's
+    // card be captured, "@" is the card being tried, and "!"
     // after a card makes it Undercover; "clear" takes everybody's characters away first, "stack" puts two cards on the card
     private static final Map<String, String> SCENES = new HashMap<>();
     static {
@@ -96,6 +97,23 @@ public class SeatsSweepTests {
         scene("12_75 p1 12_8+12_11+12_28", "12_71");
         scene("site p1 5_5", "1107_3", "1220_144");
         scene("1_289 p1 1_302<@", "1291_4");
+        scene("site p1 1_11", "110_4_BACK");
+        scene("9_147 p1 1_168+9_109;9_147 p3 1_19", "9_151_BACK");
+        scene("here p1 1_19;here p3 1_168", "9_61_BACK");
+        scene("12_167 p1 12_126+12_98", "12_179_BACK");
+        scene("12_75 p1 12_8+12_11+12_28", "12_88_BACK");
+        scene("site p1 14_25", "14_52_BACK");
+        scene("3_63 p1 1_19+3_69;3_62 p1 1_11", "1104_11_BACK", "1220_163_BACK", "2220_163_BACK");
+        scene("3_148 p1 3_91", "222_14_BACK", "222_30_BACK");
+        scene("12_178 p1 11_65;11_93 p1 1_194", "12_180_BACK");
+        scene("clear;site p1 1_19", "208_25_BACK");
+        scene("@ p1 4_92+6_126", "1272_12");
+        scene("site p1 1_171&1_19", "204_50");
+        scene("site p1 2_93>@+1_171&1_19", "2_112");
+        scene("clear;1_127 p1 12_90<12_27;12_78 p1 12_90<12_28", "14_33");
+        scene("clear;1_289 p1 12_185<1_194;12_169 p1 12_185<1_194", "14_95");
+        scene("poor", "11_38");
+        scene("clear;here p1 1_11;here p2 1_194;here p3 1_194", "213_50");
         scene("1_127 p1 1_140<@", "1273_23", "2273_23");
         scene("8_70>@ p1 1_19", "8_43", "8_43o");
     }
@@ -210,6 +228,11 @@ public class SeatsSweepTests {
         for (int i = 0; i < 2500 && !table.game.isFinished() && table.state().getPlayersLatestTurnNumber("p1") < 4; i++) {
             String player = new ArrayList<>(table.feedback.getUsersPendingDecision()).get(0);
             AwaitingDecision decision = table.feedback.getAwaitingDecision(player);
+            // The simplest answers pay with cards from hand
+            if (place == Place.HAND && !table.state().getHand("p1").contains(card) && table.state().getLostPile("p1").contains(card)) {
+                table.state().removeCardsFromZone(Collections.singleton(card));
+                table.state().addCardToZone(card, Zone.HAND, "p1");
+            }
             if (table.state().getForcePile(player).size() < 5 && table.state().getReserveDeck(player).size() > 12)
                 table.giveForce(player, 4);
             if (player.equals("p1")) {
@@ -312,15 +335,13 @@ public class SeatsSweepTests {
             }
             table.giveForce(player, 9);
         }
-        if (place == Place.LOCATION)
-            return table.location("p1", front);
         PhysicalCard onTable = null;
         for (PhysicalCard each : Filters.filterAllOnTable(table.game, Filters.owner("p1"))) {
             if (each.getBlueprintId(true).equals(front))
                 onTable = each;
         }
-        PhysicalCard card = onTable != null ? onTable : place == Place.HAND ? table.inHand("p1", front) : table.takeFromAnywhere("p1", front);
-        if (onTable == null) {
+        PhysicalCard card = place == Place.LOCATION ? onTableOrNew(table, front) : onTable != null ? onTable : place == Place.HAND ? table.inHand("p1", front) : table.takeFromAnywhere("p1", front);
+        if (onTable == null && place != Place.LOCATION) {
             switch (place) {
                 case SITE:
                     table.state().playCardToLocation(card, site, "p1");
@@ -340,8 +361,10 @@ public class SeatsSweepTests {
                 default:
             }
         }
-        if (id.endsWith("_BACK"))
+        if (id.endsWith("_BACK")) {
+            card.setObjectiveDeploymentComplete(true);
             table.state().flipCard(table.game, card, true);
+        }
         if (SCENES.containsKey(id)) {
             for (String part : SCENES.get(id).split(";"))
                 setScene(table, part.split(" "), card, site);
@@ -353,6 +376,21 @@ public class SeatsSweepTests {
         if (part[0].equals("stack")) {
             for (int i = 0; i < 2; i++)
                 table.state().stackCard(table.create("p1", "1_30"), card, false, false, false);
+            return;
+        }
+        if (part[0].equals("poor")) {
+            for (String player : table.plan.getPlayers()) {
+                while (table.state().getPlayerLifeForce(player) > 8 && !table.state().getReserveDeck(player).isEmpty()) {
+                    PhysicalCard top = table.state().getReserveDeck(player).get(0);
+                    table.state().removeCardsFromZone(Collections.singleton(top));
+                    table.state().addCardToTopOfZone(top, Zone.LOST_PILE, player);
+                }
+                while (table.state().getPlayerLifeForce(player) > 8 && !table.state().getForcePile(player).isEmpty()) {
+                    PhysicalCard top = table.state().getForcePile(player).get(0);
+                    table.state().removeCardsFromZone(Collections.singleton(top));
+                    table.state().addCardToTopOfZone(top, Zone.LOST_PILE, player);
+                }
+            }
             return;
         }
         if (part[0].equals("clear")) {
@@ -371,13 +409,13 @@ public class SeatsSweepTests {
             return;
         }
         String[] place = part[0].split(">");
-        PhysicalCard location = place[0].equals("here") ? here : place[0].equals("site") ? table.site() : onTableOrNew(table, place[0]);
+        PhysicalCard location = place[0].equals("@") ? card : place[0].equals("here") ? here : place[0].equals("site") ? table.site() : onTableOrNew(table, place[0]);
         if (place.length > 1)
             attach(table, place[1].equals("@") ? card : table.create("p3", place[1]), location);
         if (part.length < 3)
             return;
         for (String each : part[2].split("\\+")) {
-            String[] both = each.split("[<>]");
+            String[] both = each.split("[<>&]");
             boolean undercover = both[0].endsWith("!");
             PhysicalCard someone = both[0].equals("@") ? card : table.create(part[1], both[0].replace("!", ""));
             if (someone.getZone() != null)
@@ -386,8 +424,15 @@ public class SeatsSweepTests {
             if (undercover)
                 table.state().putUndercover(someone);
             if (each.contains("<")) {
-                table.state().removeCardsFromZone(Collections.singleton(card));
-                table.state().attachCardInPilotCapacitySlot(card, someone);
+                PhysicalCard pilot = both[1].equals("@") ? card : table.create(part[1], both[1]);
+                if (pilot.getZone() != null)
+                    table.state().removeCardsFromZone(Collections.singleton(pilot));
+                table.state().attachCardInPilotCapacitySlot(pilot, someone);
+            }
+            else if (each.contains("&")) {
+                PhysicalCard captive = table.create("p3", both[1]);
+                table.state().playCardToLocation(captive, location, "p3");
+                table.state().seizeCharacter(table.game, captive, someone);
             }
             else if (both.length > 1)
                 attach(table, both[1].equals("@") ? card : table.create(part[1], both[1]), someone);
@@ -418,7 +463,7 @@ public class SeatsSweepTests {
                 continue;
             String action = texts[i];
             // What every card can do
-            if (action.matches("(Move |Embark|Disembark|Transfer|Take off|Land|Ship-?dock|Deploy|Play).*") && !action.contains("Reserve Deck") && !action.contains("Pile")
+            if (action.matches("(Move |Embark|Disembark|Transfer|Take off|Land|Ship-?dock|Deploy|Play .).*") && !action.contains("Reserve Deck") && !action.contains("Pile")
                     && !action.toLowerCase().contains("opponent") && !action.matches(".*\\bp[23]\\b.*")) {
                 done.add(action);
                 continue;

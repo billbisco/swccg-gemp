@@ -51,6 +51,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Life Force | Each player has their own |
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
+| "Both players" when a card compares the two (Neck And Neck: "if both players have < 10 Life Force ... both players retrieve 4 Force"; both draw destiny) | You and the one opponent you choose; nobody else takes part |
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force. At Tatooine: Bluffs who played it and their teammates use the Dark side, everybody else the Light side, whatever their decks |
 | Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
