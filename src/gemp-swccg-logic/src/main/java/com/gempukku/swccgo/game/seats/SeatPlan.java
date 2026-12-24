@@ -22,6 +22,9 @@ public final class SeatPlan implements Serializable {
     public enum Mode {
         ONE_ON_ONE("1v1", 2, 2, "1 against 1"),
         TWO_ON_TWO("2v2", 4, 2, "2 against 2"),
+        THREE_ON_THREE("3v3", 6, 2, "3 against 3"),
+        FOUR_ON_FOUR("4v4", 8, 2, "4 against 4"),
+        THREE_TEAMS_OF_TWO("2v2v2", 6, 3, "2 against 2 against 2"),
         FREE_FOR_ALL_3("ffa3", 3, 3, "3 players, every player alone"),
         FREE_FOR_ALL_4("ffa4", 4, 4, "4 players, every player alone"),
         FREE_FOR_ALL_5("ffa5", 5, 5, "5 players, every player alone"),

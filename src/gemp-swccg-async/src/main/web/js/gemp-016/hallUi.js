@@ -2911,6 +2911,28 @@ var GempSwccgHallUI = Class.extend({
         this.gameOptionsForm.refresh(option, this.playMode === "ai" ? "BOT" : "CASUAL", league, option.attr("data-options"));
     },
 
+    /** Options for more than two players with their names on the form; teams: only for games with teams. */
+    BIG_GAME_OPTIONS: {
+        teamNoDuplicates: {label: "No duplicates in a team", teams: true},
+        teamForceDrains: {label: "Force drains by a team", teams: true},
+        partnersJoinAttack: {label: "Teammates may join an attack", teams: true},
+        battlePayments: {label: "Who pays for a battle first"}
+    },
+
+    /** What a player should know before the first big game (docs/multiplayer.md, docs/multiplayer-battles.md). */
+    HOW_BIG_GAMES_WORK: [
+        "Players take turns in seat order. A round is one turn for everybody.",
+        "You are out when you have no Life Force left or concede. The last player or team wins.",
+        "Everybody shares the locations. You control one if you have presence there and no opponent has.",
+        "Force drain: you choose which opponent loses the Force. A team can drain the same player only once a round from one location.",
+        "Battle: you choose whom to battle. A team defends together; your own teammates stay out of your attack.",
+        "Without teams, others at that location may join either side or stay out.",
+        "A side adds up its power, and pays attrition and battle damage together.",
+        "When your card says \"opponent\", you pick one. A lasting effect counts for all your opponents.",
+        "Unique cards: each player may have their own.",
+        "These games are not recorded and do not count for statistics."
+    ],
+
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
         var rows = this.gameOptionsForm.rows;
@@ -2918,11 +2940,15 @@ var GempSwccgHallUI = Class.extend({
         if (rows.players == null)
             return;
         rows.players.row.find(".play-form-label").text("Players");
-        this.playersRows.append(rows.players.row).append(this.playersHint);
-        if (rows.teamNoDuplicates != null) {
-            rows.teamNoDuplicates.row.find(".play-form-label").text("No duplicates in a team");
-            this.playersRows.append(rows.teamNoDuplicates.row);
-        }
+        this.playersHelp = $("<details class='players-help'><summary>How big games work</summary></details>").append(
+            $("<ul></ul>").append($.map(this.HOW_BIG_GAMES_WORK, function (line) { return $("<li></li>").text(line)[0]; })));
+        this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
+        this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
+        for (var id in this.BIG_GAME_OPTIONS)
+            if (rows[id] != null) {
+                rows[id].row.find(".play-form-label").text(this.BIG_GAME_OPTIONS[id].label);
+                this.playersRules.append(rows[id].row);
+            }
     },
 
     /** Whether the Play form is set to more than two players. */
@@ -2939,12 +2965,15 @@ var GempSwccgHallUI = Class.extend({
         if (!form.rows.players.input.prop("disabled"))
             this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
         var more = this.isMoreThanTwo();
-        var teams = form.rows.teamNoDuplicates;
-        if (teams != null) {
-            var show = form.value("players") === "2v2";
-            teams.row.toggle(show);
-            teams.input.prop("disabled", !show);
-        }
+        var show = /^[2-9]v/.test(form.value("players")); // 2v2, 3v3, 2v2v2
+        for (var id in this.BIG_GAME_OPTIONS)
+            if (form.rows[id] != null) {
+                var fits = this.BIG_GAME_OPTIONS[id].teams ? show : more;
+                form.rows[id].row.toggle(fits);
+                form.rows[id].input.prop("disabled", !fits);
+            }
+        if (this.playersHelp != null)
+            this.playersHelp.add(this.playersRules).toggle(more);
         this.playersHint.text(!more ? "" : this.playMode === "ai"
             ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
             : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);

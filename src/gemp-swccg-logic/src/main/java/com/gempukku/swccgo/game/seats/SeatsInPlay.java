@@ -46,7 +46,11 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
     private final Map<String, String> _lastFaced = new HashMap<>();
-    private final Set<Integer> _drainedThisRound = new HashSet<>();
+    /** Location, draining team and drained player of each Force drain of this round. */
+    private final Set<String> _drainedThisRound = new HashSet<>();
+    private boolean _teamDrainsAgain;
+    private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
+    private boolean _partnersMayJoinAttack;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -80,6 +84,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lostBecause.putAll(_lostBecause);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
+        snapshot._teamDrainsAgain = _teamDrainsAgain;
+        snapshot._paymentOrder = _paymentOrder;
+        snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
         snapshot._round = _round;
     }
 
@@ -169,12 +176,54 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         }
     }
 
-    public void forceDrained(PhysicalCard location) {
-        _drainedThisRound.add(location.getPermanentCardId());
+    // Force drains: a team drains the same player at most once a round from one location, unless the table chose otherwise
+
+    /** The table option "Force drains: no limit": each partner may drain the same player from the same location. */
+    public void setTeamDrainsAgain(boolean teamDrainsAgain) {
+        _teamDrainsAgain = teamDrainsAgain;
     }
 
-    public boolean isForceDrainedThisRound(PhysicalCard location) {
-        return _drainedThisRound.contains(location.getPermanentCardId());
+    public void forceDrained(PhysicalCard location, String playerId, String opponent) {
+        _drainedThisRound.add(drain(location, playerId, opponent));
+    }
+
+    /** Whether the player or a partner drained this opponent from the location this round, and that is the limit. */
+    public boolean isForceDrainedThisRound(PhysicalCard location, String playerId, String opponent) {
+        return !_teamDrainsAgain && _drainedThisRound.contains(drain(location, playerId, opponent));
+    }
+
+    /** Whether the limit leaves an opponent for the player to drain: the one looked at ({@link #facing}), else any. */
+    public boolean canBeForceDrained(PhysicalCard location, String playerId) {
+        readsFacing();
+        for (Pair pair : _facing) {
+            if (pair.other(playerId) != null)
+                return !isForceDrainedThisRound(location, playerId, pair.other(playerId));
+        }
+        return getOpponents(playerId).stream().anyMatch(opponent -> !isForceDrainedThisRound(location, playerId, opponent));
+    }
+
+    private String drain(PhysicalCard location, String playerId, String opponent) {
+        return location.getPermanentCardId() + " " + _plan.getSeat(playerId).getTeam() + " " + opponent;
+    }
+
+    // Table options for battles (docs/multiplayer-battles.md)
+
+    /** Who of a side has the first choice when attrition and battle damage are paid. */
+    public SidePayments.Order getPaymentOrder() {
+        return _paymentOrder;
+    }
+
+    public void setPaymentOrder(SidePayments.Order order) {
+        _paymentOrder = order;
+    }
+
+    /** Whether partners of an attacker who have cards there are asked to join the attack. */
+    public boolean isPartnersMayJoinAttack() {
+        return _partnersMayJoinAttack;
+    }
+
+    public void setPartnersMayJoinAttack(boolean mayJoin) {
+        _partnersMayJoinAttack = mayJoin;
     }
 
     // Who faces whom

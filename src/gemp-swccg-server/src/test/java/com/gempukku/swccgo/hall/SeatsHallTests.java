@@ -222,6 +222,24 @@ public class SeatsHallTests {
     }
 
     @Test
+    public void BiggerTeamsHaveSidesAndThreeTeamsTakeAnyDeck() throws Exception {
+        Hall hall = new Hall(true);
+        Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");
+        //test1: 3 against 3: odd seats are Dark, even seats Light
+        AwaitingTable table = hall.open(bill, "light", "3v3");
+        hall.join(table, leia, "light", null);
+        hall.join(table, han, "dark", null);
+        assertEquals(List.of("Han", "Bill", "-", "Leia", "-", "-"), names(table.getSeats()));
+        assertTrue(message(() -> hall.bot(table, bill, 5, "BEGINNER", "light")).contains("Dark"));
+        //test2: three teams can't be on opposite sides: every seat takes any deck, and none has a usual side
+        AwaitingTable teams = hall.open(bill, "dark", "2v2v2", "teamForceDrains", "noLimit");
+        hall.join(teams, leia, "dark", 2);
+        hall.join(teams, han, "light", 4);
+        assertEquals(List.of("Bill", "Leia", "-", "Han", "-", "-"), names(teams.getSeats()));
+        assertNull(teams.getSeats().getUsualSide(0));
+    }
+
+    @Test
     public void BotsFillSeatsUnderTheirOwnNamesAndTheHostStarts() throws Exception {
         Hall hall = new Hall(true);
         Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");

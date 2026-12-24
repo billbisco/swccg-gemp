@@ -77,6 +77,16 @@ public class PlayersOptionTests {
         //test1: fine in 2 against 2, refused where every player is alone
         assertEquals("true", GameSetup.of(OPEN, Map.of("players", "2v2", "teamNoDuplicates", "true"), Scope.CASUAL)
                 .getChosen(GameOptions.TEAM_NO_DUPLICATES));
-        assertTrue(refusal(Map.of("players", "ffa4", "teamNoDuplicates", "true"), Scope.CASUAL).contains("2 against 2"));
+        assertTrue(refusal(Map.of("players", "ffa4", "teamNoDuplicates", "true"), Scope.CASUAL).contains("only for games with teams"));
+        //test2: the same for the limit on Force drains by a team; three teams are teams too
+        assertEquals("Players: 2 against 2 against 2 · Players: every partner may Force drain",
+                GameSetup.of(OPEN, Map.of("players", "2v2v2", "teamForceDrains", "noLimit"), Scope.CASUAL).chipsText());
+        assertEquals("Players: 3 against 3", GameSetup.of(OPEN, Map.of("players", "3v3", "teamForceDrains", "once"), Scope.CASUAL).chipsText());
+        //test3: teammates join attacks only in teams; who pays first is for every table with more than two players
+        assertTrue(refusal(Map.of("players", "ffa4", "partnersJoinAttack", "true"), Scope.CASUAL).contains("only for games with teams"));
+        assertTrue(refusal(Map.of("battlePayments", "fixed"), Scope.CASUAL).contains("only for more than two players"));
+        assertEquals("Players: 4, every player alone · Players: battles paid in a fixed order",
+                GameSetup.of(OPEN, Map.of("players", "ffa4", "battlePayments", "fixed"), Scope.CASUAL).chipsText());
+        assertTrue(refusal(Map.of("players", "ffa4", "teamForceDrains", "noLimit"), Scope.CASUAL).contains("only for games with teams"));
     }
 }

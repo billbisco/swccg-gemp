@@ -48,6 +48,8 @@ abstract class SeatsHallGame {
     protected SwccgGameMediator _game;
     protected String _gameId;
     protected final Map<String, Person> _people = new LinkedHashMap<>();
+    /** Game options besides the number of players. */
+    protected Map<String, String> _options = Map.of();
 
     /** A person at a page: signed up for the game, answering on their channel. */
     protected class Person {
@@ -134,6 +136,9 @@ abstract class SeatsHallGame {
 
     /** Opens a table, seats the people and bots given as "name:deck" (a bot's name is its skill) and starts it. */
     protected void start(String players, String... seats) throws Exception {
+        Map<String, String> options = new HashMap<>(_options);
+        options.put("players", players);
+        options.put("deckSize", "40");
         AwaitingTable table = null;
         Player host = null;
         boolean bots = false;
@@ -144,7 +149,7 @@ abstract class SeatsHallGame {
             if (table == null) {
                 host = person(name);
                 table = _server.hallServer.createNewTable("open", host, deck, false, "", false, null, false, null, null, false, false,
-                        Map.of("players", players, "deckSize", "40"));
+                        options);
             } else if (bot) {
                 _server.hallServer.addBotToSeat(table.getTableId(), host, openSeat(table, deck), name, deck, false, null);
             } else {

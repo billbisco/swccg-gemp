@@ -38,6 +38,24 @@ public class SeatsBotGameTests {
         play(SeatPlan.Mode.FREE_FOR_ALL_8, D, L, D, L, D, L, D, L);
     }
 
+    @Test
+    public void ThreeAgainstThree() {
+        //test5: 3 against 3 is played by bots, and a whole team wins
+        play(SeatPlan.Mode.THREE_ON_THREE, D, L, D, L, D, L);
+    }
+
+    @Test
+    public void FourAgainstFour() {
+        //test6: the same for 4 against 4
+        play(SeatPlan.Mode.FOUR_ON_FOUR, D, L, D, L, D, L, D, L);
+    }
+
+    @Test
+    public void ThreeTeamsOfTwo() {
+        //test7: three teams of two, whose decks are of any side; the last team wins
+        play(SeatPlan.Mode.THREE_TEAMS_OF_TWO, D, L, D, L, D, L);
+    }
+
     private static long usedMegabytes() {
         System.gc();
         return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() >> 20;
@@ -61,7 +79,7 @@ public class SeatsBotGameTests {
                 assertEquals(Collections.emptyList(), table.trouble);
                 assertTrue(table.state().getSeatsInPlay().getRound() >= 2);
                 if (table.game.isFinished())
-                    assertEquals(mode.isTeams() ? 2 : 1, table.game.getWinners().size());
+                    assertEquals(mode.getSeats() / mode.getTeams(), table.game.getWinners().size());
             }
         }
     }

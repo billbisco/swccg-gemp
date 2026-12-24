@@ -23,8 +23,14 @@ import java.util.Map;
 public final class GameOptions {
     /** How many seats a table has and how they are teamed: a {@link SeatPlan.Mode} id (docs/multiplayer.md). */
     public static final String PLAYERS = "players";
-    /** In 2 against 2: teammates may not share a unique card or an Objective. */
+    /** With teams: teammates may not share a unique card or an Objective. */
     public static final String TEAM_NO_DUPLICATES = "teamNoDuplicates";
+    /** With teams: whether each partner may Force drain the same player from the same location in a round. */
+    public static final String TEAM_FORCE_DRAINS = "teamForceDrains";
+    /** Who of a side pays first for a battle: see {@link com.gempukku.swccgo.game.seats.SidePayments.Order}. */
+    public static final String BATTLE_PAYMENTS = "battlePayments";
+    /** With teams: whether teammates of an attacker are asked to join. */
+    public static final String PARTNERS_JOIN_ATTACK = "partnersJoinAttack";
     public static final String DECK_SIZE = "deckSize";
     public static final String STARTING_CREDITS = "startingCredits";
     public static final String TIMER = "timer";
@@ -57,11 +63,35 @@ public final class GameOptions {
             players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel().replace(" players", ""));
         register(players.build());
         register(GameOption.builder(TEAM_NO_DUPLICATES, Kind.MODE, Type.BOOLEAN, "Players: no duplicates in a team")
-                .help("In 2 against 2, teammates' decks may not share a unique card or an Objective.")
+                .help("With teams: teammates' decks may not share a unique card or an Objective.")
                 .scopes(Scope.CASUAL, Scope.BOT)
                 .availableWhen(f -> Multiplayer.enabled())
                 .defaultValue(f -> "false")
                 .shortLabel(v -> "true".equals(v) ? "Players: no duplicates in a team" : "Players: duplicates allowed in a team")
+                .build());
+        register(GameOption.builder(TEAM_FORCE_DRAINS, Kind.MODE, Type.CHOICE, "Players: Force drains by a team")
+                .help("With teams: how often a team may Force drain the same player from one location in a round, the turns of everybody at the table.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "once")
+                .choice("once", "One player once per location and round", "Players: a team drains a player once per location and round")
+                .choice("noLimit", "No limit: each partner may", "Players: every partner may Force drain")
+                .build());
+        register(GameOption.builder(BATTLE_PAYMENTS, Kind.MODE, Type.CHOICE, "Players: who pays for a battle first")
+                .help("With several players on a side: who chooses first when attrition and battle damage are paid. That player may pass to a teammate; the last one has to pay.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "lastPayer")
+                .choice("lastPayer", "Whoever paid last", "Players: who paid last chooses first")
+                .choice("fixed", "Always the same order", "Players: battles paid in a fixed order")
+                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
+                .build());
+        register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
+                .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "false")
+                .shortLabel(v -> "true".equals(v) ? "Players: teammates may join an attack" : "Players: teammates stay out of an attack")
                 .build());
         register(GameOption.builder(DECK_SIZE, Kind.DECK_RULES, Type.INTEGER, "Deck: size")
                 .help("Every deck in this game must have exactly this many cards. Empty uses the format's own size.")

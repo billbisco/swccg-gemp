@@ -46,8 +46,8 @@ import static org.junit.Assert.assertTrue;
  * come from bots, or are the simplest legal ones (pass) while a test sets the table up by hand.
  */
 class SeatsTable {
-    private static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
-    private static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
+    static final SwccgCardBlueprintLibrary LIBRARY = new SwccgCardBlueprintLibrary();
+    static final SwccgoFormatLibrary FORMATS = new SwccgoFormatLibrary(LIBRARY);
 
     final DefaultUserFeedback feedback = new DefaultUserFeedback();
     final DefaultSwccgGame game;

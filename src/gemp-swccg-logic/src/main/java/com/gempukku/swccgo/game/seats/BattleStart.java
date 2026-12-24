@@ -92,18 +92,24 @@ public final class BattleStart {
         return new BattleSides(attacker, defenders.isEmpty() ? Collections.singletonList(opponent) : defenders);
     }
 
-    /** Who may still join, in the order they are asked. The attacker's partners stay out. */
+    /** Who may still join, in turn order from the attacker. The attacker's partners stay out, unless the table chose otherwise. */
     public static List<String> getMayJoin(SwccgGame game, BattleSides sides, PhysicalCard location) {
-        List<String> players = game.getGameState().getOpponents(sides.getAttacker());
-        players.removeIf(player -> sides.isIn(player) || !couldBattle(game, sides.getAttacker(), player, location));
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        List<String> players = seats.getPlan().getPlayers();
+        Collections.rotate(players, -players.indexOf(sides.getAttacker()));
+        players.removeIf(player -> !seats.isIn(player) || sides.isIn(player)
+                || !seats.areOpponents(sides.getAttacker(), player) && !seats.isPartnersMayJoinAttack()
+                || !couldBattle(game, sides.getAttacker(), player, location));
         return players;
     }
 
     public static void askToJoin(SwccgGame game, BattleSides sides, PhysicalCard location, String playerId) {
         String attackers = names(sides.getAttackers()), defenders = names(sides.getDefenders());
-        String[] results = {"Stay out", "Help " + attackers, "Help " + defenders};
+        // A partner of the attacker cannot help the other side
+        boolean partner = !game.getGameState().getSeatsInPlay().areOpponents(sides.getAttacker(), playerId);
+        String[] results = partner ? new String[]{"Stay out", "Help " + attackers} : new String[]{"Stay out", "Help " + attackers, "Help " + defenders};
         BattleQuestion question = new BattleQuestion(attackers + (sides.getAttackers().size() == 1 ? " attacks " : " attack ") + defenders + " at " + GameUtils.getCardLink(location) + ": join?",
-                results, "join", location, "side", new String[]{"", "attackers", "defenders"}) {
+                results, "join", location, "side", partner ? new String[]{"", "attackers"} : new String[]{"", "attackers", "defenders"}) {
             @Override
             protected void validDecisionMade(int index, String result) {
                 if (index == 0) {
@@ -122,7 +128,10 @@ public final class BattleStart {
 
     /** Whether the player has a character, starship or vehicle there that could be in a battle this attacker starts. */
     private static boolean couldBattle(SwccgGame game, String attacker, String playerId, PhysicalCard location) {
-        return game.getGameState().getSeatsInPlay().facing(attacker, playerId, () ->
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        // A partner does not face the attacker
+        String facing = seats.areOpponents(attacker, playerId) ? playerId : seats.getOpponent(game.getGameState(), attacker);
+        return seats.facing(attacker, facing, () ->
                 Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.or(Filters.character, Filters.starship, Filters.vehicle),
                         Filters.canParticipateInBattleAt(location, attacker))));
     }
