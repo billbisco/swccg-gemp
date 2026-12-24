@@ -81,6 +81,7 @@ public class Card9_053 extends AbstractUsedOrLostInterrupt {
                 .anyMatch(reference -> !GameConditions.isDuringBattleWithParticipant(game, reference))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Subtract 2 from battle destiny draws");
             // Allow response(s)
             action.allowResponses("Subtract 2 from each of opponent's battle destiny draws",

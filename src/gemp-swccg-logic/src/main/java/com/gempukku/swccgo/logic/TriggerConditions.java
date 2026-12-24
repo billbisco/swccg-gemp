@@ -3150,7 +3150,7 @@ public class TriggerConditions {
 
     /** Whether the player is not in the battle, but in a team with somebody who has to defend. */
     public static boolean isPartnerOfDefender(SwccgGame game, BattleSides sides, String playerId) {
-        return !sides.isIn(playerId)
+        return !sides.isIn(playerId) && !sides.hasStayedOut(playerId)
                 && sides.getDefenders().stream().anyMatch(defender -> game.getGameState().arePartners(playerId, defender));
     }
 

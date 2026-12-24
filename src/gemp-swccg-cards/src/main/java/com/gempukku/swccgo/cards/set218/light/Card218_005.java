@@ -72,6 +72,7 @@ public class Card218_005 extends AbstractUsedInterrupt {
             final String opponent = game.getOpponent(playerId);
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setAboutSideOfBattle();
             action.setText("Limit opponent to one battle destiny");
             // Allow response(s)
             action.allowResponses("Prevent opponent from drawing more than one battle destiny",

@@ -88,6 +88,7 @@ public class Card8_149 extends AbstractUsedOrLostInterrupt {
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
                 final PlayInterruptAction action1 = new PlayInterruptAction(game, self, CardSubtype.LOST);
+                action1.setAboutSideOfBattle();
                 action1.setText("Draw one destiny to reduce attrition and power");
                 // Allow response(s)
                 action1.allowResponses("Draw one destiny to reduce opponent's attrition and total power",
@@ -113,6 +114,7 @@ public class Card8_149 extends AbstractUsedOrLostInterrupt {
                 if (GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(self), Filters.Rebel, Filters.Han))) {
 
                     final PlayInterruptAction action2 = new PlayInterruptAction(game, self, CardSubtype.LOST);
+                    action2.setAboutSideOfBattle();
                     action2.setText("Draw two destiny to reduce attrition and power");
                     // Allow response(s)
                     action2.allowResponses("Draw two destiny to reduce opponent's attrition and total power",

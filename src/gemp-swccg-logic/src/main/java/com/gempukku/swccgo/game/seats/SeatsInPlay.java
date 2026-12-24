@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
  * <p>
  * About 1,800 card files ask for "the opponent" of a player. {@link #getOpponent} answers with one player:
  * <ol>
- * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent;</li>
+ * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent; the card of somebody
+ * who is not in the battle leaves the fighters each other;</li>
  * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it; of several there
  * the one the action in progress is about, or who plays it;</li>
  * <li>while an action is being played: the opponent chosen for it, and for everyone else the player playing it;</li>
@@ -61,7 +62,11 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private transient boolean _watchedAsked;
 
     /** Two players on opposite sides of something. */
-    private record Pair(String dark, String light) {
+    private record Pair(String dark, String light, String subject) {
+        private Pair(String dark, String light) {
+            this(dark, light, null);
+        }
+
         private String other(String playerId) {
             return playerId.equals(dark) ? light : playerId.equals(light) ? dark : null;
         }
@@ -237,6 +242,18 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         _partnersMayJoinAttack = mayJoin;
     }
 
+    /** These options by the ids and values the hall uses (GameOptions), for the page to show; those about teams only with teams. */
+    public Map<String, String> getTableRules() {
+        Map<String, String> rules = new LinkedHashMap<>();
+        rules.put("battlePayments", _paymentOrder == SidePayments.Order.FIXED ? "fixed" : _paymentOrder == SidePayments.Order.LAST_PAYER_FIRST ? "lastPayer" : "mostPaid");
+        if (_plan.getMode().isTeams()) {
+            rules.put("teamForceDrains", _teamDrainsAgain ? "noLimit" : "once");
+            rules.put("partnersJoinAttack", String.valueOf(_partnersMayJoinAttack));
+        }
+        rules.put("trueOutOfPlay", _trueOutOfPlay ? "everyone" : "owner");
+        return rules;
+    }
+
     // Who faces whom
 
     public Side getSide(String playerId) {
@@ -254,7 +271,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
      * opponent.
      */
     public <T> T facing(String playerId, String opponent, Supplier<T> computation) {
-        _facing.push(pair(playerId, opponent));
+        Pair pair = pair(playerId, opponent);
+        _facing.push(new Pair(pair.dark, pair.light, playerId));
         try {
             return computation.get();
         } finally {
@@ -337,12 +355,14 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     /** The one opponent this player is facing now. See the class description. */
     public String getOpponent(GameState gameState, String playerId) {
         readsFacing();
+        BattleSides sides = getBattleGoingOn(gameState);
         for (Pair pair : _facing) {
             String other = pair.other(playerId);
-            if (other != null)
+            // The card of somebody outside a battle asks who fights this player: that is not the owner of the card
+            boolean ofAnOutsider = sides != null && sides.isIn(playerId) && other != null && !sides.isIn(other) && !playerId.equals(pair.subject);
+            if (other != null && !ofAnOutsider)
                 return other;
         }
-        BattleSides sides = getBattleGoingOn(gameState);
         if (sides != null && sides.isIn(playerId))
             return getEnemy(gameState, sides, playerId);
         Pair fight = fight(gameState);

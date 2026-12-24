@@ -62,6 +62,7 @@ public class Card1263_004 extends AbstractAlien {
                 && TriggerConditions.isDestinyJustAddedToTotalPowerOrAttritionBy(game, effectResult, opponent,
                 Filters.and(Filters.opponents(self), Icon.LEGACY_BLOCK_6), Filters.sameLocation(self))) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Draw two destiny and choose one");
             action.setActionMsg("Draw two destiny, choose one, and subtract it from opponent's attrition and total power");
             action.appendEffect(

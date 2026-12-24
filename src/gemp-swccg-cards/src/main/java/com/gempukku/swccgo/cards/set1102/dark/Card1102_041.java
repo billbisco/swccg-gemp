@@ -73,9 +73,11 @@ public class Card1102_041 extends AbstractLostInterrupt {
     }
 
     private PlayInterruptAction createLocalTroubleAction(final String playerId, final SwccgGame game, final PhysicalCard self) {
+        // The one the battle is against
+        final String opponent = game.getOpponent(playerId);
         List<PhysicalCard> playableLocations = new LinkedList<PhysicalCard>();
         for (PhysicalCard location : Filters.filterTopLocationsOnTable(game, localTroubleLocationFilter(game, self))) {
-            if (isLocalTroublePlayableAt(playerId, game, self, location)) {
+            if (isLocalTroublePlayableAt(playerId, opponent, game, self, location)) {
                 playableLocations.add(location);
             }
         }
@@ -83,7 +85,7 @@ public class Card1102_041 extends AbstractLostInterrupt {
             return null;
         }
         if (playableLocations.size() == 1) {
-            return createLocalTroubleActionAt(playerId, game, self, playableLocations.get(0));
+            return createLocalTroubleActionAt(playerId, opponent, game, self, playableLocations.get(0));
         }
 
         final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -92,13 +94,13 @@ public class Card1102_041 extends AbstractLostInterrupt {
                 new TargetCardOnTableEffect(action, playerId, "Choose location", Filters.in(playableLocations)) {
                     @Override
                     protected void cardTargeted(final int locationTargetGroupId, PhysicalCard targetedLocation) {
-                        appendLocalTroubleBattle(action, playerId, game, self, targetedLocation);
+                        appendLocalTroubleBattle(action, playerId, opponent, game, self, targetedLocation);
                     }
                 });
         return action;
     }
 
-    private boolean isLocalTroublePlayableAt(String playerId, SwccgGame game, PhysicalCard self, PhysicalCard location) {
+    private boolean isLocalTroublePlayableAt(String playerId, String opponent, SwccgGame game, PhysicalCard self, PhysicalCard location) {
         if (game.getModifiersQuerying().mayNotInitiateBattleAtLocation(game.getGameState(), location, playerId)) {
             return false;
         }
@@ -109,7 +111,7 @@ public class Card1102_041 extends AbstractLostInterrupt {
         }
 
         return GameConditions.canSpot(game, self, 2, localTroubleImperialFilter(self, playerId, location))
-                && GameConditions.canTarget(game, self, localTroubleOpponentFilter(self, playerId, location));
+                && GameConditions.canTarget(game, self, localTroubleOpponentFilter(self, playerId, opponent, location));
     }
 
     private Filter localTroubleImperialFilter(PhysicalCard self, String playerId, PhysicalCard location) {
@@ -117,31 +119,30 @@ public class Card1102_041 extends AbstractLostInterrupt {
                 Filters.canParticipateInBattleAt(location, playerId), Filters.canBeTargetedBy(self));
     }
 
-    private Filter localTroubleOpponentFilter(PhysicalCard self, String playerId, PhysicalCard location) {
+    private Filter localTroubleOpponentFilter(PhysicalCard self, String playerId, String opponent, PhysicalCard location) {
         final Filter notMayNotBeBattled = new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 return !modifiersQuerying.mayNotBeBattled(gameState, physicalCard);
             }
         };
-        return Filters.and(Filters.opponents(self), Filters.character, Filters.at(location),
+        return Filters.and(Filters.owner(opponent), Filters.character, Filters.at(location),
                 Filters.or(Filters.mayBeBattled, Filters.hasAbility, Filters.icon(Icon.PRESENCE)),
                 notMayNotBeBattled,
                 Filters.canParticipateInBattleAt(location, playerId), Filters.canBeTargetedBy(self));
     }
 
-    private PlayInterruptAction createLocalTroubleActionAt(final String playerId, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
+    private PlayInterruptAction createLocalTroubleActionAt(final String playerId, final String opponent, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
         final PlayInterruptAction action = new PlayInterruptAction(game, self);
         action.setText("Initiate Local Trouble battle");
-        appendLocalTroubleBattle(action, playerId, game, self, battleLocation);
+        appendLocalTroubleBattle(action, playerId, opponent, game, self, battleLocation);
         return action;
     }
 
-    private void appendLocalTroubleBattle(final PlayInterruptAction action, final String playerId, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
+    private void appendLocalTroubleBattle(final PlayInterruptAction action, final String playerId, final String opponent, final SwccgGame game, final PhysicalCard self, final PhysicalCard battleLocation) {
         final int battleLocationPermId = battleLocation.getPermanentCardId();
         final Filter imperialFilter = localTroubleImperialFilter(self, playerId, battleLocation);
-        final Filter opponentFilter = localTroubleOpponentFilter(self, playerId, battleLocation);
-        final String opponent = game.getOpponent(playerId);
+        final Filter opponentFilter = localTroubleOpponentFilter(self, playerId, opponent, battleLocation);
 
         action.appendTargeting(
                 new TargetCardsOnTableEffect(action, playerId, "Choose two Imperials", 2, 2, imperialFilter) {
@@ -176,7 +177,7 @@ public class Card1102_041 extends AbstractLostInterrupt {
                                                                         "No other battles may occur at " + GameUtils.getCardLink(currentBattleLocation) + " this turn"));
                                                         action.appendEffect(
                                                                 new AddUntilEndOfTurnModifierEffect(action,
-                                                                        new NoBattleDamageModifier(self, Filters.sameCardId(currentBattleLocation), opponent),
+                                                                        new NoBattleDamageModifier(self, Filters.sameCardId(currentBattleLocation), finalOpponent.getOwner()),
                                                                         "Opponent takes no battle damage here"));
                                                         action.appendEffect(
                                                                 new BattleEffect(action, currentBattleLocation, true, participants, Collections.emptyList()));

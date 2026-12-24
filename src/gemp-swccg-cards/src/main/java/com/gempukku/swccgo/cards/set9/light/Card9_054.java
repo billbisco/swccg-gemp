@@ -91,6 +91,7 @@ public class Card9_054 extends AbstractUsedInterrupt {
             }
 
             final PlayInterruptAction action2 = new PlayInterruptAction(game, self);
+            action2.setAboutSideOfBattle();
             action2.setText("Limit opponent to one battle destiny");
             // Allow response(s)
             action2.allowResponses("Prevent opponent from drawing more than one battle destiny",
