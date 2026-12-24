@@ -23,7 +23,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * VHD tests for Special Edition 7_181 IM4-099 (Eyeemmfour).
+ * Tests for Special Edition 7_181 IM4-099 (Eyeemmfour).
  */
 public class Card_7_181_Tests {
     protected VirtualTableScenario GetScenario() {

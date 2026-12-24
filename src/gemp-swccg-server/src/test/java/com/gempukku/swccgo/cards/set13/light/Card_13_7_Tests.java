@@ -227,6 +227,9 @@ public class Card_13_7_Tests {
 		float drain = scn.game().getModifiersQuerying().getForceDrainAmount(scn.gameState(), dsSite, scn.DS);
 		scn.DSUseCardAction(maulSaber, "Add 1 to Force drain");
 		scn.PassAllResponses();
+		// the lightsaber's own cost
+		scn.DSPayForceLossFromReserveDeck();
+		scn.PassAllResponses();
 		assertTrue(scn.AwaitingLSForceLossPayment());
 		assertEquals(drain + 1, scn.GetForceDrainTotal(), scn.epsilon);
 	}

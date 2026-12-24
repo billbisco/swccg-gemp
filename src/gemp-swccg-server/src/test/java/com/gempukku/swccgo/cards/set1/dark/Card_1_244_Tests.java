@@ -12,17 +12,20 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * VHD tests for Premiere 1_244 Emergency Deployment (shared reveal/deploy/lose path with Panic; Closes #303).
+ * Tests for Premiere 1_244 Emergency Deployment (shared reveal/deploy/lose path with Panic).
  */
 public class Card_1_244_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -33,6 +36,7 @@ public class Card_1_244_Tests {
                     put("ls_cantina", "1_128");
                 }},
                 new HashMap<>() {{
+                    put("blaster", "1_317");
                     put("emergency", "1_244");
                     put("st1", "1_194");
                     put("vader", "1_168");
@@ -293,6 +297,87 @@ public class Card_1_244_Tests {
         assertTrue(scn.gameState().isCardRevealedFromPile(vader));
         scn.gameState().endPileReveal(outer);
         assertFalse(scn.gameState().isCardRevealedFromPile(vader));
+    }
+
+    /**
+     * Opponent battles one trooper (power 1) at Tatooine: Cantina with the given cards.
+     */
+    private void OpponentBattlesTrooper(VirtualTableScenario scn, PhysicalCardImpl... opponents) {
+        var cantina = scn.GetLSCard("ls_cantina");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("emergency"));
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetDSCard("st1"));
+        scn.MoveCardsToLocation(cantina, opponents);
+        scn.SkipToLSTurn(Phase.BATTLE);
+    }
+
+    @Test
+    public void EmergencyDeploymentNotPlayableWhenOpponentHasExactlyDoublePower() {
+        var scn = GetScenario();
+        OpponentBattlesTrooper(scn, scn.GetLSFiller(1), scn.GetLSFiller(2));
+        scn.LSInitiateBattle(scn.GetLSCard("ls_cantina"));
+        assertEquals(1, scn.GetDSTotalPower());
+        assertEquals(2, scn.GetLSTotalPower());
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void EmergencyDeploymentPlayableWhenOpponentHasMoreThanDoublePower() {
+        var scn = GetScenario();
+        OpponentBattlesTrooper(scn, scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
+        scn.LSInitiateBattle(scn.GetLSCard("ls_cantina"));
+        assertEquals(3, scn.GetLSTotalPower());
+        assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("emergency")));
+    }
+
+    @Test
+    public void EmergencyDeploymentDeploysRevealedCardsAnywhereForFree() {
+        var scn = GetScenario();
+        var hero = scn.GetDSCard("vader");
+        var blaster = scn.GetDSCard("blaster");
+        var trooper = scn.GetDSCard("st1");
+        var elsewhere = scn.GetLSStartingLocation();
+        OpponentBattlesTrooper(scn, scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
+        scn.MoveCardsToTopOfOwnReserveDeck(blaster, hero);
+        int forcePile = scn.GetDSForcePileCount();
+        scn.LSInitiateBattle(scn.GetLSCard("ls_cantina"));
+
+        scn.DSPlayCard(scn.GetDSCard("emergency"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.DSGetChoiceMin());
+        assertEquals(3, scn.DSGetChoiceMax());
+        scn.DSDecided(2);
+        scn.DSPass();
+        scn.LSPass();
+        scn.DSChooseCard(hero);
+        scn.PassAllResponses();
+        // not only to the battle
+        assertTrue(scn.DSHasCardChoicesAvailable(elsewhere, scn.GetLSCard("ls_cantina")));
+        scn.DSChooseCard(elsewhere);
+        scn.PassAllResponses();
+        assertAtLocation(elsewhere, hero);
+
+        scn.DSChooseCard(blaster);
+        scn.PassAllResponses();
+        assertTrue(scn.DSHasCardChoicesAvailable(hero, trooper));
+        scn.DSChooseCard(trooper);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(trooper, blaster));
+        assertEquals(forcePile, scn.GetDSForcePileCount());
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("emergency"));
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void EmergencyDeploymentNotPlayableIfYouInitiatedBattle() {
+        var scn = GetScenario();
+        var cantina = scn.GetLSCard("ls_cantina");
+        OpponentBattlesTrooper(scn, scn.GetLSFiller(1), scn.GetLSFiller(2), scn.GetLSFiller(3));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(cantina);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("emergency")));
     }
 
     private static void resolveUntilIdle(VirtualTableScenario scn, int maxSteps) {

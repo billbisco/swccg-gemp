@@ -12,23 +12,27 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * VHD tests for Premiere 1_103 Panic (reveal/deploy/lose shared path; Closes #303).
+ * Tests for Premiere 1_103 Panic (reveal/deploy/lose shared path).
  */
 public class Card_1_103_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("blaster", "1_153");
                     put("panic", "1_103");
                     put("trooper", "1_028");
                     put("luke", "1_019");
@@ -197,7 +201,7 @@ public class Card_1_103_Tests {
 
     @Test
     public void PanicMidRevealDestinyDropOutDoesNotLoseDrawnCardAndRemainingStayDeployable() {
-        // AR / #303: if a revealed card is drawn for destiny mid-resolution, it leaves the
+        // AR: if a revealed card is drawn for destiny mid-resolution, it leaves the
         // revealed set normally (e.g. Used Pile) and is NOT lost at end; remaining revealed
         // cards stay deployable; undeployed leftovers still LOSE.
         var scn = GetScenario();
@@ -809,6 +813,87 @@ public class Card_1_103_Tests {
             }
             resolveOneDecision(scn, player, decision, text);
         }
+    }
+
+    /**
+     * Opponent battles one trooper (power 1) at Tatooine: Cantina with the given cards.
+     */
+    private void OpponentBattlesTrooper(VirtualTableScenario scn, PhysicalCardImpl... opponents) {
+        var cantina = scn.GetLSCard("ls_cantina");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("panic"));
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetLSCard("trooper"));
+        scn.MoveCardsToLocation(cantina, opponents);
+        scn.SkipToDSTurn(Phase.BATTLE);
+    }
+
+    @Test
+    public void PanicNotPlayableWhenOpponentHasExactlyDoublePower() {
+        var scn = GetScenario();
+        OpponentBattlesTrooper(scn, scn.GetDSFiller(1), scn.GetDSFiller(2));
+        scn.DSInitiateBattle(scn.GetLSCard("ls_cantina"));
+        assertEquals(1, scn.GetLSTotalPower());
+        assertEquals(2, scn.GetDSTotalPower());
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void PanicPlayableWhenOpponentHasMoreThanDoublePower() {
+        var scn = GetScenario();
+        OpponentBattlesTrooper(scn, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.DSInitiateBattle(scn.GetLSCard("ls_cantina"));
+        assertEquals(3, scn.GetDSTotalPower());
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("panic")));
+    }
+
+    @Test
+    public void PanicDeploysRevealedCardsAnywhereForFree() {
+        var scn = GetScenario();
+        var hero = scn.GetLSCard("luke");
+        var blaster = scn.GetLSCard("blaster");
+        var trooper = scn.GetLSCard("trooper");
+        var elsewhere = scn.GetDSStartingLocation();
+        OpponentBattlesTrooper(scn, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.MoveCardsToTopOfOwnReserveDeck(blaster, hero);
+        int forcePile = scn.GetLSForcePileCount();
+        scn.DSInitiateBattle(scn.GetLSCard("ls_cantina"));
+
+        scn.LSPlayCard(scn.GetLSCard("panic"));
+        scn.PassAllResponses();
+        assertEquals(1, scn.LSGetChoiceMin());
+        assertEquals(3, scn.LSGetChoiceMax());
+        scn.LSDecided(2);
+        scn.LSPass();
+        scn.DSPass();
+        scn.LSChooseCard(hero);
+        scn.PassAllResponses();
+        // not only to the battle
+        assertTrue(scn.LSHasCardChoicesAvailable(elsewhere, scn.GetLSCard("ls_cantina")));
+        scn.LSChooseCard(elsewhere);
+        scn.PassAllResponses();
+        assertAtLocation(elsewhere, hero);
+
+        scn.LSChooseCard(blaster);
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoicesAvailable(hero, trooper));
+        scn.LSChooseCard(trooper);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(trooper, blaster));
+        assertEquals(forcePile, scn.GetLSForcePileCount());
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("panic"));
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void PanicNotPlayableIfYouInitiatedBattle() {
+        var scn = GetScenario();
+        var cantina = scn.GetLSCard("ls_cantina");
+        OpponentBattlesTrooper(scn, scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(cantina);
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("panic")));
     }
 
     private static void resolveUntilIdle(VirtualTableScenario scn, int maxSteps) {

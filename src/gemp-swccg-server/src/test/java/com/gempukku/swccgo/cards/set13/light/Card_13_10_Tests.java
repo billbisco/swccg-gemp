@@ -311,7 +311,8 @@ public class Card_13_10_Tests {
 		assertInHand(leftover);
 		var combat = scn.gameState().getLightsaberCombatState();
 		scn.PassAllResponses();
-		System.out.println("ZZ" + scn.GetCurrentDecision().getText() + scn.GetDecidingPlayer() + combat.getFinalLightsaberCombatTotal(scn.LS) + "/" + combat.getFinalLightsaberCombatTotal(scn.DS));
+		assertEquals(11, combat.getFinalLightsaberCombatTotal(scn.LS), scn.epsilon);
+		assertEquals(2, combat.getFinalLightsaberCombatTotal(scn.DS), scn.epsilon);
 
 		// only the three cards were drawn, and Dark Side lost
 		assertEquals(lsReserve - 3, scn.GetLSReserveDeckCount());
