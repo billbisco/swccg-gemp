@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1115.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.SideOrOwner;
 import com.gempukku.swccgo.cards.effects.choose.ChooseAndLoseCardFromHandEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -49,13 +50,15 @@ public class Card1115_008 extends AbstractAlien {
 
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
+        final int permCardId = self.getPermanentCardId();
+        // With several opponents: the one with the fewest cards in hand, which gives the most power
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DefinedByGameTextPowerModifier(self,
                 new BaseEvaluator() {
                     @Override
                     public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
-                        int x = gameState.getCardsInHandsOfSide(Side.LIGHT);
-                        int y = gameState.getCardsInHandsOfSide(Side.DARK);
+                        int x = SideOrOwner.getCardsInYourHand(gameState, gameState.findCardByPermanentId(permCardId));
+                        int y = SideOrOwner.getCardsInOpponentsHand(gameState, gameState.findCardByPermanentId(permCardId), false);
                         return x - y;
                     }
                 }));
@@ -64,17 +67,22 @@ public class Card1115_008 extends AbstractAlien {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        final int permCardId = self.getPermanentCardId();
         String playerId = self.getOwner();
         Condition xLessThanY = new Condition() {
             @Override
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return gameState.getCardsInHandsOfSide(Side.LIGHT) < gameState.getCardsInHandsOfSide(Side.DARK);
+                PhysicalCard self = gameState.findCardByPermanentId(permCardId);
+                int x = SideOrOwner.getCardsInYourHand(gameState, self);
+                return SideOrOwner.isTrueForAnOpponentsHand(gameState, self, y -> x < y);
             }
         };
         Condition xEqualsY = new Condition() {
             @Override
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
-                return gameState.getCardsInHandsOfSide(Side.LIGHT) == gameState.getCardsInHandsOfSide(Side.DARK);
+                PhysicalCard self = gameState.findCardByPermanentId(permCardId);
+                int x = SideOrOwner.getCardsInYourHand(gameState, self);
+                return SideOrOwner.isTrueForAnOpponentsHand(gameState, self, y -> x == y);
             }
         };
         List<Modifier> modifiers = new LinkedList<Modifier>();
@@ -86,10 +94,9 @@ public class Card1115_008 extends AbstractAlien {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__BRAINIAC_V__RESET_DESTINY;
-        int x = game.getGameState().getCardsInHandsOfSide(Side.LIGHT);
-        int y = game.getGameState().getCardsInHandsOfSide(Side.DARK);
+        int x = SideOrOwner.getCardsInYourHand(game.getGameState(), self);
         if ((TriggerConditions.isBattleDestinyJustDrawn(game, effectResult) || TriggerConditions.isWeaponDestinyJustDrawn(game, effectResult))
-                && x > y
+                && SideOrOwner.isTrueForAnOpponentsHand(game.getGameState(), self, y -> x > y)
                 && GameConditions.hasHand(game, playerId)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

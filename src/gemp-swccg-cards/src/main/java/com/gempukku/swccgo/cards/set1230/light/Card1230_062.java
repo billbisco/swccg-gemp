@@ -42,6 +42,7 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
         super(Side.LIGHT, Title.Taking_Them_With_Us, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setGameText("Each player may, once per battle at a system, lose 1 Force to target two participating unique (•) piloted starships with immunity to attrition (one from each player); both starships lose all immunity to attrition this turn. When deploying to capital starships, your Mon Calamari pilots are deploy = 1.");
+        setForEveryPlayer();
         addIcons(Icon.DEATH_STAR_II);
     }
 

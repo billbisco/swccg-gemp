@@ -62,6 +62,7 @@ public class ServerBuilder {
         objectMap.put(GameHistoryService.class,
                 new GameHistoryService(
                         extract(objectMap, GameHistoryDAO.class)));
+        extract(objectMap, GameHistoryService.class).setBigGameDAO(extract(objectMap, BigGameDAO.class));
 
         objectMap.put(CollectionsManager.class,
                 new CollectionsManager(

@@ -45,6 +45,7 @@ public class Card11_079 extends AbstractEpicEventDeployable {
     public Card11_079() {
         super(Side.DARK, PlayCardZoneOption.ATTACHED, Title.Boonta_Eve_Podrace, Uniqueness.UNRESTRICTED, ExpansionSet.TATOOINE, Rarity.R);
         setGameText("Deploy on Podrace Arena. Once per game, either player may initiate a Podrace: During your control phase, each player may draw one race destiny. Each player may place any drawn race destiny on their Podracer (or on Podrace Arena if they have none) or in their Used Pile. During any move phase, winner is any player with a race total > 24 and greater than opponent's highest race total. Winner retrieves 6 Force and loser loses 6 Force. Place all race destiny cards in owner's Used Piles and all Podracers are lost.");
+        setForEveryPlayer();
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
     }
 
@@ -77,7 +78,9 @@ public class Card11_079 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                : GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)
                 && !GameConditions.cardHasWhileInPlayDataSet(self)) {
 
@@ -122,8 +125,10 @@ public class Card11_079 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && game.getGameState().getCurrentPlayerId().equals(self.getOwner())
-                && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                : game.getGameState().getCurrentPlayerId().equals(self.getOwner())
+                        && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
@@ -163,7 +168,8 @@ public class Card11_079 extends AbstractEpicEventDeployable {
                 action.setText("Finish Podrace");
                 action.setActionMsg(null);
                 // Perform result(s)
-                boolean retrieveForceIntoHand = GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (winner.equals(playerId));
+                boolean retrieveForceIntoHand = gameState.getSeatsInPlay() != null ? GameConditions.isPodraceForceTakenIntoHand(game, self, winner)
+                        : GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (winner.equals(playerId));
                 action.appendEffect(
                         new FinishPodraceEffect(action, 6, 6, retrieveForceIntoHand));
                 return Collections.singletonList(action);

@@ -2410,6 +2410,8 @@ td.gemp-table-empty {
 .players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
 .players-help summary { cursor: pointer; padding: 6px 0; color: #ffd76a; }
 .players-help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
+.players-rule-group { margin: 0 0 10px; padding: 4px 10px 6px; border: 1px solid #666; border-radius: 4px; min-width: 0; }
+.players-rule-group legend { padding: 0 6px; font-weight: bold; }
 .players-help .play-form-row { margin-bottom: 8px; }
 .invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }
@@ -2477,4 +2479,56 @@ td.gemp-table-empty {
     .play-flow .player-picker-menu .ui-menu-item > div { padding: 10px 8px; }
     .play-form-actions { position: sticky; bottom: -18px; z-index: 2; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
     .play-form-actions .play-submit-button, #join-table-popup .play-form-actions .play-submit-button { flex: 1 1 100%; min-height: 46px; font-size: 16px !important; background: #7a4a1c; border-color: #d4af37; color: #fff; }
+}
+
+/* games for more than two players in My Game History */
+.game-history-big {
+    margin-top: 1.6em;
+}
+
+.game-history-big h3 {
+    margin: 0 0 0.2em;
+}
+
+.game-history-big > p {
+    margin: 0 0 0.5em;
+}
+
+.gh-mode {
+    min-width: 8em;
+}
+
+.gh-order {
+    margin: 0;
+    padding-left: 1.7em;
+    min-width: 11em;
+}
+
+/* My Account on a phone: its menu is a row of buttons above the page, and each game in My Game History is a card */
+@media (max-width: 700px) {
+    #accountMain.hall-tab.flex-horiz { display: block; }
+    #accountMain > .sub-tabs { position: static; margin: 4px 0; }
+    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav { float: none; max-width: none; display: flex; flex-wrap: wrap; gap: 4px; }
+    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::before,
+    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::after { content: none; }
+    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li { float: none; flex: 1 1 auto; width: auto; margin: 0; border-right-width: 1px !important; }
+    #accountMain.ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; padding: 11px 8px; text-align: center; }
+    #accountMain.hall-tab > .ui-tabs-panel { float: none; min-width: 0; height: auto; max-height: none; overflow: visible; padding-left: 4px; padding-right: 4px; }
+
+    .game-history-article { padding: 0 2px 1em; overflow-x: clip; }
+    .game-history-filters { gap: 8px; margin-bottom: 1em; }
+    .game-history-field { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .game-history-field :is(select, input) { box-sizing: border-box; width: 100%; min-width: 0 !important; min-height: 40px; font-size: 16px; }
+
+    table.gameHistory, table.gameHistory tbody { display: block; }
+    table.gameHistory thead { display: none; }
+    table.gameHistory tbody tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 6px 10px; margin: 0 0 8px; padding: 8px 10px; border: 1px solid #aaa; }
+    .game-history-table table.gameHistory td { grid-column: span 2; border: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
+    table.gameHistory td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: #cfcfcf; }
+    .game-history-table table.gameHistory td.gh-reason { grid-column: span 4; }
+    .game-history-table table.gameHistory td:is(.gh-opponent, .gh-format, .gh-event, .gh-deck, .gh-mode) { grid-column: span 3; }
+    .game-history-table table.gameHistory td:is(.gemp-table-empty, .gh-finish, .gh-replay) { grid-column: 1 / -1; }
+    table.gameHistory td.gh-replay::before { content: none !important; }
+    table.gameHistory .gh-deck-name { max-width: none; }
+    table.gameHistory td.gh-replay a { display: inline-block; padding: 8px 24px 8px 0; }
 }

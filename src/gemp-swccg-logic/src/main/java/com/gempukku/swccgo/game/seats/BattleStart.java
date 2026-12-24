@@ -29,12 +29,33 @@ public final class BattleStart {
      * @param chosen gets the defenders, or nobody if the attacker changed their mind
      */
     static void chooseDefenders(SwccgGame game, String attacker, PhysicalCard location, Collection<String> opponents, Consumer<List<String>> chosen) {
-        List<List<String>> choices = getChoices(getGroups(game, attacker, location, opponents));
+        choose(game, attacker, location, getChoices(getGroups(game, attacker, location, opponents)), true, chosen);
+    }
+
+    /**
+     * A card starts an ordinary battle: asks whom it is against, without a way back. When the card is about one opponent
+     * already, it is that player with their team.
+     * @param chosen gets the defenders; it is not called when only what the card does makes the battle possible
+     */
+    public static void askWhom(SwccgGame game, String attacker, PhysicalCard location, Consumer<List<String>> chosen) {
+        if (game.getActionsEnvironment().getActionsInProgress().stream()
+                .anyMatch(action -> attacker.equals(action.getPerformingPlayer()) && action.getChosenOpponent() != null)) {
+            chosen.accept(getSides(game, attacker, location, null).getDefenders());
+            return;
+        }
+        List<String> opponents = game.getGameState().getOpponents(attacker);
+        opponents.removeIf(opponent -> !couldBattle(game, attacker, opponent, location));
+        if (!opponents.isEmpty())
+            choose(game, attacker, location, getChoices(getGroups(game, attacker, location, opponents)), false, chosen);
+    }
+
+    private static void choose(SwccgGame game, String attacker, PhysicalCard location, List<List<String>> choices, boolean mayCancel, Consumer<List<String>> chosen) {
         if (choices.size() == 1) {
             chosen.accept(choices.get(0));
             return;
         }
-        choices.add(Collections.<String>emptyList());
+        if (mayCancel)
+            choices.add(Collections.<String>emptyList());
         String[] results = choices.stream().map(players -> players.isEmpty() ? "Cancel" : names(players)).toArray(String[]::new);
         String[] players = choices.stream().map(choice -> String.join(",", choice)).toArray(String[]::new);
         game.getUserFeedback().sendAwaitingDecision(attacker,

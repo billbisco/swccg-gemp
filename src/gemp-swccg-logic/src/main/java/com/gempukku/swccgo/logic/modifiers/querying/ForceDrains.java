@@ -132,7 +132,7 @@ public interface ForceDrains extends BaseQuery, CardTraits, Icons, Captives, Pil
      * @return the amount of the Force drain
      */
     default float getForceDrainAmount(GameState gameState, PhysicalCard location, String performingPlayerId, ModifierCollector modifierCollector) {
-        Icon icon = (gameState.getSide(performingPlayerId) == Side.DARK) ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
+        Icon icon = (gameState.getSideOfLocation(performingPlayerId, location) == Side.DARK) ? Icon.LIGHT_FORCE : Icon.DARK_FORCE;
 
         int result = getIconCount(gameState, location, icon);
         LimitForceDrainBonusesModifier limit = null;

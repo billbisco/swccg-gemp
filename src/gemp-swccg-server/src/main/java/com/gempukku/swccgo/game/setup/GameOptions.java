@@ -31,6 +31,12 @@ public final class GameOptions {
     public static final String BATTLE_PAYMENTS = "battlePayments";
     /** Whether a card out of play is out for its owner only or for everyone. */
     public static final String TRUE_OUT_OF_PLAY = "trueOutOfPlay";
+    /** How many 'insert' cards of one name a Reserve Deck may hold: "one" or "eachPlayer". */
+    public static final String INSERT_CARDS = "insertCards";
+    /** "perGame", "perPlayer" or "unlimited". */
+    public static final String PODRACES = "podraces";
+    /** Who loses a Podrace: "one" or "everybody" who is not on the winner's team. */
+    public static final String PODRACE_LOSERS = "podraceLosers";
     /** With teams: whether teammates of an attacker are asked to join. */
     public static final String PARTNERS_JOIN_ATTACK = "partnersJoinAttack";
     public static final String DECK_SIZE = "deckSize";
@@ -95,6 +101,31 @@ public final class GameOptions {
                 .defaultValue(f -> "owner")
                 .choice("owner", "Out for their owner only", "Players: out of play for the owner only")
                 .choice("everyone", "Out for everyone", "Players: true out of play")
+                .build());
+        register(GameOption.builder(INSERT_CARDS, Kind.MODE, Type.CHOICE, "Players: insert cards")
+                .help("How many 'insert' cards of the same name opponents may put in one Reserve Deck.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "one")
+                .choice("one", "One of a name in a deck", "Players: one insert card of a name in a deck")
+                .choice("eachPlayer", "One of a name from each player", "Players: insert cards from each player")
+                .build());
+        register(GameOption.builder(PODRACES, Kind.MODE, Type.CHOICE, "Players: Podraces")
+                .help("How often Boonta Eve Podrace may start a Podrace. There is always only one at a time.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "perGame")
+                .choice("perGame", "One in the whole game", "Players: one Podrace a game")
+                .choice("perPlayer", "One for each player with the card", "Players: one Podrace per player")
+                .choice("unlimited", "No limit", "Players: unlimited Podracing")
+                .build());
+        register(GameOption.builder(PODRACE_LOSERS, Kind.MODE, Type.CHOICE, "Players: Podrace losers")
+                .help("Who loses when somebody wins a Podrace.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "one")
+                .choice("one", "The player with the lowest total", "Players: one Podrace loser")
+                .choice("everybody", "Everybody not on the winner's team", "Players: multiple Podrace losers")
                 .build());
         register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
                 .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")
@@ -207,7 +238,29 @@ public final class GameOptions {
         register(timer.build());
     }
 
+    private static final List<String> ONLY_FOR_TEAMS = List.of(TEAM_NO_DUPLICATES, TEAM_FORCE_DRAINS, PARTNERS_JOIN_ATTACK);
+    private static final List<String> ONLY_FOR_BIG_TABLES = List.of(BATTLE_PAYMENTS, TRUE_OUT_OF_PLAY, INSERT_CARDS, PODRACES, PODRACE_LOSERS);
+
     private GameOptions() {
+    }
+
+    /** Why an option other than the default makes no sense with these seats, or null if it does. */
+    static String whyNotWith(SeatPlan.Mode seats, String id) {
+        if (ONLY_FOR_TEAMS.contains(id) && !seats.isTeams())
+            return "is only for games with teams";
+        if (ONLY_FOR_BIG_TABLES.contains(id) && seats.getSeats() <= 2)
+            return "is only for more than two players";
+        return null;
+    }
+
+    /** The options for more than two players that count with these seats, with their values: "podraces:perGame,...". */
+    public static String getTableRules(GameSetup setup, SwccgFormat format) {
+        List<String> rules = new ArrayList<>();
+        for (GameOption option : all())
+            if ((ONLY_FOR_TEAMS.contains(option.getId()) || ONLY_FOR_BIG_TABLES.contains(option.getId()))
+                    && setup.getSeatMode().getSeats() > 2 && whyNotWith(setup.getSeatMode(), option.getId()) == null)
+                rules.add(option.getId() + ":" + setup.get(option.getId(), format));
+        return String.join(",", rules);
     }
 
     /** Adds an option to the registry. Package and tests only; production options are registered above. */

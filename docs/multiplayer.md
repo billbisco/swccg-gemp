@@ -11,13 +11,16 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - Two teams: odd seats take Dark decks, even seats Light, unless "Deck: same side allowed" is on; then the side is only the usual one. With three teams (`2v2v2`) every seat takes any deck.
 - The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
-- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed) and `trueOutOfPlay` (owner / everyone). The form shows them under "Rules for big games", beside "How big games work" (`bigGames.js`, shared with the game page): change that text, and its sentences for the options, with the rules.
+- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed), `trueOutOfPlay` (owner / everyone), `insertCards` (one / eachPlayer), `podraces` (perGame / perPlayer / unlimited), `podraceLosers` (one / everybody). A new one needs: the option and its list in `GameOptions`, a line in `applySetup` and in `SeatsInPlay.getTableRules`, and in `bigGames.js` its group on the form (`OPTIONS`) and a sentence for each choice (`RULES`, the usual choice first). Lobby and game page show what is not the usual rule, and all of them under "Show all rules".
 - "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
 - During the game: a person who concedes or runs out of time is out and may keep watching; the others play on. Clocks run while more than one person is in. A game that is left to bots is called off when nobody is looking.
 - All such games together have at most `multiplayer.maxSeats` (24) seats: three games for 8, or six for 4. A finished game counts until it is removed from memory (5 minutes). Games with nobody but bots left take turns: one is played, the others wait. The next table stays open and its host is told.
-- At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics or achievements.
+- At the end the hall lists everyone and the whole winning team. The log ends with the order of finish (`FinishOrder`, `SeatsInPlay.getFinishOrder`): "Order of finish: 1. Leia; 2. Han (out in round 9: Conceded)"; the page reads that line (`TableModel.order`).
+- **Play again** (`HallServer.playAgain`, `POST /hall/<game id>/again`): the first of its people who asks opens an invite-only table for the same people, bots, seats and options; the others sit down on their old seats. Someone who is out may ask before the game is over. It works while the finished game is on the server.
+- **History** (`GameRecorder.recordSeats`): a game that is won goes to the tables `big_game` and `big_game_player` (`BigGameDAO`), with everybody's place, deck and reason, and a replay for each account. `game_history` never hears of it, so statistics, ratings, leagues, deck lists and achievements can't count it. The page is `GET /gameHistory/big`, shown under My Game History. The server does not make the tables: run `db-scripts/update_add_big_games.sql`. Until then nothing is kept and nothing is shown. A game called off is not kept. After a restart the replay starts at the restart.
+- **Onlookers** may come at any moment unless the table is private, and may chat. They get only cards of zones that are open to all (`GameCommunicationChannel`).
 - **A restart does not end a game** (`SeatSaves`). It is saved as Play now games are, in the table `game_save` under the owner `~seats`: at the first quiet point of each turn, and when the server stops. After the start `HallServer.resumeSeatGames` (every minute, for games that found no room) puts each game back: same table, people, bots, chat room, clocks. Everyone has 5 minutes to come back before time runs. A game with only bots left is not resumed. If the game can't go on after an update, the hall says so.
   - The save is the start (`GameSaveHeader`: seat plan, decks, skills, options, seed) and a log of everything that changed the game: every answer, the bots' too, so their dice don't matter; and as marked entries (`DecisionLog.Mark`) the server's passes, players who went out, auto-pass settings, and each load from a snapshot. Anything new that changes a game without being an answer needs a mark, or the replay goes another way.
   - The same build reads the snapshot (under a second); another build replays the log (about 5 seconds for 9 turns of a game for 8). Bots keep their memory only through a snapshot.
@@ -51,13 +54,16 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Life Force | Each player has their own |
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
-| Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
+| Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force. At Tatooine: Bluffs who played it and their teammates use the Dark side, everybody else the Light side, whatever their decks |
 | Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
 | Out of play (decided by Bill, 24 December 2026) | A unique character, starship or vehicle out of play, by title or persona, stops only its owner from playing it again. With the table option "True out of play" (`trueOutOfPlay`, off) anybody's stops everybody. Cards of that name on table stay in both cases. A card text such as "if Luke is out of play" looks at everybody's cards (a default). `getCardsOutOfPlayFor(player)` is the rule, `getAllOutOfPlayCards()` what a text sees |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
-| Podrace | Everyone may draw one race destiny a round: the owner of Boonta Eve Podrace and each opponent. The winner has more than 24 and more than every opponent. The loser is the winner's opponent with the lowest total (the next in turn order if equal), also one who did not race. All race destinies and Podracers leave |
+| Podrace ([Bill's rulings](multiplayer-special-cards.md)) | One in the whole game, started by anybody, partners of the card's owner too. Everybody may draw one race destiny in one control phase a round: the owner's (Dark card) or that of the next opponent after them who is still in (Light card). Each player races alone. The winner has more than 24 and more than every opponent. The loser is the winner's opponent with the lowest total, also one who did not race; the winner chooses among equals. All race destinies and Podracers leave. Options: `podraces`, `podraceLosers` |
+| Somebody goes out during a Podrace (a default) | Their race destinies go to their Lost Pile and they are neither winner nor loser. If Boonta Eve Podrace was theirs, the Podrace ends without a winner and the others' race destinies go to their owners' Used Piles; it still counts as the one Podrace |
+| "If you have won / lost a Podrace" | Each player's own record of the game: whoever only took part has not lost |
+| 'Insert' cards | A Reserve Deck holds one of a name from opponents, whoever put it there. Option `insertCards`: one from each opponent |
 | Kalit, Wittin: "6 Force from each player" | Every player pays, so all must have the Force |
 | "To deploy, requires Force from each player's Force Pile" (Jawa and others) | Every player pays, so all must have the Force |
 | Brainiac: Dark Side and Light Side hand cards | The cards in the hands of all players of that side |
@@ -70,7 +76,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
-| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
+| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts: in a game for two a canceled Force drain is not made again either, and otherwise each partner could try again until one is not canceled); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
 | A card says "opponent" | The card targeted decides: its owner is the opponent, and further targets are that player's cards. The player is asked to pick an opponent only when no card decides it (a hand, a Reserve Deck, Force loss). A lasting effect applies to every opponent |
 | A card on an opponent's card | "Opponent" is the owner of that card, also for its lasting effects |
 | "Insert" cards, cards played to opponent's side | The player picks whose Reserve Deck or side; "opponent" is that player when the card is revealed |
@@ -102,11 +108,27 @@ The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEv
 
 A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
+### How far the page may lag behind
+With more than two players the page plays only the last 2 seconds of what just came (1.5 seconds before a question for this player); everything before is put on the table at once, and the log has every line (`GameAnimations.hurry`). The title says "Waiting for your decision" only when the question can be answered. Games for two play every move as before.
+
 ### The rules of the table
 The `P` event has `tableRules="battlePayments:mostPaid,teamForceDrains:once,partnersJoinAttack:false,trueOutOfPlay:owner"`: ids and values of the table options (`SeatsInPlay.getTableRules`), those about teams only with teams. The page says them in sentences (`bigGames.js`) in the Options tab and under Display, "?", "How big games work"; an id it does not know is left out.
 
 ### Whom the table waits for
 `<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
+
+### A Podrace with more than two players
+`playerZones` has everybody's `raceTotal` as before. During the race `GS` has one more child (`PodraceStats`); without it the page shows the totals only:
+`<podrace racers="p1,p2,p4" controlOf="p3" winner="p2" losers="p4"/>`
+
+| Attribute | Meaning |
+|---|---|
+| `racers` | Who has a Podracer or race destiny |
+| `controlOf` | Whose control phase brings the next race destiny ("opponent's control phase": the next opponent after the owner of the card who is still in) |
+| `winner`, `losers` | Only while the race is being finished, `losers` once they are known; several with the table option "Multiple Podrace losers". |
+
+### Bluff cards
+Nothing new: each bluff card is a stacked face-down card with its own owner. With cards of several players on one location the page shows a stack for each, with the player's number and how many.
 
 ### Battles with several players
 Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.
@@ -119,7 +141,7 @@ Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only
 | the same | `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition="true"` | What the whole side still has to satisfy, one number each; missing: nothing |
 | the same | `go="true"` | This side is asked now: weapons segment, battle destiny, or forfeiting; missing on both otherwise |
 | the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go, the same when the side is asked for battle destiny or to forfeit (somebody asked again is taken out of `passed`) |
-| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
+| `GS`, `<playerZones name>` of everybody in the battle | `battleRole` = `attacker` or `defender`; `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
 | `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
 
 Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
@@ -141,7 +163,38 @@ Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battl
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 
 ## Switched on where
-`Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
+`Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play until it is opened there (next section): the hall shows no new options and refuses a multiplayer setup.
+
+## Opening big games on Play
+Do this in this order. Nothing here changes games for two players.
+
+1. **The tables first.** Run `src/db-scripts/update_add_big_games.sql` on Play's database. It makes `big_game` and `big_game_player`, touches nothing else and may run twice. Without them big games work, but none is kept in the history, and games played before the script has run are not added later. The table `game_save` (`update_add_game_save.sql`) must be there too: it lets a game go on after a restart, and Play now already uses it.
+2. **Switch on.** Set `MULTIPLAYER_ENABLED=true` in the `.env` of the server's `src` folder and make the container anew (`docker compose up -d --force-recreate build`): a plain restart of the container keeps the old values, and the server reads the setting once, at its start. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
+3. **Look.** The Play form offers "Players". Open a table for 3 with two bots, play a turn, concede. The end shows the order of finish, and My Game History lists the game with a replay that opens.
+
+| Setting | Test | Play |
+|---|---|---|
+| `TEST_ACCOUNTS_ENABLED` | `true`; this alone switches big games on | never set |
+| `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
+| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
+
+**Load and memory.** `MULTIPLAYER_MAX_SEATS` counts the seats of all big games in memory, finished ones too for 5 minutes. 24 is three games for 8 or six for 4. When it is full, the next table stays open and its host is told.
+- The games: 8 to 18 MB each at their end, about 55 to 65 MB for 24 seats (measured, [multiplayer-bots.md](multiplayer-bots.md)).
+- The replays: each person's replay is kept in memory until the game ends. In sample games for 8 it was 2.6 to 4 MB of text for each person. In memory it is more; that was not measured. Allow for 100 to 300 MB for 24 people (an estimate). Play's server runs with up to 15 GB (`docker-compose-prod.yml`), Test's with 4.
+- The processor: with bots only, a round for 8 takes about 4 seconds of one core, at most 6. People play much slower than that. Games left to bots alone take turns, one at a time.
+- Do not raise the limit before looking at the "Pace of game" lines of real games.
+
+**What to watch** in the server's log, the first days:
+- `Pace of game`: where the time of a game went.
+- `is missing in the history`: a finished game could not be stored.
+- `can't go on after the restart` and `is not being saved`: saved games that failed.
+- The server's memory and answer times on an evening with three big games, and the folder `replays`: every person in a big game adds a file.
+
+**Switching off again.** Set `MULTIPLAYER_ENABLED=false` and make the container anew, as above. That takes the big games off the server: let them finish first, or tell the players.
+- The "Players" option is gone and nobody can open such a table. Games for two go on as always.
+- A big game that was running is saved but does not come back while the switch is off. If it is switched on again within 15 days, the game goes on; after that the usual clean-up deletes the save.
+- My Game History keeps showing the big games already played, with their replays. Leave the two tables where they are.
+- To allow fewer games instead, lower `MULTIPLAYER_MAX_SEATS` the same way. At `2` no big game can start, but the option stays visible and the hosts are told that there is no room.
 
 ## What a first version leaves out
 Leagues, tournaments, ranked results, bonus abilities and achievements for more than two seats. Each says so instead of guessing.

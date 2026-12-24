@@ -8,14 +8,18 @@ import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.lrevent.SeasonGames;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.db.BigGameDAO;
 import com.gempukku.swccgo.db.PlayerDAO;
 import com.gempukku.swccgo.lrevent.LongRunningEventService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import com.gempukku.swccgo.game.seats.FinishOrder;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.EventSerializer;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.league.NewSealedLeagueData;
+import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.draft2.SoloDraftDefinitions;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -233,6 +237,59 @@ public class GameRecorder {
                 return account != null ? account : playerId;
             }
         };
+    }
+
+    /**
+     * Keeps a game for more than two players, once it is won, for the history of everyone with an account, each with
+     * their own replay. It goes to {@link BigGameDAO} and nowhere else: no statistics, achievements or league results.
+     * A replay starts here, so one of a game that goes on after a server restart starts with that restart.
+     */
+    public void recordSeats(SwccgGameMediator game, SeatPlan plan, String event, Date start) {
+        if (_gameHistoryService == null || !_gameHistoryService.keepsBigGames())
+            return;
+        Map<String, Integer> accounts = new HashMap<>();
+        Map<String, GameCommunicationChannel> channels = new LinkedHashMap<>();
+        Map<String, String> deckNames = new HashMap<>();
+        for (SwccgGameParticipant participant : game.getPlayersPlaying()) {
+            String player = participant.getPlayerId();
+            deckNames.put(player, participant.getDeck().getDeckName());
+            Integer account = Player.isBot(player) ? null : accountId(player);
+            if (account == null)
+                continue;
+            accounts.put(player, account);
+            GameCommunicationChannel channel = new GameCommunicationChannel(player, 0);
+            game.addGameStateListener(player, channel);
+            channels.put(player, channel);
+        }
+        game.addGameResultListener(new GameResultListener() {
+            @Override
+            public void gameFinished(String winner, String winReason, Map<String, String> losers, String winnerSide, String loserSide) {
+            }
+
+            @Override
+            public void gameFinishedForSeats(SeatPlan seats, List<String> winners, String winReason, Map<String, String> losers) {
+                try {
+                    Map<String, String> recordings = saveRecordedChannels(channels, game.getGameRulesSummary());
+                    List<BigGameDAO.Seat> stored = new ArrayList<>();
+                    for (FinishOrder.Place place : game.getFinishOrder())
+                        for (String player : place.players()) {
+                            SeatPlan.Seat seat = plan.getSeat(player);
+                            stored.add(new BigGameDAO.Seat(seat.getIndex(), player, accounts.get(player), seat.getTeam(), place.place(),
+                                    seat.getDeckSide() == null ? null : seat.getDeckSide().getHumanReadable(), deckNames.get(player),
+                                    Player.isBot(player), game.getOutBecause(player), recordings.get(player)));
+                        }
+                    stored.sort(Comparator.comparing(BigGameDAO.Seat::seat));
+                    _gameHistoryService.addBigGame(new BigGameDAO.Game(game.getGameId(), plan.getMode().getId(), game.getFormat().getName(), event,
+                            start, new Date(), game.getGameSetup() == null ? null : game.getGameSetup().toJson(), stored));
+                } catch (RuntimeException exp) {
+                    LOG.error("Game " + game.getGameId() + " for more than two players is missing in the history", exp);
+                }
+            }
+
+            @Override
+            public void gameCancelled() {
+            }
+        });
     }
 
     public interface GameRecordingInProgress {

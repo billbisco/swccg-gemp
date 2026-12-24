@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,7 +29,9 @@ public class DeckBuilderSessionRestoreTests {
         int stash = html.indexOf("js/gemp-016/deckSessionRestore.js");
         int ui = html.indexOf("js/gemp-016/deckBuildingUi.js");
         assertTrue(stash > 0 && ui > stash, "deckSessionRestore.js loads before deckBuildingUi.js");
-        assertTrue(html.contains("communication.js?v=20261219-stay"));
+        // The stash needs the communication.js of 19 December 2026 or a later one.
+        Matcher version = Pattern.compile("communication\\.js\\?v=(\\d{8})").matcher(html);
+        assertTrue(version.find() && version.group(1).compareTo("20261219") >= 0);
         // Other pages keep the full-page silent sign-in and do not load the stash.
         assertTrue(read("hall.html").indexOf("deckSessionRestore.js") < 0);
         assertTrue(read("game.html").indexOf("deckSessionRestore.js") < 0);

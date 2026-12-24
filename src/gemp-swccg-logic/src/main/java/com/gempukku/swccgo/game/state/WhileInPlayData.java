@@ -132,6 +132,16 @@ public class WhileInPlayData implements Snapshotable<WhileInPlayData> {
     /**
      * Creates data that is stored in while in play data.
      * @param floatValue the float value of the data
+     * @param textValue the text value of the data
+     */
+    public WhileInPlayData(Float floatValue, String textValue) {
+        _floatValue = floatValue;
+        _textValue = textValue;
+    }
+
+    /**
+     * Creates data that is stored in while in play data.
+     * @param floatValue the float value of the data
      * @param physicalCard a physical card
      */
     public WhileInPlayData(Float floatValue, PhysicalCard physicalCard) {

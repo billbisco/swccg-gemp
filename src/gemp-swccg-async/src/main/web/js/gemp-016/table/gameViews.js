@@ -21,7 +21,7 @@ class GameViews {
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
+            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, again: () => this.ui.playAgain(), watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });

@@ -179,11 +179,26 @@ class SeatsTable {
                 return card;
         }
         for (String blueprintId : SPARE_SITES) {
-            PhysicalCard card = state().createPhysicalCard(plan.getPlayers().get(0), LIBRARY, blueprintId);
+            PhysicalCard card = create(plan.getPlayers().get(0), blueprintId);
             if (state().getTopLocations().stream().noneMatch(location -> location.getTitle().equals(card.getTitle())) && putOnTable(card))
                 return card;
         }
         throw new IllegalStateException("No site can be put on table");
+    }
+
+    /** A card that was in no deck. */
+    PhysicalCard create(String player, String blueprintId) {
+        PhysicalCard card = state().createPhysicalCard(player, LIBRARY, blueprintId);
+        card.setZoneOwner(player);
+        return card;
+    }
+
+    /** Puts a location on table that was in no deck. */
+    PhysicalCard newLocation(String player, String blueprintId) {
+        PhysicalCard location = create(player, blueprintId);
+        if (!putOnTable(location))
+            throw new IllegalStateException(blueprintId + " cannot be put on table");
+        return location;
     }
 
     /** Puts a location of the player on table. */

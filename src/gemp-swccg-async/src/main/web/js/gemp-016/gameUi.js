@@ -1474,6 +1474,21 @@ var GempSwccgGameUI = Class.extend({
         this.persistGameSettings();
     },
 
+    /** After a game for more than two players: a table with the same people, bots, decks and rules. The hall opens its seats. */
+    playAgain: function () {
+        var that = this;
+        var refused = function (message) { that.showErrorDialog("Play again", message, false, false, true); };
+        var failed = function () { refused("The server did not answer. Try again, or open a table in the hall."); };
+        this.communication.playAgain(getUrlParam("gameId"), function (xml) {
+            var root = xml != null ? xml.documentElement : null;
+            var tableId = root != null ? root.getAttribute("tableId") : null;
+            if (tableId)
+                location.href = GEMP_UI_ROOT + "hall.html?seats=" + encodeURIComponent(tableId);
+            else
+                refused(root != null && root.getAttribute("message") || "That did not work. Open a table in the hall.");
+        }, {"0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed});
+    },
+
     /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
     concedeGame: function () {
         var that = this;
@@ -2531,10 +2546,8 @@ var GempSwccgGameUI = Class.extend({
     showTableRules: function (sent) {
         if (!sent)
             return;
-        this.tableRules = BigGames.rulesOf(sent);
-        var list = $("<ul></ul>");
-        $.each(this.tableRules, function (i, line) { $("<li></li>").text(line).appendTo(list); });
-        $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(list));
+        this.tableRules = sent;
+        $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(BigGames.rulesHtml(sent)));
     },
 
     renderGameRulesButton: function () {
@@ -2806,6 +2819,10 @@ var GempSwccgGameUI = Class.extend({
 
             var hasDecision = false;
 
+            // More than two players: with bots moving one after another there can be a minute of animations at once
+            var animateFrom = animate && !this.replayMode && this.allPlayerIds != null && this.allPlayerIds.length > 2
+                ? this.animations.hurry(gameEvents) : 0;
+
             // Go through all the events
             for (var i = 0; i < gameEvents.length; i++) {
                 var gameEvent = gameEvents[i];
@@ -2813,10 +2830,15 @@ var GempSwccgGameUI = Class.extend({
                 // What a player who is out would be asked, the server answers itself
                 if (eventType == "D" && this.outOfGame)
                     continue;
-                this.processGameEvent(gameEvent, animate);
+                if (i > 0 && i == animateFrom)
+                    this.animations.layoutNow();
+                this.processGameEvent(gameEvent, animate && i >= animateFrom);
                 if (eventType == "D")
                     hasDecision = true;
             }
+
+            if (animateFrom > 0 && animateFrom == gameEvents.length)
+                this.animations.layoutNow();
 
             if (this.allPlayerIds != null) {
                 var clocksXml = element.getElementsByTagName("clocks");
@@ -2861,8 +2883,12 @@ var GempSwccgGameUI = Class.extend({
 
             if (!hasDecision) {
                 this.animations.updateGameState(animate);
-            } else {
+            } else if (this.replayMode || this.allPlayerIds == null || this.allPlayerIds.length <= 2) {
                 this.startAnimatingTitle();
+            } else {
+                // Only when the question can be answered
+                var that = this;
+                $("#main").queue(function (next) { that.startAnimatingTitle(); next(); });
             }
         } catch (e) {
             if (window.console && console.error)
