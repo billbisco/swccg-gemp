@@ -3,6 +3,8 @@ package com.gempukku.swccgo.cards.set4.light;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.modifiers.querying.Battle;
 import org.junit.Test;
 
@@ -24,6 +26,8 @@ public class Card_4_014_Tests {
                     put("leia", "1_017"); //non-pilot
 
                     put("ywing", "1_147"); //starfighter
+                    put("hobbie", "3_5");
+                    put("red4", "9_82"); //maneuver +2 when Hobbie piloting
                     put("rogue2", "3_67"); //Zev's snowspeeder; combat vehicle
                     put("shuttle", "8_79"); //shuttle Tydirium
                     put("landspeeder", "1_149"); //non-combat vehicle
@@ -496,5 +500,69 @@ public class Card_4_014_Tests {
         assertEquals(0, scn.GetUnpaidLSBattleDamage());
         assertTrue(scn.LSDecisionAvailable("Choose a card from battle to forfeit (if desired)"));
         scn.LSPass();
+    }
+
+    @Test
+    public void RebelFlightSuitDoesNotGrantMatchingStatusToPassenger() {
+        var scn = GetScenario();
+
+        var suit = scn.GetLSCard("suit");
+        var biggs = scn.GetLSCard("biggs");
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("han");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, falcon);
+        scn.BoardAsPilot(falcon, han);
+        scn.BoardAsPassenger(falcon, biggs);
+        int maneuver = scn.GetManeuver(falcon);
+        scn.AttachCardsTo(biggs, suit);
+
+        assertFalse(scn.IsMatchingPilot(falcon, biggs));
+        assertEquals(maneuver, scn.GetManeuver(falcon));
+    }
+
+    @Test
+    public void RebelFlightSuitAddsToTheStarshipsOwnManeuverBonus() {
+        //Red Squadron 4 itself adds 2 when Hobbie is piloting; the suit's limit only covers what the pilot adds
+        var scn = GetScenario();
+
+        var suit = scn.GetLSCard("suit");
+        var hobbie = scn.GetLSCard("hobbie");
+        var red4 = scn.GetLSCard("red4");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, red4);
+        scn.BoardAsPilot(red4, hobbie);
+        int printed = red4.getBlueprint().getManeuver().intValue();
+        assertEquals(printed + 2, scn.GetManeuver(red4));
+
+        scn.AttachCardsTo(hobbie, suit);
+        assertEquals(printed + 4, scn.GetManeuver(red4));
+    }
+
+    @Test
+    public void RebelFlightSuitEndsWhenItLeavesThePilot() {
+        var scn = GetScenario();
+
+        var suit = scn.GetLSCard("suit");
+        var biggs = scn.GetLSCard("biggs");
+        var ywing = scn.GetLSCard("ywing");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, ywing);
+        scn.BoardAsPilot(ywing, biggs);
+        int maneuver = scn.GetManeuver(ywing);
+        scn.AttachCardsTo(biggs, suit);
+        assertEquals(maneuver + 2, scn.GetManeuver(ywing));
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSExecuteAdHocEffect(suit, new LoseCardFromTableEffect(new TopLevelGameTextAction(suit, suit.getCardId()), suit));
+        scn.PassAllResponses();
+        assertFalse(scn.IsMatchingPilot(ywing, biggs));
+        assertEquals(maneuver, scn.GetManeuver(ywing));
     }
 }

@@ -320,6 +320,29 @@ public class Card_12_124_Tests {
 
     //other tests:
     //    works with other tusken raider cards (mix with premiere raider)
+
+    @Test
+    public void TuskenRaiderMayNotShootWithLessThanThreeForce() {
+        var scn = GetScenario();
+
+        var raider = scn.GetDSCard("raider");
+        var arena = scn.GetDSCard("arena");
+        var boonta = scn.GetDSCard("boonta");
+        var podracer = scn.GetLSCard("podracer");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(arena);
+        scn.MoveCardsToLocation(arena, raider, podracer, boonta);
+
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DrainDSForcePileTo(2);
+        scn.DSUseCardAction(boonta); //start podrace
+        scn.PassAllResponses();
+
+        scn.LSPlayCard(boonta); //draw race destiny
+        scn.PassAllResponses();
+        scn.LSChooseYes();
+        assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(raider, "Shoot"));
+        assertEquals(1, scn.gameState().getStackedCards(podracer).size());
+    }
 }
-
-
