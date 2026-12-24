@@ -398,8 +398,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                         final Collection<PhysicalCard> playersSabaccHand = gameState.getSabaccHand(_playerId);
                                         gameState.sendMessage(_playerId + " examines sabacc hand to determine sabacc card values");
 
-                                        // Check if all cards are clone cards (if so, then all cards are 0)
-                                        if (!Filters.canSpot(playersSabaccHand, game, Filters.not(Filters.and(_cloneCards)))) {
+                                        // Check if all cards are clone cards (if so, then all cards are 0, unless they may be used as another value)
+                                        if (!Filters.canSpot(playersSabaccHand, game, Filters.not(Filters.and(_cloneCards)))
+                                                && !mayUseCloneCardsAsNonZeroValue(game, _playerId)) {
                                             for (PhysicalCard sabaccCard : playersSabaccHand) {
                                                 sabaccCard.setSabaccValue(0);
                                             }
@@ -426,8 +427,9 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                         final Collection<PhysicalCard> opponentsSabaccHand = gameState.getSabaccHand(_opponent);
                                         gameState.sendMessage(_opponent + " examines sabacc hand to determine sabacc card values");
 
-                                        // Check if all cards are clone cards (if so, then all cards are 0)
-                                        if (!Filters.canSpot(opponentsSabaccHand, game, Filters.not(Filters.and(_cloneCards)))) {
+                                        // Check if all cards are clone cards (if so, then all cards are 0, unless they may be used as another value)
+                                        if (!Filters.canSpot(opponentsSabaccHand, game, Filters.not(Filters.and(_cloneCards)))
+                                                && !mayUseCloneCardsAsNonZeroValue(game, _opponent)) {
                                             for (PhysicalCard sabaccCard : opponentsSabaccHand) {
                                                 sabaccCard.setSabaccValue(0);
                                             }
@@ -807,6 +809,12 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
                                             }
                                             @Override
                                             protected void no() {
+                                                // With only clone cards in hand there is no value to clone, so the card is 0
+                                                if (!Filters.canSpot(game.getGameState().getSabaccHand(_currentPlayerId), game, Filters.not(Filters.and(_cloneCards)))) {
+                                                    selectedCard.setSabaccValue(0);
+                                                    appendChooseNextSabaccValueIfNeeded(_subAction, _currentPlayerId, _cardsWithVariableValue);
+                                                    return;
+                                                }
                                                 // Ask player to choose another card to clone its value
                                                 chooseValueSubAction.appendEffect(
                                                         new ChooseCardsFromSabaccHandOrFromTableEffect(chooseValueSubAction, _currentPlayerId, _currentPlayerId, 1, 1, false,
@@ -1054,6 +1062,14 @@ public class PlaySabaccEffect extends AbstractSubActionEffect {
             }
         }
         return Filters.none;
+    }
+
+    /**
+     * Determines if the player's sabacc character may use clone cards as a value above 0 (a gambler or Jabba, as 4's).
+     */
+    private boolean mayUseCloneCardsAsNonZeroValue(SwccgGame game, String playerId) {
+        Integer cloneValue = getCloneCardValueAsPerk(game, playerId);
+        return cloneValue != null && cloneValue > 0;
     }
 
     /**
