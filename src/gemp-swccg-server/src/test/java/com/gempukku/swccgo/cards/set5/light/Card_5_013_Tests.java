@@ -1,7 +1,8 @@
 package com.gempukku.swccgo.cards.set5.light;
 
-import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
@@ -16,6 +17,7 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
@@ -79,7 +81,7 @@ public class Card_5_013_Tests {
     }
 
     @Test
-    public void CyborgConstructBlueprintIconCheck() throws DecisionResultInvalidException {
+    public void CyborgConstructStatsAndKeywordsAreCorrect() throws DecisionResultInvalidException {
         /**
          * Title: Cyborg Construct
          * Uniqueness: Unique
@@ -96,18 +98,19 @@ public class Card_5_013_Tests {
         assertEquals("Cyborg Construct", card.getTitle());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
-        assertTrue(card.isCardType(CardType.DEVICE));
-        assertEquals(CardCategory.DEVICE, card.getCardCategory());
         assertEquals(4, card.getDestiny(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.CLOUD_CITY));
-        assertEquals(1, card.getIconCount(Icon.DEVICE));
-    }
-
-    @Test
-    public void CyborgConstructKeywordCheck() throws DecisionResultInvalidException {
-        var scn = GetScenario();
-        var card = scn.GetLSCard("construct").getBlueprint();
-        assertTrue(card.hasKeyword(Keyword.DEPLOYS_ON_CHARACTERS));
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.DEVICE);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.CLOUD_CITY);
+            add(Icon.DEVICE);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.DEPLOYS_ON_CHARACTERS);
+        }});
+        assertEquals(ExpansionSet.CLOUD_CITY, card.getExpansionSet());
+        assertEquals(Rarity.U, card.getRarity());
     }
 
     @Test

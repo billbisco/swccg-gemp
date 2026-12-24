@@ -386,17 +386,6 @@ public class Card_5_067_Tests {
         scn.PassAllResponses();
     }
 
-    private void acceptSimultaneousPilotIfOffered(VirtualTableScenario scn, PhysicalCardImpl pilot) {
-        if (scn.LSAnyDecisionsAvailable() && scn.LSDecisionAvailable("simultaneously")) {
-            scn.LSChooseYes();
-        }
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(pilot)
-                && !scn.LSGetDecision().getText().toLowerCase().contains("click 'done' to stop")) {
-            scn.LSChooseCard(pilot);
-        }
-        scn.PassAllResponses();
-    }
-
     @Test
     public void RescueInTheCloudsLostAdditionalReactAfterSimultaneousDeployCanBeStoppedWithDone() {
         var scn = GetScenario();
@@ -421,7 +410,6 @@ public class Card_5_067_Tests {
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.DSInitiateBattle(clouds);
         playRescueAndDeployFirstReact(scn, rescue, red1);
-        acceptSimultaneousPilotIfOffered(scn, luke);
         scn.PassAllResponses();
 
         assertTrue(scn.LSAnyDecisionsAvailable());
@@ -460,21 +448,12 @@ public class Card_5_067_Tests {
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.DSInitiateBattle(clouds);
         playRescueAndDeployFirstReact(scn, rescue, red1);
-        acceptSimultaneousPilotIfOffered(scn, luke);
         scn.PassAllResponses();
 
         assertTrue(scn.LSAnyDecisionsAvailable());
         assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("click 'done' to stop"));
         assertTrue(scn.LSHasCardChoiceAvailable(cloudCar2));
         scn.LSChooseCard(cloudCar2);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(cloudCar2)
-                && !scn.LSGetDecision().getText().toLowerCase().contains("click 'done' to stop")) {
-            scn.LSChooseCard(cloudCar2);
-        }
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(clouds)
-                && scn.LSDecisionAvailable("where to deploy")) {
-            scn.LSChooseCard(clouds);
-        }
         scn.PassAllResponses();
 
         assertAtLocation(clouds, red1);

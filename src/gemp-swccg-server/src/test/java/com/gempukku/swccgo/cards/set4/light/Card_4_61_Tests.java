@@ -282,9 +282,7 @@ public class Card_4_61_Tests {
         assertTrue(scn.LSCardActionAvailable(cannon));
         scn.LSUseCardAction(cannon);
         scn.LSChooseCard(tie);
-        if (scn.LSDecisionAvailable("Choose number for X")) {
-            scn.LSDecided(0);
-        }
+        scn.LSDecided(0);
         PassUntilAddTwoAvailable(scn, crazy);
         assertTrue(AddTwoAvailable(scn, crazy));
         scn.LSUseCardAction(crazy, "Add 2");
@@ -335,9 +333,7 @@ public class Card_4_61_Tests {
         assertTrue(scn.LSCardActionAvailable(cannon));
         scn.LSUseCardAction(cannon);
         scn.LSChooseCard(tie);
-        if (scn.LSDecisionAvailable("Choose number for X")) {
-            scn.LSDecided(0);
-        }
+        scn.LSDecided(0);
         for (int i = 0; i < 20 && !(scn.DSGetDecision() != null && scn.DSCardPlayAvailable(scn.GetDSCard("maneuvers"))); i++) {
             if (scn.LSGetDecision() != null) { assertFalse(AddTwoAvailable(scn, crazy)); scn.LSPass(); }
             else scn.DSPass();
