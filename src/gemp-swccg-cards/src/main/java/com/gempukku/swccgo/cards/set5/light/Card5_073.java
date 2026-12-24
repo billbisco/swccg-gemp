@@ -82,7 +82,7 @@ public class Card5_073 extends AbstractLostInterrupt {
                     new TargetCardOnTableEffect(action, playerId, "Choose Han or Leia", Filters.or(Filters.Han, Filters.Leia)) {
                         @Override
                         protected void cardTargeted(int targetGroupId, final PhysicalCard targetedCard) {
-                            final boolean cannotSatisfyAttrition = game.getModifiersQuerying().cannotSatisfyAttrition(game.getGameState(), self);
+                            final boolean cannotSatisfyAttrition = game.getModifiersQuerying().cannotSatisfyAttrition(game.getGameState(), targetedCard);
                             if (cannotSatisfyAttrition)
                                 action.setActionMsg("Satisfy all battle damage");
                             else

@@ -56,7 +56,7 @@ public class Card5_067 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (GameConditions.canSpot(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(yourCharacterOnWeatherVane)))) {
-            final PhysicalCard weatherVane = Filters.findFirstActive(game, self, Filters.Weather_Vane);
+            final PhysicalCard weatherVane = Filters.findFirstActive(game, self, Filters.and(Filters.Weather_Vane, Filters.hasStacked(yourCharacterOnWeatherVane)));
             if (weatherVane != null) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
                 action.setText("Place character from Weather Vane in Used Pile");

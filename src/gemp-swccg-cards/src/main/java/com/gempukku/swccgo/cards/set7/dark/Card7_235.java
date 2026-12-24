@@ -55,14 +55,14 @@ public class Card7_235 extends AbstractNormalEffect {
                 && GameConditions.isDestinyCardMatchTo(game, Filters.TIE_Bomber)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-            action.setText("Add up to 5 to weapon destiny");
+            action.setText("Add up to 5 to destiny");
             // Pay cost(s)
             action.appendCost(
                     new PlayoutDecisionEffect(action, playerId,
-                            new IntegerAwaitingDecision("Choose amount to add to weapon destiny draw", 1, 5, 5) {
+                            new IntegerAwaitingDecision("Choose amount to add to destiny draw", 1, 5, 5) {
                                 @Override
                                 public void decisionMade(int result) throws DecisionResultInvalidException {
-                                    action.setActionMsg("Add " + result + " to weapon destiny");
+                                    action.setActionMsg("Add " + result + " to destiny");
                                     // Perform result(s)
                                     action.appendEffect(
                                             new ModifyDestinyEffect(action, result) {
@@ -98,12 +98,12 @@ public class Card7_235 extends AbstractNormalEffect {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, final Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isPlayingCardTargeting(game, effect, Filters.Asteroid_Sanctuary, Filters.not(Filters.wherePresent(self, Filters.and(Filters.opponents(self), Filters.starship))))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
-            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             return Collections.singletonList(action);
