@@ -183,7 +183,7 @@ public class Card_1_256_Tests {
     public void LocalTroubleStatsAndKeywordsAreCorrect() {
         /**
          * Title: Local Trouble
-         * Uniqueness: Unique
+         * Uniqueness: Unrestricted
          * Side: Dark
          * Type: Interrupt
          * Subtype: Lost
@@ -196,7 +196,7 @@ public class Card_1_256_Tests {
         var card = scn.GetDSCard("localTrouble").getBlueprint();
 
         assertEquals("Local Trouble", card.getTitle());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.INTERRUPT);

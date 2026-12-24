@@ -87,7 +87,7 @@ public class Card_1_080_Tests {
 
         InitiateBattle(scn, true);
         scn.PrepareLSDestiny(1);
-        scn.LSPlayCard(friendly);
+        scn.LSPlayCard(friendly, "Make opponent's character lost");
         scn.PassAllResponses();
         assertTrue(scn.DSHasCardChoicesAvailable(trooper1, trooper2)); //test1
         assertTrue(scn.DSHasCardChoicesNotAvailable(trooper3, luke));

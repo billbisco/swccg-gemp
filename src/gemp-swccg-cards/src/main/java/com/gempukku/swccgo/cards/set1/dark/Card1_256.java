@@ -48,7 +48,7 @@ import java.util.List;
  */
 public class Card1_256 extends AbstractLostInterrupt {
     public Card1_256() {
-        super(Side.DARK, 4, Title.Local_Trouble, Uniqueness.UNIQUE, ExpansionSet.PREMIERE, Rarity.R1);
+        super(Side.DARK, 4, Title.Local_Trouble, Uniqueness.UNRESTRICTED, ExpansionSet.PREMIERE, Rarity.R1);
         setLore("'Look like somebody's beginning to take an interest in your handiwork.' Imperial stormtroopers coerce local residents to assist them in the apprehension of Rebel scum.");
         setGameText("Use 1 Force at the beginning of your battle phase to allow any two of your Stormtroopers in the Cantina to battle any one opponent's character (your choice). You may add one battle destiny. No other battles may occur in Cantina this turn.");
     }

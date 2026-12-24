@@ -50,6 +50,7 @@ public class Card1_080 extends AbstractLostInterrupt {
                 && GameConditions.canSpot(game, self, 2, characterFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Make opponent's character lost");
             action.setActionMsg("Cause an accident");
             // Count-set is specified at initiation but is not targeted to be lost.
             action.allowResponses(

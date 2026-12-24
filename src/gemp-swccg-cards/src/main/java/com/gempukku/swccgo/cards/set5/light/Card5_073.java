@@ -54,6 +54,7 @@ public class Card5_073 extends AbstractLostInterrupt {
                 || (GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.Leia, Filters.captive)) && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.your(self), Filters.Han))))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Add one battle destiny");
             action.setActionMsg("Add one battle destiny");
             // Allow response(s)
             action.allowResponses(
