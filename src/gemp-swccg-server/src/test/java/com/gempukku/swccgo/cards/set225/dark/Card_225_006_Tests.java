@@ -163,14 +163,11 @@ public class Card_225_006_Tests {
             scn.SkipToLSTurn(Phase.CONTROL);
             scn.EnsureLSForcePile(9);
             scn.LSPlayCard(scn.GetLSCard("nabrun"));
-            for (int i = 0; i < 40 && scn.GetLSCard("nabrun").getZone() != Zone.LOST_PILE && scn.GetLSCard("nabrun").getZone() != Zone.USED_PILE; i++) {
-                if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("han"))) scn.LSChooseCard(scn.GetLSCard("han"));
-                else if (scn.LSHasCardChoiceAvailable(scn.GetDSStartingLocation())) scn.LSChooseCard(scn.GetDSStartingLocation());
-                else if (scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation())) scn.LSChooseCard(scn.GetLSStartingLocation());
-                else if (scn.LSDecisionAvailable("Do you want")) scn.LSChooseYes();
-                else Step(scn);
-                scn.PrepareLSDestiny(1);
-            }
+            scn.LSChooseCard(scn.GetDSStartingLocation());
+            scn.LSChooseCard(scn.GetLSStartingLocation());
+            scn.LSChooseCard(scn.GetLSCard("han"));
+            scn.PrepareLSDestiny(1);
+            for (int i = 0; i < 40 && scn.GetLSCard("nabrun").getZone() != Zone.LOST_PILE && scn.GetLSCard("nabrun").getZone() != Zone.USED_PILE; i++) Step(scn);
             scn.PassAllResponses();
             assertAtLocation(stranded ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation(), scn.GetLSCard("han"));
         }

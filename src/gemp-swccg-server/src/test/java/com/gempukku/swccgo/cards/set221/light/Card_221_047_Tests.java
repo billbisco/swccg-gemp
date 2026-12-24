@@ -45,7 +45,7 @@ public class Card_221_047_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("Choose starting interrupt")) scn.LSChooseCard(scn.GetLSCard("destiny"));
+            scn.LSChooseCard(scn.GetLSCard("destiny"));
         }
     };
 
@@ -126,10 +126,11 @@ public class Card_221_047_Tests {
     }
 
     private void PassUntilGameStarts(VirtualTableScenario scn) {
-        while (!scn.AwaitingDSActivatePhaseActions()) {
-            if (scn.LSDecisionAvailable("Choose card to deploy")) scn.LSChooseCard(scn.GetLSCard(scn.GetLSCard("free1").getZone().isInPlay() ? "free2" : "free1"));
-            else scn.PlayerPass(scn.GetDecidingPlayer());
+        for (String card : new String[]{"free1", "free2"}) {
+            while (!scn.LSDecisionAvailable("Choose card to deploy")) scn.PlayerPass(scn.GetDecidingPlayer());
+            scn.LSChooseCard(scn.GetLSCard(card));
         }
+        while (!scn.AwaitingDSActivatePhaseActions()) scn.PlayerPass(scn.GetDecidingPlayer());
     }
 
     private VirtualTableScenario Battle(String target, boolean choke) {
@@ -172,9 +173,8 @@ public class Card_221_047_Tests {
     public void AnakinsDestinyDoesNotProtectCharacterOfAbilityFour() {
         for (boolean choke : new boolean[]{true, false}) {
             var scn = Battle("luke", choke);
-            for (int i = 0; i < 20 && scn.GetLSCard("luke").getZone().isInPlay(); i++) {
+            for (int i = 0; i < 20 && scn.GetLSCard("luke").getZone().isInPlay() && !scn.LSDecisionAvailable("weapons segment"); i++) {
                 assertFalse(Offered(scn, VirtualTableScenario.LS, scn.GetLSCard("destiny"), "Cancel"));
-                if (scn.LSDecisionAvailable("weapons segment")) break;
                 Step(scn);
             }
         }

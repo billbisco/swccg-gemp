@@ -26,7 +26,7 @@ public class Card_218_016_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.LSDecisionAvailable("Choose starting interrupt")) scn.LSChooseCard(scn.GetLSCard("interface"));
+            scn.LSChooseCard(scn.GetLSCard("interface"));
         }
     };
 
@@ -130,15 +130,15 @@ public class Card_218_016_Tests {
     private VirtualTableScenario StartWithInterface() {
         var scn = GetScenario();
         scn.StartGame();
-        while (!scn.AwaitingDSActivatePhaseActions()) {
-            if (scn.LSDecisionAvailable("On which side")) scn.LSChoose("Left");
-            else if (scn.LSDecisionAvailable("Choose card to deploy")) {
-                assertTrue(LSMayChoose(scn, "free3"));
-                assertTrue(scn.LSGetADParamAsList("blueprintId").stream().noneMatch(id -> id.equals("1_43")));
-                scn.LSChooseCard(scn.GetLSCard(scn.GetLSCard("free1").getZone().isInPlay() ? "free2" : "free1"));
-            }
-            else scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSExpectDecision("On which side");
+        scn.LSChoose("Left");
+        for (String card : new String[]{"free1", "free2"}) {
+            while (!scn.LSDecisionAvailable("Choose card to deploy")) scn.PlayerPass(scn.GetDecidingPlayer());
+            assertTrue(LSMayChoose(scn, "free3"));
+            assertTrue(scn.LSGetADParamAsList("blueprintId").stream().noneMatch(id -> id.equals("1_43")));
+            scn.LSChooseCard(scn.GetLSCard(card));
         }
+        while (!scn.AwaitingDSActivatePhaseActions()) scn.PlayerPass(scn.GetDecidingPlayer());
         return scn;
     }
 

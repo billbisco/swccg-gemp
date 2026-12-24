@@ -116,9 +116,9 @@ public class Card_226_013_Tests {
         scn.DSPlayCard(scn.GetDSCard("target"));
         PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("sense"), "to cancel");
         scn.LSPlayCard(scn.GetLSCard("sense"), "to cancel");
+        scn.LSChooseCard(scn.GetLSCard("ben"));
         for (int i = 0; i < 12 && !Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("home"), "Cancel Sense") && scn.GetLSCard("sense").getZone() != Zone.USED_PILE; i++) {
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("ben"))) scn.LSChooseCard(scn.GetLSCard("ben"));
-            else Step(scn);
+            Step(scn);
         }
         return scn;
     }

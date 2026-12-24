@@ -116,7 +116,6 @@ public class Card_205_017_Tests {
         assertTrue(DSMayChoose(scn, "saber"));
         assertTrue(DSOnlySees(scn, "other"));
         scn.DSChooseCard(scn.GetDSCard("saber"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")));
         assertEquals(lost, scn.GetDSLostPileCount());
@@ -133,7 +132,6 @@ public class Card_205_017_Tests {
         scn.DSPayForceLossFromReserveDeck();
         scn.PassAllResponses();
         scn.DSChooseCard(scn.GetDSCard("saber"));
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader"))) scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")));
         assertEquals(lost, scn.GetDSLostPileCount());
