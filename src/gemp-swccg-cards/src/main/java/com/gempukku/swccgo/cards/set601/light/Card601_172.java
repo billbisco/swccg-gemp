@@ -42,7 +42,7 @@ public class Card601_172 extends AbstractUsedOrLostInterrupt {
         setVirtualSuffix(true);
         setLore("Modified S-5 security blasters can be used for a wide array of purposes.");
         setGameText("USED: If opponent occupies your site, peek at the top two cards of Reserve Deck and take one into hand. \n" +
-                "LOST: During any move phase, lose 2 Force to relocate up to 3 of your characters from an interior Theed Palace site to a related Throne Room (or vice versa).");
+                "LOST: During any move phase, lose 2 Force to relocate up to 3 of your characters from an interior Theed Palace site to any related Throne Room (or vice versa).");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I, Icon.LEGACY_BLOCK_6);
         setAsLegacy(true);
     }
