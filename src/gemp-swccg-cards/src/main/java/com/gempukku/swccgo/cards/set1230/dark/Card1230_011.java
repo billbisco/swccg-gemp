@@ -17,13 +17,14 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfForceDrainModifierEffect;
 import com.gempukku.swccgo.logic.effects.ForceDrainEffect;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainBonusesMayNotBeCanceledModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ResetForceDrainModifier;
 
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -69,20 +70,12 @@ public class Card1230_011 extends AbstractImperial {
                     new OncePerGameEffect(action));
             action.appendCost(
                     new PayInitiateForceDrainCostEffect(action, location, playerId));
+            List<Modifier> modifiers = new LinkedList<Modifier>();
+            modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, location, playerId));
+            modifiers.add(new ForceDrainBonusesMayNotBeCanceledModifier(self, self, location));
+            modifiers.add(new ResetForceDrainModifier(self, location, resetAmount));
             action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
-                            new ForceDrainsMayNotBeCanceledModifier(self, location, playerId),
-                            "Force drain may not be canceled"));
-            action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
-                            new ForceDrainBonusesMayNotBeCanceledModifier(self, self, location),
-                            "Force drain bonuses may not be canceled"));
-            action.appendEffect(
-                    new AddUntilEndOfForceDrainModifierEffect(action,
-                            new ResetForceDrainModifier(self, location, resetAmount),
-                            "Force drain = " + resetAmount));
-            action.appendEffect(
-                    new ForceDrainEffect(action, location));
+                    new ForceDrainEffect(action, location, modifiers));
             return Collections.singletonList(action);
         }
         return null;

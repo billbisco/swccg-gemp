@@ -60,7 +60,7 @@ public class Card1230_009 extends AbstractAlien {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
         if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)) {
             PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
-            if (site != null) {
+            if (site != null && Filters.on(Title.Hoth).accepts(game, site)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Suspend Hoth Energy Shield Rules here");
                 action.appendEffect(

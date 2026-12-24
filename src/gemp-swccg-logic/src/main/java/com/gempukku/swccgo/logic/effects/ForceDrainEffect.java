@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.SubAction;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -13,12 +14,16 @@ import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainInitiatedResult;
 
+import java.util.Collection;
+import java.util.Collections;
+
 /**
  * An effect that performs a Force drain.
  */
 public class ForceDrainEffect extends AbstractSubActionEffect {
     private String _performingPlayerId;
     private PhysicalCard _location;
+    private Collection<Modifier> _untilEndOfForceDrainModifiers;
     private boolean _carriedOut;
 
     /**
@@ -27,9 +32,20 @@ public class ForceDrainEffect extends AbstractSubActionEffect {
      * @param location the location
      */
     public ForceDrainEffect(Action action, PhysicalCard location) {
+        this(action, location, Collections.<Modifier>emptyList());
+    }
+
+    /**
+     * Creates an effect that performs a Force drain at a location with modifiers that last until the end of that Force drain.
+     * @param action the action performing this effect
+     * @param location the location
+     * @param untilEndOfForceDrainModifiers the modifiers, in effect from when the Force drain is initiated
+     */
+    public ForceDrainEffect(Action action, PhysicalCard location, Collection<Modifier> untilEndOfForceDrainModifiers) {
         super(action);
         _performingPlayerId = action.getPerformingPlayer();
         _location = location;
+        _untilEndOfForceDrainModifiers = untilEndOfForceDrainModifiers;
     }
 
     @Override
@@ -47,6 +63,10 @@ public class ForceDrainEffect extends AbstractSubActionEffect {
         // 1) Record that Force drain is initiated (and cards involved)
         subAction.appendEffect(
                 new RecordForceDrainInitiatedEffect(subAction, _location));
+        for (Modifier modifier : _untilEndOfForceDrainModifiers) {
+            subAction.appendEffect(
+                    new AddUntilEndOfForceDrainModifierEffect(subAction, modifier, null));
+        }
 
         // 2) Automatic and optional responses to Force drain being initiated
         subAction.appendEffect(

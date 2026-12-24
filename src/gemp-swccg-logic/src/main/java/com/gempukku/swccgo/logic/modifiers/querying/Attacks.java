@@ -47,8 +47,10 @@ public interface Attacks extends BaseQuery, Defense, LocationControl {
                 return true;
             }
         }
-        if (!getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_ATTACKED, target).isEmpty()) {
-            return true;
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_ATTACKED, target)) {
+            if (modifier.isAffectedTarget(gameState, query(), card)) {
+                return true;
+            }
         }
         return false;
     }
