@@ -159,7 +159,7 @@ public class Card_224_010_Tests {
             PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("valance"), "lost");
             if (accept) {
                 scn.LSUseCardAction(scn.GetLSCard("valance"), "lost");
-                if (mayChoose(scn, VirtualTableScenario.LS, scn.GetDSCard("storm"))) scn.LSChooseCard(scn.GetDSCard("storm"));
+                scn.LSChooseCard(scn.GetDSCard("storm"));
             }
             Settle(scn);
             assertTrue(scn.IsActiveBattle());

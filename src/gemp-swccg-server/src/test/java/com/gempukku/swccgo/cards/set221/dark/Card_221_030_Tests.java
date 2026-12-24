@@ -143,14 +143,14 @@ public class Card_221_030_Tests {
         var scn = Battle("storm", "storm2");
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("tarl"), "Target");
         scn.DSUseCardAction(scn.GetDSCard("tarl"), "Target");
-        if (scn.IsActiveBattle() && mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("luke"))) {
-            assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("momaw"))); //test1
-            scn.DSChooseCard(scn.GetLSCard("luke"));
-        }
+        assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("momaw"))); //test1
+        scn.DSChooseCard(scn.GetLSCard("luke"));
         Settle(scn);
         assertTrue(scn.IsImmuneToAttrition(scn.GetLSCard("luke"))); //test2
         assertTrue(scn.GetLSCard("luke").isGameTextCanceled());
         assertFalse(scn.GetLSCard("momaw").isGameTextCanceled());
+        for (int i = 0; i < 100 && scn.IsActiveBattle(); i++) Step(scn);
+        assertFalse(scn.IsImmuneToAttrition(scn.GetLSCard("luke"))); //test3
     }
 
     private void Settle(VirtualTableScenario scn) {

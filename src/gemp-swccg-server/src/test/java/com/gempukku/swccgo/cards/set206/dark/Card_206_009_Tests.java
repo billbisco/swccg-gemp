@@ -135,6 +135,7 @@ public class Card_206_009_Tests {
             scn.BoardAsPilot(scn.GetDSCard(ship), scn.GetDSCard("boba"));
         }
         scn.MoveCardsToLocation(at.equals(scn.GetDSStartingLocation()) ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation(), scn.GetDSCard(with));
+        if (ship != null) scn.MoveCardsToLocation(at, scn.GetDSCard(ship.equals("slave") ? "destroyer" : "slave"));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(at);
         return scn.game().getModifiersQuerying().getNumBattleDestinyDraws(scn.gameState(), VirtualTableScenario.DS, false, false);
@@ -145,7 +146,7 @@ public class Card_206_009_Tests {
         //test1: with Vader; test2: with another character; test3: piloting Slave I; test4: piloting another starship
         assertEquals(2, BattleDestinies("vader", null)); //test1
         assertEquals(1, BattleDestinies("ponda", null)); //test2
-        assertEquals(1, BattleDestinies("ponda", "slave")); //test3
+        assertEquals(2, BattleDestinies("ponda", "slave")); //test3
         assertEquals(1, BattleDestinies("ponda", "destroyer")); //test4
     }
 

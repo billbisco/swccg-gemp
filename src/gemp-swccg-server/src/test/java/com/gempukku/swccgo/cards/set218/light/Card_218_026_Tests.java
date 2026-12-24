@@ -31,6 +31,8 @@ public class Card_218_026_Tests {
                     put("ghhhk", "2_132");
                     put("barrier", "1_249"); // Imperial Barrier
                     put("storm", "1_194");
+                    put("wrongturn", "1_232"); // Wrong Turn (your warriors are deploy +1)
+                    put("im4", "7_181"); // IM4-099 (Rebels are deploy +2 to same site)
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
@@ -124,6 +126,34 @@ public class Card_218_026_Tests {
         return scn;
     }
 
+    private int CostOfLukeAtMarketplace(boolean ounee, String modifier) {
+        var scn = Start();
+        if (ounee) scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetLSCard("ounee"));
+        if (modifier.equals("wrongturn")) scn.MoveCardsToDSSideOfTable(scn.GetDSCard("wrongturn"));
+        else scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("im4"), scn.GetDSCard("storm"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("luke"));
+        LSReady(scn, 8);
+        return LSPays(scn, "luke", scn.GetDSStartingLocation());
+    }
+
+    @Test
+    public void OuneeTaStopsOpponentFromModifyingDeployCostOfYourCharactersDeployingHere() {
+        for (String modifier : List.of("wrongturn", "im4")) {
+            assertEquals(modifier.equals("im4") ? 3 + 2 : 3 + 1, CostOfLukeAtMarketplace(false, modifier));
+            assertEquals(3, CostOfLukeAtMarketplace(true, modifier));
+        }
+    }
+
+    @Test
+    public void OuneeTaDoesNotProtectCharactersDeployingElsewhere() {
+        var scn = Start();
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetLSCard("ounee"));
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("wrongturn"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("luke"));
+        LSReady(scn, 8);
+        assertEquals(3 + 1, LSPays(scn, "luke", scn.GetLSStartingLocation()));
+    }
+
     @Test
     public void OuneeTaPlacesInterruptExceptGhhhkFromOpponentsLostPileOutOfPlayOncePerGame() {
         //test1: an Interrupt, not Ghhhk; test2: out of play; test3: once per game
@@ -152,6 +182,21 @@ public class Card_218_026_Tests {
     private void Settle(VirtualTableScenario scn) {
         for (int i = 0; i < 60 && !scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("ction or Pass")
                 && !scn.GetAwaitingDecision(scn.GetDecidingPlayer()).getText().contains("segment action"); i++) Step(scn);
+    }
+
+    private void LSReady(VirtualTableScenario scn, int force) {
+        scn.SkipToLSTurn();
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.LSActivateForceCheat(force);
+        scn.SkipToPhase(Phase.DEPLOY);
+    }
+
+    private int LSPays(VirtualTableScenario scn, String card, PhysicalCardImpl target) {
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(scn.GetLSCard(card));
+        scn.LSChooseCard(target);
+        scn.PassAllResponses();
+        return force - scn.GetLSForcePileCount();
     }
 
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {

@@ -158,7 +158,7 @@ public class Card_601_173_Tests {
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("ortugg"), "Ax");
         scn.DSUseCardAction(scn.GetDSCard("ortugg"), "Ax");
-        for (int i = 0; i < 10 && !scn.IsActiveBattle(); i++) Step(scn);
+        assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("trooper")));
         assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("maris")));
     }
 
