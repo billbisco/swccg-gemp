@@ -16,7 +16,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
-import com.gempukku.swccgo.logic.effects.ResetForfeitUntilEndOfTurnEffect;
+import com.gempukku.swccgo.logic.effects.ResetForfeitUntilEndOfBattleEffect;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardsAtSameLocationEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
@@ -95,7 +95,7 @@ public class Card211_004 extends AbstractFirstOrder {
                                                                                     action.setActionMsg("Reset forfeit of " + GameUtils.getCardLink(selectedCard) + " to 0");
                                                                                     // Perform result(s)
                                                                                     action.appendEffect(
-                                                                                            new ResetForfeitUntilEndOfTurnEffect(action, selectedCard, 0));
+                                                                                            new ResetForfeitUntilEndOfBattleEffect(action, selectedCard, 0));
                                                                                 }
                                                                             }
                                                                     );

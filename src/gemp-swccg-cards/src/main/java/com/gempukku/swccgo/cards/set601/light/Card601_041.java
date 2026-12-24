@@ -1,8 +1,13 @@
 package com.gempukku.swccgo.cards.set601.light;
 
+import java.util.stream.Collectors;
+import java.util.ArrayList;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.timing.PassthruEffect;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.cards.AbstractEpicEventDeployable;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfForcePileAndReserveDeckAndUsedPileAndReturnOneCardToEachEffect;
+import com.gempukku.swccgo.cards.effects.PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.StackedEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -78,12 +83,7 @@ public class Card601_041 extends AbstractEpicEventDeployable {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         if (GameConditions.hasStackedCards(game, self, 2)
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.canUseForce(game, playerId, 1)
-
-                //TODO need to allow "or" for this part which would mean these two conditions are unnecessary
-                && GameConditions.hasReserveDeck(game, playerId)
-                && GameConditions.numCardsInForcePile(game, playerId) >= 2
-        ) {
+                && GameConditions.canUseForce(game, playerId, 1)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Look at top cards and replace");
             // Update usage limit(s)
@@ -93,7 +93,12 @@ public class Card601_041 extends AbstractEpicEventDeployable {
                     new UseForceEffect(action, playerId, 1));
             // Perform result(s)
             action.appendEffect(
-                    new PeekAtTopCardOfForcePileAndReserveDeckAndUsedPileAndReturnOneCardToEachEffect(action, playerId));
+                    new PassthruEffect(action) {
+                        @Override
+                        protected void doPlayEffect(SwccgGame game) {
+                            choosePilesToLookAt(game, action, playerId);
+                        }
+                    });
             actions.add(action);
         }
 
@@ -127,6 +132,47 @@ public class Card601_041 extends AbstractEpicEventDeployable {
             actions.add(action);
         }
         return actions;
+    }
+
+    /** "Reserve Deck, Force Pile, and/or Used Pile": the player chooses one, two or three of the piles that have a card. */
+    private void choosePilesToLookAt(SwccgGame game, final TopLevelGameTextAction action, final String playerId) {
+        final List<Zone> piles = new ArrayList<>();
+        for (Zone pile : new Zone[]{Zone.FORCE_PILE, Zone.RESERVE_DECK, Zone.USED_PILE}) {
+            if (game.getGameState().getTopOfCardPile(playerId, pile) != null) {
+                piles.add(pile);
+            }
+        }
+        final List<List<Zone>> options = new ArrayList<>();
+        for (int numPiles = piles.size(); numPiles > 0; --numPiles) {
+            for (int choice = (1 << piles.size()) - 1; choice > 0; --choice) {
+                if (Integer.bitCount(choice) == numPiles) {
+                    List<Zone> option = new ArrayList<>();
+                    for (int i = 0; i < piles.size(); ++i) {
+                        if ((choice & (1 << i)) != 0) {
+                            option.add(piles.get(i));
+                        }
+                    }
+                    options.add(option);
+                }
+            }
+        }
+        if (options.size() == 1) {
+            action.appendEffect(
+                    new PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect(action, playerId, options.get(0)));
+            return;
+        }
+        String[] optionTexts = options.stream()
+                .map(option -> option.stream().map(Zone::getHumanReadable).collect(Collectors.joining(option.size() > 2 ? ", " : " and ")).replace(", " + Zone.USED_PILE.getHumanReadable(), " and " + Zone.USED_PILE.getHumanReadable()))
+                .toArray(String[]::new);
+        action.appendEffect(
+                new PlayoutDecisionEffect(action, playerId,
+                        new MultipleChoiceAwaitingDecision("Choose where to look at the top card", optionTexts) {
+                            @Override
+                            protected void validDecisionMade(int index, String result) {
+                                action.appendEffect(
+                                        new PeekAtTopCardOfCardPilesAndReturnOneCardToEachEffect(action, playerId, options.get(index)));
+                            }
+                        }));
     }
 
     /** "I Can't Believe He's Gone is canceled" (the first printing does not say it). */
