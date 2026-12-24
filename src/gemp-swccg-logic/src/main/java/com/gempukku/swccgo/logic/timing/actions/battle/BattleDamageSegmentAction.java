@@ -84,26 +84,29 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         protected void doPlayEffect(SwccgGame game) {
             BattleState battleState = game.getGameState().getBattleState();
 
-            // Check if battle damage remaining
-            if (battleState.getBattleDamageRemaining(game, _playerId) > 0) {
-                appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
-                return;
-            }
-
-            // Check if any cards must be forfeited
-            if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
-                    Filters.participatingInBattle, Filters.mustBeForfeited, Filters.mayBeForfeited))) {
-                appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
-                return;
-            }
-
-            // Check if attrition remaining
-            if (battleState.getAttritionRemaining(game, _playerId) > 0) {
-                // Check if any cards can be forfeited
-                if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
-                        Filters.participatingInBattle, Filters.mayBeForfeited))) {
+            // Someone who went out has nothing left to lose or forfeit
+            if (!game.getGameState().isOut(_playerId)) {
+                // Check if battle damage remaining
+                if (battleState.getBattleDamageRemaining(game, _playerId) > 0) {
                     appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
                     return;
+                }
+
+                // Check if any cards must be forfeited
+                if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
+                        Filters.participatingInBattle, Filters.mustBeForfeited, Filters.mayBeForfeited))) {
+                    appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
+                    return;
+                }
+
+                // Check if attrition remaining
+                if (battleState.getAttritionRemaining(game, _playerId) > 0) {
+                    // Check if any cards can be forfeited
+                    if (Filters.canSpot(game, null, Filters.and(Filters.owner(_playerId),
+                            Filters.participatingInBattle, Filters.mayBeForfeited))) {
+                        appendEffect(new ChooseCardToLoseOrForfeitEffect(_action, _playerId, _otherPlayerFinished));
+                        return;
+                    }
                 }
             }
 

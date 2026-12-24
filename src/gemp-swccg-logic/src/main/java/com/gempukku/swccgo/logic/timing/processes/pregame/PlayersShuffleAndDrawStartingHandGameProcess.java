@@ -27,7 +27,6 @@ import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
 public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess {
     private boolean _choicesOffered;
     private boolean _finished;
-    private String _darkPlayerId;
     private String _lightPlayerId;
     private GameProcess _followingGameProcess;
 
@@ -36,7 +35,6 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
      * @param game the game
      */
     public PlayersShuffleAndDrawStartingHandGameProcess(SwccgGame game) {
-        _darkPlayerId = game.getDarkPlayer();
         _lightPlayerId = game.getLightPlayer();
         _followingGameProcess = new BetweenTurnsProcess();
     }
@@ -69,7 +67,9 @@ public class PlayersShuffleAndDrawStartingHandGameProcess implements GameProcess
             // #176: FirstTurn reads the "Light Side goes first" cards seat-neutrally
             String firstPlayer = FirstTurn.firstPlayer(game);
             gameState.setFirstPlayer(firstPlayer);
-            if (gameState.isSameSideGame()) {
+            if (gameState.getSeatsInPlay() != null)
+                gameState.sendMessage(firstPlayer + " goes first; turns follow the seats");
+            else if (gameState.isSameSideGame()) {
                 if (FirstTurn.claimsTie(game))
                     gameState.sendMessage("Both players' cards claim the first turn and the claims tie; a coin toss decides who goes first: "
                             + firstPlayer + " wins the toss");

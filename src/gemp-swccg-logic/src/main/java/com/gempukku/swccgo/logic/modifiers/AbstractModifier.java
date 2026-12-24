@@ -32,6 +32,7 @@ import java.util.Collection;
 public abstract class AbstractModifier implements Modifier {
     private Integer _permCardId;
     protected String _playerId; // tells which player if affected by the modifier, if it only affects one player
+    private Object _sameLineMark;
     private String _locationSidePlayer; // tells which players side of location the modifier is from
     private boolean _fromPermanentPilot;
     private boolean _fromPermanentAstromech;
@@ -107,6 +108,16 @@ public abstract class AbstractModifier implements Modifier {
     @Override
     public void setLocationSidePlayer(String player) {
         _locationSidePlayer = player;
+    }
+
+    @Override
+    public Object getSameLineMark() {
+        return _sameLineMark;
+    }
+
+    @Override
+    public void setSameLineMark(Object mark) {
+        _sameLineMark = mark;
     }
 
     @Override

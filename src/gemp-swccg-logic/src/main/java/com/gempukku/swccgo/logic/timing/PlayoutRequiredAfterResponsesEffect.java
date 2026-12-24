@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.decisions.ActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
@@ -32,9 +33,7 @@ public class PlayoutRequiredAfterResponsesEffect extends AbstractSuccessfulEffec
                 TriggerAction action = requiredAfterTriggers.keySet().iterator().next();
                 // Add the action to the action stack, mark trigger as used, and play out required
                 // "after" responses again in case there are more triggers after this trigger is processed.
-                game.getActionsEnvironment().addActionToStack(action);
-                requiredAfterTriggers.get(action).triggerUsed(action);
-                _action.insertEffect(new PlayoutRequiredAfterResponsesEffect(_action, _effectResults));
+                play(game, action, requiredAfterTriggers.get(action));
             }
             // Otherwise, ask the player whose turn it is, which action to perform first.
             else {
@@ -46,14 +45,19 @@ public class PlayoutRequiredAfterResponsesEffect extends AbstractSuccessfulEffec
                                 TriggerAction action = (TriggerAction) getSelectedAction(result);
                                 // Add the action to the action stack, mark trigger as used, and play out required
                                 // "after" responses again in case there are more triggers after this trigger is processed.
-                                game.getActionsEnvironment().addActionToStack(action);
-                                requiredAfterTriggers.get(action).triggerUsed(action);
-                                _action.insertEffect(new PlayoutRequiredAfterResponsesEffect(_action, _effectResults));
+                                play(game, action, requiredAfterTriggers.get(action));
                             }
                         }
                 );
             }
         }
     }
-}
 
+    private void play(SwccgGame game, TriggerAction trigger, EffectResult effectResult) {
+        OpponentChoice.choose(game, trigger, action -> {
+            game.getActionsEnvironment().addActionToStack(action);
+            effectResult.triggerUsed(trigger);
+            _action.insertEffect(new PlayoutRequiredAfterResponsesEffect(_action, _effectResults));
+        });
+    }
+}

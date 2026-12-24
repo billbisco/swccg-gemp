@@ -4,6 +4,7 @@ import com.gempukku.polling.LongPollableResource;
 import com.gempukku.polling.WaitingRequest;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -37,6 +38,11 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
     public void setPlayerOrder(List<String> participants) {
         List<String> participantIds = new LinkedList<String>(participants);
         appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(participantIds));
+    }
+
+    @Override
+    public void setSeats(SeatPlan seatPlan) {
+        appendEvent(new GameEvent(P).participantId(_self).allParticipantIds(seatPlan.getPlayers()).seatPlan(seatPlan));
     }
 
     @Override

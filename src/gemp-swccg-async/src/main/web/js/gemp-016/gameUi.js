@@ -2803,7 +2803,8 @@ var GempSwccgGameUI = Class.extend({
     participant: function (element) {
         var participantId = element.getAttribute("participantId");
         this.allPlayerIds = element.getAttribute("allParticipantIds").split(",");
-        this.playerTeams = element.getAttribute("teams"); // one team per player, with more than two (swccg-guild/work#25)
+        this.playerTeams = element.getAttribute("teams"); // one per player, with more than two (swccg-guild/work#25)
+        this.playerSides = element.getAttribute("sides");
         this.lastGameStats = null;
         this.bottomPlayerId = participantId;
 

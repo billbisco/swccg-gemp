@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -41,7 +42,7 @@ public class ResetForceRetrievalFromCardModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _resetValue;
-        String sideText = _playerId.equals(gameState.getDarkPlayer()) ? "Dark Side" : "Light Side";
+        String sideText = gameState.getSide(_playerId) == Side.DARK ? "Dark Side" : "Light Side";
 
         if (value == 0)
             return sideText + " retrieves no Force";

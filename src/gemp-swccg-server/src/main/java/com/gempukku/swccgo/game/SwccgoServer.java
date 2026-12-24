@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.AbstractServer;
 import com.gempukku.swccgo.PrivateInformationException;
 import com.gempukku.swccgo.ai.AiRegistry;
@@ -210,6 +211,54 @@ public class SwccgoServer extends AbstractServer {
                 );
             }
 
+            _runningGames.put(gameId, swccgGameMediator);
+            return swccgGameMediator;
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Creates a game for more than two players (docs/multiplayer.md). It is never recorded: no replay, no game history,
+     * no statistics, no achievements, no bonus abilities.
+     * @param participants one per seat, in the plan's order
+     * @param maxPlayerTimeSeconds each player's time bank
+     */
+    public SwccgGameMediator createGameForSeats(SeatPlan seatPlan, SwccgFormat swccgFormat, String tournamentName, SwccgGameParticipant[] participants,
+                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds) {
+        _lock.writeLock().lock();
+        try {
+            final String gameId = new SwccgUuid().generateNewTableId();
+            SwccgGameMediator swccgGameMediator = new SwccgGameMediator(gameId, swccgFormat, seatPlan, participants, _swccgCardBlueprintLibrary,
+                    maxPlayerTimeSeconds, !isPrivate, decisionTimeoutSeconds, isPrivate);
+            swccgGameMediator.setTournamentName(tournamentName);
+
+            Set<String> allowedUsers = new HashSet<String>(seatPlan.getPlayers());
+            if (isPrivate)
+                _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
+            else
+                _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, true, swccgFormat.isPlaytesting());
+
+            swccgGameMediator.addGameResultListener(
+                    new GameResultListener() {
+                        @Override
+                        public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                            _finishedGamesTime.put(gameId, new Date());
+                        }
+
+                        @Override
+                        public void gameFinishedForSeats(SeatPlan plan, List<String> winners, String winReason, Map<String, String> losersWithReasons) {
+                            _finishedGamesTime.put(gameId, new Date());
+                        }
+
+                        @Override
+                        public void gameCancelled() {
+                            _finishedGamesTime.put(gameId, new Date());
+                        }
+                    });
+            swccgGameMediator.sendMessageToPlayers("You're starting a game of " + swccgFormat.getName() + ": " + seatPlan.getMode().getLabel());
+            swccgGameMediator.sendMessageToPlayers("Players in the game, in turn order: " + String.join(", ", seatPlan.getPlayers()));
+            swccgGameMediator.sendMessageToPlayers("Games for more than two players are not saved, recorded or ranked.");
             _runningGames.put(gameId, swccgGameMediator);
             return swccgGameMediator;
         } finally {

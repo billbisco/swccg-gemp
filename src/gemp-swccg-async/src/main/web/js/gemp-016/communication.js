@@ -914,14 +914,58 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap) {
+    /** seat: the seat to take at a table for more than two players, from 1; leave it out at a table for two. */
+    joinTable:function (tableId, deckName, sampleDeck, callback, errorMap, seat) {
+        var data = {
+            deckName:deckName,
+            sampleDeck:sampleDeck,
+            participantId:getUrlParam("participantId")};
+        if (seat != null)
+            data.seat = seat;
         $.ajax({
             type:"POST",
             url:this.url + "/hall/" + tableId,
             cache:false,
+            data:data,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    addSeatBot:function (tableId, seat, aiSkill, deckName, sampleDeck, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/bot",
+            cache:false,
             data:{
+                aiSkill:aiSkill,
                 deckName:deckName,
                 sampleDeck:sampleDeck,
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** what: "removeBot" or "removePerson" */
+    emptySeat:function (tableId, seat, what, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/seat/" + seat + "/" + what,
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    startTable:function (tableId, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + tableId + "/start",
+            cache:false,
+            data:{
                 participantId:getUrlParam("participantId")},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -24,7 +25,7 @@ public class UseOpponentsForceIconsWhenActivatingModifier extends AbstractModifi
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = getTotalForceGenerationModifier(_playerId, gameState, modifiersQuerying);
-        String sideText = gameState.getDarkPlayer().equals(_playerId) ? "Dark side" : "Light side";
+        String sideText = gameState.getSide(_playerId) == Side.DARK ? "Dark side" : "Light side";
         if (value >= 0)
             return sideText + " total Force generation +" + GuiUtils.formatAsString(value);
         return sideText + " total Force generation " + GuiUtils.formatAsString(value);

@@ -43,6 +43,8 @@ import com.gempukku.swccgo.league.SealedLeagueProduct;
 import com.gempukku.swccgo.packagedProduct.PackagedProductStorage;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
+import com.gempukku.swccgo.game.seats.Multiplayer;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.guest.GuestDecks;
 import com.gempukku.swccgo.guest.PlayNowBot;
 import com.gempukku.swccgo.guest.PlayNowGames;
@@ -64,9 +66,6 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class HallServer extends AbstractServer {
-    private static final String AI_BEGINNER_ID = Player.AI_BEGINNER_ID;
-    private static final String AI_ADVANCED_ID = Player.AI_ADVANCED_ID;
-    private static final String AI_ELITE_ID = Player.AI_ELITE_ID;
 
     private final int _playerInactivityPeriod = 1000 * 60; // 60 seconds
     private final long _scheduledTournamentLoadTime = 1000 * 60 * 60 * 24 * 7; // Week
@@ -470,11 +469,20 @@ public class HallServer extends AbstractServer {
                 throw new HallException("Bot games cannot be invite-only");
             }
 
+            final boolean moreThanTwo = setup.getSeatMode() != SeatPlan.Mode.ONE_ON_ONE;
+            if (moreThanTwo && !Multiplayer.enabled())
+                throw new HallException(Multiplayer.OFF_MESSAGE);
+
             boolean isPrivateGame = isPrivate;
             boolean inviteOnlyGame = isInviteOnly && !playVsAi;
             HallGameTimer gameTimer = (league == null) ? HallGameTimer.fromCode(setup.getChosen(GameOptions.TIMER)) : null;
 
-            if (inviteOnlyGame) {
+            List<String> invitees = null;
+            if (inviteOnlyGame && moreThanTwo) {
+                invitees = findInvitees(player, tableDesc, setup.getSeatMode().getSeats() - 1);
+                tableDesc = String.join(", ", invitees);
+                invitees.add(player.getName());
+            } else if (inviteOnlyGame) {
                 String inviteeName = tableDesc == null ? "" : tableDesc.trim();
                 if (inviteeName.isEmpty()) {
                     throw new HallException("If set to invite-only, you must name a player to invite");
@@ -517,7 +525,8 @@ public class HallServer extends AbstractServer {
                 // #177: a same-side bot game when the table allows same-side decks (#176)
                 boolean sameSideAllowed = setup != null && "true".equals(setup.get(GameOptions.SAME_SIDE,
                         _formatLibrary.getFormat(format.getBaseCode()) != null ? _formatLibrary.getFormat(format.getBaseCode()) : format));
-                if (aiSide == swccgDeck.getSide(_library) && !sameSideAllowed) {
+                // at a table with seats the bot may be a teammate; its seat checks the side
+                if (!moreThanTwo && aiSide == swccgDeck.getSide(_library) && !sameSideAllowed) {
                     throw new HallException("AI deck must be the opposite side of the Force");
                 }
             }
@@ -537,6 +546,19 @@ public class HallServer extends AbstractServer {
                 throw new HallException(e.getMessage());
             }
             table.setGameSetup(setup);
+            if (moreThanTwo) {
+                TableSeats seats = new TableSeats(setup.getSeatMode(), isSameSideAllowed(table),
+                        "true".equals(setup.getChosen(GameOptions.TEAM_NO_DUPLICATES)), _library);
+                table.setSeats(tableId, seats);
+                if (invitees != null)
+                    table.setInvitees(invitees);
+                seats.seatPerson(openSeatFor(seats, side), player.getName(), swccgDeck);
+                if (playVsAi)
+                    seats.seatBot(openSeatFor(seats, aiDeck.getSide(_library)), aiSkill, aiDeck);
+                _awaitingTables.put(tableId, table);
+                hallChanged();
+                return table;
+            }
             _awaitingTables.put(tableId, table);
 
             if (playVsAi) {
@@ -1016,17 +1038,15 @@ public class HallServer extends AbstractServer {
     }
 
     private String getAiPlayerIdForSkill(String aiSkill) {
-        String normalized = normalizeAiSkill(aiSkill);
-        if ("ADVANCED".equals(normalized)) {
-            return AI_ADVANCED_ID;
-        }
-        if ("RANDO".equals(normalized)) {
-            return AI_ELITE_ID;
-        }
-        return AI_BEGINNER_ID;
+        return com.gempukku.swccgo.game.BotIds.baseIdForSkill(aiSkill);
     }
 
     private SwccgAiController createAiForSkill(String aiSkill) {
+        return createAiForSkill(aiSkill, true);
+    }
+
+    /** @param withRecords whether the bot may greet its opponent with their record against it: only in a game for two */
+    private SwccgAiController createAiForSkill(String aiSkill, boolean withRecords) {
         String normalized = normalizeAiSkill(aiSkill);
         if ("ADVANCED".equals(normalized)) {
             return new AdvancedAi();
@@ -1034,7 +1054,7 @@ public class HallServer extends AbstractServer {
         if ("RANDO".equals(normalized)) {
             RandoCalAi rando = new RandoCalAi();
             // Pass the BotStatsDAO for record lookups in welcome messages
-            if (_botStatsDAO != null) {
+            if (_botStatsDAO != null && withRecords) {
                 rando.setBotStatsDAO(_botStatsDAO);
             }
             return rando;
@@ -1151,7 +1171,7 @@ public class HallServer extends AbstractServer {
 
         for (RunningTable runningTable : _runningTables.values()) {
             SwccgGameMediator game = runningTable.getSwccgoGameMediator();
-            if (game != null && !game.isFinished() && game.isPlayerPlaying(player.getName())) {
+            if (game != null && !game.isFinished() && game.isPlayerStillIn(player.getName())) {
                 numTables++;
             }
         }
@@ -1564,6 +1584,16 @@ public class HallServer extends AbstractServer {
      */
     public boolean joinTableAsPlayer(String tableId, Player player, String deckName, boolean sampleDeck,
             Player librarian) throws HallException {
+        return joinTableAsPlayer(tableId, player, deckName, sampleDeck, librarian, null);
+    }
+
+    /**
+     * @param seatNumber the seat to take, from 1, at a table for more than two players; null for the first open seat
+     *                   that takes the deck. A player who already sits there moves (and keeps their deck when
+     *                   {@code deckName} is empty). A table for two ignores it.
+     */
+    public boolean joinTableAsPlayer(String tableId, Player player, String deckName, boolean sampleDeck,
+            Player librarian, Integer seatNumber) throws HallException {
         if (_shutdown)
             throw new HallException(
                     "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
@@ -1576,6 +1606,11 @@ public class HallServer extends AbstractServer {
             AwaitingTable awaitingTable = _awaitingTables.get(tableId);
             if (awaitingTable == null)
                 throw new HallException("Table is already taken or was removed");
+
+            if (awaitingTable.getSeats() != null) {
+                takeSeat(tableId, awaitingTable, player, deckName, sampleDeck, librarian, seatNumber);
+                return true;
+            }
 
             if (awaitingTable.hasPlayer(player.getName()))
                 throw new HallException("You can't play against yourself");
@@ -1613,6 +1648,289 @@ public class HallServer extends AbstractServer {
         } finally {
             _hallDataAccessLock.writeLock().unlock();
         }
+    }
+
+    // ---- tables for more than two players (docs/multiplayer.md) ----
+
+    /** Seats a player at a table for more than two, or moves them. A table with only people starts once it is full. */
+    private void takeSeat(String tableId, AwaitingTable table, Player player, String deckName, boolean sampleDeck,
+            Player librarian, Integer seatNumber) throws HallException {
+        TableSeats seats = table.getSeats();
+        int own = seats.indexOf(player.getName());
+        if (own < 0) {
+            if (seats.getRemovedBy(player.getName()) != null)
+                throw new HallException(seats.getRemovedBy(player.getName()) + " removed you from this table. Choose another table, or open your own.");
+            if (table.isInviteOnly() && !table.isInvitee(player.getName()) && !player.hasType(Player.Type.ADMIN))
+                throw new HallException("This table is invite-only; only the invited players can join it.");
+            if (seats.isFull())
+                throw new HallException("Every seat at this table is taken.");
+            verifyNotExceedingMaxTables(player, false);
+        }
+        SwccgDeck deck = own >= 0 && (deckName == null || deckName.isEmpty())
+                ? seats.get(own).getDeck()
+                : validateUserAndDeck(table.getSwccgoFormat(), player, deckName, table.getCollectionType(), sampleDeck, librarian);
+        int index = seatNumber != null ? seatNumber - 1 : own >= 0 ? own : openSeatFor(seats, deck.getSide(_library));
+
+        Object[] before = seats.save();
+        seats.seatPerson(index, player.getName(), deck);
+        if (seats.isFull() && !seats.hasBot()) {
+            try {
+                startMultiSeatGame(tableId, table);
+            } catch (HallException | RuntimeException exp) {
+                seats.restore(before);
+                throw exp;
+            }
+        }
+        hallChanged();
+    }
+
+    /** Puts a bot in an open seat, or replaces the bot in it. Only the host may. */
+    public void addBotToSeat(String tableId, Player host, int seatNumber, String aiSkill, String deckName, boolean sampleDeck,
+            Player librarian) throws HallException {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            AwaitingTable table = hostedTable(tableId, host);
+            if (deckName == null || deckName.isEmpty())
+                throw new HallException("AI deck must be selected");
+            // as at a table for two: the deck is the host's or the library's, playtesting access is the host's
+            SwccgDeck deck = validateUserAndDeck(table.getSwccgoFormat(), sampleDeck ? librarian : host, deckName,
+                    table.getCollectionType(), sampleDeck, librarian, host);
+            table.getSeats().seatBot(seatNumber - 1, aiSkill, deck);
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** Takes a bot out of its seat. Only the host may. */
+    public void removeBotFromSeat(String tableId, Player host, int seatNumber) throws HallException {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            hostedTable(tableId, host).getSeats().removeBot(seatNumber - 1);
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** Takes a person out of their seat; the hall page tells them who did. They can't join this table again. Only the host may. */
+    public void removePersonFromSeat(String tableId, Player host, int seatNumber) throws HallException {
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            hostedTable(tableId, host).getSeats().removePersonForHost(seatNumber - 1);
+            hallChanged();
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * The host's Start button, for a full table with a bot at it. (A table with only people starts by itself.)
+     * @return the game id
+     */
+    public String startTable(String tableId, Player host) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            AwaitingTable table = hostedTable(tableId, host);
+            int open = table.getSeats().size() - table.getSeats().countTaken();
+            if (open > 0)
+                throw new HallException(open == 1 ? "One seat is still open." : open + " seats are still open.");
+            String gameId = startMultiSeatGame(tableId, table);
+            hallChanged();
+            return gameId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
+    }
+
+    /** A waiting table for more than two players that this player hosts. Call with the hall lock held. */
+    private AwaitingTable hostedTable(String tableId, Player host) throws HallException {
+        AwaitingTable table = _awaitingTables.get(tableId);
+        if (table == null)
+            throw new HallException("Table is already taken or was removed");
+        if (table.getSeats() == null)
+            throw new HallException("This table is for two players.");
+        if (!table.getSeats().isHost(host.getName()))
+            throw new HallException("Only the host of the table can do that.");
+        return table;
+    }
+
+    private static int openSeatFor(TableSeats seats, Side side) throws HallException {
+        int index = seats.firstOpenFor(side);
+        if (index < 0)
+            throw new HallException(side == null ? "Choose a deck that is all Dark Side or all Light Side."
+                    : "No open seat at this table takes a " + side.getHumanReadable() + " Side deck.");
+        return index;
+    }
+
+    /** The players named for an invite-only table ("Leia, Han Solo"; a name never holds a comma), as they are registered. */
+    private List<String> findInvitees(Player host, String names, int most) throws HallException {
+        List<String> invitees = new ArrayList<String>();
+        for (String part : (names == null ? "" : names).split(",")) {
+            String name = part.trim();
+            if (name.isEmpty())
+                continue;
+            if (name.equalsIgnoreCase(host.getName()))
+                throw new HallException("You cannot invite yourself; name another player.");
+            Player invitee = _playerDAO.getPlayer(name);
+            if (invitee == null)
+                throw new HallException("There is no player named '" + name + "'");
+            if (!invitees.contains(invitee.getName()))
+                invitees.add(invitee.getName());
+        }
+        if (invitees.isEmpty())
+            throw new HallException("If set to invite-only, you must name at least one player to invite");
+        if (invitees.size() > most)
+            throw new HallException("You can invite at most " + most + " players to this table.");
+        return invitees;
+    }
+
+    private boolean isSameSideAllowed(AwaitingTable table) {
+        SwccgFormat base = _formatLibrary.getFormat(table.getSwccgoFormat().getBaseCode());
+        return "true".equals(table.getGameSetup().get(GameOptions.SAME_SIDE, base != null ? base : table.getSwccgoFormat()));
+    }
+
+    /**
+     * Starts the game of a full table for more than two players, with the same clocks, spectators and chat as a casual
+     * table for two. Results are not recorded (docs/multiplayer.md). Call with the hall lock held.
+     * @return the game id
+     */
+    private String startMultiSeatGame(String tableId, AwaitingTable table) throws HallException {
+        int seats = table.getSeats().size(), inUse = 0;
+        for (RunningTable running : _runningTables.values())
+            if (running.getSeatPlan() != null && !running.getSwccgoGameMediator().isFinished())
+                inUse += running.getSeatPlan().getSeats().size();
+        if (inUse + seats > Multiplayer.getMaxSeats())
+            throw new HallException("The server has no room for another game for " + seats + " players right now. Your table stays open: try again when a big game ends.");
+        SeatPlan plan = table.getSeats().toPlan();
+        List<SwccgGameParticipant> participants = table.getSeats().getParticipants();
+        String tournamentName = getTournamentName(table);
+        HallGameTimer timer = table.getGameTimer() != null ? table.getGameTimer() : HallGameTimer.DEFAULT;
+
+        SwccgGameMediator mediator = createMultiSeatMediator(plan, participants.toArray(new SwccgGameParticipant[0]),
+                table.getSwccgoFormat(), tournamentName, table.isPrivate(), timer);
+
+        String gameId = mediator.getGameId();
+        try {
+            for (Map.Entry<String, String> bot : table.getSeats().getBots().entrySet())
+                AiRegistry.register(gameId, bot.getKey(), createAiForSkill(bot.getValue(), false));
+            ChatRoomMediator chatRoom = _swccgoServer.getGameChatRoom(gameId);
+            if (chatRoom != null)
+                mediator.setChatRoom(chatRoom);
+            startCreatedGame(mediator, tableId, table.getSwccgoFormat(), tournamentName, table.getTableDesc(),
+                    null, null, plan, created -> {
+                        created.getGameState().setStartingCredits(table.getStartingCredits());
+                        created.setGameSetup(table.getGameSetup());
+                    });
+        } catch (RuntimeException exp) {
+            // nothing of the game stays behind, and the table waits on
+            LOG.error("A game for " + plan.getPlayers() + " could not be started", exp);
+            _runningTables.remove(tableId);
+            _swccgoServer.removeGame(gameId);
+            throw new HallException("The game could not be started because of an error. Please report it.");
+        }
+        table.setStartedGameId(gameId);
+        _awaitingTables.remove(tableId);
+        removeWaitingTablesWithPlayers(new LinkedHashSet<SwccgGameParticipant>(participants));
+        return gameId;
+    }
+
+    /**
+     * Creates, but does not start, a game with these seats and puts it in the server's list of games. Leaves out what
+     * docs/multiplayer.md says a first version leaves out: no history or replay, no statistics, no bonus abilities, no
+     * achievements and no saves. (Leagues and tournaments never make such a table.)
+     * @param participants one per seat, in the plan's order
+     */
+    SwccgGameMediator createMultiSeatMediator(SeatPlan plan, SwccgGameParticipant[] participants, SwccgFormat format,
+            String tournamentName, boolean isPrivate, HallGameTimer timer) throws HallException {
+        if (!Multiplayer.enabled())
+            throw new HallException(Multiplayer.OFF_MESSAGE);
+        return _swccgoServer.createGameForSeats(plan, format, tournamentName, participants, isPrivate,
+                timer.getDecisionTimeoutSeconds(), timer.getBankSeconds());
+    }
+
+    /**
+     * What the hall page is told about the seats of a waiting table for more than two players, as this viewer sees them:
+     * <pre>{"mode","label","teams","total","taken","host","youAreHost","yourSeat","removedBy","noDuplicates","canStart",
+     *  "seats":[{"seat","team","state":"open|person|bot","needs","usual","name","deckSide","skill","deck"}]}</pre>
+     * Seats and teams count from 1; {@code team} is 0 where every player is alone. A deck's name is only told to its
+     * player, and a bot's to the host.
+     */
+    private String seatsJson(TableSeats seats, String viewer) {
+        SeatPlan.Mode mode = seats.getMode();
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        root.put("mode", mode.getId());
+        root.put("label", mode.getLabel());
+        root.put("teams", mode.isTeams());
+        root.put("total", seats.size());
+        root.put("taken", seats.countTaken());
+        root.put("host", seats.getHost());
+        root.put("youAreHost", seats.isHost(viewer));
+        root.put("yourSeat", seats.indexOf(viewer) + 1);
+        if (seats.getRemovedBy(viewer) != null)
+            root.put("removedBy", seats.getRemovedBy(viewer));
+        root.put("noDuplicates", seats.isNoDuplicates());
+        root.put("canStart", seats.isHost(viewer) && seats.isFull());
+        List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < seats.size(); i++) {
+            TableSeats.Seat seat = seats.get(i);
+            Map<String, Object> out = new LinkedHashMap<String, Object>();
+            out.put("seat", i + 1);
+            out.put("team", mode.isTeams() ? mode.teamOf(i) + 1 : 0);
+            out.put("state", seat.isOpen() ? "open" : seat.isBot() ? "bot" : "person");
+            if (seats.getRequiredSide(i) != null)
+                out.put("needs", seats.getRequiredSide(i).name());
+            if (seats.getUsualSide(i) != null)
+                out.put("usual", seats.getUsualSide(i).name());
+            if (!seat.isOpen()) {
+                out.put("name", seat.getPlayerId());
+                out.put("deckSide", seat.getDeckSide().name());
+                if (seat.isBot())
+                    out.put("skill", seat.getBotSkill());
+                if (seat.getPlayerId().equals(viewer) || (seat.isBot() && seats.isHost(viewer)))
+                    out.put("deck", seat.getDeck().getDeckName());
+            }
+            list.add(out);
+        }
+        root.put("seats", list);
+        return com.alibaba.fastjson.JSON.toJSONString(root);
+    }
+
+    /** The same for a game being played or finished: who sits where, without anything to do. */
+    private static String seatsJson(SeatPlan plan) {
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        root.put("mode", plan.getMode().getId());
+        root.put("label", plan.getMode().getLabel());
+        root.put("teams", plan.getMode().isTeams());
+        root.put("total", plan.getSeats().size());
+        root.put("taken", plan.getSeats().size());
+        List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
+        for (SeatPlan.Seat seat : plan.getSeats()) {
+            Map<String, Object> out = new LinkedHashMap<String, Object>();
+            out.put("seat", seat.getIndex() + 1);
+            out.put("team", plan.getMode().isTeams() ? seat.getTeam() + 1 : 0);
+            out.put("state", Player.isBot(seat.getPlayerId()) ? "bot" : "person");
+            out.put("name", seat.getPlayerId());
+            out.put("deckSide", seat.getDeckSide().name());
+            list.add(out);
+        }
+        root.put("seats", list);
+        return com.alibaba.fastjson.JSON.toJSONString(root);
+    }
+
+    /** The players of a game for the tables list: in seat order in a game for more than two. */
+    private static List<SwccgGameParticipant> playersInOrder(RunningTable table) {
+        List<SwccgGameParticipant> players = table.getSwccgoGameMediator().getPlayersPlaying();
+        if (table.getSeatPlan() != null) {
+            final List<String> order = table.getSeatPlan().getPlayers();
+            players.sort(Comparator.comparingInt(p -> order.indexOf(p.getPlayerId())));
+        }
+        return players;
     }
 
     public void leaveQueue(String queueId, Player player) {
@@ -1818,7 +2136,10 @@ public class HallServer extends AbstractServer {
                         table.getPlayerNames().contains(player.getName()), null, hidePlayerId, _library,
                         table.getSwccgoFormat().isPlaytesting() && !playtestingVisible, true, true,
                         table.getCreatedAt(), table.getGameSetup().chipsText(table.getSwccgoFormat()),
-                        table.isInviteOnly(), table.isInvitee(player.getName()));
+                        table.isInviteOnly(), table.isInvitee(player.getName())
+                                && (table.getSeats() == null || !table.hasPlayer(player.getName())));
+                if (table.getSeats() != null)
+                    visitor.visitTableSeats(tableInformation.getKey(), seatsJson(table.getSeats(), player.getName()));
             }
 
             // Then non-finished
@@ -1844,7 +2165,7 @@ public class HallServer extends AbstractServer {
                                 swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
                                 null,
                                 runningTable.getTournamentName(),
-                                runningTable.getTableDesc(), swccgGameMediator.getPlayersPlaying(), deckArchetypeMap,
+                                runningTable.getTableDesc(), playersInOrder(runningTable), deckArchetypeMap,
                                 swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinner(),
                                 false, _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
 
@@ -1855,6 +2176,8 @@ public class HallServer extends AbstractServer {
 
                                 swccgGameMediator.isPrivate(), runningTable.getStartedAt(), setupChips(swccgGameMediator),
                                 false, false);
+                        if (runningTable.getSeatPlan() != null)
+                            visitor.visitTableSeats(runningGame.getKey(), seatsJson(runningTable.getSeatPlan()));
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
@@ -1879,8 +2202,8 @@ public class HallServer extends AbstractServer {
                             swccgGameMediator.getFormat() != null ? swccgGameMediator.getFormat().getCode() : null,
                             null,
                             runningTable.getTournamentName(), runningTable.getTableDesc(),
-                            swccgGameMediator.getPlayersPlaying(), deckArchetypeMap,
-                            swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinner(), false,
+                            playersInOrder(runningTable), deckArchetypeMap,
+                            swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinnerNames(), false,
                             _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
 
                             //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
@@ -1889,6 +2212,8 @@ public class HallServer extends AbstractServer {
                                     || !swccgGameMediator.isAllowSpectators(),
 
                             swccgGameMediator.isPrivate(), 0L, setupChips(swccgGameMediator), false, false);
+                    if (runningTable.getSeatPlan() != null)
+                        visitor.visitTableSeats(nonPlayingGame.getKey(), seatsJson(runningTable.getSeatPlan()));
                 }
             }
 
@@ -2280,6 +2605,9 @@ public class HallServer extends AbstractServer {
             AwaitingTable awaitingTable = _awaitingTables.get(tableId);
             for (SwccgGameParticipant participant : participants) {
                 if (awaitingTable.hasPlayer(participant.getPlayerId())) {
+                    // other people may be waiting at a table with seats: only free this player's
+                    if (awaitingTable.getSeats() != null && !awaitingTable.removePlayer(participant.getPlayerId()))
+                        continue;
                     idsToRemove.add(tableId);
                     break;
                 }
@@ -2374,6 +2702,17 @@ public class HallServer extends AbstractServer {
                 }
             }
         }
+        return startCreatedGame(swccgGameMediator, tableId, swccgFormat, tournamentName, tableDesc, league, leagueSerie, null,
+                beforeStart);
+    }
+
+    /**
+     * Applies the game options to a new game, starts it and puts it in the hall's list.
+     * @param seatPlan who sits where in a game for more than two players, else null
+     */
+    private String startCreatedGame(SwccgGameMediator swccgGameMediator, String tableId, SwccgFormat swccgFormat,
+            String tournamentName, String tableDesc, League league, LeagueSeriesData leagueSerie, SeatPlan seatPlan,
+            Consumer<SwccgGameMediator> beforeStart) {
         // #116: every game has a setup. A league or tournament game takes it from its format code (a deck size chosen
         // there rides on the code); a hall table replaces it with the table's full setup in beforeStart.
         swccgGameMediator.setGameSetup(_formatLibrary.storedSetup(swccgFormat.getCode(), null));
@@ -2417,8 +2756,10 @@ public class HallServer extends AbstractServer {
             swccgGameMediator.sendMessageToPlayers("Game options: " + gameSetup.chipsText());
         swccgGameMediator.startGame();
         swccgGameMediator.addGameResultListener(_notifyHallListeners);
-        _runningTables.put(tableId, new RunningTable(swccgGameMediator, swccgFormat.getName(), tournamentName,
-                tableDesc, league, leagueSerie));
+        RunningTable runningTable = new RunningTable(swccgGameMediator, swccgFormat.getName(), tournamentName,
+                tableDesc, league, leagueSerie);
+        runningTable.setSeatPlan(seatPlan);
+        _runningTables.put(tableId, runningTable);
         return swccgGameMediator.getGameId();
     }
 
@@ -2431,6 +2772,12 @@ public class HallServer extends AbstractServer {
         @Override
         public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons,
                 String winnerSide, String loserSide) {
+            hallChanged();
+        }
+
+        @Override
+        public void gameFinishedForSeats(SeatPlan seatPlan, List<String> winners, String winReason,
+                Map<String, String> losersWithReasons) {
             hallChanged();
         }
     }

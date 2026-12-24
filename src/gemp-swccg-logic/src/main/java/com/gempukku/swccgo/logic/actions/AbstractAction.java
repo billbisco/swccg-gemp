@@ -33,6 +33,10 @@ public abstract class AbstractAction implements Action {
     private LinkedList<StandardEffect> _processedAfterEffects = new LinkedList<StandardEffect>();
 
     private String _performingPlayer;
+    private String _chosenOpponent;
+    private String _opponentChooser;
+    // Only between offering the action and the player picking it, so not part of a snapshot
+    private transient Map<String, Action> _actionsByOpponent;
     private boolean _virtualCardAction;
     private boolean _allowAbort;
     private boolean _choosingTargetsComplete;
@@ -77,6 +81,8 @@ public abstract class AbstractAction implements Action {
         snapshot._afterEffects.addAll(_afterEffects);
         snapshot._processedAfterEffects.addAll(_processedAfterEffects);
         snapshot._performingPlayer = _performingPlayer;
+        snapshot._chosenOpponent = _chosenOpponent;
+        snapshot._opponentChooser = _opponentChooser;
         snapshot._virtualCardAction = _virtualCardAction;
         snapshot._allowAbort = _allowAbort;
         snapshot._choosingTargetsComplete = _choosingTargetsComplete;
@@ -177,6 +183,32 @@ public abstract class AbstractAction implements Action {
     @Override
     public String getPerformingPlayer() {
         return _performingPlayer;
+    }
+
+    @Override
+    public String getChosenOpponent() {
+        return _chosenOpponent;
+    }
+
+    @Override
+    public void setChosenOpponent(String opponent) {
+        _chosenOpponent = opponent;
+    }
+
+    @Override
+    public Map<String, Action> getActionsByOpponent() {
+        return _actionsByOpponent == null ? Collections.<String, Action>emptyMap() : _actionsByOpponent;
+    }
+
+    @Override
+    public String getOpponentChooser() {
+        return _opponentChooser;
+    }
+
+    @Override
+    public void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
+        _opponentChooser = chooser;
+        _actionsByOpponent = actionsByOpponent;
     }
 
     /**

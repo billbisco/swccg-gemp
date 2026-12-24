@@ -80,6 +80,7 @@ final class ModifierQueryCache {
         private final Object _subject; // the card, or the modifier whose condition was checked
         private final EnumSet<ModifierType> _typesQueried;
         private final Modifier[] _skippedOfTypesQueried; // the modifiers in the skip set with a type in _typesQueried
+        private final int _facing; // whom the actions gathered in this scope are against (more than two players)
         private final Object _value;
         private Entry _next; // another answer to the same question, e.g. computed with other modifiers skipped
 
@@ -89,11 +90,12 @@ final class ModifierQueryCache {
             _subject = subject;
             _typesQueried = typesQueried;
             _skippedOfTypesQueried = skippedOfTypesQueried;
+            _facing = facing(gameState);
             _value = value;
         }
 
         private boolean matches(long scopeId, GameState gameState, Object subject, Set<Modifier> skipSet) {
-            if (_scopeId != scopeId || _gameState != gameState || _subject != subject)
+            if (_scopeId != scopeId || _gameState != gameState || _subject != subject || _facing != facing(gameState))
                 return false;
             int relevant = 0;
             for (Modifier modifier : skipSet) {
@@ -112,6 +114,10 @@ final class ModifierQueryCache {
             }
             return relevant == _skippedOfTypesQueried.length;
         }
+    }
+
+    private static int facing(GameState gameState) {
+        return gameState == null || gameState.getSeatsInPlay() == null ? 0 : gameState.getSeatsInPlay().getFacingId();
     }
 
     /**

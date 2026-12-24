@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set13.dark;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractDefensiveShield;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
@@ -13,7 +14,6 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.conditions.UnlessCondition;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PodraceForceLossModifier;
 import com.gempukku.swccgo.logic.modifiers.SuspendsCardModifier;
@@ -37,10 +37,9 @@ public class Card13_100 extends AbstractDefensiveShield {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new SuspendsCardModifier(self, Filters.I_Did_It, new UnlessCondition(new OccupiesCondition(opponent, 3, Filters.battleground))));
+        modifiers.add(new SuspendsCardModifier(self, Filters.I_Did_It, new NoOpponentCondition(game, playerId, each -> new OccupiesCondition(each, 3, Filters.battleground))));
         modifiers.add(new PodraceForceLossModifier(self, new OnTableCondition(self, Filters.Sebulbas_Podracer), new NegativeEvaluator(new OccupiesEvaluator(playerId, Filters.battleground)), playerId));
         return modifiers;
     }

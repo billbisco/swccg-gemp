@@ -82,11 +82,11 @@ public interface Targeting extends BaseQuery, Weapons, Captives, CardTraits, Pil
 
         if (targetingReasons.contains(TargetingReason.TO_BE_CAPTURED)) {
             if (cardDoingTargeting != null) {
-                if (cardDoingTargeting.getOwner().equals(gameState.getLightPlayer())) //Light Side may not use capturing
+                if (gameState.getSide(cardDoingTargeting.getOwner()) == Side.LIGHT) //Light Side may not use capturing
                     return false;
             }
 
-            if (cardToTarget.getOwner().equals(gameState.getDarkPlayer())) //Dark Side may only capture Light Side cards
+            if (gameState.getSide(cardToTarget.getOwner()) == Side.DARK) //Dark Side may only capture Light Side cards
                 return false;
 
             if (!getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_TARGET_TO_BE_CAPTURED, cardToTarget).isEmpty())

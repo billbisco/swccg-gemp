@@ -55,30 +55,18 @@ public class OperativesRule implements Rule {
                             List<TriggerAction> triggerActions = new LinkedList<TriggerAction>();
 
                             // Check all the cards in play to see if any matching Operatives owned by same player exist at the same location
-                            String darkSidePlayerId = game.getDarkPlayer();
-                            Filter darkFilter = Filters.and(Filters.owner(darkSidePlayerId), Filters.operativeOnMatchingPlanet);
-                            Collection<PhysicalCard> darkOperatives = Filters.filterAllOnTable(game, Filters.and(darkFilter, Filters.with(null, SpotOverride.INCLUDE_ALL, darkFilter)));
-                            if (!darkOperatives.isEmpty()) {
+                            for (String playerId : game.getGameState().getSeatedPlayers()) {
+                                Filter filter = Filters.and(Filters.owner(playerId), Filters.operativeOnMatchingPlanet);
+                                Collection<PhysicalCard> operatives = Filters.filterAllOnTable(game, Filters.and(filter, Filters.with(null, SpotOverride.INCLUDE_ALL, filter)));
+                                if (!operatives.isEmpty()) {
 
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
-                                action.setText(darkSidePlayerId + "'s operative lost");
-                                action.setMessage(darkSidePlayerId + " must choose operative to be lost");
-                                action.appendEffect(
-                                        new ChooseCardToLoseFromTableEffect(action, darkSidePlayerId, null,true, Filters.in(darkOperatives), SpotOverride.INCLUDE_ALL));
-                                triggerActions.add(action);
-                            }
-
-                            String lightSidePlayerId = game.getLightPlayer();
-                            Filter lightFilter = Filters.and(Filters.owner(lightSidePlayerId), Filters.operativeOnMatchingPlanet);
-                            Collection<PhysicalCard> lightOperatives = Filters.filterAllOnTable(game, Filters.and(lightFilter, Filters.with(null, SpotOverride.INCLUDE_ALL, lightFilter)));
-                            if (!lightOperatives.isEmpty()) {
-
-                                RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
-                                action.setText(lightSidePlayerId + "'s operative lost");
-                                action.setMessage(lightSidePlayerId + " must choose operative to be lost");
-                                action.appendEffect(
-                                        new ChooseCardToLoseFromTableEffect(action, lightSidePlayerId, null,true, Filters.in(lightOperatives), SpotOverride.INCLUDE_ALL));
-                                triggerActions.add(action);
+                                    RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
+                                    action.setText(playerId + "'s operative lost");
+                                    action.setMessage(playerId + " must choose operative to be lost");
+                                    action.appendEffect(
+                                            new ChooseCardToLoseFromTableEffect(action, playerId, null,true, Filters.in(operatives), SpotOverride.INCLUDE_ALL));
+                                    triggerActions.add(action);
+                                }
                             }
 
                             return triggerActions;

@@ -436,11 +436,11 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                return !yourPlayerId.equals(physicalCard.getOwner());
+                return gameState.areOpponents(yourPlayerId, physicalCard.getOwner());
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
-                return !yourPlayerId.equals(builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.areOpponents(yourPlayerId, builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -464,13 +464,13 @@ public class Filters {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
-                return !sourceCard.getOwner().equals(physicalCard.getOwner());
+                return gameState.areOpponents(sourceCard.getOwner(), physicalCard.getOwner());
             }
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, SwccgBuiltInCardBlueprint builtInCardBlueprint) {
                 PhysicalCard sourceCard = gameState.findCardByPermanentId(permSourceCardId);
 
-                return !sourceCard.getOwner().equals(builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
+                return gameState.areOpponents(sourceCard.getOwner(), builtInCardBlueprint.getPhysicalCard(gameState.getGame()).getOwner());
             }
             @Override
             public boolean acceptsIgnoringOwner(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -2874,8 +2874,11 @@ public class Filters {
     public static final Filter unoccupied = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return !modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getDarkPlayer())
-                    && !modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getLightPlayer());
+            for (String player : gameState.getSeatedPlayers()) {
+                if (modifiersQuerying.occupiesLocation(gameState, physicalCard, player))
+                    return false;
+            }
+            return true;
         }
     };
     /**
@@ -3024,8 +3027,10 @@ public class Filters {
                 if (modifiersQuerying.controlsLocation(gameState, physicalCard, playerId))
                     return true;
 
-                if (modifiersQuerying.occupiesLocation(gameState, physicalCard, gameState.getOpponent(playerId)))
-                    return false;
+                for (String opponent : gameState.getOpponents(playerId)) {
+                    if (modifiersQuerying.occupiesLocation(gameState, physicalCard, opponent))
+                        return false;
+                }
 
                 if (Filters.canSpot(gameState.getGame(), null,
                         Filters.and(Filters.owner(playerId), Filters.mayForceDrain, Filters.at(physicalCard))))
@@ -8612,7 +8617,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (physicalCard.getOwner().equals(gameState.getDarkPlayer())
+                if (gameState.getSide(physicalCard.getOwner()) == Side.DARK
                         && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
@@ -11047,6 +11052,11 @@ public class Filters {
                     if (cardLocation == null || !Filters.sameCardId(location).accepts(gameState, modifiersQuerying, cardLocation))
                         return false;
 
+                    if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
+                            && !physicalCard.getOwner().equals(playerInitiatingBattle)
+                            && !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle)))
+                        return false;
+
                     if (modifiersQuerying.hasParticipatedInBattleAtOtherLocation(physicalCard, location))
                         return false;
 
@@ -11931,8 +11941,11 @@ public class Filters {
     public static final Filter topRaceDestiny = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-            return Filters.topRaceDestinyForPlayer(gameState.getDarkPlayer()).accepts(gameState, modifiersQuerying, physicalCard)
-                    || Filters.topRaceDestinyForPlayer(gameState.getLightPlayer()).accepts(gameState, modifiersQuerying, physicalCard);
+            for (String player : gameState.getSeatedPlayers()) {
+                if (Filters.topRaceDestinyForPlayer(player).accepts(gameState, modifiersQuerying, physicalCard))
+                    return true;
+            }
+            return false;
         }
     };
     /**
@@ -12324,7 +12337,7 @@ public class Filters {
         return new Filter() {
             @Override
             public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
-                if (physicalCard.getOwner().equals(gameState.getLightPlayer())
+                if (gameState.getSide(physicalCard.getOwner()) == Side.LIGHT
                         || physicalCard.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
                     return false;
                 }
@@ -13285,7 +13298,7 @@ public class Filters {
                     return false;
 
                 // Check Hoth Energy Shield
-                if (playerId.equals(gameState.getDarkPlayer())
+                if (gameState.getSide(playerId) == Side.DARK
                         && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
                     return false;
 
@@ -13362,7 +13375,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (playerId.equals(gameState.getDarkPlayer())
+                if (gameState.getSide(playerId) == Side.DARK
                         && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, physicalCard))
                     return false;
 
@@ -13403,7 +13416,7 @@ public class Filters {
                     return false;
 
                 // Check for "Hoth Energy Shield"
-                if (playerId.equals(gameState.getDarkPlayer())
+                if (gameState.getSide(playerId) == Side.DARK
                         && modifiersQuerying.isLocationUnderHothEnergyShield(gameState, modifiersQuerying.getLocationThatCardIsAt(gameState, physicalCard)))
                     return false;
 
@@ -18526,6 +18539,7 @@ public class Filters {
     public static final Filter Dark_Jedi_Presence = Filters.title(Title.Dark_Jedi_Presence);
     public static final Filter Dark_Maneuvers = Filters.title(Title.Dark_Maneuvers);
     public static final Filter Dark_Side = Filters.side(Side.DARK);
+    public static final Filter Light_Side = Filters.side(Side.LIGHT);
     public static final Filter Dark_Strike = Filters.title(Title.Dark_Strike);
     public static final Filter Dark_Waters = Filters.title(Title.Dark_Waters);
     public static final Filter Darklighter_Spin = Filters.title(Title.Darklighter_Spin);

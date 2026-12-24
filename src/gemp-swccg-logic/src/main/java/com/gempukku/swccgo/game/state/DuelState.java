@@ -19,6 +19,8 @@ public class DuelState {
     private PhysicalCard _cardInitiatedDuel;
     private PhysicalCard _location;
     private Collection<PhysicalCard> _duelParticipants = new ArrayList<PhysicalCard>();
+    private String _darkPlayer;
+    private String _lightPlayer;
     private PhysicalCard _darkSideCharacter;
     private PhysicalCard _lightSideCharacter;
     private boolean _isCrossOverToDarkSideAttempt;
@@ -35,6 +37,9 @@ public class DuelState {
     
     public DuelState(SwccgGame game, String playerId, PhysicalCard cardToInitiateDuel, PhysicalCard location, PhysicalCard darkSideCharacter, PhysicalCard lightSideCharacter, DuelDirections duelDirections) {
         _game = game;
+        boolean twoPlayers = game.getGameState().getSeatsInPlay() == null;
+        _darkPlayer = twoPlayers ? game.getDarkPlayer() : darkSideCharacter.getOwner();
+        _lightPlayer = twoPlayers ? game.getLightPlayer() : lightSideCharacter.getOwner();
         _playerInitiatedDuel = playerId;
         _cardInitiatedDuel = cardToInitiateDuel;
         _location = location;
@@ -55,6 +60,14 @@ public class DuelState {
         return _cardInitiatedDuel;
     }
 
+    public String getDarkPlayer() {
+        return _darkPlayer;
+    }
+
+    public String getLightPlayer() {
+        return _lightPlayer;
+    }
+
     public PhysicalCard getLocation() {
         return _location;
     }
@@ -64,7 +77,7 @@ public class DuelState {
     }
 
     public PhysicalCard getCharacter(String playerId) {
-        if (playerId.equals(_game.getDarkPlayer()))
+        if (playerId.equals(_darkPlayer))
             return _darkSideCharacter;
         else
             return _lightSideCharacter;
@@ -72,10 +85,10 @@ public class DuelState {
 
     public float getBaseDuelTotal(String playerId) {
         float total = 0;
-        if (playerId.equals(_game.getDarkPlayer()))
-            total += _duelDirections.getBaseDuelTotal(_game.getDarkPlayer(), this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _darkSideCharacter);
+        if (playerId.equals(_darkPlayer))
+            total += _duelDirections.getBaseDuelTotal(_darkPlayer, this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _darkSideCharacter);
         else
-            total += _duelDirections.getBaseDuelTotal(_game.getLightPlayer(), this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _lightSideCharacter);
+            total += _duelDirections.getBaseDuelTotal(_lightPlayer, this).evaluateExpression(_game.getGameState(), _game.getModifiersQuerying(), _lightSideCharacter);
 
         return total + getTotalDuelDestinyFromDraws(playerId);
     }
@@ -91,17 +104,17 @@ public class DuelState {
     public void reachedResults() {
         _reachedResults = true;
 
-        float darkSideTotal = getFinalDuelTotal(_game.getDarkPlayer());
-        float lightSideTotal = getFinalDuelTotal(_game.getLightPlayer());
+        float darkSideTotal = getFinalDuelTotal(_darkPlayer);
+        float lightSideTotal = getFinalDuelTotal(_lightPlayer);
 
         // Set winner and loser
         if (darkSideTotal > lightSideTotal) {
-            setWinner(_game.getDarkPlayer());
-            setLoser(_game.getLightPlayer());
+            setWinner(_darkPlayer);
+            setLoser(_lightPlayer);
         }
         else if (lightSideTotal > darkSideTotal) {
-            setWinner(_game.getLightPlayer());
-            setLoser(_game.getDarkPlayer());
+            setWinner(_lightPlayer);
+            setLoser(_darkPlayer);
         }
     }
 

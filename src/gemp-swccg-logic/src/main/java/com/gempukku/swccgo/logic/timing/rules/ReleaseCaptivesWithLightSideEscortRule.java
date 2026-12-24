@@ -43,7 +43,7 @@ public class ReleaseCaptivesWithLightSideEscortRule implements Rule {
                             List<TriggerAction> actions = new LinkedList<TriggerAction>();
 
                             // Check for any Light Side cards escorting a captive
-                            Collection<PhysicalCard> lightSideEscorts = Filters.filterAllOnTable(game, Filters.and(Filters.escort, Filters.owner(game.getLightPlayer())));
+                            Collection<PhysicalCard> lightSideEscorts = Filters.filterAllOnTable(game, Filters.and(Filters.escort, Filters.Light_Side));
                             for (PhysicalCard lightSideEscort : lightSideEscorts) {
                                 List<PhysicalCard> captives = game.getGameState().getCaptivesOfEscort(lightSideEscort);
                                 if (!captives.isEmpty()) {

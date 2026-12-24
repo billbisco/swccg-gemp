@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers.querying;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.filters.Filters;
@@ -406,7 +407,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
 
         // Dark side starfighters moving (as first regular move) from Death Star II sector during move phase is free
         // when there are no Light side starfighters at Death Star II sectors.
-        if (card.getOwner().equals(gameState.getDarkPlayer())
+        if (gameState.getSide(card.getOwner()) == Side.DARK
                 && Filters.starfighter.accepts(gameState, query(), card)
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), fromLocation)) {
 

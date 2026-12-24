@@ -88,10 +88,9 @@ public class Card217_019 extends AbstractAlien {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<>();
 
-        final String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
-        if (!GameConditions.occupies(game, opponent, Filters.battleground_site)
+        if (GameConditions.isTrueForNoOpponent(game, self.getOwner(), each -> GameConditions.occupies(game, each, Filters.battleground_site))
                 && TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canTargetToCancel(game, self, Filters.It_Could_Be_Worse)) {
 

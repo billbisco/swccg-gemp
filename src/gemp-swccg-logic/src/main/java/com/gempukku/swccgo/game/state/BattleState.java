@@ -29,6 +29,8 @@ import java.util.Set;
 public class BattleState implements Snapshotable<BattleState> {
     private SwccgGame _game;
     private String _playerInitiatedBattle;
+    private String _darkPlayer;
+    private String _lightPlayer;
     private PhysicalCard _location;
     private boolean _isLocalTrouble;
     private boolean _isBesieged;
@@ -126,6 +128,8 @@ public class BattleState implements Snapshotable<BattleState> {
         // Set each field
         snapshot._game = _game;
         snapshot._playerInitiatedBattle = _playerInitiatedBattle;
+        snapshot._darkPlayer = _darkPlayer;
+        snapshot._lightPlayer = _lightPlayer;
         snapshot._location = snapshotData.getDataForSnapshot(_location);
         snapshot._isLocalTrouble = _isLocalTrouble;
         snapshot._isBesieged = _isBesieged;
@@ -210,6 +214,8 @@ public class BattleState implements Snapshotable<BattleState> {
     public BattleState(SwccgGame game, String playerId, PhysicalCard location, boolean isLocalTrouble, boolean isBesieged) {
         _game = game;
         _playerInitiatedBattle = playerId;
+        _darkPlayer = game.getDarkPlayer();
+        _lightPlayer = game.getLightPlayer();
         _location = location;
         _isLocalTrouble = isLocalTrouble;
         _isBesieged = isBesieged;
@@ -247,6 +253,14 @@ public class BattleState implements Snapshotable<BattleState> {
         return _takingFirstTwoWeaponsSegmentActions && playerId.equals(_playerToTakeFirstWeaponsSegmentActions);
     }
 
+    public String getDarkPlayer() {
+        return _darkPlayer;
+    }
+
+    public String getLightPlayer() {
+        return _lightPlayer;
+    }
+
     public PhysicalCard getBattleLocation() {
         return _location;
     }
@@ -260,7 +274,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public Collection<PhysicalCard> getCardsParticipating(String playerId) {
-        if (_game.getDarkPlayer().equals(playerId))
+        if (_darkPlayer.equals(playerId))
             return _darkCardsParticipants;
         else
             return _lightCardsParticipants;
@@ -274,7 +288,7 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public Collection<PhysicalCard> getCardsParticipatingWhenResultDetermined(String playerId) {
-        if (_game.getDarkPlayer().equals(playerId))
+        if (_darkPlayer.equals(playerId))
             return _darkCardsParticipantsWhenResultDetermined;
         else
             return _lightCardsParticipantsWhenResultDetermined;
@@ -334,19 +348,18 @@ public class BattleState implements Snapshotable<BattleState> {
     }
 
     public void addParticipant(GameState gameState, PhysicalCard card) {
-        if (card.getOwner().equals(gameState.getDarkPlayer()))
+        // With more than two players others may have cards here: the battle is between these two
+        if (!card.getOwner().equals(_darkPlayer) && !card.getOwner().equals(_lightPlayer))
+            return;
+        if (card.getOwner().equals(_darkPlayer))
             _darkCardsParticipants.add(card);
         else
             _lightCardsParticipants.add(card);
     }
 
     public void addParticipants(GameState gameState, Collection<PhysicalCard> cards) {
-        for (PhysicalCard card : cards) {
-            if (card.getOwner().equals(gameState.getDarkPlayer()))
-                _darkCardsParticipants.add(card);
-            else
-                _lightCardsParticipants.add(card);
-        }
+        for (PhysicalCard card : cards)
+            addParticipant(gameState, card);
     }
 
     public void removeParticipant(GameState gameState, PhysicalCard card) {

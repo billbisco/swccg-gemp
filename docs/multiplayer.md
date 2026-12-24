@@ -6,27 +6,54 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 ## The one shared idea: a seat plan
 `SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
 
+## Hall
+- A table for two is untouched: `AwaitingTable.getSeats()` is null and it takes the old path. A bigger table keeps its people and bots in `TableSeats`.
+- 2 against 2: seats 1 and 3 take Dark decks, 2 and 4 Light, unless "Deck: same side allowed" is on; then the side is only the usual one.
+- The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
+- A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
+- "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
+- Invite-only: the names, comma separated, in the table description; the host counts as invited.
+- The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
+- During the game: a person who concedes or runs out of time is out and may keep watching; the others play on. Clocks run while more than one person is in. A game that is left to bots is called off when nobody is looking.
+- All such games together have at most `multiplayer.maxSeats` (8) seats, because of the memory they need: one game for 8, or two for 4. The next table stays open and its host is told.
+- At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics, achievements or saves.
+
 ## Engine
 - A two-player game never enters new code paths: `getOpponent`, turn order, loss and winning behave as before.
-- About 1,800 files ask `getOpponent(player)`. In a bigger game that method answers **the opponent this player is facing now** (the focus), so existing cards work without being rewritten:
-  1. in a battle, attack, duel or lightsaber combat: the player on the other side of it;
-  2. while an action is being played: the opponent chosen for that action, when the player had a choice;
-  3. otherwise: for anyone but the player whose turn it is, the player whose turn it is if that is an opponent; for the player whose turn it is, the opponent they last chose, else the next opponent in turn order.
-- `getOpponents(player)` lists every opponent still in the game. Code that must mean *all* opponents uses it.
-- `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. New code uses seats, not colors.
+- `DefaultSwccgGame(format, seatPlan, decks, ...)` makes the game. The state of its seats is `SeatsInPlay` (`GameState.getSeatsInPlay()`, null for two players): who is in, the round, who faces whom. It is part of every snapshot, so a revert restores it; whoever conceded or ran out of time stays out.
+- About 1,800 files ask `getOpponent(player)`. In a bigger game that method answers **the opponent this player is facing now**, so existing cards work without being rewritten:
+  1. while a card is asked about one opponent (see below): that opponent;
+  2. in a battle, attack, duel, lightsaber combat, sabacc game or Force drain: the player on the other side of it;
+  3. while an action is being played: the opponent chosen for it; for everyone else, the player playing it;
+  4. otherwise the player whose turn it is, if that is an opponent; else (own turn, a partner's turn, a player who is out) the living opponent last faced, else the next one in turn order.
+
+  The answer is never null and never a partner. In 1 to 3 the opponent of a player's opponent is that player.
+- **A card is asked once for each opponent** (`OpponentChoice`). When a card asks for its player's opponent while the game gathers its lasting effects, triggers or actions, it is asked again for every other opponent, and the answers are joined: a lasting effect reaches every opponent, but what does not depend on the opponent counts once; the same action against several opponents is offered once and its player picks one. A response is against the player who caused it; if no opponent did, the card's owner picks.
+- `Filters.opponents`, "opponent's turn" and `GameState.areOpponents` know teams. `getOpponents(player)` lists every opponent still in the game, `getOtherPlayers(player)` everyone else, partners too. Card code for "unless opponent..." uses `NoOpponentCondition` or `GameConditions.isTrueForNoOpponent`, for "each player" `getOtherPlayers`.
+- `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. `getSide(player)` is the side of the player's own deck. New code uses seats, not colors.
+- A player who is out leaves once the action in progress is finished; the engine answers for them until then. Their cards on table are lost by the usual rules (captives are released), their other cards go to their Lost Pile, their locations stay, and their turn ends.
 
 ## Rules used until Bill decides (the suggested defaults on #18 and #25)
 | Question | Used now |
 |---|---|
-| Turn order | Seat order; teams alternate. A round is one turn for every player still in the game |
+| Turn order | Seat order; teams alternate. A round is one turn for every player still in the game. The first seat begins, whatever cards say about "Light Side goes first" |
 | Life Force | Each player has their own |
+| Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
+| Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
+| Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
+| Control | You have presence and no opponent has. Partners do not block each other |
+| Unique cards | One for each player |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
 | Winning | Last team with a player left |
-| Battle | The initiating player picks one opponent present; the battle is between those two |
+| Battle | The initiating player picks one opponent present; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
 | Force drain | The player picks which opponent loses the Force; a location can be drained once each round |
-| A card says "opponent" | The player picks one opponent when the card is played |
+| A card says "opponent" | The player picks one opponent when the card is played. A lasting effect applies to every opponent |
+| "Unless opponent...", "if opponent does not..." | Unless any opponent does, if no opponent does |
+| "Opponent's turn" | The turn of any opponent, so of each one in a round |
+| Response to something nobody or a partner did | The owner of the card picks the opponent |
+| Cancel, revert, more time | All players still in the game have to agree |
 | Grabbers | Take from every opponent |
-| Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards and Objectives |
+| Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards (also two cards of one persona) and Objectives, but not locations and Defensive Shields |
 | Sides | 2 against 2: Dark against Light by default. Free-for-all: any mix |
 
 ## What the game page reads with more than two seats
@@ -35,6 +62,7 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | Event | Added | Meaning |
 |---|---|---|
 | `P` | `teams="0,1,0,1"` | A team for each name in `allParticipantIds`, same order. Without it everybody plays alone |
+| `P` | `sides="DARK,LIGHT,DARK,LIGHT"` | The side of each player's deck, same order |
 | `GS`, each `<playerZones name>` (one for every seat) | `forceGeneration`, `raceTotal`, `politicsTotal`, `sabaccTotal` | That player's number; -1 does not apply, sabacc -2 is hidden |
 | the same | `battlePower`, `battleNumBattleDestiny`, `battleNumDestinyToPower`, `battleNumDestinyToAttrition`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | Only for the players in the battle |
 | the same | `duelOrLightsaberCombatTotal`, `duelOrLightsaberCombatNumDestiny` | Only for the players in it |
@@ -42,6 +70,8 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | `GS` | `<powerAtLocations name="..." locationIndex0="5" .../>`, one for every seat | Power at each location, -1 is none |
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
+
+The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page.
 
 ## Switched on where
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.

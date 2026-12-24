@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.cards.conditions.AllAbilityAtLocationProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityInBattleProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
@@ -63,6 +64,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 
 // This class contain methods to be used by cards
@@ -961,6 +963,17 @@ public class GameConditions {
     }
 
     /**
+     * Determines if something is not true for any opponent of the player ("if opponent does not...", "unless opponent...").
+     * @param game the game
+     * @param playerId the player
+     * @param isTrueFor checks one opponent
+     * @return true if it is true for no opponent, otherwise false
+     */
+    public static boolean isTrueForNoOpponent(SwccgGame game, String playerId, Predicate<String> isTrueFor) {
+        return game.getGameState().getOpponents(playerId).stream().noneMatch(isTrueFor);
+    }
+
+    /**
      * Checks when action can be performed "Once during each of opponent's ____ phases".
      *
      * @param game                 the game
@@ -1013,7 +1026,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isPhaseForPlayer(game, phase, game.getOpponent(playerId != null ? playerId : self.getOwner()))
+        return isDuringOpponentsPhase(game, playerId != null ? playerId : self.getOwner(), phase)
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
     }
 
@@ -1445,12 +1458,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, PhysicalCard card) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner()));
+        return game.getGameState().areOpponents(card.getOwner(), game.getGameState().getCurrentPlayerId());
     }
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, String playerId) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId));
+        return game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
     // Checks that it is currently the specified phase.
@@ -1522,12 +1535,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, PhysicalCard card, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner())));
+        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().areOpponents(card.getOwner(), game.getGameState().getCurrentPlayerId()));
     }
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, String playerId, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId)));
+        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId()));
     }
 
     /**
@@ -3298,7 +3311,7 @@ public class GameConditions {
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
-                if (game.getLightPlayer().equals(playerId)
+                if (game.getSide(playerId) == Side.LIGHT
                         && Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.captive, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
 
@@ -4695,6 +4708,7 @@ public class GameConditions {
                 || gameState.getCurrentPhase() != Phase.CONTROL
                 || !Filters.controlsForForceDrain(playerId).accepts(gameState, modifiersQuerying, location)
                 || modifiersQuerying.isForceDrainAttemptedThisTurn(location)
+                || (gameState.getSeatsInPlay() != null && gameState.getSeatsInPlay().isForceDrainedThisRound(location))
                 || Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.at(location), Filters.cannotParticipateInForceDrain)))
             return false;
 
@@ -4779,7 +4793,7 @@ public class GameConditions {
         return self.getZone() == Zone.LOCATIONS
                 && !game.getModifiersQuerying().isBluffCardStackedThisTurn()
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && player.equals(game.getDarkPlayer())
+                && game.getSide(player) == Side.DARK
                 && isDuringYourTurn(game, player)
                 && hasHand(game, player);
     }
@@ -4796,7 +4810,7 @@ public class GameConditions {
     // Checks if player can flip a 'bluff card' at location.
     public static boolean canFlipBluffCardAtLocation(String player, SwccgGame game, PhysicalCard self) {
         return self.getZone() == Zone.LOCATIONS
-                && player.equals(game.getLightPlayer())
+                && game.getSide(player) == Side.LIGHT
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
                 && isPhaseForPlayer(game, Phase.DEPLOY, game.getDarkPlayer())
                 && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCard)
@@ -5696,7 +5710,7 @@ public class GameConditions {
      */
     public static boolean canReleaseUnattendedFrozenCaptiveAtLocation(SwccgGame game, String player, PhysicalCard self) {
         // Check that player controls the location and there is an unattended frozen captive at the location
-        if (player.equals(game.getLightPlayer())
+        if (game.getSide(player) == Side.LIGHT
                 && controls(game, player, self)
                 && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self))))
             return true;
