@@ -1,0 +1,177 @@
+package com.gempukku.swccgo.ai.seats;
+
+import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+/** A bot among several opponents and teammates (docs/multiplayer-bots.md, #25). */
+public class MultiSeatAiTests {
+    private final Map<String, Integer> _lifeForce = new HashMap<>();
+    private final Map<String, Float> _power = new HashMap<>();
+    private final List<String> _players = Arrays.asList("me", "Ann", "Ben", "Cal");
+    private List<String> _teammates = Collections.emptyList();
+    private final Map<String, PhysicalCard> _cards = new HashMap<>();
+    private String _botAnswer = "0";
+    private AwaitingDecision _botWasAsked;
+
+    private MultiSeatAi bot() {
+        GameState state = mock(GameState.class, RETURNS_DEEP_STUBS);
+        SwccgAiController inner = new SwccgAiController() {
+            @Override
+            public String decide(String playerId, AwaitingDecision decision, GameState gameState) {
+                _botWasAsked = decision;
+                return _botAnswer;
+            }
+        };
+        MultiSeatAi bot = new MultiSeatAi(inner, new WeakestFirst());
+        bot.setTable(new GameTable(null) {
+            @Override
+            List<String> getPlayers() { return _players; }
+            @Override
+            List<String> getTeammates(String player) { return _teammates; }
+            @Override
+            public float getPower(String player, PhysicalCard location) {
+                return _power.getOrDefault(player + "@" + (location == null ? "all" : location.getTitle()), 0f);
+            }
+            @Override
+            public int getLifeForce(String player) { return _lifeForce.getOrDefault(player, 30); }
+            @Override
+            PhysicalCard findCard(String cardId) { return _cards.get(cardId); }
+        });
+        _state = state;
+        return bot;
+    }
+
+    private GameState _state;
+
+    private void card(String id, String owner, Zone zone) {
+        PhysicalCard card = mock(PhysicalCard.class);
+        when(card.getOwner()).thenReturn(owner);
+        when(card.getZone()).thenReturn(zone);
+        when(card.getTitle()).thenReturn(id);
+        _cards.put(id, card);
+    }
+
+    private static AwaitingDecision decision(AwaitingDecisionType type, String text, Object... params) {
+        AwaitingDecision decision = mock(AwaitingDecision.class);
+        when(decision.getDecisionType()).thenReturn(type);
+        when(decision.getText()).thenReturn(text);
+        Map<String, String[]> map = new HashMap<>();
+        for (int i = 0; i < params.length; i += 2)
+            map.put((String) params[i], params[i + 1] instanceof String[] ? (String[]) params[i + 1] : new String[]{(String) params[i + 1]});
+        when(decision.getDecisionParameters()).thenReturn(map);
+        return decision;
+    }
+
+    private static AwaitingDecision who(String text, String... players) {
+        return decision(AwaitingDecisionType.MULTIPLE_CHOICE, text, "results", players);
+    }
+
+    @Test
+    public void drainsTheOpponentWithTheLeastLifeForceAndSpreadsTies() {
+        //test1: a Force drain goes to the opponent with the least Life Force; between equals the bots take turns
+        _lifeForce.put("Ben", 12);
+        MultiSeatAi bot = bot();
+        assertEquals("1", bot.decide("me", who("Choose opponent to Force drain", "Ann", "Ben", "Cal"), _state));
+        _lifeForce.put("Ben", 30);
+        assertEquals("the one drained least often so far, first in turn order", "0", bot.decide("me", who("Choose opponent to Force drain", "Ann", "Ben", "Cal"), _state));
+        assertEquals("2", bot.decide("me", who("Choose opponent to Force drain", "Ann", "Ben", "Cal"), _state));
+    }
+
+    @Test
+    public void battlesTheWeakestThatCanBeBeaten() {
+        //test2: the weakest opponent at the location of the battle just started, whatever their Life Force
+        card("10", "me", Zone.LOCATIONS);
+        _power.put("me@10", 9f);
+        _power.put("Ann@10", 8f);
+        _power.put("Ben@10", 5f);
+        _lifeForce.put("Ann", 3);
+        MultiSeatAi bot = bot();
+        assertEquals("0", bot.decide("me", decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Battle action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"10"}, "actionText", new String[]{"Initiate battle"}, "noPass", "false"), _state));
+        assertEquals("1", bot.decide("me", who("Choose opponent to battle", "Ann", "Ben"), _state));
+    }
+
+    @Test
+    public void leavesBattlesThatCannotBeWon() {
+        //test3: a battle where every opponent is far stronger is not offered to the bot; with nothing else left it passes
+        card("10", "me", Zone.LOCATIONS);
+        card("20", "me", Zone.LOCATIONS);
+        _power.put("me@10", 2f);
+        _power.put("Ann@10", 12f);
+        _power.put("me@20", 6f);
+        _power.put("Ben@20", 5f);
+        MultiSeatAi bot = bot();
+        assertEquals("1", bot.decide("me", decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Battle action or Pass",
+                "actionId", new String[]{"0", "1"}, "cardId", new String[]{"10", "20"},
+                "actionText", new String[]{"Initiate battle", "Initiate battle"}, "noPass", "false"), _state));
+        assertArrayEquals("the bot saw one battle", new String[]{"20"}, _botWasAsked.getDecisionParameters().get("cardId"));
+        assertEquals("", bot.decide("me", decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Battle action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"10"}, "actionText", new String[]{"Initiate battle"}, "noPass", "false"), _state));
+    }
+
+    @Test
+    public void neverHarmsATeammateWhenThereIsAChoice() {
+        //test4: a teammate is not chosen as an opponent, and their cards are not offered as targets, unless nothing else is left
+        _teammates = Collections.singletonList("Ben");
+        _lifeForce.put("Ben", 1);
+        MultiSeatAi bot = bot();
+        assertNotEquals("1", bot.decide("me", who("Choose player to lose 3 Force", "Ann", "Ben", "Cal"), _state));
+        card("1", "Ben", Zone.AT_LOCATION);
+        card("2", "Ann", Zone.AT_LOCATION);
+        _botAnswer = "2";
+        assertEquals("2", bot.decide("me", decision(AwaitingDecisionType.CARD_SELECTION, "Choose character",
+                "cardId", new String[]{"1", "2"}, "min", "1", "max", "1"), _state));
+        assertArrayEquals(new String[]{"2"}, _botWasAsked.getDecisionParameters().get("cardId"));
+        AwaitingDecision both = decision(AwaitingDecisionType.CARD_SELECTION, "Choose two characters",
+                "cardId", new String[]{"1", "2"}, "min", "2", "max", "2");
+        bot.decide("me", both, _state);
+        assertSame("both are needed, so nothing is left out", both, _botWasAsked);
+    }
+
+    @Test
+    public void leavesEveryOtherQuestionToTheBot() {
+        //test5: yes or no, choices that are not players, and a lone choice go to the bot untouched
+        MultiSeatAi bot = bot();
+        AwaitingDecision yesNo = who("Do you want to do it?", "Yes", "No");
+        _botAnswer = "1";
+        assertEquals("1", bot.decide("me", yesNo, _state));
+        assertSame(yesNo, _botWasAsked);
+        AwaitingDecision number = decision(AwaitingDecisionType.INTEGER, "How much?", "min", "0", "max", "3");
+        bot.decide("me", number, _state);
+        assertSame(number, _botWasAsked);
+    }
+
+    @Test
+    public void findsPlayersInChoices() {
+        //test6: "~OzzelBot 2" is not taken for "~OzzelBot"
+        List<String> players = Arrays.asList("~OzzelBot", "~OzzelBot 2", "Bill");
+        assertEquals("~OzzelBot 2", MultiSeatAi.playerIn("~OzzelBot 2", players));
+        assertEquals("~OzzelBot", MultiSeatAi.playerIn("~OzzelBot (Dark)", players));
+        assertNull(MultiSeatAi.playerIn("Billy", players));
+    }
+
+    @Test
+    public void safeAnswersPassFirst() {
+        //test7: passing, then every plain choice
+        assertEquals(Arrays.asList("1", "0"), SafeAnswers.of(who("Sure?", "Yes", "No")));
+        assertEquals("a pass that is asked twice", "0", SafeAnswers.of(who("You have not activated Force. Do you want to Pass?", "Yes", "No")).get(0));
+        assertEquals(Arrays.asList("", "1,2", "2,3", "3,1"), SafeAnswers.of(decision(AwaitingDecisionType.CARD_SELECTION, "Choose",
+                "cardId", new String[]{"1", "2", "3"}, "min", "2", "max", "2")));
+        assertEquals("", SafeAnswers.of(decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "x", "actionText", new String[]{"Deploy"})).get(0));
+    }
+}

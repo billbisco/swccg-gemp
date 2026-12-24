@@ -1190,8 +1190,11 @@ public class RandoCalAi extends HeuristicAiBase {
         Side newSide = gameState.getSide(playerId);
         String newOpponent = gameState.getOpponent(playerId);
 
-        // New game started (opponent or side changed)
-        if (mySide == null || !newOpponent.equals(opponentName)) {
+        // New game started: the opponent we knew is not in this game. With more than two seats (#25) the opponent we
+        // face changes during a game, and that is not a new one.
+        boolean sameGame = mySide != null && opponentName != null && (newOpponent.equals(opponentName)
+                || gameState.getPlayerOrder() != null && gameState.getPlayerOrder().getAllPlayers().contains(opponentName));
+        if (!sameGame) {
             lastTurn = -1;
             lastPhase = null;  // Reset phase tracking for new game
             battleMessageSentThisBattle = false;  // Reset battle message tracking
