@@ -228,17 +228,24 @@ public class Card_4_178_Tests {
 
         scn.DSActivateForceCheat(5);
         scn.SkipToPhase(Phase.BATTLE);
-        scn.PrepareDSDestiny(3);
-        scn.PrepareDSDestiny(3);
+        //a destiny is drawn for each target: 7 for the first (hit), 1 for the second (missed)
+        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(7);
         scn.DSInitiateBattle(cantina);
 
         assertTrue(scn.DSCardActionAvailable(pulse, "at 2 targets"));
-        int usedBefore = scn.GetDSUsedPileCount();
+        int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(pulse, "at 2 targets");
         scn.DSChooseCards(t1, t2);
         scn.PassAllResponses();
+        //the player firing chooses which target is first
+        assertTrue(scn.DSHasCardChoicesAvailable(t1, t2));
+        scn.DSChooseCard(t1);
+        scn.PassAllResponses();
 
-        assertTrue(scn.GetDSUsedPileCount() >= usedBefore + 2);
+        assertEquals(force - 2, scn.GetDSForcePileCount());
+        assertTrue(t1.isHit());
+        assertFalse(t2.isHit());
     }
 
 
