@@ -12,8 +12,6 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.logic.conditions.AndCondition;
-import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.CancelImmunityToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.CancelsGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotMoveFromLocationModifier;
@@ -42,8 +40,8 @@ public class Card209_025 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         Filter stardustAndCarrier = Filters.or(Filters.Stardust, Filters.hasAttached(Filters.Stardust));
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        Condition whileOpponentOccupies = new AndCondition(new OccupiesCondition(game.getDarkPlayer(), self));
-        modifiers.add(new MayNotMoveFromLocationModifier(self, stardustAndCarrier, whileOpponentOccupies, self));
+        for (String each : game.getGameState().getPlayersOnSide(Side.DARK))
+            modifiers.add(new MayNotMoveFromLocationModifier(self, stardustAndCarrier, new OccupiesCondition(each, self), self));
         return modifiers;
     }
 

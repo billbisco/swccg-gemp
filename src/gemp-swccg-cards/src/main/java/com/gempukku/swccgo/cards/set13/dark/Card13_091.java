@@ -56,7 +56,7 @@ public class Card13_091 extends AbstractNormalEffect {
                     public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                         PhysicalCard self = gameState.findCardByPermanentId(permCardId);
 
-                        return modifiersQuerying.getUntilEndOfGameLimitCounter(self.getTitle(), GameTextActionId.THEY_MUST_NEVER_AGAIN_LEAVE_THIS_CITY__EXECUTOR_DEPLOYS_FOR_FREE).getUsedLimit() < 1;
+                        return modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(self, self.getTitle()), GameTextActionId.THEY_MUST_NEVER_AGAIN_LEAVE_THIS_CITY__EXECUTOR_DEPLOYS_FOR_FREE).getUsedLimit() < 1;
                     }
                 }, Filters.Bespin_system));
         return modifiers;
@@ -65,7 +65,7 @@ public class Card13_091 extends AbstractNormalEffect {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.justDeployedToLocation(game, effectResult, Filters.Executor, Filters.Bespin_system)) {
-            game.getModifiersQuerying().getUntilEndOfGameLimitCounter(self.getTitle(), GameTextActionId.THEY_MUST_NEVER_AGAIN_LEAVE_THIS_CITY__EXECUTOR_DEPLOYS_FOR_FREE).incrementToLimit(1, 1);
+            game.getModifiersQuerying().getUntilEndOfGameLimitCounter(game.getModifiersQuerying().getLimitTitle(self, self.getTitle()), GameTextActionId.THEY_MUST_NEVER_AGAIN_LEAVE_THIS_CITY__EXECUTOR_DEPLOYS_FOR_FREE).incrementToLimit(1, 1);
         }
         return null;
     }
