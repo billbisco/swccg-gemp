@@ -74,10 +74,6 @@ public class Card_2_117_Tests {
         scn.gameState().captureStarship(scn.game(), starship, destination);
     }
 
-    private String decisionText(VirtualTableScenario scn) {
-        return scn.GetCurrentDecision() == null ? "none" : scn.GetCurrentDecision().getText();
-    }
-
     private boolean inLostPile(PhysicalCardImpl card) {
         return "Lost Pile".equals(card.getZone().getHumanReadable());
     }
@@ -101,7 +97,7 @@ public class Card_2_117_Tests {
         scn.MoveCardsToDSHand(launchBay);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureDSForcePile(6);
-        assertTrue("Launch Bay should deploy. Decision: " + decisionText(scn), scn.DSDeployAvailable(launchBay));
+        assertTrue(scn.DSDeployAvailable(launchBay));
         scn.DSDeployCard(launchBay);
         scn.PassAllResponses();
         assertTrue(occupant.getAttachedTo() == falcon);
@@ -110,17 +106,15 @@ public class Card_2_117_Tests {
             scn.BoardAsPassenger(falcon, occupant);
         }
         passIfOptional(scn);
-        assertTrue("Falcon should remain captured (tractor beam holds it). Decision: " + decisionText(scn),
-                falcon.isCapturedStarship());
+        assertTrue(falcon.isCapturedStarship());
         assertEquals(launchBay, falcon.getAttachedTo());
-        assertTrue("Occupant should remain aboard after capture", occupant.getAttachedTo() == falcon);
+        assertTrue(occupant.getAttachedTo() == falcon);
         return launchBay;
     }
 
     private void initiateBesiegedBattle(VirtualTableScenario scn, PhysicalCardImpl besieged, PhysicalCardImpl... dsCharacters) {
         scn.EnsureDSForcePile(2);
-        assertTrue("Besieged battle not available. Decision: " + decisionText(scn),
-                scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
+        assertTrue(scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
         scn.DSUseCardAction(besieged, "Initiate Besieged battle");
         scn.DSChooseCards(dsCharacters);
         scn.PassForceUseResponses();
@@ -179,8 +173,7 @@ public class Card_2_117_Tests {
 
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureDSForcePile(6);
-        assertFalse("Besieged should not deploy on an uncaptured starship. Decision: " + decisionText(scn),
-                scn.DSDeployAvailable(besieged));
+        assertFalse(scn.DSDeployAvailable(besieged));
 
         scn.DSDeployCard(launchBay);
         passIfOptional(scn);
@@ -193,9 +186,7 @@ public class Card_2_117_Tests {
 
         // Capture is a cheat; refresh the Deploy action list on the next DS Deploy phase.
         scn.SkipToDSTurn(Phase.DEPLOY);
-        assertTrue("Besieged should deploy on the captured Falcon. Decision: " + decisionText(scn)
-                        + " force=" + scn.GetDSForcePileCount() + " actions=" + scn.GetDSAvailableActions(),
-                scn.DSDeployAvailable(besieged));
+        assertTrue(scn.DSDeployAvailable(besieged));
         scn.DSDeployCard(besieged);
         if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(falcon)) {
             scn.DSChooseCard(falcon);
@@ -329,11 +320,10 @@ public class Card_2_117_Tests {
         scn.AttachCardsTo(falcon, besieged);
 
         scn.SkipToPhase(Phase.BATTLE);
-        assertTrue("DS should be able to start a normal battle at the site. Decision: " + decisionText(scn),
-                scn.DSCanInitiateBattle(launchBay));
+        assertTrue(scn.DSCanInitiateBattle(launchBay));
         scn.DSInitiateBattle(launchBay);
         assertTrue(scn.IsParticipatingInBattle(trooper, rebel));
-        assertFalse("Trapped characters must not join a normal site battle", scn.IsParticipatingInBattle(han));
+        assertFalse(scn.IsParticipatingInBattle(han));
         assertFalse(scn.gameState().isDuringBesiegedBattle());
     }
 
@@ -392,72 +382,15 @@ public class Card_2_117_Tests {
         assertTrue(scn.IsParticipatingInBattle(trooper1, han));
 
         scn.SkipToDamageSegment(false);
-        assertTrue("LS should owe battle damage after losing. Decision: " + decisionText(scn)
-                        + " LSAttr=" + scn.GetUnpaidLSAttrition() + " LSBD=" + scn.GetUnpaidLSBattleDamage()
-                        + " DSAttr=" + scn.GetUnpaidDSAttrition() + " DSBD=" + scn.GetUnpaidDSBattleDamage(),
-                scn.AwaitingLSBattleDamagePayment() || scn.AwaitingLSAttritionPayment());
-        if (scn.AwaitingLSAttritionPayment()) {
-            scn.LSPayAttritionFromCardInPlay(han);
-        } else {
-            scn.LSPayBattleDamageFromCardInPlay(han);
-        }
-        if (scn.LSDecisionAvailable("still want to forfeit")) {
-            scn.LSChooseYes();
-            passIfOptional(scn);
-        }
+        assertEquals(1, scn.GetUnpaidLSBattleDamage());
+        scn.LSPayBattleDamageFromCardInPlay(han);
+        scn.PassAllResponses();
 
-        // After Han leaves, the engine steal rule should offer to steal the empty Falcon.
-        resolveStealAndFinishBattle(scn, falcon, vcsd, system);
-
-        assertTrue("Han should be in Lost Pile after forfeit", inLostPile(han));
-        assertTrue("Han should no longer be aboard the Falcon", han.getAttachedTo() == null);
-        assertFalse("Falcon should no longer be captured after the steal", falcon.isCapturedStarship());
-        assertEquals("Dark should own the stolen Falcon", scn.DS, falcon.getOwner());
-        assertTrue("Besieged cancels to Lost when the starship is stolen", inLostPile(besieged));
+        assertTrue(inLostPile(han));
+        assertFalse(falcon.isCapturedStarship());
+        assertEquals(scn.DS, falcon.getOwner());
+        assertTrue(inLostPile(besieged));
         assertEquals(scn.DS, besieged.getZoneOwner());
-    }
-
-    /**
-     * After the last character leaves a captured starship, finish any steal choices and leftover
-     * battle damage so the table settles.
-     */
-    private void resolveStealAndFinishBattle(VirtualTableScenario scn, PhysicalCardImpl falcon,
-                                             PhysicalCardImpl vcsd, PhysicalCardImpl system) {
-        for (int i = 0; i < 40; i++) {
-            if (scn.GetCurrentDecision() == null) {
-                return;
-            }
-            String text = decisionText(scn).toLowerCase();
-
-            if (text.contains("choose card to steal") && scn.DSHasCardChoiceAvailable(falcon)) {
-                scn.DSChooseCard(falcon);
-                passIfOptional(scn);
-                continue;
-            }
-            if (text.contains("choose where to steal")) {
-                if (scn.DSHasCardChoiceAvailable(system)) {
-                    scn.DSChooseCard(system);
-                } else if (scn.DSHasCardChoiceAvailable(vcsd)) {
-                    scn.DSChooseCard(vcsd);
-                }
-                passIfOptional(scn);
-                continue;
-            }
-            if (scn.AwaitingDSBattleDamagePayment() && scn.GetDSReserveDeckCount() >= 1) {
-                scn.DSPayRemainingBattleDamageFromReserveDeck();
-                continue;
-            }
-            if (scn.AwaitingLSBattleDamagePayment() && scn.GetLSReserveDeckCount() >= 1) {
-                scn.LSPayRemainingBattleDamageFromReserveDeck();
-                continue;
-            }
-            if (text.contains("optional")) {
-                scn.PassAllResponses();
-                continue;
-            }
-            // Unrecognized decision - stop rather than spinning forever.
-            return;
-        }
     }
 
     @Test
@@ -543,8 +476,7 @@ public class Card_2_117_Tests {
         // Activate first so Besieged is not eaten off the top of Reserve.
         scn.SkipToPhase(Phase.CONTROL);
         scn.MoveCardsToTopOfReserveDeck(scn.DS, besieged);
-        assertTrue("Cecius search not available. Decision: " + decisionText(scn),
-                scn.DSCardActionAvailable(cecius, "Take card into hand from Reserve Deck"));
+        assertTrue(scn.DSCardActionAvailable(cecius, "Take card into hand from Reserve Deck"));
         scn.DSUseCardAction(cecius, "Take card into hand from Reserve Deck");
         scn.PassForceUseResponses();
         if (scn.DSGetDecision() != null && scn.DSHasCardChoiceAvailable(besieged)) {
@@ -552,7 +484,7 @@ public class Card_2_117_Tests {
         }
         passIfOptional(scn);
 
-        assertTrue("Cecius should take Besieged. Decision: " + decisionText(scn), scn.GetDSHand().contains(besieged));
+        assertTrue(scn.GetDSHand().contains(besieged));
     }
 
     @Test
@@ -575,8 +507,7 @@ public class Card_2_117_Tests {
 
         scn.SkipToPhase(Phase.BATTLE);
         assertEquals(1, scn.GetPower(cecius));
-        assertTrue("DS should start a normal battle at the site. Decision: " + decisionText(scn),
-                scn.DSCanInitiateBattle(launchBay));
+        assertTrue(scn.DSCanInitiateBattle(launchBay));
         scn.DSInitiateBattle(launchBay);
         assertTrue(scn.IsParticipatingInBattle(cecius, rebel));
         assertFalse(scn.gameState().isDuringBesiegedBattle());
@@ -613,8 +544,7 @@ public class Card_2_117_Tests {
         scn.ApplyAdHocModifier(new MayBeBattledModifier(trooper, artooThreepio));
 
         scn.SkipToPhase(Phase.BATTLE);
-        assertTrue("Besieged available with presence/may-be-battled aboard. Decision: " + decisionText(scn),
-                scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
+        assertTrue(scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
         initiateBesiegedBattle(scn, besieged, trooper);
         assertTrue(scn.gameState().isDuringBesiegedBattle());
         assertTrue(scn.IsParticipatingInBattle(trooper, han, artooThreepio));
@@ -647,9 +577,8 @@ public class Card_2_117_Tests {
         scn.AttachCardsTo(falcon, besieged);
 
         scn.SkipToPhase(Phase.BATTLE);
-        assertFalse("Normal battle blocked by Caldera", scn.DSCanInitiateBattle(launchBay));
-        assertFalse("Besieged also respects site may-not-initiate. Decision: " + decisionText(scn),
-                scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
+        assertFalse(scn.DSCanInitiateBattle(launchBay));
+        assertFalse(scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
     }
 
     @Test
@@ -674,10 +603,8 @@ public class Card_2_117_Tests {
         scn.AttachCardsTo(falcon, besieged);
 
         scn.SkipToPhase(Phase.BATTLE);
-        assertFalse("Gimer Stick option 2 blocks site battle without DS ability > 3",
-                scn.DSCanInitiateBattle(launchBay));
-        assertFalse("Besieged respects Gimer Stick site block. Decision: " + decisionText(scn),
-                scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
+        assertFalse(scn.DSCanInitiateBattle(launchBay));
+        assertFalse(scn.DSCardActionAvailable(besieged, "Initiate Besieged battle"));
     }
 
     @Test
@@ -798,11 +725,9 @@ public class Card_2_117_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         assertTrue(order.getZone().isInPlay());
         initiateBesiegedBattle(scn, besieged, trooper);
-        assertTrue("Besieged records battle at co-occupied site for Order To Engage",
-                scn.game().getModifiersQuerying().isBattleOccurredAtLocationThisTurn(launchBay));
+        assertTrue(scn.game().getModifiersQuerying().isBattleOccurredAtLocationThisTurn(launchBay));
         // Without a recorded battle, Order To Engage would force a 3-Force loss at end of battle phase.
-        assertFalse("battleNotOccurredAtLocation is cleared by Besieged",
-                Filters.battleNotOccurredAtLocation.accepts(scn.game(), launchBay));
+        assertFalse(Filters.battleNotOccurredAtLocation.accepts(scn.game(), launchBay));
     }
 
     protected VirtualTableScenario GetDeathStarScenario() {

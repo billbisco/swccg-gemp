@@ -29,7 +29,6 @@ import static org.junit.Assert.*;
 
 /**
  * Tests for Retract The Bridge (2_138).
- * Relies on RearrangeSites helper from #1017.
  */
 public class Card_2_138_Tests {
 
@@ -88,16 +87,15 @@ public class Card_2_138_Tests {
         assertTrue(card.getZone() == Zone.LOST_PILE || card.getZone() == Zone.TOP_OF_LOST_PILE);
     }
 
-    private void playRearrangeAndChooseOrder(VirtualTableScenario scn, PhysicalCardImpl retract,
-                                             PhysicalCardImpl first, PhysicalCardImpl second) {
+    /**
+     * With two interior sites, choosing the new leftmost one settles the order.
+     */
+    private void playRearrangeWithTwoSites(VirtualTableScenario scn, PhysicalCardImpl retract, PhysicalCardImpl first) {
         assertTrue(scn.DSCardPlayAvailable(retract, REARRANGE_TEXT));
         scn.DSPlayCard(retract, REARRANGE_TEXT);
         scn.PassAllResponses();
         assertTrue(scn.DSDecisionAvailable(ChooseAndRearrangeRelatedSitesEffect.CHOICE_TEXT));
         scn.DSChooseCard(first);
-        if (scn.DSDecisionAvailable(ChooseAndRearrangeRelatedSitesEffect.NEXT_CHOICE_TEXT)) {
-            scn.DSChooseCard(second);
-        }
         scn.PassAllResponses();
     }
 
@@ -177,7 +175,7 @@ public class Card_2_138_Tests {
 
         int forceBefore = scn.GetDSForcePileCount();
         assertTrue(forceBefore >= 2);
-        playRearrangeAndChooseOrder(scn, retract, b, a);
+        playRearrangeWithTwoSites(scn, retract, b);
 
         assertEquals(forceBefore - 2, scn.GetDSForcePileCount());
         assertEquals(Arrays.asList(b, a), interiorTops(scn));
@@ -347,7 +345,6 @@ public class Card_2_138_Tests {
         putLocation(scn, scn.GetDSCard("corridor"));
         putLocation(scn, scn.GetDSCard("war-room"));
         putLocation(scn, scn.GetDSCard("conference"));
-        putLocation(scn, scn.GetDSCard("db327"));
         List<PhysicalCard> old = interiorTops(scn);
         PhysicalCardImpl a = (PhysicalCardImpl) old.get(0);
         PhysicalCardImpl b = (PhysicalCardImpl) old.get(1);
@@ -363,7 +360,6 @@ public class Card_2_138_Tests {
 
         //test1: after the sites move, Dark chooses the gap for the gate
         scn.DSExpectDecision("relocate");
-        List<PhysicalCard> row = scn.gameState().getLocationsInOrder();
         assertEquals(Arrays.asList(c, b, a), interiorTops(scn));
         assertTrue(scn.DSHasCardChoicesAvailable(c, b)); //test1
         scn.DSChooseCard(c);
@@ -429,7 +425,7 @@ public class Card_2_138_Tests {
         scn.PlaceBetweenSites(a, b, gate);
 
         prepareDeployWithForce(scn, retract);
-        playRearrangeAndChooseOrder(scn, retract, b, a);
+        playRearrangeWithTwoSites(scn, retract, b);
         scn.DSExpectDecision("relocate");
         List<PhysicalCard> sites = scn.gameState().getLocationsInOrder();
         PhysicalCardImpl left = sites.indexOf(db327) > sites.indexOf(a) ? a : db327;
@@ -458,7 +454,7 @@ public class Card_2_138_Tests {
         assertEquals(2, interiors.size());
         PhysicalCardImpl a = (PhysicalCardImpl) interiors.get(0);
         PhysicalCardImpl b = (PhysicalCardImpl) interiors.get(1);
-        playRearrangeAndChooseOrder(scn, retract, b, a);
+        playRearrangeWithTwoSites(scn, retract, b);
 
         assertEquals(Arrays.asList(b, a), interiorTops(scn));
         assertEquals(Zone.BETWEEN_SITES, expand.getZone());

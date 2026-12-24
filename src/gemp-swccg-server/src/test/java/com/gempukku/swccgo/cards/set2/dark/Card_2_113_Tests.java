@@ -164,8 +164,7 @@ public class Card_2_113_Tests {
         scn.MoveCardsToHand(gate);
         scn.SkipToPhase(Phase.DEPLOY);
 
-        assertFalse("Laser Gate should not be playable with a single interior mobile site",
-                scn.DSCardPlayAvailable(gate));
+        assertFalse(scn.DSCardPlayAvailable(gate));
     }
 
     @Test
@@ -185,12 +184,10 @@ public class Card_2_113_Tests {
 
         scn.SkipToPhase(Phase.MOVE);
 
-        assertFalse("Weak character (power+ability <= 4) blocked by Laser Gate",
-                scn.DSMoveAvailable(stormie));
+        assertFalse(scn.DSMoveAvailable(stormie));
         assertTrue(scn.CardsAtLocation(corridor, stormie));
 
-        assertFalse("Non-Lift-Tube vehicle cannot move past Laser Gate",
-                scn.DSMoveAvailable(speeder));
+        assertFalse(scn.DSMoveAvailable(speeder));
         assertTrue(scn.CardsAtLocation(corridor, speeder));
         assertFalse(scn.CardsAtLocation(warRoom, speeder));
     }
@@ -211,7 +208,7 @@ public class Card_2_113_Tests {
 
         scn.SkipToPhase(Phase.MOVE);
 
-        assertTrue("Vader (power+ability > 4) may move past Laser Gate", scn.DSMoveAvailable(vader));
+        assertTrue(scn.DSMoveAvailable(vader));
         scn.DSMoveCard(vader, warRoom);
         scn.PassAllResponses();
         assertTrue(scn.CardsAtLocation(warRoom, vader));
@@ -235,12 +232,11 @@ public class Card_2_113_Tests {
 
         scn.SkipToPhase(Phase.MOVE);
 
-        assertTrue("Lift Tube (with passenger) may move past Laser Gate", scn.DSMoveAvailable(dsLift));
+        assertTrue(scn.DSMoveAvailable(dsLift));
         scn.DSMoveCard(dsLift, warRoom);
         scn.PassAllResponses();
-        assertTrue("Lift Tube must arrive at far bounding site", scn.CardsAtLocation(warRoom, dsLift));
-        assertTrue("Passenger remains aboard Lift Tube at far site",
-                scn.IsAboardAsPassenger(dsLift, stormie));
+        assertTrue(scn.CardsAtLocation(warRoom, dsLift));
+        assertTrue(scn.IsAboardAsPassenger(dsLift, stormie));
     }
 
     @Test
@@ -261,8 +257,7 @@ public class Card_2_113_Tests {
 
         scn.SkipToPhase(Phase.MOVE);
 
-        assertFalse("Landspeed past Laser Gate is still blocked for other vehicles",
-                scn.DSMoveAvailable(speeder));
+        assertFalse(scn.DSMoveAvailable(speeder));
         assertTrue(scn.CardsAtLocation(corridor, speeder));
         assertEquals(java.util.Arrays.asList(gate), scn.gameState().getBetweenSiteCardsCrossed(corridor, conference));
     }
@@ -305,14 +300,11 @@ public class Card_2_113_Tests {
         scn.PassBattleStartResponses();
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
 
-        assertTrue("Character weapon grant for Laser Gate",
-                scn.game().getModifiersQuerying().grantedMayBeTargetedBy(scn.gameState(), gate, blaster));
-        assertTrue("As-if-present grant for either-site targeting",
-                scn.game().getModifiersQuerying().canBeTargetedByWeaponsAsIfPresent(scn.gameState(), gate));
+        assertTrue(scn.game().getModifiersQuerying().grantedMayBeTargetedBy(scn.gameState(), gate, blaster));
+        assertTrue(scn.game().getModifiersQuerying().canBeTargetedByWeaponsAsIfPresent(scn.gameState(), gate));
 
         scn.LSUseCardAction(blaster);
-        assertTrue("Battle at site A: Laser Gate must be a legal weapon target",
-                scn.LSHasCardChoiceAvailable(gate));
+        assertTrue(scn.LSHasCardChoiceAvailable(gate));
         scn.LSChooseCard(gate);
         scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
@@ -343,16 +335,12 @@ public class Card_2_113_Tests {
         scn.PassBattleStartResponses();
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
 
-        assertTrue("Character weapon grant for Laser Gate",
-                scn.game().getModifiersQuerying().grantedMayBeTargetedBy(scn.gameState(), gate, blaster));
-        assertTrue("As-if-present grant for either-site targeting",
-                scn.game().getModifiersQuerying().canBeTargetedByWeaponsAsIfPresent(scn.gameState(), gate));
-        assertTrue("Between-sites filter includes far bounding site",
-                Filters.betweenSitesIncluding(warRoom).accepts(scn.game(), gate));
+        assertTrue(scn.game().getModifiersQuerying().grantedMayBeTargetedBy(scn.gameState(), gate, blaster));
+        assertTrue(scn.game().getModifiersQuerying().canBeTargetedByWeaponsAsIfPresent(scn.gameState(), gate));
+        assertTrue(Filters.betweenSitesIncluding(warRoom).accepts(scn.game(), gate));
 
         scn.LSUseCardAction(blaster);
-        assertTrue("Battle at far site B: Laser Gate must be a legal weapon target",
-                scn.LSHasCardChoiceAvailable(gate));
+        assertTrue(scn.LSHasCardChoiceAvailable(gate));
         assertNotNull(conference);
         assertEquals(Zone.BETWEEN_SITES, gate.getZone());
     }
@@ -443,9 +431,7 @@ public class Card_2_113_Tests {
 
         scn.DSPlayCard(gate);
         scn.DSChooseCard(warRoom);
-        if (scn.DSHasCardChoiceAvailable(db327)) {
-            scn.DSChooseCard(db327);
-        }
+        scn.DSChooseCard(db327);
         scn.PassAllResponses();
 
         //test1: the gate has its own column between the two sites
