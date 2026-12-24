@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set2.light;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
@@ -122,12 +123,11 @@ public class Card_2_038_Tests {
 
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
-        var q = scn.game().getModifiersQuerying();
         scn.MoveCardsToLocation(site, luke);
         LSDeployPhase(scn);
-        assertFalse(q.hasKeyword(scn.gameState(), luke, Keyword.SCOUT));
+        assertFalse(Filters.scout.accepts(scn.game(), luke));
         LSDeploysOn(scn, solomahal, luke, "warrior");
-        assertTrue(q.hasKeyword(scn.gameState(), luke, Keyword.SCOUT));
+        assertTrue(Filters.scout.accepts(scn.game(), luke));
     }
 
     /** Vader attacks Leia at the Jawa Camp and the bearer moves there from the Marketplace as a 'react'. */

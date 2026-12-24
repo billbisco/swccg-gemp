@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set5.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
@@ -103,13 +104,12 @@ public class Card_5_104_Tests {
         scn.StartGame();
         var site = scn.GetDSStartingLocation();
         var chasm = scn.GetLSStartingLocation();
-        var q = scn.game().getModifiersQuerying();
         scn.MoveCardsToLocation(site, ugloste, trooper);
         scn.MoveCardsToLocation(chasm, ugnaught);
-        assertFalse(q.hasKeyword(scn.gameState(), ugloste, Keyword.LEADER)); //test1
+        assertFalse(Filters.leader.accepts(scn.game(), ugloste)); //test1
         scn.MoveCardsToLocation(site, ugnaught);
-        assertTrue(q.hasKeyword(scn.gameState(), ugloste, Keyword.LEADER));
-        assertFalse(q.hasKeyword(scn.gameState(), ugnaught, Keyword.LEADER));
+        assertTrue(Filters.leader.accepts(scn.game(), ugloste));
+        assertFalse(Filters.leader.accepts(scn.game(), ugnaught));
     }
 
     @Test

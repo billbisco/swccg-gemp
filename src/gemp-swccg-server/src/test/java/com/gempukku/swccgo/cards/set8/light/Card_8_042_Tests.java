@@ -111,11 +111,10 @@ public class Card_8_042_Tests {
         var luke = scn.GetLSCard("luke");
 
         scn.StartGame();
-        var q = scn.game().getModifiersQuerying();
         WoklingAtDenseForest(scn, graak, luke);
-        assertEquals(3, q.getIconCount(scn.gameState(), dense, Icon.LIGHT_FORCE)); //test1
+        assertEquals(3, scn.GetIconCount(dense, Icon.LIGHT_FORCE)); //test1
         scn.MoveCardsToLocation(great, graak);
-        assertEquals(2, q.getIconCount(scn.gameState(), dense, Icon.LIGHT_FORCE)); //test2
+        assertEquals(2, scn.GetIconCount(dense, Icon.LIGHT_FORCE)); //test2
     }
 
     @Test

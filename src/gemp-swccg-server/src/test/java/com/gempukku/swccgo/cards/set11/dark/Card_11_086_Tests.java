@@ -173,17 +173,22 @@ public class Card_11_086_Tests {
         scn.PassResponses("Playing");
     }
 
-    /** Plays on until both players paid all their Force loss, counting it. */
-    private void PaysForce(VirtualTableScenario scn, int darkLoss, int lightLoss) {
-        int dark = 0;
-        int light = 0;
-        for (int i = 0; i < 500 && scn.GetCurrentDecision() != null && !scn.GetCurrentDecision().getText().contains("Choose Move action"); i++) {
-            if (scn.DSDecisionAvailable("Force to lose")) { scn.DSPayForceLossFromReserveDeck(); dark++; }
-            else if (scn.LSDecisionAvailable("Force to lose")) { scn.LSPayForceLossFromReserveDeck(); light++; }
-            else scn.PlayerPass(scn.GetDecidingPlayer());
+    /** Dark Side loses exactly this much Force until the duel is over. */
+    private void DSLosesForce(VirtualTableScenario scn, int amount) {
+        for (int i = 0; i < amount; i++) {
+            scn.PassAllResponsesUntil("Force to lose");
+            scn.DSPayForceLossFromReserveDeck();
         }
-        assertEquals(darkLoss, dark);
-        assertEquals(lightLoss, light);
+        scn.PassAllResponsesUntil("Choose Move action");
+    }
+
+    /** Light Side loses exactly this much Force until the duel is over. */
+    private void LSLosesForce(VirtualTableScenario scn, int amount) {
+        for (int i = 0; i < amount; i++) {
+            scn.PassAllResponsesUntil("Force to lose");
+            scn.LSPayForceLossFromReserveDeck();
+        }
+        scn.PassAllResponsesUntil("Choose Move action");
     }
 
     @Test
@@ -194,7 +199,7 @@ public class Card_11_086_Tests {
 
         scn.StartGame();
         DuelWithFury(scn, 1, 0);
-        PaysForce(scn, 0, 5 + 6); //test1
+        LSLosesForce(scn, 5 + 6); //test1
         assertInZone(Zone.LOST_PILE, luke);
     }
 
@@ -207,7 +212,7 @@ public class Card_11_086_Tests {
 
         scn.StartGame();
         DuelWithFury(scn, 0, 3);
-        PaysForce(scn, 3 + 6, 0); //test1
+        DSLosesForce(scn, 3 + 6); //test1
         assertInZone(Zone.LOST_PILE, vader, fury);
     }
 
@@ -218,7 +223,7 @@ public class Card_11_086_Tests {
 
         scn.StartGame();
         DuelWithFury(scn, 0, 1);
-        PaysForce(scn, 0, 1); //test1
+        LSLosesForce(scn, 1); //test1
     }
 
     @Test
@@ -228,6 +233,6 @@ public class Card_11_086_Tests {
 
         scn.StartGame();
         DuelWithFury(scn, 0, 0);
-        PaysForce(scn, 0, 3); //test1
+        LSLosesForce(scn, 3); //test1
     }
 }
