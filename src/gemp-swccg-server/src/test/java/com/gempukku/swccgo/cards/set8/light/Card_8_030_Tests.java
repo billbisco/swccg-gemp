@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set8.light;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
@@ -14,6 +15,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /** Teebo */
 public class Card_8_030_Tests {
@@ -24,6 +27,7 @@ public class Card_8_030_Tests {
                     put("logray", "8_20"); // Logray
                     put("wicket", "8_32"); // Wicket
                     put("forest", "8_72"); // Endor: Dense Forest
+                    put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168"); // Darth Vader
@@ -85,5 +89,44 @@ public class Card_8_030_Tests {
     public void TeeboAddsTwoToForfeitOfEachOfYourEwoksWhilePresentWithLogray() {
         var scn = GetForestScenario("card", "logray");
         assertEquals(1 + 2 + 2, scn.GetForfeit(scn.GetLSCard("card")));
+    }
+
+    @Test
+    public void TeeboDoesNotAddToForfeitOfOtherCharactersOrOfEwoksAwayFromEndor() {
+        //test1: not to a Rebel at the same Endor site
+        //test2: not to an Ewok at a Tatooine site
+        var scn = GetForestScenario("card", "trooper");
+        assertEquals(2, scn.GetForfeit(scn.GetLSCard("trooper"))); //test1
+        int wicket = scn.GetLSCard("wicket").getBlueprint().getForfeit().intValue();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("wicket"));
+        assertEquals(wicket, scn.GetForfeit(scn.GetLSCard("wicket"))); //test2
+    }
+
+    @Test
+    public void TeeboHasOnlyPrintedPowerAndForfeitAwayFromEndor() {
+        var scn = GetScenario();
+        var teebo = scn.GetLSCard("card");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), teebo);
+        assertEquals(1, scn.GetPower(teebo));
+        assertEquals(1, scn.GetForfeit(teebo));
+    }
+
+    @Test
+    public void TeeboDeploysOnlyOnEndor() {
+        var scn = GetScenario();
+        var teebo = scn.GetLSCard("card");
+        var forest = scn.GetLSCard("forest");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(forest);
+        scn.MoveCardsToLSHand(teebo);
+        scn.EnsureLSForcePile(3);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(teebo);
+        assertTrue(scn.LSHasCardChoiceAvailable(forest));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
     }
 }

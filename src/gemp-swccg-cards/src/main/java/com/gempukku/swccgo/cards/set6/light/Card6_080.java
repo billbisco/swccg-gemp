@@ -33,7 +33,7 @@ public class Card6_080 extends AbstractUsedInterrupt {
     public Card6_080() {
         super(Side.LIGHT, 5, "You Will Take Me To Jabba Now", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("'Et tu taka bu Jabba now.'");
-        setGameText("If Jabba is at a Jabba's Palace site, relocate one of your characters to that location from a related site. OR During your deploy phase, deploy one alien (at normal use of the Force) from Reserve Deck to the Audience Chamber; reshuffle.");
+        setGameText("If Jabba is at a Jabba's Palace site, relocate one of your characters to that location from a related site. OR During your deploy phase, deploy one alien (at normal use of the Force) from Reserve Deck to Audience Chamber; reshuffle.");
         addIcons(Icon.JABBAS_PALACE);
     }
 
