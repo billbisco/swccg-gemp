@@ -20,7 +20,7 @@ import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveD
 import com.gempukku.swccgo.logic.modifiers.DefenseValueModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.MayDeployToLocationModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotAttackModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotBeAttackedByModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.Collections;
@@ -56,7 +56,7 @@ public class Card1230_015 extends AbstractAlien {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new MayDeployToLocationModifier(self, Filters.Rancor, Filters.here(self)));
         modifiers.add(new DefenseValueModifier(self, rancorsHere, 4));
-        modifiers.add(new MayNotAttackModifier(self, rancorsHere));
+        modifiers.add(new MayNotBeAttackedByModifier(self, Filters.Rancor));
         return modifiers;
     }
 

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
@@ -11,11 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -36,11 +39,14 @@ public class Card_1115_029_Tests {
                     put("uncharted", "1115_33");
                     put("alien", "1_4"); // BoShek
                     put("yerka", "1108_25");
+                    put("momaw", "1_20");
+                    put("cantina", "1_128");
+                    put("obi", "1_21");
                 }},
                 new HashMap<>() {{
                     put("dsalien", "1_177");
                 }},
-                10, 10,
+                40, 40,
                 withObjective ? HiddenBaseAlienPair : StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -222,5 +228,91 @@ public class Card_1115_029_Tests {
         scn.MoveCardsToLocation(hls, talon);
         scn.MoveCardsToLSHand(yerka);
         assertFalse(scn.game().getModifiersQuerying().isGrantedToDeployTo(scn.gameState(), yerka, hls, null));
+    }
+
+    /** Yerka Mig is on the Cantina and Talon Karrde at the Hidden Landing Site; BoShek and then Momaw Nadon are deployed to the Cantina. */
+    private void deployFirstUniqueAlien(VirtualTableScenario scn, boolean talonLeaves) {
+        var cantina = scn.GetLSCard("cantina");
+        var yerka = scn.GetLSCard("yerka");
+        var talon = scn.GetLSCard("talon");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.AttachCardsTo(cantina, yerka);
+        scn.MoveCardsToLocation(scn.GetLSCard("hls"), talon);
+        scn.MoveCardsToTopOfOwnLostPile(scn.GetLSFillerRange(3));
+        scn.MoveCardsToLSHand(scn.GetLSCard("alien"), scn.GetLSCard("momaw"));
+        scn.LSActivateForceCheat(8);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.SkipToPhase(Phase.DEPLOY);
+        if (talonLeaves) scn.MoveCardsToTopOfOwnLostPile(talon);
+        deployToCantina(scn, scn.GetLSCard("alien"));
+    }
+
+    private void deployToCantina(VirtualTableScenario scn, PhysicalCardImpl character) {
+        scn.LSDeployCard(character);
+        scn.LSChooseCard(scn.GetLSCard("cantina"));
+        scn.PassCardAndForceUseResponses();
+        scn.PassResponses("PLAY");
+    }
+
+    private void assertRetrievedOnlyOnce(VirtualTableScenario scn) {
+        var yerka = scn.GetLSCard("yerka");
+        int lost = scn.GetLSLostPileCount();
+        scn.LSUseCardAction(yerka, "Retrieve 1 Force");
+        scn.PassAllResponses();
+        assertEquals(lost - 1, scn.GetLSLostPileCount());
+        scn.DSPass();
+        deployToCantina(scn, scn.GetLSCard("momaw"));
+        assertAtLocation(scn.GetLSCard("cantina"), scn.GetLSCard("momaw"));
+        assertFalse(scn.GetLSAvailableActions().contains("Retrieve 1 Force"));
+    }
+
+    private VirtualTableScenario yerkaMigWithObiWanOnTable(boolean withTalon) {
+        var scn = GetScenario(true);
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.AttachCardsTo(scn.GetLSCard("cantina"), scn.GetLSCard("yerka"));
+        if (withTalon) scn.MoveCardsToLocation(scn.GetLSCard("hls"), scn.GetLSCard("talon"));
+        scn.MoveCardsToLocation(scn.GetLSCard("hls"), scn.GetLSCard("obi"));
+        scn.MoveCardsToTopOfOwnLostPile(scn.GetLSFillerRange(3));
+        scn.MoveCardsToLSHand(scn.GetLSCard("alien"));
+        scn.LSActivateForceCheat(8);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.SkipToPhase(Phase.DEPLOY);
+        deployToCantina(scn, scn.GetLSCard("alien"));
+        assertAtLocation(scn.GetLSCard("cantina"), scn.GetLSCard("alien"));
+        return scn;
+    }
+
+
+    @Test
+    public void TalonKarrdeVLimitsYerkaMigRetrievalToOncePerTurn() {
+        var scn = GetScenario();
+        scn = GetScenario(true);
+        deployFirstUniqueAlien(scn, false);
+        assertRetrievedOnlyOnce(scn);
+    }
+
+    @Test
+    public void TalonKarrdeVLimitsYerkaMigRetrievalForRemainderOfGameEvenAfterLeavingTable() {
+        var scn = GetScenario();
+        scn = GetScenario(true);
+        deployFirstUniqueAlien(scn, true);
+        assertRetrievedOnlyOnce(scn);
+    }
+
+    @Test
+    public void TalonKarrdeVMakesYerkaMigIgnoreYourJedi() {
+        var scn = GetScenario();
+        scn = yerkaMigWithObiWanOnTable(true);
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("yerka"), "Retrieve 1 Force"));
+    }
+
+    @Test
+    public void YerkaMigRetrievesNothingWithYourJediOnTableWithoutTalonKarrde() {
+        var scn = GetScenario();
+        scn = yerkaMigWithObiWanOnTable(false);
+        assertFalse(scn.GetLSAvailableActions().contains("Retrieve 1 Force"));
     }
 }

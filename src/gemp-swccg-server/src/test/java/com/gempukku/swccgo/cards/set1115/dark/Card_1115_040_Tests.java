@@ -22,14 +22,13 @@ public class Card_1115_040_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("worse", "1_90");
+                    put("somersault", "5_70");
                     put("lsSkull", "6_74");
                     put("luke", "1_19");
                     put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
                     put("chokk", "1115_40");
-                    put("tarkin", "1_179");
                     put("stormtrooper", "1_194");
                     put("skull", "7_264");
                     put("droid", "1_175");
@@ -109,19 +108,19 @@ public class Card_1115_040_Tests {
         var chokk = scn.GetDSCard("chokk");
         var stormtrooper = scn.GetDSCard("stormtrooper");
         var trooper2 = scn.GetDSCard("trooper2");
-        var tarkin = scn.GetDSCard("tarkin");
         var skull = scn.GetDSCard("skull");
         var rebel = scn.GetLSCard("rebel");
         var luke = scn.GetLSCard("luke");
         var lsSkull = scn.GetLSCard("lsSkull");
-        var worse = scn.GetLSCard("worse");
+        var somersault = scn.GetLSCard("somersault");
         var site = scn.GetDSStartingLocation();
 
         scn.StartGame();
-        scn.MoveCardsToLocation(site, chokk, stormtrooper, tarkin, rebel);
+        scn.MoveCardsToLocation(site, chokk, stormtrooper, rebel);
         scn.MoveCardsToTopOfOwnLostPile(trooper2, luke);
         scn.MoveCardsToDSHand(skull);
-        scn.MoveCardsToLSHand(lsSkull, worse);
+        scn.MoveCardsToLSHand(lsSkull, somersault);
+        scn.LSActivateForceCheat(5);
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         int force = scn.GetDSForcePileCount();
@@ -139,8 +138,8 @@ public class Card_1115_040_Tests {
         scn.LSPass();
 
         //test2: afterwards they may
-        scn.PassAllResponsesUntil("Choose Force to lose or a card from battle to forfeit");
-        System.out.println("K3 "+scn.DescribeDecision(scn.LS)+scn.GetUnpaidLSBattleDamage());
+        scn.LSExpectDecision("Optional responses");
+        assertTrue(scn.LSCardPlayAvailable(somersault)); //test2
     }
 
     @Test

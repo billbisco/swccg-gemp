@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1230.dark;
 
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.UndercoverCondition;
@@ -71,7 +73,14 @@ public class Card1230_005 extends AbstractAlien {
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
                             if (totalDestiny != null && totalDestiny > 2) {
                                 action.appendEffect(
-                                        new RetrieveForceEffect(action, playerId, 2));
+                                        new PlayoutDecisionEffect(action, playerId,
+                                                new YesNoDecision("Do you want to retrieve 2 Force?") {
+                                                    @Override
+                                                    protected void yes() {
+                                                        action.appendEffect(
+                                                                new RetrieveForceEffect(action, playerId, 2));
+                                                    }
+                                                }));
                             }
                         }
                     });

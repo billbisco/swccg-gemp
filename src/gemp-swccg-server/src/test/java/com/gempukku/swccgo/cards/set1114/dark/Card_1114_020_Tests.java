@@ -179,8 +179,8 @@ public class Card_1114_020_Tests {
         scn.PassResponses("ABOUT_TO_BE_HIT");
         scn.DSPass();
         scn.LSPlayCard(pivot, "Make Black 3 lost");
+        scn.LSChooseCard(black3);
         scn.PassCardPlayResponses();
-        System.out.println("L "+scn.GetCurrentDecision().getText()+scn.GetDecidingPlayer());
         scn.DSUseCardAction(yorr, "'Hit' Black 3 instead");
         scn.PassAllResponses();
         assertTrue(black3.isHit());
