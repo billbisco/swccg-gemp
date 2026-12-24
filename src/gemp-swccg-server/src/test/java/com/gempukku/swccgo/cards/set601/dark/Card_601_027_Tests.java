@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set601.dark;
 
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Icon;
@@ -164,5 +165,262 @@ public class Card_601_027_Tests {
         scn.DSStartBattleAndSkipToWeaponsSegment(site);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
         assertFalse(scn.DSCardPlayAvailable(sonic, "Affect"));
+    }
+
+    private VirtualTableScenario GetSpaceScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("precise", "7_99");
+                    put("xwing", "1_146");
+                    put("cannon", "7_162");
+                    put("pivot", "7_98");
+                    put("attackPosition", "4_57");
+                    put("ten", "1273_28");
+                    put("bwing", "7_140");
+                    put("torpedoes", "1_158");
+                }},
+                new HashMap<>() {{
+                    put("sonic", "601_27");
+                    put("custom", "1_306");
+                    put("dengar", "4_100");
+                    put("vader", "1_168");
+                    put("tie", "1_304");
+                    put("devastator", "1_301");
+                    put("buzzard", "222_11");
+                    put("aplek", "222_2");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSSpaceSystem,
+                StartingSetup.DefaultDSSpaceSystem,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** Your alien pilots Vader's Custom TIE against an X-wing armed with an X-wing Laser Cannon. Opponent has just played Precise Hit on "target". */
+    private void OpponentPlaysPreciseHit(VirtualTableScenario scn, PhysicalCardImpl target) {
+        scn.LSPlayUsedInterrupt(scn.GetLSCard("precise"));
+        scn.LSChooseCard(scn.GetLSCard("cannon"));
+        scn.LSChooseCard(target);
+        scn.PassCardPlayResponses();
+    }
+
+    private void PrepareSpaceBattle(VirtualTableScenario scn, PhysicalCardImpl pilot, PhysicalCardImpl... otherStarships) {
+        var system = scn.GetLSStartingLocation();
+        var custom = scn.GetDSCard("custom");
+        var xwing = scn.GetLSCard("xwing");
+
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("precise"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("sonic"));
+        scn.MoveCardsToLocation(system, xwing, custom);
+        scn.MoveCardsToLocation(system, otherStarships);
+        scn.BoardAsPilot(custom, pilot);
+        scn.AttachCardsTo(xwing, scn.GetLSCard("cannon"));
+    }
+
+    private void StartSpaceBattle(VirtualTableScenario scn) {
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.EnsureLSForcePile(5);
+        scn.LSStartBattleAndSkipToWeaponsSegment(scn.GetLSStartingLocation());
+    }
+
+    @Test
+    public void SonicBombardmentVCancelsOpponentsAttemptToModifyPowerOfAStarfighterPilotedByYourAlien() {
+        //test1: power is not reduced
+        //test2: Sonic Bombardment is a Used Interrupt
+        //test3: Precise Hit was still played
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"));
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(custom);
+        OpponentPlaysPreciseHit(scn, custom);
+        scn.DSPlayCard(sonic, "Cancel attempt to modify power");
+        scn.PassAllResponses();
+
+        assertEquals(power, scn.GetPower(custom)); //test1
+        assertInZone(Zone.USED_PILE, sonic); //test2
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("precise")); //test3
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+    }
+
+    @Test
+    public void SonicBombardmentVMayLetThePowerBeModified() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"));
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(custom);
+        OpponentPlaysPreciseHit(scn, custom);
+        assertTrue(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+        scn.DSPass();
+        scn.PassAllResponses();
+
+        assertEquals(power - 4, scn.GetPower(custom));
+        assertInHand(sonic);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+    }
+
+    @Test
+    public void SonicBombardmentVDoesNotProtectAStarfighterPilotedByANonAlien() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("vader"));
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(custom);
+        OpponentPlaysPreciseHit(scn, custom);
+
+        assertEquals(power - 4, scn.GetPower(custom));
+        assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+    }
+
+    @Test
+    public void SonicBombardmentVDoesNotProtectAnotherStarfighterInTheSameBattle() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var tie = scn.GetDSCard("tie");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"), tie);
+        StartSpaceBattle(scn);
+        OpponentPlaysPreciseHit(scn, tie);
+
+        assertEquals(0, scn.GetPower(tie));
+        assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+    }
+
+    @Test
+    public void SonicBombardmentVDoesNotProtectACapitalStarshipPilotedByYourAlien() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var devastator = scn.GetDSCard("devastator");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("vader"), devastator);
+        scn.BoardAsPilot(devastator, scn.GetDSCard("dengar"));
+        scn.AttachCardsTo(scn.GetLSCard("xwing"), scn.GetLSCard("torpedoes"));
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(devastator);
+        scn.LSPlayUsedInterrupt(scn.GetLSCard("precise"));
+        scn.LSChooseCard(scn.GetLSCard("torpedoes"));
+        scn.LSChooseCard(devastator);
+        scn.PassCardPlayResponses();
+
+        assertEquals(power - 4, scn.GetPower(devastator));
+        assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+    }
+
+    @Test
+    public void SonicBombardmentVMayNotCancelAResetOfPower() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+        var pivot = scn.GetLSCard("pivot");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"));
+        scn.MoveCardsToLSHand(pivot);
+        StartSpaceBattle(scn);
+        scn.LSPlayCard(pivot, "Reduce starship power to 0");
+        scn.LSChooseCard(custom);
+        scn.PassAllResponses();
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        for (int i = 0; i < 40 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
+            if (scn.DSAnyDecisionsAvailable()) {
+                assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power"));
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertEquals(0, scn.GetPower(custom));
+    }
+
+    @Test
+    public void SonicBombardmentVCancelsAnAttemptToAddToPowerButNothingElse() {
+        //test1: power is not increased
+        //test2: the starfighter still is immune to attrition
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+        var attackPosition = scn.GetLSCard("attackPosition");
+
+        PrepareSpaceBattle(scn, scn.GetDSCard("dengar"));
+        scn.MoveCardsToLSHand(attackPosition);
+        StartSpaceBattle(scn);
+        int power = scn.GetPower(custom);
+        scn.LSPlayCard(attackPosition);
+        scn.LSChooseCard(custom);
+        scn.PassCardPlayResponses();
+        scn.DSPlayCard(sonic, "Cancel attempt to modify power");
+        scn.PassAllResponses();
+
+        assertEquals(power, scn.GetPower(custom)); //test1
+        assertTrue(scn.IsImmuneToAttrition(custom)); //test2
+    }
+
+    @Test
+    public void SonicBombardmentVCancelsAnAttemptByOpponentsGameText() {
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var custom = scn.GetDSCard("custom");
+        var bwing = scn.GetLSCard("bwing");
+        var ten = scn.GetLSCard("ten");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(sonic);
+        scn.MoveCardsToLocation(system, bwing, custom);
+        scn.BoardAsPilot(custom, scn.GetDSCard("dengar"));
+        scn.BoardAsPilot(bwing, ten);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.EnsureLSForcePile(5);
+        scn.LSStartBattleAndSkipToWeaponsSegment(system);
+        int power = scn.GetPower(custom);
+        scn.LSUseCardAction(ten, "Reduce power");
+        scn.LSChooseCard(custom);
+        scn.DSPlayCard(sonic, "Cancel attempt to modify power");
+        scn.PassAllResponses();
+
+        assertEquals(power, scn.GetPower(custom));
+        assertInZone(Zone.USED_PILE, sonic);
+    }
+
+    @Test
+    public void SonicBombardmentVMayNotCancelYourOwnAttempt() {
+        //test1: never offered while your own card adds to the starfighter's power
+        //test2: Night Buzzard's power is increased by the destiny number of the retrieved card
+        var scn = GetSpaceScenario();
+        var sonic = scn.GetDSCard("sonic");
+        var buzzard = scn.GetDSCard("buzzard");
+        var system = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.MoveCardsToDSHand(sonic);
+        scn.MoveCardsToLocation(system, scn.GetLSCard("xwing"), buzzard);
+        scn.BoardAsPilot(buzzard, scn.GetDSCard("aplek"), scn.GetDSCard("dengar"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSCard("vader"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.EnsureLSForcePile(5);
+        int power = scn.GetPower(buzzard);
+        scn.LSInitiateBattle(system);
+        for (int i = 0; i < 40 && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
+            if (scn.DSAnyDecisionsAvailable()) {
+                assertFalse(scn.DSCardPlayAvailable(sonic, "Cancel attempt to modify power")); //test1
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+
+        assertTrue(scn.AwaitingLSWeaponsSegmentActions());
+        assertEquals(power + 1, scn.GetPower(buzzard)); //test2
     }
 }

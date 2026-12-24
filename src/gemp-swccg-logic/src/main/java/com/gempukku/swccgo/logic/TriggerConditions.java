@@ -5856,6 +5856,26 @@ public class TriggerConditions {
     }
 
     /**
+     * Determines if an action performed by the specified player is about to modify the power of a card accepted by the filter.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player performing the action
+     * @param filter the filter
+     * @return true or false
+     */
+    public static boolean isAboutToModifyPowerBy(SwccgGame game, EffectResult effectResult, String playerId, Filterable filter) {
+        if (effectResult.getType() == EffectResult.Type.ABOUT_TO_MODIFY_POWER) {
+            AboutToModifyPowerResult aboutToModifyPowerResult = (AboutToModifyPowerResult) effectResult;
+            PhysicalCard card = aboutToModifyPowerResult.getCard();
+
+            return playerId.equals(aboutToModifyPowerResult.getPerformingPlayerId())
+                    && !aboutToModifyPowerResult.getPreventableCardEffect().isEffectOnCardPrevented(card)
+                    && Filters.and(Filters.onTable, filter).accepts(game, card);
+        }
+        return false;
+    }
+
+    /**
      * Determines if a card accepted by the filter is about to be 'hit'.
      * @param game the game
      * @param effectResult the effect result

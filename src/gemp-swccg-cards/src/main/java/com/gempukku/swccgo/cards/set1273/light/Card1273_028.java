@@ -19,13 +19,12 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
+import com.gempukku.swccgo.logic.effects.ModifyPowerUntilEndOfBattleEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.DrawsBattleDestinyIfUnableToOtherwiseModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collections;
@@ -89,9 +88,7 @@ public class Card1273_028 extends AbstractRebel {
                                             PhysicalCard finalTarget = action.getPrimaryTargetCard(targetGroupId);
                                             // Perform result(s)
                                             action.appendEffect(
-                                                    new AddUntilEndOfBattleModifierEffect(action,
-                                                            new PowerModifier(self, Filters.sameCardId(finalTarget), -4),
-                                                            "Reduces power of " + GameUtils.getCardLink(finalTarget) + " by 4"));
+                                                    new ModifyPowerUntilEndOfBattleEffect(action, finalTarget, -4));
                                         }
                                     });
                         }
