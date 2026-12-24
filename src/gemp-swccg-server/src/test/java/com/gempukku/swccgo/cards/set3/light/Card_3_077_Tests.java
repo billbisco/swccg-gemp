@@ -17,6 +17,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -1191,5 +1192,121 @@ public class Card_3_077_Tests {
         scn.DSChooseCard(mrbc);
         scn.PassAllResponses();
         assertEquals(Zone.TOP_OF_LOST_PILE, mrbc.getZone());
+    }
+
+    /** The two fillers at the cantina begin to carry the cannon to the marketplace; all costs are paid. */
+    private void beginCarryingToMarketplace(VirtualTableScenario scn) {
+        scn.LSUseCardAction(scn.GetLSCard("mrbc"), "Move using two warriors");
+        scn.LSChooseCard(scn.GetDSStartingLocation());
+        scn.LSChooseCard(scn.GetLSFiller(1));
+        scn.LSChooseCard(scn.GetLSFiller(2));
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+    }
+
+    private VirtualTableScenario readyToCarryToMarketplace(VirtualTableScenario scn) {
+        var cantina = scn.GetLSCard("cantina");
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, scn.GetLSFiller(1), scn.GetLSFiller(2));
+        scn.AttachCardsTo(cantina, scn.GetLSCard("mrbc"));
+        return scn;
+    }
+
+    @Test
+    public void MRBCAndBothWarriorsMoveSimultaneously() {
+        var scn = readyToCarryToMarketplace(GetScenario());
+        var cantina = scn.GetLSCard("cantina");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.SkipToLSTurn(Phase.MOVE);
+        int force = scn.GetLSForcePileCount();
+        beginCarryingToMarketplace(scn);
+
+        //both warriors are moving, neither has moved
+        scn.DSExpectDecision("Optional responses");
+        assertEquals(force - 3, scn.GetLSForcePileCount());
+        assertTrue(scn.CardsAtLocation(cantina, scn.GetLSFiller(1), scn.GetLSFiller(2)));
+        assertTrue(scn.IsAttachedTo(cantina, scn.GetLSCard("mrbc")));
+
+        //the first response after the move finds all three cards at the new site
+        scn.PassResponses("Optional responses");
+        scn.DSExpectDecision("Optional responses");
+        assertTrue(scn.CardsAtLocation(marketplace, scn.GetLSFiller(1), scn.GetLSFiller(2)));
+        assertTrue(scn.IsAttachedTo(marketplace, scn.GetLSCard("mrbc")));
+        scn.PassResponses("Optional responses");
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+    }
+
+    @Test
+    public void MRBCResponseToTheMoveSeesBothWarriorsAtOnce() {
+        var scn = readyToCarryToMarketplace(new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("mrbc", "3_077");
+                    put("cantina", "1_128");
+                }},
+                new HashMap<>() {{
+                    put("freeze", "8_143"); //response to a Rebel that just moved
+                    put("trooper", "1_194"); //stormtrooper
+                    put("rifle", "1_312"); //blaster rifle
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        ));
+        var marketplace = scn.GetDSStartingLocation();
+        var freeze = scn.GetDSCard("freeze");
+        scn.MoveCardsToDSHand(freeze);
+        scn.MoveCardsToLocation(marketplace, scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("rifle"));
+        scn.SkipToLSTurn(Phase.MOVE);
+        beginCarryingToMarketplace(scn);
+        scn.PassResponses("Optional responses");
+
+        //Freeze! responds to one Rebel that just moved: it is offered for each of the two warriors in the same response
+        var freezeId = String.valueOf(freeze.getCardId());
+        assertEquals(List.of(freezeId, freezeId), scn.DSGetCardChoices());
+        scn.DSDecided("0");
+        scn.DSExpectDecision("Choose Rebel");
+        scn.DSChooseCard(scn.GetLSFiller(1));
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertTrue(scn.CardsAtLocation(marketplace, scn.GetLSFiller(1), scn.GetLSFiller(2)));
+        assertTrue(scn.IsAttachedTo(marketplace, scn.GetLSCard("mrbc")));
+    }
+
+    @Test
+    public void MRBCPassesThroughSitesTogetherWithItsWarriors() {
+        var scn = GetScenario();
+        var mrbc = scn.GetLSCard("mrbc");
+        var cantina = scn.GetLSCard("cantina");
+        var jp = scn.GetLSCard("jp");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveLocationToTable(jp); //site order is jp - marketplace - cantina
+        scn.MoveCardsToLocation(cantina, scn.GetLSCard("mando1"), scn.GetLSCard("mando2"));
+        scn.AttachCardsTo(cantina, mrbc);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSUseCardAction(mrbc, "Move using two warriors");
+        scn.LSChooseCard(jp);
+        scn.LSChooseCard(scn.GetLSCard("mando1"));
+        scn.LSChooseCard(scn.GetLSCard("mando2"));
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses(" Force - Optional responses");
+        scn.PassResponses("Optional responses");
+        scn.DSExpectDecision("Optional responses");
+        assertTrue(scn.CardsAtLocation(marketplace, scn.GetLSCard("mando1"), scn.GetLSCard("mando2")));
+        assertTrue(scn.IsAttachedTo(marketplace, mrbc));
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(jp, scn.GetLSCard("mando1"), scn.GetLSCard("mando2")));
+        assertTrue(scn.IsAttachedTo(jp, mrbc));
     }
 }
