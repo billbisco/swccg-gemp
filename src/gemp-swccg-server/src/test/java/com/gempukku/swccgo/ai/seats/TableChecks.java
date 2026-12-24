@@ -41,7 +41,7 @@ final class TableChecks {
     private boolean _counted;
     private ForceDrainState _drain;
     private int _drainRound = -1;
-    private final Map<Integer, String> _drained = new HashMap<>();
+    private final Map<String, String> _drained = new HashMap<>();
     private String _turn = "";
     private final Set<String> _chose = new HashSet<>();
     /** How it was clear who loses Force, and how often. */
@@ -109,9 +109,10 @@ final class TableChecks {
                 _drainRound = seats.getRound();
                 _drained.clear();
             }
-            String before = _drained.put(drain.getLocation().getPermanentCardId(), drain.getPlayerId());
-            if (before != null)
-                breach("a location drained twice in a round", drain.getLocation(), "by " + before + " and " + drain.getPlayerId());
+            // A partner may drain the other opponent there
+            String before = _drained.put(drain.getLocation().getPermanentCardId() + " " + drain.getOpponent(), drain.getPlayerId());
+            if (before != null && !before.equals(drain.getPlayerId()))
+                breach("a player drained twice in a round from one location", drain.getLocation(), drain.getOpponent() + " by " + before + " and " + drain.getPlayerId());
         }
         _drain = drain;
 
@@ -329,6 +330,8 @@ final class TableChecks {
     void onEvent(GameEvent event) {
         if (event.getType() == GameEvent.Type.M && event.getMessage() != null) {
             _messages.add(event.getMessage().replaceAll("<[^>]*>", ""));
+            if (event.getMessage().contains(System.getProperty("hunt.print", "\n")))
+                System.out.println("[at] " + _turn + ": " + _messages);
             if (_messages.size() > 8)
                 _messages.remove(0);
         }

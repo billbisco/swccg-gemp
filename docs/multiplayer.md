@@ -65,6 +65,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | "At the start or end of opponent's turn, opponent..." | The player whose turn it is |
 | Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
+| Cards of a player who is out that come back later | Race destinies after the race, or a card stacked on a location: to that player's Lost Pile instead of their Used Pile, hand or decks |
 | Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
