@@ -53,6 +53,15 @@ public abstract class AbstractArtilleryWeapon extends AbstractWeapon {
     }
 
     /**
+     * Determines if the card has an immunity to attrition attribute. Artillery weapons may be forfeited, so they may be granted it.
+     * @return true if card has an immunity to attrition attribute, otherwise false
+     */
+    @Override
+    public final boolean hasImmunityToAttritionAttribute() {
+        return true;
+    }
+
+    /**
      * Gets the forfeit value.
      * @return the forfeit value
      */
