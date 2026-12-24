@@ -15,7 +15,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
-import com.gempukku.swccgo.logic.effects.CancelImmunityToAttritionUntilEndOfTurnEffect;
+import com.gempukku.swccgo.logic.effects.CancelImmunityToAttritionUntilEndOfBattleEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -34,7 +34,7 @@ public class Card5_150 extends AbstractLostInterrupt {
     public Card5_150() {
         super(Side.DARK, 4, "Release Your Anger", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("'Only your hatred can destroy me.'");
-        setGameText("If opponent just initiated a battle, you may do one of the following: Add one destiny to power only. OR If you have a character weapon present, select one opponent's character present to lose all immunity to attrition for remainder of battle.");
+        setGameText("If opponent just initiated a battle, you may do one of the following: Add one destiny to your total power only. OR If you have a character weapon present, select one opponent's character present to lose all immunity to attrition for remainder of battle.");
         addIcons(Icon.CLOUD_CITY);
     }
 
@@ -86,7 +86,7 @@ public class Card5_150 extends AbstractLostInterrupt {
 
                                                 // Perform result(s)
                                                 action.appendEffect(
-                                                        new CancelImmunityToAttritionUntilEndOfTurnEffect(action, finalCharacter,
+                                                        new CancelImmunityToAttritionUntilEndOfBattleEffect(action, finalCharacter,
                                                                 "Cancels " + GameUtils.getCardLink(finalCharacter) + "'s immunity to attrition"));
                                             }
                                         }
