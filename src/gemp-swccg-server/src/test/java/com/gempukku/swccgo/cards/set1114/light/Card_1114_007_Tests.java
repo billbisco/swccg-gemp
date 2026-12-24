@@ -147,4 +147,15 @@ public class Card_1114_007_Tests {
         assertAtLocation(scn.GetLSCard("kessel"), scn.GetLSCard("falcon"));
         assertEquals(6, scn.GetHyperspeed(scn.GetLSCard("falcon")));
     }
+
+    @Test
+    public void MillenniumFalconVHyperspeedIsZeroThisTurnWhenDestinyDrawFails() {
+        var scn = falconAtTatooine("han");
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        scn.LSMoveCard(scn.GetLSCard("falcon"), scn.GetLSCard("kessel"));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("falcon"));
+        assertEquals(0, scn.GetHyperspeed(scn.GetLSCard("falcon")));
+    }
 }

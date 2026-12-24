@@ -38,6 +38,7 @@ import java.util.List;
 public class Card219_018 extends AbstractUsedOrLostInterrupt {
     public Card219_018() {
         super(Side.DARK, 4, "Surely You Can Do Better", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
+        setLore("Those who can use the Force are able to manipulate the objects around them to their advantage.");
         setGameText("USED: During battle, target a character present with [Set 13] Dooku. Target is power -3. " +
                     "LOST: If lightsaber combat was just initiated, add one destiny to your total. " +
                     "OR If [Set 13] Dooku on table, deploy Dooku's Lightsaber from Lost Pile.");

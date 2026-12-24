@@ -99,7 +99,7 @@ public class Card1117_011 extends AbstractNormalEffect {
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_SITHS_PLANS__DEPLOY_LOCATION;
 
-        if (GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 2)) {
 

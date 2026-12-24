@@ -41,7 +41,7 @@ import java.util.List;
 public class Card7_225 extends AbstractNormalEffect {
     public Card7_225() {
         super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, "Desilijic Tattoo", Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
-        setLore("Jabba the Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.");
+        setLore("Jabba The Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.");
         setGameText("Deploy on your Hutt. Once during each of your deploy phases, may deploy one Jabba's Influence or Death Mark from Reserve Deck; reshuffle. While at Audience Chamber, no battles or Force drains may take place here unless a Rebel present. (Immune to Alter.)");
         addIcons(Icon.SPECIAL_EDITION);
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
@@ -58,7 +58,7 @@ public class Card7_225 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.DESILIJIC_TATTOO__UPLOAD_JABBAS_INFLUENCE_OR_DEATH_MARK;
 
         // Check condition(s)
-        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

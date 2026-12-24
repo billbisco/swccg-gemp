@@ -69,8 +69,7 @@ public class Card601_077 extends AbstractNormalEffect {
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
             && GameConditions.isPresentAt(game, self, Filters.battleground_site)
                 && (GameConditions.isPresentWith(game, self, Filters.Vader)
-//                    || GameConditions.isPresentWith(game, self, Filters.Imperial_Council_Member, 2)
-        )
+                || GameConditions.isPresentWith(game, self, 2, Keyword.IMPERIAL_COUNCIL_MEMBER))
         ) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Opponent loses 1 Force");
@@ -97,8 +96,7 @@ public class Card601_077 extends AbstractNormalEffect {
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
                 && GameConditions.isPresentAt(game, self, Filters.battleground_site)
                 && (GameConditions.isPresentWith(game, self, Filters.Vader)
-//                    || GameConditions.isPresentWith(game, self, Filters.Imperial_Council_Member, 2)
-        )
+                || GameConditions.isPresentWith(game, self, 2, Keyword.IMPERIAL_COUNCIL_MEMBER))
         ) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);

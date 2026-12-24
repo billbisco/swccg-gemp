@@ -42,7 +42,7 @@ public class Card226_005 extends AbstractDroid {
         super(Side.DARK, 2, 4, 6, 6, Title.Guri, Uniqueness.UNIQUE, ExpansionSet.SET_26, Rarity.V);
         setArmor(5);
         setLore("Human-replica droid. Programmed to function as Xizor's personal bodyguard and assassin. Black Sun agent. Cost 9 million credits. Worth every decicred.");
-        setGameText("[Pilot] 2. While Guri and Xizor present at same site, Force drain +1 here and Xizor may not be targeted by weapons (unless Guri 'hit'). While your [Reflections II] objective on table, draws one battle destiny if unable to otherwise and immune to attrition < 5");
+        setGameText("[Pilot] 2. While Guri and Xizor present at same site, Force drain +1 here and Xizor may not be targeted by weapons (unless Guri 'hit'). While your [Reflections II] objective on table, draws one battle destiny if unable to otherwise and immune to attrition < 5.");
         addIcons(Icon.REFLECTIONS_II, Icon.PILOT, Icon.WARRIOR, Icon.PRESENCE, Icon.VIRTUAL_SET_26);
         addKeywords(Keyword.FEMALE, Keyword.BLACK_SUN_AGENT, Keyword.BODYGUARD, Keyword.ASSASSIN);
         addModelTypes(ModelType.ASSASSIN);

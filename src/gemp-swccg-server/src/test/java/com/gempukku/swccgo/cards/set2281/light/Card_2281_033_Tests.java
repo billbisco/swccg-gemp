@@ -193,11 +193,11 @@ public class Card_2281_033_Tests {
         scn.DSChooseCard(target);
         scn.PassAllResponses();
         // Two required responses to the hit: the objective's 'hit character leaves table' trigger and the rule that
-        // loses a character hit outside battle (no action text). DS resolves the objective's trigger first.
+        // loses a character hit outside battle. DS resolves the objective's trigger first.
         var requiredResponses = scn.GetDSAvailableActions();
         assertEquals(2, requiredResponses.size());
-        assertTrue(requiredResponses.contains(null));
-        scn.DSDecided(String.valueOf(requiredResponses.indexOf(null) == 0 ? 1 : 0));
+        assertTrue(requiredResponses.stream().anyMatch(text -> text.startsWith("Make \'hit\'")));
+        scn.DSDecided(String.valueOf(requiredResponses.get(0).startsWith("Make 'hit'") ? 1 : 0));
         scn.PassAllResponses();
 
         assertInZone(Zone.LOST_PILE, target);

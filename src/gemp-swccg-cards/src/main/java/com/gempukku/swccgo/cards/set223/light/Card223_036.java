@@ -86,7 +86,7 @@ public class Card223_036 extends AbstractSite {
         if (TriggerConditions.isTableChanged(game, effectResult) 
                 && GameConditions.canTargetToCancel(game, self, restrainingBoltHere)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            CancelCardActionBuilder.buildCancelCardAction(action, restrainingBoltHere, "Cancel Restraining Bolt");
+            CancelCardActionBuilder.buildCancelCardAction(action, restrainingBoltHere, Title.Restraining_Bolt);
             return Collections.singletonList(action);
         }
         return null;

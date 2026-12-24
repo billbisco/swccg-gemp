@@ -65,7 +65,7 @@ public class Card6_092 extends AbstractAlien {
                         new UseForceEffect(action, playerId, 2));
                 // Perform result(s)
                 action.appendEffect(
-                        new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard) {
+                        new PlaceCardOutOfPlayFromOffTableEffect(action, lostCard, true) {
                             @Override
                             protected void cardPlacedOutOfPlay(PhysicalCard card) {
                                 lostCard.setBeheaded();
