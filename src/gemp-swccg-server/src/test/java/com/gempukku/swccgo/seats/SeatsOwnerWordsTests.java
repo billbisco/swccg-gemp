@@ -4,7 +4,6 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -88,7 +87,6 @@ public class SeatsOwnerWordsTests {
         assertTrue(inSameSideGameForTwo("5_41", "Add a Skywalker's ability to power", "9_24", HAN));
     }
 
-    @Ignore("until every player of the attacked team is in the battle (BattleSides in the initiation)")
     @Test
     public void SkywalkersWithATeammatesLeia() throws Exception {
         //test6: 2 against 2: p2 has Luke and the card, partner p4 has Leia; p1 attacks both

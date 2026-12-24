@@ -15,6 +15,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.AttackState;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DrawDestinyState;
 import com.gempukku.swccgo.game.state.DuelState;
@@ -3134,16 +3135,18 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean mayReactToBattle(SwccgGame game, EffectResult effectResult, String playerId) {
-        if (!battleInitiated(game, effectResult, game.getOpponent(playerId)))
-            return false;
-        GameState gameState = game.getGameState();
-        if (!gameState.isBystanderOfBattle(playerId))
-            return true;
-        for (String partner : gameState.getSeatsInPlay().getPlayersIn()) {
-            if (gameState.arePartners(playerId, partner) && !gameState.isBystanderOfBattle(partner))
-                return true;
-        }
-        return false;
+        BattleState battleState = game.getGameState().getBattleState();
+        BattleSides sides = battleState == null ? null : battleState.getSides();
+        if (sides == null)
+            return battleInitiated(game, effectResult, game.getOpponent(playerId));
+        return battleInitiated(game, effectResult)
+                && (sides.getDefenders().contains(playerId) || isPartnerOfDefender(game, sides, playerId));
+    }
+
+    /** Whether the player is not in the battle, but in a team with somebody who has to defend. */
+    public static boolean isPartnerOfDefender(SwccgGame game, BattleSides sides, String playerId) {
+        return !sides.isIn(playerId)
+                && sides.getDefenders().stream().anyMatch(defender -> game.getGameState().arePartners(playerId, defender));
     }
 
     /**

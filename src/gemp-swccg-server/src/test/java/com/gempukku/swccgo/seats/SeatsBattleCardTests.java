@@ -5,7 +5,6 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -76,7 +75,6 @@ public class SeatsBattleCardTests {
         assertEquals(Arrays.asList(true, false), reactsOffered(table, sites[0], attacked, outside));
     }
 
-    @Ignore("until BattleState.canContinue asks the sides: today it asks whether p4 has presence there")
     @Test
     public void ADefendingPartnerWithoutCardsThereReacts() throws Exception {
         //test3: 2 against 2: p4 has nobody at the site where partner p2 is attacked, and may react like p2
@@ -88,6 +86,29 @@ public class SeatsBattleCardTests {
         table.giveForce("p2", 5);
         table.giveForce("p4", 5);
         assertEquals(Arrays.asList(true, true), reactsOffered(table, sites[0], attacked, partner));
+        assertFalse(table.state().getBattleState().getSides().isIn("p4"));
+    }
+
+    @Test
+    public void APartnerWhoReactsIsInTheBattle() throws Exception {
+        //test5: 2 against 2: p4 'reacts' and is on the defenders' side with that character
+        SeatsTable table = table(SeatPlan.Mode.TWO_ON_TWO, new Side[]{D, L, D, L}, "p1", "1_295,1_294", "p4", "210_12");
+        PhysicalCard[] sites = adjacentSites(table);
+        table.characterAt("p1", sites[0]);
+        table.characterAt("p2", sites[0]);
+        PhysicalCard partner = table.at(sites[1], "p4", "210_12");
+        table.giveForce("p4", 5);
+        attack(table, sites[0], "p2");
+        assertTrue(table.pending(), table.playUntil(() -> isOffered(table, partner), 20));
+        table.picksCard("p4", partner);
+        // Where to? There is only the site of the battle, but it can be declined
+        if (isOffered(table, "p4", sites[0]))
+            table.answers("p4", String.valueOf(sites[0].getCardId()));
+        assertTrue(table.pending(), table.playUntil(() -> table.pending().contains("weapons segment"), 50));
+        assertTrue(String.join("; ", table.messages()), Filters.at(sites[0]).accepts(table.game, partner));
+        assertEquals(Arrays.asList("p2", "p4"), table.state().getBattleState().getSides().getDefenders());
+        assertTrue(Filters.participatingInBattle.accepts(table.game, partner));
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 300));
     }
 
     private static PhysicalCard[] adjacentSites(SeatsTable table) {
@@ -109,9 +130,13 @@ public class SeatsBattleCardTests {
     }
 
     private static boolean isOffered(SeatsTable table, PhysicalCard card) {
-        if (table.feedback.getAwaitingDecision(card.getOwner()) == null)
+        return isOffered(table, card.getOwner(), card);
+    }
+
+    private static boolean isOffered(SeatsTable table, String player, PhysicalCard card) {
+        if (table.feedback.getAwaitingDecision(player) == null)
             return false;
-        String[] cards = table.feedback.getAwaitingDecision(card.getOwner()).getDecisionParameters().get("cardId");
+        String[] cards = table.feedback.getAwaitingDecision(player).getDecisionParameters().get("cardId");
         return cards != null && Arrays.asList(cards).contains(String.valueOf(card.getCardId()));
     }
 
