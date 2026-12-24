@@ -773,9 +773,10 @@ public class Card_5_23_Tests {
 		var otherForce = scn.GetTopOfDSForcePile();
 		scn.DSPass();
 		scn.LSPass();
+		scn.PassAllResponses();
 
 		//test1: while other Force remains in Force Pile, frozen Force may not be lost
- System.err.println("DBG2 DS=" + scn.DescribeDecision(scn.DS) + " LS=" + scn.DescribeDecision(scn.LS)); 		assertTrue(scn.AwaitingDSForceLossPayment());
+		assertTrue(scn.AwaitingDSForceLossPayment());
 		assertTrue(scn.DSHasCardChoiceAvailable(otherForce));
 		assertFalse(scn.DSHasCardChoiceAvailable(frozenAssets));
 		scn.DSPayForceLossFromForcePile();

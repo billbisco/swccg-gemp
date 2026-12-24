@@ -507,6 +507,7 @@ public class Card_4_61_Tests {
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToLocation(asteroid, xwing, tie);
         scn.MoveCardsToLocation(kessel, corvette);
+        scn.SkipToPhase(Phase.BATTLE);
 
         int force = scn.GetLSForcePileCount();
         scn.LSPlayCard(crazy);
@@ -569,8 +570,9 @@ public class Card_4_61_Tests {
         scn.MoveCardsToLSHand(crazy);
         scn.MoveLocationToTable(scn.GetLSCard("kessel"));
         scn.MoveLocationToTable(asteroid);
-        scn.SkipToLSTurn(Phase.MOVE);
+        scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToLocation(asteroid, scn.GetLSCard("corvette"), tie);
+        scn.SkipToPhase(Phase.MOVE);
         scn.LSPlayCard(crazy);
         scn.LSChooseCard(tie);
         scn.PassAllResponses();

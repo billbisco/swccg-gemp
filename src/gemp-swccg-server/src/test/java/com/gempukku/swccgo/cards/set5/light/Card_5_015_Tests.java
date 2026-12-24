@@ -170,7 +170,7 @@ public class Card_5_015_Tests {
 
         scn.StartGame();
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.MoveCardsToTopOfLSReserveDeck(ordinaryCard, ownOtherInsert, opponentInsert, effect);
+        scn.MoveCardsToTopOfLSReserveDeck(ownOtherInsert, ordinaryCard, opponentInsert, effect);
         ownOtherInsert.setInserted(true);
         opponentInsert.setInserted(true);
         effect.setInserted(true);
@@ -227,18 +227,16 @@ public class Card_5_015_Tests {
         var scn = GetScenario();
         var effect = scn.GetLSCard("effect");
         var corridor = scn.GetDSCard("corridor");
-        var casino = scn.GetDSCard("casino");
         var jungle = scn.GetLSCard("jungle");
         var cave = scn.GetDSCard("cave");
 
         scn.StartGame();
-        //one Death Star site, one Cloud City site and two Dagobah sites
-        PutLocationsOnTable(scn, corridor, casino, jungle, cave);
+        //one Death Star site, one Cloud City site (already on table) and two Dagobah sites
+        PutLocationsOnTable(scn, corridor, jungle, cave);
         scn.MoveCardsToLSHand(effect);
         scn.SkipToLSTurn(Phase.DEPLOY);
 
         assertTrue(scn.LSCardPlayAvailable(effect, INSERT));
-        if (scn.LSCardPlayAvailable(effect, BETWEEN_SITES)) { scn.LSPlayCard(effect, BETWEEN_SITES); System.err.println("DBG4 " + scn.LSHasCardChoiceAvailable(corridor) + scn.LSHasCardChoiceAvailable(casino) + scn.LSHasCardChoiceAvailable(jungle) + scn.LSHasCardChoiceAvailable(cave)); }
         assertFalse(scn.LSCardPlayAvailable(effect, BETWEEN_SITES));
     }
 
@@ -535,7 +533,7 @@ public class Card_5_015_Tests {
         scn.PassAllResponsesUntil("Choose Force to lose");
         scn.DSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponsesUntil("Choose card");
-        scn.DSChooseAnyCard();
+        scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetADParamAsList(scn.GetDecidingPlayer(), "cardId").getFirst());
         scn.PassAllResponses();
 
         assertTrue(deathStar.isBlownAway());

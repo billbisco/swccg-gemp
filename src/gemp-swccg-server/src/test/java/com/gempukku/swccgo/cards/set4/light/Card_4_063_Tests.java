@@ -22,10 +22,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Tests for This Is No Cave (4_063 / blueprint 4_63).
- * Closes #108.
- */
 public class Card_4_063_Tests {
 
     protected VirtualTableScenario GetScenario() {
@@ -268,7 +264,7 @@ public class Card_4_063_Tests {
         scn.LSChooseCard(falcon);
         scn.PassAllResponses();
 
-        assertFalse("Mouth should open when closed", slug.isMouthClosed());
+        assertFalse(slug.isMouthClosed());
         assertTrue(scn.CardsAtLocation(belly, falcon));
     }
 
@@ -399,7 +395,7 @@ public class Card_4_063_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPass();
 
-        assertTrue("Cancel Corrosive Damage should be playable", scn.LSCardPlayAvailable(caveInterrupt));
+        assertTrue(scn.LSCardPlayAvailable(caveInterrupt));
         scn.LSPlayCard(caveInterrupt, "Corrosive");
         scn.LSChooseCard(corrosive);
         scn.PassAllResponses();

@@ -85,8 +85,9 @@ public class Card_4_65_Tests {
     /** Light Side starts a battle at the location with the given ships and has Tight Squeeze in hand. */
     private void StartBattle(VirtualTableScenario scn, PhysicalCardImpl location, PhysicalCardImpl... ships) {
         scn.MoveCardsToLSHand(scn.GetLSCard("squeeze"));
-        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.SkipToLSTurn(Phase.DEPLOY);
         scn.MoveCardsToLocation(location, ships);
+        scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(location);
         scn.PassBattleStartResponses();
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
@@ -218,8 +219,6 @@ public class Card_4_65_Tests {
         scn.DSPass();
         scn.LSPass();
         scn.PassAllResponses();
- System.err.println("DBG1 DS=" + scn.DescribeDecision(scn.DS) + " LS=" + scn.DescribeDecision(scn.LS));         scn.LSChooseCard(red2);
-        scn.PassAllResponses();
 
         //test1: the opponent chooses two while the TIEs are still in the trench
         scn.DSExpectDecision("Choose vehicle or starfighter to forfeit");
@@ -229,8 +228,6 @@ public class Card_4_65_Tests {
         assertInZone(Zone.LOST_PILE, tie1, tie2);
 
         //test2: only once; the last TIE pulls up
-        scn.DSChooseCard(tie3);
-        scn.PassAllResponses();
         assertAtLocation(deathStar, red2, tie3);
     }
 }

@@ -20,9 +20,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Tests for Dagobah 4_178 IG-88's Pulse Cannon.
- */
 public class Card_4_178_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
@@ -276,7 +273,7 @@ public class Card_4_178_Tests {
 
     @Test
     public void IG88sPulseCannonCannotTargetCreaturesDuringBattle() {
-        // VHD: creatures do not participate in battle — battle fire targets characters only.
+        // Creatures do not participate in battle - battle fire targets characters only.
         var scn = GetScenario();
         var pulse = scn.GetDSCard("pulse");
         var ig88 = scn.GetDSCard("ig88");
@@ -297,7 +294,7 @@ public class Card_4_178_Tests {
         assertTrue(scn.DSCardActionAvailable(pulse, "Fire"));
         scn.DSUseCardAction(pulse, "Fire");
         assertTrue(scn.DSHasCardChoiceAvailable(luke));
-        assertFalse("creature must not be a battle fire target", scn.DSHasCardChoiceAvailable(wampa));
+        assertFalse(scn.DSHasCardChoiceAvailable(wampa));
         scn.DSChooseCard(luke);
         scn.PassAllResponses();
     }

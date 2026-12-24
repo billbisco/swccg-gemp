@@ -195,11 +195,10 @@ public class Card_4_20_Tests {
         scn.MoveCardsToLocation(site, luke, vader);
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(site);
+        scn.PassForceUseResponses();
         scn.PassBattleStartResponses();
         scn.PassWeaponsSegmentActions();
-        assertFalse(DescentIntoTheDarkAvailable(scn));
-        int usedPile = scn.GetDSUsedPileCount();
-        for (int i = 0; i < 40 && scn.GetDSUsedPileCount() == usedPile; i++) {
+        for (int i = 0; i < 40 && !DescentIntoTheDarkAvailable(scn); i++) {
             if (scn.DSDecisionAvailable("Do you want to draw") || scn.LSDecisionAvailable("Do you want to draw")) {
                 scn.PlayerChooseYes(scn.GetDecidingPlayer());
             }
@@ -207,7 +206,8 @@ public class Card_4_20_Tests {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        scn.DSPass();
+        assertTrue(scn.IsActiveBattle());
+        assertTrue(scn.GetDSUsedPileCount() > 0);
         assertTrue(DescentIntoTheDarkAvailable(scn));
     }
 

@@ -42,7 +42,7 @@ public class Card_5_122_Tests {
                 new HashMap<>() {{
                     put("opponentCharacter", "1_19");
                     put("secondCharacter", "1_28");
-                    put("vehicle", "1_151");
+                    put("vehicle", "7_153");
                     put("liftTube", "1_148");
                     put("alter", "1_71");
                     put("opponentInsert", "1_42");
@@ -170,7 +170,7 @@ public class Card_5_122_Tests {
 
         scn.StartGame();
         scn.SkipToDSTurn(Phase.DEPLOY);
-        scn.MoveCardsToTopOfDSReserveDeck(ordinaryCard, ownOtherInsert, opponentInsert, effect);
+        scn.MoveCardsToTopOfDSReserveDeck(ownOtherInsert, ordinaryCard, opponentInsert, effect);
         ownOtherInsert.setInserted(true);
         opponentInsert.setInserted(true);
         effect.setInserted(true);
@@ -227,18 +227,16 @@ public class Card_5_122_Tests {
         var scn = GetScenario();
         var effect = scn.GetDSCard("effect");
         var corridor = scn.GetDSCard("corridor");
-        var casino = scn.GetDSCard("casino");
         var jungle = scn.GetLSCard("jungle");
         var cave = scn.GetDSCard("cave");
 
         scn.StartGame();
-        //one Death Star site, one Cloud City site and two Dagobah sites
-        PutLocationsOnTable(scn, corridor, casino, jungle, cave);
+        //one Death Star site, one Cloud City site (already on table) and two Dagobah sites
+        PutLocationsOnTable(scn, corridor, jungle, cave);
         scn.MoveCardsToDSHand(effect);
         scn.SkipToDSTurn(Phase.DEPLOY);
 
         assertTrue(scn.DSCardPlayAvailable(effect, INSERT));
-        if (scn.DSCardPlayAvailable(effect, BETWEEN_SITES)) { scn.DSPlayCard(effect, BETWEEN_SITES); System.err.println("DBG4 " + scn.DSHasCardChoiceAvailable(corridor) + scn.DSHasCardChoiceAvailable(casino) + scn.DSHasCardChoiceAvailable(jungle) + scn.DSHasCardChoiceAvailable(cave)); }
         assertFalse(scn.DSCardPlayAvailable(effect, BETWEEN_SITES));
     }
 
@@ -530,12 +528,14 @@ public class Card_5_122_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         DeployBetween(scn, effect, corridor, warRoom);
 
-        scn.SkipToLSTurn(Phase.CONTROL);
-        scn.LSExecuteAdHocEffect(deathStar, new BlowAwayEffect(new TopLevelGameTextAction(deathStar, scn.LS, deathStar.getCardId()), deathStar));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSExecuteAdHocEffect(deathStar, new BlowAwayEffect(new TopLevelGameTextAction(deathStar, scn.DS, deathStar.getCardId()), deathStar));
         scn.PassAllResponsesUntil("Choose Force to lose");
-        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.DSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponsesUntil("Choose card");
-        scn.DSChooseAnyCard();
+        scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetADParamAsList(scn.GetDecidingPlayer(), "cardId").getFirst());
+        scn.PassAllResponsesUntil("Choose card");
+        scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetADParamAsList(scn.GetDecidingPlayer(), "cardId").getFirst());
         scn.PassAllResponses();
 
         assertTrue(deathStar.isBlownAway());

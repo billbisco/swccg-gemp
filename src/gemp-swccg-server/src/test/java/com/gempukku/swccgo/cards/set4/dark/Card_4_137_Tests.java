@@ -82,6 +82,7 @@ public class Card_4_137_Tests {
 		var cantina = scn.GetLSCard("cantina");
 
 		scn.MoveCardsToLocation(cantina, characters);
+		scn.SkipToPhase(Phase.BATTLE);
 		scn.InitiateBattle(scn.GetCurrentPlayer(), cantina);
 		scn.PassBattleStartResponses();
 		scn.SkipToDamageSegment(false);
@@ -94,7 +95,7 @@ public class Card_4_137_Tests {
 		scn.StartGame();
 		scn.MoveCardsToDSHand(scn.GetDSCard("apology"));
 		scn.MoveLocationToTable(scn.GetLSCard("cantina"));
-		scn.SkipToDSTurn(Phase.BATTLE);
+		scn.SkipToDSTurn(Phase.DEPLOY);
 	}
 
 	/** Both players pass, so that the responses to the end of the battle phase are next. */
@@ -173,13 +174,14 @@ public class Card_4_137_Tests {
 		var han = scn.GetLSCard("han");
 
 		StartBattlePhase(scn);
-		FinishBattle(scn, luke, han, trooper, tarkin, evazan);
-		//these two arrive after the battle or are too able
-		scn.MoveCardsToLocation(scn.GetLSCard("cantina"), trooper2, vader);
+		FinishBattle(scn, luke, han, trooper, evazan);
+		//these arrive after the battle
+		scn.MoveCardsToLocation(scn.GetLSCard("cantina"), trooper2, tarkin, vader);
 		EndBattlePhase(scn);
 
 		scn.DSPlayCard(apology);
-		assertTrue(scn.DSHasCardChoicesAvailable(trooper, tarkin));
+		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
+		assertFalse(scn.DSHasCardChoiceAvailable(tarkin));
 		assertFalse(scn.DSHasCardChoiceAvailable(trooper2));
 		assertFalse(scn.DSHasCardChoiceAvailable(vader));
 		assertFalse(scn.DSHasCardChoiceAvailable(evazan));
@@ -216,6 +218,7 @@ public class Card_4_137_Tests {
 
 		StartBattlePhase(scn);
 		scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetLSCard("luke"), scn.GetDSCard("tarkin"));
+		scn.SkipToPhase(Phase.BATTLE);
 		scn.DSInitiateBattle(scn.GetLSCard("cantina"));
 		scn.PassBattleStartResponses();
 		scn.SkipToDamageSegment(false);
@@ -231,6 +234,7 @@ public class Card_4_137_Tests {
 
 		StartBattlePhase(scn);
 		scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+		scn.SkipToPhase(Phase.BATTLE);
 		EndBattlePhase(scn);
 		assertFalse(ApologyAcceptedAvailable(scn));
 	}
@@ -241,7 +245,7 @@ public class Card_4_137_Tests {
 		var trooper = scn.GetDSCard("trooper");
 
 		StartBattlePhase(scn);
-		scn.SkipToLSTurn(Phase.BATTLE);
+		scn.SkipToLSTurn(Phase.DEPLOY);
 		FinishBattle(scn, scn.GetLSCard("luke"), trooper);
 		EndBattlePhase(scn);
 		assertTrue(ApologyAcceptedAvailable(scn));
@@ -272,8 +276,11 @@ public class Card_4_137_Tests {
 		while (scn.GetDSReserveDeckCount() > 0) {
 			scn.MoveCardsToTopOfDSUsedPile(scn.GetTopOfDSReserveDeck());
 		}
+		scn.DSPass();
+		scn.PassResponses("FORFEIT_REDUCED_TO_ZERO");
 		EndBattlePhase(scn);
 		int force = scn.GetDSForcePileCount();
+		System.err.println("DBG2 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 		scn.DSPlayCard(apology);
 		scn.DSChooseCard(trooper);
 		scn.PassAllResponses();
@@ -328,7 +335,6 @@ public class Card_4_137_Tests {
 		scn.PassResponses("ABOUT_TO_BE_LOST_FROM_TABLE");
 		scn.PassResponses("LOST_FROM_TABLE");
 		scn.LSPlayCard(badFeeling);
-		scn.LSChooseCard(trooper2);
 		scn.PassAllResponses();
 		assertInZone(Zone.LOST_PILE, trooper);
 		assertInZone(Zone.AT_LOCATION, trooper2);

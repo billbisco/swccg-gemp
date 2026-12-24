@@ -32,12 +32,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Tests for Through The Force Things You Will See (4_64 / blueprint 4_64).
- * Doc tab t.1gyb543pbwcz / issue #109.
- * Bill refine: card-local face-up (not isInserted); thin Reserve-top hooks; clear on leave;
- * Access Denied among face-up uses insert-found path.
- */
 public class Card_4_064_Tests {
 
     protected VirtualTableScenario GetScenario() {
@@ -68,7 +62,7 @@ public class Card_4_064_Tests {
         );
     }
 
-    /** Direct effect play — AdHoc needs an awaiting decision which is unreliable mid-setup. */
+    /** Direct effect play - AdHoc needs an awaiting decision which is unreliable mid-setup. */
     private void applyFaceUpUsedToReserve(VirtualTableScenario scn, PhysicalCardImpl source, String pileOwner) {
         TopLevelGameTextAction action = new TopLevelGameTextAction(source, scn.LS, source.getCardId());
         new PlaceUsedPileFaceUpOnReserveDeckEffect(action, pileOwner).playEffect(scn.game());
@@ -109,7 +103,7 @@ public class Card_4_064_Tests {
 
         scn.StartGame();
         scn.MoveCardsToLSHand(ttf);
-        // Used recirculates at end of turn — seed AFTER arriving at DRAW.
+        // Used recirculates at end of turn - seed AFTER arriving at DRAW.
         scn.SkipToLSTurn(Phase.DRAW);
         scn.MoveCardsToTopOfLSUsedPile(luke);
         assertEquals(Phase.DRAW, scn.gameState().getCurrentPhase());

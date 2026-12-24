@@ -28,10 +28,6 @@ import java.util.List;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static org.junit.Assert.*;
 
-/**
- * Tests for Heart Of The Chasm (5_143).
- * Relies on RearrangeSites helper from #1017.
- */
 public class Card_5_143_Tests {
 
     private static final String REARRANGE_TEXT = "Rearrange interior Cloud City sites";
@@ -345,7 +341,7 @@ public class Card_5_143_Tests {
 
     @Test
     public void HeartOfTheChasmMatchesCaptainBewilUploadFilter() {
-        // Doc: Captain Bewil can pull Heart Of The Chasm. Filter wiring; full upload interactive is known gap.
+        // Captain Bewil can pull Heart Of The Chasm.
         var scn = GetScenario();
         var heart = scn.GetDSCard("heart");
         var bewil = scn.GetDSCard("bewil");

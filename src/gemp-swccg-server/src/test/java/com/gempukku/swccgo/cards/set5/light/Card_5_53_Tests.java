@@ -23,9 +23,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * VHD tests for 5_53 Innocent Scoundrel.
- */
 public class Card_5_53_Tests {
 
 	protected VirtualTableScenario GetScenario() {
@@ -194,6 +191,7 @@ public class Card_5_53_Tests {
 		scn.AttachCardsTo(shooter, weapon);
 
 		scn.SkipToPhase(Phase.BATTLE);
+		scn.DSActivateForceCheat(5);
 		scn.DSInitiateBattle(dining);
 		scn.PassBattleStartResponses();
 		scn.DSUseCardAction(weapon);
@@ -225,7 +223,7 @@ public class Card_5_53_Tests {
 		scn.PassAllResponses();
 
 		//test1: no choice is offered; 2 Force must be lost
- System.err.println("DBG3 DS=" + scn.DescribeDecision(scn.DS) + " LS=" + scn.DescribeDecision(scn.LS)); 		assertTrue(scn.AwaitingDSForceLossPayment());
+		assertTrue(scn.AwaitingDSForceLossPayment());
 		scn.DSPayForceLossFromForcePile();
 		scn.DSPayForceLossFromForcePile();
 		scn.PassAllResponses();
@@ -244,17 +242,19 @@ public class Card_5_53_Tests {
 		var luke = scn.GetLSCard("luke");
 		var rifle = scn.GetDSCard("bobasRifle");
 
-		FireAt(scn, scn.GetDSCard("boba"), rifle, han, luke);
+		FireAt(scn, scn.GetDSCard("boba"), rifle, han, luke, scn.GetLSCard("lando"));
 		PassUntilTargetingResponse(scn);
 		scn.PrepareDSDestiny(7);
 		int lifeForce = scn.GetDSLifeForceRemaining();
 		scn.LSPlayUsedInterrupt(scoundrel);
 		scn.PassAllResponses();
 
-		//test1: the opponent chooses, and may not keep the gambler as target
+		//test1: the opponent chooses, from the characters the weapon could fire at, except the gambler
 		assertTrue(scn.DSChoiceAvailable("Lose 2 Force"));
 		scn.DSChooseOption("Select a new target");
+		assertTrue(scn.DSHasCardChoicesAvailable(luke, scn.GetLSCard("lando")));
 		assertFalse(scn.DSHasCardChoiceAvailable(han));
+		assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("boba")));
 		scn.DSChooseCard(luke);
 		scn.PassAllResponses();
 

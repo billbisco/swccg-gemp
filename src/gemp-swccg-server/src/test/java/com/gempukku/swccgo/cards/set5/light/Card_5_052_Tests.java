@@ -113,10 +113,12 @@ public class Card_5_052_Tests {
 		scn.DSUseCardAction(lightsaber);
 		scn.DSChooseCard(luke);
 		scn.PassDestinyDrawResponses();
-		for (int i = 0; i < 20 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(allTooEasy)); i++) {
+		for (int i = 0; i < 40 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(allTooEasy)); i++) {
 			scn.PlayerPass(scn.GetDecidingPlayer());
 		}
 		scn.DSPlayCard(allTooEasy);
+		scn.DSChooseCard(luke);
+		System.err.println("DBG3 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 	}
 
 	@Test
@@ -160,8 +162,11 @@ public class Card_5_052_Tests {
 		assertTrue(scn.IsParticipatingInBattle(han));
 		assertFalse(scn.IsParticipatingInBattle(luke));
 		scn.PassBattleStartResponses();
+		System.err.println("DBG4 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
+		scn.PassWeaponsSegmentActions();
 		scn.SkipToDamageSegment(false);
-		scn.DSPayRemainingBattleDamageFromReserveDeck();
+		scn.PassAllResponses();
+		System.err.println("DBG5 DS:" + scn.DescribeDecision(scn.DS) + " LS:" + scn.DescribeDecision(scn.LS));
 
 		//test3: he may battle again on the next turn
 		scn.SkipToLSTurn(Phase.BATTLE);
