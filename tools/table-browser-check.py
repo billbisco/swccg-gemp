@@ -13,6 +13,7 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   5. what else the original offers: ordering the hand by dragging, a menu of actions that closes with a click elsewhere,
      the other side of a card, the auto-zoom switch, a used card that flashes, Frozen Assets, the clocks; with a finger:
      ordering the hand, details by holding, the other side, a face-down stack; background and foil; a large window;
+     whom?: strips glow, the list of the players asked about, with their numbers; the marks explained; the keyboard;
      the words on cards (Hit, Missing, ...), the end of a big game, being out of it early, a watcher who changes places;
   6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
@@ -422,6 +423,46 @@ def words_and_ends(p, report):
                 report(f"no errors: {where}", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+def whom_help_keys(p, report):
+    start = '<ge type="P" allParticipantIds="you,me,her,him" participantId="me" teams="0,1,0,1" sides="DARK,LIGHT,DARK,LIGHT"/>'
+    put = '<ge type="PCIP" blueprintId="%s" cardId="%s" participantId="me" zoneOwnerId="me" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+    stats = '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="{h}" RESERVE_DECK="{20 + h}" forceGeneration="5"/>' for n, h in (("you", 3), ("me", 4), ("her", 5), ("him", 6))) + "<darkPowerAtLocations/><lightPowerAtLocations/></ge>"
+    piles = "".join(f'<ge type="PCIP" blueprintId="-1_1" cardId="{90 + i}" participantId="{n}" zoneOwnerId="{n}" zone="TOP_OF_RESERVE_DECK" horizontal="false" phase="Deploy"/>' for i, n in enumerate(("you", "me", "her", "him")))
+    who = '<ge type="D" id="4" participantId="me" decisionType="MULTIPLE_CHOICE" text="&lt;div class=\'cardHint\' value=\'4_141\'&gt;Fear&lt;/div&gt; \u2013 Make opponent lose Force \u2013 whom?"><parameter name="results" value="you"/><parameter name="results" value="her"/><parameter name="defaultIndex" value="-1"/></ge>'
+    for size in ((1280, 860), (1920, 1080), (390, 844)):
+        with Page(p, '<gameReplay>' + start + '</gameReplay>', size, "new") as t:
+            page = t.page
+            page.evaluate("ui.replayMode = false; window.ANSWERS = []; ui.decisionFunction = (id, result) => { ANSWERS.push(String(result)); }; 0")
+            t.feed(start + piles + "".join(put % c for c in (("1_3", "1", "HAND"), ("1_4", "2", "HAND"), ("1_5", "3", "SIDE_OF_TABLE"))) + stats)
+            for choose in (".nt-answer >> nth=1", ".nt-seat[data-pick='2']"):
+                page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+                t.feed(who)
+                asks = page.evaluate("""() => { const inside = (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
+                    return [document.querySelector('.nt-what').textContent, [...document.querySelectorAll('.nt-answer')].map((e) => e.textContent.replace(/\\s+/g, ' ')), [...document.querySelectorAll('.nt-seat[data-pick]')].map((e) => e.dataset.pick).join(), inside(document.querySelector('.nt-whom'))]; }""")
+                page.locator(choose).click(position={"x": 12, "y": 12})
+                page.wait_for_timeout(200)
+                good = asks[0] == "Fear \u2013 Make opponent lose Force \u2013 whom?" and len(asks[1]) == 2 and "23 Life3 Hand23 Reserve" in asks[1][0] and asks[2] == "0,2" and asks[3]
+                report(f"whom? {size[0]}, {choose[:8]}", good and page.evaluate("ANSWERS.join()") == "1" and page.locator(".nt-whom").count() == 0, str(asks))
+            page.locator("[data-tool=menu]").click()
+            page.wait_for_timeout(150)
+            page.locator("[data-tool=help]").click()
+            page.wait_for_timeout(150)
+            report(f"the marks explained on one screen: {size[0]}", page.evaluate("(() => { const h = document.querySelector('.nt-help'), r = h.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && h.scrollHeight <= h.clientHeight; })()"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(150)
+            report("Esc closes it", page.locator(".nt-menu").count() == 0)
+            if size[0] == 1280:
+                focus = "document.querySelector(\"#newTable [data-card='1']\").focus({focusVisible: true})"
+                page.evaluate(focus)
+                page.keyboard.press("Shift+ArrowRight")
+                page.wait_for_timeout(200)
+                report("the keyboard moves a card", page.evaluate("[...document.querySelectorAll('.nt-hand [data-card]')].map((e) => e.dataset.card).join()") == "2,1" and page.evaluate("document.activeElement.dataset.card") == "1")
+                page.keyboard.press("Shift+Enter")
+                page.wait_for_timeout(300)
+                report("and shows its details", page.locator(".ui-dialog:visible").count() == 1)
+            report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
 def main(files):
     failed = 0
 
@@ -470,6 +511,7 @@ def main(files):
         original_offers(p, report)
         fingers_and_sizes(p, report)
         words_and_ends(p, report)
+        whom_help_keys(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

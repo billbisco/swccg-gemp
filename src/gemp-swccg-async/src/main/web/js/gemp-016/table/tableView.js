@@ -24,6 +24,7 @@ class TableView {
         this.plan = null;
         this.planFor = null;
         this.menuOpen = false;
+        this.helpOpen = false; // in the menu's place
         this.handOpen = false;
         this.seatOpen = null;
         this.seatPointed = null; // the short strip the mouse is over
@@ -32,6 +33,7 @@ class TableView {
         this.turned = false; // the enlarged card shows its other side
         this.result = null; // how the game ended
         this.watchesOn = false; // I am out, and chose to watch on
+        this.widths = {}; // the size a plan ended at
         this.lifted = null; // the card under a finger
         this.moved = false; // a card was dragged: letting go is no click
         this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
@@ -153,6 +155,12 @@ class TableView {
 
     // ---- a player's strip
 
+    /** Life Force as the rules count it: also frozen Force, destiny being drawn and a sabacc hand. */
+    life(player) {
+        const number = (key) => parseInt((player.piles[key] || {}).count, 10) || 0;
+        return number("reserve") + number("force") + number("used") + (parseInt(player.frozen, 10) || 0) + (player.piles.destiny ? 1 : 0) + (parseInt(player.sabaccHand, 10) || 0);
+    }
+
     /** The back of this player's cards, once one is seen, for the hand. */
     back(player) {
         const card = Object.keys(player.piles).map((key) => player.piles[key]).find((c) => c.faceDown);
@@ -174,9 +182,7 @@ class TableView {
      * at or tapped. Every card is in the strip at every level, so one that can be chosen is never out of reach.
      */
     seat(player, level) {
-        const number = (key) => parseInt((player.piles[key] || {}).count, 10) || 0;
-        // As the rules count it: also frozen Force, destiny being drawn and a sabacc hand
-        const life = number("reserve") + number("force") + number("used") + (parseInt(player.frozen, 10) || 0) + (player.piles.destiny ? 1 : 0) + (parseInt(player.sabaccHand, 10) || 0);
+        const life = this.life(player);
         const stat = (value, label, more) => "<div class='nt-stat" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const out = player.outOfPlay && player.outOfPlay !== "0"
             ? "<button type='button' class='nt-out' data-out='" + player.index + "'><b>" + TableView.esc(player.outOfPlay) + "</b><span>Out</span></button>" : "";
@@ -421,12 +427,60 @@ class TableView {
                 + (rest ? "<div class='nt-frest'><span>Not taking part</span>" + rest + "</div>" : "") + "</div>" : "")).join("") + "</div></section>";
     }
 
+    // ---- "whom?"
+
+    /**
+     * The game asks which player. Their strips and cards glow and are answers; here they stand once more in one place, with
+     * the numbers the choice depends on.
+     */
+    whom(model) {
+        if (!model.choice)
+            return "";
+        const count = (player, key) => (player.piles[key] || {}).count || "0";
+        const place = this.placeNamed(model);
+        const answers = model.players.filter((p) => model.choice.indexOf(p.id) >= 0).map((p) => {
+            const there = place ? (place.groups.find((g) => g.player === p) || {}).power : "";
+            const fact = (value, label) => "<span><b>" + TableView.esc(value) + "</b> " + label + "</span>";
+            return "<button type='button' class='nt-answer nt-s" + this.color(p) + "' data-pick='" + p.index + "'><strong>" + this.badge(p) + TableView.esc(p.name) + "</strong><span class='nt-facts'>"
+                + fact(this.life(p), "Life") + fact(p.handSize || "0", "Hand") + fact(count(p, "reserve"), "Reserve") + (there === "" || there == null ? "" : fact(there, "Power there")) + "</span></button>";
+        }).join("");
+        return "<div class='nt-whom' role='group' aria-label='Choose a player' data-key='whom'><div class='nt-what'>" + model.choiceText + "</div><div class='nt-answers" + (model.choice.length > 3 ? " nt-many" : "") + "'>" + answers + "</div></div>";
+    }
+
+    /** The location the question names, when it is on the table. */
+    placeNamed(model) {
+        const named = /value=["']([^"']+)["']/.exec(model.choiceText);
+        return named ? model.locations.find((place) => place.cards.length && place.cards[place.cards.length - 1].blueprintId === named[1]) : null;
+    }
+
     // ---- the whole table
+
+    /** What the marks mean, in one screen. Only shown when asked for. */
+    help() {
+        const touch = this.touching || this.phone(), bar = (n) => "<i class='nt-hbar nt-s" + n + "'></i>";
+        const rows = [
+            [this.many() ? this.model.players.slice(0, 3).map((p) => this.badge(p)).join("") : bar(0) + bar(1), this.many() ? "Every player has a number and a color, the same for everybody." : this.model.spectator ? "The player below is gold, the other one violet." : "You are gold, your opponent is violet."],
+            [bar(0), "The bar under a card: its owner's color."],
+            ["<b class='nt-htotal nt-s0'>12</b>", "Total power of a player's cards at that place."],
+            ["<i class='nt-hicon nt-hdark'></i><i class='nt-hicon nt-hlight'></i>", "Force icons of a location: red is Dark, blue is Light."],
+            ["<b class='nt-hv'>V</b>", "A virtual card: its text is not the first printed one."],
+            ["<b class='nt-hnote'>Hit</b>", "What happened to a card."],
+            ["<i class='nt-hframe nt-hcan'></i>", "Green frame: you can choose this. White: chosen. Yellow: in use now."],
+            ["<i class='nt-htops'></i>", "Card tops above a card: what is on it, or aboard."],
+            ["<b class='nt-htile'>Hoth +</b>", "A small tile: a folded system, so that the rest is larger. " + (touch ? "Tap" : "Click") + " it to open."],
+            ["<i class='nt-hstripe'></i>", "Card color (off at first): gray people, blue ships and vehicles, green weapons and devices, red effects, light blue shields, violet objectives."],
+            [touch ? "Tap" : "Mouse", touch ? "Tap a card to enlarge it; hold it for its details; hold and move it to put it elsewhere." : "Point at a card to enlarge it, Shift for its other side; right-click for its details; drag to put it elsewhere."]
+        ].concat(touch ? [] : [["Keys", "Tab to go from card to card, Enter to choose, Shift+Enter for details, Shift+arrows to move a card, Esc to close."]]);
+        return "<div class='nt-menu nt-help' role='dialog' aria-label='What the marks mean'><div class='nt-menuhead'><h2>What the marks mean</h2><button type='button' data-tool='help'>Back</button></div><dl>"
+            + rows.map((row) => "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>").join("") + "</dl></div>";
+    }
 
     menu() {
         const choices = DisplaySettings.CHOICES.map((c) => "<button type='button' data-choice='" + c.key + "' aria-pressed='" + this.settings.get(c.key) + "'>" + c.label + "</button>").join("");
         const views = this.actions.views();
-        return "<div class='nt-menu'><h2>Table and display</h2>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
+        if (this.helpOpen)
+            return this.help();
+        return "<div class='nt-menu'><div class='nt-menuhead'><h2>Table and display</h2><button type='button' data-tool='help' aria-label='What the colors and marks mean'>?</button></div>" + (views.length > 1 ? "<div class='nt-views'>" + views.map((v) => "<button type='button' data-view='" + v.id + "' aria-pressed='" + (v.id === "new") + "'>" + v.label + "</button>").join("") + "</div>" : "")
             + "<div class='nt-choices'>" + choices + "</div></div>";
     }
 
@@ -463,7 +517,7 @@ class TableView {
         const html = seats.far + this.news(model) + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks' data-keep='1'></div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand'" + (model.hand.concat(model.extra).some((c) => c.state === "can" || c.state === "picked") ? " class='nt-handpick'" : "") + " aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + (model.question.text ? " <i class='nt-clock nt-" + (model.question.level || "calm") + "' title='Time for this question'>" + TableView.esc(model.question.text) + "</i>" : "") + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + this.whom(model) + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         this.large = !this.phone() && !model.spectator && window.innerWidth >= 1700 && window.innerHeight >= 950 && model.players.every((p) => p.mine || !p.near);
         body.toggleClass("nt-large", this.large).toggleClass("nt-watching", model.spectator);
@@ -544,27 +598,30 @@ class TableView {
 
     /** The largest width for which the test holds, looked for near a first guess: few steps when the guess is good. */
     static search(guess, least, most, fits) {
-        let low = least, high = most + 1, step = 4;
+        // Every try makes the browser lay out the whole table. The guess is mostly right or one off, so first steps are small
+        let low = least, high = most + 1, step = 1, last = null;
+        const tries = (w) => fits(last = w);
         const start = Math.max(least, Math.min(most, guess));
-        if (fits(start)) {
+        if (tries(start)) {
             low = start;
             for (let w = start + step; low < most && w < high; w = Math.min(most, w + (step *= 2))) {
-                if (!fits(w)) { high = w; break; }
+                if (!tries(w)) { high = w; break; }
                 low = w;
                 if (w === most) break;
             }
         } else {
             high = start;
             for (let w = start - step; w > least; w -= (step *= 2)) {
-                if (fits(w)) { low = w; break; }
+                if (tries(w)) { low = w; break; }
                 high = w;
             }
         }
         while (high - low > 1) {
             const mid = (low + high) >> 1;
-            if (fits(mid)) low = mid; else high = mid;
+            if (tries(mid)) low = mid; else high = mid;
         }
-        fits(low);
+        if (last !== low)
+            fits(low);
         return low;
     }
 
@@ -639,10 +696,13 @@ class TableView {
         }
         if (again)
             return;
-        this.width = TableView.search(plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
+        // The page allows a little more or less than the plan; the same plan mostly ends at the same size
+        const known = JSON.stringify([space, plan.w, plan.most, plan.per, plan.quiet]);
+        this.width = TableView.search(this.widths[known] || plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
             this.measureTo("--nt-w", w);
             return blocks.scrollHeight <= space.height && blocks.scrollWidth <= space.width;
         });
+        this.widths[known] = this.width;
         this.planFor = JSON.stringify([this.measured(this.items(0), 0), this.measured(items, this.crowd), this.systemOpen, this.opening, space, options]);
     }
 
@@ -786,11 +846,39 @@ class TableView {
             if (!that.touching && !that.model.choice) pointed = setTimeout(() => point(id), 250);
         });
         this.root.delegate(".nt-slot", "mouseleave", function () { clearTimeout(pointed); point(null); });
+        // The keyboard: what has it is enlarged; Enter is the click, Shift+Enter the details, Shift+arrows move a card in its list
+        this.root[0].addEventListener("focusin", (e) => {
+            if (!this.touching && e.target.matches("[data-card]:focus-visible")) {
+                const box = e.target.getBoundingClientRect();
+                this.turned = false;
+                this.read(e.target.getAttribute("data-card"), box.left + box.width / 2);
+            }
+        });
+        this.root[0].addEventListener("focusout", () => { if (!this.touching && this.reading !== null) this.closeReader(); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape")
+                return;
+            if ($(".contextMenu").length) $(document).triggerHandler("click");
+            else if (this.menuOpen) { this.menuOpen = this.helpOpen = false; this.actions.redraw(); $("[data-tool=menu]", this.board).focus(); }
+            else this.closeReader();
+        });
         this.root.delegate("[data-card]", "keydown", function (e) {
+            const id = $(this).attr("data-card");
+            if (e.shiftKey && e.which === 13) {
+                that.details(id);
+                return false;
+            }
+            if (e.shiftKey && (e.which === 37 || e.which === 39)) {
+                const list = this.closest(TableView.LISTS), cards = list ? Array.from(list.querySelectorAll("[data-card]:not(.nt-top)")) : [];
+                const beside = cards[cards.indexOf(this) + (e.which === 39 ? 1 : -1)];
+                if (cards.indexOf(this) >= 0 && beside) that.actions.moveCard(id, beside.getAttribute("data-card"), e.which === 39);
+                return false;
+            }
             if (e.which === 13 || e.which === 32) {
                 const box = this.getBoundingClientRect();
                 e.pageX = box.left + box.width / 2; e.pageY = box.top + box.height / 2;
-                that.choose($(this).attr("data-card"), e);
+                that.choose(id, e);
+                $("#main > .contextMenu a").first().focus();
                 return false;
             }
         });
@@ -961,8 +1049,11 @@ class TableView {
             case "data-choice": this.settings.toggle(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);
             default:
-                if (value === "menu")
+                if (value === "menu") {
                     this.menuOpen = !this.menuOpen;
+                    this.helpOpen = false;
+                } else if (value === "help")
+                    this.helpOpen = !this.helpOpen;
                 else if (value === "hall")
                     return this.actions.hall();
                 else if (value === "watch")

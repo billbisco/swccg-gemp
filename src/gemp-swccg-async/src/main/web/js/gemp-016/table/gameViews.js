@@ -101,11 +101,16 @@ class GameViews {
         this.use("new", true);
     }
 
+    /** The original's table cannot be switched to in this game. */
+    hidesTable() {
+        return this.onlyNew && this.current === "new";
+    }
+
     use(id, starting) {
         this.current = id;
         if (this.select)
             this.select.val(id);
-        $("body").toggleClass("new-table", id === "new");
+        $("body").toggleClass("new-table", id === "new").toggleClass("nt-only", this.hidesTable());
         this.observer.disconnect();
         if (id === "new") {
             this.view.root.show();

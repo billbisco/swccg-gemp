@@ -71,6 +71,7 @@ const TableModel = {
             last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
             choice: TableModel.playerChoice(ui),
+            choiceText: TableModel.choiceText(ui),
             spectator: ui.spectatorMode === true,
             result: TableModel.result(ui),
             fight: null
@@ -154,6 +155,20 @@ const TableModel = {
         return answers.length > 1 && answers.every((id) => ui.allPlayerIds.indexOf(id) >= 0) ? answers : null;
     },
 
+    /** What that dialog asks, as its own nodes in html: the words and the links to cards before its answers. */
+    choiceText: function (ui) {
+        const dialog = ui.smallDialog && ui.smallDialog[0];
+        if (!dialog || !dialog.childNodes)
+            return "";
+        const html = [];
+        for (const node of Array.from(dialog.childNodes)) {
+            if (/^(SELECT|BUTTON|BR)$/.test(node.nodeName))
+                break;
+            html.push(node.nodeType === 1 ? node.outerHTML : $("<i></i>").text(node.textContent).html());
+        }
+        return html.join("");
+    },
+
     /** The answers in that dialog: options of its list, or its buttons. */
     playerAnswers: function (ui) {
         const dialog = ui.smallDialog && ui.smallDialog[0];
@@ -175,7 +190,7 @@ const TableModel = {
                 : classes.contains("actionableCardSilent") ? "quiet" : "",
             // The original flashes the border of a card whose text is used now
             lit: entry.element.querySelector != null && entry.element.querySelector(".highlightBorderOverlay") != null,
-            sideways: card.sideways === true || card.onSide === true, inverted: card.inverted === true || card.upsideDown === true,
+            sideways: card.onSide === true, inverted: card.upsideDown === true,
             // A game recorded before the server sent the words has only these three marks
             notes: entry.known ? entry.states || [] : [card.frozen === true && "Frozen", card.suspended === true && "Suspended", card.collapsed === true && "Collapsed"].filter(Boolean),
             inBattle: card.inBattle === true, attacking: card.attackingInAttack === true, defending: card.defendingInAttack === true,

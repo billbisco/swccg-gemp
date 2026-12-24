@@ -5,6 +5,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -220,15 +221,30 @@ public final class OpponentChoice {
             action.setAllowAbort(picked.isAllowAbort());
         Consumer<String> against = opponent -> goOn(gameState, playerId, opponent, byOpponent, goOn);
         new OpponentByTarget(game, playerId, byOpponent, against, () -> {
-            final String[] opponents = byOpponent.keySet().toArray(new String[0]);
+            List<String> inSeatOrder = new ArrayList<>(gameState.getSeatsInPlay().getOpponents(playerId));
+            inSeatOrder.retainAll(byOpponent.keySet());
+            final String[] opponents = inSeatOrder.toArray(new String[0]);
             game.getUserFeedback().sendAwaitingDecision(playerId,
-                    new MultipleChoiceAwaitingDecision("Choose an opponent: " + withoutNames(picked, picked.getActionsByOpponent().keySet()), opponents) {
+                    new MultipleChoiceAwaitingDecision(question(picked), opponents) {
                         @Override
                         protected void validDecisionMade(int index, String result) {
                             against.accept(opponents[index]);
                         }
                     });
         }).nextStep();
+    }
+
+    /** Names what the opponent is chosen for: "Force drain at Hoth: Echo Docking Bay – whom?", "Fear – Make opponent lose Force – whom?" */
+    private static String question(Action picked) {
+        String text = withoutNames(picked, picked.getActionsByOpponent().keySet());
+        // A Force drain has no source; it is offered at its location
+        PhysicalCard source = picked.getActionSource() != null ? picked.getActionSource() : picked.getActionAttachedToCard();
+        if (source == null)
+            return text + " \u2013 whom?";
+        String card = GameUtils.getCardLink(source);
+        if (source.getBlueprint().getCardCategory() == CardCategory.LOCATION)
+            return (text.isEmpty() ? "" : text + " at ") + card + " \u2013 whom?";
+        return card + (text.isEmpty() ? "" : " \u2013 " + text) + " \u2013 whom?";
     }
 
     /**
