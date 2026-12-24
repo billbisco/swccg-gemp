@@ -56,9 +56,18 @@ public class Card_4_090_Tests {
             add(Icon.LIGHT_FORCE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(3, card.getParsec());
+    }
+
+    @Test
+    public void RaithalForceIconsAreCorrect() {
+        var scn = GetScenario();
+        var raithal = scn.GetLSCard("raithal");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(raithal);
+        assertEquals(2, scn.GetLSIconsOnLocation(raithal));
+        assertEquals(1, scn.GetDSIconsOnLocation(raithal));
     }
 
     @Test

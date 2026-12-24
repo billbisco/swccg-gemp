@@ -88,11 +88,9 @@ public class Card_7_106_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         int force = scn.GetLSForcePileCount();
         scn.LSPlayCard(suppressive);
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
         assertTrue(scn.LSHasCardChoiceNotAvailable(lukesblaster)); //test1
         scn.LSChooseCard(blaster);
         scn.PassAllResponses();
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
         scn.PrepareLSDestiny(3);
         scn.LSChooseCard(stormtrooper);
         scn.PassAllResponses();

@@ -161,9 +161,7 @@ public class Card_9_173_Tests {
         assertTrue(Offered(scn, VirtualTableScenario.DS, sword));
         scn.DSUseCardAction(sword);
         scn.DSChooseCard(tatooine);
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
         scn.PassAllResponses();
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
         assertTrue(scn.IsParticipatingInBattle(sword));
     }
 

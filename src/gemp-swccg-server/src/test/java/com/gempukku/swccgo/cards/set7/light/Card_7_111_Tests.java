@@ -63,8 +63,17 @@ public class Card_7_111_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.CLOUD_CITY_LOCATION);
         }});
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
+    }
+
+    @Test
+    public void CloudCityCasinoForceIconsAreCorrect() {
+        var scn = GetScenario();
+        var casino = scn.GetLSCard("casino");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(casino);
+        assertEquals(2, scn.GetLSIconsOnLocation(casino));
+        assertEquals(1, scn.GetDSIconsOnLocation(casino));
     }
 
     /** Light Side plays Cloud City Sabacc with the given character. */

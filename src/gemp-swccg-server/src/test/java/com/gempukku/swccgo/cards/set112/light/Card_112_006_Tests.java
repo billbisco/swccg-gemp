@@ -90,7 +90,6 @@ public class Card_112_006_Tests {
         assertTrue(MayDeployAsReact(scn, corellian));
         scn.LSUseCardAction(skiff);
         scn.LSChooseCard(corellian);
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
         scn.LSChooseCard(scn.GetDSStartingLocation());
         scn.PassAllResponses();
         assertTrue(scn.IsParticipatingInBattle(skiff));

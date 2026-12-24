@@ -127,12 +127,10 @@ public class Card_11_026_Tests {
         scn.EnsureDSForcePile(4);
         scn.DSPlayCard(circle, "nitiate");
         scn.DSChooseCard(obiwan);
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
+        scn.DSChooseCard(vader);
         assertTrue(Offered(scn, VirtualTableScenario.LS, concentration));
         scn.LSPlayLostInterrupt(concentration);
         scn.PassAllResponses();
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
     }
 
     @Test
@@ -151,13 +149,16 @@ public class Card_11_026_Tests {
     @Test
     public void AJedisConcentrationLostLetsOpponentLoseFourForceToKeepDuel() {
         var scn = GetScenario();
+        var obiwan = scn.GetLSCard("obiwan");
+
         Duel(scn);
         int lost = scn.GetDSLostPileCount();
         scn.DSChoose("Lose 4 Force");
+        scn.PassAllResponses();
         scn.DSPayRemainingForceLossFromReserveDeck();
         assertEquals(lost + 4, scn.GetDSLostPileCount());
         scn.PassAllResponses();
-        System.out.println("DBG "+Thread.currentThread().getStackTrace()[1].getMethodName()+" DS:"+scn.DescribeDecision(VirtualTableScenario.DS)+" || LS:"+scn.DescribeDecision(VirtualTableScenario.LS)+scn.GetLSAvailableActions()+scn.GetDSAvailableActions());
+        assertInZone(Zone.OUT_OF_PLAY, obiwan);
     }
 
     /** Passes responses until the player is offered an action of the card; false if that never happens. */

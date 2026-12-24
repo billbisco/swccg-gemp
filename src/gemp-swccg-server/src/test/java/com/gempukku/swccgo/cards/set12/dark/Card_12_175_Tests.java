@@ -59,9 +59,18 @@ public class Card_12_175_Tests {
             add(Icon.LIGHT_FORCE);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
         assertEquals(7, card.getParsec());
+    }
+
+    @Test
+    public void TatooineForceIconsAreCorrect() {
+        var scn = GetScenario();
+        var tatooine = scn.GetDSCard("tatooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(tatooine);
+        assertEquals(1, scn.GetLSIconsOnLocation(tatooine));
+        assertEquals(2, scn.GetDSIconsOnLocation(tatooine));
     }
 
     /** Force the starship uses to move from one system to the other. */
