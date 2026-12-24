@@ -99,7 +99,7 @@ public class Card_12_106_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         EmptyLSReserveDeck(scn);
 
-        assertTrue(scn.DSCardActionAvailable(gardulla));
+        assertTrue(scn.DSCardActionAvailable(gardulla, "Make opponent draw destiny"));
     }
 
     @Test

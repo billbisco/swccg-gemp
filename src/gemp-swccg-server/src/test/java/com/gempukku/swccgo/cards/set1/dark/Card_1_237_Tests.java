@@ -82,7 +82,7 @@ public class Card_1_237_Tests {
         scn.MoveCardsToLocation(dsLocation, luke, trooper, scn.GetDSFiller(1));
         scn.AttachCardsTo(luke, rifle);
         InitiateBattle(scn, dsLocation);
-        scn.DSPlayCard(collateral);
+        scn.DSPlayCard(collateral, "Make opponent's character lost");
         scn.PrepareDSDestiny(1);
         scn.PassAllResponses();
         scn.LSExpectDecision("to be lost");

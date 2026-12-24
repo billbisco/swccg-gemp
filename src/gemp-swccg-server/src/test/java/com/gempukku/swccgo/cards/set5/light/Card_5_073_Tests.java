@@ -239,7 +239,7 @@ public class Card_5_073_Tests {
         assertEquals(1, scn.GetLSBattleDestinyCount());
 
         assertTrue(scn.LSCardPlayAvailable(better));
-        scn.LSPlayCard(better);
+        scn.LSPlayCard(better, "Add one battle destiny");
         scn.PassAllResponses();
 
         assertEquals(2, scn.GetLSBattleDestinyCount());

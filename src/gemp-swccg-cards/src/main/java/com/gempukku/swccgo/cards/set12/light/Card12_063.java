@@ -74,6 +74,7 @@ public class Card12_063 extends AbstractUsedInterrupt {
                 && GameConditions.canAddBattleDestinyDraws(game, self)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setText("Add one battle destiny");
             action.setActionMsg("Add one battle destiny");
             // Allow response(s)
             action.allowResponses(

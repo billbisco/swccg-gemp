@@ -49,6 +49,7 @@ public class Card1_102 extends AbstractUsedInterrupt {
             if (GameConditions.canTarget(game, self, starshipFilter)) {
 
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
+                action.setText("Add one battle destiny");
                 action.setActionMsg("Add one battle destiny");
                 // Choose target(s)
                 action.appendTargeting(
