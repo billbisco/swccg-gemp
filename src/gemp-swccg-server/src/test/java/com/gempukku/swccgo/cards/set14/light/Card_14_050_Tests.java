@@ -51,7 +51,7 @@ public class Card_14_050_Tests {
         assertEquals(0, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
         assertEquals(Title.Naboo, card.getSystemName());
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetLSIconsOnLocation(scn.GetLSCard("entrance")));
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.LOCATION);
         }});
