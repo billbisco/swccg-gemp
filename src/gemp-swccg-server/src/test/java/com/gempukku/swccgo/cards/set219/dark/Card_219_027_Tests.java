@@ -173,7 +173,7 @@ public class Card_219_027_Tests {
         else if (prompt.startsWith("Choose Force to lose")) scn.LSPayForceLossFromReserveDeck();
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
-        else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (prompt.startsWith("Choose card to put on Lost Pile") || prompt.startsWith("Choose card to be lost")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }

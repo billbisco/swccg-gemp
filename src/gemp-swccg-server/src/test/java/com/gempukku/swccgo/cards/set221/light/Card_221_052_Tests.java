@@ -32,12 +32,6 @@ public class Card_221_052_Tests {
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
 
-    private VirtualTableScenario Start() {
-        var scn = GetScenario();
-        scn.StartGame();
-        return scn;
-    }
-
     @Test
     public void ChristophsisStatsAreCorrect() {
         /**
@@ -47,20 +41,24 @@ public class Card_221_052_Tests {
          * Subtype: System
          * Uniqueness: UNIQUE
          * Parsec: 6
-         * Icons: Dark Force, Light Force (2), Clone Army, Episode I, Planet, Virtual Set 21
+         * Icons: Dark Force x1, Light Force x2, Clone Army, Episode I, Planet, Virtual Set 21
          * Set: Virtual Set 21
          */
         var scn = GetScenario();
         var card = scn.GetLSCard("christophsis").getBlueprint();
+
         assertEquals("Christophsis", card.getTitle());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
         assertEquals(6, card.getParsec(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetLSCard("christophsis"), Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("christophsis"), Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.SET_21, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.LOCATION);
+        }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.DARK_FORCE);
             add(Icon.LIGHT_FORCE);
@@ -69,6 +67,13 @@ public class Card_221_052_Tests {
             add(Icon.PLANET);
             add(Icon.VIRTUAL_SET_21);
         }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
+    }
+
+    private VirtualTableScenario Start() {
+        var scn = GetScenario();
+        scn.StartGame();
+        return scn;
     }
 
     private VirtualTableScenario Table() {

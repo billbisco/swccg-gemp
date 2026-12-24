@@ -51,8 +51,8 @@ public class Card_219_037_Tests {
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(CardSubtype.SYSTEM, card.getCardSubtype());
         assertEquals(4, card.getParsec(), scn.epsilon);
-        assertEquals(1, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetLSCard("mandalore"), Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("mandalore"), Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.SET_19, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{

@@ -68,8 +68,8 @@ public class Card_220_008_Tests {
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(CardSubtype.SITE, card.getCardSubtype());
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(2, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("generator"), Icon.DARK_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetLSCard("generator"), Icon.LIGHT_FORCE));
         assertEquals(ExpansionSet.SET_20, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
         scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
