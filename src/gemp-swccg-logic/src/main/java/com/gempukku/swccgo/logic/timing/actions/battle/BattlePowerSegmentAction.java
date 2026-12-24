@@ -236,6 +236,9 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
         }
 
         private int getNumDraws(GameState gameState, BattleState battleState, ModifiersQuerying modifiersQuerying) {
+            // Whoever lost their last card in the battle draws no more
+            if (_drawFor != DrawFor.EVERYTHING && !battleState.getAskingOrder(_playerId).contains(_playerId))
+                return 0;
             switch (_drawFor) {
                 case ABILITY:
                     return !battleState.isDrawnForAbility(_playerId) && modifiersQuerying.isEnoughAbilityForBattleDestiny(gameState, _playerId) ? 1 : 0;
@@ -289,7 +292,7 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                                 {
                                     if (battleState.getSides() != null) {
                                         List<String> order = battleState.getAskingOrder(_playerId);
-                                        battleState.setAsked(_playerId, Collections.<String>emptySet(), isForAbility(gameState, battleState, modifiersQuerying)
+                                        battleState.setAsked(_playerId, Collections.<String>emptySet(), _drawFor == DrawFor.ABILITY
                                                 ? order.subList(0, Math.max(0, order.indexOf(_playerId))) : Collections.<String>emptySet());
                                     }
                                     if (battleState.getSides() != null && !battleState.getSides().alliesOf(_playerId).isEmpty()) {
