@@ -113,6 +113,7 @@ public class Card1250_019 extends AbstractNormalEffect {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && Filters.escortedBy(self, Filters.alien).accepts(game, character)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 Force");
             action.setActionMsg("Make opponent lose 1 Force, since " + GameUtils.getCardLink(character) + " is escorted by an alien");
             action.appendEffect(new LoseForceEffect(action, game.getOpponent(playerId), 1));

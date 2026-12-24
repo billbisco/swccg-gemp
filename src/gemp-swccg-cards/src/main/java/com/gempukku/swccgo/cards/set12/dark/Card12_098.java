@@ -61,6 +61,7 @@ public class Card12_098 extends AbstractRepublic {
             if (forceToLose > 0) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + forceToLose + " Force");
                 // Update usage limit(s)
                 action.appendUsage(
@@ -87,6 +88,7 @@ public class Card12_098 extends AbstractRepublic {
             if (forceToLose > 0) {
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + forceToLose + " Force");
                 // Perform result(s)
                 action.appendEffect(

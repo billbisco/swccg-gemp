@@ -65,6 +65,7 @@ public class Card7_034 extends AbstractAlien {
                         && GameConditions.canSpot(game, self, Filters.adjacentSite(self))) {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                    action.setOpponentMeant(game.getOpponent(playerId));
                     action.setText("Make a character move away or be lost");
                     // Choose target(s)
                     action.appendTargeting(

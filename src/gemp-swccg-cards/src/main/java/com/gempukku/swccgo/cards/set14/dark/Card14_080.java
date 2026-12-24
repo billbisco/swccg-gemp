@@ -60,6 +60,7 @@ public class Card14_080 extends AbstractDroid {
                 && GameConditions.isOncePerTurn(game, self, gameTextSourceCardId)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 1 Force");
             // Update usage limit(s)
             action.appendUsage(

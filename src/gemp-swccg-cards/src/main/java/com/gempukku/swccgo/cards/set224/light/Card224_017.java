@@ -84,6 +84,7 @@ public class Card224_017 extends AbstractAlien {
                 || (GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Search Lost Pile for blaster");
             // Update usage limit(s)
             action.appendUsage(

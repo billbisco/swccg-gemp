@@ -50,6 +50,7 @@ public class Card1271_016 extends LegacyVaderEquipment {
         if (!TriggerConditions.movedToLocation(game, result, vader, Filters.and(Filters.site, Filters.sameSiteAs(self, jediOrSkywalker)))) return null;
 
         RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, sourceId);
+        action.setOpponentMeant(game.getOpponent(self.getOwner()));
         action.setText("Make opponent lose 1 Force");
         action.appendEffect(new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1));
         return List.of(action);

@@ -64,6 +64,7 @@ public class Card1112_040 extends AbstractImperial {
                 && GameConditions.canTarget(game, self, targetFilter)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent use +2 Force to move or battle");
             action.appendUsage(
                     new OncePerTurnEffect(action));

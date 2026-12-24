@@ -41,6 +41,7 @@ public class Card213_050 extends AbstractUsedInterrupt {
         if (GameConditions.isDuringBattleWithParticipant(game, Filters.or(Filters.Han, Filters.and(Filters.your(playerId), Filters.gambler)))
                 && !GameConditions.isDuringBattleWithParticipant(game, Filters.Jedi)) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.allowResponses("Draw Destiny",
                     new RespondablePlayCardEffect(action) {
                         @Override

@@ -59,6 +59,7 @@ public class Card208_011 extends AbstractResistance {
             PhysicalCard justLostBattleDroid = ((LostFromTableResult) effectResult).getCard();
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal " + GameUtils.getFullName(justLostBattleDroid) + " into hand");
             action.setActionMsg("Steal " + GameUtils.getCardLink(justLostBattleDroid) + " into hand");
             // Update usage limit(s)

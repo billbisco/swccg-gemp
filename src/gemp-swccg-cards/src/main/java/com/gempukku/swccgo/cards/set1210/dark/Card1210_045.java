@@ -65,6 +65,7 @@ public class Card1210_045 extends AbstractNormalEffect {
                 && GameConditions.canTarget(game, self, Filters.system)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Target a system as Subjugated");
             action.appendUsage(
                     new OncePerGameEffect(action));
