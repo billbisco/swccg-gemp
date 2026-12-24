@@ -228,7 +228,7 @@ public class Card_1_256_Tests {
         scn.MoveCardsToLocation(marketplace, lsAtMarket);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         // Start-of-phase play is presented as a Battle action. Pass that window without taking it.
         scn.PassAllResponses();
         PassUntilBattlePhaseActions(scn);
@@ -348,8 +348,7 @@ public class Card_1_256_Tests {
         SkipToLocalTroubleWindow(scn);
         StartLocalTrouble(scn, st1, st2, rebel);
 
-        assertTrue(decisionSnapshot(scn),
-                dsHasCard(scn, wallen) || dsHasAction(scn, "Sergeant Wallen"));
+        assertTrue(dsHasCard(scn, wallen) || dsHasAction(scn, "Sergeant Wallen"));
         if (dsHasCard(scn, wallen)) {
             scn.DSPlayCard(wallen);
         } else if (dsHasAction(scn, "Sergeant Wallen")) {
@@ -388,8 +387,7 @@ public class Card_1_256_Tests {
             // Marketplace may not sit adjacent to Cantina in this layout; joiner coverage is the extra-character test.
             return;
         }
-        assertTrue(decisionSnapshot(scn),
-                lsHasCard(scn, runLukeRun) || lsHasAction(scn, "Move Luke to battle"));
+        assertTrue(lsHasCard(scn, runLukeRun) || lsHasAction(scn, "Move Luke to battle"));
         if (lsHasCard(scn, runLukeRun)) {
             scn.LSPlayCard(runLukeRun);
         } else {
@@ -451,8 +449,7 @@ public class Card_1_256_Tests {
         StartLocalTrouble(scn, st1, st2, luke);
 
         assertTrue(scn.gameState().isDuringBattle());
-        assertTrue(decisionSnapshot(scn),
-                dsHasCard(scn, stunningLeader) || dsHasAction(scn, "Exclude characters from battle"));
+        assertTrue(dsHasCard(scn, stunningLeader) || dsHasAction(scn, "Exclude characters from battle"));
         assertTrue(dsHasCard(scn, stunningLeader));
         scn.DSPlayCard(stunningLeader);
         scn.PassAllResponses();
@@ -493,8 +490,7 @@ public class Card_1_256_Tests {
         assertFalse(scn.IsParticipatingInBattle(rebel));
         assertFalse(scn.IsParticipatingInBattle(garindan));
 
-        assertTrue(decisionSnapshot(scn),
-                dsHasCard(scn, stunningLeader) || dsHasAction(scn, "Exclude characters from battle"));
+        assertTrue(dsHasCard(scn, stunningLeader) || dsHasAction(scn, "Exclude characters from battle"));
         assertTrue(dsHasCard(scn, stunningLeader));
         scn.DSPlayCard(stunningLeader);
         scn.PassAllResponses();
@@ -507,7 +503,7 @@ public class Card_1_256_Tests {
         boolean battleOver = !scn.gameState().isDuringBattle()
                 || scn.gameState().getBattleState() == null
                 || !scn.gameState().getBattleState().canContinue(scn.game());
-        assertTrue(decisionSnapshot(scn), battleOver);
+        assertTrue(battleOver);
         assertFalse(scn.AwaitingDSWeaponsSegmentActions());
         if (scn.gameState().isDuringBattle() && scn.gameState().getBattleState() != null) {
             assertFalse(scn.gameState().getBattleState().isReachedPowerSegment());
@@ -639,8 +635,7 @@ public class Card_1_256_Tests {
                 break;
             }
         }
-        assertTrue(decisionSnapshot(scn),
-                scn.LSActionAvailable("Cancel Local Trouble") || scn.LSCardActionAvailable(derlin));
+        assertTrue(scn.LSActionAvailable("Cancel Local Trouble") || scn.LSCardActionAvailable(derlin));
         assertTrue(scn.LSActionAvailable("Cancel Local Trouble"));
         scn.LSChooseAction("Cancel Local Trouble");
         scn.PassAllResponses();
@@ -689,7 +684,7 @@ public class Card_1_256_Tests {
         scn.MoveCardsToLocation(marketplace, artooThreepio);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         PlayLocalTrouble(scn, st1, st2, cz3);
 
         assertTrue(scn.gameState().isDuringLocalTroubleBattle());
@@ -711,7 +706,7 @@ public class Card_1_256_Tests {
         scn.MoveCardsToLocation(cantina, st1, st2, miningDroid, artooThreepio);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
 
         // Targeting while A&T is still active: mining droid has no ability, so A&T "droids may be battled" makes it legal.
         StartLocalTrouble(scn, st1, st2, miningDroid);
@@ -726,7 +721,7 @@ public class Card_1_256_Tests {
         boolean battleOver = !scn.gameState().isDuringBattle()
                 || scn.gameState().getBattleState() == null
                 || !scn.gameState().getBattleState().canContinue(scn.game());
-        assertTrue(decisionSnapshot(scn), battleOver);
+        assertTrue(battleOver);
         assertFalse(scn.AwaitingDSWeaponsSegmentActions());
         if (scn.gameState().isDuringBattle() && scn.gameState().getBattleState() != null) {
             assertFalse(scn.gameState().getBattleState().isReachedPowerSegment());
@@ -747,7 +742,7 @@ public class Card_1_256_Tests {
         scn.MoveCardsToLocation(cantina, st1, st2, k3po);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         PlayLocalTrouble(scn, st1, st2, k3po);
 
         assertTrue(scn.gameState().isDuringLocalTroubleBattle());
@@ -789,7 +784,7 @@ public class Card_1_256_Tests {
         scn.MoveCardsToLocation(cantina, st1, st2, k3po, c3po);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         PlayLocalTrouble(scn, st1, st2, k3po);
 
         assertTrue(scn.gameState().isDuringLocalTroubleBattle());
@@ -812,7 +807,7 @@ public class Card_1_256_Tests {
         assertTrue(battleDroid.isStolen());
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         PlayLocalTrouble(scn, st1, st2, battleDroid);
 
         assertTrue(scn.gameState().isDuringLocalTroubleBattle());
@@ -855,7 +850,7 @@ public class Card_1_256_Tests {
         scn.DSActivateForceCheat(8);
 
         SkipToLocalTroubleWindow(scn);
-        assertTrue(decisionSnapshot(scn), LocalTroubleOffered(scn));
+        assertTrue(LocalTroubleOffered(scn));
         int forceBefore = scn.GetDSForcePileCount();
         PlayLocalTrouble(scn, st1, st2, rebel);
         int used = forceBefore - scn.GetDSForcePileCount();
@@ -881,8 +876,8 @@ public class Card_1_256_Tests {
 
         SetupCantina(scn);
         scn.MoveCardsToLSHand(badFeeling);
-        scn.LSActivateForceCheat(3);
         scn.MoveCardsToLocation(cantina, st1, st2, st3, st4, rebel, luke);
+        scn.LSActivateForceCheat(3);
 
         SkipToLocalTroubleWindow(scn);
         assertTrue(LocalTroubleOffered(scn));
@@ -891,57 +886,18 @@ public class Card_1_256_Tests {
         scn.DSChooseCards(st1, st2);
         scn.DSChooseCard(rebel);
 
-        boolean canRetarget = false;
-        for (int i = 0; i < 24; i++) {
-            if (lsHasCard(scn, badFeeling) || lsHasAction(scn, "Retarget")
-                    || (scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(badFeeling))) {
-                canRetarget = true;
-                break;
-            }
-            var decision = scn.GetCurrentDecision();
-            if (decision == null) {
-                break;
-            }
-            String text = decision.getText().toLowerCase();
-            if (text.contains("weapons") || text.contains("battle destiny")) {
-                break;
-            }
-            if (text.contains("use") && text.contains("force") && !text.contains("battle_initiated")) {
-                scn.PassForceUseResponses();
-                continue;
-            }
-            if (scn.LSAnyDecisionsAvailable()) {
-                try {
-                    var acts = scn.GetLSAvailableActions();
-                    if (acts != null && !acts.isEmpty()) {
-                        canRetarget = lsHasCard(scn, badFeeling) || lsHasAction(scn, "Retarget")
-                                || scn.LSCardPlayAvailable(badFeeling);
-                        break;
-                    }
-                } catch (RuntimeException ignored) {
-                    break;
-                }
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSAnyDecisionsAvailable()) {
-                scn.DSPass();
-                continue;
-            }
-            break;
+        for (int i = 0; i < 8 && !lsHasCard(scn, badFeeling); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        assertTrue(canRetarget);
-        assertTrue(lsHasCard(scn, badFeeling) || scn.LSCardPlayAvailable(badFeeling));
         scn.LSPlayCard(badFeeling);
 
         // Both targeting groups must be retargetable (2 stormtroopers and the LS character).
-        assertTrue(decisionSnapshot(scn),
-                scn.LSHasCardChoiceAvailable(st1) || scn.LSHasCardChoiceAvailable(st2));
+        assertTrue(scn.LSHasCardChoiceAvailable(st1) || scn.LSHasCardChoiceAvailable(st2));
         assertTrue(scn.LSHasCardChoiceAvailable(rebel));
 
         // Retarget the stormtrooper group from A+B to C+D.
         scn.LSChooseCard(st1);
-        assertTrue(decisionSnapshot(scn), scn.LSHasCardChoicesAvailable(st3, st4));
+        assertTrue(scn.LSHasCardChoicesAvailable(st3, st4));
         assertFalse(scn.LSHasCardChoiceAvailable(st1) && scn.LSHasCardChoiceAvailable(st2));
         scn.LSChooseCards(st3, st4);
         scn.PassAllResponses();
