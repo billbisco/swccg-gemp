@@ -905,7 +905,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "The Empire often uses droids for nefarious purposes. Imperials compel droids to do jobs that are repugnant to humans. An automaton has no ethical conscience.",
-    "gameText": "Deploy on opponent's location. Whenever you lose a droid from hand or Life Force, it satisfies Force loss up to its forfeit value. Once per turn, you play Imperial Code Cylinder to cancel a Force drain where you have a droid. Effect canceled if opponent controls this location.",
+    "gameText": "Deploy on an opponent's location. Whenever you lose a droid from hand or Life Force, it satisfies Force loss up to its forfeit value. Once per turn, you may play Imperial Code Cylinder to cancel a Force drain where you have a droid. Effect canceled if opponent controls this location.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -1489,7 +1489,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy one Cloud City battleground site. May deploy Secret Plans and/or All Wrapped Up. While this side up, once during each of your deploy phases, may take Bespin system, Bespin: Cloud City, Dark Deal or Cloud City Occupation into hand from Reserve Deck; reshuffle. Your [Cloud City], [Jabba's Palace] and [Special Edition] characters are immune to Goo Nee Tay when deploying to Bespin Locations. Flip this card if Dark Deal on table and you occupy Bespin System and Bespin: Cloud City.",
+    "gameText": "Deploy one Cloud City battleground site. May deploy Secret Plans and/or All Wrapped Up. While this side up, once during each of your deploy phases, may take Bespin system, Bespin: Cloud City, Dark Deal or Cloud City Occupation into hand from Reserve Deck; reshuffle. Your [Cloud City], [Jabba's Palace] and [Special Edition] characters are immune to Goo Nee Tay when deploying to Bespin locations. Flip this card if Dark Deal on table and you occupy Bespin system and Bespin: Cloud City.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -1522,7 +1522,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, Surreptitious Glance may not cancel Dark Deal, The Planet That It's Farthest From is suspended if targeting Bespin. Opponent loses 8 Force when you play All Too Easy. At each Bespin location you control with an Imperial, your Force drains may not be modified by opponent. If you have an alien/imperial pair in battle, your total battle destiny is +2 (+4 if alien is an Ugnaught). Flip this card if Dark Deal is canceled, if opponent controls Bespin or if Bespin is 'blown away'.",
+    "gameText": "While this side up, Surreptitious Glance may not cancel Dark Deal. The Planet That It's Farthest From is suspended if targeting Bespin. Opponent loses 8 Force when you play All Too Easy. At each Bespin location you control with an Imperial, your Force drains may not be modified by opponent. If you have an alien/Imperial pair in battle, your total battle destiny is +2 (or +4 if alien is an Ugnaught). Flip this card if Dark Deal is canceled, if opponent controls Bespin system or if Bespin is 'blown away'.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -2778,7 +2778,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on any planet system. At related sites: nighttime conditions are in effect; non-creature vehicles are power = 0, maneuver = 0, and landspeed = 0; spies deploy -1; and in battles there both sides add one destiny to power only.",
+    "gameText": "Deploy on any planet system. At related sites: nighttime conditions are in effect; non-creature vehicles are power = 0, maneuever = 0, and landspeed = 0; spies deploy -1; and in battles there both sides add one destiny to power only.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -3024,7 +3024,7 @@
     "lore": "Administration of the Imperial installation on Endor includes coordination of troops on the ground and tight security provided by the Empire's space fleet.",
     "gameText": "Plays on table. Unless a player occupies a battleground site and a battleground system, that player must first use 3 Force to initiate a Force drain. Suspended if Battle Plan on table.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -3056,7 +3056,7 @@
     "lore": "\"Chewie! Come here!\"",
     "gameText": "Plays on table. While you occupy a battleground and opponent occupies less than two battlegrounds, cancel: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3088,7 +3088,7 @@
     "lore": "Imperial officers are always on the lookout for Rebel espionage.",
     "gameText": "Plays on table. If opponent just retrieved Force using an Interrupt or Utinni Effect, you may place that card here. Opponent's Force retrieval is reduced by X, where X = number of cards here.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -3156,7 +3156,7 @@
     "lore": "Jabba's influence is not easily ignored. Neither are his voracious and vile appetites. Even Jedi soon learn this lesson.",
     "gameText": "Plays on table. At opponent's ◇ site where opponent's creature present, you may deploy without presence or Force icons, and your Force generation there is +1.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3188,7 +3188,7 @@
     "lore": "The Imperial fleet keeps a tight grip on the systems under its control. Abuses and excesses by local citizens are not tolerated.",
     "gameText": "Plays on table. Your Immediate Effects may play for free. Whenever opponent cancels your card with Sense or Alter, place that canceled card in Used Pile.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3220,7 +3220,7 @@
     "lore": "Imperial computer systems are equipped with complex algorithms designed to prevent access by unauthorized users.",
     "gameText": "Plays on table. If opponent is about to retrieve X Force, opponent must first use X Force or that retrieval is canceled. (X is equal to the full amount of Force allowed to be retrieved, regardless of the number of cards in opponent's Lost Pile.)",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -3284,7 +3284,7 @@
     "lore": "\"Give yourself to the dark side. It is the only way you can save your friends.\"",
     "gameText": "Plays on table. If an 'insert' card was just inserted or revealed, it is canceled.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -3677,7 +3677,7 @@
       "IMPERIAL"
     ],
     "lore": "Vader's aide on the Devastator. Personally supervised search for Death Star plans on Tatooine by Vader's order. Was graduated with honors from Imperial Navy Academy on Carida.",
-    "gameText": "Adds 2 to power of anything he pilots. Once during your control phase (twice if on Devastator) may use 1 Force to take any Imperial pilot of ability < 3 into hand from Reserve Deck; reshuffle.",
+    "gameText": "Adds 2 to power of anything he pilots. During your control phase (twice if aboard Devastator), may use 1 Force to take an Imperial pilot of ability < 3 into hand from Reserve Deck; reshuffle.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -3936,11 +3936,11 @@
     "slug": "i-find-your-lack-of-faith-disturbing",
     "slugWithSetName": "i-find-your-lack-of-faith-disturbing-virtual-set-2-our-most-desperate-hour",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "I Find Your Lack Of Faith Disturbing",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_2",
@@ -3952,7 +3952,7 @@
     "lore": "Darth Vader ruthlessly used the Force to strike down enemies and soldiers who displeased him. He could choke victims from afar without touching them.",
     "gameText": "Plays on table. Unless Deep Hatred on table, opponent may use only one combat card per turn. While opponent has two Jedi on Naboo, you lose no more than 2 Force to Force drains at opponent's Naboo sites. We'll Handle This may target only droids and spies.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {
@@ -4171,11 +4171,11 @@
     "slug": "local-trouble",
     "slugWithSetName": "local-trouble-virtual-set-2-our-most-desperate-hour",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Local Trouble",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_2",
@@ -4185,8 +4185,8 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "'Look like somebody's beginning to take an interest in your handiwork.' Imperial stormtroopers coerce local residents to assist them in the apprehension of Rebel scum.",
-    "gameText": "At the beginning of your battle phase, use 1 Force to initate a battle between two Imperials and an opponent's character present at same interior site. For remainder of turn, no other battles may occur here and opponent takes no battle damage here.",
+    "lore": "'Looks like somebody's beginning to take an interest in your handiwork.' Imperial stormtroopers coerce local residents to assist them in the apprehension of Rebel scum.",
+    "gameText": "At the beginning of your battle phase, use 1 Force to initiate a battle between two Imperials and an opponent's character present at same interior site. For remainder of turn, no other battles may occur here and opponent takes no battle damage here.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -5515,8 +5515,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or disinform their operatives.",
-    "gameText": "Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Informant into hand from Reserve Deck; reshuffle. At same and related sites, opponent's lightsaber weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)",
+    "lore": "The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or misinform their operatives.",
+    "gameText": "Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Informant into hand from Reserve Deck; reshuffle. At same and related sites, opponent's [Permanent Weapon] weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -6178,7 +6178,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -6212,7 +6212,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "HOTH",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -6278,7 +6278,7 @@
       "CREATURE"
     ],
     "lore": "When a wampa is wounded, the other members of its pack band together to repel the threat.",
-    "gameText": "Habitat: Hoth sites. Deploys only to a marker site. Wampas are {presence}. Other wampas are ferocity and defense value +2. Once per game, may deploy Wampa Cave on table from Reserve Deck; reshuffle.",
+    "gameText": "Habitat: Hoth sites. Deploys only to a marker site. Wampas are [Selective Creature]. Other wampas are ferocity and defense value +2. Once per game, may deploy Wampa Cave on table from Reserve Deck; reshuffle.",
     "deployCost": 6.0,
     "destiny": 3.0,
     "credits": 0,
@@ -6968,7 +6968,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "275 gunners manning 60 turbolaser batteries provide a wide firing arc. Even so, asteroids are a challenge due to the sluggish recharge rates of the high-powered blasters.",
-    "gameText": "If opponent just initiated battle, immediately fire a non-lightsaber, non-{lightsaber} weapon present (for free and each weapon destiny is +2). That weapon may fire again this battle.",
+    "gameText": "If opponent just initiated battle, immediately fire a non-lightsaber, non-[Permanent Weapon] weapon present (for free and each weapon destiny is +2). That weapon may fire again this battle.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -7058,8 +7058,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Jabba The Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.",
-    "gameText": "Deploy on table. Bounty Hunters and your Independent starships are defense value +1 and forfeit +2. Once per turn, when a bounty hunter uses a non-lightsaber weapon to hit a character, target is forfeit -2 and opponent places top card of Reserve Deck in Lost Pile. (Immune to Alter.)",
+    "lore": "Jabba the Hutt's clan requires all members to carry ritual scarring identifying them forever as heirs to the Nal Hutta legacy. These tattoos are considered marks of power.",
+    "gameText": "Deploy on table. Bounty Hunters and your [Independent Starship] starships are defense value +1 and forfeit +2. Once per turn, when a bounty hunter uses a non-[Permanent Weapon] weapon to hit a character, target is forfeit -2 and opponent places top card of Reserve Deck in Lost Pile. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -7335,8 +7335,8 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Mennotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.",
-    "gameText": "Use 1 Force to deploy on a bounty hunter (free on IG-88). May target a character for free. Draw destiny. Target captured (and opponent loses 2 Force if target is a {maintenance} or {lightsaber} character) if destiny +1 > defense value.",
+    "lore": "Menotor DAS-430 electromagnetic projectile launcher. Often mistaken for a blaster rifle. Fires small hollow darts filled with neurotoxin which cause temporary paralysis.",
+    "gameText": "Use 1 Force to deploy on a bounty hunter (free on IG-88). May target a character for free. Draw destiny. Target captured (and opponent loses 2 Force if target is a [Maintenance] or [Permanent Weapon] character) if destiny +1 > defense value.",
     "destiny": 1.0,
     "credits": 0,
     "icons": [
@@ -7505,7 +7505,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Sir, we just lost the main rear deflector shield. One more direct hit on the back quarter and we're done for!'",
-    "gameText": "Deploy on table. Your capital starship weapon destiny draws are +1. During your deploy phase, may use 1 Force to deploy a starship weapon (for free) on you capital starship from Reserve Deck; reshuffle. If a starship was just hit, may place this Effect in Lost Pile to make that starship forfeit = 0.",
+    "gameText": "Deploy on table. Your capital starship weapon destiny draws are +1. During your deploy phase, may use 1 Force to deploy a starship weapon (for free) on your capital starship from Reserve Deck; reshuffle. If a starship was just hit, may place this Effect in Lost Pile to make that starship forfeit = 0.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -7602,7 +7602,7 @@
     ],
     "cardSubtype": "STARTING",
     "lore": "An asteroid looming in one's path can force a quick decision. One must choose, but choose wisely. This pilot chose poorly.",
-    "gameText": "Deploy on table with 5 cards from outside your deck face-down under here. Three times per game, may play a Defensive Shield from here (as if from hand). Lightsaber weapons may not reset forfeit to 0. Characters hit by lightsaber weapons are forfeit = (printed forfeit -3).",
+    "gameText": "Deploy on table with 5 cards from outside your deck face-down under here. Three times per game, may play a Defensive Shield from here (as if from hand). [Permanent Weapon] weapons may not reset forfeit to 0. Characters hit by [Permanent Weapon] weapons are forfeit = (printed forfeit -3).",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -7746,7 +7746,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'It has seen the end of Kenobi and will soon see the end of the Rebellion.'",
-    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire lightsaber weapons. If opponent just lost a Jedi or a battle, they lose 1 Force. During your draw phase, lose 1 Force or place this Effect in Used Pile. (Immune to Alter.)",
+    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Jedi or a battle, they lose 1 Force. During your draw phase, lose 1 Force or place this Effect in Used Pile. (Immune to Alter.)",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -7781,8 +7781,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "'Ben. . . Ben, please! Ben. . . Leia! Hear me, Leia!'",
-    "gameText": "Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-lightsaber, non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)",
+    "lore": "'Ben. . . Ben, please! Ben. . . Leia! Hear me. Leia!'",
+    "gameText": "Deploy on table. You may not play Imperial Barrier. Senators are deploy +2. Whenever you initiate a battle, may retrieve your topmost non-[Permanent Weapon], non-[Maintenance] character. May place the top card of your Reserve Deck in Lost Pile to place a combat card in owner's Lost Pile. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -8082,7 +8082,7 @@
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
     "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and a system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
@@ -8098,11 +8098,11 @@
     "slug": "hes-all-yours-bounty-hunter",
     "slugWithSetName": "hes-all-yours-bounty-hunter-virtual-set-6-city-in-the-clouds",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "He's All Yours, Bounty Hunter",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_6",
@@ -8495,7 +8495,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Because bounty hunters are untrustworthy, the Empire relies on its troopers for efficient prisoner delivery.",
-    "gameText": "Deploy on table. During your deploy phase, if Carbonite Chamber Console on table, may use 1 Force to deploy an Effect on table from Reserve Deck; reshuffle. If opponent's just lost character is about to be removed from Lost Pile, may lose 1 Force to capture (imprison or let escape) that character instead. (Immune to Alter.)",
+    "gameText": "Deploy on table. During your deploy phase, if Carbonite Chamber Console on table, may use 1 Force to deploy an Effect from Reserve Deck; reshuffle. If opponent's just lost character is about to be removed from Lost Pile, may lose 1 Force to capture (imprison or let escape) that character instead. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -8986,7 +8986,7 @@
       "ALIEN"
     ],
     "lore": "Falleen gangster and leader. Black Sun agent. Dark Prince of the Black Sun crime syndicate. Fortifies his personal defenses with information gathered by his agents.",
-    "gameText": "Adds 2 to power of anything he pilots. Other Black Sun agents are forfeit +1. Your unique (•) gamblers, gangsters, smugglers, and thieves are Black Sun agents. Once per turn, may ▲ Unexpected Interruption. Immune to attrition < 4.",
+    "gameText": "Adds 2 to power of anything he pilots. Other Black Sun agents are forfeit +1. Your unique (•) gamblers, gangsters, smugglers, and thieves are Black Sun agents. Once per turn, may take Unexpected Interruption into hand from Reserve Deck; reshuffle. Immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 1.0,
     "credits": 0,
@@ -9103,7 +9103,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'I don't know how we're gonna get out of this one.'",
-    "gameText": "Use 1 Force to ▲ Stinger or Virago. OR Cancel Darklighter Spin. OR If opponent just initiated a battle at same system or sector as Stinger or Virago, opponent may not target those starfighters with weapons for remainder of turn.",
+    "gameText": "Use 1 Force to take Stinger or Virago into hand from Reserve Deck; reshuffle. OR Cancel Darklighter Spin. OR If opponent just initiated a battle at same system or sector as Stinger or Virago, opponent may not target those starfighters with weapons for remainder of turn.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -9174,7 +9174,7 @@
       "ALIEN"
     ],
     "lore": "Male Gand. Practitioner of ancient religious findsman vocation. Bounty hunter and scout. Gains surprisingly accurate information through mystical visions during meditation.",
-    "gameText": "Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-lightsaber 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.",
+    "gameText": "Adds 2 to power of anything he pilots. Mist Hunter is maneuver +1. Your Black Sun agents at same and related sites may not have their forfeit reduced. Once per game, may deploy non-[Permanent Weapon] 4-LOM here from Reserve Deck; reshuffle. Immune to attrition < 3.",
     "deployCost": 3.0,
     "destiny": 1.0,
     "credits": 0,
@@ -9202,11 +9202,13 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "SCOUT"
     ],
     "personas": [
       "ZUCKUSS"
     ],
+    "species": "GAND",
     "hasVirtualSuffix": true
   },
   {
@@ -9470,7 +9472,7 @@
     "cardTypes": [
       "EFFECT"
     ],
-    "cardSubtype": "NORMAL",
+    "cardSubtype": "STARTING",
     "lore": "Anakin had to heed Qui-Gon's advice to avoid the rapidly approaching storm.",
     "gameText": "Deploy on table with 12 Defensive Shields from outside your deck face-down under here. Four times per game may play a card from here (as if from hand). Unless Thrown Back (V) on table, each player's [upload] or [download] attempt (after the first in a turn) allows their opponent to draw top card from Reserve deck and/or activate 1 Force.",
     "destiny": 3.0,
@@ -9971,6 +9973,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "GUARD"
     ],
     "hasVirtualSuffix": true
   },
@@ -10784,7 +10789,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "The Empire considers alien species to be inferior.",
-    "gameText": "USED: Deploy Empire's New Order on table from Reserve Deck; reshuffle. OR If Vader just won a battle at the same site as an alien, place that alien out of play. LOST: If a battle was just initiated where you have a character weapon card, place the top card of your Lost Pile on top of your Reserve Deck.",
+    "gameText": "USED: [download] Empire's New Order. OR If Vader just won a battle at same site as an alien, place that alien out of play. LOST: If a battle was just initiated where you have a character weapon card, place the top card of your Lost Pile on top of Reserve Deck.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -11125,7 +11130,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Familiarity with native terrain is essential to a scout garrison. Imperial command can also put this type of information to effective use.",
-    "gameText": "Find one of your missing characters. OR if your scout is in a battle, activate X Force, where X = the number of scouts you have in that battle. OR add 3 to your total battle destiny during a battle at a site where you have an Imperial and opponent has an alien.",
+    "gameText": "Find one of your missing characters. OR During battle, activate 1 Force for each of your scouts participating. OR During battle, if your Imperial with opponent's alien, your total battle destiny is +3.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -11823,7 +11828,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Well, don't blame me. I'm an interpreter. I'm not supposed to know a power socket from a computer terminal.'",
-    "gameText": "Unless you have a senate majority, if opponent just took into hand or deployed character (except with an Effect with 'matching' in game text) from Reserve Deck or just drew a card from Reserve Deck using a character's game text, they must place 2 other cards from hand on Used Pile (if possible).",
+    "gameText": "Unless you have senate majority, if opponent just took a character into hand from Reserve Deck or deployed a character from Reserve Deck (except with an Effect with 'matching' in game text) or just drew a card from Reserve Deck using a character's game text, they must place 2 other cards from hand on Used Pile (if possible).",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -11905,7 +11910,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "LOST",
+    "cardSubtype": "OUT_OF_PLAY",
     "lore": "Anger and aggression fuel the dark side of the Force.",
     "gameText": "Target a Jedi present with Vader. Initiate an epic duel between them. Both players draw two destiny and add power. Loser (lowest total) is placed out of play and losing player loses 5 Force. OR If Vader just hit a Jedi, retrieve any three cards.",
     "destiny": 5.0,
@@ -11968,6 +11973,9 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ],
+    "keywords": [
+      "LEADER"
     ],
     "personas": [
       "VEERS"
@@ -12248,11 +12256,11 @@
     "slug": "forced-landing",
     "slugWithSetName": "forced-landing-virtual-set-11-gathering-storm",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Forced Landing",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_11",
@@ -12262,8 +12270,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "'You will not deviate from your present course. . . Permission granted to land on platform three-two-seven.'",
-    "gameText": "Deploy on table. After starting hands are drawn, players may only take into hand or deploy on table from Reserve Deck (except as a 'react' or response) during their deploy phase (if another phase specified, it becomes 'during your deploy phase'). (Immune to Alter.)",
+    "lore": "'You will not deviate from your present course. . . Permission granted to land on platform three-two seven.'",
+    "gameText": "Deploy on table. After starting hands are drawn, players may only take into hand or deploy from Reserve Deck (except as a 'react' or response) during their deploy phase (if another phase specified, it becomes 'during your deploy phase'). (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -12284,11 +12292,11 @@
     "slug": "frozen-dinner",
     "slugWithSetName": "frozen-dinner-virtual-set-11-gathering-storm",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Frozen Dinner",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_11",
@@ -12298,9 +12306,9 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "Freeze dried and ready to serve, a tasty, wholesome Rebel makes a nutritious meal for the whole wampa clan. They're Gr-r-reat!",
-    "gameText": "Plays on table. Colo Claw Fish is canceled. Tawss Khaa affects Force drains only at her site. Once per game, may ▲ Pinned Down. While Ellorrs Madak (V) on table: limit one copy on table, each \"2\" in its game text is treated as \"1\", and opponent may retrieve Force only once per turn.",
+    "gameText": "Plays on table. Colo Claw Fish is canceled. Tawss Khaa affects Force drains only at her site. Once per game, may ▲ Pinned Down. While [Virtual Set 8] Ellorrs Madak on table: limit one copy on table, each \"2\" in its game text is treated as \"1\", and opponent may retrieve Force only once per turn.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 6.0,
     "credits": 0,
     "icons": [
       {
@@ -12372,7 +12380,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "CLOUD_CITY",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
@@ -12441,8 +12449,8 @@
     "deployCost": 8.0,
     "destiny": 1.0,
     "credits": 0,
-    "power": 6.0,
-    "ability": 8.0,
+    "power": 8.0,
+    "ability": 6.0,
     "forfeit": 8.0,
     "landspeed": 1.0,
     "politics": 0.0,
@@ -12649,7 +12657,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "What are the odds of having a Corellian, a Wookiee and a protocol droid together with an Alderaanian princess who happens to be the daughter of the Dark Lord of the Sith?",
-    "gameText": "Deploy on table. Droids are destiny +1. Once per turn, may place the bottom 2 cards in Lost Pile out of play to deploy (from Lost Pile) Forced Servitude, a character weapon, a location, or an Effect that deploys on a location (without 'lose' in game text). (Immune to Alter.)",
+    "gameText": "Deploy on table. Droids are destiny +1. Once per turn, may place the bottom two cards in Lost Pile out of play to deploy from Lost Pile: Forced Servitude, a character weapon, a location, or an Effect that deploys on a location (without 'lose' in game text). (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -13247,7 +13255,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Luke, at that speed will you be able to pull out in time?'",
-    "gameText": "Deploy on table. Once per game, if Alderaan 'blown away,' may target a system; unless opponent has a capital (or [Episode I]) starship there, Objectives treat that system as a Subjugated planet. Starships may not move the turn they are deployed (or carried) to Death Star. (Immune to Alter.)",
+    "gameText": "Deploy on table. Starships may not move the turn they are deployed (or carried) to Death Star. Once per game, if Alderaan 'blown away,' may target a system. Unless opponent has a capital (or [Episode I]) starship there, Objectives treat target as a Subjugated planet. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -14172,7 +14180,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
-    "lore": "Modified for optimal crisis response time. Veteran crew experienced at monitoring shipping lanes and Imperial port traffic.",
+    "lore": "Patrol ship. Modified for optimal crisis response time. Veteran crew experienced at monitoring shipping lanes and Imperial port traffic.",
     "gameText": "Deploy -3 if Death Star II on table. May add 6 pilots, 8 passengers, 2 vehicles, and 4 TIEs. Permanent pilot aboard provides ability of 2. Power and forfeit +1 for each Rebel starship here. Has ship-docking capability.",
     "deployCost": 8.0,
     "destiny": 1.0,
@@ -14285,7 +14293,7 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "'This one's a decoy!'",
-    "gameText": "Plays on table. Unless present at a site, [Reflections III] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Set 3] Astromech Shortage into hand from Reserve Deck; reshuffle.",
+    "gameText": "Plays on table. Unless she is present at a site, [Reflections III] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Set 3] Astromech Shortage into hand from Reserve Deck; reshuffle.",
     "deployCost": 0.0,
     "destiny": 5.0,
     "credits": 0,
@@ -14373,7 +14381,7 @@
       "IMPERIAL"
     ],
     "lore": "Former member of Imperial Demonstration Team. Flew test flights during development of various TIE prototypes. Jendon's wingman. Has scored 24 combat victories.",
-    "gameText": "Adds 2 to power of anything he pilots (3 if piloting any starfighter). If your starship participating in a battle is about to be excluded (even if that starship may not participate in battle) or made lost by opponent, you may choose for it to be 'hit' instead.",
+    "gameText": "[Pilot] 2, 3: any starfighter. If your starship participating in battle is about to be excluded (even if that starship may not participate in battle) or made lost by opponent, you may choose for it to be 'hit' instead.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -14997,7 +15005,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "gameText": "USED: Creature attacks at pits are immune to At Peace and Yarna d'al' Gargan until end of your next turn. (Immune to Sense) OR Cancel an attempt to target a rancor with a character weapon. OR Use 1 Force (2 if a rancor on table) to deploy Nal Hutta from Reserve Deck; reshuffle. STARTING: If Great Pit Of Carkoon on table, deploy from Reserve Deck an Effect that is always [Immune to Alter] and choose to deploy from Reserve Deck: Rancor Pit and a rancor there, OR Power Of The Hutt and Sarlacc. Place this Interrupt in hand.",
+    "gameText": "USED: Creature attacks at pits are immune to At Peace and Yarna d'al' Gargan until end of your next turn. (Immune to Sense.) OR Cancel an attempt to target a rancor with a character weapon. OR Use 1 Force (2 if a rancor on table) to [download] Nal Hutta. STARTING: If Great Pit Of Carkoon on table, [download] an Effect that is always [Immune to Alter] and choose: [download] Rancor Pit and a rancor there, OR [download] Power Of The Hutt and Sarlacc. Place this Interrupt in hand.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -15197,7 +15205,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Blast vests and helmets with blast shields cannot protect Rebel soldiers from grenades, panel explosions and other combat hazards.",
-    "gameText": "If you just initiated battle where you have at least two characters (one a trooper and the other a leader), add two battle destiny. Opponent takes no battle damagethis battle. OR Deploy one Dewback from Reserve Deck; reshuffle.",
+    "gameText": "If you just initiated battle where you have at least two characters (one a trooper and the other a leader), add two battle destiny. Opponent takes no battle damage this battle. OR Deploy one Dewback from Reserve Deck; reshuffle.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -15352,8 +15360,7 @@
     ],
     "keywords": [
       "DEPLOYS_ON_LOCATION"
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_45",
@@ -15594,8 +15601,7 @@
         "count": 1
       }
     ],
-    "isFrontOfDoubleSidedCard": true,
-    "hasVirtualSuffix": true
+    "isFrontOfDoubleSidedCard": true
   },
   {
     "cardId": "1115_50_BACK",
@@ -15627,8 +15633,7 @@
         "icon": "OBJECTIVE",
         "count": 1
       }
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_51",
@@ -15743,8 +15748,7 @@
         "icon": "INTERRUPT",
         "count": 1
       }
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_54",
@@ -15766,7 +15770,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.",
+    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.",
     "gameText": "USED: Take into hand from Reserve Deck a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: Deploy from Reserve Deck two Effects which are always immune to Alter. If you have only one location (with < 3 [Dark Side Force]) on table, may deploy from Reserve Deck Central Office or Mos Eisley. Place this interrupt in hand.",
     "destiny": 3.0,
     "credits": 0,
@@ -15820,8 +15824,7 @@
     ],
     "keywords": [
       "SWOOP"
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_56",
@@ -15916,8 +15919,7 @@
     "modelTypes": [
       "SENTINEL_CLASS_LANDING_CRAFT",
       "MODIFIED_LIGHT_FREIGHTER"
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_58",
@@ -16013,8 +16015,7 @@
         "icon": "WARRIOR",
         "count": 1
       }
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_60",
@@ -16348,8 +16349,7 @@
         "icon": "EPISODE_I",
         "count": 1
       }
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1115_67",
@@ -16388,8 +16388,7 @@
         "icon": "EPISODE_I",
         "count": 1
       }
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1116_40",
@@ -17424,7 +17423,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "'Only your hatred can destroy me.'",
-    "gameText": "Destiny +2 when drawn for weapon or lightsaber combat destiny. USED: Take Your Powers Are Weak, Old Man into hand from Reserve Deck; reshuffle. LOST: If you just lost a character armed with a non-[Permanent Weapon] lightsaber, lose 1 Force to take that character (or lightsaber) into hand.",
+    "gameText": "Destiny +2 when drawn for lightsaber combat or weapon destiny. USED: Take Your Powers Are Weak, Old Man into hand from Reserve Deck; reshuffle. LOST: If you just lost a character armed with a non-[Permanent Weapon] lightsaber, lose 1 Force to take that character (or lightsaber) into hand.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -17902,7 +17901,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "When Vader dueled Luke at Cloud City, he fought a son trained by his former master and a weapon constructed by his former self.",
+    "lore": "",
     "gameText": "Deploy on Galen. While Galen defending a battle, his and Black Leader's immunity to attrition is +2. May target a character or creature for free. Draw two destiny. If total destiny > defense value, target hit, power -3, and may not be used to satisfy attrition.",
     "destiny": 1.0,
     "credits": 0,
@@ -18405,7 +18404,7 @@
       "ALIEN"
     ],
     "lore": "Hutt leader of notorious criminal organization. Gangster of the vilest ilk. Would rather forfeit a fortune in cash than risk one whisper attesting to his mercy.",
-    "gameText": "Deploys -2 to a Jabba's Palace site. When with your alien leader, adds one battle destiny. May escort a captive. To use his landspeed requires +1 Force. May not be targeted by weapons unless your other aliens present are each 'hit'. Immune to attrition < 4.",
+    "gameText": "Deploys -2 to a Jabba's Palace site. When with your alien leader, adds one battle destiny. May escort a captive. To use his landspeed requires +1 Force. May not be targeted by weapons unless your other aliens present are each 'hit.' Immune to attrition < 4.",
     "deployCost": 5.0,
     "destiny": 1.0,
     "credits": 0,
@@ -18988,7 +18987,7 @@
       "ALIEN"
     ],
     "lore": "Strange wanderer. Rumored to have sacrificed himself in battle so that his comrades could live on. Survived and now stranded on Tatooine. He misses everything he'll never be.",
-    "gameText": "Adds 1 to power of anything he pilots. While Gamall is in battle, your other characters present with him may not be targeted by opponent's weapons. Place Gamall in Used Pile if he was just 'hit'. Power -2 while on Tatooine.",
+    "gameText": "Adds 1 to power of anything he pilots. While Gamall is in battle, your other characters present with him may not be targeted by opponent's weapons. Place Gamall in Used Pile if he was just 'hit.' Power -2 while on Tatooine.",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
@@ -23334,7 +23333,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.",
+    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.",
     "gameText": "USED: [upload] a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: [download] two always [Immune to Alter] Effects. If you have only one location (with < 3 [Dark Side Force]) on table, may [download] Central Office or Mos Eisley. Place this Interrupt in hand.",
     "destiny": 3.0,
     "credits": 0,
@@ -24890,11 +24889,13 @@
       }
     ],
     "keywords": [
-      "BOUNTY_HUNTER"
+      "BOUNTY_HUNTER",
+      "SCOUT"
     ],
     "personas": [
       "ZUCKUSS"
     ],
+    "species": "GAND",
     "hasVirtualSuffix": true
   },
   {
@@ -26021,7 +26022,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Because bounty hunters are untrustworthy, the Empire relies on its troopers for efficient prisoner delivery.",
-    "gameText": "Deploy on table. During your deploy phase, if Carbonite Chamber Console on table, may use 1 Force to deploy an Effect on table from Reserve Deck; reshuffle. If opponent's just lost character is about to be removed from Lost Pile, may lose 1 Force to capture (imprison or let escape) that character instead. (Immune to Alter.)",
+    "gameText": "Deploy on table. During your deploy phase, if Carbonite Chamber Console on table, may use 1 Force to deploy an Effect from Reserve Deck; reshuffle. If opponent's just lost character is about to be removed from Lost Pile, may lose 1 Force to capture (imprison or let escape) that character instead. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -26479,7 +26480,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "The Imperial Navy boasts the best communications network in the galaxy. Sophisticated control technology allows the Empire to dispatch armed forces without delay.",
-    "gameText": "Peek at the top card of opponent's Force Pile. OR Raise your converted Mos Espa to the top. OR If opponent just deployed a planet site deploy a related location from Reserve Deck; reshuffle. OR Once per game, deploy Death Star: War Room, Meditation Chamber, or Wampa Cave from Reserve Deck; reshuffle.",
+    "gameText": "Peek at the top card of opponent's Force Pile. OR Raise your converted Mos Espa to the top. OR If opponent just deployed a planet site, deploy a related location from Reserve Deck; reshuffle. OR Once per game, deploy Death Star: War Room, Meditation Chamber, or Wampa Cave from Reserve Deck; reshuffle.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -28234,6 +28235,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "GUARD"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -28632,11 +28636,11 @@
     "slug": "cane-adiss",
     "slugWithSetName": "cane-adiss-virtual-block-3",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "DIAMOND_1",
     "titleComponents": [
       {
         "name": "Cane Adiss",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "DIAMOND_1"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_3",
@@ -39730,6 +39734,10 @@
       {
         "icon": "EFFECT",
         "count": 1
+      },
+      {
+        "icon": "SETUP",
+        "count": 1
       }
     ]
   },
@@ -44686,7 +44694,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. You may initiate battles for free. During a battle you initiate, each time opponent plays an interrupt, opponent must first use 1 Force. For either player to initiate a Force drain, that player must first use 3 Force unless Battle Plan on table, or that player occupies a battleground site and a battleground system. (Immune to Alter.)",
+    "gameText": "Deploy on table. You may initiate battles for free. During a battle you initiate, each time opponent plays an interrupt, opponent must first use 1 Force. For either player to initiate a Force drain, that player must first use 3 Force unless Battle Plan on table, or that player occupies a battleground system and a battleground site. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -45037,7 +45045,7 @@
     ],
     "cardSubtype": "POLITICAL",
     "lore": "Until it could be proven otherwise, the Trade Federation maintained that they were pursuing a legal means of protesting the taxation of outlying trade routes.",
-    "gameText": "Deploy on table. If no senator here, you may place a senator here from hand to add 3 to any battle destiny just drawn. If a blockade agenda here, during your turn you may cancel a 'react' or an attempt by opponent to move away from a battle.",
+    "gameText": "Deploy on table. If no senator here, you may place a senator here from hand to add 3 to any battle destiny just drawn. If a blockade agenda here, once during your turn you may cancel a 'react' or an attempt by opponent to move away from a battle.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -49224,7 +49232,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Lightsaber confrontations are a complex dance of feints, strikes, parries and footwork. Mistakes are rarely forgiven.",
+    "lore": "Lightsaber confrontations are a complex dance of feints, strikes, parries, and footwork. Mistakes are rarely forgiven.",
     "gameText": "Activate 1 Force. OR Add 1 to your just-drawn duel destiny. OR If under your Dark Jedi as one of that character's combat cards, reveal to opponent and place in your Lost Pile to cancel an opponent's Force drain. (Immune to Sense.)",
     "destiny": 5.0,
     "credits": 0,
@@ -49777,7 +49785,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "In situations of confrontation, a command high on a battle droid's priority queue is to neutralize any kind of armament an opponent has.",
-    "gameText": "Target an opponent's weapon at same site as your battle droid. Each of that weapon's destiny draws are -1 for remainder of turn. OR If your battle droid just fired a blaster and hit a character, all opponent's weapons at same site are lost.",
+    "gameText": "Target an opponent's weapon at same site as your battle droid. Each of that weapon's destiny draws are -1 for remainder of turn. OR If your battle droid just fired a blaster and hit a character, all opponent's character weapons at same site are lost.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -51379,7 +51387,7 @@
       "DROID"
     ],
     "lore": "Infantry battle droid equipped with command programs to call reinforcements into his patrol zone when needed. Assigned to escort Amidala soon after her capture.",
-    "gameText": "If opponent just initiated a battle at same site, may use X Force to reveal the top X cards of your Reserve Deck. (maximum 4). Any battle droids revealed this way may deploy for free; all other cards are lost.",
+    "gameText": "If opponent just initiated a battle at same site, may use X Force to reveal the top X cards of your Reserve Deck (maximum 4). Any battle droids revealed this way may deploy for free; all other cards are lost.",
     "deployCost": 3.0,
     "destiny": 2.0,
     "credits": 0,
@@ -52081,7 +52089,7 @@
       "DROID"
     ],
     "lore": "Trade Federation battle droid leader assigned to take a squad and destroy what was left of the Jedi ambassadors. His mission went unaccomplished.",
-    "gameText": "Requires +2 Force to use Landspeed. Power +1 for each opponent's Jedi present. While with a battle droid at a site, draws two battle destiny if unable to otherwise. Opponent's Force drains are -1 at adjacent sites.",
+    "gameText": "Requires +2 Force to use landspeed. Power +1 for each of opponent's Jedi present. While with a battle droid at a site, draws two battle destiny if unable to otherwise. Opponent's Force drains are -1 at adjacent sites.",
     "deployCost": 6.0,
     "destiny": 1.0,
     "credits": 0,
@@ -64367,6 +64375,7 @@
       }
     ],
     "keywords": [
+      "CANNON",
       "STARSHIP_WEAPON_THAT_DEPLOYS_ON_STARFIGHTERS"
     ]
   },
@@ -68293,6 +68302,10 @@
     "icons": [
       {
         "icon": "DAGOBAH",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_1",
         "count": 1
       },
       {
@@ -74189,6 +74202,10 @@
         "count": 1
       },
       {
+        "icon": "VIRTUAL_SET_8",
+        "count": 1
+      },
+      {
         "icon": "DARK_FORCE",
         "count": 2
       },
@@ -75773,6 +75790,10 @@
         "count": 1
       },
       {
+        "icon": "VIRTUAL_SET_10",
+        "count": 1
+      },
+      {
         "icon": "REPUBLIC",
         "count": 1
       },
@@ -75824,6 +75845,10 @@
         "count": 1
       },
       {
+        "icon": "VIRTUAL_SET_10",
+        "count": 1
+      },
+      {
         "icon": "INTERRUPT",
         "count": 1
       }
@@ -75836,11 +75861,11 @@
     "slug": "death-star-reactor-terminal",
     "slugWithSetName": "death-star-reactor-terminal-set-10",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Death Star Reactor Terminal",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "SET_10",
@@ -81593,7 +81618,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "VIRTUAL_SET_24",
+        "icon": "VIRTUAL_SET_17",
         "count": 1
       },
       {
@@ -83876,6 +83901,10 @@
     "credits": 0,
     "icons": [
       {
+        "icon": "VIRTUAL_SET_19",
+        "count": 1
+      },
+      {
         "icon": "WEAPON",
         "count": 1
       },
@@ -84248,11 +84277,11 @@
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
     "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, you may retrieve 1 Force.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -85152,7 +85181,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.",
+    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.",
     "gameText": "USED: [upload] a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: [download] two Effects which are always [Immune to Alter]. If you have only one location (with < 3 [Dark Side Force]) on table, may [download] Central Office or Mos Eisley. Place this interrupt in hand.",
     "destiny": 3.0,
     "credits": 0,
@@ -85956,7 +85985,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.",
+    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.",
     "gameText": "USED: [upload] a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: [download] two always [Immune to Alter] Effects. If you have only one location (with < 3 [Dark Side Force]) on table, may [download] Central Office or Mos Eisley. Place this Interrupt in hand.",
     "destiny": 3.0,
     "credits": 0,
@@ -86259,7 +86288,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_STARTING",
-    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.",
+    "lore": "Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.",
     "gameText": "USED: [upload] a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: [download] two always [Immune to Alter] Effects. If you have only one location (with < 3 [Dark Side Force]) on table, may [download] Central Office or Mos Eisley. Place this Interrupt in hand.",
     "destiny": 3.0,
     "credits": 0,
@@ -97066,6 +97095,14 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
         "icon": "IMPERIAL",
         "count": 1
       },
@@ -98171,6 +98208,14 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
       {
         "icon": "IMPERIAL",
         "count": 1
@@ -101960,7 +102005,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "VIRTUAL_SET_24",
+        "icon": "VIRTUAL_SET_25",
         "count": 1
       },
       {
@@ -110716,6 +110761,10 @@
       {
         "icon": "EFFECT",
         "count": 1
+      },
+      {
+        "icon": "SETUP",
+        "count": 1
       }
     ]
   },
@@ -111044,6 +111093,10 @@
       {
         "icon": "EFFECT",
         "count": 1
+      },
+      {
+        "icon": "SETUP",
+        "count": 1
       }
     ]
   },
@@ -111312,6 +111365,10 @@
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "SETUP",
         "count": 1
       }
     ]
@@ -122565,7 +122622,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Listen, friend, we didn't mean to land in that puddle, and if we could get our ship out, we would, but we can't so why don't you just...'",
-    "gameText": "Deploy on a landed starship (not at a docking bay). Starship may not move. OR Deploy on a starship or vehicle on Dagobah. Starship or vehicle may not move. At the start of you next control phase, starship or vehicle 'sinks' to the Used Pile.",
+    "gameText": "Deploy on a landed starship (not at a docking bay). Starship may not move. OR Deploy on a starship or vehicle on Dagobah. Starship or vehicle may not move. At the start of your next control phase, starship or vehicle 'sinks' to the Used Pile.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -125891,7 +125948,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Ugnaught assigned to determine how to use carbon-freezing on humans. Placed in charge or the Ugnaught workers on Cloud City. Formerly enslaved by humans.",
+    "lore": "Ugnaught assigned to determine how to use carbon-freezing on humans. Placed in charge of the Ugnaught workers on Cloud City. Formerly enslaved by humans.",
     "gameText": "Power +2 at Trash Compactor, Droid Junkheap, Incinerator or Carbonite Chamber. Functions as a leader if present with another Ugnaught. Where present, other Ugnaughts are forfeit +2 and double their bonus to Carbon-Freezing destiny.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -126091,7 +126148,7 @@
       "DEVICE"
     ],
     "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projected grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
-    "gameText": "Use 3 Force to deploy on any Imperial or alien (except Vader or Boba Fett). Character is power +2, has armor = 5 and is immune to attrition < 3.",
+    "gameText": "Use 3 Force to deploy on any alien or Imperial (except Vader or Boba Fett). Character is power +2, has armor = 5 and is immune to attrition < 3.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -127557,7 +127614,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "'Only your hatred can destroy me.'",
-    "gameText": "If opponent just initiated a battle, you may do one of the following: Add one destiny to power only. OR If you have a character weapon present, select one opponent's character present to lose all immunity to attrition for remainder of battle.",
+    "gameText": "If opponent just initiated a battle, you may do one of the following: Add one destiny to your total power only. OR If you have a character weapon present, select one opponent's character present to lose all immunity to attrition for remainder of battle.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -133767,11 +133824,11 @@
     "lore": "'About twenty guns. Some on the surface, some on the towers.'",
     "gameText": "Plays on table. If opponent moves from a location you occupy during your turn, they lose 2 Force. At end of opponent's turn, if you control two battlegrounds (a site and system) and opponent deployed a card with ability and did not initiate a battle, may retrieve 1 Force.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "REFLECTIONS_III",
+        "icon": "SPECIAL_EDITION",
         "count": 1
       },
       {
@@ -134894,6 +134951,14 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_4",
+        "count": 1
+      },
+      {
         "icon": "IMPERIAL",
         "count": 1
       },
@@ -135786,7 +135851,7 @@
       "ALIEN"
     ],
     "lore": "Baragwin assigned by Jabba to be the palace's master weaponsmith. Enemy of Pote Snitkin.",
-    "gameText": "When in a battle, you may 'react' by deploying any one non-unique blaster (for free) on Hermi from Reserve Deck. reshuffle. When present with your Advosze at a site, allows your character weapons to transfer for free there.",
+    "gameText": "When in a battle, you may 'react' by deploying any one non-unique blaster (for free) on Hermi from Reserve Deck; reshuffle. When present with your Advosze at a site, allows your character weapons to transfer for free there.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -135879,7 +135944,7 @@
       "ALIEN"
     ],
     "lore": "Whiphid spy in league with Lady Valarian. Yearns for battle. Enjoys hearing the screams of his victims. Plotting to kill Jabba.",
-    "gameText": "Power +2 on Hoth. At the start of a battle, may cause one opponent's character of ability < 3 present to be excluded from the battle. While at Audience Chamber, all your other Whipids are forfeit +2.",
+    "gameText": "Power +2 on Hoth. At the start of a battle, may cause one opponent's character of ability < 3 present to be excluded from the battle. While at Audience Chamber, all your other Whiphids are forfeit +2.",
     "deployCost": 5.0,
     "destiny": 2.0,
     "credits": 0,
@@ -136161,7 +136226,7 @@
       "ALIEN"
     ],
     "lore": "Guard from Corulag. Former bouncer at the Mos Eisley cantina. Assigned by Jabba to guard celebrities visiting Jabba's palace. Friend of Wuher. Loves juri juice.",
-    "gameText": "Power +3 when present with your musician. When present at the start of a battle, may cause one opponent's character of ability < X to move away for free (or that character is immediately lost) where X = the number of your musicians present.",
+    "gameText": "Power +3 when present with your musician. When present at start of a battle, may cause one opponent's character of ability < X to move away for free (or that character is immediately lost), where X = the number of your musicians present.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -136716,7 +136781,7 @@
       "ALIEN"
     ],
     "lore": "Assigned by Jabba to work with Hermi Odle. Former technician for the Empire. Developed a method to remotely control seekers. Plotting to kill Jabba.",
-    "gameText": "When at a site you control, allows your Seekers to deploy free there. Also allows your Seekers to move for free and to ignore any or all potential target(s) whenever you choose.",
+    "gameText": "When at a site you control, allows your Seekers to deploy free there. Tezeri also allows your Seekers to move for free and to ignore any or all potential target(s) whenever you choose.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -136987,7 +137052,7 @@
       "ALIEN"
     ],
     "lore": "Whipids originate from Toola in the Kaelta system, a planet extremely distant from its sun. Accustomed to hunting for prey in the near dark and the bitter cold.",
-    "gameText": "Power +2 on Hoth. Forfeit +2 under nighttime conditions. When at a site, if opponent cancels Sunsdown at the related system, causes Effect to go to Used Pile, and you may retrieve 2 Force.",
+    "gameText": "Power +2 on Hoth. Forfeit +2 under 'nighttime conditions.' When at a site, if opponent cancels Sunsdown on the related system, causes Effect to go to Used Pile and may retrieve 2 Force.",
     "deployCost": 4.0,
     "destiny": 2.0,
     "credits": 0,
@@ -137441,7 +137506,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Chisa nyooda ishaley. Kun Jabba neguda len Malta.' 'Ikkit ui! Yobbit, yobbiy. Nelan tui ke bada.'",
+    "lore": "'Chisa nyooda ishaley. Kun Jabba neguda len malta.' 'Ikkit ui! Yobbit, yobbit. Nelan tui ke bada.'",
     "gameText": "Deploy on your side of table. Whenever you have an information broker at a location where you just initiated a battle, you may examine the top four cards of opponent's Reserve Deck. You may then lose 1 Force to immediately cancel the battle.",
     "destiny": 5.0,
     "credits": 0,
@@ -137830,7 +137895,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Jabba has won the service of many of his guards and other henchbeings through games of chance.",
-    "gameText": "Requirements: A gambler, gangster, smuggler or information broker at a Jabba's Palace site. Wild cards (1-6): Passenger Deck and deserts. Clone cards: Aliens and Jabba's Palace sites (gamblers and Jabba may use clone cards as 4's.) Stakes: One character weapon or non-unique alien.",
+    "gameText": "Requirements: A gambler, gangster, smuggler or information broker at a Jabba's Palace site. Wild cards (1-6): Passenger Deck and deserts. Clone cards: Aliens and Jabba's Palace sites. (Gamblers and Jabba may use clone cards as 4's.) Stakes: One character weapon or non-unique alien.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -137900,7 +137965,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "'We have been without an interpreter since our master got angry with our last protocol droid and disintegrated him.'",
-    "gameText": "USED: Cancel Never Tell Me The Odds if it was just inserted or revealed. (Immune to Sense). LOST: Target a droid at Droid Workshop that you have captured or stolen. Droid is lost. Retrieve Force equal to droid's forfeit (doubled if stolen).",
+    "gameText": "USED: Cancel Never Tell Me The Odds if it was just inserted or revealed. (Immune to Sense.) LOST: Target a droid at Droid Workshop that you have captured or stolen. Droid is lost. Retrieve Force equal to droid's forfeit (doubled if stolen).",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -137935,7 +138000,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Boscka!'",
-    "gameText": "If you have no characters at Rancor Pit at the end of your deploy phase, target a character (even a captive) at Audience Chamber. Draw destiny. If destiny +2 > ability, target relocated to Rancor Pit, and, if captive, released to the Light Side of Rancor Pit (not Used Pile).",
+    "gameText": "If you have no characters at Rancor Pit at end of your deploy phase, target a character (even a captive) at Audience Chamber. Draw destiny. If destiny +2 > ability, target relocated to Rancor Pit and, if a captive, released to Light Side of Rancor Pit (not Used Pile).",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -138005,7 +138070,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "When blaster fire from the barge's gun hit Chewie's skiff, his leg was injured by shrapnel. This setback distracted the Rebels, causing them to momentarily lose their advantage.",
-    "gameText": "During a battle, if opponent drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel present for remainder of turn. OR Cancel Clash Of Sabers.",
+    "gameText": "During a battle, if opponent just drew more than two battle destiny, cancel all but two of those destiny draws (your choice). OR If your non-unique alien is in a battle, cancel game text of one Rebel present for remainder of turn. OR Cancel Clash Of Sabers.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -139013,7 +139078,7 @@
       "ALIEN"
     ],
     "lore": "Aqualish originate from Ando. Continually at war. Reached the stars by eliminating the creator of the first ship that landed on their planet. Often seen of Cloud City.",
-    "gameText": "Power +2 and forfeit +1 while Ponda Baba is at Audience Chamber. May initiate a battle for free where present. When at a Cloud City site, cumulatively adds one to number of Bespin locations required to cancel Dark Deal.",
+    "gameText": "Power +2 and forfeit +1 while Ponda Baba at Audience Chamber. May initiate battle for free where present. When at a Cloud City site, cumulatively adds one to number of Bespin locations required to cancel Dark Deal.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -140291,7 +140356,7 @@
       "ALIEN"
     ],
     "lore": "Used by Imperial officers as a contact between the Empire and local citizenry. Keep the Imperial bureaucracy informed on planetary issues.",
-    "gameText": "While at a Eriadu site: adds 1 to your Force drains there, is power +1 (or +2 if your commander, general or moff is on Eriadu) and, once during each of your deploy phases, may deploy one site to Eriadu from Reserve Deck; reshuffle.",
+    "gameText": "While at an Eriadu site, adds 1 to your Force drains there, is power +1 (or +2 if your commander, general or moff is on Eriadu) and, once during each of your deploy phases, may deploy one site to Eriadu from Reserve Deck; reshuffle.",
     "deployCost": 1.0,
     "destiny": 3.0,
     "credits": 0,
@@ -140338,7 +140403,7 @@
       "ALIEN"
     ],
     "lore": "Bad-tempered smuggler. Makes a few credits more helping Jabba collect debts. Highly regarded for his uncanny anticipation in battle. Searching for Debnoli.",
-    "gameText": "May deploy for free to your [Independent Starship] starship. Adds 2 to power of anything he pilots. Power +2 when present with and opponent's smuggler. When targeted by a weapon, subtract one from each weapon destiny.",
+    "gameText": "May deploy for free to your [Independent Starship] starship. Adds 2 to power of anything he pilots. Power +2 when present with an opponent's smuggler. When targeted by a weapon, subtract one from each weapon destiny.",
     "deployCost": 3.0,
     "destiny": 1.0,
     "credits": 0,
@@ -140465,11 +140530,11 @@
     "slug": "im4-099-eyeemmfour",
     "slugWithSetName": "im4-099-eyeemmfour-special-edition",
     "side": "DARK",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "IM4-099 (Eyeemmfour)",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "SPECIAL_EDITION",
@@ -140479,7 +140544,7 @@
       "DROID"
     ],
     "lore": "Imperial Mark IV Patrol Droid. Identifies criminal activity and transmits information to local authorities. Monitors random comm signals for illegal activity.",
-    "gameText": "Whenever opponent Force drains at same or adjacent site, may deploy up to four troopers there as a 'react'. When IM4 is present with your trooper, Rebels are deploy +2 to same site and opponent may not 'react' to or from same site.",
+    "gameText": "Whenever opponent Force drains at same or adjacent site, may deploy up to four troopers there as a 'react.' When IM4 is present with your trooper, Rebels are deploy +2 to same site and opponent may not 'react' to or from same site.",
     "deployCost": 1.0,
     "destiny": 4.0,
     "credits": 0,
@@ -142199,7 +142264,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'It has seen the end of Kenobi and will soon see the end of the Rebellion.'",
-    "gameText": "If Obi-Wan not on table, deploy on Yavin 4 or Hoth system. If system 'Blown away,' relocate to opponent's side of table. Rebels and Rebel starships are deploy +8 and lost immunity to attrition. Canceled if Obi-Wan is deployed. (Immune to Alter.)",
+    "gameText": "If Obi-Wan not on table, deploy on Yavin 4 or Hoth system. If system 'blown away,' relocate to opponent's side of table: Rebels and Rebel starships are deploy +8 and lose immunity to attrition. Canceled if Obi-Wan is deployed. (Immune to Alter.)",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -142488,7 +142553,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "The Empire uses short-range fighters and patrol craft to maintain a presence in every system within its scope of power.",
-    "gameText": "Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique starfighter. Starfighters may deploy here as if from hand (if Effect canceled by opponent, any starfighters here may immediately deploy for free.)",
+    "gameText": "Deploy on your side of table. Once per turn, you may cancel a Force drain by placing here from hand any non-unique starfighter. Starfighters may deploy from here as if from hand (if Effect canceled by opponent, any starfighters here may immediately deploy for free).",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -143280,7 +143345,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "'He certainly has courage.' 'What good will it do us if he gets himself killed?'",
-    "gameText": "Cancel Surprise Assault. OR Use 4 Force to cancel opponent's Force drain at a mobile site. Deploy (for free) from Reserve Deck any number of non-unique troopers to that site. (Light Side characters, vehicles and starships here may 'escape' to Used Pile).",
+    "gameText": "Cancel Surprise Assault. OR Use 4 Force to cancel opponent's Force drain at a mobile site. Deploy (for free) from Reserve Deck any number of non-unique troopers to that site (Light Side characters, vehicles and starships here may 'escape' to Used Pile).",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -143385,7 +143450,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Sometimes a missing person is found by the wrong search party.",
-    "gameText": "During your control phase, form a search party for an opponent's missing character at same site. Add 1 to search party destiny draw for each bounty hunter in search party. If successful, capture the character found.",
+    "gameText": "During your control phase, form a search party to search for an opponent's missing character at same site. Add 1 to search party destiny draw for each bounty hunter in search party. If successful, capture the character found.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -143524,8 +143589,8 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "'Look, Jabba, next time you want to see me, come see me yourself. Don't send one of these twerps.'",
-    "gameText": "If opponent just initiated battle where your alien leader is present, deploy up to three non-unique aliens to that location from Reserve Deck; reshuffle. OR Once per game, retrieve 1 Force for each of your alien leaders present at any battleground sites.",
+    "lore": "'Look, Jabba, next time you want to talk to me, come see me yourself. Don't send one of these twerps.'",
+    "gameText": "If opponent just initiated a battle where your alien leader is present, deploy up to three non-unique aliens to that location from Reserve Deck; reshuffle. OR Once per game, retrieve 1 Force for each of your alien leaders present at any battleground sites.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -143909,8 +143974,8 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Sabacc is a popular game for off-duty Imperial stormtroopers throughout the galaxy.",
-    "gameText": "Requirements: A gambler or trooper at a site. Wild cards: (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.",
+    "lore": "Sabacc is a popular pastime for off-duty Imperial stormtroopers throughout the galaxy.",
+    "gameText": "Requirements: A gambler or trooper at a site. Wild cards (2-7): Imperial and Rebel leaders. (Troopers may use weapons as wild cards.) Clone cards: Locations and droids. Stakes: One transport vehicle without armor or one character weapon.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -146489,8 +146554,8 @@
       "VEHICLE"
     ],
     "cardSubtype": "CREATURE",
-    "lore": "Raised by RR'uruurr for personal use by URoRRuR'R'R. Alpha male of his bantha herd. Has trampled many Jawas. Nicknamed 'Rrr'ur'R.",
-    "gameText": "May add 2 'riders' (passengers). Ability = 1/2. Adds 1 to power of each of your Tusken Raiders and other banthas present. When ridden by URoRRuR'R'R, adds one battle destiny.",
+    "lore": "Raised by RR'uruurr for personal use by URoRRuR'R'R. Alpha male of his bantha herd. Has trampled many Jawas. Nicknamed 'Rrr'ur'R.'",
+    "gameText": "May add 2 'riders' (passengers). Ability = 1/2. Adds 1 to power of each of your Tusken Raiders and other banthas present. When 'ridden' by URoRRuR'R'R, adds one battle destiny.",
     "deployCost": 1.0,
     "destiny": 3.0,
     "credits": 0,
@@ -147236,7 +147301,7 @@
       "IMPERIAL"
     ],
     "lore": "Many Imperial Navy troopers receive technical as well as combat training, which they use to maintain the Empire's military facilities.",
-    "gameText": "Forfeit +2 while with Hewex. When at Bunker (or aboard a Star Destroyer at Endor), cumulatively adds 1 to deploy cost of each opponent's starship and non-Ewok vehicle deploying to Endor (or to your mobile site orbiting Endor)",
+    "gameText": "Forfeit +2 while with Hewex. When at Bunker (or aboard a Star Destroyer at Endor), cumulatively adds 1 to deploy cost of each opponent's starship and non-Ewok vehicle deploying to Endor (or to your mobile site orbiting Endor).",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -147283,7 +147348,7 @@
       "IMPERIAL"
     ],
     "lore": "Counterintelligence agent assigned by ISB. Operates sensors designed to protect the control bunker from infiltration.",
-    "gameText": "If present with a Scomp link when Never Tell Me The Odds just reached the top of your Reserve Deck, may 'shield' (add 3 to destiny number of) one of your characters at each location for remainder of turn.",
+    "gameText": "If present with a Scomp link when Never Tell Me The Odds just reached top of your Reserve Deck, may 'shield' (add 3 to destiny number of) one of your characters at each location for remainder of turn.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -147722,7 +147787,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Double durasteel doors are often enough to protect important Imperial installations.",
-    "gameText": "Deploy on Back Door. Opponent may not deploy or move to Bunker. Effect canceled if opponent controls Back Door or Landing Platform or if you initiate at Force drain at Bunker. (Immune to Alter.)",
+    "gameText": "Deploy on Back Door. Opponent may not deploy or move to Bunker. Effect canceled if opponent controls Back Door or Landing Platform or if you initiate a Force drain at Bunker. (Immune to Alter.)",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -148086,7 +148151,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Biker scouts commonly work as a team to track enemies of the Empire. A pair of scouts on speeder bike is difficult to elude.",
+    "lore": "Biker scouts commonly work as a team to track enemies of the Empire. A pair of scouts on speeder bikes is difficult to elude.",
     "gameText": "Deploy on opponent's non-droid character at same or adjacent site as your scout. During each of your control phases, if your scout is at this site (and not Undercover), opponent loses 2 Force (or 3 Force if that scout is also a biker scout).",
     "destiny": 5.0,
     "credits": 0,
@@ -148550,7 +148615,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Despite Wicket's warnings, an Imperial scout got the drop on Leia.",
+    "lore": "Despite Wicket's warnings, an Imperial scout still got the drop on Leia.",
     "gameText": "If a Rebel just deployed or moved to a site where you have a trooper present armed with a weapon, use 1 Force. For remainder of turn, that Rebel may not battle or move and battle damage against you is limited to 4 at that location.",
     "destiny": 6.0,
     "credits": 0,
@@ -148621,7 +148686,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Biker scouts train relentlessly on their speeder bikes to ensure that their speed advantage is a potent weapon. This training includes high-velocity brawling.",
-    "gameText": "Target two non-creature vehicles with maneuver (one yours, one opponent's) present at same site. Both players draw destiny, add your vehicle's maneuver to your total. Lowest total loses vehicle. OR You speeder bike piloted by a biker scout adds one battle destiny.",
+    "gameText": "Target two non-creature vehicles with maneuver (one yours, one opponent's) present at same site. Both players draw destiny; add your vehicle's maneuver to your total. Lowest total loses vehicle. OR Your speeder bike piloted by a biker scout adds one battle destiny.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -151776,7 +151841,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "From his throne room aboard the second Death Star, Emperor Palpatine monitors activity throughout the galaxy.",
-    "gameText": "Deploy on your Throne Room. You may not Force drain here. While Emperor here, opponent's characters are deploy +2 to Death Star II sites and, one per turn, you may lose Effect (or 1 Force from top of Reserve Deck) to add one battle destiny anywhere. (Immune to Alter.)",
+    "gameText": "Deploy on your Throne Room. You may not Force drain here. While Emperor here, opponent's characters are deploy +2 to Death Star II sites and, once per turn, you may lose Effect (or 1 Force from top of Reserve Deck) to add one battle destiny anywhere. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -153136,7 +153201,7 @@
     ],
     "cardSubtype": "STARFIGHTER",
     "lore": "Transport used extensively by Emperor Palpatine. Extremely well guarded. Pilots ordered to maintain constant contact with all nearby Imperial strike forces.",
-    "gameText": "May add 1 pilot and 4 passengers. Permanent pilot provides ability 2. Emperor deploys for free aboard. While Emperor aboard, immune to attrition and adds one battle destiny.",
+    "gameText": "May add 1 pilot and 4 passengers. Permanent pilot provides ability of 2. Emperor deploys for free aboard. While Emperor aboard, immune to attrition and adds one battle destiny.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -154338,8 +154403,8 @@
       "WEAPON"
     ],
     "cardSubtype": "STARSHIP",
-    "lore": "The ultimate in armor penetration. Relies in dense capacitor banks for massive firing charge. Capacitors regularly malfunction. Hitting maneuverable targets nearly impossible.",
-    "gameText": "Use 4 Force to deploy in your Star Destroyer (adds 2 to power) or any mobile system. May target a starship using 2 Force. Draw two destiny. Subtract 1 when targeting a capital starship. Otherwise, subtract 6. Target hit if total destiny > defense value.",
+    "lore": "The ultimate in armor penetration. Relies on dense capacitor banks for massive firing charge. Capacitors regularly malfunction. Hitting maneuverable targets nearly impossible.",
+    "gameText": "Use 4 Force to deploy on your Star Destroyer (adds 2 to power) or any mobile system. May target a starship using 2 Force. Draw two destiny. Subtract 1 when targeting a capital starship. Otherwise, subtract 6. Target hit if total destiny > defense value.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
