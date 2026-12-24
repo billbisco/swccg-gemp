@@ -50,6 +50,14 @@ public class Card_3_077_Tests {
                     put("guard","1_026"); //rebel guard (may not move)
                     put("generators","3_061"); //hoth: main power generators
                     put("trench","3_063"); //hoth: snow trench
+                    put("generatorsV","210_015"); //hoth: main power generators (V)
+                    put("yutaniCannon","200_004"); //captain yutani with blaster cannon
+                    put("sabine","207_009"); //fires a blaster for free with +2
+                    put("proficiency","5_035"); //blaster proficiency
+                    put("clone","210_009"); //clone trooper: may redraw a weapon destiny
+                    put("remote","3_028"); //artillery remote
+                    put("display","7_080"); //weapons display
+                    put("tactics","7_086"); //desperate tactics
                 }},
                 new HashMap<>()
                 {{
@@ -59,6 +67,9 @@ public class Card_3_077_Tests {
                     put("disarmed","1_214");
                     put("barrage","3_140"); //walker barrage
                     put("atat","104_005"); //imperial walker
+                    put("probe","3_090");
+                    put("laser","3_161"); //probe droid laser
+                    put("vader","1_168"); //immune to attrition < 5
                 }},
                 10,
                 10,
