@@ -478,6 +478,25 @@ public class SwccgGameMediator {
         return false;
     }
 
+    /** The bots in this game; empty in a game between people. */
+    private List<String> getBots() {
+        List<String> bots = new ArrayList<String>();
+        for (SwccgGameParticipant participant : _playersPlaying) {
+            if (AiRegistry.isAi(_gameId, participant.getPlayerId()))
+                bots.add(participant.getPlayerId());
+        }
+        return bots;
+    }
+
+    /**
+     * Whether nobody is kept waiting by a slow player: a bot game with at most one person in it. A game for more than
+     * two with several people and a bot keeps its clocks (docs/multiplayer.md).
+     */
+    boolean isUntimed() {
+        int bots = getBots().size();
+        return bots > 0 && _playersPlaying.size() - bots <= 1;
+    }
+
     /**
      * Gets the game status.
      * @return the game status
@@ -1364,7 +1383,7 @@ public class SwccgGameMediator {
 
             // Bot games wait for the player indefinitely (like a video game); an idle one is saved and unloaded
             // instead, where saves are on.
-            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isBotGame()) {
+            if (_swccgoGame.getGameState() != null && _swccgoGame.getWinner() == null && !isUntimed()) {
                 for (Map.Entry<String, Long> playerDecision : new HashMap<String, Long>(_decisionQuerySentTimes).entrySet()) {
                     String playerId = playerDecision.getKey();
                     long decisionSent = playerDecision.getValue();
@@ -1407,6 +1426,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerName)) {
                 _swccgoGame.requestExtendGameTimer(playerName, minutesToExtend);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestExtendGameTimer(bot, minutesToExtend);
+                }
                 _secondsGameTimerExtended = _swccgoGame.getGameTimerExtendedInMinutes() * 60;
                 if (_secondsGameTimerExtended > 0) {
                     _swccgoGame.getGameState().sendMessage("The game timer has been extended by " + minutesToExtend + " minutes, by request of all players");
@@ -1426,6 +1449,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerId)) {
                 _swccgoGame.requestDisableActionTimer(playerId);
+                if (!isUntimed()) {
+                    for (String bot : getBots())
+                        _swccgoGame.requestDisableActionTimer(bot);
+                }
                 _disablePlayerDecisionTimer = _swccgoGame.isActionTimerDisabled();
                 if (_disablePlayerDecisionTimer) {
                     _swccgoGame.getGameState().sendMessage("The action timer has been disabled, by request of all players");
@@ -1459,9 +1486,10 @@ public class SwccgGameMediator {
         try {
             if (isPlayerPlaying(playerId)) {
                 if (isBotGame()) {
-                    // Auto-cancel bot games on a single human request
-                    for (SwccgGameParticipant participant : _playersPlaying) {
-                        _swccgoGame.requestCancel(participant.getPlayerId());
+                    // Bots agree to a cancel, so with one person in the game that person's request is enough
+                    _swccgoGame.requestCancel(playerId);
+                    for (String bot : getBots()) {
+                        _swccgoGame.requestCancel(bot);
                     }
                 } else {
                     _swccgoGame.requestCancel(playerId);
@@ -1720,7 +1748,7 @@ public class SwccgGameMediator {
             String playerClockName = playerClock.getKey();
             secondsLeft.put(playerClockName, _maxSecondsForGamePerPlayer + _secondsGameTimerExtended - playerClock.getValue() - getCurrentUserPendingTime(playerClockName));
         }
-        if (_disablePlayerDecisionTimer || isBotGame()) {
+        if (_disablePlayerDecisionTimer || isUntimed()) {
             secondsLeft.put("decisionLimit", 0);
             secondsLeft.put("decisionClock", 0);
         } else {
