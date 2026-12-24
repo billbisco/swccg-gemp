@@ -38,6 +38,7 @@ const TableLayout = {
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,
+    TOP: 11, // the top of an attached card is never lower: its V is readable
     // The gaps and borders of newTable.css; `narrow` is a phone
     ROOM: {gap: 5, head: 29, pad: 14, column: 14}, NARROW_ROOM: {gap: 3, head: 23, pad: 8, column: 7},
 
@@ -46,7 +47,7 @@ const TableLayout = {
     /** Cards side by side in a group of n when at most `most` fit: 4 with room for 3 stand 2 and 2, not 3 and 1. */
     across: (n, most) => n <= most ? n : Math.ceil(n / Math.ceil(n / most)),
 
-    unitHeight: (unit, w) => w * (unit.scale || 1) / unit.ratio + 4 + unit.tops * (Math.max(7, w * .137) + 1) + (unit.notes || 0) * 13,
+    unitHeight: (unit, w) => w * (unit.scale || 1) / unit.ratio + 4 + unit.tops * (Math.max(TableLayout.TOP, w * .137) + 1) + (unit.notes || 0) * 13,
 
     group: function (cards, most, w) {
         if (cards.length === 0)

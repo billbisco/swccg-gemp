@@ -87,13 +87,13 @@
 .nt-pic { position: relative; overflow: hidden; background: #2b333c; } .nt-pic img { position: absolute; max-width: none; border: 0; }
 .nt-back { aspect-ratio: .714; } .nt-back img { width: 100%; height: 100%; }
 .nt-words { aspect-ratio: 1.5; padding: 3px; background: #ccd2d6; color: #14181d; font-size: 11px; line-height: 1.1; }
-.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 7px; margin-bottom: 1px; }
+.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 11px; margin-bottom: 1px; }
 .nt-top img { position: absolute; width: 107.5%; left: -3.6%; top: calc(var(--nt-w) * -.042); }
 .nt-tophoriz img { width: 105%; left: -2.500%; top: calc(var(--nt-w) * -.030); }
 .nt-topback { height: 4px; min-height: 4px; } .nt-phone .nt-topback { overflow: visible; } .nt-phone .nt-topback::before { content: ""; position: absolute; inset: -8px 0 -4px; } .nt-phone .nt-topback img { left: 0; top: 0; width: 100%; height: 100%; } /* a face-down stack is a thin edge for each card */
 .nt-sideways .nt-pic { transform: rotate(90deg) scale(.66); } .nt-inverted .nt-pic { transform: rotate(180deg); }
 .nt-v { display: none; position: absolute; z-index: 2; right: 0; top: 0; padding: 0 3px; background: #fff; color: #0d1013; font: bold 11px/14px Arial, sans-serif; pointer-events: none; }
-.nt-show-virtual .nt-v { display: block; } .nt-top .nt-v { font-size: clamp(9px, calc(var(--nt-w) * .1), 12px); line-height: 1.1; }
+.nt-show-virtual .nt-v { display: block; } .nt-top .nt-v { font-size: clamp(11px, calc(var(--nt-w) * .1), 13px); line-height: 1; }
 .nt-note { display: block; background: #58b4f5; color: #0d1013; font: bold 11px/13px Arial, sans-serif; text-align: center; }
 .nt-show-type .nt-card[class*=nt-t-]::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 4px; background: var(--nt-type); }
 .nt-t-character { --nt-type: #a9b4bd; } .nt-t-vehicle { --nt-type: #2f86e0; } .nt-t-weapon { --nt-type: #23a55c; } .nt-t-effect { --nt-type: #e8283f; } .nt-t-shield { --nt-type: #14b4cf; } .nt-t-objective { --nt-type: #8d6be0; }
