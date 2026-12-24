@@ -31,7 +31,7 @@ var CardGroup = Class.extend({
         var that = this;
         $(".card", this.container).each(function (index) {
             var card = $(this).data("card");
-            if (that.belongTestFunc(card)) {
+            if (that.belongTestFunc(card, $(this))) {
                 cardsToLayout.push($(this));
             }
         });
