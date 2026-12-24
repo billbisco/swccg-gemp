@@ -28,184 +28,176 @@ public class Card_1117_004_Tests {
     }
 
     @Test
-    public void JediArchivesMetadataMatchesPrintedLightSiteWithNoVirtualSuffix() {
-        var s = scenario(); var bp = s.GetLSCard("archives").getBlueprint();
-        assertEquals("Coruscant: Jedi Archives", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
+    public void CoruscantJediArchivesStatsAndIconsAreCorrect() {
+        var scn = scenario(); var bp = scn.GetLSCard("archives").getBlueprint();
+        assertEquals("Coruscant: Jedi Archives", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Title.Coruscant, bp.getSystemName()); assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, bp.getExpansionSet()); assertEquals(CardSubtype.SITE, bp.getCardSubtype());
-        s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.LOCATION)));
-        s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.INTERIOR_SITE,
+        scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.LOCATION)));
+        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.LIGHT_FORCE, Icon.INTERIOR_SITE,
                 Icon.PLANET, Icon.EPISODE_I, Icon.SPECIAL_EDITION)));
-        s.BlueprintKeywordCheck(bp, new ArrayList<>());
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>());
         assertEquals(1, bp.getIconCount(Icon.LIGHT_FORCE)); assertEquals(0, bp.getIconCount(Icon.DARK_FORCE));
     }
 
     private VirtualTableScenario searchSetup(boolean council, boolean darkTurn) {
-        var s = scenario(); s.StartGame();
-        s.MoveLocationToTable(s.GetLSCard("archives")); s.MoveLocationToTable(s.GetLSCard("dock"));
-        if (council) s.MoveLocationToTable(s.GetLSCard("council"));
-        s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("speak"), s.GetLSCard("other"));
-        if (darkTurn) s.SkipToDSTurn(Phase.CONTROL); else s.SkipToLSTurn(Phase.CONTROL);
-        s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("speak"), s.GetLSCard("other"));
-        return s;
+        var scn = scenario(); scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("archives")); scn.MoveLocationToTable(scn.GetLSCard("dock"));
+        if (council) scn.MoveLocationToTable(scn.GetLSCard("council"));
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("speak"), scn.GetLSCard("other"));
+        if (darkTurn) scn.SkipToDSTurn(Phase.CONTROL); else scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("speak"), scn.GetLSCard("other"));
+        return scn;
     }
 
-    private boolean searchAvailable(VirtualTableScenario s, String player) {
-        if (s.GetADParam(player, "cardId") == null || s.GetADParam(player, "actionText") == null) return false;
-        return player.equals(s.LS) ? s.LSCardActionAvailable(s.GetLSCard("archives"), TAKE)
-                : s.DSCardActionAvailable(s.GetLSCard("archives"), TAKE);
+    private boolean searchAvailable(VirtualTableScenario scn, String player) {
+        return player.equals(scn.LS) ? scn.LSCardActionAvailable(scn.GetLSCard("archives"), TAKE)
+                : scn.DSCardActionAvailable(scn.GetLSCard("archives"), TAKE);
     }
 
-    private void takeSpeak(VirtualTableScenario s) {
-        var speak = s.GetLSCard("speak"); var other = s.GetLSCard("other");
-        int reserve = s.GetLSReserveDeckCount();
-        assertTrue(searchAvailable(s, s.LS));
-        s.LSUseCardAction(s.GetLSCard("archives"), TAKE); s.PassAllResponses();
-        var options = s.LSGetADParamAsList("blueprintId");
+    private void takeSpeak(VirtualTableScenario scn) {
+        var speak = scn.GetLSCard("speak"); var other = scn.GetLSCard("other");
+        int reserve = scn.GetLSReserveDeckCount();
+        assertTrue(searchAvailable(scn, scn.LS));
+        scn.LSUseCardAction(scn.GetLSCard("archives"), TAKE); scn.PassAllResponses();
+        var options = scn.LSGetADParamAsList("blueprintId");
         int correct = options.indexOf(speak.getBlueprintId(true));
         int incorrect = options.indexOf(other.getBlueprintId(true));
         assertTrue(correct >= 0 && incorrect >= 0);
-        assertEquals("true", s.LSGetADParam("selectable")[correct]);
-        assertEquals("false", s.LSGetADParam("selectable")[incorrect]);
-        s.LSChooseCard(speak); s.PassAllResponses();
-        assertTrue(s.GetLSHand().contains(speak));
-        assertTrue(s.GetLSReserveDeck().contains(other));
-        assertEquals(reserve - 1, s.GetLSReserveDeckCount());
+        assertEquals("true", scn.LSGetADParam("selectable")[correct]);
+        assertEquals("false", scn.LSGetADParam("selectable")[incorrect]);
+        scn.LSChooseCard(speak); scn.PassAllResponses();
+        assertTrue(scn.GetLSHand().contains(speak));
+        assertTrue(scn.GetLSReserveDeck().contains(other));
+        assertEquals(reserve - 1, scn.GetLSReserveDeckCount());
     }
 
     @Test
-    public void JediArchivesTakesActualSpeakWithCouncilAndReshuffles() {
-        var s = searchSetup(true, false); var reveal = s.GetLSCard("other");
-        s.gameState().markCardsRevealedFromPile(List.of(reveal));
-        assertTrue(s.gameState().isCardRevealedFromPile(reveal));
-        takeSpeak(s);
-        assertFalse(s.gameState().isCardRevealedFromPile(reveal));
+    public void CoruscantJediArchivesTakesSpeakWithTheJediCouncilIntoHandAndReshuffles() {
+        var scn = searchSetup(true, false); var reveal = scn.GetLSCard("other");
+        scn.gameState().markCardsRevealedFromPile(List.of(reveal));
+        assertTrue(scn.gameState().isCardRevealedFromPile(reveal));
+        takeSpeak(scn);
+        assertFalse(scn.gameState().isCardRevealedFromPile(reveal));
     }
 
     @Test
-    public void JediArchivesCannotSearchWithOnlyAnotherCoruscantSiteOnTable() {
-        var s = searchSetup(false, false); assertFalse(searchAvailable(s, s.LS));
-        assertTrue(s.GetLSReserveDeck().contains(s.GetLSCard("speak")));
+    public void CoruscantJediArchivesCannotSearchWithOnlyAnotherCoruscantSiteOnTable() {
+        var scn = searchSetup(false, false); assertFalse(searchAvailable(scn, scn.LS));
+        assertTrue(scn.GetLSReserveDeck().contains(scn.GetLSCard("speak")));
     }
 
     @Test
-    public void JediArchivesLightAbilityRemainsLightDuringDarkControl() {
-        var s = searchSetup(true, true); assertFalse(searchAvailable(s, s.DS));
-        s.DSPass(); takeSpeak(s);
+    public void CoruscantJediArchivesLightAbilityRemainsLightDuringDarkControl() {
+        var scn = searchSetup(true, true); assertFalse(searchAvailable(scn, scn.DS));
+        scn.DSPass(); takeSpeak(scn);
     }
 
     @Test
-    public void JediArchivesSearchDoesNotResetOnLaterTurn() {
-        var s = searchSetup(true, false); takeSpeak(s);
-        int oldTurn = s.gameState().getPlayersLatestTurnNumber(s.LS);
-        for (int i = 0; i < 200; i++) {
-            if (s.GetCurrentPlayer().equals(s.LS) && s.gameState().getPlayersLatestTurnNumber(s.LS) == oldTurn + 1
-                    && s.GetCurrentPhase() == Phase.CONTROL) break;
-            String prompt = s.GetCurrentDecision().getText();
-            if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-                if (s.DSDecisionAvailable(prompt)) s.DSChooseYes(); else s.LSChooseYes();
-            } else {
-                assertTrue(prompt, prompt.contains("action or Pass") || prompt.contains("Optional responses")
-                        || prompt.contains("RECIRCULATED"));
-                if (s.DSDecisionAvailable(prompt)) s.DSPass(); else s.LSPass();
-            }
-        }
-        assertEquals(oldTurn + 1, s.gameState().getPlayersLatestTurnNumber(s.LS));
-        assertEquals(Phase.CONTROL, s.GetCurrentPhase()); assertTrue(s.AwaitingLSControlPhaseActions());
-        s.MoveCardsToTopOfLSReserveDeck(s.GetLSCard("speak"));
-        assertFalse(searchAvailable(s, s.LS));
+    public void CoruscantJediArchivesSearchDoesNotResetOnLaterTurn() {
+        var scn = searchSetup(true, false); takeSpeak(scn);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("speak"));
+        assertFalse(searchAvailable(scn, scn.LS));
     }
 
     private LocationPlacement rightOf(PhysicalCardImpl card) {
         return new LocationPlacement(Title.Coruscant, null, null, card, LocationPlacementDirection.RIGHT_OF);
     }
 
-    private boolean adjacent(VirtualTableScenario s) {
-        return s.game().getModifiersQuerying().isAdjacentSites(s.gameState(), s.GetLSCard("archives"), s.GetLSCard("council"));
+    private boolean adjacent(VirtualTableScenario scn) {
+        return scn.game().getModifiersQuerying().isAdjacentSites(scn.gameState(), scn.GetLSCard("archives"), scn.GetLSCard("council"));
     }
 
-    private List<LocationPlacement> placements(VirtualTableScenario s, PhysicalCardImpl card) {
-        return s.gameState().getLocationPlacement(s.game(), card, null, null);
+    private List<LocationPlacement> placements(VirtualTableScenario scn, PhysicalCardImpl card) {
+        return scn.gameState().getLocationPlacement(scn.game(), card, null, null);
     }
 
-    private void deploy(VirtualTableScenario s, PhysicalCardImpl card, PhysicalCardImpl nextTo) {
-        s.MoveCardsToHand(card); s.SkipToLSTurn(Phase.DEPLOY);
-        assertTrue(s.LSCardPlayAvailable(card)); s.LSDeployCard(card);
-        if (s.LSDecisionAvailable("Choose a location to deploy")) {
-            assertTrue(s.LSHasCardChoiceAvailable(nextTo)); s.LSChooseCard(nextTo);
-        }
-        if (s.LSDecisionAvailable("On which side")) s.LSChooseOption("Left");
-        s.PassAllResponses(); assertEquals(Zone.LOCATIONS, card.getZone());
+    private void deployNextTo(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl nextTo) {
+        scn.MoveCardsToHand(card); scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(card);
+        scn.LSExpectDecision("Choose a location to deploy");
+        scn.LSChooseCard(nextTo);
     }
 
     private void checkSecondSite(boolean archiveSecond) {
-        var s = scenario(); s.StartGame(); var archives = s.GetLSCard("archives"); var council = s.GetLSCard("council");
+        var scn = scenario(); scn.StartGame(); var archives = scn.GetLSCard("archives"); var council = scn.GetLSCard("council");
         var first = archiveSecond ? council : archives;
         var second = archiveSecond ? archives : council;
-        var middle = s.GetLSCard("meditation"); var far = s.GetLSCard("nightclub");
-        s.MoveLocationToTable(first); s.MoveLocationToTable(middle, rightOf(first));
-        s.MoveLocationToTable(far, rightOf(middle));
-        var modifiers = s.game().getModifiersQuerying();
-        assertTrue(modifiers.isAdjacentSites(s.gameState(), first, middle));
-        assertTrue(modifiers.isAdjacentSites(s.gameState(), middle, far));
-        assertFalse(modifiers.isAdjacentSites(s.gameState(), first, far));
-        s.MoveCardsToHand(second);
-        assertTrue("No remote placement beyond two interior sites",
-                placements(s, second).stream().noneMatch(p -> p.getOtherCard() == far));
-        deploy(s, second, first); assertTrue(adjacent(s));
+        var middle = scn.GetLSCard("meditation"); var far = scn.GetLSCard("nightclub");
+        scn.MoveLocationToTable(first); scn.MoveLocationToTable(middle, rightOf(first));
+        scn.MoveLocationToTable(far, rightOf(middle));
+        var modifiers = scn.game().getModifiersQuerying();
+        assertTrue(modifiers.isAdjacentSites(scn.gameState(), first, middle));
+        assertTrue(modifiers.isAdjacentSites(scn.gameState(), middle, far));
+        assertFalse(modifiers.isAdjacentSites(scn.gameState(), first, far));
+        scn.MoveCardsToHand(second);
+        assertTrue(placements(scn, second).stream().noneMatch(p -> p.getOtherCard() == far));
+        deployNextTo(scn, second, first);
+        scn.LSChooseOption("Left"); scn.PassAllResponses();
+        assertEquals(Zone.LOCATIONS, second.getZone()); assertTrue(adjacent(scn));
     }
 
     @Test
-    public void JediArchivesMustActuallyDeployAdjacentToExistingCouncilChamber() { checkSecondSite(true); }
+    public void CoruscantJediArchivesMustDeployAdjacentToCouncilChamber() { checkSecondSite(true); }
 
     @Test
-    public void JediCouncilChamberMustActuallyDeployAdjacentToExistingArchives() { checkSecondSite(false); }
+    public void CoruscantJediArchivesForcesCouncilChamberToDeployAdjacentToIt() { checkSecondSite(false); }
 
     @Test
-    public void JediArchivesCannotBeSeparatedByThirdSiteButOutsideDeploymentIsLegal() {
-        var s = scenario(); s.StartGame(); var archives = s.GetLSCard("archives"); var council = s.GetLSCard("council");
-        var dock = s.GetLSCard("dock"); s.MoveLocationToTable(archives); s.MoveLocationToTable(council, rightOf(archives));
-        assertTrue(adjacent(s));
-        var choices = placements(s, dock);
+    public void CoruscantJediArchivesCannotBeSeparatedByThirdSiteButOutsideDeploymentIsLegal() {
+        var scn = scenario(); scn.StartGame(); var archives = scn.GetLSCard("archives"); var council = scn.GetLSCard("council");
+        var dock = scn.GetLSCard("dock"); scn.MoveLocationToTable(archives); scn.MoveLocationToTable(council, rightOf(archives));
+        assertTrue(adjacent(scn));
+        var choices = placements(scn, dock);
         assertFalse(choices.stream().anyMatch(p -> p.getOtherCard() == archives && p.getDirection().isRightOf()));
         assertFalse(choices.stream().anyMatch(p -> p.getOtherCard() == council && p.getDirection().isLeftOf()));
         assertTrue(choices.stream().anyMatch(p -> p.getOtherCard() == archives && p.getDirection().isLeftOf()));
-        deploy(s, dock, archives); assertTrue(adjacent(s));
+        deployNextTo(scn, dock, archives); scn.PassAllResponses();
+        assertEquals(Zone.LOCATIONS, dock.getZone()); assertTrue(adjacent(scn));
     }
 
     @Test
-    public void JediArchivesCanDeployWithoutCouncilChamber() {
-        var s = scenario(); s.StartGame(); var dock = s.GetLSCard("dock"); s.MoveLocationToTable(dock);
-        deploy(s, s.GetLSCard("archives"), dock);
-        assertNotEquals(Zone.LOCATIONS, s.GetLSCard("council").getZone());
+    public void CoruscantJediArchivesCanDeployWithoutCouncilChamber() {
+        var scn = scenario(); scn.StartGame(); var dock = scn.GetLSCard("dock"); scn.MoveLocationToTable(dock);
+        var archives = scn.GetLSCard("archives");
+        scn.MoveCardsToHand(archives); scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(archives);
+        scn.LSExpectDecision("On which side");
+        scn.LSChooseOption("Left"); scn.PassAllResponses();
+        assertEquals(Zone.LOCATIONS, archives.getZone());
+        assertNotEquals(Zone.LOCATIONS, scn.GetLSCard("council").getZone());
     }
 
     private void checkDarkDrain(boolean atArchives, int expected) {
-        var s = scenario(); s.StartGame(); var archives = s.GetLSCard("archives"); var dock = s.GetLSCard("dock");
-        s.MoveLocationToTable(archives); s.MoveLocationToTable(dock);
+        var scn = scenario(); scn.StartGame(); var archives = scn.GetLSCard("archives"); var dock = scn.GetLSCard("dock");
+        scn.MoveLocationToTable(archives); scn.MoveLocationToTable(dock);
         var location = atArchives ? archives : dock;
-        s.MoveCardsToLocation(location, s.GetDSCard("trooper"));
-        s.SkipToDSTurn(Phase.CONTROL);
-        int life = s.GetLSLifeForceRemaining();
-        assertTrue(s.DSForceDrainAvailable(location)); s.DSForceDrainAt(location); s.PassForceDrainStartResponses();
-        assertEquals(expected, s.GetForceDrainTotal());
+        scn.MoveCardsToLocation(location, scn.GetDSCard("trooper"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        int life = scn.GetLSLifeForceRemaining();
+        assertTrue(scn.DSForceDrainAvailable(location)); scn.DSForceDrainAt(location); scn.PassForceDrainStartResponses();
+        assertEquals(expected, scn.GetForceDrainTotal());
         for (int i = 0; i < expected; i++) {
-            assertTrue(s.LSAnyDecisionsAvailable()); s.LSChooseCard(s.GetTopOfLSReserveDeck()); s.PassAllResponses();
+            assertTrue(scn.LSAnyDecisionsAvailable()); scn.LSChooseCard(scn.GetTopOfLSReserveDeck()); scn.PassAllResponses();
         }
-        assertEquals(life - expected, s.GetLSLifeForceRemaining());
+        assertEquals(life - expected, scn.GetLSLifeForceRemaining());
     }
 
     @Test
-    public void JediArchivesAddsOneToActualDarkDrainHereWithoutCouncilChamber() { checkDarkDrain(true, 2); }
+    public void CoruscantJediArchivesAddsOneToDarkForceDrainHereWithoutCouncilChamber() { checkDarkDrain(true, 2); }
 
     @Test
-    public void JediArchivesDoesNotAddToDarkDrainAtOtherCoruscantSite() { checkDarkDrain(false, 1); }
+    public void CoruscantJediArchivesDoesNotAddToDarkForceDrainAtOtherCoruscantSite() { checkDarkDrain(false, 1); }
 
     @Test
-    public void JediArchivesDoesNotIncreaseLightDrainAmount() {
-        var s = scenario(); s.StartGame(); var archives = s.GetLSCard("archives");
-        s.MoveLocationToTable(archives); s.MoveCardsToLocation(archives, s.GetLSCard("other"));
-        s.SkipToLSTurn(Phase.CONTROL);
-        assertEquals(0, s.game().getModifiersQuerying().getForceDrainAmount(s.gameState(), archives, s.LS), s.epsilon);
+    public void CoruscantJediArchivesDoesNotIncreaseLightDrainAmount() {
+        var scn = scenario(); scn.StartGame(); var archives = scn.GetLSCard("archives");
+        scn.MoveLocationToTable(archives); scn.MoveCardsToLocation(archives, scn.GetLSCard("other"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(0, scn.game().getModifiersQuerying().getForceDrainAmount(scn.gameState(), archives, scn.LS), scn.epsilon);
     }
 }

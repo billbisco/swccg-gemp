@@ -37,7 +37,7 @@ public class Card1117_013 extends AbstractSith {
     public Card1117_013() {
         super(Side.DARK, 1, 5, 6, 5, 7, "Galen, Secret Apprentice", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("");
+        setLore("'Perhaps you are not as strong as the Emperor thought.'");
         setGameText("Galen's forfeit may not be reduced. Power and defense value +2 while with Fallen Jedi. If defending a battle alone (or defending with Black Leader), may be targeted by Force Lightning. Immune to Clash Of Sabers and attrition < 4.");
         addIcons(Icon.CLOUD_CITY, Icon.WARRIOR);
         addPersona(Persona.GALEN);

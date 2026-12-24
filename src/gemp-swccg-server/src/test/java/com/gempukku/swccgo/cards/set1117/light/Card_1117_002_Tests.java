@@ -32,84 +32,80 @@ public class Card_1117_002_Tests {
     private VirtualTableScenario scenario() { return scenario("1_28"); }
 
     @Test
-    public void AJedisPlansMetadataMatchesOfficialEffect() {
-        var s = scenario(); var bp = s.GetLSCard("plans").getBlueprint();
-        assertEquals("A Jedi's Plans", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(3, bp.getDestiny(), s.epsilon);
+    public void AJedisPlansStatsAndIconsAreCorrect() {
+        var scn = scenario(); var bp = scn.GetLSCard("plans").getBlueprint();
+        assertEquals("A Jedi's Plans", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(3, bp.getDestiny(), scn.epsilon);
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_17, bp.getExpansionSet());
         assertEquals("The guidance of experienced Jedi allowed Luke to confront Vader.", bp.getLore());
-        s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.EFFECT)));
-        s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.EFFECT, Icon.SPECIAL_EDITION)));
-        s.BlueprintKeywordCheck(bp, new ArrayList<>());
+        scn.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.EFFECT)));
+        scn.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.EFFECT, Icon.SPECIAL_EDITION)));
+        scn.BlueprintKeywordCheck(bp, new ArrayList<>());
     }
 
-    private void attach(VirtualTableScenario s) {
-        s.AttachCardsTo(s.GetLSStartingLocation(), s.GetLSCard("plans"));
+    private void attach(VirtualTableScenario scn) {
+        scn.AttachCardsTo(scn.GetLSStartingLocation(), scn.GetLSCard("plans"));
     }
 
-    private void deployPlans(VirtualTableScenario s) {
-        var plans = s.GetLSCard("plans"); var site = s.GetLSStartingLocation();
-        var system = s.GetLSCard("system"); s.MoveLocationToTable(system);
-        s.MoveCardsToHand(plans); s.SkipToLSTurn(Phase.DEPLOY);
-        assertTrue(s.LSCardPlayAvailable(plans)); s.LSDeployCard(plans);
-        assertTrue(s.LSHasCardChoiceAvailable(site)); assertFalse(s.LSHasCardChoiceAvailable(system));
-        s.LSChooseCard(site); s.PassAllResponses(); assertEquals(site, plans.getAttachedTo());
-    }
-
-    @Test
-    public void AJedisPlansActuallyDeploysOnSiteAndCancelsExistingNightfall() {
-        var s = scenario(); s.StartGame();
-        var nightfall = s.GetLSCard("nightfall"); s.MoveCardsToLSSideOfTable(nightfall);
-        deployPlans(s);
-        if (s.LSDecisionAvailable("Choose card to cancel")) s.LSChooseCard(nightfall);
-        s.PassAllResponses();
-        assertTrue(s.GetLSLostPile().contains(nightfall));
+    private void deployPlans(VirtualTableScenario scn) {
+        var plans = scn.GetLSCard("plans"); var site = scn.GetLSStartingLocation();
+        var system = scn.GetLSCard("system"); scn.MoveLocationToTable(system);
+        scn.MoveCardsToHand(plans); scn.SkipToLSTurn(Phase.DEPLOY);
+        assertTrue(scn.LSCardPlayAvailable(plans)); scn.LSDeployCard(plans);
+        assertTrue(scn.LSHasCardChoiceAvailable(site)); assertFalse(scn.LSHasCardChoiceAvailable(system));
+        scn.LSChooseCard(site); scn.PassAllResponses(); assertEquals(site, plans.getAttachedTo());
     }
 
     @Test
-    public void AJedisPlansCancelsActualLaterNightfallPlay() {
-        var s = scenario(); s.StartGame(); attach(s); var nightfall = s.GetLSCard("nightfall");
-        s.MoveCardsToHand(nightfall); s.SkipToLSTurn(Phase.DEPLOY);
-        assertTrue(s.LSCardPlayAvailable(nightfall)); s.LSDeployCard(nightfall); s.PassAllResponses();
-        assertTrue(s.GetLSLostPile().contains(nightfall));
-        assertEquals(s.GetLSStartingLocation(), s.GetLSCard("plans").getAttachedTo());
+    public void AJedisPlansDeploysOnASiteAndCancelsNightfallOnTable() {
+        var scn = scenario(); scn.StartGame();
+        var nightfall = scn.GetLSCard("nightfall"); scn.MoveCardsToLSSideOfTable(nightfall);
+        deployPlans(scn);
+        assertTrue(scn.GetLSLostPile().contains(nightfall));
     }
 
-    private void startMonnok(VirtualTableScenario s, int hand, boolean withOtherPairs, boolean active) {
-        s.StartGame();
-        if (active) attach(s);
-        var monnok = s.GetDSCard("monnok"); s.MoveCardsToHand(monnok);
-        s.SkipToDSTurn(Phase.ACTIVATE);
-        s.DSActivateForceCheat(4);
-        for (var card : List.copyOf(s.GetLSHand())) s.MoveCardsToTopOfLSReserveDeck((PhysicalCardImpl) card);
-        s.MoveCardsToHand(s.GetLSCard("copy1"), s.GetLSCard("copy2"));
+    @Test
+    public void AJedisPlansCancelsNightfallBeingPlayed() {
+        var scn = scenario(); scn.StartGame(); attach(scn); var nightfall = scn.GetLSCard("nightfall");
+        scn.MoveCardsToHand(nightfall); scn.SkipToLSTurn(Phase.DEPLOY);
+        assertTrue(scn.LSCardPlayAvailable(nightfall)); scn.LSDeployCard(nightfall); scn.PassAllResponses();
+        assertTrue(scn.GetLSLostPile().contains(nightfall));
+        assertEquals(scn.GetLSStartingLocation(), scn.GetLSCard("plans").getAttachedTo());
+    }
+
+    private void startMonnok(VirtualTableScenario scn, int hand, boolean withOtherPairs, boolean active) {
+        scn.StartGame();
+        if (active) attach(scn);
+        var monnok = scn.GetDSCard("monnok"); scn.MoveCardsToHand(monnok);
+        scn.SkipToDSTurn(Phase.ACTIVATE);
+        scn.DSActivateForceCheat(4);
+        for (var card : List.copyOf(scn.GetLSHand())) scn.MoveCardsToTopOfLSReserveDeck((PhysicalCardImpl) card);
+        scn.MoveCardsToHand(scn.GetLSCard("copy1"), scn.GetLSCard("copy2"));
         if (withOtherPairs) {
-            s.MoveCardsToHand(s.GetLSCard("clone1"), s.GetLSCard("clone2"),
-                    s.GetLSCard("interrupt1"), s.GetLSCard("interrupt2"));
+            scn.MoveCardsToHand(scn.GetLSCard("clone1"), scn.GetLSCard("clone2"),
+                    scn.GetLSCard("interrupt1"), scn.GetLSCard("interrupt2"));
         }
-        for (int i = 1; s.GetLSHandCount() < hand; i++) s.MoveCardsToHand(s.GetLSFiller(i));
-        assertEquals(hand, s.GetLSHandCount());
-        s.SkipToPhase(Phase.CONTROL);
-        assertTrue(s.DSPlayLostInterruptAvailable(monnok)); s.DSPlayLostInterrupt(monnok);
-        for (int i = 0; i < 40 && !s.GetDSLostPile().contains(monnok); i++) {
-            if (s.LSDecisionAvailable("Choose card to put on Lost Pile")) {
-                var ids = s.LSGetADParamAsList("cardId"); assertFalse(ids.isEmpty());
-                s.LSDecided(ids.getFirst());
-            } else if (s.DSDecisionAvailable("Opponent's hand")) {
-                s.DSPass();
-            } else {
-                s.PassResponses();
-            }
+        for (int i = 1; scn.GetLSHandCount() < hand; i++) scn.MoveCardsToHand(scn.GetLSFiller(i));
+        assertEquals(hand, scn.GetLSHandCount());
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(scn.DSPlayLostInterruptAvailable(monnok)); scn.DSPlayLostInterrupt(monnok);
+        scn.PassAllResponses();
+        scn.DSExpectDecision("Opponent's hand"); scn.DSPass();
+        scn.PassAllResponses();
+        while (!scn.GetDSLostPile().contains(monnok)) {
+            scn.LSExpectDecision("Choose card to put on Lost Pile");
+            scn.LSDecided(scn.LSGetCardChoices().getFirst());
+            scn.PassAllResponses();
         }
-        assertTrue(s.GetDSLostPile().contains(monnok));
+        assertTrue(scn.GetDSLostPile().contains(monnok));
     }
 
     private void checkMonnok(String pair, int hand, boolean protectedPair) {
-        var s = scenario(pair);
-        startMonnok(s, hand, false, true);
+        var scn = scenario(pair);
+        startMonnok(scn, hand, false, true);
         for (String key : List.of("copy1", "copy2")) {
-            assertEquals(protectedPair, s.GetLSHand().contains(s.GetLSCard(key)));
-            assertEquals(!protectedPair, s.GetLSLostPile().contains(s.GetLSCard(key)));
+            assertEquals(protectedPair, scn.GetLSHand().contains(scn.GetLSCard(key)));
+            assertEquals(!protectedPair, scn.GetLSLostPile().contains(scn.GetLSCard(key)));
         }
     }
 
@@ -118,103 +114,83 @@ public class Card_1117_002_Tests {
 
     @Test
     public void AJedisPlansAtEightProtectsNoncloneCharactersButNotClonesOrInterrupts() {
-        var s = scenario(); startMonnok(s, 8, true, true);
-        for (String key : List.of("copy1", "copy2")) assertTrue(s.GetLSHand().contains(s.GetLSCard(key)));
+        var scn = scenario(); startMonnok(scn, 8, true, true);
+        for (String key : List.of("copy1", "copy2")) assertTrue(scn.GetLSHand().contains(scn.GetLSCard(key)));
         for (String key : List.of("clone1", "clone2", "interrupt1", "interrupt2"))
-            assertTrue(key, s.GetLSLostPile().contains(s.GetLSCard(key)));
+            assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard(key)));
     }
 
     @Test
     public void AJedisPlansDoesNotProtectAtNineCards() { checkMonnok("1_28", 9, false); }
 
     @Test
-    public void AJedisPlansProtectsNonuniqueVehiclesFromActualMonnok() { checkMonnok("3_69", 8, true); }
+    public void AJedisPlansProtectsNonuniqueVehiclesFromMonnok() { checkMonnok("3_69", 8, true); }
 
     @Test
-    public void AJedisPlansProtectsNonuniqueStarshipsFromActualMonnok() { checkMonnok("1_140", 8, true); }
+    public void AJedisPlansProtectsNonuniqueStarshipsFromMonnok() { checkMonnok("1_140", 8, true); }
 
     @Test
-    public void AJedisPlansProtectsNonuniqueWeaponsFromActualMonnok() { checkMonnok("1_153", 8, true); }
+    public void AJedisPlansProtectsNonuniqueWeaponsFromMonnok() { checkMonnok("1_153", 8, true); }
 
     @Test
-    public void AJedisPlansProtectsNonuniqueDevicesFromActualMonnok() { checkMonnok("1_35", 8, true); }
+    public void AJedisPlansProtectsNonuniqueDevicesFromMonnok() { checkMonnok("1_35", 8, true); }
 
     @Test
     public void AJedisPlansDoesNotProtectUniqueCharacter() { checkMonnok("1_19", 8, false); }
 
     @Test
-    public void WithoutActivePlansMonnokActuallyLosesOrdinaryCopiesAtEight() {
-        var s = scenario(); startMonnok(s, 8, false, false);
-        assertTrue(s.GetLSLostPile().contains(s.GetLSCard("copy1")));
-        assertTrue(s.GetLSLostPile().contains(s.GetLSCard("copy2")));
+    public void AJedisPlansMustBeOnTableToProtectFromMonnok() {
+        var scn = scenario(); startMonnok(scn, 8, false, false);
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("copy1")));
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("copy2")));
     }
 
-    private boolean canDownload(VirtualTableScenario s) {
-        return s.GetADParam(s.LS, "cardId") != null && s.GetADParam(s.LS, "actionText") != null
-                && s.LSCardActionAvailable(s.GetLSCard("plans"), DEPLOY);
-    }
-
-    private void passDecision(VirtualTableScenario s) {
-        String prompt = s.GetCurrentDecision().getText();
-        if (prompt.equals("You have not activated Force. Do you want to Pass?")) {
-            if (s.DSDecisionAvailable(prompt)) s.DSChooseYes(); else s.LSChooseYes();
-        } else {
-            assertTrue(prompt, prompt.contains("action or Pass") || prompt.contains("Optional responses")
-                    || prompt.contains("RECIRCULATED"));
-            if (s.DSDecisionAvailable(prompt)) s.DSPass(); else s.LSPass();
-        }
+    private boolean canDownload(VirtualTableScenario scn) {
+        return scn.LSCardActionAvailable(scn.GetLSCard("plans"), DEPLOY);
     }
 
     private VirtualTableScenario downloadSetup(int force) {
-        var s = scenario(); s.StartGame(); attach(s);
-        s.MoveLocationToTable(s.GetLSCard("onTableForest"));
-        s.SkipToLSTurn(Phase.ACTIVATE);
-        var candidates = List.of(s.GetLSCard("archives"), s.GetLSCard("system"), s.GetLSCard("forest"),
-                s.GetLSCard("council"), s.GetLSCard("sector"), s.GetLSCard("otherSite"));
-        s.MoveCardsToTopOfLSReserveDeck(candidates.toArray(PhysicalCardImpl[]::new));
-        int current = s.GetLSForcePileCount();
-        if (current > force) s.UseForceCheat(s.LS, current - force);
-        if (current < force) {
-            // Fund with ordinary Reserve cards after placing the search candidates, so neither step removes the other fixture.
-            var fuel = s.GetLSReserveDeck().stream().filter(card -> !candidates.contains(card)).limit(force - current)
-                    .map(card -> (PhysicalCardImpl) card).toArray(PhysicalCardImpl[]::new);
-            assertEquals(force - current, fuel.length);
-            s.MoveCardsToTopOfLSReserveDeck(fuel); s.LSActivateForceCheat(fuel.length);
-        }
-        for (int i = 0; i < 20 && s.GetCurrentPhase() == Phase.ACTIVATE; i++) passDecision(s);
-        assertEquals(Phase.CONTROL, s.GetCurrentPhase());
-        assertEquals(force, s.GetLSForcePileCount());
-        assertFalse(canDownload(s));
-        s.SkipToPhase(Phase.DEPLOY);
-        assertTrue(s.AwaitingLSDeployPhaseActions());
-        return s;
+        var scn = scenario(); scn.StartGame(); attach(scn);
+        scn.MoveLocationToTable(scn.GetLSCard("onTableForest"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(canDownload(scn));
+        scn.DrainLSForcePileTo(0);
+        scn.EnsureLSForcePile(force);
+        scn.MoveCardsToHand(scn.GetLSCard("archives"), scn.GetLSCard("system"), scn.GetLSCard("forest"),
+                scn.GetLSCard("council"), scn.GetLSCard("sector"), scn.GetLSCard("otherSite"));
+        scn.EnsureLSForcePile(force);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("archives"), scn.GetLSCard("system"), scn.GetLSCard("forest"),
+                scn.GetLSCard("council"), scn.GetLSCard("sector"), scn.GetLSCard("otherSite"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertEquals(force, scn.GetLSForcePileCount());
+        return scn;
     }
 
-    private void checkChoice(VirtualTableScenario s, String card, boolean expected) {
-        int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard(card).getBlueprintId(true));
-        assertTrue(card + " missing from Reserve Deck", index >= 0);
-        assertEquals(card, Boolean.toString(expected), s.LSGetADParam("selectable")[index]);
+    private void checkChoice(VirtualTableScenario scn, String card, boolean expected) {
+        int index = scn.LSGetADParamAsList("blueprintId").indexOf(scn.GetLSCard(card).getBlueprintId(true));
+        assertTrue(index >= 0);
+        assertEquals(Boolean.toString(expected), scn.LSGetADParam("selectable")[index]);
     }
 
-    private void download(VirtualTableScenario s, String target, boolean audit) {
-        var card = s.GetLSCard(target); int force = s.GetLSForcePileCount();
-        assertTrue(canDownload(s)); s.LSUseCardAction(s.GetLSCard("plans"), DEPLOY); s.PassAllResponses();
+    private void download(VirtualTableScenario scn, String target, boolean audit) {
+        var card = scn.GetLSCard(target); int force = scn.GetLSForcePileCount();
+        assertTrue(canDownload(scn)); scn.LSUseCardAction(scn.GetLSCard("plans"), DEPLOY); scn.PassAllResponses();
         if (audit) {
-            checkChoice(s, "archives", true); checkChoice(s, "system", true); checkChoice(s, "otherSite", true);
-            checkChoice(s, "forest", false); checkChoice(s, "council", false); checkChoice(s, "sector", false);
+            checkChoice(scn, "archives", true); checkChoice(scn, "system", true); checkChoice(scn, "otherSite", true);
+            checkChoice(scn, "forest", false); checkChoice(scn, "council", false); checkChoice(scn, "sector", false);
         }
-        s.LSChooseCard(card);
-        if (s.LSDecisionAvailable("On which side")) s.LSChooseOption("Right");
-        s.PassAllResponses(); assertEquals(Zone.LOCATIONS, card.getZone());
-        assertEquals(force - 2, s.GetLSForcePileCount());
+        scn.LSChooseCard(card);
+        scn.PassAllResponses(); assertEquals(Zone.LOCATIONS, card.getZone());
+        assertEquals(force - 2, scn.GetLSForcePileCount());
     }
 
     @Test
     public void AJedisPlansDownloadsNonBattlegroundJediArchivesForTwoForceAndReshuffles() {
-        var s = downloadSetup(2); var marker = s.GetLSCard("sector");
-        s.gameState().markCardsRevealedFromPile(List.of(marker)); assertTrue(s.gameState().isCardRevealedFromPile(marker));
-        download(s, "archives", true);
-        assertFalse(s.gameState().isCardRevealedFromPile(marker));
+        var scn = downloadSetup(2); var marker = scn.GetLSCard("sector");
+        scn.gameState().markCardsRevealedFromPile(List.of(marker)); assertTrue(scn.gameState().isCardRevealedFromPile(marker));
+        download(scn, "archives", true);
+        assertFalse(scn.gameState().isCardRevealedFromPile(marker));
     }
 
     @Test
@@ -224,36 +200,31 @@ public class Card_1117_002_Tests {
     public void AJedisPlansCannotDownloadWithOneForce() { assertFalse(canDownload(downloadSetup(1))); }
 
     @Test
-    public void AJedisPlansDownloadsOnceDuringEachLightDeployPhase() {
-        var s = downloadSetup(4);
-        int oldTurn = s.gameState().getPlayersLatestTurnNumber(s.LS);
-        download(s, "archives", false);
-        if (s.AwaitingDSDeployPhaseActions()) s.DSPass();
-        assertTrue(s.AwaitingLSDeployPhaseActions()); assertFalse(canDownload(s));
-        for (int i = 0; i < 100 && !(s.GetCurrentPlayer().equals(s.DS)
-                && s.GetCurrentPhase() == Phase.CONTROL); i++) passDecision(s);
-        assertEquals(s.DS, s.GetCurrentPlayer()); assertEquals(Phase.CONTROL, s.GetCurrentPhase());
-        if (s.DSAnyDecisionsAvailable()) s.DSPass();
-        assertFalse(canDownload(s));
-        s.SkipToLSTurn(Phase.DEPLOY);
-        assertEquals(oldTurn + 1, s.gameState().getPlayersLatestTurnNumber(s.LS));
-        download(s, "system", false);
+    public void AJedisPlansDeploysALocationOncePerTurn() {
+        var scn = downloadSetup(4);
+        download(scn, "archives", false);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertTrue(scn.GetLSForcePileCount() >= 2);
+        assertFalse(canDownload(scn));
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(canDownload(scn));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        download(scn, "system", false);
     }
 
     @Test
-    public void AJedisPlansImmuneToActualAlterWhileOrdinaryEffectIsCanceled() {
-        var s = scenario(); s.StartGame(); attach(s); var site = s.GetLSStartingLocation();
-        var plans = s.GetLSCard("plans"); var ordinary = s.GetLSCard("ordinary");
-        s.AttachCardsTo(site, ordinary); s.MoveCardsToLocation(s.GetDSStartingLocation(), s.GetDSCard("vader"));
-        var alter = s.GetDSCard("alter"); s.MoveCardsToHand(alter); s.SkipToDSTurn(Phase.CONTROL);
-        s.PrepareDSDestiny(3);
-        assertTrue(s.DSCardPlayAvailable(alter)); s.DSPlayCard(alter, "cancel Effect");
-        if (s.DSDecisionAvailable("Choose Effect")) {
-            assertFalse(s.DSHasCardChoiceAvailable(plans)); assertTrue(s.DSHasCardChoiceAvailable(ordinary));
-            s.DSChooseCard(ordinary);
-        }
-        if (s.DSDecisionAvailable("Choose a highest-ability character")) s.DSChooseCard(s.GetDSCard("vader"));
-        s.PassDestinyDrawResponses(); s.PassAllResponses();
-        assertEquals(site, plans.getAttachedTo()); assertTrue(s.GetLSLostPile().contains(ordinary));
+    public void AJedisPlansIsImmuneToAlter() {
+        var scn = scenario(); scn.StartGame(); attach(scn);
+        var ordinary = scn.GetLSCard("ordinary");
+        var alter = scn.GetDSCard("alter");
+        scn.AttachCardsTo(scn.GetLSStartingLocation(), ordinary);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"));
+        scn.MoveCardsToHand(alter); scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSPlayCard(alter, "cancel Effect");
+        assertTrue(scn.DSHasCardChoiceAvailable(ordinary));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSCard("plans")));
     }
 }

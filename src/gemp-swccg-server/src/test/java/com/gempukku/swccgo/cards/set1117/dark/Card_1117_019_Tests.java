@@ -52,7 +52,8 @@ public class Card_1117_019_Tests {
         var card = scn.GetDSCard("trooper").getBlueprint();
 
         assertEquals("Imperial Stormtrooper", card.getTitle());
-        assertFalse(card.hasVirtualSuffix());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals("One of countless elite shock troops totally loyal to the Emperor. Unquestioningly follow orders. Willing to sacrifice their lives to accomplish a mission. First-strike forces.", card.getLore());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(3, card.getDestiny(), scn.epsilon);
@@ -138,16 +139,16 @@ public class Card_1117_019_Tests {
         int forceBefore = scn.GetDSForcePileCount();
         scn.DSUseCardAction(rifle, "Fire");
         scn.DSChooseCard(luke);
-        assertTrue(Block4DarkTestSupport.describe(scn), advanceToDrawTwo(scn));
+        assertTrue(advanceToDrawTwo(scn));
         assertEquals(forceBefore, scn.GetDSForcePileCount());
 
         int handBefore = scn.GetDSHandCount();
         scn.DSUseCardAction(trooper, "Draw two weapon destiny");
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.DSHasCardChoiceAvailable(high), 20);
-        assertTrue(Block4DarkTestSupport.describe(scn), scn.DSHasCardChoiceAvailable(high));
+        assertTrue(scn.DSHasCardChoiceAvailable(high));
         scn.DSChooseCard(high);
         Block4DarkTestSupport.advanceUntil(scn, () -> scn.DSDecisionAvailable("into hand"), 20);
-        assertTrue(Block4DarkTestSupport.describe(scn), scn.DSDecisionAvailable("into hand"));
+        assertTrue(scn.DSDecisionAvailable("into hand"));
         scn.DSChooseYes();
         assertEquals(Zone.HAND, low.getZone());
         assertEquals(handBefore + 1, scn.GetDSHandCount());
@@ -172,5 +173,27 @@ public class Card_1117_019_Tests {
         scn.DSUseCardAction(blaster, "Fire");
         scn.DSChooseCard(luke);
         assertFalse(advanceToDrawTwo(scn));
+    }
+
+    @Test
+    public void ImperialStormtrooperMayDeclineToDrawTwoWeaponDestiny() {
+        var scn = GetScenario();
+        var trooper = scn.GetDSCard("trooper");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, trooper, luke);
+        scn.AttachCardsTo(trooper, scn.GetDSCard("rifle"));
+        scn.EnsureDSForcePile(1);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(6);
+        int hand = scn.GetDSHandCount();
+        int used = scn.GetDSUsedPileCount();
+        scn.DSUseCardAction(scn.GetDSCard("rifle"), "Fire");
+        scn.DSChooseCard(luke);
+        assertTrue(advanceToDrawTwo(scn));
+        scn.PassAllResponses();
+        assertEquals(hand, scn.GetDSHandCount());
+        assertEquals(used + 1, scn.GetDSUsedPileCount());
     }
 }
