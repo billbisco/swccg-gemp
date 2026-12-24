@@ -907,7 +907,7 @@ public interface Destiny extends BaseQuery {
 
         PhysicalCard targetedStarship = gameState.getStarshipDrawingAsteroidDestinyAgainst();
         if (targetedStarship != null) {
-            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_ASTEROID_DESTINY)) {
+            for (Modifier modifier : getModifiers(gameState, ModifierType.EACH_ASTEROID_DESTINY, m -> m.isAffectedTarget(gameState, query(), targetedStarship))) {
                 if (!mayNotModifyDestinyDraw(gameState, modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null)) {
                     if (modifier.isAffectedTarget(gameState, query(), targetedStarship)) {
                         result += modifier.getValue(gameState, query(), physicalCard);
@@ -939,7 +939,7 @@ public interface Destiny extends BaseQuery {
 
         PhysicalCard targetedStarship = gameState.getStarshipDrawingAsteroidDestinyAgainst();
         if (targetedStarship != null) {
-            for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_ASTEROID_DESTINY)) {
+            for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_ASTEROID_DESTINY, m -> m.isAffectedTarget(gameState, query(), targetedStarship))) {
                 if (modifier.isAffectedTarget(gameState, query(), targetedStarship)) {
                     result += modifier.getValue(gameState, query(), targetedStarship);
                 }
@@ -1294,7 +1294,8 @@ public interface Destiny extends BaseQuery {
                                         SwccgBuiltInCardBlueprint permanentWeapon, Collection<PhysicalCard> weaponTargets,
                                         float baseTotalDestiny) {
         float result = baseTotalDestiny;
-        for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_WEAPON_DESTINY)) {
+        for (Modifier modifier : getModifiers(gameState, ModifierType.TOTAL_WEAPON_DESTINY, m ->
+                m.getTotalWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets) != 0)) {
             result += modifier.getTotalWeaponDestinyModifier(gameState, query(), cardFiringWeapon, weapon, permanentWeapon, weaponTargets);
         }
         return Math.max(0, result);
