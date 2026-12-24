@@ -63,7 +63,7 @@ public class Card4_107 extends AbstractAlien {
         if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.canUseForce(game, playerId, 1)) {
-            Filter targetFilter = Filters.and(Filters.opponents(self), Filters.alien, Filters.abilityLessThan(3), Filters.atSameSite(self));
+            Filter targetFilter = Filters.and(Filters.alien, Filters.abilityLessThan(3), Filters.atSameSite(self));
             if (GameConditions.canTarget(game, self, targetFilter)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
