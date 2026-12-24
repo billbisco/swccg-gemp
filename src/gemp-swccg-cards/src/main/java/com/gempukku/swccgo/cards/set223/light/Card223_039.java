@@ -35,7 +35,7 @@ import java.util.List;
 public class Card223_039 extends AbstractNormalEffect {
     public Card223_039() {
         super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Jabba's Last Chance", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
-        setLore("Jabba! This is your last chance. Free us or die.");
+        setLore("'Jabba! This is your last chance. Free us or die.'");
         setGameText("If Han is frozen, deploy on table. " +
                 "Chewie, Lando, and Leia are immune to attrition < 4. " +
                 "Once per turn, may deploy a unique character weapon from Reserve Deck; reshuffle. " +

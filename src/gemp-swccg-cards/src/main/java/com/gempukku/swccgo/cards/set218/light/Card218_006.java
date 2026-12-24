@@ -38,6 +38,7 @@ import java.util.List;
 public class Card218_006 extends AbstractUsedOrLostInterrupt {
     public Card218_006() {
         super(Side.LIGHT, 4, "Take A Seat, Young Skywalker", Uniqueness.RESTRICTED_2, ExpansionSet.SET_18, Rarity.V);
+        setLore("A Jedi seeks nonviolent solutions to problems, but may fight to preserve the existence of life. An apprentice must learn which battles to fight and which to avoid.");
         setGameText("USED: Reveal a random card from your hand to deploy Jedi Council Chamber from Reserve Deck; reshuffle. LOST: During your move phase, relocate Anakin to Jedi Council Chamber.");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_SET_18);
     }
