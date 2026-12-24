@@ -66,9 +66,6 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class HallServer extends AbstractServer {
-    private static final String AI_BEGINNER_ID = Player.AI_BEGINNER_ID;
-    private static final String AI_ADVANCED_ID = Player.AI_ADVANCED_ID;
-    private static final String AI_ELITE_ID = Player.AI_ELITE_ID;
 
     private final int _playerInactivityPeriod = 1000 * 60; // 60 seconds
     private final long _scheduledTournamentLoadTime = 1000 * 60 * 60 * 24 * 7; // Week
@@ -1045,14 +1042,7 @@ public class HallServer extends AbstractServer {
     }
 
     private String getAiPlayerIdForSkill(String aiSkill) {
-        String normalized = normalizeAiSkill(aiSkill);
-        if ("ADVANCED".equals(normalized)) {
-            return AI_ADVANCED_ID;
-        }
-        if ("RANDO".equals(normalized)) {
-            return AI_ELITE_ID;
-        }
-        return AI_BEGINNER_ID;
+        return com.gempukku.swccgo.game.BotIds.baseIdForSkill(aiSkill);
     }
 
     private SwccgAiController createAiForSkill(String aiSkill) {
