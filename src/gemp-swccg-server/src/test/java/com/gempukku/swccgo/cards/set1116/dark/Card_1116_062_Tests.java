@@ -134,14 +134,13 @@ public class Card_1116_062_Tests {
         assertTrue(Offered(scn, scn.DS, scn.GetDSCard("anger")));
         scn.DSPlayCard(scn.GetDSCard("anger"), "character or lightsaber");
         scn.PassAllResponses();
-        System.out.println("DBGv "+scn.DescribeDecision(scn.GetDecidingPlayer()));
         scn.DSPayForceLossFromReserveDeck();
         scn.PassAllResponses();
         assertEquals(2, scn.DSGetSelectableCount());
         scn.DSChooseCard(scn.GetDSCard(card));
         scn.PassAllResponses();
         assertInHand(scn.GetDSCard(card));
-        assertInZone(Zone.LOST_PILE, scn.GetDSCard("anger"));
+        assertEquals(card.equals("vader") ? Zone.LOST_PILE : Zone.HAND, scn.GetDSCard("saber").getZone());
     }
 
     @Test

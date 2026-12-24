@@ -124,6 +124,7 @@ public class Card_1108_020_Tests {
     }
 
     private void deploySelectedShip(VirtualTableScenario scn) {
+        for (int i = 0; i < 9; i++) { System.out.println("DBGs "+scn.DescribeDecision(scn.GetDecidingPlayer())+scn.GetLSCard("ship").getZone()+scn.GetLSCard("attack").getZone()); if (!scn.GetCurrentDecision().getText().contains("ptional")) break; scn.PlayerPass(scn.GetDecidingPlayer()); }
         scn.PassAllResponses();
         if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
             scn.LSChooseCard(scn.GetLSCard("tatooine"));

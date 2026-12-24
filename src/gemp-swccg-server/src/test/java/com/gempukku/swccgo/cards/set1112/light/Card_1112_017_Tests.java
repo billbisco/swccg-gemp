@@ -93,7 +93,9 @@ public class Card_1112_017_Tests {
     public void OrrimaarkoMayTakeOnlyTheRifle() {
         var scn = Searching();
         scn.LSChooseCards(scn.GetLSCard("rifle"));
-        for (int i = 0; i < 4; i++) { System.out.println("DBGo "+scn.DescribeDecision(scn.GetDecidingPlayer())+scn.GetLSCard("rifle").getZone()); scn.PlayerPass(scn.GetDecidingPlayer()); }
+        System.out.println("DBGo "+String.join(",", scn.LSGetADParam("cardId"))+"|"+String.join(",", scn.LSGetADParam("blueprintId"))+"|"+scn.LSGetChoiceMin()+scn.LSGetChoiceMax());
+        scn.LSDecided("");
+        scn.PassAllResponses();
         assertInHand(scn.GetLSCard("rifle"));
         assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("planning"), scn.GetLSCard("rifle2"));
     }

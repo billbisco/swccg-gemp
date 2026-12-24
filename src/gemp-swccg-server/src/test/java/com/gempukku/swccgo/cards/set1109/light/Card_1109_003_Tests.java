@@ -145,11 +145,10 @@ public class Card_1109_003_Tests {
             scn.MoveCardsToLocation(forest, scn.GetLSCard("chirpa"));
         scn.LSStartBattleAndSkipToWeaponsSegment(forest);
         scn.PrepareLSDestiny(5);
-        System.out.println("DBGk "+scn.GetAvailableActions(scn.LS));
-        scn.LSUseCardAction(scn.GetLSCard("catapult"), "Fire");
-        assertEquals(chirpa, scn.LSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
-        assertEquals(!chirpa, scn.LSHasCardChoiceNotAvailable(scn.GetDSCard("trooper")));
+        assertEquals(chirpa ? 2 : 1, scn.GetAvailableActions(scn.LS).size());
         if (chirpa) {
+            // The second firing action is the one that treats 'vehicle with armor' as 'non-Dark Jedi character'
+            scn.LSDecided(scn.LSGetActionChoices().getLast());
             scn.LSChooseCard(scn.GetDSCard("trooper"));
             scn.PassAllResponses();
             assertInZone(Zone.LOST_PILE, scn.GetDSCard("trooper"));

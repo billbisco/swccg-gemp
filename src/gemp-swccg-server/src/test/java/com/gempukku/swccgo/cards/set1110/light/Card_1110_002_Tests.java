@@ -158,10 +158,13 @@ public class Card_1110_002_Tests {
         scn.PrepareDSDestiny(4);
         scn.PrepareLSDestiny(3);
         scn.SkipToPowerSegment();
-        System.out.println("DBGz "+scn.DescribeDecision(scn.GetDecidingPlayer()));
-        scn.SkipToEndOfPowerSegment(true);
-        System.out.println("DBGz "+scn.DescribeDecision(scn.GetDecidingPlayer()));
+        scn.LSExpectDecision("limited to 1 draw");
+        scn.LSChooseYes();
+        scn.PassAllResponses();
         assertEquals(3, scn.GetLSTotalDestiny());
+        scn.DSExpectDecision("battle destiny?");
+        scn.DSChooseYes();
+        scn.PassAllResponses();
         // Vader's +1 to battle destiny does not apply
         assertEquals(4, scn.GetDSTotalDestiny());
     }

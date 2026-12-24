@@ -24,11 +24,11 @@ public class Card_1110_011_Tests {
                     put("threepio", "11_13");
                     put("assignments", "9_39");
                     put("xwing", "2_71");
-                    put("luke", "1_19");
                     put("one", "1_17");
                     put("two", "1_22");
                     put("warroom", "9_58");
                     put("system", "1_127");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("shocking", "1110_11");
@@ -164,11 +164,10 @@ public class Card_1110_011_Tests {
         scn.LSActivateForceCheat(8);
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("luke"));
         scn.LSUseCardAction(scn.GetLSCard("assignments"));
-        System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer()));
         scn.LSChooseCard(scn.GetLSCard("xwing"));
         scn.PassAllResponses();
-        System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer()));
         scn.LSChooseCard(scn.GetLSCard("luke"));
-        for (int i = 0; i < 6; i++) { System.out.println("DBGf "+scn.DescribeDecision(scn.GetDecidingPlayer())+scn.GetAvailableActions(scn.GetDecidingPlayer())); scn.PassAllResponses(); }
+        assertFalse(Offered(scn, scn.DS, scn.GetDSCard("shocking")));
+        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("xwing"), scn.GetLSCard("luke")));
     }
 }
