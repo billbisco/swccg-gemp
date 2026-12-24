@@ -74,6 +74,8 @@ public class GameState implements Snapshotable<GameState> {
 
     private PhysicalCard _podraceInitiatedByCard;
     private boolean _podraceFinishing;
+    /** Whether the loser of the Podrace that is finishing is known; until then getPodraceLoser is the one of the race before. */
+    private boolean _podraceLoserKnown;
     private String _podraceWinner;
     private String _podraceLoser;
     /** With more than two players: everybody who won or lost a Podrace so far. */
@@ -405,6 +407,7 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._insertFound = _insertFound;
         snapshot._podraceInitiatedByCard = snapshotData.getDataForSnapshot(_podraceInitiatedByCard);
         snapshot._podraceFinishing = _podraceFinishing;
+        snapshot._podraceLoserKnown = _podraceLoserKnown;
         snapshot._podraceWinner = _podraceWinner;
         snapshot._podraceLoser = _podraceLoser;
         snapshot._podraceWinners.addAll(_podraceWinners);
@@ -1880,6 +1883,7 @@ public class GameState implements Snapshotable<GameState> {
         _game.getModifiersEnvironment().removeEndOfPodrace();
         _podraceInitiatedByCard = null;
         _podraceFinishing = false;
+        _podraceLoserKnown = false;
     }
 
     /**
@@ -1905,6 +1909,7 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceLoser(String loser) {
         _podraceLoser = loser;
+        _podraceLoserKnown = true;
         _podraceLosers.add(loser);
     }
 
@@ -1914,6 +1919,15 @@ public class GameState implements Snapshotable<GameState> {
      */
     public String getPodraceLoser() {
         return _podraceLoser;
+    }
+
+    /** The card that started the Podrace that is going on, or null. */
+    public PhysicalCard getPodraceInitiatedByCard() {
+        return _podraceInitiatedByCard;
+    }
+
+    public boolean isPodraceLoserKnown() {
+        return _podraceLoserKnown;
     }
 
     /** Whether this player won a Podrace; in a game for two the last one that was finished. */
