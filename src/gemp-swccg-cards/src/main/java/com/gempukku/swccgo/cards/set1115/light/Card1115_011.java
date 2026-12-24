@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1115.light;
 
 import com.gempukku.swccgo.cards.AbstractUsedOrStartingInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.set1240.light.Card1240_071;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -10,51 +11,56 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.PutCardFromVoidInReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
-import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployStackedCardsEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
-import java.util.LinkedList;
+import java.util.Collections;
 import java.util.List;
 
-
 /**
- * Set: Virtual Block 1
+ * Set: Virtual Set 15: Galactic Frontier
  * Type: Interrupt
  * Subtype: Used Or Starting
- * Title: Harvest
+ * Title: Harvest (V)
  */
 public class Card1115_011 extends AbstractUsedOrStartingInterrupt {
     public Card1115_011() {
         super(Side.LIGHT, 5, Title.Harvest, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
         setLore("'Harvest is when I need you the most. It's only one season more. This year we'll make enough on the harvest that I'll be able to hire some more hands.'");
-        setGameText("USED: Deploy a device from under your Starting Effect. STARTING: If your starting location was a Tatooine location, deploy from Reserve Deck a farm, two devices, and two Effects that are always [Immune to Alter]. Place this Interrupt in Reserve Deck.");
+        setGameText("USED: Deploy a device from under your Starting Effect. STARTING: If your starting location was a Tatooine location, deploy from Reserve Deck a farm, two devices, and two always [Immune to Alter] Effects. Place this Interrupt in Reserve Deck.");
         addIcons(Icon.SPECIAL_EDITION);
     }
 
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
-        List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__HARVEST_V__RETRIEVE_OR_TAKE_DEVICE;
+        final PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
+        final Filter device = Card1240_071.harvestDevice(game, playerId);
 
-        PhysicalCard startingEffect = Filters.findFirstActive(game, self, Filters.and(Filters.your(self), Filters.Starting_Effect));
-        if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, Filters.device)) {
-            final PhysicalCard stackedOn = startingEffect;
-            final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
+        if (startingEffect != null && GameConditions.hasStackedCards(game, startingEffect, device)) {
+            final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.USED);
             action.setText("Deploy a device from under your Starting Effect");
-            action.appendEffect(new com.gempukku.swccgo.logic.effects.choose.DeployStackedCardsEffect(action, stackedOn, Filters.device, 1, 1, true));
-            actions.add(action);
+            action.allowResponses("Deploy a device from under your Starting Effect",
+                    new RespondablePlayCardEffect(action) {
+                        @Override
+                        protected void performActionResults(Action targetingAction) {
+                            action.appendEffect(
+                                    new DeployStackedCardsEffect(action, startingEffect, device, 1, 1, false));
+                        }
+                    }
+            );
+            return Collections.singletonList(action);
         }
-
-        return actions;
+        return null;
     }
 
     @Override
