@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class Card1100_011 extends AbstractDefensiveShield {
     public Card1100_011() {
-        super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Come_Here_You_Big_Coward, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("\"Chewie! Come here!\"");
         setGameText("Plays on table. While you occupy a battleground and opponent occupies less than two battlegrounds, cancel: Asteroid Sanctuary, opponent's Force drains at non-battleground locations, and opponent's Force retrieval.");
