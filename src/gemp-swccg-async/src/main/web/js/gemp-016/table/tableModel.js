@@ -59,6 +59,7 @@ const TableModel = {
             locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
             hand: [], extra: [], sabacc: [], other: [],
             phase: $(".phase").first().text(),
+            last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
             spectator: ui.spectatorMode === true,
             fight: null
@@ -147,9 +148,11 @@ const TableModel = {
     players: function (ui, stats) {
         const teams = (ui.playerTeams || "").split(",");
         const known = teams.length === ui.allPlayerIds.length;
+        const sides = (ui.playerSides || "").split(",");
         const players = ui.allPlayerIds.map((id, index) => {
             const player = TableModel.player(ui, id, index, stats);
             player.team = known ? teams[index] : String(index);
+            player.deck = {DARK: "Dark", LIGHT: "Light"}[sides[index]] || "";
             return player;
         });
         const me = players.find((p) => p.mine);

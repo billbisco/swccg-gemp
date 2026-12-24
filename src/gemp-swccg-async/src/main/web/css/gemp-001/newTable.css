@@ -61,6 +61,11 @@
 .nt-row { flex: 1 0 auto; display: flex; gap: 5px; align-items: stretch; }
 .nt-block { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; padding: 2px 6px 5px; border: 1px solid #3a434d; background: #191e24; }
 .nt-block h3 { flex: none; white-space: nowrap; } .nt-loose { flex: none; padding: 2px 6px; border: 1px solid #3a434d; } .nt-loose .nt-group { max-width: none; justify-content: flex-start; }
+/* A crowded table: systems where nothing concerns me are tiles */
+#newTable .nt-fold { display: block; width: 100%; min-height: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: nowrap; } .nt-fold::after { content: " \2013"; color: #8b98a5; }
+.nt-folded { justify-content: flex-start; gap: 2px; padding: 3px 6px; background: #202730; cursor: pointer; } .nt-folded .nt-places { display: none; } .nt-folded .nt-fold::after { content: " +"; } .nt-block.nt-pick { box-shadow: inset 0 0 0 3px #5fd068; }
+.nt-kept { display: none; } #newTable .nt-place-folded .nt-tilechips { min-height: 0; max-width: 92px; flex-wrap: wrap; justify-content: center; gap: 1px 5px; padding: 1px; border: 0; background: #232a32; } .nt-place-folded { justify-content: center; } .nt-place-folded .nt-half { align-self: end; } .nt-place-folded.nt-pick { outline: 3px solid #5fd068; }
+.nt-tilechips { display: flex; flex-wrap: nowrap; gap: 8px; } .nt-tilechip { display: flex; gap: 3px; align-items: center; font: bold 13px/17px Arial, sans-serif; color: var(--nt-seat); }
 .nt-places { flex: 1 0 auto; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 3px; justify-content: space-evenly; align-content: center; }
 .nt-place { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; justify-items: center; }
 .nt-quiet-systems { flex: 1 0 auto; display: grid; grid-template-columns: repeat(var(--nt-quiet, 1), auto); gap: 5px; } .nt-quiet-systems .nt-block { padding-bottom: 3px; }
@@ -118,7 +123,7 @@
 /* Hand, tools, question */
 .nt-foot { flex: none; height: 118px; display: flex; gap: 5px; }
 .nt-tools { flex: none; width: 104px; display: flex; flex-direction: column; gap: 4px; } .nt-tools [data-tool=hand] { display: none; }
-.nt-phase { font: bold 12px/15px Arial, sans-serif; color: #cdd4db; }
+#newTable .nt-tools .nt-last { min-width: 0; padding: 0; border: 0; background: none; text-align: left; font: 12px/15px Arial, sans-serif; color: #cdd4db; } .nt-last b { display: block; } .nt-last span { display: none; }
 .nt-hand { flex: 1; min-width: 0; display: flex; gap: 5px; justify-content: safe center; overflow-x: auto; align-items: center; padding: 3px; }
 .nt-handcard { position: relative; flex: none; height: 108px; width: 77px; cursor: pointer; } .nt-handcard img { width: 100%; height: 100%; display: block; }
 .nt-extra { display: flex; gap: 5px; align-items: center; padding-right: 8px; border-right: 2px solid #5fd068; } .nt-extra > span { width: 60px; font-weight: bold; }
@@ -170,3 +175,5 @@ body.new-table.nt-phone.nt-show-log #main > #bottomLeftTabs { left: 0 !important
 body.new-table.nt-phone.nt-show-log .nt-seats, body.new-table.nt-phone.nt-show-log .nt-middle { margin-right: 0; }
 .nt-phone #newTableReader, .nt-phone #newTableReader.nt-left { left: 50%; right: auto; transform: translateX(-50%); } .nt-phone #newTableReader img { width: 300px; height: 420px; } .nt-phone #newTableReader.nt-wide img { width: 370px; height: 264px; }
 body.new-table.nt-phone .ui-dialog { left: 4px !important; width: calc(100vw - 8px) !important; max-width: calc(100vw - 8px); } body.new-table.nt-phone .ui-dialog button:not(.ui-dialog-titlebar-close) { min-height: 44px; margin: 3px 2px; } body.new-table.nt-phone .ui-dialog select { min-height: 44px; max-width: 100%; font-size: 16px; }
+.nt-phone #newTable .nt-tools .nt-last { flex: 1 1 0; height: 44px; overflow: hidden; } .nt-phone .nt-last b { white-space: nowrap; } .nt-phone .nt-last span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 14px; color: #fff; } .nt-phone.nt-replaying .nt-last { margin-right: 68px; }
+.nt-phone .nt-folded { min-height: 40px; }
