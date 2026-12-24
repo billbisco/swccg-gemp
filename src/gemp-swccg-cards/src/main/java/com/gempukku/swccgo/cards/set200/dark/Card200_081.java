@@ -33,7 +33,7 @@ public class Card200_081 extends AbstractImperial {
     public Card200_081() {
         super(Side.DARK, 1, 3, 3, 3, 5, "General Veers", Uniqueness.UNIQUE, ExpansionSet.SET_0, Rarity.V);
         setVirtualSuffix(true);
-        setLore("General Maximillian Veers is the model of Imperial Army officer. Cunning, loyal and ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.");
+        setLore("General Maximilian Veers is the model of an Imperial Army officer. Cunning, loyal and a ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.");
         setGameText("[Pilot] 3. While piloting an AT-AT, draws two battle destiny if unable to otherwise. While piloting a combat vehicle at a site where you have no other characters, its immunity to attrition is +2.");
         addPersona(Persona.VEERS);
         addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_0);

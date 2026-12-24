@@ -193,6 +193,11 @@ public class Card_227_023_Tests {
         scn.StartGame();
 
         scn.LSChooseCard(scn.GetLSCard("frigate"));
+        //up to three Effects: the player chooses, and may choose none
+        for (int i = 0; i < 10 && !scn.LSHasCardChoiceAvailable(sacrifice); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.LSChooseCard(sacrifice);
         scn.PassAllResponses();
         scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE, sacrifice);

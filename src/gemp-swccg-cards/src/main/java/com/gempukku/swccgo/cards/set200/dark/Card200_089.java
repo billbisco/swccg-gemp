@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set200.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.OpponentsForce;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
 import com.gempukku.swccgo.cards.conditions.PlayersTurnCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
@@ -94,6 +95,10 @@ public class Card200_089 extends AbstractAlien {
                 && GameConditions.isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isPresentAt(game, self, Filters.and(Filters.Tatooine_location, Filters.battleground)))  {
             final UseForceEffect useForceEffect = (UseForceEffect) effect;
+            // With more than two players: whose Force
+            final String opponent = game.getOpponent(playerId);
+            if (!OpponentsForce.canBeUsed(game, self, useForceEffect, playerId, opponent))
+                return null;
             final int maxForceToUseViaCard = game.getModifiersQuerying().getMaxOpponentsForceToUseViaCard(game.getGameState(), playerId, self, useForceEffect.getAmountForOpponentToUse(), 0);
             if (maxForceToUseViaCard > 0) {
                 final int maxForceToUse = Math.min(1, Math.min(maxForceToUseViaCard, useForceEffect.getTotalAmountOfForceToUse()));
@@ -110,7 +115,7 @@ public class Card200_089 extends AbstractAlien {
                             new PassthruEffect(action) {
                                 @Override
                                 protected void doPlayEffect(SwccgGame game) {
-                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1);
+                                    useForceEffect.setAmountForOpponentToUse(useForceEffect.getAmountForOpponentToUse() + 1, opponent);
                                     self.setWhileInPlayData(new WhileInPlayData(1f));
                                 }
                             }

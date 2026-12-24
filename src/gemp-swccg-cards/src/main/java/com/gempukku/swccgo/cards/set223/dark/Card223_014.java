@@ -36,7 +36,7 @@ public class Card223_014 extends AbstractUsedInterrupt {
     public Card223_014() {
         super(Side.DARK, 3, "Imperial Assault", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
         setLore("'Evacuate? In our moment of triumph?'");
-        setGameText("When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force pile. OR During battle, add 2 to your total power.");
+        setGameText("When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force Pile. OR During battle, add 2 to your total power.");
         addIcons(Icon.VIRTUAL_SET_23);
     }    
     @Override

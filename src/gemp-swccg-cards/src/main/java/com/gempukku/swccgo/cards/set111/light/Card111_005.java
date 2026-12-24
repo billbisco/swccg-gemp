@@ -98,7 +98,7 @@ public class Card111_005 extends AbstractRebel {
                 String playerId = self.getOwner();
 
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-                action.setText(null);
+                action.setText("Set up for remainder of game");
                 action.skipInitialMessageAndAnimation();
                 // Update usage limit(s)
                 action.appendUsage(

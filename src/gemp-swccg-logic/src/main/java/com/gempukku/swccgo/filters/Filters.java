@@ -14148,10 +14148,8 @@ public class Filters {
                 }
 
                 if (useBothForcePiles) {
-                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
-                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
-                            return false;
-                    }
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;
@@ -14205,10 +14203,8 @@ public class Filters {
                 }
 
                 if (useBothForcePiles) {
-                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
-                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
-                            return false;
-                    }
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;

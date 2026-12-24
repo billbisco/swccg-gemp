@@ -232,7 +232,7 @@ public class Card4_007 extends AbstractCreature {
         if (TriggerConditions.justDetachedParasiteFromHost(game, effectResult, self, Filters.any)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText(null);
+            action.setText("Reset X to 0");
             action.setActionMsg(null);
             // Perform result(s)
             action.appendEffect(

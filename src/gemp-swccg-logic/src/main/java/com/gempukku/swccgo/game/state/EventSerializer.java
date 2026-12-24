@@ -6,6 +6,7 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.BattleSideStats;
 import com.gempukku.swccgo.logic.timing.GameStats;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.PodraceStats;
 import com.gempukku.swccgo.logic.timing.SeatStats;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -203,6 +204,19 @@ public class EventSerializer {
                 eventElem.appendChild(powerAtLocationsElem);
             }
 
+            PodraceStats podrace = gameStats.getPodrace();
+            if (podrace != null) {
+                final Element podraceElem = doc.createElement("podrace");
+                podraceElem.setAttribute("racers", String.join(",", podrace.racers()));
+                if (podrace.controlOf() != null)
+                    podraceElem.setAttribute("controlOf", podrace.controlOf());
+                if (podrace.winner() != null)
+                    podraceElem.setAttribute("winner", podrace.winner());
+                if (!podrace.losers().isEmpty())
+                    podraceElem.setAttribute("losers", String.join(",", podrace.losers()));
+                eventElem.appendChild(podraceElem);
+            }
+
             for (BattleSideStats side : gameStats.getBattleSides()) {
                 final Element sideElem = doc.createElement("battleSide");
                 sideElem.setAttribute("side", side.attackers() ? "attackers" : "defenders");
@@ -253,6 +267,7 @@ public class EventSerializer {
         if (seat.outOfGame())
             element.setAttribute("outOfGame", "true");
         if (seat.battle() != null) {
+            element.setAttribute("battleRole", seat.battle().attacker() ? "attacker" : "defender");
             element.setAttribute("battlePower", number(seat.battle().power()));
             if (seat.battle().addedBattleDestiny() > 0)
                 element.setAttribute("addedBattleDestiny", String.valueOf(seat.battle().addedBattleDestiny()));

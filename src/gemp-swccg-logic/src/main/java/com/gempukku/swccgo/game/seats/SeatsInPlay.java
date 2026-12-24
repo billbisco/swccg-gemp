@@ -46,6 +46,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Set<String> _out = new LinkedHashSet<>();
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
+    private final Map<String, Integer> _lostInRound = new HashMap<>();
     private final Map<String, String> _lastFaced = new HashMap<>();
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
@@ -53,6 +54,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
     private boolean _partnersMayJoinAttack;
     private boolean _trueOutOfPlay;
+    private Podraces _podraces = Podraces.ONE_PER_GAME;
+    private boolean _everybodyElseLosesPodrace;
+    private boolean _insertCardFromEachPlayer;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -88,6 +92,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._out.addAll(_out);
         snapshot._leaving.addAll(_leaving);
         snapshot._lostBecause.putAll(_lostBecause);
+        snapshot._lostInRound.putAll(_lostInRound);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
@@ -95,6 +100,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
         snapshot._round = _round;
         snapshot._trueOutOfPlay = _trueOutOfPlay;
+        snapshot._podraces = _podraces;
+        snapshot._everybodyElseLosesPodrace = _everybodyElseLosesPodrace;
+        snapshot._insertCardFromEachPlayer = _insertCardFromEachPlayer;
     }
 
     public SeatPlan getPlan() {
@@ -120,11 +128,22 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     public void startLeaving(String playerId, String reason) {
         _leaving.add(playerId);
         _lostBecause.put(playerId, reason);
+        _lostInRound.put(playerId, _round);
     }
 
     /** Why each player who is out lost, in the order they went out. */
     public Map<String, String> getLostBecause() {
         return new LinkedHashMap<>(_lostBecause);
+    }
+
+    /** Who came in which place, when these players have won. */
+    public List<FinishOrder.Place> getFinishOrder(List<String> winners) {
+        return FinishOrder.of(_plan, winners, new ArrayList<>(_lostBecause.keySet()));
+    }
+
+    /** The same as one line for the log, with when and why each player went out. */
+    public String describeFinish(List<String> winners) {
+        return FinishOrder.describe(getFinishOrder(winners), _lostBecause, _lostInRound);
     }
 
     public void left(String playerId) {
@@ -238,6 +257,44 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         return _trueOutOfPlay;
     }
 
+    // Table options for single cards (docs/multiplayer-special-cards.md)
+
+    /** How many Podraces a game may see; there is always only one at a time. */
+    public enum Podraces {
+        /** One in the whole game. */
+        ONE_PER_GAME,
+        /** One for each player who has a copy of the card. */
+        ONE_PER_PLAYER,
+        /** No limit. */
+        UNLIMITED
+    }
+
+    public Podraces getPodraces() {
+        return _podraces;
+    }
+
+    public void setPodraces(Podraces podraces) {
+        _podraces = podraces;
+    }
+
+    /** Whether everybody who is not on the winner's team loses a Podrace, instead of one player. */
+    public boolean isEverybodyElseLosesPodrace() {
+        return _everybodyElseLosesPodrace;
+    }
+
+    public void setEverybodyElseLosesPodrace(boolean everybodyElse) {
+        _everybodyElseLosesPodrace = everybodyElse;
+    }
+
+    /** Whether different players may each have an 'insert' card of one name in the same Reserve Deck. */
+    public boolean isInsertCardFromEachPlayer() {
+        return _insertCardFromEachPlayer;
+    }
+
+    public void setInsertCardFromEachPlayer(boolean fromEachPlayer) {
+        _insertCardFromEachPlayer = fromEachPlayer;
+    }
+
     public void setPartnersMayJoinAttack(boolean mayJoin) {
         _partnersMayJoinAttack = mayJoin;
     }
@@ -251,6 +308,9 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
             rules.put("partnersJoinAttack", String.valueOf(_partnersMayJoinAttack));
         }
         rules.put("trueOutOfPlay", _trueOutOfPlay ? "everyone" : "owner");
+        rules.put("insertCards", _insertCardFromEachPlayer ? "eachPlayer" : "one");
+        rules.put("podraces", _podraces == Podraces.UNLIMITED ? "unlimited" : _podraces == Podraces.ONE_PER_PLAYER ? "perPlayer" : "perGame");
+        rules.put("podraceLosers", _everybodyElseLosesPodrace ? "everybody" : "one");
         return rules;
     }
 

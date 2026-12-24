@@ -6,6 +6,7 @@ import com.gempukku.swccgo.logic.effects.choose.ChooseZoneOwnerEffect;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.effects.choose.ChoosePlayerByExistingCardPileEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChoosePlayerBySideEffect;
@@ -20,6 +21,7 @@ import com.gempukku.swccgo.logic.timing.Action;
 public class PlayCardOption {
     private PlayCardOptionId _playCardOptionId;
     private String _text;
+    private String _title;
     private PlayCardZoneOption _zoneOption;
 
     /**
@@ -32,6 +34,12 @@ public class PlayCardOption {
         _playCardOptionId = playCardOptionId;
         _zoneOption = zoneOption;
         _text = text;
+    }
+
+    /** What the card is called, for the rule that a Reserve Deck holds one 'insert' card of a name from opponents. */
+    public PlayCardOption ofCard(String title) {
+        _title = title;
+        return this;
     }
 
     /**
@@ -94,7 +102,22 @@ public class PlayCardOption {
         Zone zoneToCheck = _zoneOption.getZoneThatCannotBeEmpty();
         if (zoneToCheck != null)
             opponents.removeIf(opponent -> gameState.getCardPileSize(opponent, zoneToCheck) < _zoneOption.getMinimumCardsInZone());
+        if (_zoneOption.isAsInsertCard())
+            opponents.removeIf(opponent -> !mayInsert(playerId, opponent, gameState));
         return opponents;
+    }
+
+    /** With more than two players: one 'insert' card of a name from opponents in each Reserve Deck, or by the table option one from each of them. */
+    private boolean mayInsert(String playerId, String deckOwner, GameState gameState) {
+        SeatsInPlay seats = gameState.getSeatsInPlay();
+        if (seats == null || _title == null)
+            return true;
+        for (PhysicalCard card : gameState.getReserveDeck(deckOwner, false)) {
+            if (card.isInserted() && !deckOwner.equals(card.getOwner()) && card.getTitles().contains(_title)
+                    && (playerId.equals(card.getOwner()) || !seats.isInsertCardFromEachPlayer()))
+                return false;
+        }
+        return true;
     }
 
     /**

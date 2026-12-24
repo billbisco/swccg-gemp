@@ -132658,7 +132658,7 @@
     ],
     "cardSubtype": "STARFIGHTER",
     "lore": "Designed to emulate Rebel starfighter advantages. Production began shortly before the Battle of Endor. Armed with laser cannons, ion cannons and missile launchers.",
-    "gameText": "May deploy as a 'react'. Permanent pilot is •Jendon, who provides ability of 2. When deployed, may [download] a weapon on Onyx 1. Adds one battle destiny if with Onyx 2. Immune to attrition < 4.",
+    "gameText": "May deploy as a 'react'. Permanent pilot is •Jendon who provides ability of 2. When deployed may [download] a weapon on Onyx 1. Adds one battle destiny if with Onyx 2. Immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 2.0,
     "credits": 0,
@@ -137146,7 +137146,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "General Maximillian Veers is the model of Imperial Army officer. Cunning, loyal and ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.",
+    "lore": "General Maximilian Veers is the model of an Imperial Army officer. Cunning, loyal and a ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.",
     "gameText": "[Pilot] 3. While piloting an AT-AT, draws two battle destiny if unable to otherwise. While piloting a combat vehicle at a site where you have no other characters, its immunity to attrition is +2.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -148184,10 +148184,6 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_7",
         "count": 1
       },
@@ -148300,10 +148296,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_7",
         "count": 1
@@ -149983,7 +149975,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as a backup for his father's lightsaber.",
+    "lore": "Merr-Sonn Model 57. Part of an arms lot purchased for the Alliance from a black market dealer on Ord Mantell. Carried by Luke as backup for his father's lightsaber.",
     "gameText": "Deploy on non-Jedi Luke. May target a character for free. Target loses any immunity to attrition for remainder of turn. Draw destiny. Target hit, and its forfeit = 0, if destiny +2 > defense value. If about to be lost, may lose 1 Force to place on bottom of Used Pile.",
     "destiny": 3.0,
     "credits": 0,
@@ -152709,6 +152701,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "ENDOR",
+        "count": 1
+      },
       {
         "icon": "VIRTUAL_SET_9",
         "count": 1
@@ -156941,7 +156937,7 @@
     ],
     "cardSubtype": "SITE",
     "locationDarkSideGameText": "Your docking bay transit from here requires 1 Force (free if your [Presence] droid present).",
-    "locationLightSideGameText": "Your docking bay transit from here requires 3 force (free if Palpatine present).",
+    "locationLightSideGameText": "Your docking bay transit from here requires 3 Force (free if Palpatine present).",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -164512,10 +164508,6 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_15",
         "count": 1
       },
@@ -165600,7 +165592,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "Hand-crafted weapon of choice among Wookiees. Fires explosive 'quarrels' (which look like blaster bolts). Requires great strength to use. Extra ammo carried on bandoleers.",
+    "lore": "Hand-crafted weapon of choice among Wookiees. Fires explosive 'quarrels' (which look like blaster bolts). Requires great strength to use. Extra ammo carried on bandoliers.",
     "gameText": "Deploy on your Wookiee. If Wookiee is non-unique, adds 1 to power. May target a character or vehicle for free. Draw destiny. Add 1 for each Kashyyyk location you control. Target hit and is power -3 if total destiny > defense value.",
     "destiny": 2.0,
     "credits": 0,
@@ -169245,7 +169237,7 @@
     ],
     "cardSubtype": "USED_OR_LOST",
     "lore": "'Where did you dig up that old fossil?' 'I don't think he exists anymore.' 'Surely he must be dead by now.' 'I can't believe he's gone.' 'Oh, he's not dead, not yet.' Obi's back!",
-    "gameText": "Unless a Jedi Master 'communing': USED: [upload] Obi-Wan's Hut, Obi-Wan's Journal or a card with 'mentor' in title. LOST: During battle, if non-[Episode I] Obi-Wan with a Dark Jedi (or 'communing'), add one battle destiny.",
+    "gameText": "Unless a Jedi Master 'communing,' choose: USED: [upload] Obi-Wan's Hut, Obi-Wan's Journal, or a card with 'mentor' in title. LOST: During battle, if non-[Episode I] Obi-Wan with a Dark Jedi (or 'communing'), add one battle destiny.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -194684,7 +194676,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Evacuate? In our moment of triumph?'",
-    "gameText": "When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force pile. OR During battle, add 2 to your total power.",
+    "gameText": "When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force Pile. OR During battle, add 2 to your total power.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -270944,7 +270936,7 @@
       "ALIEN"
     ],
     "lore": "Emperor banished Rendar family from Coruscant. Became gambler and smuggler. Brought down AT-AT at the Battle of Hoth. Works for Rebel Alliance from time to time. Corellian.",
-    "gameText": "Adds 3 to power of anything he pilots. While piloting alone (or at same location as opponent's AT-AT or Imperial), draws one battle destiny if unable to otherwise and opponent draws no more than one battle destiny here. Dash is a matching pilot for any unique (•) Rogue speeder.",
+    "gameText": "[Pilot] 3. While piloting alone (or at same location as opponent's AT-AT or Imperial), draws one battle destiny if unable to otherwise and opponent draws no more than one battle destiny here. Dash is a matching pilot for any unique (•) Rogue speeder.",
     "deployCost": 3.0,
     "destiny": 3.0,
     "credits": 0,
@@ -270977,7 +270969,6 @@
     ],
     "keywords": [
       "GAMBLER",
-      "ROGUE_SQUADRON",
       "SMUGGLER"
     ],
     "personas": [

@@ -66148,7 +66148,7 @@
     ],
     "cardSubtype": "STARFIGHTER",
     "lore": "Designed to emulate Rebel starfighter advantages. Production began shortly before the Battle of Endor. Armed with laser cannons, ion cannons and missile launchers.",
-    "gameText": "May deploy as a 'react'. Permanent pilot is •Jendon, who provides ability of 2. When deployed, may [download] a weapon on Onyx 1. Adds one battle destiny if with Onyx 2. Immune to attrition < 4.",
+    "gameText": "May deploy as a 'react'. Permanent pilot is •Jendon who provides ability of 2. When deployed may [download] a weapon on Onyx 1. Adds one battle destiny if with Onyx 2. Immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 2.0,
     "credits": 0,
@@ -67506,7 +67506,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "General Maximillian Veers is the model of Imperial Army officer. Cunning, loyal and ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.",
+    "lore": "General Maximilian Veers is the model of an Imperial Army officer. Cunning, loyal and a ruthlessly efficient leader. In charge of the ground assault troops in Vader's forces.",
     "gameText": "[Pilot] 3. While piloting an AT-AT, draws two battle destiny if unable to otherwise. While piloting a combat vehicle at a site where you have no other characters, its immunity to attrition is +2.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -72479,10 +72479,6 @@
     "politics": 0.0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_7",
         "count": 1
       },
@@ -72595,10 +72591,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_7",
         "count": 1
@@ -76641,7 +76633,7 @@
     ],
     "cardSubtype": "SITE",
     "locationDarkSideGameText": "Your docking bay transit from here requires 1 Force (free if your [Presence] droid present).",
-    "locationLightSideGameText": "Your docking bay transit from here requires 3 force (free if Palpatine present).",
+    "locationLightSideGameText": "Your docking bay transit from here requires 3 Force (free if Palpatine present).",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -80341,10 +80333,6 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
-      {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
       {
         "icon": "VIRTUAL_SET_15",
         "count": 1
@@ -95207,7 +95195,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "'Evacuate? In our moment of triumph?'",
-    "gameText": "When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force pile. OR During battle, add 2 to your total power.",
+    "gameText": "When drawn for weapon or battle destiny, destiny +1 for each of your battlegrounds on table (limit +4). If you have deployed four battlegrounds, choose: Shuffle this card into your Force Pile. OR During battle, add 2 to your total power.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [

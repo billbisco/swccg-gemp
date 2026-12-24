@@ -219,8 +219,9 @@ public class SwccgoServer extends AbstractServer {
     }
 
     /**
-     * Creates a game for more than two players (docs/multiplayer.md). It is never recorded: no replay, no game history,
-     * no statistics, no achievements, no bonus abilities.
+     * Creates a game for more than two players (docs/multiplayer.md). It counts for nothing: no statistics, no
+     * achievements, no bonus abilities. Once it is won, the history of its players shows it with their replays
+     * ({@link GameRecorder#recordSeats}).
      * @param participants one per seat, in the plan's order
      * @param maxPlayerTimeSeconds each player's time bank
      */
@@ -236,7 +237,8 @@ public class SwccgoServer extends AbstractServer {
             putSeatsGameOnServer(swccgGameMediator, seatPlan, isPrivate);
             swccgGameMediator.sendMessageToPlayers("You're starting a game of " + swccgFormat.getName() + ": " + seatPlan.getMode().getLabel());
             swccgGameMediator.sendMessageToPlayers("Players in the game, in turn order: " + String.join(", ", seatPlan.getPlayers()));
-            swccgGameMediator.sendMessageToPlayers("Games for more than two players are not recorded or ranked.");
+            swccgGameMediator.sendMessageToPlayers("Games for more than two players do not count for ratings, leagues or statistics.");
+            _gameRecorder.recordSeats(swccgGameMediator, seatPlan, tournamentName, new Date());
             return swccgGameMediator;
         } finally {
             _lock.writeLock().unlock();
@@ -274,7 +276,7 @@ public class SwccgoServer extends AbstractServer {
 
     /** Puts a saved game for more than two players back on the server under its old id, as {@link #createGameForSeats} made it. */
     public SwccgGameMediator resumeGameForSeats(String gameId, SeatPlan seatPlan, String tournamentName, SwccgGameParticipant[] participants, SaveRoot root,
-                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds) {
+                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds, Date started) {
         _lock.writeLock().lock();
         try {
             if (_runningGames.containsKey(gameId))
@@ -283,6 +285,7 @@ public class SwccgoServer extends AbstractServer {
                     !isPrivate, true, true, true, decisionTimeoutSeconds, isPrivate);
             mediator.setTournamentName(tournamentName);
             putSeatsGameOnServer(mediator, seatPlan, isPrivate);
+            _gameRecorder.recordSeats(mediator, seatPlan, tournamentName, started);
             return mediator;
         } finally {
             _lock.writeLock().unlock();

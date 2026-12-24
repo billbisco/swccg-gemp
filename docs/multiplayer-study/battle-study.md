@@ -56,7 +56,8 @@ Seen in balance: the same card from several allies counts once; "defending alone
 | Brief Loss Of Control 5_133, with Imperial Supply 15_225 | Every player with a character in the battle targets one |
 | CB-23 223_33 | Works for an ally of the battle too |
 | Intensify The Forward Batteries 9_95, Taking Them With Us (3), CB-23 | "Each player may": offered to the owner's teammates too: the card calls `setForEveryPlayer()`. So do M-HYD 2_12, Caldera Righim 11_1, the two Boonta Eve Podraces and the other cards that say "each" or "any player" for what an opponent does |
-| U-3PO 2_107, Credits Will Do Fine 15_32 | Right as they are: power counts once for the side; "your cards" are the owner's own |
+| U-3PO 2_107 | See [special cards](../multiplayer-special-cards.md) |
+| Credits Will Do Fine 15_32 | Right as it is: "your cards" are the owner's own |
 
 "Initiate a battle for free" (Don't Underestimate Our Chances, You Overestimate Their Chances, 5 classes) is an ordinary battle: the player chooses whom to battle, without a "Cancel" because the card is played already, and the others there are asked to join. A card that is about one opponent already (Captive Fury, E Chu Ta) battles that player and their team; others may join.
 

@@ -184,6 +184,33 @@ def sabacc_of_two(p, report):
                 report(f"sabacc of two among eight, the hand can be chosen: {size[0]}", seen == [2, 6] and not covered and not t.errors, str([seen, covered, t.errors[:2]]))
 
 
+def teams_and_races(p, report):
+    """Three teams: their strips in frames with names, which team one chooses from; a Podrace of several in one line."""
+    ids = [f"p{i}" for i in range(1, 7)]
+    seats = f'<ge type="P" allParticipantIds="{",".join(ids)}" participantId="p1" teams="0,1,2,0,1,2" sides="DARK,LIGHT,DARK,LIGHT,DARK,LIGHT"/>'
+    stats = lambda more, race: '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="4" RESERVE_DECK="20" forceGeneration="5" raceTotal="{race[i]}"/>' for i, n in enumerate(ids)) + "<darkPowerAtLocations/><lightPowerAtLocations/>" + more + "</ge>"
+    whom = '<ge type="D" id="4" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Force drain: whom?">' + "".join(f'<parameter name="results" value="{n}"/>' for n in ("p2", "p3", "p5", "p6")) + '<parameter name="defaultIndex" value="-1"/></ge>'
+    for size in ((1280, 860), (1920, 1080), (390, 844)):
+        with Page(p, '<gameReplay><ge type="P" allParticipantIds="p1,p2,p3" participantId="p1"/></gameReplay>', size, "new") as t:
+            page = t.page
+            page.evaluate("ui.replayMode = false; ui.decisionFunction = () => {}; 0")
+            t.feed(seats + stats("", [-1] * 6) + whom)
+            page.wait_for_timeout(200)
+            seen = page.evaluate("[$('.nt-teambox:not(.nt-yours)').map((i, e) => $(e).find('.nt-teamname').text() + $(e).find('.nt-num').text()).get(), $('.nt-teamname').last().text(), $('.nt-answer').map((i, e) => $(e).find('.nt-num').text() + $(e).find('.nt-teamtag').text()).get().join(), $('.nt-race').length]")
+            report(f"three teams: {size[0]}", seen == [["Team 225", "Team 336"], "Your team", "2Team 2,5Team 2,3Team 3,6Team 3", 0] and not t.errors, str(seen) + str(t.errors[:2]))
+            page.evaluate("ui.cleanupDecision(); ui.smallDialog.dialog('close')")
+            line = "[$('.nt-racer').map((i, e) => $(e).find('.nt-num').text() + ':' + $(e).find('.nt-racetotal').text()).get().join(), $('.nt-racenote').text(), (() => { const r = document.querySelector('.nt-race').getBoundingClientRect(), m = document.querySelector('.nt-middle').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= m.top + 1 && r.height < 90; })()]"
+            seen = []
+            for more, race in (("", [0, 12, 0, 7, 0, 0]), ('<podrace racers="p1,p2,p4" controlOf="p3"/>', [0, 12, 0, 17, 0, 0]), ('<podrace racers="p1,p2,p4" winner="p4" losers="p1"/>', [0, 12, 0, 27, 0, 0])):
+                t.feed(stats(more, race))
+                page.wait_for_timeout(200)
+                seen.append(page.evaluate(line))
+                page.screenshot(path=f"/tmp/race-{size[0]}.png")
+            good = seen == [["2:12,4:7", "", True], ["4:17,2:12,1:0", "Next destiny: control phase of 3p3", True], ["4:27,2:12,1:0", "Winner: 4p4Loser: 1p1", True]]
+            t.feed(stats("", [-1] * 6))
+            report(f"a Podrace of several: {size[0]}", good and page.evaluate("$('.nt-race').length") == 0, str(seen))
+
+
 def big_log_and_strips(p, report):
     """More than two players: a series of activated Force is one line that opens; the cards on a small strip are a count."""
     ids = [f"p{i}" for i in range(1, 9)]
@@ -206,6 +233,18 @@ def big_log_and_strips(p, report):
             t.page.wait_for_timeout(200)
             opened = t.page.evaluate(strip)
             report("the cards on a small strip: a count, whole when opened", closed == [0, "5 cards"] and opened == [True] * 5, str([closed, opened]))
+            t.page.evaluate("gameViews.view.seatOpen = null; ui.replayMode = false; ui.decisionFunction = () => {}; gameViews.changed()")
+            t.page.mouse.move(640, 500)
+            t.page.wait_for_timeout(200)
+            strip = t.page.locator(".nt-who[data-seat='2']").bounding_box()
+            t.page.mouse.move(strip["x"] + 40, strip["y"] + 8)
+            t.page.wait_for_timeout(600)
+            pointed = t.page.evaluate("$('.nt-open').length")
+            t.feed('<ge type="D" id="3" participantId="p1" decisionType="CARD_SELECTION" text="Choose a card"><parameter name="min" value="1"/><parameter name="max" value="1"/><parameter name="cardId" value="700"/><parameter name="cardId" value="701"/></ge>')
+            t.page.wait_for_timeout(500)
+            t.page.mouse.move(strip["x"] + 60, strip["y"] + 12)
+            t.page.wait_for_timeout(500)
+            report("a strip under the mouse opens, but not over one with a card to choose", pointed == 1 and t.page.evaluate("$('.nt-open').length") == 0 and not reachable(t.page), str(pointed))
 
 
 def clicks(p, report):
@@ -302,6 +341,44 @@ def clicks(p, report):
         t.feed('<ge type="RCFP" otherCardIds="6" participantId="you"/>')
         report("the enlarged card stays while its card does", shown and not page.evaluate("document.querySelector('#newTableReader').classList.contains('nt-open')"))
         report("no errors in all this", not t.errors, "" if not t.errors else str(t.errors[:3]))
+
+
+def no_long_wait(p, report):
+    """Many moves of others in one go: with more than two players the question after them comes soon, and nothing is lost."""
+    ask = lambda number: f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Optional responses"><parameter name="noPass" value="false"/><parameter name="cardId" value="1"/><parameter name="actionId" value="0"/><parameter name="actionText" value="x"/><parameter name="blueprintId" value="1_3"/>' \
+        '<parameter name="testingText" value="null"/><parameter name="backSideTestingText" value="null"/><parameter name="horizontal" value="false"/></ge>'
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Deploy"%s/>'
+    moves = "".join(put % (3 + i, 10 + i, "you", "you", "AT_LOCATION", "false", "") + f'<ge type="M" message="you deploys card {i}"/>' + ('<ge type="CAC" participantId="you" cardId="10" otherCardIds="1"/>' if i % 3 == 0 else "") for i in range(24))
+    for players in ("you,me,her", "you,me"):
+        answered = []
+
+        def server(what, parameters):
+            if what == "/start":
+                return f'<gameState cn="1"><ge type="P" allParticipantIds="{players}" participantId="me"/>' + put % (125, 9, "me", "me", "LOCATIONS", "true", ' systemName="Hoth"') + put % (3, 1, "me", "me", "AT_LOCATION", "false", "") + ask(5) + "</gameState>"
+            if "decisionId" in parameters and not answered:
+                answered.append(1)
+                return f'<update cn="1">{moves}{ask(6)}</update>'
+            return '<update cn="1"/>'
+
+        with Page(p, "", (1280, 860), "new", server=server) as t:
+            page = t.page
+            page.wait_for_timeout(1200)
+            page.evaluate("""() => { window.T = {}; ui.decisionFunction(5, ''); const from = Date.now(); const watch = setInterval(() => {
+                if (!T.title && document.title === 'Waiting for your decision') T.title = Date.now() - from;
+                if (ui.pendingDecisionId === '6') { T.asked = Date.now() - from; T.messages = $('.gameMessage').length; T.cards = document.querySelectorAll('#newTable .nt-table [data-card]').length; clearInterval(watch); } }, 20); }""")
+            page.wait_for_timeout(600)
+            page.evaluate("document.title = 'Game of Gemp-Swccg'")
+            for _ in range(60):
+                page.wait_for_timeout(500)
+                if page.evaluate("T.asked"):
+                    break
+            page.wait_for_timeout(1500)
+            seen = page.evaluate("[T.asked, T.messages, document.querySelectorAll('#newTable .nt-table [data-card]').length, document.title, T.title || 0]")
+            if players == "you,me":
+                report("two players: every move is played as before", seen[0] is not None and seen[0] > 8000 and seen[1] == 24 and seen[2] == 26, str(seen))
+            else:
+                report("more than two: the question comes soon after many moves, the log and the table are complete", seen[0] is not None and seen[0] < 4000 and seen[1:3] == [24, 26] and not t.errors, str(seen) + str(t.errors[:2]))
+                report("the title waits for the question", seen[4] == 0 or seen[4] >= seen[0] - 700, str(seen))
 
 
 def questions(p, report):
@@ -598,6 +675,10 @@ def battles_of_several(p, report):
             page.wait_for_timeout(200)
             report(f"whether to help: {size[0]}", sums == "4,6,6,6,4,8" and page.evaluate("ANSWERS.join()") == "1", sums)
             page.evaluate("ui.cleanupDecision()")
+            t.feed('<ge type="SB" participantId="p1" locationIndex="0" otherCardIds="11,21"/>' + stats(inside=' battlePower="6"').replace('name="p1" ', 'name="p1" battleRole="attacker" ').replace('name="p2" ', 'name="p2" battleRole="defender" ').replace('battlePower="6"', 'battlePower="-1"').replace('battleRole="attacker" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="-1"', 'battleRole="attacker" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="3"').replace('battleRole="defender" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="-1"', 'battleRole="defender" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="4"'))
+            seen = page.evaluate("$('.nt-fight-panel .nt-fname').map((i, e) => $(e).find('.nt-num').text() + $(e).children('span').text()).get().join()")
+            report(f"one against one says who attacked: {size[0]}", seen == "2Defender,1Attacker", seen)
+            t.feed('<ge type="EB"/>' + stats())
             t.feed(battle)
             page.wait_for_timeout(400)
             seen = page.evaluate("""() => { const body = document.querySelector('.nt-fbody'), r = body.getBoundingClientRect();
@@ -637,10 +718,10 @@ def battles_of_several(p, report):
             for tool in ("menu", "help", "big"):
                 page.locator(f"#newTable [data-tool={tool}]").first.evaluate("(e) => e.click()")
                 page.wait_for_timeout(150)
-            rules = page.evaluate("[$('#gameOptionsBox .tableRules li').length, document.querySelectorAll('.nt-help ul')[0].children.length, document.querySelectorAll('.nt-help ul')[1].children.length, (() => { const r = document.querySelector('.nt-help').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()]")
+            rules = page.evaluate("[$('#gameOptionsBox .tableRules > ul li').length, $('#gameOptionsBox .tableRules details li').length, $('.nt-help > ul').map((i, e) => e.children.length).get().join(), $('.nt-help h4').text(), (() => { const r = document.querySelector('.nt-help').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()]")
             page.screenshot(path=f"/tmp/big-{size[0]}.png")
             page.locator("#newTable [data-tool=menu]").first.evaluate("(e) => e.click()")
-            report(f"the rules of the table and how big games work: {size[0]}", rules == [4, 4, 10, True], str(rules))
+            report(f"the rules of the table and how big games work: {size[0]}", rules == [3, 4, "3,10", "BattlesForceCards", True], str(rules))
             report(f"whom the table waits for: {size[0]}", seen == [["Waiting for p4", "4", True], ["Waiting for p2 and p4", "2,4", True], ["Waiting for p2, p3, p4 and 2 more", "2,3,4,5,6", True], ["", "", True]], str(seen))
             report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
@@ -691,7 +772,9 @@ def main(files):
 
         sabacc_of_two(p, report)
         big_log_and_strips(p, report)
+        teams_and_races(p, report)
         clicks(p, report)
+        no_long_wait(p, report)
         questions(p, report)
         original_offers(p, report)
         fingers_and_sizes(p, report)
