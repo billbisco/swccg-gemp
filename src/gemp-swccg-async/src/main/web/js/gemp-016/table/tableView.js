@@ -610,7 +610,7 @@ class TableView {
 
     /** "How big games work", the same words as in the hall, after the rules this table has chosen. */
     bigGames() {
-        const list = (title, lines) => lines.length ? "<h3>" + title + "</h3><ul>" + lines.map((line) => "<li>" + TableView.esc(line) + "</li>").join("") + "</ul>" : "";
+        const list = (title, lines) => lines.length ? (title ? "<h3>" + title + "</h3>" : "") + "<ul>" + lines.map((line) => "<li>" + TableView.esc(line) + "</li>").join("") + "</ul>" : "";
         return "<div class='nt-menu nt-help' role='dialog' aria-label='How big games work'><div class='nt-menuhead'><h2>How big games work</h2><button type='button' data-tool='big'>Back</button></div>"
             + (this.model.tableRules ? "<h3>Rules of this table</h3>" + BigGames.rulesHtml(this.model.tableRules) : "") + list(this.model.tableRules ? "In general, unless the table has other rules" : "In general", BigGames.HOW) + "</div>";
     }
@@ -630,11 +630,15 @@ class TableView {
         const me = model.spectator ? null : model.players.find((p) => p.mine), many = model.players.length > 2;
         const name = (id) => TableView.esc((model.players.find((p) => p.id === id) || {name: id}).name);
         const hall = this.ui.replayMode ? "" : "<button type='button' data-tool='hall'>Back to the hall</button>";
-        let title, more, buttons = hall;
+        let title, more, order = "", buttons = hall;
         if (this.result) {
             const winners = this.result.winners, won = me != null && winners.indexOf(me.id) >= 0;
             const who = winners.map(name).join(" and ");
             title = won && !this.ui.replayMode ? (winners.length > 1 ? "Your team won" : "You won") : who + (winners.length > 1 ? " win" : " wins") + " the game";
+            order = (this.result.order || []).length < 2 ? "" : "<ol class='nt-order' aria-label='Order of finish'>" + this.result.order.map((place) => "<li>" + place.map((p) =>
+                "<b>" + name(p.id) + "</b>" + (p.out ? " <i>" + TableView.esc(p.out) + "</i>" : "")).join(" and ") + "</li>").join("") + "</ol>";
+            if (many && me && !this.ui.replayMode)
+                buttons = "<button type='button' data-tool='again'>Play again</button>" + hall;
             more = (won && !this.ui.replayMode && winners.length > 1 ? who + ": " : "") + TableView.esc(this.result.reason.charAt(0).toLowerCase() + this.result.reason.slice(1));
         } else if (many && me && me.gone && !this.watchesOn && !this.ui.replayMode) {
             title = "You are out of the game";
@@ -642,7 +646,7 @@ class TableView {
             buttons = "<button type='button' data-tool='watch'>Watch on</button>" + hall;
         } else
             return "";
-        return "<div class='nt-news' data-key='news' role='status'><div><b>" + title + "</b><span>" + more + "</span></div>" + buttons + "</div>";
+        return "<div class='nt-news' data-key='news' role='status'><div><b>" + title + "</b><span>" + more + "</span>" + order + "</div>" + buttons + "</div>";
     }
 
     /** "Waiting for p4 and p5": one line where my own question would stand. */
@@ -1291,6 +1295,8 @@ class TableView {
                     this.bigOpen = !this.bigOpen;
                 else if (value === "hall")
                     return this.actions.hall();
+                else if (value === "again")
+                    return this.actions.again();
                 else if (value === "watch")
                     this.watchesOn = true;
                 else if (value === "log") {

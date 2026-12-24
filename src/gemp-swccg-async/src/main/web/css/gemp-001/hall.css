@@ -2410,6 +2410,8 @@ td.gemp-table-empty {
 .players-rows .game-option-note { flex-basis: 100%; margin-left: 0; }
 .players-help summary { cursor: pointer; padding: 6px 0; color: #ffd76a; }
 .players-help ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
+.players-rule-group { margin: 0 0 10px; padding: 4px 10px 6px; border: 1px solid #666; border-radius: 4px; min-width: 0; }
+.players-rule-group legend { padding: 0 6px; font-weight: bold; }
 .players-help .play-form-row { margin-bottom: 8px; }
 .invitee-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .invitee-list li { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid #888; border-radius: 12px; }
@@ -2477,4 +2479,27 @@ td.gemp-table-empty {
     .play-flow .player-picker-menu .ui-menu-item > div { padding: 10px 8px; }
     .play-form-actions { position: sticky; bottom: -18px; z-index: 2; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
     .play-form-actions .play-submit-button, #join-table-popup .play-form-actions .play-submit-button { flex: 1 1 100%; min-height: 46px; font-size: 16px !important; background: #7a4a1c; border-color: #d4af37; color: #fff; }
+}
+
+/* games for more than two players in My Game History */
+.game-history-big {
+    margin-top: 1.6em;
+}
+
+.game-history-big h3 {
+    margin: 0 0 0.2em;
+}
+
+.game-history-big > p {
+    margin: 0 0 0.5em;
+}
+
+.gh-mode {
+    min-width: 8em;
+}
+
+.gh-order {
+    margin: 0;
+    padding-left: 1.7em;
+    min-width: 11em;
 }

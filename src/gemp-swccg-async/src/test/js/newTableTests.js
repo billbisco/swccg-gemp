@@ -263,3 +263,10 @@ const AutoZoom = load(['../autoZoomHandler'], {})('AutoZoom');
 }))));
 assert.deepStrictEqual(plain(AutoZoom.placeBeside({left: 100, right: 200, top: 300, bottom: 400}, 300, 400, 1040, 992)), {left: 185, top: 150, width: 300}, 'beside the card when there is room');
 console.log('new table passed');
+
+// The order of finish of a big game, from its line in the log
+const finish = TableModel.order(['x', 'Order of finish: 1. Leia and Han (out in round 4: Conceded); 2. ~OzzelBot 2 (out in round 9: Life Force depleted) and Bill (out in round 3: Conceded)'], ['Bill', 'Leia', '~OzzelBot 2', 'Han']);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(finish)), [[{id: 'Leia', out: ''}, {id: 'Han', out: 'out in round 4: Conceded'}],
+    [{id: '~OzzelBot 2', out: 'out in round 9: Life Force depleted'}, {id: 'Bill', out: 'out in round 3: Conceded'}]]);
+assert.strictEqual(TableModel.order(['Order of finish: 1. Somebody'], ['Bill']).length, 0, 'not a line about these players');
+assert.strictEqual(TableModel.order([], ['Bill']).length, 0, 'an older replay has no such line');

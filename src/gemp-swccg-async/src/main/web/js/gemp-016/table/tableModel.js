@@ -134,9 +134,21 @@ const TableModel = {
             const said = /^(.*?) (?:is the winner|are the winners) due to: (.*)$/.exec($(lines[i]).text().trim());
             const winners = said ? said[1].split(" and ") : [];
             if (winners.length && winners.every((id) => ui.allPlayerIds.indexOf(id) >= 0))
-                return {winners: winners, reason: said[2]};
+                return {winners: winners, reason: said[2], order: TableModel.order(lines.map((n, line) => $(line).text().trim()).get().slice(i + 1), ui.allPlayerIds)};
         }
         return null;
+    },
+
+    /** "Order of finish: 1. A; 2. B (out in round 3: Conceded) and C" as [[{id, out}], ...], best place first; [] without it. */
+    order: function (lines, players) {
+        const line = lines.find((text) => text.indexOf("Order of finish: 1. ") === 0);
+        if (!line)
+            return [];
+        const places = line.slice(17).split("; ").map((place) => place.replace(/^\d+\. /, "").split(" and ").map((text) => {
+            const said = /^(.*?)(?: \((out in round .*)\))?$/.exec(text);
+            return {id: said[1], out: said[2] || ""};
+        }));
+        return places.every((place) => place.every((p) => players.indexOf(p.id) >= 0)) ? places : [];
     },
 
     background: () => $("#gameBackgroundSetting").val() || "darkHive",

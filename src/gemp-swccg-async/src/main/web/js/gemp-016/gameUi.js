@@ -1474,6 +1474,21 @@ var GempSwccgGameUI = Class.extend({
         this.persistGameSettings();
     },
 
+    /** After a game for more than two players: a table with the same people, bots, decks and rules. The hall opens its seats. */
+    playAgain: function () {
+        var that = this;
+        var refused = function (message) { that.showErrorDialog("Play again", message, false, false, true); };
+        var failed = function () { refused("The server did not answer. Try again, or open a table in the hall."); };
+        this.communication.playAgain(getUrlParam("gameId"), function (xml) {
+            var root = xml != null ? xml.documentElement : null;
+            var tableId = root != null ? root.getAttribute("tableId") : null;
+            if (tableId)
+                location.href = GEMP_UI_ROOT + "hall.html?seats=" + encodeURIComponent(tableId);
+            else
+                refused(root != null && root.getAttribute("message") || "That did not work. Open a table in the hall.");
+        }, {"0": failed, "400": failed, "401": failed, "403": failed, "404": failed, "500": failed, "502": failed, "503": failed});
+    },
+
     /** With more than two seats partners and opponents play on, so a misclick is asked about first. */
     concedeGame: function () {
         var that = this;

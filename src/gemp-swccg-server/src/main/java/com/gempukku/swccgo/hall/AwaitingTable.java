@@ -64,6 +64,33 @@ public class AwaitingTable {
         _gameSetup = gameSetup;
     }
 
+    public CollectionType getCollection() { return _collectionType; }
+
+    /** A table with the same settings and bots, and nobody in the people's seats. With several people it is for them only. */
+    AwaitingTable again(String tableId, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary library, boolean anySide) throws HallException {
+        List<String> people = _seats.getPeople();
+        AwaitingTable table = new AwaitingTable(_swccgFormat, _collectionType, null, null,
+                people.size() > 1 ? String.join(", ", people) : _tableDesc, _isPrivate, _isInviteOnly || people.size() > 1, _gameTimer);
+        table._startingCredits = _startingCredits;
+        table._gameSetup = _gameSetup;
+        TableSeats seats = new TableSeats(_seats.getMode(), anySide, _seats.isNoDuplicates(), library);
+        for (int i = 0; i < _seats.size(); i++)
+            if (_seats.get(i).isBot())
+                seats.seatBot(i, _seats.get(i).getBotSkill(), _seats.get(i).getDeck());
+        table.setSeats(tableId, seats);
+        if (table._isInviteOnly) {
+            List<String> invitees = new ArrayList<String>(people);
+            if (_invitees != null)
+                invitees.addAll(_invitees);
+            table.setInvitees(invitees);
+        }
+        return table;
+    }
+
+    void setStartingCredits(int credits) {
+        _startingCredits = credits;
+    }
+
     public void setStartingCredits(String value) {
         _startingCredits = com.gempukku.swccgo.game.StartingCredits.resolve(_swccgFormat, value);
     }

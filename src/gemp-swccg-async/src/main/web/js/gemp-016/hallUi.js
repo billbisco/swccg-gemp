@@ -628,6 +628,9 @@ var GempSwccgHallUI = Class.extend({
         this.buildJoinOverlay();
         // tables for more than two players (docs/multiplayer.md)
         this.seatsPanel = typeof TableSeatsPanel !== "undefined" && TableSeatsPanel ? new TableSeatsPanel(this) : null;
+        // "Play again" in a finished game leads here
+        if (this.seatsPanel != null && getUrlParam("seats"))
+            this.seatsPanel.openNew(getUrlParam("seats"));
 
         this.adminTab = $("#admin-tab");
         this.adminTab.hide();
@@ -2911,15 +2914,6 @@ var GempSwccgHallUI = Class.extend({
         this.gameOptionsForm.refresh(option, this.playMode === "ai" ? "BOT" : "CASUAL", league, option.attr("data-options"));
     },
 
-    /** Options for more than two players with their names on the form; teams: only for games with teams. */
-    BIG_GAME_OPTIONS: {
-        teamNoDuplicates: {label: "No duplicates in a team", teams: true},
-        teamForceDrains: {label: "Force drains by a team", teams: true},
-        partnersJoinAttack: {label: "Teammates may join an attack", teams: true},
-        battlePayments: {label: "Who pays for a battle first"},
-        trueOutOfPlay: {label: "Cards out of play"}
-    },
-
     /** What a player should know before the first big game: the text is in bigGames.js, shared with the game page. */
     howBigGamesWork:function() {
         return $("<details class='players-help'><summary>How big games work</summary></details>").append(
@@ -2936,10 +2930,15 @@ var GempSwccgHallUI = Class.extend({
         this.playersHelp = this.howBigGamesWork();
         this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
         this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
-        for (var id in this.BIG_GAME_OPTIONS)
+        this.playersRuleGroups = {};
+        for (var id in BigGames.OPTIONS)
             if (rows[id] != null) {
-                rows[id].row.find(".play-form-label").text(this.BIG_GAME_OPTIONS[id].label);
-                this.playersRules.append(rows[id].row);
+                var option = BigGames.OPTIONS[id];
+                if (this.playersRuleGroups[option.group] == null)
+                    this.playersRuleGroups[option.group] = $("<fieldset class='players-rule-group'></fieldset>")
+                        .append($("<legend></legend>").text(option.group)).appendTo(this.playersRules);
+                rows[id].row.find(".play-form-label").text(option.label);
+                this.playersRuleGroups[option.group].append(rows[id].row);
             }
     },
 
@@ -2958,12 +2957,20 @@ var GempSwccgHallUI = Class.extend({
             this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
         var more = this.isMoreThanTwo();
         var show = /^[2-9]v/.test(form.value("players")); // 2v2, 3v3, 2v2v2
-        for (var id in this.BIG_GAME_OPTIONS)
+        var used = {}, changed = 0;
+        for (var id in BigGames.OPTIONS)
             if (form.rows[id] != null) {
-                var fits = this.BIG_GAME_OPTIONS[id].teams ? show : more;
+                var fits = BigGames.OPTIONS[id].teams ? show : more;
                 form.rows[id].row.toggle(fits);
                 form.rows[id].input.prop("disabled", !fits);
+                used[BigGames.OPTIONS[id].group] = used[BigGames.OPTIONS[id].group] || fits;
+                if (fits && form.value(id) !== "")
+                    changed++;
             }
+        for (var group in this.playersRuleGroups || {})
+            this.playersRuleGroups[group].toggle(!!used[group]);
+        if (this.playersRules != null)
+            this.playersRules.children("summary").text("Rules for big games (" + (changed ? changed + " changed" : "optional") + ")");
         if (this.playersHelp != null)
             this.playersHelp.add(this.playersRules).toggle(more);
         this.playersHint.text(!more ? "" : this.playMode === "ai"

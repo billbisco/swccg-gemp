@@ -66,8 +66,16 @@ assert.deepStrictEqual(ids(t, 1, true), ["join"]);
 t = table("ffa3", [person("Bill"), {}, {}], {removedBy: "Bill"});
 assert.deepStrictEqual(ids(t, 2, true), []);
 assert.strictEqual(T.status(t, name), "Bill removed you from this table. You can join another table or open your own.");
-console.log("table seats passed");
+
 //test9: the rules of a table, without the number of players that stands above them
 assert.strictEqual(T.rules("Players: 2 against 2 · Players: true out of play · Deck: 40 cards", "2 against 2"), "true out of play · Deck: 40 cards");
 assert.strictEqual(T.rules("Players: 5, every player alone", "5 players, every player alone"), "");
 assert.strictEqual(T.rules("", "2 against 2"), "");
+//test10: every option on the form has sentences, the first choice is the usual one, and only changed rules can be asked for
+var B = require(require("path").join(require("path").dirname(process.argv[2]), "bigGames.js"));
+assert.deepStrictEqual(Object.keys(B.OPTIONS).sort(), Object.keys(B.RULES).sort());
+var sent = "battlePayments:mostPaid,podraces:unlimited,somethingNew:1,insertCards:one";
+assert.strictEqual(B.rulesOf(sent).length, 3);
+assert.deepStrictEqual(B.rulesOf(sent, true), [B.RULES.podraces.unlimited]);
+assert.deepStrictEqual(B.rulesOf(""), []);
+console.log("table seats passed");
