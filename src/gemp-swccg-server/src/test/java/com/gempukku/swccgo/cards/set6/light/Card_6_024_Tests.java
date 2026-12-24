@@ -109,6 +109,32 @@ public class Card_6_024_Tests {
     }
 
     @Test
+    public void KlatooinianRevolutionaryMayMoveAsReactToSameSiteAsHutt() {
+        var scn = GetScenario();
+        var klatooinian = scn.GetLSCard("klatooinian");
+        var luke = scn.GetLSCard("luke");
+        var chamber = scn.GetDSCard("chamber");
+        var entrance = scn.GetDSCard("entrance");
+        var jabba = scn.GetDSCard("jabba");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(entrance);
+        scn.MoveLocationToTable(chamber);
+        assertTrue(scn.IsAdjacentTo(entrance, chamber));
+        scn.MoveCardsToLocation(chamber, jabba, luke);
+        scn.MoveCardsToLocation(entrance, klatooinian);
+        scn.LSActivateForceCheat(4);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSUseCardAction(chamber, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.LSUseCardAction(klatooinian);
+        scn.LSChooseCard(chamber);
+        scn.PassAllResponses();
+        assertAtLocation(chamber, klatooinian);
+        assertTrue(scn.IsParticipatingInBattle(klatooinian));
+    }
+
+    @Test
     public void KlatooinianRevolutionaryMayNotDeployAsReactToSiteWithoutHutt() {
         var scn = GetScenario();
         var klatooinian = scn.GetLSCard("klatooinian");

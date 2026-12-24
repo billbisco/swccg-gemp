@@ -19,7 +19,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
-import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
+import com.gempukku.swccgo.logic.effects.choose.MoveCardUsingLandspeedEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
@@ -64,18 +64,18 @@ public class Card211_059 extends AbstractRebel {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_5;
-        // Only adjacent Sith/Padawan sites that Ahsoka can actually reach as a regular move (same check as the move itself)
+        // Only adjacent Sith/Padawan sites that Ahsoka can reach with a regular move using landspeed
         final Filter siteFilter = Filters.and(Filters.adjacentSite(self), Filters.or(Filters.sameSiteAs(self, Filters.Sith), Filters.sameSiteAs(self, Filters.padawan)),
                 new Filter() {
                     @Override
                     public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard site) {
-                        return Filters.movableAsRegularMove(playerOnLightSideOfLocation, false, 0, false, Filters.sameTitle(site)).accepts(gameState, modifiersQuerying, self);
+                        return Filters.movableAsRegularMoveUsingLandspeed(playerOnLightSideOfLocation, false, false, false, 0, null, Filters.sameTitle(site)).accepts(gameState, modifiersQuerying, self);
                     }
                 });
 
         // Check condition(s)
         if (GameConditions.isDuringEitherPlayersPhase(game, Phase.DEPLOY)
-            && Filters.movableAsRegularMove(playerOnLightSideOfLocation, false, 0, false, Filters.and(Filters.adjacentSite(self), Filters.or(Filters.sameSiteAs(self, Filters.Sith), Filters.sameSiteAs(self, Filters.padawan)))).accepts(game, self)
+            && Filters.movableAsRegularMoveUsingLandspeed(playerOnLightSideOfLocation, false, false, false, 0, null, Filters.and(Filters.adjacentSite(self), Filters.or(Filters.sameSiteAs(self, Filters.Sith), Filters.sameSiteAs(self, Filters.padawan)))).accepts(game, self)
             ) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Move Ahsoka to a Sith or Padawan");
@@ -87,7 +87,7 @@ public class Card211_059 extends AbstractRebel {
                     action.setActionMsg("Move " + GameUtils.getCardLink(self) + " to an adjacent site where there is a Sith or Padawan");
                             // Perform result(s)
                     action.appendEffect(
-                    new MoveCardAsRegularMoveEffect(action, playerOnLightSideOfLocation, self, false, false, Filters.sameTitle(targetSite)));
+                    new MoveCardUsingLandspeedEffect(action, playerOnLightSideOfLocation, self, false, Filters.sameTitle(targetSite)));
                 }
         }
             );

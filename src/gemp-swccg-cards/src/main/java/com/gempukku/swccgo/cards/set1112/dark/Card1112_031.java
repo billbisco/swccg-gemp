@@ -8,6 +8,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -43,6 +44,7 @@ public class Card1112_031 extends AbstractRepublic {
         setGameText("Adds 3 to power of anything he pilots. Blockade Flagship is immune to attrition < 9. While piloting Blockade Flagship and your [Theed Palace] Admiral's Order on table, Blockade Flagship may not be targeted by weapons or have its power reduced. Once per game, may take Gunray or Haako into hand from Reserve Deck; reshuffle.");
         addPersona(Persona.DOFINE);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT);
+        addKeywords(Keyword.CAPTAIN);
     }
 
     @Override

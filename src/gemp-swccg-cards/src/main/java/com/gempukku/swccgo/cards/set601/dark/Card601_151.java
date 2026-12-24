@@ -87,7 +87,7 @@ public class Card601_151 extends AbstractAlien {
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.MOVE)) {
 
             // relocate characters from here to a site you occupy
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Relocate characters from here");
             action.setActionMsg("Relocate any of your characters here to any site you occupy as a regular move");
 
@@ -124,14 +124,15 @@ public class Card601_151 extends AbstractAlien {
                 }
             });
 
-            actions.add(action);
+            if (!potentialDestinations.isEmpty())
+                actions.add(action);
 
 
             // relocate characters from a site you occupy to here
 
             final PhysicalCard location = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
 
-            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
+            final TopLevelGameTextAction action1 = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action1.setText("Relocate characters to here");
             action1.setActionMsg("Relocate any of your characters to here from any site you occupy as a regular move");
 
@@ -165,7 +166,8 @@ public class Card601_151 extends AbstractAlien {
                     });
                 }
             });
-            actions.add(action1);
+            if (!potentialSites.isEmpty())
+                actions.add(action1);
         }
 
         return actions;

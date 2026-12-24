@@ -37,7 +37,7 @@ public class Card214_010 extends AbstractImperial {
     public Card214_010() {
         super(Side.DARK, 5, 1, 1, 3, 2, "The Client", Uniqueness.UNIQUE, ExpansionSet.SET_14, Rarity.V);
         setLore("");
-        setGameText("During your control phase, if present at a site and your bounty hunter occupies a battleground, opponent loses 1 Force. Once per game, you just lost a bounty hunter anywhere, may [upload] a bounty hunter.");
+        setGameText("During your control phase, if present at a site and your bounty hunter occupies a battleground, opponent loses 1 Force. Once per game, if you just lost a bounty hunter anywhere, may [upload] a bounty hunter.");
         addIcons(Icon.VIRTUAL_SET_14);
     }
 

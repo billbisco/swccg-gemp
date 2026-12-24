@@ -3,7 +3,6 @@ package com.gempukku.swccgo.cards.set6.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.SubtractFromOpponentsTotalPowerAndAttritionEffect;
-import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.DestinyType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -38,7 +37,7 @@ public class Card6_071 extends AbstractUsedInterrupt {
     public Card6_071() {
         super(Side.LIGHT, 5, "Mandalorian Mishap", Uniqueness.UNIQUE, ExpansionSet.JABBAS_PALACE, Rarity.U);
         setLore("Most space-faring adventurers meet their fate with a calm, quiet dignity.");
-        setGameText("If Boba Fett is defending a battle, draw one battle destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for the remainder of the turn, the game text of Jet Pack or any weapon that may fire repeatedly.");
+        setGameText("If Boba Fett is defending a battle, draw one destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for remainder of turn, the game text of Jet Pack or any weapon that may fire repeatedly.");
         addIcons(Icon.JABBAS_PALACE);
     }
 
@@ -50,7 +49,7 @@ public class Card6_071 extends AbstractUsedInterrupt {
             final BattleState battleState = game.getGameState().getBattleState();
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 
-                final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+                final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Reduce opponent's attrition and total power");
                 // Allow response(s)
                 action.allowResponses(

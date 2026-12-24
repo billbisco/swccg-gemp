@@ -31,7 +31,7 @@ import java.util.List;
  */
 public class Card223_037 extends AbstractNormalEffect {
     public Card223_037() {
-        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Eyes_In_The_Dark, Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
+        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Eyes_In_The_Dark, Uniqueness.UNRESTRICTED, ExpansionSet.SET_23, Rarity.V);
         setGameText("Deploy on table. If 4-LOM at a non-battleground, once during your turn, may peek at the top two cards of Reserve Deck and take one into hand. While you occupy two battlegrounds, opponent may not cancel your Force drains at battlegrounds.");
         addIcons(Icon.VIRTUAL_SET_23);
         setVirtualSuffix(true);

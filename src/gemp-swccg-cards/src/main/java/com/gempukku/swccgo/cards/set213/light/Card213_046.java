@@ -183,9 +183,9 @@ public class Card213_046 extends AbstractNormalEffect {
                                     action1.setActionMsg(null);
                                     float value;
                                     if (self.getWhileInPlayData() != null) {
-                                        value = self.getWhileInPlayData().getFloatValue() + card.getDestinyValueToUse();
+                                        value = self.getWhileInPlayData().getFloatValue() + card.getDestinyNumberToUse();
                                     } else {
-                                        value = card.getDestinyValueToUse();
+                                        value = card.getDestinyNumberToUse();
                                     }
                                     action1.appendEffect(
                                             new SetWhileInPlayDataEffect(action, self, new WhileInPlayData(value))
