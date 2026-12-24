@@ -54,6 +54,9 @@ const TableModel = {
             return Object.assign(TableModel.card(entry), {attached: attached});
         };
 
+        const states = TableModel.cardStates(ui);
+        cards.forEach((entry) => { entry.states = states && states[entry.card.cardId]; entry.known = states !== null; });
+
         const stats = TableModel.seatStats(ui);
         const players = TableModel.players(ui, stats);
         const model = {
@@ -102,6 +105,31 @@ const TableModel = {
         return model;
     },
 
+    /** What the server says happened to cards: {card id: [one or two words]}, or null in an old recording. */
+    cardStates: function (ui) {
+        const sent = ui.lastGameStats ? ui.lastGameStats.getAttribute("cardStates") : null;
+        if (sent === null || sent === undefined)
+            return null;
+        const states = {};
+        sent.split(" ").filter(Boolean).forEach((state) => { const at = state.indexOf(":"); states[state.slice(0, at)] = state.slice(at + 1).split(","); });
+        return states;
+    },
+
+    /** Whose place at the table this is. Somebody who only watches can choose it (ui.watchFrom). */
+    viewer: (ui) => ui.spectatorMode === true && ui.watchFrom && ui.allPlayerIds.indexOf(ui.watchFrom) >= 0 ? ui.watchFrom : ui.bottomPlayerId,
+
+    /** The end of the game as the log tells it: {winners: [player ids], reason}, or null while it goes on. */
+    result: function (ui) {
+        const lines = $("#chatBox .gameMessage");
+        for (let i = lines.length - 1; i >= 0 && i >= lines.length - 12; i--) {
+            const said = /^(.*?) (?:is the winner|are the winners) due to: (.*)$/.exec($(lines[i]).text().trim());
+            const winners = said ? said[1].split(" and ") : [];
+            if (winners.length && winners.every((id) => ui.allPlayerIds.indexOf(id) >= 0))
+                return {winners: winners, reason: said[2]};
+        }
+        return null;
+    },
+
     background: () => $("#gameBackgroundSetting").val() || "darkHive",
     foil: () => $("body").hasClass("foil-none") ? "" : new URL(Card.getFoilOverlaySrc(), document.baseURI).href,
 
@@ -147,7 +175,8 @@ const TableModel = {
             // The original flashes the border of a card whose text is used now
             lit: entry.element.querySelector != null && entry.element.querySelector(".highlightBorderOverlay") != null,
             sideways: card.sideways === true || card.onSide === true, inverted: card.inverted === true || card.upsideDown === true,
-            notes: [card.frozen === true && "Frozen", card.suspended === true && "Suspended", card.collapsed === true && "Collapsed"].filter(Boolean),
+            // A game recorded before the server sent the words has only these three marks
+            notes: entry.known ? entry.states || [] : [card.frozen === true && "Frozen", card.suspended === true && "Suspended", card.collapsed === true && "Collapsed"].filter(Boolean),
             inBattle: card.inBattle === true, attacking: card.attackingInAttack === true, defending: card.defendingInAttack === true,
             inDuel: card.inDuelOrLightsaberCombat === true
         };

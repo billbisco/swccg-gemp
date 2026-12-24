@@ -53,6 +53,7 @@ public class GameStats {
     private Map<String, Map<Zone, Integer>> _zoneSizes = new HashMap<String, Map<Zone, Integer>>();
     private Map<Integer, Float> _darkPowerAtLocations = new HashMap<Integer, Float>();
     private Map<Integer, Float> _lightPowerAtLocations = new HashMap<Integer, Float>();
+    private Map<Integer, String> _cardStates = Collections.emptyMap();
     private Map<String, SeatStats> _seats = Collections.emptyMap(); // only with more than two players
 
     /**
@@ -322,6 +323,12 @@ public class GameStats {
         _darkPowerAtLocations = newDarkPowerAtLocations;
         _lightPowerAtLocations = newLightPowerAtLocations;
 
+        Map<Integer, String> newCardStates = CardStates.ofCardsInPlay(gameState);
+        if (!newCardStates.equals(_cardStates)) {
+            changed = true;
+            _cardStates = newCardStates;
+        }
+
         return changed;
     }
 
@@ -466,6 +473,11 @@ public class GameStats {
         return Collections.unmodifiableMap(_lightPowerAtLocations);
     }
 
+    /** By card id: what happened to a card in play that is not to be seen on the card ({@link CardStates}). */
+    public Map<Integer, String> getCardStates() {
+        return _cardStates;
+    }
+
     /**
      * Makes a copy of this game stats object
      * @return a copy of this game stats object
@@ -524,6 +536,7 @@ public class GameStats {
                 copy._seats.put(seat.getKey(), revealed || seat.getKey().equals(playerToSendTo) ? seat.getValue() : seat.getValue().withoutSabaccTotal());
         }
 
+        copy._cardStates = _cardStates;
         copy._zoneSizes = _zoneSizes;
         copy._darkPowerAtLocations = _darkPowerAtLocations;
         copy._lightPowerAtLocations = _lightPowerAtLocations;

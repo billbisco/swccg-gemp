@@ -105,7 +105,12 @@ class TableView {
     top(card) {
         const facts = this.facts.get(card.blueprintId);
         const url = TableView.esc(card.image);
-        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.notes(card) + this.mark(facts) + "</div>";
+    }
+
+    /** What happened to this card: "Hit", "Missing", ... Long words are set smaller, so that they fit the card. */
+    notes(card) {
+        return (card.notes || []).map((n) => "<span class='nt-note' style='--n:" + n.length + "'>" + TableView.esc(n) + "</span>").join("");
     }
 
     unit(card, extra) {
@@ -116,7 +121,7 @@ class TableView {
             + "<div" + this.attrs(card, facts, "nt-card" + (type ? " nt-t-" + type : "") + (color == null ? "" : " nt-o" + color)
                 + (card.sideways ? " nt-sideways" : "") + (card.inverted && card.zone !== "LOCATIONS" ? " nt-inverted" : "")) + ">"
             + this.picture(card, facts) + this.mark(facts)
-            + (card.notes || []).map((n) => "<span class='nt-note'>" + n + "</span>").join("") + "</div></div>";
+            + this.notes(card) + "</div></div>";
     }
 
     /** A whole card, as in the hand. */
