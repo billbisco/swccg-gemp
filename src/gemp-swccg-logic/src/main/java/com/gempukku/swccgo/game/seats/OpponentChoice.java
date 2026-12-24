@@ -2,7 +2,6 @@ package com.gempukku.swccgo.game.seats;
 
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.game.PhysicalCard;
-import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
@@ -22,7 +21,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -158,7 +156,7 @@ public final class OpponentChoice {
             List<A> actions = seats.facing(playerId, host, gather);
             if (actions != null) {
                 for (A action : actions) {
-                    if (isAgainstOneOpponent(action, card))
+                    if (canBeAgainstOneOpponent(action, card))
                         action.setActionsByOpponent(playerId, Collections.singletonMap(host, action));
                 }
             }
@@ -183,7 +181,7 @@ public final class OpponentChoice {
             A action = (A) byOpponent.values().iterator().next();
             if (opponentCausedIt && byOpponent.containsKey(causedBy))
                 action.setActionsByOpponent(playerId, Collections.singletonMap(causedBy, action));
-            else if (byOpponent.size() == 1 || isAgainstOneOpponent(action, card))
+            else if (byOpponent.size() == 1 || canBeAgainstOneOpponent(action, card))
                 action.setActionsByOpponent(playerId, byOpponent);
             actions.add(action);
         }
@@ -197,13 +195,13 @@ public final class OpponentChoice {
     }
 
     /** Which card asks for an opponent, what for, and what the answer is needed for besides. */
-    private static String getQuestion(Action picked) {
+    private static String getQuestion(Action picked, Collection<String> opponents) {
         PhysicalCard source = picked.getActionSource();
         String asks = source == null ? "" : (source.getBlueprint().getCardCategory() == CardCategory.LOCATION ? " at " : " for ") + GameUtils.getCardLink(source);
         TargetingEffect next = picked instanceof AbstractAction ? ((AbstractAction) picked).getNextTargeting() : null;
         String cards = next instanceof ChoosesOnTable && ((ChoosesOnTable) next).getMaximum() > 1 || next instanceof TargetCardsAtSameLocationEffect
                 ? " (the cards you choose next belong to that player)" : "";
-        return "Choose an opponent" + asks + ": " + withoutNames(picked, picked.getActionsByOpponent().keySet()) + cards;
+        return "Choose an opponent" + asks + ": " + withoutNames(picked, opponents) + cards;
     }
 
     private static String withoutNames(Action action, Collection<String> opponents) {
@@ -232,11 +230,16 @@ public final class OpponentChoice {
         final String playerId = picked.getOpponentChooser();
         for (Action action : byOpponent.values())
             action.setAllowAbort(picked.isAllowAbort());
+        picked.setActionsByOpponent(playerId, Collections.<String, Action>emptyMap());
+        if (byOpponent.size() > 1 && byOpponent.entrySet().stream().noneMatch(against -> OpponentInAction.isMeant(against.getValue(), against.getKey()))) {
+            goOn.accept(picked);
+            return;
+        }
         Consumer<String> against = opponent -> goOn(gameState, playerId, opponent, byOpponent, goOn);
         new OpponentByTarget(game, playerId, byOpponent, against, () -> {
             final String[] opponents = byOpponent.keySet().toArray(new String[0]);
             game.getUserFeedback().sendAwaitingDecision(playerId,
-                    new MultipleChoiceAwaitingDecision(getQuestion(picked), opponents) {
+                    new MultipleChoiceAwaitingDecision(getQuestion(picked, byOpponent.keySet()), opponents) {
                         @Override
                         protected void validDecisionMade(int index, String result) {
                             against.accept(opponents[index]);
@@ -285,22 +288,16 @@ public final class OpponentChoice {
         goOn.accept(action);
     }
 
-    private static boolean isAgainstOneOpponent(Action action, PhysicalCard card) {
+    /** Whether the action can be against one opponent; if it really is shows when it is picked ({@link OpponentInAction}). */
+    private static boolean canBeAgainstOneOpponent(Action action, PhysicalCard card) {
         if (action.isAlwaysAgainstOneOpponent())
             return true;
-        SwccgCardBlueprint blueprint = card.getBlueprint();
-        CardCategory category = blueprint.getCardCategory();
+        CardCategory category = card.getBlueprint().getCardCategory();
         // Deploying a card is not against anyone; what its game text does later is
         if (action.getType() == Action.Type.PLAY_CARD && category != CardCategory.INTERRUPT && category != CardCategory.EPIC_EVENT && category != CardCategory.EFFECT)
             return false;
         if (action.getType() == Action.Type.RULE_TOP_LEVEL || action.getType() == Action.Type.RULE_TRIGGER)
             return false;
-        if (category == CardCategory.LOCATION)
-            return namesOpponent(blueprint.getLocationDarkSideGameText()) || namesOpponent(blueprint.getLocationLightSideGameText());
-        return namesOpponent(blueprint.getGameText());
-    }
-
-    private static boolean namesOpponent(String gameText) {
-        return gameText != null && gameText.toLowerCase(Locale.ROOT).contains("opponent");
+        return true;
     }
 }

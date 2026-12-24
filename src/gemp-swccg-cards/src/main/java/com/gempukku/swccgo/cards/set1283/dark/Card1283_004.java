@@ -82,6 +82,7 @@ public class Card1283_004 extends AbstractSith {
                 && GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal lightsaber from Lost Pile");
             action.setActionMsg("Steal a lightsaber from opponent's Lost Pile");
             // Perform result(s)

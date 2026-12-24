@@ -65,6 +65,7 @@ public class Card1117_008 extends AbstractRepublic {
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         if (TriggerConditions.justHitBy(game, effectResult, Filters.character, Filters.lightsaber, Filters.sameCardId(self))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Opponent loses 1 Force");
             action.appendEffect(new LoseForceEffect(action, game.getOpponent(self.getOwner()), 1));
             return Collections.singletonList(action);

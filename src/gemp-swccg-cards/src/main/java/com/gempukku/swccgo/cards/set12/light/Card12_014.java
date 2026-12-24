@@ -69,6 +69,7 @@ public class Card12_014 extends AbstractJediMaster {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Amidala, Filters.at(Filters.battleground_site)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 2 Force");
             // Update usage limit(s)
             action.appendUsage(
@@ -94,6 +95,7 @@ public class Card12_014 extends AbstractJediMaster {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Amidala, Filters.at(Filters.battleground_site)))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Make opponent lose 2 Force");
             // Perform result(s)
             action.appendEffect(

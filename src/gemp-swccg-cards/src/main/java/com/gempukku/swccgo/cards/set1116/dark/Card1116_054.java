@@ -92,6 +92,7 @@ public class Card1116_054 extends AbstractSite {
         if (mayMakeOpponentLoseForce(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId)) {
 
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, FORCE_LOSS);
+            action.setOpponentMeant(game.getOpponent(playerOnDarkSideOfLocation));
             action.setText("Make opponent lose 1 Force");
             // Update usage limit(s)
             action.appendUsage(

@@ -59,6 +59,7 @@ public class Card11_004 extends AbstractAlien {
                     && GameConditions.canTarget(game, jarjar, targetingReason, targetFilter)) {
 
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make a character lost");
                 // Update usage limit(s)
                 action.appendUsage(

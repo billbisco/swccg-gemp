@@ -254,6 +254,21 @@ class SeatsTable {
         throw new IllegalStateException(player + " has no " + blueprintId);
     }
 
+    /** Also from the Lost Pile or from out of play, where an Objective is that could not be deployed at the start. */
+    PhysicalCard takeFromAnywhere(String player, String blueprintId) {
+        List<PhysicalCard> cards = new ArrayList<>(state().getLostPile(player));
+        cards.addAll(state().getUsedPile(player));
+        cards.addAll(state().getOutOfPlayPile(player));
+        cards.addAll(state().getOutsideOfDeck(player));
+        for (PhysicalCard card : cards) {
+            if (card.getBlueprintId(true).equals(blueprintId)) {
+                state().removeCardsFromZone(Collections.singleton(card));
+                return card;
+            }
+        }
+        return take(player, blueprintId);
+    }
+
     PhysicalCard inHand(String player, String blueprintId) {
         PhysicalCard card = take(player, blueprintId);
         state().addCardToZone(card, Zone.HAND, player);

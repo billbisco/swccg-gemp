@@ -77,6 +77,7 @@ public class Card2_087 extends AbstractAlien {
                 && GameConditions.isAtLocation(game, self, Filters.and(Filters.site, Filters.affectedByRevolution))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 Force");
             // Update usage limit(s)
             action.appendUsage(
@@ -102,6 +103,7 @@ public class Card2_087 extends AbstractAlien {
                 && GameConditions.isAtLocation(game, self, Filters.and(Filters.site, Filters.affectedByRevolution))) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setPerformingPlayer(playerId);
             action.setText("Make opponent lose 1 Force");
             // Perform result(s)

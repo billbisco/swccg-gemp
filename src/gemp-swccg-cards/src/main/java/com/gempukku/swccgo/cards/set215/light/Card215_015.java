@@ -97,6 +97,7 @@ public class Card215_015 extends AbstractResistance {
             }
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setPerformingPlayer(playerId);
             action.setText("Make opponent lose " + forceToLose + " Force");
             // Perform result(s)
@@ -122,6 +123,7 @@ public class Card215_015 extends AbstractResistance {
             }
 
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose " + forceToLose + " Force");
             // Update usage limit(s)
             action.appendUsage(

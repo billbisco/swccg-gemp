@@ -180,7 +180,7 @@ public class Card10_046 extends AbstractUsedOrLostInterrupt {
                                     }
                                 }
                             }else{
-                                game.getGameState().sendMessage(opponent + " is not allowed to remove cards from " + opponent + "'s hand");
+                                game.getGameState().sendMessage(game.getOpponent(playerId) + " is not allowed to remove cards from " + game.getOpponent(playerId) + "'s hand");
                             }
                         }
                     }

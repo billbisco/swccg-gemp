@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.modifiers.ExcludedFromBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -31,6 +32,7 @@ public class BattleState implements Snapshotable<BattleState> {
     private String _playerInitiatedBattle;
     private String _darkPlayer;
     private String _lightPlayer;
+    private BattleSides _sides;
     private PhysicalCard _location;
     private boolean _isLocalTrouble;
     private boolean _isBesieged;
@@ -130,6 +132,7 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._playerInitiatedBattle = _playerInitiatedBattle;
         snapshot._darkPlayer = _darkPlayer;
         snapshot._lightPlayer = _lightPlayer;
+        snapshot._sides = snapshotData.getDataForSnapshot(_sides);
         snapshot._location = snapshotData.getDataForSnapshot(_location);
         snapshot._isLocalTrouble = _isLocalTrouble;
         snapshot._isBesieged = _isBesieged;
@@ -219,6 +222,13 @@ public class BattleState implements Snapshotable<BattleState> {
         _location = location;
         _isLocalTrouble = isLocalTrouble;
         _isBesieged = isBesieged;
+        if (game.getGameState().getSeatsInPlay() != null)
+            _sides = new BattleSides(playerId, Collections.singletonList(game.getOpponent(playerId)));
+    }
+
+    /** Who fights whom when the game has more than two players; null in a game for two. */
+    public BattleSides getSides() {
+        return _sides;
     }
 
     public String getPlayerInitiatedBattle() {

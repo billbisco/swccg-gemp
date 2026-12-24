@@ -59,6 +59,7 @@ public class Card217_017 extends AbstractImperial {
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Place an Imperial of ability < 4 out play");
             action.appendUsage(
                     new OncePerBattleEffect(action)

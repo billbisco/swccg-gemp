@@ -48,6 +48,7 @@ public class Card2_152 extends AbstractCapitalStarship {
                 && GameConditions.isInBattleAgainst(game, self, Filters.Falcon)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Peek at opponent's hand");
             // Perform result(s)
             action.appendEffect(
