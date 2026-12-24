@@ -16,7 +16,7 @@ public class Card_1116_056_Tests {
         return new VirtualTableScenario(new HashMap<>() {{
                     // Existing Legacy exclusion is a secondary fixture: no original card excludes a capital ship in place.
                     put("tactics", "1230_102"); put("red5", "2_71"); put("red2", "2_70"); put("han", "1_11");
-                    put("corvette", "1_140"); put("corvette2", "1_140"); put("luke", "1_19"); put("cannon", "1_159");
+                    put("corvette", "1_140"); put("corvette2", "1_140"); put("luke", "1_19"); put("cannon", "1_159"); put("belIblis", "1291_43");
                 }},
                 new HashMap<>() {{
                     put("katana", "1116_56");
@@ -33,6 +33,7 @@ public class Card_1116_056_Tests {
         var scn = GetScenario();
         var bp = scn.GetDSCard("katana").getBlueprint();
         assertEquals("Katana", bp.getTitle());
+        assertEquals("Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.", bp.getLore());
         assertEquals(Side.DARK, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(3, bp.getDestiny(), scn.epsilon);
@@ -125,9 +126,19 @@ public class Card_1116_056_Tests {
 
     @Test
     public void KatanaDoesNotBoostAnOpponentsDreadnaught() {
-        var scn = Ready();
+        var scn = GetScenario();
         var dread = scn.GetDSCard("other");
-        dread.setOwner(scn.LS);
+        var belIblis = scn.GetLSCard("belIblis");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("katana"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("corvette"));
+        scn.BoardAsPilot(scn.GetLSCard("corvette"), belIblis);
+        scn.MoveCardsToTopOfDSLostPile(dread);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSUseCardAction(belIblis, "Steal");
+        scn.LSChooseCard(dread);
+        scn.PassAllResponses();
+        assertInZone(Zone.HAND, dread);
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), dread);
         assertEquals(scn.LS, dread.getOwner());
         assertEquals(5, scn.GetPower(dread));
