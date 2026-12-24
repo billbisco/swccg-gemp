@@ -2028,7 +2028,9 @@
     "cardTypes": [
       "DROID"
     ],
-    "keywords": [],
+    "keywords": [
+      "GUARD"
+    ],
     "personas": [],
     "species": null,
     "models": [

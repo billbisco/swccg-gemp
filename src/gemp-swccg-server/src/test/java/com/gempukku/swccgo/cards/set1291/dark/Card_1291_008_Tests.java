@@ -156,4 +156,24 @@ public class Card_1291_008_Tests {
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertFalse(scn.DSCardActionAvailable(pillars, "execute"));
     }
+
+    @Test
+    public void ArenaPillarsExecutesWhenOnlyTheOpponentCannotDrawDestiny() {
+        var scn = GetScenario();
+        var pillars = scn.GetDSCard("pillars");
+        var petranaki = scn.GetDSCard("petranaki");
+        var luke = scn.GetLSCard("luke");
+        setUpCaptiveAtArena(scn);
+        // Dark: destiny 0; Light has no total, although the Rebel Trooper would add 1
+        scn.MoveCardsToLocation(petranaki, scn.GetLSCard("rebeltrooper"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        while (scn.GetLSReserveDeckCount() > 0) {
+            scn.MoveCardsToTopOfLSUsedPile(scn.GetTopOfLSReserveDeck());
+        }
+        scn.PrepareDSDestiny(0);
+        scn.DSUseCardAction(pillars, "execute");
+        scn.DSChooseCard(luke);
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, luke);
+    }
 }

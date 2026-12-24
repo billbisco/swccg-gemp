@@ -86,7 +86,7 @@ public class Card1291_008 extends AbstractNormalEffect {
                                                                             float opponentsTotal = (opponentsTotalDestiny != null ? opponentsTotalDestiny : 0) + powerPresentBonus(game, self, opponent);
                                                                             gameState.sendMessage(playerId + "'s total: " + GuiUtils.formatAsString(yourTotal));
                                                                             gameState.sendMessage(opponent + "'s total: " + GuiUtils.formatAsString(opponentsTotal));
-                                                                            if (yourTotalDestiny != null && yourTotal > opponentsTotal) {
+                                                                            if (yourTotalDestiny != null && (opponentsTotalDestiny == null || yourTotal > opponentsTotal)) {
                                                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(finalTarget) + " 'executed'");
                                                                                 action.appendEffect(
                                                                                         new LoseCardFromTableEffect(action, finalTarget));

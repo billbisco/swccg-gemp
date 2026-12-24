@@ -123,6 +123,8 @@ public class Card_5_036_Tests {
 
         assertAtLocation(site, chewie);
         assertFalse(scn.IsAttachedTo(chewie, boba));
+        // "temporarily placed on the Light Side of the site" (Advanced Rulebook)
+        assertEquals(VirtualTableScenario.LS, chewie.getZoneOwner());
         assertTrue(scn.IsActiveBattle());
         assertTrue(scn.IsParticipatingInBattle(chewie));
         assertTrue(scn.IsParticipatingInBattle(boba));
