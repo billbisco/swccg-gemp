@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import org.junit.Test;
 
+import java.lang.management.ManagementFactory;
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
@@ -45,12 +46,12 @@ public class SeatsBotGameTests {
                 SeatsTable table = SeatsTable.withStockDecks(mode, pack, sides);
                 table.state().setRandomSeed(i);
                 table.seatBots();
-                long start = System.currentTimeMillis();
+                long start = ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
                 table.game.startGame();
                 table.playUntil(() -> false, maxDecisions);
                 System.out.println("[seats] " + mode.getId() + " " + pack + " seed " + i + ": "
                         + (table.game.isFinished() ? "won by " + table.game.getWinners() : "not finished") + ", round " + table.state().getTableSeats().getRound()
-                        + ", " + table.decisions + " decisions, " + (System.currentTimeMillis() - start) + " ms, out: " + table.state().getTableSeats().getLostBecause()
+                        + ", " + table.decisions + " decisions, " + (ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - start) / 1000000 + " ms CPU, out: " + table.state().getTableSeats().getLostBecause()
                         + ", trouble: " + table.trouble.size());
                 assertEquals(Collections.emptyList(), table.trouble);
                 assertTrue(table.state().getTableSeats().getRound() >= 2);

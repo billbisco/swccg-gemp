@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.cards.set1240.dark;
 
 import com.gempukku.swccgo.common.CardCategory;
-import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -33,7 +32,9 @@ public class Card_1240_040_Tests {
                     put("galen", "1117_13");
                     put("saber", "1117_15");
                     put("rogue", "601_95");
-                    put("trooper", "1_194");
+                    put("pilot", "1_180");
+                    put("yavin", "1_296");
+                    put("jungle", "1_298");
                     put("tatooine", "1_289");
                     put("moseisley", "1_295");
                 }},
@@ -174,5 +175,47 @@ public class Card_1240_040_Tests {
         assertEquals(lsSite.getCardId(), scn.game().getModifiersQuerying().getLocationThatCardIsAt(scn.gameState(), rogue).getCardId());
         assertEquals(forceBefore - 3, scn.GetDSForcePileCount());
         assertEquals(handBefore + 1, scn.GetDSHandCount());
+    }
+
+    @Test
+    public void IfTheTraceWasCorrectVRelocatesRogueShadowOnlyIfItHasNotMadeItsRegularMove() {
+        var scn = GetScenario();
+        var trace = scn.GetDSCard("trace");
+        var rogue = scn.GetDSCard("rogue");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("tatooine"));
+        scn.MoveLocationToTable(scn.GetDSCard("moseisley"));
+        scn.MoveCardsToSideOfTable(trace);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), rogue);
+        scn.EnsureDSForcePile(6);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSUseCardAction(trace, "Relocate Rogue Shadow");
+        scn.DSChooseCard(scn.GetDSCard("moseisley"));
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSForcePileCount() >= 3);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSCardActionAvailable(trace, "Relocate Rogue Shadow"));
+    }
+
+    @Test
+    public void IfTheTraceWasCorrectVRogueShadowUsesHyperspeedAndLandsWithoutForceAfterTakingOff() {
+        var scn = GetScenario();
+        var rogue = scn.GetDSCard("rogue");
+        scn.StartGame();
+        for (String location : new String[]{"tatooine", "moseisley", "yavin", "jungle"}) scn.MoveLocationToTable(scn.GetDSCard(location));
+        scn.MoveCardsToSideOfTable(scn.GetDSCard("trace"));
+        scn.MoveCardsToLocation(scn.GetDSCard("moseisley"), rogue);
+        scn.BoardAsPilot(rogue, scn.GetDSCard("pilot"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DrainDSForcePileTo(0);
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSUseCardAction(rogue, "Take off");
+        scn.DSChooseCard(scn.GetDSCard("tatooine"));
+        while (!scn.GetCurrentDecision().getText().contains("Took ")) scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.DSUseCardAction(rogue, "Use hyperspeed and land");
+        scn.DSChooseCard(scn.GetDSCard("jungle"));
+        scn.PassAllResponses();
+        assertEquals(scn.GetDSCard("jungle"), rogue.getAtLocation());
     }
 }

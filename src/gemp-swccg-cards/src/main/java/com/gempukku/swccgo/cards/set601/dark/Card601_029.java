@@ -95,7 +95,6 @@ public class Card601_029 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         //Flip this card if your slavers control two Kashyyyk battlegrounds and opponent controls no Kashyyyk locations.
 
@@ -104,7 +103,7 @@ public class Card601_029 extends AbstractObjective {
                 && GameConditions.canBeFlipped(game, self)
                 && GameConditions.controlsWith(game, self, playerId, 2, Filters.and(Filters.Kashyyyk_location, Filters.battleground),
                         SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.slaver)
-                && !GameConditions.controls(game, opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Kashyyyk_location)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Kashyyyk_location))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);

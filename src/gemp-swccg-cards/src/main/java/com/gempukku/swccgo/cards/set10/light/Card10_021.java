@@ -170,12 +170,14 @@ public class Card10_021 extends AbstractUsedOrLostInterrupt {
                                         new DrawCardsIntoHandFromReserveDeckEffect(action, playerId, numCardsToDraw));
                             }
                             if(canRemoveCardsFromOpponentsHand){
-                                int numOpponentsCardsToDraw = game.getGameState().getHand(opponent).size();
-                                action.appendEffect(
-                                        new ShuffleHandAndUsedPileIntoReserveDeckEffect(action, opponent));
-                                if (numOpponentsCardsToDraw > 0) {
+                                for (String each : gameState.getOtherPlayers(playerId)) {
+                                    int numOpponentsCardsToDraw = game.getGameState().getHand(each).size();
                                     action.appendEffect(
-                                            new DrawCardsIntoHandFromReserveDeckEffect(action, opponent, numOpponentsCardsToDraw));
+                                            new ShuffleHandAndUsedPileIntoReserveDeckEffect(action, each));
+                                    if (numOpponentsCardsToDraw > 0) {
+                                        action.appendEffect(
+                                                new DrawCardsIntoHandFromReserveDeckEffect(action, each, numOpponentsCardsToDraw));
+                                    }
                                 }
                             }else{
                                 game.getGameState().sendMessage(opponent + " is not allowed to remove cards from " + opponent + "'s hand");

@@ -78,7 +78,7 @@ public class Card224_009 extends AbstractUsedOrLostInterrupt {
 
         // Check condition(s)
         if (((GameConditions.hasDeployedAtLeastXCardsThisGame(game, opponent, 2, Filters.system)
-                && !GameConditions.hasDeployedAtLeastXCardsThisGame(game, opponent, 1, Filters.battleground_site))
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.hasDeployedAtLeastXCardsThisGame(game, each, 1, Filters.battleground_site)))
                 || GameConditions.isBlownAway(game, Filters.and(CardSubtype.SYSTEM, Filters.title(Title.Alderaan, true))))
                 && GameConditions.isOncePerGame(game, self, gameTextActionId1)
                 && GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)) {

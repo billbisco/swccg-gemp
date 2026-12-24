@@ -1,5 +1,5 @@
 /**
- * What is on the table, as plain data (swccg-guild/work#1458).
+ * What is on the table, as plain data (swccg-guild/work#1458, seats: #25).
  *
  * The original page keeps the game in its card elements. This is the only file that reads them: the new table draws
  * from what read() returns and nothing else, so when the page gets a proper game state, only this file changes. It
@@ -7,10 +7,14 @@
  *
  * Every card the original holds ends up in exactly one place here. A card in a zone this file does not know goes to
  * `other`, so it is still drawn: a card must never disappear because the new table is behind the rules.
+ *
+ * Nothing here counts on two players. The original's own numbers know only two sides, so with more seats they come
+ * from the server's last game statistics (see seatStats); with two seats they come from the original's elements.
  */
 const TableModel = {
     PILES: {TOP_OF_RESERVE_DECK: "reserve", TOP_OF_FORCE_PILE: "force", TOP_OF_USED_PILE: "used", TOP_OF_LOST_PILE: "lost",
         TOP_OF_UNRESOLVED_DESTINY_DRAW: "destiny"},
+    PILE_COUNTS: {reserve: "RESERVE_DECK", force: "FORCE_PILE", used: "USED_PILE", lost: "LOST_PILE"},
     // Counted by the server, not shown as cards on the table (the original hides them too)
     HIDDEN: ["RESERVE_DECK", "FORCE_PILE", "USED_PILE", "LOST_PILE", "FROZEN_PILE", "UNRESOLVED_DESTINY_DRAW", "OUT_OF_PLAY",
         "ANIMATION", "DESTINY_ANIMATION", "SPECIAL", "VOID", "DISCARD"],
@@ -48,15 +52,17 @@ const TableModel = {
             return Object.assign(TableModel.card(entry), {attached: attached});
         };
 
+        const stats = TableModel.seatStats(ui);
+        const players = TableModel.players(ui, stats);
         const model = {
-            players: ui.allPlayerIds.map((id, index) => TableModel.player(ui, id, index)),
-            locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index)),
-            hand: [], extra: [], other: [],
+            players: players,
+            locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
+            hand: [], extra: [], sabacc: [], other: [],
             phase: $(".phase").first().text(),
-            question: ui.alertText ? ui.alertText.text() : "",
-            asked: ui.selectionFunction != null || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
+            last: $("#chatBox .gameMessage").last().text(),
+            asked: TableModel.asked(ui),
             spectator: ui.spectatorMode === true,
-            battle: TableModel.battle(ui)
+            fight: null
         };
         const playerOf = (card) => model.players.find((p) => p.id === card.owner);
 
@@ -66,24 +72,29 @@ const TableModel = {
                 return;
             const player = playerOf(card);
             const location = card.locationIndex != null ? model.locations[card.locationIndex] : null;
-            if (card.zone === "LOCATIONS" && location)
+            if ((card.zone === "LOCATIONS" || card.zone === "BETWEEN_SITES") && location)
                 location.cards.push(unit(entry));
             else if (card.zone === "AT_LOCATION" && location && player)
-                location[player.mine ? "mine" : "theirs"].push(unit(entry));
+                location.groups.find((g) => g.player === player).cards.push(unit(entry));
             else if (/^SIDE_OF_TABLE/.test(card.zone) && player)
                 player.side.push(unit(entry));
-            else if (TableModel.PILES[card.zone] && player)
-                player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry),
-                    {count: $("> .cardPileCount", entry.element).text()});
+            else if (TableModel.PILES[card.zone] && player && !player.piles[TableModel.PILES[card.zone]])
+                player.piles[TableModel.PILES[card.zone]] = Object.assign(TableModel.card(entry), {count: TableModel.pileCount(entry, player, stats)});
             else if (card.zone === "HAND")
                 model.hand.push(TableModel.card(entry));
             else if (card.zone === "EXTRA")
                 model.extra.push(TableModel.card(entry));
+            else if (card.zone === "SABACC_HAND" || card.zone === "REVEALED_SABACC_HAND")
+                model.sabacc.push(TableModel.card(entry));
             else
                 model.other.push(unit(entry));
         });
+        model.fight = TableModel.fight(ui, model, stats);
         return model;
     },
+
+    /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
+    asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
 
     card: function (entry) {
         const card = entry.card, classes = entry.element.classList;
@@ -91,62 +102,217 @@ const TableModel = {
             id: card.cardId, blueprintId: card.bareBlueprint, owner: card.owner, zone: card.zone,
             image: card.getTableImageUrl(), text: card.testingText,
             faceDown: /^-1_/.test(card.bareBlueprint) || card.zone === "STACKED_FACE_DOWN",
-            horizontal: card.horizontal === true,
+            horizontal: card.horizontal === true || card.horizontal === "true",
             state: classes.contains("selectedCard") ? "picked"
                 : classes.contains("selectableCard") || classes.contains("actionableCard") ? "can"
                 : classes.contains("actionableCardSilent") ? "quiet" : "",
             sideways: card.sideways === true || card.onSide === true, inverted: card.inverted === true || card.upsideDown === true,
             notes: [card.frozen === true && "Frozen", card.suspended === true && "Suspended", card.collapsed === true && "Collapsed"].filter(Boolean),
-            fighting: card.inBattle === true || card.attackingInAttack === true || card.defendingInAttack === true
-                || card.inDuelOrLightsaberCombat === true
+            inBattle: card.inBattle === true, attacking: card.attackingInAttack === true, defending: card.defendingInAttack === true,
+            inDuel: card.inDuelOrLightsaberCombat === true
         };
     },
 
-    player: function (ui, id, index) {
+    // ---- seats
+
+    /**
+     * What the server says about each seat, with more than two players: every <playerZones name="..."> of the last GS
+     * event carries that player's numbers, and every <powerAtLocations name="..."> their power at each location.
+     * With two players this is null and the original's elements are read instead.
+     */
+    seatStats: function (ui) {
+        if (ui.allPlayerIds.length <= 2)
+            return null;
+        const event = ui.lastGameStats, stats = {players: {}, power: {}};
+        if (!event)
+            return stats;
+        const read = (tag, into) => Array.from(event.getElementsByTagName(tag)).forEach((element) => {
+            const values = into[element.getAttribute("name")] = {};
+            Array.from(element.attributes).forEach((a) => values[a.name] = a.value);
+        });
+        read("playerZones", stats.players);
+        read("powerAtLocations", stats.power);
+        return stats;
+    },
+
+    /** A number the server sends as -1 (or not at all) does not apply now. */
+    number: (value) => value == null || value === "" || Number(value) === -1 ? "" : value,
+
+    /** As number, for the counts where nothing left is 0. */
+    count: (value) => value == null || Number(value) <= 0 ? "" : value,
+
+    /**
+     * Players in seat order. `near` is my side of the table: me and my team. Without teams from the server everybody
+     * plays for themselves.
+     */
+    players: function (ui, stats) {
+        const teams = (ui.playerTeams || "").split(",");
+        const known = teams.length === ui.allPlayerIds.length;
+        const sides = (ui.playerSides || "").split(",");
+        const players = ui.allPlayerIds.map((id, index) => {
+            const player = TableModel.player(ui, id, index, stats);
+            player.team = known ? teams[index] : String(index);
+            player.deck = {DARK: "Dark", LIGHT: "Light"}[sides[index]] || "";
+            return player;
+        });
+        const me = players.find((p) => p.mine);
+        players.forEach((p) => p.near = p.mine || (me != null && p.team === me.team));
+        return players;
+    },
+
+    player: function (ui, id, index, stats) {
         const text = (name) => $("#" + name + index).text();
+        const own = stats && (stats.players[id] || {});
         return {
-            id: id, index: index, name: playerNameText(id), mine: id === ui.bottomPlayerId, turn: id === ui.currentPlayerId,
-            handSize: text("hand"), generation: text("forceGeneration"), outOfPlay: text("outOfPlay"), clock: ui.playNowMode ? "" : text("clock"),
+            id: id, index: index, number: index + 1, name: playerNameText(id), mine: id === ui.bottomPlayerId, turn: id === ui.currentPlayerId,
+            handSize: own ? own.HAND || "0" : text("hand"),
+            generation: own ? TableModel.number(own.forceGeneration) : text("forceGeneration"),
+            outOfPlay: own ? own.OUT_OF_PLAY || "0" : text("outOfPlay"),
+            race: own ? TableModel.number(own.raceTotal) : TableModel.styled("raceTotal", index),
+            politics: own ? TableModel.number(own.politicsTotal) : TableModel.styled("politicsTotal", index),
+            sabaccHand: own ? own.SABACC_HAND || "0" : text("sabaccHand"),
+            clock: ui.playNowMode ? "" : text("clock"), gone: own ? own.outOfGame === "true" : false,
             side: [], piles: {}
         };
     },
 
+    // Race and politics totals: the original shows their box only while they count
+    styled: function (name, index) {
+        const box = $("#" + name + index);
+        return box[0] && box[0].style.display && box[0].style.display !== "none" ? box.text() : "";
+    },
+
+    pileCount: function (entry, player, stats) {
+        const zone = TableModel.PILE_COUNTS[TableModel.PILES[entry.card.zone]];
+        return stats && zone ? (stats.players[player.id] || {})[zone] || "" : $("> .cardPileCount", entry.element).text();
+    },
+
     shown: (div) => div != null && div[0] != null && div[0].style.visibility !== "hidden" ? div.text() : "",
 
-    // The original keeps two totals per location, first player and second player.
-    location: function (ui, div, index) {
-        const totals = [TableModel.shown(ui.darkPowerAtLocationDivs[index]), TableModel.shown(ui.lightPowerAtLocationDivs[index])];
+    /** The original names its two sides dark (first seat) and light (second seat), whatever the players play. */
+    sideOf: (player) => player.index === 0 ? "dark" : "light",
+
+    // ---- locations and fights
+
+    location: function (ui, div, index, players, stats) {
+        const power = (player) => stats ? TableModel.number((stats.power[player.id] || {})["locationIndex" + index])
+            : TableModel.shown(ui[TableModel.sideOf(player) + "PowerAtLocationDivs"][index]);
+        const at = (value) => value != null && Number(value) === index;
         return {
-            index: index, system: div.data("systemName") || "", cards: [], mine: [], theirs: [],
-            myPower: totals[ui.bottomPlayerIndex], theirPower: totals[1 - ui.bottomPlayerIndex],
-            fight: ui.battleLocationIndex != null && Number(ui.battleLocationIndex) === index ? "Battle"
-                : ui.attackLocationIndex != null && Number(ui.attackLocationIndex) === index ? "Attack"
-                : ui.duelOrLightsaberCombatLocationIndex != null && Number(ui.duelOrLightsaberCombatLocationIndex) === index ? "Duel" : ""
+            index: index, system: div.data("systemName") || "", cards: [],
+            groups: TableModel.seated(players).map((player) => ({player: player, near: player.near, cards: [], power: power(player)})),
+            fight: at(ui.duelOrLightsaberCombatLocationIndex) ? TableModel.duelName(ui) : at(ui.battleLocationIndex) ? "Battle" : at(ui.attackLocationIndex) ? "Attack" : ""
         };
     },
 
-    battle: function (ui) {
-        if (ui.battleLocationIndex == null)
+    /** Me, my team, then the opponents, each in seat order. */
+    seated: (players) => players.filter((p) => p.mine).concat(players.filter((p) => p.near && !p.mine), players.filter((p) => !p.near)),
+
+    // The original marks lightsaber combat only by the color of its frame.
+    duelName: function (ui) {
+        const frame = ui.duelOrLightsaberCombatGroupDiv, color = frame && frame[0] ? frame[0].style.borderColor || "" : "";
+        return /7200ff|114, 0, 255/i.test(color) ? "Lightsaber combat" : "Duel";
+    },
+
+    /**
+     * The fight on now, or null: {kind, index, sides: [far, near]}. A side has the player, their numbers, the cards that
+     * take part and the ones at the location that do not. A duel during a battle is the fight; the battle waits.
+     */
+    fight: function (ui, model, stats) {
+        const has = (index) => index != null && model.locations[Number(index)] != null;
+        const side = (player, values) => Object.assign({player: player, cards: [], aside: []}, values);
+        const own = (player) => stats && (stats.players[player.id] || {});
+        const div = (player, name) => TableModel.shown(ui[TableModel.sideOf(player) + name]);
+        const plain = (text) => String(text || "").replace(/^\+/, "");
+
+        if (ui.showSabaccHand || ui.showRevealedSabaccHands) {
+            const revealed = ui.showRevealedSabaccHands === true;
+            const total = (player) => stats ? (own(player).sabaccTotal === "-2" ? "?" : TableModel.number(own(player).sabaccTotal))
+                : TableModel.shown(ui[TableModel.sideOf(player) + (revealed ? "Revealed" : "") + "SabaccHandTotal"]);
+            const sides = TableModel.seated(model.players).reverse().map((p) => side(p, {total: total(p), held: p.sabaccHand}));
+            model.sabacc.forEach((card) => (sides.find((s) => s.player.id === card.owner) || sides[0]).cards.push(card));
+            const playing = sides.filter((s) => s.cards.length || Number(s.held) > 0 || s.total !== "");
+            model.sabacc = [];
+            return {kind: "Sabacc", index: null, revealed: revealed, sides: playing.length ? playing : sides};
+        }
+
+        let kind, index, takesPart, values;
+        if (has(ui.duelOrLightsaberCombatLocationIndex)) {
+            index = Number(ui.duelOrLightsaberCombatLocationIndex);
+            kind = TableModel.duelName(ui);
+            takesPart = (card) => card.inDuel;
+            values = (p) => stats ? {total: TableModel.number(own(p).duelOrLightsaberCombatTotal), draws: TableModel.count(own(p).duelOrLightsaberCombatNumDestiny)}
+                : {total: div(p, "DuelOrLightsaberCombatTotalDiv"), draws: plain(div(p, "DuelOrLightsaberCombatNumDestinyDiv"))};
+        } else if (has(ui.battleLocationIndex)) {
+            index = Number(ui.battleLocationIndex);
+            kind = "Battle";
+            takesPart = (card) => card.inBattle;
+            values = (p) => stats ? {
+                total: TableModel.number(own(p).battlePower), draws: TableModel.count(own(p).battleNumBattleDestiny), toPower: TableModel.count(own(p).battleNumDestinyToPower),
+                toAttrition: TableModel.count(own(p).battleNumDestinyToAttrition), damage: TableModel.count(own(p).battleDamageRemaining),
+                attrition: TableModel.count(own(p).battleAttritionRemaining), immune: own(p).immuneToRemainingAttrition === "true"
+            } : {
+                total: div(p, "BattlePowerDiv"), draws: plain(div(p, "BattleNumBattleDestinyDiv")), toPower: plain(div(p, "BattleNumDestinyToPowerDiv")),
+                toAttrition: plain(div(p, "BattleNumDestinyToAttritionDiv")), damage: div(p, "BattleDamageRemainingDiv"), attrition: div(p, "BattleAttritionRemainingDiv"),
+                immune: TableModel.immune(ui[TableModel.sideOf(p) + "BattleAttritionRemainingDiv"])
+            };
+        } else if (has(ui.attackLocationIndex)) {
+            index = Number(ui.attackLocationIndex);
+            return TableModel.attack(ui, model, index);
+        } else
             return null;
-        const side = (name) => ({
-            power: TableModel.shown(ui[name + "BattlePowerDiv"]),
-            destiny: TableModel.shown(ui[name + "BattleNumBattleDestinyDiv"]),
-            toPower: TableModel.shown(ui[name + "BattleNumDestinyToPowerDiv"]),
-            toAttrition: TableModel.shown(ui[name + "BattleNumDestinyToAttritionDiv"]),
-            damage: TableModel.shown(ui[name + "BattleDamageRemainingDiv"]),
-            attrition: TableModel.shown(ui[name + "BattleAttritionRemainingDiv"])
+
+        const groups = model.locations[index].groups;
+        // In a game of more than two the fight is between the players with cards or numbers in it
+        const sides = groups.map((g) => {
+            const s = side(g.player, values(g.player));
+            g.cards.forEach((card) => (takesPart(card) ? s.cards : s.aside).push(card));
+            return s;
         });
-        const sides = [side("dark"), side("light")];
-        return {mine: sides[ui.bottomPlayerIndex], theirs: sides[1 - ui.bottomPlayerIndex]};
+        const inIt = (s) => s.cards.length > 0 || s.total !== "" || model.players.length <= 2;
+        const fighting = sides.filter(inIt);
+        const rest = sides.filter((s) => !inIt(s) && s.aside.length > 0);
+        return {kind: kind, index: index, sides: fighting.reverse(), rest: rest};
+    },
+
+    immune: (div) => div != null && div[0] != null && /ffcc00|255, 204, 0/i.test(div[0].style.backgroundColor || ""),
+
+    /** Creatures attack and are attacked, so a side can have no player's cards of its own; both can be one player's. */
+    attack: function (ui, model, index) {
+        const sideFor = (id, name, takesPart) => ({
+            player: model.players.find((p) => p.id === id) || null, role: name === "attacking" ? "Attacking" : "Defending",
+            total: TableModel.shown(ui[name + "PowerOrFerocityInAttackDiv"]), draws: TableModel.shown(ui[name + "NumDestinyInAttackDiv"]).replace(/^\+/, ""),
+            cards: [], aside: [], takesPart: takesPart
+        });
+        const attacking = sideFor(ui.playerIdAttacking, "attacking", (c) => c.attacking);
+        const defending = sideFor(ui.playerIdDefending, "defending", (c) => c.defending);
+        const rest = [];
+        model.locations[index].groups.forEach((g) => g.cards.forEach((card) => {
+            const side = attacking.takesPart(card) ? attacking : defending.takesPart(card) ? defending : null;
+            if (side)
+                side.cards.push(card);
+            else {
+                let aside = rest.find((s) => s.player === g.player);
+                if (!aside) rest.push(aside = {player: g.player, cards: [], aside: []});
+                aside.aside.push(card);
+            }
+        }));
+        const meLast = attacking.player && attacking.player.near ? [defending, attacking] : [attacking, defending];
+        meLast.forEach((s) => delete s.takesPart);
+        return {kind: "Attack", index: index, sides: meLast, rest: rest};
     },
 
     /** Ids of every card in the model, once per place it is drawn: the tests check it against the original. */
-    ids: function (model) {
+    everyCard: function (model) {
         const result = [];
-        const add = (card) => { result.push(card.id); (card.attached || []).forEach((a) => result.push(a.id)); };
+        const add = (card) => { result.push(card); (card.attached || []).forEach((a) => result.push(a)); };
         model.players.forEach((p) => { p.side.forEach(add); Object.keys(p.piles).forEach((k) => add(p.piles[k])); });
-        model.locations.forEach((l) => { l.cards.forEach(add); l.mine.forEach(add); l.theirs.forEach(add); });
-        [model.hand, model.extra, model.other].forEach((list) => list.forEach(add));
+        model.locations.forEach((l) => { l.cards.forEach(add); l.groups.forEach((g) => g.cards.forEach(add)); });
+        if (model.fight && model.fight.kind === "Sabacc")
+            model.fight.sides.forEach((s) => s.cards.forEach(add));
+        [model.hand, model.extra, model.sabacc, model.other].forEach((list) => list.forEach(add));
         return result;
-    }
+    },
+
+    ids: (model) => TableModel.everyCard(model).map((c) => c.id)
 };

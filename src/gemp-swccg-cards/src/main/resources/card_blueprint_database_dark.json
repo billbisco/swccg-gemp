@@ -13264,14 +13264,14 @@
   },
   {
     "cardId": "1112_38",
-    "title": "Mara Jade, The Emperor's Hand",
-    "slug": "mara-jade-the-emperors-hand",
-    "slugWithSetName": "mara-jade-the-emperors-hand-virtual-set-12-martyrs-magistrates",
+    "title": "Mara Jade With Lightsaber",
+    "slug": "mara-jade-with-lightsaber",
+    "slugWithSetName": "mara-jade-with-lightsaber-virtual-set-12-martyrs-magistrates",
     "side": "DARK",
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "Mara Jade, The Emperor's Hand",
+        "name": "Mara Jade With Lightsaber",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -13282,9 +13282,9 @@
       "ALIEN",
       "IMPERIAL"
     ],
-    "lore": "Spy. Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
+    "lore": "Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.",
     "gameText": "While Luke or Emperor on table, power +1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).",
-    "deployCost": 6.0,
+    "deployCost": 5.0,
     "destiny": 1.0,
     "credits": 0,
     "power": 4.0,
@@ -13315,12 +13315,11 @@
       }
     ],
     "keywords": [
-      "SPY"
+      "FEMALE"
     ],
     "personas": [
       "MARA_JADE"
-    ],
-    "hasVirtualSuffix": true
+    ]
   },
   {
     "cardId": "1112_39",
@@ -14822,6 +14821,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
+    "lore": "At his peak, no one could stand up to the Dark Lord of the Sith. His superior tactics devastated those who opposed him.",
     "gameText": "USED: If you just drew a character for destiny, take that card into hand to cancel and redraw that destiny. LOST: Once per game, use 4 Force to deploy a Dark Jedi from Reserve Deck; reshuffle.",
     "destiny": 4.0,
     "credits": 0,
@@ -14857,6 +14857,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
+    "lore": "Organizations as wealthy as the Trade Federation can afford large amounts of military hardware, all purchased under the guise of protecting their commercial interests.",
     "gameText": "USED: For remainder of turn, if your starship is about to be hit (or lost), that action may instead affect your character aboard that starship. LOST: If your [Episode I] character is about to be hit (or lost), that action instead affects your other [Episode I] character present.",
     "destiny": 6.0,
     "credits": 0,
@@ -14941,6 +14942,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "When two Jedi are attempting to breach your bridge, even a destroyer droid's response time seems far too slow.",
     "gameText": "Deploy on table. Scum And Villainy is canceled. Non-unique destroyer droids are deploy -1 and forfeit +1. While all your characters at sites are destroyer droids, opponent's characters are defense value -1 for each destroyer droid present. Immune to Alter.",
     "destiny": 4.0,
     "credits": 0,
@@ -14951,6 +14953,10 @@
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -15458,7 +15464,7 @@
     "cardTypes": [
       "INTERRUPT"
     ],
-    "cardSubtype": "LOST",
+    "cardSubtype": "OUT_OF_PLAY",
     "lore": "A fully-trained Sith warrior has more weapons at his disposal than just a lightsaber.",
     "gameText": "During battle, use 2 Force to target your Dark Jedi and opponent's character of equal or lesser ability present. Both targets are excluded from battle. OR Exchange two cards from hand with any one card from Force Pile; reshuffle.",
     "destiny": 5.0,
@@ -16291,7 +16297,7 @@
       "ALIEN"
     ],
     "lore": "Trade Federation.",
-    "gameText": "Adds 2 to power of anything he pilots. May deploy Jet Pack on him for free from Reserve Deck; reshuffle. He moves using it for -1 Force. Permanent weapon is Dual Blasters (may lose 1 Force to target a Jedi; until end of turn, choose: target may not fire weapons OR target loses immunity to attrition).",
+    "gameText": "Adds 2 to power of anything he pilots. May deploy Jet Pack on him for free from Reserve Deck; reshuffle; he moves using it for -1 Force. Permanent weapon is Dual Blasters (may lose 1 Force to target a Jedi; until end of turn, choose: target may not fire weapons OR target loses immunity to attrition).",
     "deployCost": 4.0,
     "destiny": 2.0,
     "credits": 0,
@@ -16615,8 +16621,9 @@
     "rarity": "V",
     "cardCategory": "CHARACTER",
     "cardTypes": [
-      "ALIEN"
+      "REPUBLIC"
     ],
+    "lore": "A highly paid assassin and spy, Keder has infiltrated the Senate disguised as a Coruscant Guard. The identity of his target and his employer remains a mystery to all but him.",
     "gameText": "While at Senate: Sidious is politics +3; 'senators' on Squabbling Delegates is treated as 'Coruscant guards;' and may lose 1 Force to place Keder and an opponent's [Coruscant] Political Effect (or [Coruscant] senator here) in owner's Lost Pile.",
     "deployCost": 3.0,
     "destiny": 1.0,
@@ -16632,13 +16639,22 @@
         "count": 1
       },
       {
-        "icon": "ALIEN",
+        "icon": "REPUBLIC",
         "count": 1
       },
       {
         "icon": "WARRIOR",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
+    ],
+    "keywords": [
+      "ASSASSIN",
+      "CORUSCANT_GUARD",
+      "SPY"
     ],
     "hasVirtualSuffix": true
   },
@@ -16704,12 +16720,21 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "Palpatine suggested to the Queen that she acquiesce to the Trade Federation, just for the time being.",
     "gameText": "Deploy on Amidala or opponent's senator. During your move phase, unless a Jedi here, your alien bounty hunter present may capture and seize that character. During your control phase, if that character is escorted by an alien, opponent loses 1 Force.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -17037,6 +17062,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
+    "lore": "Introduced during the Clone Wars. 600 meters long. Some have cargo space converted to TIE hangar bays. Still used to maintain an Imperial presence in the Outer Rim.",
     "gameText": "May add 3 pilots, 6 passengers, and 4 TIEs. Your other Dreadnaughts here are power +1, forfeit +2, Heroic, and immune to attrition < 4. Permanent pilot provides ability of 3. Immune to attrition < 4.",
     "deployCost": 6.0,
     "destiny": 3.0,
@@ -17049,7 +17075,7 @@
     "passengerCapacity": 6,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
+        "icon": "PREMIUM",
         "count": 1
       },
       {
@@ -17062,6 +17088,10 @@
       },
       {
         "icon": "PILOT",
+        "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
         "count": 1
       }
     ],
@@ -17091,12 +17121,21 @@
     "cardTypes": [
       "DEVICE"
     ],
+    "lore": "Contains wrist lasers, rocket dart launchers, a flame projector, a projected grappling hook, a concussion grenade launcher, four kinds of sensors and a broad band antenna.",
     "gameText": "Deploy on your alien of ability < 4. Character gains bounty hunter skill and immunity to attrition < 4. If character just hit, may place this device in Lost Pile (Used Pile if on The Mandalorian) to restore it to normal.",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
       {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
+      {
         "icon": "DEVICE",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -17413,13 +17452,16 @@
     "ferocity": 3.0,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
+        "icon": "DAGOBAH",
         "count": 1
       },
       {
         "icon": "CREATURE",
         "count": 1
       }
+    ],
+    "keywords": [
+      "PARASITE"
     ]
   },
   {
@@ -17613,7 +17655,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "A shining example of Imperial honor and bravery.",
+    "lore": "A shining example of Imperial honor and bravery. Female.",
     "gameText": "Adds 3 to power of anything she pilots. Deploys -1 to starships. Naboo Blaster is a matching weapon for Black Leader. While with Galen at a site, adds one battle destiny. During your control phase, may use 2 Force to retrieve a card with 'back' in title. Immune to attrition < 3.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -17624,6 +17666,10 @@
     "landspeed": 1.0,
     "politics": 0.0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "IMPERIAL",
         "count": 1
@@ -17665,7 +17711,7 @@
     "cardTypes": [
       "SITH"
     ],
-    "lore": "",
+    "lore": "'Perhaps you are not as strong as the Emperor thought.'",
     "gameText": "Galen's forfeit may not be reduced. Power and defense value +2 while with Fallen Jedi. If defending a battle alone (or defending with Black Leader), may be targeted by Force Lightning. Immune to Clash Of Sabers and attrition < 4.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -17714,7 +17760,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
-    "lore": "IG-88's assault starfighter. Custom designed. Boasts a Kuat Galaxy-15 engine from a Nebulon-B frigate. Heavy ion cannon often used to disable starships before boarding.",
+    "lore": "",
     "gameText": "May add 2 pilots and 2 passengers. If Black Leader piloting, adds one battle destiny. If it just took off, may use its hyperspeed and land. Immune to attrition < 7 if Galen on table, even while landed.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -17908,13 +17954,12 @@
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_17",
     "rarity": "V",
-    "cardCategory": "EFFECT",
+    "cardCategory": "EPIC_EVENT",
     "cardTypes": [
-      "EFFECT"
+      "EPIC_EVENT"
     ],
-    "cardSubtype": "NORMAL",
-    "lore": "",
     "gameText": "Deploy on table. Instead of firing Galen's Lightsaber, may 'throw' it to Used Pile: draw destiny; choose up to half that number (round up) of opponent's ability < 3 characters present to be hit. Galen's Fighter may deploy to sites, moves for free (unless relocating), is immune to attrition < 4, and you may use 3 Force to relocate it to a battleground site (as a regular move during your move phase). If it just moved to a site opponent occupies, may take top card of Used Pile into hand (or if it just landed, any one card in Used Pile; reshuffle).",
+    "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -17923,7 +17968,7 @@
         "count": 1
       },
       {
-        "icon": "EFFECT",
+        "icon": "EPIC_EVENT",
         "count": 1
       }
     ],
@@ -17948,7 +17993,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "",
+    "lore": "One of countless elite shock troops totally loyal to the Emperor. Unquestioningly follow orders. Willing to sacrifice their lives to accomplish a mission. First-strike forces.",
     "gameText": "Clone. Blaster Rifle deploys (and fires) for free on this trooper. When this trooper fires Blaster Rifle, may draw two weapon destiny and choose one (may take the other into hand). Immune to Rebel Barrier.",
     "deployCost": 2.0,
     "destiny": 3.0,
@@ -17974,7 +18019,8 @@
       }
     ],
     "keywords": [
-      "CLONE_TROOPER"
+      "CLONE_TROOPER",
+      "STORMTROOPER"
     ],
     "hasVirtualSuffix": true
   },
@@ -31087,11 +31133,11 @@
     "slug": "lets-pass-on-that",
     "slugWithSetName": "lets-pass-on-that-virtual-block-4-expanded-universe",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Let's Pass On That",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_4",
@@ -31870,7 +31916,8 @@
       }
     ],
     "modelTypes": [
-      "SENTINEL_CLASS_LANDING_CRAFT"
+      "SENTINEL_CLASS_LANDING_CRAFT",
+      "MODIFIED_LIGHT_FREIGHTER"
     ]
   },
   {

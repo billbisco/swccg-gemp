@@ -19,7 +19,7 @@ import java.util.function.ToIntFunction;
 public final class GameOption {
     /** The four kinds of option (#114). The order is the order chips are shown in. */
     public enum Kind {
-        /** How many sides and seats (1v1, 2v2, free-for-all, Sabacc). Reserved; only 1v1 today. */
+        /** How many sides and seats (1v1, 2v2, free-for-all), see docs/multiplayer.md. */
         MODE,
         /** What a deck must be (deck size, same side, errata set). */
         DECK_RULES,

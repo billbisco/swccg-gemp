@@ -1,11 +1,15 @@
 package com.gempukku.swccgo.seats;
 
+import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
 import com.gempukku.swccgo.common.GameEndReason;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import org.junit.Test;
@@ -109,6 +113,35 @@ public class SeatsCardTests {
         assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.ACTIVATE, 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));
         assertEquals(third - 3, table.state().getPlayerLifeForce("p3"));
+    }
+
+    @Test
+    public void EachPlayerMeansEveryone() {
+        //test5: Visage Of The Emperor, "at the end of each player's turn, each player must lose 1 Force"
+        SeatsTable table = table(new Side[]{D, L, D}, "p1", "4_135");
+        table.playTo("p1", Phase.DRAW);
+        table.state().attachCard(table.take("p1", "4_135"), table.site());
+        Map<String, Integer> before = new HashMap<>();
+        for (String player : table.plan.getPlayers())
+            before.put(player, table.state().getPlayerLifeForce(player));
+        table.playTo("p2", Phase.ACTIVATE);
+        for (String player : table.plan.getPlayers())
+            assertEquals(player, before.get(player) - 1, table.state().getPlayerLifeForce(player));
+    }
+
+    @Test
+    public void UnlessOpponentMeansUnlessAnyOpponent() {
+        //test6: the condition of cards like Ultimatum fails as soon as one opponent is there, also one nobody is facing
+        SeatsTable table = table(new Side[]{D, L, D});
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        Condition nobodyThere = new NoOpponentCondition(table.game, "p1", each -> new OccupiesCondition(each, site));
+        assertTrue(nobodyThere.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        table.characterAt("p1", site);
+        assertTrue(nobodyThere.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        table.characterAt("p3", site);
+        assertFalse(nobodyThere.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        assertFalse(GameConditions.isTrueForNoOpponent(table.game, "p1", each -> GameConditions.occupies(table.game, each, site)));
     }
 
     /** Whether a player is shown exactly the cards in another player's hand. */

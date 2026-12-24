@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
  * Shared helpers for the Block 4 Dark legacy tests: steps the game forward by passing card-action decisions until a
  * condition holds.
  */
-final class Block4DarkTestSupport {
+public final class Block4DarkTestSupport {
     private Block4DarkTestSupport() {
     }
 
@@ -18,7 +18,7 @@ final class Block4DarkTestSupport {
      * Passes card-action decisions (and declines optional yes/no prompts) until the condition holds.
      * @return true if the condition was reached
      */
-    static boolean advanceUntil(VirtualTableScenario scn, BooleanSupplier condition, int maxSteps) {
+    public static boolean advanceUntil(VirtualTableScenario scn, BooleanSupplier condition, int maxSteps) {
         for (int i = 0; i < maxSteps; i++) {
             if (condition.getAsBoolean()) {
                 return true;
@@ -52,7 +52,7 @@ final class Block4DarkTestSupport {
     /**
      * True if the Dark Side player has a card-action decision that includes the given action on the card.
      */
-    static boolean dsActionAvailable(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
+    public static boolean dsActionAvailable(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
         var d = scn.GetAwaitingDecision(scn.DS);
         return d != null && d.getDecisionType() == AwaitingDecisionType.CARD_ACTION_CHOICE && scn.DSCardActionAvailable(card, text);
     }
@@ -60,7 +60,7 @@ final class Block4DarkTestSupport {
     /**
      * True if the card is offered as a selectable choice in the Dark Side player's current card-selection decision.
      */
-    static boolean dsSelectable(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card) {
+    public static boolean dsSelectable(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card) {
         var d = scn.GetAwaitingDecision(scn.DS);
         if (d == null) return false;
         String[] ids = d.getDecisionParameters().get("cardId");
@@ -79,7 +79,7 @@ final class Block4DarkTestSupport {
         return false;
     }
 
-    static String describe(VirtualTableScenario scn) {
+    public static String describe(VirtualTableScenario scn) {
         StringBuilder sb = new StringBuilder();
         for (String p : new String[]{scn.DS, scn.LS}) {
             var d = scn.GetAwaitingDecision(p);

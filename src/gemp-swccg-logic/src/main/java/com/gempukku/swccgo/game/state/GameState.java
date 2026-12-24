@@ -866,6 +866,13 @@ public class GameState implements Snapshotable<GameState> {
         return _playerOrder.getPlayOrder(playerId, false).getPlayers();
     }
 
+    /** Everyone else in the game, partners too, in turn order: with this player, "each player". */
+    public List<String> getOtherPlayers(String playerId) {
+        List<String> others = getPlayersFrom(playerId);
+        others.remove(playerId);
+        return others;
+    }
+
     /** Every opponent still in the game, the next in turn order first. */
     public List<String> getOpponents(String playerId) {
         return _tableSeats != null ? _tableSeats.getOpponents(playerId) : Collections.singletonList(getOpponent(playerId));

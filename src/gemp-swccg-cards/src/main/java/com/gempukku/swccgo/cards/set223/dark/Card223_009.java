@@ -49,7 +49,7 @@ public class Card223_009 extends AbstractNormalEffect {
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return GameConditions.controls(game, playerId, 2, Filters.Cloud_City_site)
-            && !GameConditions.controls(game, game.getOpponent(playerId), Filters.Cloud_City_site);
+            && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.Cloud_City_site));
     }
 
     @Override
