@@ -3,7 +3,6 @@ package com.gempukku.swccgo.ai.seats;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import org.junit.Assume;
 import org.junit.Test;
 
 import java.io.PrintWriter;
@@ -28,20 +27,12 @@ public class MultiSeatBotBatchTests {
     public void botsPlayWholeGames() throws Exception {
         //test1: every game of every mode ends with a winner, without an exception or an endless loop
         List<String[]> runs = new ArrayList<>();
-        List<String> waiting = new ArrayList<>();
         for (String run : System.getProperty("seats.modes", "1v1").split(",")) {
             String[] parts = run.trim().split(":");
             SeatPlan.Mode mode = SeatPlan.Mode.of(parts[0]);
             assertTrue("unknown mode " + run, mode != null);
-            if (MultiSeatBotRunner.canPlay(mode))
-                runs.add(parts);
-            else
-                waiting.add(mode.getId());
+            runs.add(parts);
         }
-        if (!waiting.isEmpty())
-            System.out.println("[seats] SKIPPED, this engine can't start a game with more than two seats yet: " + waiting);
-        Assume.assumeFalse("The engine can't start " + waiting + " yet", runs.isEmpty());
-
         SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
         SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
         Path csv = Paths.get(System.getProperty("seats.csv", "target/multi-seat-bots.csv")).toAbsolutePath();
@@ -89,6 +80,9 @@ public class MultiSeatBotBatchTests {
             for (int i = 0; i < Math.min(lines.length, 14); i++)
                 text.append("      at ").append(lines[i]).append("\n");
         }
+        text.append("- the last decisions:\n");
+        for (String decision : result.latest)
+            text.append("      ").append(decision.replace('\n', ' ')).append("\n");
         return text.toString();
     }
 }

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set6.light;
 
+import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -13,7 +14,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.conditions.Condition;
-import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.conditions.OrCondition;
 import com.gempukku.swccgo.logic.modifiers.LimitForceLossFromForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.LimitForceLossFromInsertCardModifier;
@@ -39,9 +39,8 @@ public class Card6_058 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
         Condition condition = new OrCondition(new OccupiesCondition(playerId, 3, Filters.battleground),
-                new NotCondition(new OccupiesCondition(opponent, Filters.battleground)));
+                new NoOpponentCondition(game, playerId, each -> new OccupiesCondition(each, Filters.battleground)));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new LimitForceLossFromForceDrainModifier(self, condition, 2, playerId));

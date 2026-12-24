@@ -61,7 +61,7 @@ public class Card8_127 extends AbstractNormalEffect {
 
     @Override
     protected boolean checkGameTextDeployRequirements(String playerId, SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return !GameConditions.controls(game, game.getOpponent(playerId), Filters.Endor_site);
+        return GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.Endor_site));
     }
 
     @Override

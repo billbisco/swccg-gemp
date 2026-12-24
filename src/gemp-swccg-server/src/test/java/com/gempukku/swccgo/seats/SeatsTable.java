@@ -50,12 +50,21 @@ class SeatsTable {
 
     /** Decks of the 1996 world championship, or the 40-card beginner decks. */
     static SeatsTable withStockDecks(SeatPlan.Mode mode, String pack, Side... sides) {
+        return withCards(mode, pack, Collections.emptyMap(), sides);
+    }
+
+    /** @param extraCards blueprint ids added to the deck of a player, separated by commas */
+    static SeatsTable withCards(SeatPlan.Mode mode, String pack, Map<String, String> extraCards, Side... sides) {
         List<String> decks = new ArrayList<>();
         for (Side side : sides) {
             boolean dark = side == Side.DARK;
             decks.add(pack.equals("wc96")
                     ? (dark ? HeadlessBotVsBotRunner.WC96_ANH_DARK : HeadlessBotVsBotRunner.WC96_ANH_LIGHT)
                     : (dark ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT));
+        }
+        for (Map.Entry<String, String> extra : extraCards.entrySet()) {
+            int seat = Integer.parseInt(extra.getKey().substring(1)) - 1;
+            decks.set(seat, extra.getValue() + "," + decks.get(seat));
         }
         return new SeatsTable(mode, decks, pack.equals("wc96") ? "premiere_anh" : "open", sides);
     }
@@ -165,6 +174,25 @@ class SeatsTable {
             }
         }
         throw new IllegalStateException(player + " has no character left");
+    }
+
+    /** Finds a card in the player's Reserve Deck or hand and takes it out. */
+    PhysicalCard take(String player, String blueprintId) {
+        List<PhysicalCard> cards = new ArrayList<>(state().getReserveDeck(player));
+        cards.addAll(state().getHand(player));
+        for (PhysicalCard card : cards) {
+            if (card.getBlueprintId(true).equals(blueprintId)) {
+                state().removeCardsFromZone(Collections.singleton(card));
+                return card;
+            }
+        }
+        throw new IllegalStateException(player + " has no " + blueprintId);
+    }
+
+    PhysicalCard inHand(String player, String blueprintId) {
+        PhysicalCard card = take(player, blueprintId);
+        state().addCardToZone(card, Zone.HAND, player);
+        return card;
     }
 
     void giveForce(String player, int amount) {

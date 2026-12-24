@@ -11,7 +11,6 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Statistic;
 import com.gempukku.swccgo.common.TargetingReason;
-import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -29,20 +28,19 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * Set: Virtual Set 12: Martyrs & Magistrates
+ * Set: Virtual Set 12: Martyrs & Magistrates (errata of 21 March 2008)
  * Type: Character
  * Subtype: Alien/Imperial
- * Title: Mara Jade, The Emperor's Hand
+ * Title: Mara Jade With Lightsaber
  */
 public class Card1112_038 extends AbstractAlienImperial {
     public Card1112_038() {
-        super(Side.DARK, 1, 6, 4, 5, 7, Title.Mara_Jade_The_Emperors_Hand, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
-        setVirtualSuffix(true);
-        setLore("Spy. Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.");
+        super(Side.DARK, 1, 5, 4, 5, 7, "Mara Jade With Lightsaber", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_12, Rarity.V);
+        setLore("Ordered to kill Luke Skywalker. Assumed the identity of a dancer named 'Arica' in order to sneak into Jabba's palace.");
         setGameText("While Luke or Emperor on table, power +1 and she moves for free. Permanent weapon is •Mara Jade's Lightsaber (may target a character or creature for free; draw two destiny; target hit, and its forfeit = 0, if total destiny > defense value).");
         addPersona(Persona.MARA_JADE);
         addIcons(Icon.PREMIUM, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
-        addKeywords(Keyword.SPY);
+        addKeywords(Keyword.FEMALE);
     }
 
     @Override

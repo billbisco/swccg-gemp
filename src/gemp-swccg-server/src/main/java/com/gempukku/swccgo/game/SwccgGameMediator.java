@@ -33,6 +33,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.db.vo.League;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.game.seats.SeatPlan;
@@ -133,6 +134,13 @@ public class SwccgGameMediator {
 
     public SwccgGameMediator(String gameId, SwccgFormat swccgFormat, League league, SwccgGameParticipant[] participants, SwccgCardBlueprintLibrary library, int maxSecondsForGamePerPlayer,
                              boolean allowSpectators, boolean cancelIfNoActions, boolean cancellable, boolean allowExtendGameTimer, int decisionTimeoutSeconds, boolean isPrivate, boolean useBonusAbilities) {
+        this(gameId, swccgFormat, null, league, participants, library, maxSecondsForGamePerPlayer, allowSpectators, cancelIfNoActions,
+                cancellable, allowExtendGameTimer, decisionTimeoutSeconds, isPrivate, useBonusAbilities);
+    }
+
+    /** @param seatPlan who sits where in a game with more than two seats (docs/multiplayer.md); null for a game for two */
+    public SwccgGameMediator(String gameId, SwccgFormat swccgFormat, SeatPlan seatPlan, League league, SwccgGameParticipant[] participants, SwccgCardBlueprintLibrary library, int maxSecondsForGamePerPlayer,
+                             boolean allowSpectators, boolean cancelIfNoActions, boolean cancellable, boolean allowExtendGameTimer, int decisionTimeoutSeconds, boolean isPrivate, boolean useBonusAbilities) {
         _gameId = gameId;
         _maxSecondsForGamePerPlayer = maxSecondsForGamePerPlayer;
         _allowSpectators = allowSpectators;
@@ -156,7 +164,7 @@ public class SwccgGameMediator {
 
         seatBots(participants);
         _userFeedback = new DefaultUserFeedback();
-        _swccgoGame = new DefaultSwccgGame(swccgFormat, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
+        _swccgoGame = new DefaultSwccgGame(swccgFormat, seatPlan, decks, _userFeedback, library, _playerClocks, useBonusAbilities);
         _userFeedback.setGame(_swccgoGame);
         attachBattleAwards();
     }

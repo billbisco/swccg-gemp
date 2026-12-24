@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -787,8 +788,9 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card) {
-        if (card.getBlueprint().getAlwaysOnModifiers(game, card) != null)
-            _alwaysOnModifiersMap.put(card.getPermanentCardId(), card.getBlueprint().getAlwaysOnModifiers(game, card));
+        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
+        if (modifiers != null)
+            _alwaysOnModifiersMap.put(card.getPermanentCardId(), modifiers);
     }
 
     /**
@@ -2892,6 +2894,12 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      * Different portions of the same title's game text are different clauses and may both apply.
      */
     private boolean foundCumulativeConflict(GameState gameState, Collection<Modifier> modifierList, Modifier modifier) {
+        if (modifier.getSameLineMark() != null) {
+            for (Modifier liveModifier : modifierList) {
+                if (liveModifier.getSameLineMark() == modifier.getSameLineMark() && java.util.Objects.equals(liveModifier.getForPlayer(), modifier.getForPlayer()))
+                    return true;
+            }
+        }
         if (modifier.isCumulative()) {
             return false;
         }

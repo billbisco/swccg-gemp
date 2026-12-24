@@ -131,13 +131,12 @@ public class Card226_012 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Check condition(s)
         if (TriggerConditions.isTableChanged(game, effectResult)
             && GameConditions.canBeFlipped(game, self)
             && GameConditions.controls(game, playerId, 3, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_location)
-            && !GameConditions.controls(game, opponent, 3, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_location)) {
+            && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, 3, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE, Filters.Bespin_location))) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setSingletonTrigger(true);

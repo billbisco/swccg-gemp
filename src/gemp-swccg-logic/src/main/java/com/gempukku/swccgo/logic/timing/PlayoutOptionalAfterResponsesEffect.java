@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.timing;
 
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.PlayOrder;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
@@ -81,27 +82,29 @@ public class PlayoutOptionalAfterResponsesEffect extends AbstractSuccessfulEffec
                     new CardActionSelectionDecision(1, actionDesc, possibleActions, activePlayer.equals(game.getGameState().getCurrentPlayerId()), false, false, true, false) {
                         @Override
                         public void decisionMade(String result) throws DecisionResultInvalidException {
-                            final Action action = getSelectedAction(result);
-                            if (action != null) {
-                                // Add the action to the action stack, mark (if a trigger action) as used, and play
-                                // out optional "after" responses again for other player with passCount set to 0.
-                                action.appendAfterEffect(new PassthruEffect(action) {
-                                    @Override
-                                    protected void doPlayEffect(SwccgGame game) {
-                                        if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
-                                            if (action instanceof TriggerAction) {
-                                                optionalAfterTriggers.get(action).triggerUsed((TriggerAction) action);
+                            final Action picked = getSelectedAction(result);
+                            if (picked != null) {
+                                OpponentChoice.choose(game, picked, action -> {
+                                    // Add the action to the action stack, mark (if a trigger action) as used, and play
+                                    // out optional "after" responses again for other player with passCount set to 0.
+                                    action.appendAfterEffect(new PassthruEffect(action) {
+                                        @Override
+                                        protected void doPlayEffect(SwccgGame game) {
+                                            if (action.isChoosingTargetsComplete() || action.wasCarriedOut()) {
+                                                if (action instanceof TriggerAction) {
+                                                    optionalAfterTriggers.get(picked).triggerUsed((TriggerAction) action);
+                                                }
+                                                _thatAction.insertEffect(new PlayoutOptionalAfterResponsesEffect(_thatAction, _playOrder, 0, _effectResults));
                                             }
-                                            _thatAction.insertEffect(new PlayoutOptionalAfterResponsesEffect(_thatAction, _playOrder, 0, _effectResults));
+                                            else {
+                                                // Action was aborted, check with same player again
+                                                _playOrder.askSamePlayerAgain();
+                                                _thatAction.insertEffect(new PlayoutOptionalAfterResponsesEffect(_thatAction, _playOrder, 0, _effectResults));
+                                            }
                                         }
-                                        else {
-                                            // Action was aborted, check with same player again
-                                            _playOrder.askSamePlayerAgain();
-                                            _thatAction.insertEffect(new PlayoutOptionalAfterResponsesEffect(_thatAction, _playOrder, 0, _effectResults));
-                                        }
-                                    }
+                                    });
+                                    game.getActionsEnvironment().addActionToStack(action);
                                 });
-                                game.getActionsEnvironment().addActionToStack(action);
                             }
                             else {
                                 // Player passed, so check if all players have consecutively passed. If not, then play

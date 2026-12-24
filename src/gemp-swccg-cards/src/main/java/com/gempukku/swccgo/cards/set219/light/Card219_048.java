@@ -157,7 +157,6 @@ public class Card219_048 extends AbstractObjective {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         // Track if you have force drained this turn
         if (TriggerConditions.forceDrainCompleted(game, effectResult, playerId)) {
@@ -174,7 +173,7 @@ public class Card219_048 extends AbstractObjective {
                 && GameConditions.canBeFlipped(game, self)
                 && (GameConditions.controlsWith(game, self, playerId, 3, Filters.Lothal_location, Filters.Rebel)
                 || GameConditions.occupiesWith(game, self, playerId, 3, Filters.Lothal_location, Filters.Phoenix_Squadron_character))
-                && !GameConditions.controls(game, opponent, Filters.Lothal_location)) {
+                && GameConditions.isTrueForNoOpponent(game, playerId, each -> GameConditions.controls(game, each, Filters.Lothal_location))) {
 
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

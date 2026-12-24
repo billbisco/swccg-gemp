@@ -67,8 +67,8 @@ public class Card4_135 extends AbstractNormalEffect {
 
             //instead of using ChooseEffectOrderEffect to have the active player choose the order, just default to the expected order
             String currentPlayer = game.getGameState().getCurrentPlayerId();
-            action.appendEffect(
-                    new LoseForceEffect(action, game.getOpponent(currentPlayer), 1));
+            for (String each : game.getGameState().getOtherPlayers(currentPlayer))
+                action.appendEffect(new LoseForceEffect(action, each, 1));
             action.appendEffect(
                     new LoseForceEffect(action, currentPlayer, 1));
             actions.add(action);

@@ -121,4 +121,54 @@ public class BotTurnsTests {
         assertEquals(BotLoopGuard.Advice.GIVE_UP, guard.next("b"));
         assertTrue("more seats, more answers", most > new BotLoopGuard(2).getMost());
     }
+
+    @Test
+    public void botsAndOnePersonAtATableOfFour() throws Exception {
+        //test5: three bots and a person in a real game for four: the bots stop when the person is asked, and go on after the answer
+        java.util.List<String> players = java.util.Arrays.asList("Bill", DARK, LIGHT, "~YodaBot");
+        java.util.List<com.gempukku.swccgo.common.Side> sides = new java.util.ArrayList<>();
+        SwccgGameParticipant[] participants = new SwccgGameParticipant[4];
+        for (int i = 0; i < 4; i++) {
+            sides.add(i % 2 == 0 ? com.gempukku.swccgo.common.Side.DARK : com.gempukku.swccgo.common.Side.LIGHT);
+            participants[i] = new SwccgGameParticipant(players.get(i), DeckSerialization.buildDeckFromContents("Deck",
+                    i % 2 == 0 ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT, _library));
+        }
+        SwccgGameMediator mediator = new SwccgGameMediator("turns-5", _formats.getFormat("open"),
+                com.gempukku.swccgo.game.seats.SeatPlan.of(com.gempukku.swccgo.game.seats.SeatPlan.Mode.FREE_FOR_ALL_4, players, sides),
+                null, participants, _library, 3600, true, false, true, false, 300, false, false);
+        mediator.setRandomSeed(7);
+        for (String bot : players.subList(1, 4))
+            AiRegistry.register("turns-5", bot, new BeginnerAi());
+        mediator.startGame();
+        Player bill = new Player(1, "Bill", "3", "", 0, null, "8.8.8.8", "8.8.8.8");
+        int[] channel = new int[1];
+        mediator.signupUserForGame(bill, new com.gempukku.swccgo.game.ParticipantCommunicationVisitor() {
+            @Override
+            public void visitChannelNumber(int channelNumber) { channel[0] = channelNumber; }
+            @Override
+            public void visitClock(java.util.Map<String, Integer> secondsLeft) { }
+            @Override
+            public void visitGameEvent(com.gempukku.swccgo.game.state.GameEvent gameEvent) { }
+        });
+        SwccgAiController person = new BeginnerAi();
+        int answers = 0;
+        long longestAnswer = 0;
+        long until = System.nanoTime() + 60_000_000_000L;
+        while (answers < 200 && !mediator.isFinished() && System.nanoTime() < until) {
+            AwaitingDecision decision = mediator.readSabaccTable(() -> mediator.getAwaitingDecision("Bill"));
+            if (decision == null) {
+                Thread.sleep(1);
+                continue;
+            }
+            String answer = mediator.readSabaccTable(() -> person.decide("Bill", decision, mediator.getGameState()));
+            long asked = System.nanoTime();
+            mediator.playerAnswered(bill, channel[0], decision.getAwaitingDecisionId(), answer);
+            longestAnswer = Math.max(longestAnswer, (System.nanoTime() - asked) / 1_000_000);
+            answers++;
+        }
+        System.out.println("[turns] a person gave " + answers + " answers at a table with three bots, the longest took " + longestAnswer + " ms");
+        assertTrue("the person was asked again and again: " + answers, answers == 200 || mediator.isFinished());
+        mediator.destroy();
+        AiRegistry.unregisterGame("turns-5");
+    }
 }
