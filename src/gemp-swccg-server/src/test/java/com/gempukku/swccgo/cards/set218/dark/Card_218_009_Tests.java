@@ -136,8 +136,8 @@ public class Card_218_009_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         for (String name : List.of("chief", "praji")) {
             scn.DSActivateForceCheat(3);
+            scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard(name), scn.GetDSCard("st1"));
             scn.DSUseCardAction(crush, "Deploy Comm Chief or Praji");
-            System.out.println("DBG LX" + scn.DSGetDecision().getDecisionParameters().entrySet().stream().map(e -> e.getKey() + "=" + String.join(",", e.getValue())).toList());
             assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(name)));
             assertFalse(mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("st1")));
             scn.DSChooseCard(scn.GetDSCard(name));
@@ -145,7 +145,7 @@ public class Card_218_009_Tests {
                 if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("devastator"))) {
                     assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("destroyer")));
                     scn.DSChooseCard(scn.GetDSCard("devastator"));
-                } else if (scn.DSDecisionAvailable("Pilot")) scn.DSChoose("Pilot");
+                } else if (scn.DSDecisionAvailable("Choose capacity slot")) scn.DSChoose("Pilot");
                 scn.PassAllResponses();
             }
             assertTrue(scn.IsAboard(scn.GetDSCard("devastator"), scn.GetDSCard(name))); //test1
