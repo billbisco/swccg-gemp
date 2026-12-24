@@ -21,7 +21,7 @@ public class Card_601_016_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("assault", "1_113"); // Surprise Assault (cancels a Force drain)
-                    put("projection", "6_56"); // Projection Of A Skywalker (Force drains -1)
+                    put("projection", "15_47"); // (Force drains -1)
                     put("chewbacca", "2_3"); // (Wookiee)
                     put("haven", "1116_17"); // Kashyyyk: Wookiee Haven
                 }},
@@ -181,6 +181,7 @@ public class Card_601_016_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
+        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();

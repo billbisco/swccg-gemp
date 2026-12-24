@@ -109,14 +109,17 @@ public class Card_210_003_Tests {
 
     @Test
     public void AnakinsLightsaberMayAddOneToForceDrainWherePresent() {
-        for (boolean add : new boolean[]{true, false}) {
-            var scn = Drain("here");
-            int drain = scn.GetForceDrainTotal();
-            PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("saber"), "Add 1");
-            if (add) scn.LSUseCardAction(scn.GetLSCard("saber"), "Add 1");
-            else scn.LSPass();
-            assertEquals(drain + (add ? 1 : 0), scn.GetForceDrainTotal());
-        }
+        assertEquals(LostToDrain(false) + 1, LostToDrain(true));
+    }
+
+    private int LostToDrain(boolean add) {
+        var scn = Drain("here");
+        int lost = scn.GetDSLostPileCount();
+        PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("saber"), "Add 1");
+        if (add) scn.LSUseCardAction(scn.GetLSCard("saber"), "Add 1");
+        else scn.LSPass();
+        Settle(scn);
+        return scn.GetDSLostPileCount() - lost;
     }
 
     @Test

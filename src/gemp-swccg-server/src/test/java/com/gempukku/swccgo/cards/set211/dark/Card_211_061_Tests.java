@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
-import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -161,15 +160,14 @@ public class Card_211_061_Tests {
         scn.MoveCardsToLocation(scn.GetDSCard("junkyard"), scn.GetDSCard("watto"));
         scn.MoveCardsToLocation(scn.GetDSCard("espa"), scn.GetDSCard("storm"));
         if (sebulba) scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("sebulba"));
-        scn.MoveCardsToHand(scn.GetDSCard("bast"));
+        scn.MoveCardsToHand(scn.GetDSCard("bast"), scn.GetDSCard("black3"));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.LSActivateForceCheat(2);
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.GetDSCard("slave").isFlipped());
         scn.DSUseCardAction(scn.GetDSCard("slave"), "Place card face down");
-        for (int i = 0; i < 40 && !(scn.LSAnyDecisionsAvailable() && scn.GetAwaitingDecisionParams(VirtualTableScenario.LS).containsKey("results")); i++) {
-            if (mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard("bast"))) scn.DSChooseCard(scn.GetDSCard("bast"));
-            else Step(scn);
-        }
-        scn.LSChooseOption(scn.LSGetMultipleChoices().stream().filter(x -> x.toLowerCase().contains("lose")).findFirst().orElseThrow());
+        scn.DSChooseCard(scn.GetDSCard("bast"));
+        scn.LSChooseOption("Lose 2 Force (place card in Used Pile)");
         for (int i = 0; i < 40 && !scn.DSDecisionAvailable("Draw a card") && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         return scn;
     }

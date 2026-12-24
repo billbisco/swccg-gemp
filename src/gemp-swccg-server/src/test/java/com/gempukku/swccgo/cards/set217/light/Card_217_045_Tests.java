@@ -26,7 +26,7 @@ public class Card_217_045_Tests {
                     put("xwing2", "1_146");
                     put("xwing3", "1_146");
                     put("falcon", "1_143"); // Millennium Falcon
-                    put("arfive", "1_24"); // (astromech)
+                    put("arfive", "1_24"); // (astromech, adds 1 to power himself)
                     put("threepio", "1_5"); // C-3PO (no astromech)
                     put("tibrin", "6_87");
                     put("hoth", "3_55");
@@ -112,7 +112,7 @@ public class Card_217_045_Tests {
         scn.BoardAsPassenger(scn.GetLSCard("xwing2"), scn.GetLSCard("threepio"));
         assertEquals(3, scn.GetPower(scn.GetLSCard("xwing2")));
         scn.BoardAsPassenger(scn.GetLSCard("xwing2"), scn.GetLSCard("arfive"));
-        assertEquals(3 + 1, scn.GetPower(scn.GetLSCard("xwing2"))); //test3
+        assertEquals(3 + 1 + 1, scn.GetPower(scn.GetLSCard("xwing2"))); //test3
     }
 
     @Test
@@ -120,7 +120,7 @@ public class Card_217_045_Tests {
         var scn = At("tibrin");
         scn.MoveCardsToLocation(scn.GetLSCard("kessel"), scn.GetLSCard("xwing3"));
         scn.BoardAsPassenger(scn.GetLSCard("xwing3"), scn.GetLSCard("arfive"));
-        assertEquals(3, scn.GetPower(scn.GetLSCard("xwing3")));
+        assertEquals(3 + 1, scn.GetPower(scn.GetLSCard("xwing3")));
         scn.MoveCardsToLocation(scn.GetLSCard("tibrin"), scn.GetDSCard("destroyer"));
         scn.BoardAsPassenger(scn.GetDSCard("destroyer"), scn.GetDSCard("arfour"));
         assertEquals(8, scn.GetPower(scn.GetDSCard("destroyer")));

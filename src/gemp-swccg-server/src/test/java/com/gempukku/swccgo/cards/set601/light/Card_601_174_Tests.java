@@ -40,7 +40,7 @@ public class Card_601_174_Tests {
                     put("han", "1_11");
                     put("free1", "200_43"); // (always immune to Alter)
                     put("free2", "200_42"); // (always immune to Alter)
-                    put("bacta", "1_43"); // Bacta Tank
+                    put("proficiency", "1_54"); // Lightsaber Proficiency
                     put("quarters", "5_80"); // Cloud City: Guest Quarters
                     put("desert", "1_130"); // (no [Cloud City] icon)
                 }},
@@ -90,10 +90,10 @@ public class Card_601_174_Tests {
     private VirtualTableScenario Begin(boolean deploySite) {
         var scn = GetScenario();
         scn.StartGame();
-        for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions(); i++) {
+        for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); i++) {
             for (String card : List.of("free1", "free2")) {
                 if (LSMayChoose(scn, card) && scn.GetLSCard(card).getZone() != Zone.SIDE_OF_TABLE) {
-                    assertTrue(LSOnlySees(scn, "bacta"));
+                    assertTrue(LSOnlySees(scn, "proficiency"));
                     scn.LSChooseCard(scn.GetLSCard(card));
                 }
             }
@@ -101,7 +101,7 @@ public class Card_601_174_Tests {
                 assertTrue(LSOnlySees(scn, "desert"));
                 if (deploySite) scn.LSChooseCard(scn.GetLSCard("quarters"));
                 else scn.LSPass();
-            } else if (!scn.AwaitingDSActivatePhaseActions() && !LSMayChoose(scn, "free1") && !LSMayChoose(scn, "free2")) Step(scn);
+            } else if (!scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions() && !LSMayChoose(scn, "free1") && !LSMayChoose(scn, "free2")) Step(scn);
         }
         return scn;
     }
@@ -146,7 +146,7 @@ public class Card_601_174_Tests {
 
     @Test
     public void ScompLinkAccessDeploysNoCloudCitySiteWithMassassiThroneRoomOrLocationWithThreeLightSideIcons() {
-        for (String location : List.of("1_138", "12_76", "1_130")) {
+        for (String location : List.of("1_138", "12_76", "1_137")) {
             var scn = new VirtualTableScenario(
                     new HashMap<>() {{
                         put("scomp", "601_174");
@@ -160,12 +160,12 @@ public class Card_601_174_Tests {
                     StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
             scn.StartGame();
             boolean offered = false;
-            for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions(); i++) {
+            for (int i = 0; i < 40 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); i++) {
                 offered |= LSMayChoose(scn, "quarters");
                 Step(scn);
             }
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetLSCard("free1"), scn.GetLSCard("free2"));
-            assertEquals(location.equals("1_130"), offered);
+            assertEquals(location.equals("1_137"), offered);
         }
     }
 

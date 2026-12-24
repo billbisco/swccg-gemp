@@ -24,9 +24,8 @@ public class Card_213_013_Tests {
                 new HashMap<>() {{
                     put("pile", "4_39"); // Stone Pile
                     put("swamp", "4_87"); // Dagobah: Swamp
-                    put("test", "4_77"); // Great Warrior (Jedi Test)
-                    put("projection", "6_56"); // Projection Of A Skywalker (reduces Force drains)
-                    put("domain", "4_76"); // Domain Of Evil
+                    put("projection", "15_47"); // (reduces Force drains)
+                    put("domain", "4_76"); // Domain Of Evil (Jedi Test)
                     put("luke", "1_19");
                     put("obiwan", "1_21");
                     put("tibrin", "6_87");
@@ -38,7 +37,7 @@ public class Card_213_013_Tests {
                     put("tarkin", "1_179");
                     put("piett", "3_85");
                 }},
-                30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
+                30, 30, StartingSetup.LSStartingLocation("1_138"), StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
     }
@@ -105,12 +104,16 @@ public class Card_213_013_Tests {
     private int Drain(boolean jediTest, boolean shield) {
         var scn = Start();
         scn.MoveLocationToTable(scn.GetLSCard("swamp"));
-        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("storm"));
-        scn.AttachCardsTo(scn.GetLSStartingLocation(), scn.GetLSCard("projection"));
-        if (jediTest) scn.AttachCardsTo(scn.GetLSCard("swamp"), scn.GetLSCard("test"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("storm"));
+        scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetLSCard("projection"));
+        if (jediTest) {
+            scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+            scn.AttachCardsTo(scn.GetLSCard("luke"), scn.GetLSCard("domain"));
+            scn.GetLSCard("domain").setJediTestStatus(JediTestStatus.COMPLETED);
+        }
         if (shield) scn.MoveCardsToSideOfTable(scn.GetDSCard("shield"));
-        scn.SkipToPhase(Phase.CONTROL);
-        return DSDrain(scn, scn.GetLSStartingLocation());
+        StepTo(scn, VirtualTableScenario.DS, Phase.CONTROL);
+        return DSDrain(scn, scn.GetDSStartingLocation());
     }
 
     @Test

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -95,10 +96,11 @@ public class Card_205_012_Tests {
         for (boolean occupied : new boolean[]{true, false}) {
             var scn = Start();
             if (occupied) scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("trooper"));
-            scn.MoveCardsToHand(scn.GetDSCard("emperor"), scn.GetDSCard("vader"));
+            scn.MoveCardsToHand(scn.GetDSCard("emperor"));
             DSReady(scn, 10);
-            assertTrue(scn.DSDeployAvailable(scn.GetDSCard("vader")));
-            assertEquals(!occupied, scn.DSDeployAvailable(scn.GetDSCard("emperor")));
+            scn.DSDeployCard(scn.GetDSCard("emperor"));
+            assertTrue(mayChoose(scn, VirtualTableScenario.DS, scn.GetLSStartingLocation()));
+            assertEquals(!occupied, mayChoose(scn, VirtualTableScenario.DS, scn.GetDSStartingLocation()));
         }
     }
 

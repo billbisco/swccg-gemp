@@ -32,9 +32,25 @@ public class Card_219_025_Tests {
                     put("piett", "3_85"); // Captain Piett (ability 3)
                     put("bast", "1_165"); // Chief Bast (ability 2)
                     put("blaster", "1_317");
+                    put("blaster2", "1_317");
+                    put("blaster3", "1_317");
+                    put("blaster4", "1_317");
                     put("comlink", "1_201"); // Comlink (device)
+                    put("comlink2", "1_201"); // Comlink (device)
+                    put("comlink3", "1_201"); // Comlink (device)
+                    put("comlink4", "1_201"); // Comlink (device)
+                    put("tie", "1_304");
+                    put("tie2", "1_304");
+                    put("tie3", "1_304");
+                    put("tie4", "1_304");
                     put("arfour", "1_193"); // (droid)
+                    put("arfour2", "1_193"); // (droid)
+                    put("arfour3", "1_193"); // (droid)
+                    put("arfour4", "1_193"); // (droid)
                     put("speeder", "1_310");
+                    put("speeder2", "1_310");
+                    put("speeder3", "1_310");
+                    put("speeder4", "1_310");
                     put("ion", "1_318"); // Ion Cannon (starship weapon)
                     put("storm", "1_194");
                 }},
@@ -100,10 +116,13 @@ public class Card_219_025_Tests {
         var scn = Start();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("piett"), scn.GetDSCard("bast"), scn.GetLSCard("obiwan"));
         scn.MoveCardsToLocation(pluttHere ? scn.GetDSStartingLocation() : scn.GetLSStartingLocation(), scn.GetDSCard("plutt"));
-        if (cards.equals("dark")) {
-            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("arfour"), scn.GetDSCard("speeder"));
-            scn.BoardAsPilot(scn.GetDSCard("speeder"), scn.GetDSCard("storm"));
-            scn.AttachCardsTo(scn.GetDSCard("bast"), scn.GetDSCard("blaster"), scn.GetDSCard("comlink"));
+        if (List.of("comlink", "blaster", "arfour", "speeder", "tie").contains(cards)) {
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("storm"));
+            for (String copy : List.of("", "2", "3", "4")) {
+                if (cards.equals("blaster")) scn.AttachCardsTo(scn.GetDSCard("storm"), scn.GetDSCard(cards + copy));
+                else if (cards.equals("comlink")) scn.AttachCardsTo(scn.GetDSCard("bast"), scn.GetDSCard(cards + copy));
+                else scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard(cards + copy));
+            }
         } else if (cards.equals("light")) {
             scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("trooper"));
             scn.AttachCardsTo(scn.GetLSCard("trooper"), scn.GetLSCard("rifle"), scn.GetLSCard("rifle2"), scn.GetLSCard("rifle3"));
@@ -117,17 +136,17 @@ public class Card_219_025_Tests {
     }
 
     @Test
-    public void UnkarPluttAddsOneQuarterToYourBattleDestinyForEachDeviceDroidVehicleAndWeaponHere() {
-        //test1: nothing here; test2: one of each kind; test3: opponent's cards count too
+    public void UnkarPluttAddsOneQuarterToYourBattleDestinyForEachDeviceDroidStarshipVehicleAndWeaponHere() {
+        //test1: nothing here; test2: four of a kind; test3: opponent's cards count too
         assertEquals(3, DestinyTotal(true, "none", VirtualTableScenario.DS)); //test1
-        assertEquals(3 + 1, DestinyTotal(true, "dark", VirtualTableScenario.DS)); //test2
+        for (String kind : List.of("comlink", "blaster", "arfour", "speeder", "tie")) assertEquals(3 + 1, DestinyTotal(true, kind, VirtualTableScenario.DS)); //test2
         assertEquals(3 + 1, DestinyTotal(true, "light", VirtualTableScenario.DS)); //test3
     }
 
     @Test
     public void UnkarPluttDoesNotAddToOpponentsBattleDestinyOrToBattleElsewhere() {
-        assertEquals(3, DestinyTotal(true, "dark", VirtualTableScenario.LS));
-        assertEquals(3, DestinyTotal(false, "dark", VirtualTableScenario.DS));
+        assertEquals(3, DestinyTotal(true, "comlink", VirtualTableScenario.LS));
+        assertEquals(3, DestinyTotal(false, "comlink", VirtualTableScenario.DS));
     }
 
     private int TotalPower(String... others) {
@@ -195,6 +214,7 @@ public class Card_219_025_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
+        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();

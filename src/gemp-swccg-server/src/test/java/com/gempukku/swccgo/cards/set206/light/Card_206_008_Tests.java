@@ -24,8 +24,8 @@ public class Card_206_008_Tests {
                     put("rey", "204_9"); // Rey
                     put("solo", "204_11"); // Solo ([Episode VII] Han)
                     put("chewie", "204_4"); // Chewie With Bowcaster ([Episode VII])
-                    put("han", "1_11"); // (no [Episode VII] icon)
-                    put("chewbacca", "2_3"); // (no [Episode VII] icon)
+                    put("han", "102_2"); // Han (no [Episode VII] icon)
+                    put("chewbacca", "104_1"); // Chewie (no [Episode VII] icon)
                     put("tibrin", "6_87"); // (parsec 2)
                     put("hoth", "3_55"); // (parsec 5)
                     put("yavin", "1_135"); // (parsec 4)

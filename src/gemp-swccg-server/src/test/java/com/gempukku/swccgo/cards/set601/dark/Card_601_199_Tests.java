@@ -130,10 +130,10 @@ public class Card_601_199_Tests {
     public void ICantShakeHimStopsOpponentWithoutForceFromFiringWeapon() {
         for (boolean played : new boolean[]{true, false}) {
             var scn = Turn(played);
+            scn.DrainLSForcePileTo(1);
             scn.LSInitiateBattle(scn.GetDSStartingLocation());
-            scn.DrainLSForcePileTo(0);
             for (int i = 0; i < 20 && !scn.AwaitingLSWeaponsSegmentActions(); i++) Step(scn);
-            System.out.println("DBG LF " + scn.GetLSForcePileCount() + " " + scn.game().getModifiersQuerying().getExtraForceRequiredToFireWeapon(scn.gameState(), scn.GetLSCard("saber")) + scn.game().getModifiersQuerying().getForceAvailableToUse(scn.gameState(), VirtualTableScenario.LS));
+            assertEquals(0, scn.GetLSForcePileCount());
             assertEquals(!played, scn.LSCardActionAvailable(scn.GetLSCard("saber"), "Fire"));
         }
     }
