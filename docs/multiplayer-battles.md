@@ -8,7 +8,8 @@ Tickets: [#18](https://github.com/swccg-guild/work/issues/18), [#25](https://git
 - Control as always: an opponent with presence there, or an Undercover spy of any opponent, stops the drain.
 
 **Who is in a battle**
-- Free-for-all: the attacker chooses one, some or all opponents who could be battled there. Every other player with cards there that could be in a battle then chooses: stay out, join the attacker's side, or join the defenders' side.
+- Free-for-all: the attacker chooses one, some or all opponents who could be battled there. Every other player with cards there that could be in a battle then chooses: stay out, join the attacker's side, or join the defenders' side. The answer is final for that battle.
+- Three teams (2v2v2): the attacker chooses one or both other teams; a chosen team is in as a whole. The players of the other team with cards there are asked one by one, and one may join while the partner stays out.
 - Teams: the attacker's partners are not in it. Every player of the defending team with cards there is in it. (A game option or new cards may let partners join later.)
 
 **Taking turns in the weapons segment**

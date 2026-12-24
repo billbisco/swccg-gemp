@@ -1,14 +1,18 @@
 package com.gempukku.swccgo.seats;
 
+import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.GameEndReason;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.BattleState;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
@@ -103,6 +107,33 @@ public class SeatsTeamsTests {
         assertTrue(table.state().isBystanderOfBattle("p4") && table.state().isBystanderOfBattle("p6"));
         assertTrue(table.pending(), table.playUntil(() -> !table.state().isDuringBattle(), 1000));
         table.playTo("p2", Phase.ACTIVATE);
+    }
+
+    @Test
+    public void SitesWhenTheDecksHaveNoneLeft() throws Exception {
+        //test6: the tests can put more sites on table than the decks hold
+        setUp(SeatPlan.Mode.FOUR_ON_FOUR, Phase.CONTROL, "p1", "p2");
+        for (int i = 0; i < 4; i++)
+            table.site();
+        for (String player : table.plan.getPlayers()) {
+            for (PhysicalCard card : new ArrayList<>(table.state().getReserveDeck(player))) {
+                if (card.getBlueprint().getCardCategory() == CardCategory.LOCATION)
+                    table.state().removeCardsFromZone(Collections.singleton(card));
+            }
+            for (PhysicalCard card : new ArrayList<>(table.state().getHand(player))) {
+                if (card.getBlueprint().getCardCategory() == CardCategory.LOCATION)
+                    table.state().removeCardsFromZone(Collections.singleton(card));
+            }
+        }
+        int before = table.state().getTopLocations().size();
+        PhysicalCard first = table.site(), second = table.site();
+        assertEquals(before + 2, table.state().getTopLocations().size());
+        assertTrue(Filters.exterior_site.accepts(table.game, first) && Filters.exterior_site.accepts(table.game, second));
+        table.characterAt("p1", first);
+        table.characterAt("p2", first);
+        table.playTo("p1", Phase.BATTLE);
+        table.picks("p1", "Initiate battle");
+        assertTrue(battle().getSides().isIn("p2"));
     }
 
     @Test

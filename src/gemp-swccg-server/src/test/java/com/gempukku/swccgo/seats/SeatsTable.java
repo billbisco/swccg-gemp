@@ -161,7 +161,10 @@ class SeatsTable {
                 && feedback.getAwaitingDecision(player) != null && feedback.getAwaitingDecision(player).getText().startsWith("Choose " + phase.getHumanReadable() + " action"), 3000));
     }
 
-    /** Puts a site with Force icons of both sides on table: from somebody's Reserve Deck, or from a hand if none is left there. */
+    // Endor sites, which no stock deck holds, for tables where the sites of the decks are used up
+    private static final String[] SPARE_SITES = {"8_72", "8_158", "8_161", "8_73", "8_75", "8_77"};
+
+    /** Puts a site with Force icons of both sides on table: from somebody's Reserve Deck or hand, or else one that is in no deck. */
     PhysicalCard site() {
         List<PhysicalCard> cards = new ArrayList<>();
         for (String player : plan.getPlayers())
@@ -175,7 +178,12 @@ class SeatsTable {
                     && putOnTable(card))
                 return card;
         }
-        throw new IllegalStateException("No such site in the decks");
+        for (String blueprintId : SPARE_SITES) {
+            PhysicalCard card = state().createPhysicalCard(plan.getPlayers().get(0), LIBRARY, blueprintId);
+            if (state().getTopLocations().stream().noneMatch(location -> location.getTitle().equals(card.getTitle())) && putOnTable(card))
+                return card;
+        }
+        throw new IllegalStateException("No site can be put on table");
     }
 
     /** Puts a location of the player on table. */
@@ -202,7 +210,8 @@ class SeatsTable {
         List<LocationPlacement> placements = placements(location);
         if (placements.isEmpty())
             return false;
-        state().removeCardsFromZone(Collections.singleton(location));
+        if (location.getZone() != null)
+            state().removeCardsFromZone(Collections.singleton(location));
         state().addLocationToTable(game, location, placements.get(0));
         return true;
     }
