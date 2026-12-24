@@ -3,6 +3,8 @@ package com.gempukku.swccgo.cards.set10.dark;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -27,7 +29,6 @@ public class Card_10_052_Tests {
                     put("alter", "1_234");
                     put("vader", "1_168");
                     put("tentacle", "2_127");
-                    put("ltentacle", "2_128");
                 }},
                 15, 15,
                 StartingSetup.DefaultLSGroundLocation,
@@ -104,6 +105,17 @@ public class Card_10_052_Tests {
         assertEquals(scn.GetLSCard("alter"), scn.GetTopOfLSLostPile());
     }
 
+    /** Passes responses until the player may play the card (or use its text). */
+    private void PassUntilDSMayPlay(VirtualTableScenario scn, PhysicalCardImpl card) {
+        for (int i = 0; i < 40; ++i) {
+            if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision() instanceof CardActionSelectionDecision && scn.DSCardActionAvailable(card)) {
+                return;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        fail();
+    }
+
     @Test
     public void ThereIsNoTryAndOppressiveEnforcementLetsYourImmediateEffectsDeployFree() {
         var scn = GetScenario();
@@ -116,9 +128,13 @@ public class Card_10_052_Tests {
         scn.MoveCardsToLSHand(stew);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(stew);
-        System.out.println("DBG " + scn.DescribeDecision(VirtualTableScenario.DS));
-        int before = scn.GetDSForcePileCount();
+        PassUntilDSMayPlay(scn, tentacle);
+        int used = scn.GetDSUsedPileCount();
+        assertTrue(scn.DSCardPlayAvailable(tentacle, "for 1 Force"));
+        scn.DSPlayCard(tentacle, "for free");
         scn.PassAllResponses();
+        assertTrue(scn.IsStackedOn(tentacle, stew));
+        assertEquals(used, scn.GetDSUsedPileCount()); //test1
     }
 
     @Test

@@ -16,15 +16,15 @@ public class Card_7_195_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("sanctuary", "4_17");
+                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
                     put("card", "7_195");
                     put("punishing", "4_171");
-                    put("tie", "1_304");
-                    put("stinger", "10_49");
+                    put("tyrant", "3_153");
+                    put("black3", "1_300");
                     put("anoat", "4_154");
                     put("field", "4_155");
-                    put("field2", "4_155");
                 }},
                 15, 15,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -67,29 +67,17 @@ public class Card_7_195_Tests {
         }});
     }
 
-    /** Deploys the card, passes the opponent's action, and returns how much Force that used. */
-    private int DSForceSpentToDeploy(VirtualTableScenario scn, PhysicalCardImpl card, PhysicalCardImpl target) {
-        int before = scn.GetDSForcePileCount();
-        scn.DSDeployCard(card);
-        if (scn.DSHasCardChoiceAvailable(target)) {
-            scn.DSChooseCard(target);
-        }
-        scn.PassAllResponses();
-        scn.LSPass();
-        return before - scn.GetDSForcePileCount();
-    }
-
     @Test
     public void OuterRimScoutDeploysForOneLessToYourIndependentStarship() {
         var scn = GetScenario();
         //test1: 2 - 1 aboard Punishing One
-        //test2: 2 aboard a TIE fighter
+        //test2: 2 aboard Tyrant
         var scout = scn.GetDSCard("card");
         var punishing = scn.GetDSCard("punishing");
-        var tie = scn.GetDSCard("tie");
+        var tyrant = scn.GetDSCard("tyrant");
 
         scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), punishing, tie);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), punishing, tyrant);
         scn.MoveCardsToDSHand(scout);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.EnsureDSForcePile(4);
@@ -102,23 +90,89 @@ public class Card_7_195_Tests {
         assertEquals(1, before - scn.GetDSForcePileCount()); //test1
         scn.MoveCardsToDSHand(scout);
         scn.SkipToDSTurn(Phase.DEPLOY);
-        assertEquals(2, DSForceSpentToDeploy(scn, scout, tie)); //test2
+        before = scn.GetDSForcePileCount();
+        scn.DSDeployCard(scout);
+        scn.DSChooseCard(tyrant);
+        scn.DSChoose("Pilot");
+        scn.PassAllResponses();
+        assertEquals(2, before - scn.GetDSForcePileCount()); //test2
     }
 
     @Test
-    public void OuterRimScoutAddsThreeToPowerOfIndependentStarshipAndTwoToOthers() {
+    public void OuterRimScoutAddsThreeToPowerOfIndependentStarship() {
         var scn = GetScenario();
         //test1: Punishing One 2 + 3
-        //test2: TIE fighter 1 + 2
         var scout = scn.GetDSCard("card");
         var punishing = scn.GetDSCard("punishing");
-        var tie = scn.GetDSCard("tie");
+        var tyrant = scn.GetDSCard("tyrant");
 
         scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), punishing, tie);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), punishing, tyrant);
         scn.BoardAsPilot(punishing, scout);
         assertEquals(2 + 3, scn.GetPower(punishing)); //test1
-        scn.BoardAsPilot(tie, scout);
-        assertEquals(1 + 2, scn.GetPower(tie)); //test2
+    }
+
+    @Test
+    public void OuterRimScoutAddsTwoToPowerOfOtherStarship() {
+        var scn = GetScenario();
+        var tyrant = scn.GetDSCard("tyrant");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), tyrant);
+        scn.BoardAsPilot(tyrant, scn.GetDSCard("card"));
+        assertEquals(8 + 2, scn.GetPower(tyrant));
+    }
+
+    private int DSBattleDestiniesWithScoutAboard(VirtualTableScenario scn, PhysicalCardImpl starship) {
+        var system = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(system, starship, scn.GetLSCard("xwing"));
+        scn.BoardAsPilot(starship, scn.GetDSCard("card"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(system);
+        scn.SkipToPowerSegment();
+        return scn.GetDSBattleDestinyCount();
+    }
+
+    @Test
+    public void OuterRimScoutDrawsOneBattleDestinyWhenPilotingIndependentStarship() {
+        //test1: ability 2, aboard Punishing One, draws one
+        //test2: the same scout aboard Black 3, draws none
+        var scn = GetScenario();
+        assertEquals(1, DSBattleDestiniesWithScoutAboard(scn, scn.GetDSCard("punishing"))); //test1
+        var scn2 = GetScenario();
+        assertEquals(0, DSBattleDestiniesWithScoutAboard(scn2, scn2.GetDSCard("black3"))); //test2
+    }
+
+    /** Light Side's Asteroid Sanctuary is on the only asteroid sector at Anoat; returns whether Dark Side must lose Force. */
+    private boolean SanctuaryCausesForceLossWithScoutAt(VirtualTableScenario scn, PhysicalCardImpl system) {
+        var punishing = scn.GetDSCard("punishing");
+        var anoat = scn.GetDSCard("anoat");
+        var field = scn.GetDSCard("field");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(anoat);
+        scn.MoveCardsToDSHand(field);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSDeployCard(field);
+        scn.DSChooseCard(anoat);
+        scn.PassAllResponses();
+        scn.AttachCardsTo(field, scn.GetLSCard("sanctuary"));
+        scn.MoveCardsToLocation(system, punishing);
+        scn.BoardAsPilot(punishing, scn.GetDSCard("card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PassControlActions();
+        scn.PassAllResponses();
+        return scn.AwaitingDSForceLossPayment();
+    }
+
+    @Test
+    public void OuterRimScoutSuspendsAsteroidSanctuaryAtRelatedSector() {
+        //test1: the scout at the related system
+        //test2: the scout at another system
+        var scn = GetScenario();
+        assertFalse(SanctuaryCausesForceLossWithScoutAt(scn, scn.GetDSCard("anoat"))); //test1
+        var scn2 = GetScenario();
+        assertTrue(SanctuaryCausesForceLossWithScoutAt(scn2, scn2.GetDSStartingLocation())); //test2
     }
 }

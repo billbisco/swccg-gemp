@@ -129,9 +129,21 @@ public class Card_1_288_Tests {
         //test2: canceled when controlled
         var kessel = scn.GetDSStartingLocation();
         var run = scn.GetLSCard("run");
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("han");
         scn.StartGame();
-        scn.AttachCardsTo(kessel, run);
-        scn.SkipToPhase(Phase.CONTROL);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), falcon);
+        scn.BoardAsPilot(falcon, han);
+        scn.MoveCardsToLSHand(run);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSDeployCard(run);
+        scn.LSChooseCard(kessel);
+        if (scn.LSHasCardChoiceAvailable(han)) {
+            scn.LSChooseCard(han);
+        }
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(kessel, run)); //test1
+        scn.SkipToDSTurn(Phase.CONTROL);
         assertTrue(scn.IsAttachedTo(kessel, run)); //test1
         scn.MoveCardsToLocation(kessel, scn.GetDSCard("tyrant"));
         scn.SkipToPhase(Phase.DEPLOY);

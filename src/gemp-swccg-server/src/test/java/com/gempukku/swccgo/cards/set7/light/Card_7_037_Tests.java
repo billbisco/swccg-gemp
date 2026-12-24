@@ -106,8 +106,9 @@ public class Card_7_037_Tests {
         scn.EnsureDSForcePile(8);
         int before = scn.GetDSForcePileCount();
         scn.DSUseCardAction(deathStar, "Move");
-        System.out.println("DBG " + scn.DescribeDecision(VirtualTableScenario.DS) + java.util.Arrays.toString(scn.DSGetMultipleChoices().toArray()));
+        scn.DSChooseOption("1");
         scn.PassAllResponses();
+        assertEquals(1, deathStar.getParsec());
         return before - scn.GetDSForcePileCount();
     }
 

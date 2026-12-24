@@ -73,8 +73,7 @@ public class Card_1_104_Tests {
         scn.LSPlayCard(scanner);
         scn.PassAllResponses();
         assertEquals(1, before - scn.GetLSForcePileCount());
-        assertTrue(scn.LSHasCardChoicesAvailable(scn.GetDSCard("jawa"), scn.GetDSCard("vader")) || true);
-        System.out.println("DBG " + scn.DescribeDecision(VirtualTableScenario.LS));
+        scn.LSExpectDecision("Opponent's hand");
         scn.LSDismissRevealedCards();
         scn.PassAllResponses();
     }
@@ -86,8 +85,10 @@ public class Card_1_104_Tests {
         //test2: not Dathcha or the stormtrooper
         PlayRadarScanner(scn);
         scn.LSChooseYes();
+        scn.LSChooseCard(scn.GetDSCard("jawa"));
         scn.PassAllResponses();
-        System.out.println("DBG " + scn.DescribeDecision(VirtualTableScenario.LS) + scn.DescribeDecision(VirtualTableScenario.DS));
+        scn.LSChooseCard(scn.GetDSCard("tusken"));
+        scn.PassAllResponses();
         assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("jawa"))); //test1
         assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("tusken")));
         assertInHand(scn.GetDSCard("dathcha"), scn.GetDSCard("trooper")); //test2

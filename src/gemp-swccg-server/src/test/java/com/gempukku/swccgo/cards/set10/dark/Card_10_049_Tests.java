@@ -20,6 +20,7 @@ public class Card_10_049_Tests {
                     put("card", "10_49");
                     put("guri", "10_41");
                     put("scout", "7_195");
+                    put("tie", "1_304");
                 }},
                 15, 15,
                 StartingSetup.DefaultLSGroundLocation,
@@ -107,11 +108,12 @@ public class Card_10_049_Tests {
 
         scn.StartGame();
         scn.MoveCardsToLocation(system, stinger, scn.GetLSCard("xwing"));
-        assertEquals(1, scn.GetAbility(stinger)); //test2
+        assertEquals(1, scn.GetDSAbilityAtLocation(system)); //test2
         assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), stinger), scn.epsilon);
         scn.BoardAsPilot(stinger, guri);
-        assertEquals(0, scn.GetAbility(stinger));
+        assertEquals(0, scn.GetDSAbilityAtLocation(system)); // Guri is a droid without ability
         assertEquals(5, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), stinger), scn.epsilon); //test1
+        scn.MoveCardsToLocation(system, scn.GetDSCard("tie"));
         scn.EnsureDSForcePile(3);
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(system);
@@ -124,7 +126,7 @@ public class Card_10_049_Tests {
         var scn = GetScenario();
         var system = scn.GetDSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToLocation(system, scn.GetDSCard("card"), scn.GetLSCard("xwing"));
+        scn.MoveCardsToLocation(system, scn.GetDSCard("card"), scn.GetDSCard("tie"), scn.GetLSCard("xwing"));
         scn.EnsureDSForcePile(3);
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(system);
