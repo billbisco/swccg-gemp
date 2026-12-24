@@ -179,7 +179,7 @@ Do this in this order. Nothing here changes games for two players.
 | `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
 | `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
 
-**How many at once: three games for 8, that is `MULTIPLAYER_MAX_SEATS=24`, the default.** Neither memory nor processor stands in the way. Look at the "Pace of game" lines of the first evenings; if they are calm, 64 seats (eight games for 8) is the next step. The setting counts the seats of all big games in memory, finished ones too for 5 minutes. When it is full, the next table stays open and its host is told.
+**How many at once: three games for 8, that is `MULTIPLAYER_MAX_SEATS=24`, the default.** Neither memory nor processor stands in the way. Look at the "Pace of game" lines of the first evenings; if they are calm, raise it in small steps (32, then 48) and look at the heap each time: more than three games at once were never measured, and Play's heap is 2 GB. The setting counts the seats of all big games in memory, finished ones too for 5 minutes. When it is full, the next table stays open and its host is told.
 
 **Load and memory**, measured on 24 December 2026 with `BigGamesLoadTests` (`-Dseats.load=3`), on a test machine with 2 cores, not on Play. Three games for 8 at once, 24 scripted people with an open page, a replay and saves each, 60-card decks, 5 to 8 rounds, beside one game for two against a bot.
 
@@ -211,7 +211,7 @@ Do this in this order. Nothing here changes games for two players.
 | Beside three big games at a human pace | 2 ms | 10 ms | 124 ms |
 | Beside three big games at full speed | 8 ms | 41 ms | 400 ms |
 
-At a human pace it notices nothing (the first line is slower only because the engine was still warming up). The processor and answer times are the worst of runs 2 to 4. In the first run, before the replays went to disk, one answer in each big game took about 3 seconds of processor time; it did not happen again and the cause is not known. Play has a heap of 15 GB (`docker-compose-prod.yml`), so the memory of 24 seats is about half a percent of it; Test has 4 GB. Games with bots only cost about 4 seconds of one core for a round of 8 ([multiplayer-bots.md](multiplayer-bots.md)), and one such game is played at a time.
+At a human pace it notices nothing (the first line is slower only because the engine was still warming up). The processor and answer times are the worst of runs 2 to 4. In the first run, before the replays went to disk, one answer in each big game took about 3 seconds of processor time; it did not happen again and the cause is not known. Play really runs with a heap of 2 GB (Test: 1.5 GB), on a server with 4 cores and 7.7 GB of memory that other programs share (looked up on 24 December 2026; the 15 GB in `docker-compose-prod.yml` is not what runs). Three games for 8 take about 65 MB more, some 3% of it.
 
 **What to watch** in the server's log, the first days:
 - `Pace of game`: where the time of a game went.
