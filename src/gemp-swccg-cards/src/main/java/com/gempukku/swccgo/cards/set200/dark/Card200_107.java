@@ -33,6 +33,7 @@ public class Card200_107 extends AbstractNormalEffect {
         setLore("Vader's hologram exacts loyalty from his legions.");
         setGameText("Deploy on a planet site. Opponent's Force drains are -1 here (-2 if Vader controls an adjacent site).");
         addIcons(Icon.HOTH, Icon.VIRTUAL_SET_0);
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addKeywords(Keyword.HOLOGRAM);
     }
 

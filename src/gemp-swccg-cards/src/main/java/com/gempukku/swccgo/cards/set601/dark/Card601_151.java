@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set601.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.*;
@@ -61,7 +62,7 @@ public class Card601_151 extends AbstractAlien {
 
         // Check condition(s)
         if (GameConditions.canSpot(game, self, Filters.and(Icon.LEGACY_BLOCK_4, Filters.No_Bargain))
-                && GameConditions.isOncePerBattle(game, self, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && TriggerConditions.isPlayingCard(game, effect, Filters.and(Filters.Interrupt, Filters.not(Filters.immune_to_Sense)))
                 && GameConditions.canCancelCardBeingPlayed(game, self, effect)) {
 
@@ -69,7 +70,7 @@ public class Card601_151 extends AbstractAlien {
             // Build action using common utility
             CancelCardActionBuilder.buildCancelCardBeingPlayedAction(action, effect);
             action.appendUsage(
-                    new OncePerGameEffect(action));
+                    new OncePerBattleEffect(action));
             action.appendCost(
                     new LoseForceEffect(action, playerId, 2));
             return Collections.singletonList(action);

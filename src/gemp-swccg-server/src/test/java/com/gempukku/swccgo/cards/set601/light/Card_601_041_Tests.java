@@ -295,6 +295,8 @@ public class Card_601_041_Tests {
         scn.MoveCardsToTopOfLSForcePile(under);
         scn.MoveCardsToTopOfLSForcePile(used);
         scn.LSUseCardAction(communing, "Look at top cards");
+        scn.PassAllResponsesUntil("Choose where to look at the top card");
+        scn.LSChoose("Force Pile, Reserve Deck and Used Pile");
         scn.PassAllResponsesUntil("Choose card to place in Force Pile");
         assertTrue(scn.LSHasCardChoicesAvailable(top, used, under)); //test2
         assertEquals(3, scn.LSGetSelectableCount()); //test2
@@ -307,5 +309,50 @@ public class Card_601_041_Tests {
         assertInZone(Zone.TOP_OF_USED_PILE, under); //test2
         scn.DSPass();
         assertFalse(scn.LSCardActionAvailable(communing)); //test3
+    }
+
+    /** Two cards are stacked on Communing in Light Side's control phase, with this much Force and maybe an empty Reserve Deck. */
+    private VirtualTableScenario TwoStacked(int force, boolean emptyReserveDeck) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("communing"));
+        scn.StackCardsOn(scn.GetLSCard("communing"), scn.GetLSCard("obi"), scn.GetLSCard("yoda"));
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.LSActivateForceCheat(emptyReserveDeck ? scn.GetLSReserveDeckCount() : force);
+        scn.DrainLSForcePileTo(force);
+        if (emptyReserveDeck) scn.PassActivateActions();
+        else scn.SkipToPhase(Phase.CONTROL);
+        return scn;
+    }
+
+    @Test
+    public void CommuningMayLookAtFewerThanThreePiles() {
+        //test1: only the piles chosen are looked at
+        //test2: their two cards may be exchanged, the third pile is untouched
+        var scn = TwoStacked(3, false);
+        var top = scn.GetLSCard("rookie");
+        scn.MoveCardsToTopOfLSReserveDeck(top);
+        var force = scn.GetLSForcePile().get(1);
+        scn.LSUseCardAction(scn.GetLSCard("communing"), "Look at top cards");
+        scn.PassAllResponsesUntil("Choose where to look at the top card");
+        scn.LSChoose("Force Pile and Reserve Deck");
+        scn.PassAllResponsesUntil("Choose card to place in Force Pile");
+        assertEquals(2, scn.LSGetSelectableCount()); //test1
+        var used = scn.GetTopOfLSUsedPile();
+        scn.LSChooseCard(top);
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_FORCE_PILE, top); //test2
+        assertEquals(force, scn.GetTopOfLSReserveDeck());
+        assertEquals(used, scn.GetTopOfLSUsedPile());
+    }
+
+    @Test
+    public void CommuningMayLookAtTopCardWithOnlyOneForceAndNoReserveDeck() {
+        var scn = TwoStacked(1, true);
+        assertEquals(0, scn.GetLSReserveDeckCount());
+        scn.LSUseCardAction(scn.GetLSCard("communing"), "Look at top cards");
+        scn.PassAllResponses();
+        assertEquals(0, scn.GetLSForcePileCount());
+        assertFalse(scn.LSDecisionAvailable("Choose"));
     }
 }

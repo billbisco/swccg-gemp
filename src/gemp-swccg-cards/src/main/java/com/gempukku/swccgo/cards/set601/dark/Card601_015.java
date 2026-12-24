@@ -20,7 +20,10 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.conditions.NotCondition;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToSystemFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
@@ -54,16 +57,29 @@ public class Card601_015 extends AbstractSite {
 
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.canDeployCardFromReserveDeck(game, playerOnDarkSideOfLocation, self, gameTextActionId)) {
+                && GameConditions.canDeployCardFromReserveDeck(game, playerOnDarkSideOfLocation, self, gameTextActionId)
+                && GameConditions.canUseForce(game, playerOnDarkSideOfLocation, 1)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy card(s) from Reserve Deck");
             action.appendUsage(new OncePerTurnEffect(action));
             action.appendCost(new UseForceEffect(action, playerOnDarkSideOfLocation, 1));
             // Perform result(s)
-            //TODO this ignores cards with hunting in title right now because I didn't find a good effect to use for deploying A and/or B
             action.appendEffect(
-                    new DeployCardToSystemFromReserveDeckEffect(action, Filters.location, Title.Kashyyyk, true));
+                    new PlayoutDecisionEffect(action, playerOnDarkSideOfLocation,
+                            new MultipleChoiceAwaitingDecision("Choose what to deploy from Reserve Deck", new String[]{"Both", "Battleground site", "Card with 'Hunting' in title"}) {
+                                @Override
+                                protected void validDecisionMade(int index, String result) {
+                                    if (index != 2) {
+                                        action.appendEffect(
+                                                new DeployCardToSystemFromReserveDeckEffect(action, Filters.battleground_site, Title.Kashyyyk, true));
+                                    }
+                                    if (index != 1) {
+                                        action.appendEffect(
+                                                new DeployCardFromReserveDeckEffect(action, Filters.titleContains("Hunting"), true));
+                                    }
+                                }
+                            }));
             return Collections.singletonList(action);
         }
 

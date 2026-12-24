@@ -3056,6 +3056,10 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return getKeywordModifiersAffectingCard(gameState, modifierType, null, null);
     }
 
+    public List<Modifier> getModifiers(GameState gameState, ModifierType modifierType, java.util.function.Predicate<Modifier> applies) {
+        return computeKeywordModifiersAffectingCard(gameState, modifierType, null, null, applies);
+    }
+
     public List<Modifier> getModifiersAffectingCard(GameState gameState, ModifierType modifierType, PhysicalCard card) {
         return getKeywordModifiersAffectingCard(gameState, modifierType, null, card);
     }
@@ -3063,7 +3067,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     public List<Modifier> getKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card) {
         // The caller may change the list: the cache keeps its own copy and hands out copies of it.
         return _queryCache.query(ModifierQueryCache.modifiersKey(modifierType, keyword, card), gameState, card, LinkedList::new,
-                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card));
+                () -> computeKeywordModifiersAffectingCard(gameState, modifierType, keyword, card, null));
     }
 
     /**
@@ -3117,7 +3121,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return _queryCache.query(ModifierQueryCache.battleCanContinueKey(), gameState, battleState, null, computation);
     }
 
-    private List<Modifier> computeKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card) {
+    private List<Modifier> computeKeywordModifiersAffectingCard(GameState gameState, ModifierType modifierType, Keyword keyword, PhysicalCard card,
+                                                                java.util.function.Predicate<Modifier> applies) {
         _queryCache.noteSkipSetTests(modifierType);
         // Get always on modifiers
         List<? extends Modifier> alwaysOnModifiers = null;
@@ -3141,7 +3146,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                                         Condition condition = modifier.getCondition();
                                         Condition additionalCondition = modifier.getAdditionalCondition(gameState, query(), card);
                                         if (isConditionFulfilled(gameState, modifier, condition) && (additionalCondition == null || additionalCondition.isFulfilled(gameState, query())))
-                                            if (!foundCumulativeConflict(gameState, liveModifiers, modifier))
+                                            if ((applies == null || applies.test(modifier)) && !foundCumulativeConflict(gameState, liveModifiers, modifier))
                                                 liveModifiers.add(modifier);
                                     }
                                 } finally {
@@ -3175,7 +3180,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || !modifier.isFromPermanentPilot() || hasPermanentPilot(gameState, modifier.getSource(gameState)))
                                                         if (modifier.getSource(gameState) == null || modifier.isPersistent() || !modifier.isFromPermanentAstromech() || hasPermanentAstromech(gameState, modifier.getSource(gameState)))
                                                             if (checkAffectsCardFirst || card == null || modifier.affectsCard(gameState, query(), card))
-                                                                if (!foundCumulativeConflict(gameState, liveModifiers, modifier))
+                                                                if ((applies == null || applies.test(modifier)) && !foundCumulativeConflict(gameState, liveModifiers, modifier))
                                                                     liveModifiers.add(modifier);
                                         }
                                     }

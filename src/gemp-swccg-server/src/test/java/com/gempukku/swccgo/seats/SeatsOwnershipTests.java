@@ -137,6 +137,23 @@ public class SeatsOwnershipTests {
         assertTrue(table.state().getSeatsInPlay().isIn(han.getZoneOwner()));
     }
 
+    @Test
+    public void ASeekerStandsOnTheSideOfSomebodyWhoIsIn() {
+        //test6: Tagge Seeker of p1, on p2's side of a site, is on p3's side when p2 is out, also after a move
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", new HashMap<>(), Side.LIGHT, Side.DARK, Side.DARK);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site(), other = table.site();
+        PhysicalCard seeker = table.create("p1", "1_160");
+        table.state().playCardToLocation(seeker, site, "p2");
+        table.game.playerLost("p2", GameEndReason.LOSS__CONCEDED);
+        table.game.carryOutPendingActionsUntilDecisionNeeded();
+        assertTrue(table.playUntil(() -> !table.state().getSeatsInPlay().isLeaving("p2"), 100));
+        assertEquals("p3", seeker.getZoneOwner());
+        table.state().moveCardToLocation(seeker, other);
+        assertEquals("p3", seeker.getZoneOwner());
+    }
+
     private static float power(SeatsTable table, PhysicalCard site, String player) {
         return table.game.getModifiersQuerying().getTotalPowerAtLocation(table.state(), site, player, false, false);
     }

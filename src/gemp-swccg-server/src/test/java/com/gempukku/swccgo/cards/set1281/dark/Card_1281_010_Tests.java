@@ -238,4 +238,23 @@ public class Card_1281_010_Tests {
         assertInZone(Zone.LOST_PILE, luke);
         assertEquals(scn.DS, deathmark.getZoneOwner());
     }
+
+    @Test
+    public void DeathMarkAssassinatesMarkWhenOpponentsDestinyDrawFails() {
+        var scn = DeployDeathMarkOn("luke", 98107);
+        var luke = scn.GetLSCard("luke");
+        int lsLost = scn.GetLSLostPileCount();
+        scn.SkipToPhase(Phase.MOVE);
+        scn.LSActivateForceCheat(scn.GetLSReserveDeckCount());
+        // DS: 1 + 2 = 3, less than Luke's defense value 4
+        scn.PrepareDSDestiny(1);
+        scn.DSMoveCard(scn.GetDSCard("bane"), scn.GetLSCard("cantina"));
+        scn.PassAllResponses();
+        scn.LSPayForceLossFromForcePile();
+        scn.LSPayForceLossFromForcePile();
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, luke);
+        assertEquals(Zone.SIDE_OF_TABLE, scn.GetDSCard("deathmark").getZone());
+        assertEquals(lsLost + 1 + 2, scn.GetLSLostPileCount());
+    }
 }

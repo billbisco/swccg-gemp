@@ -19,7 +19,7 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.DeployCostAboardModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostForSimultaneouslyDeployingPilotModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeCanceledModifier;
-import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeModifiedModifier;
+import com.gempukku.swccgo.logic.modifiers.ForceDrainsMayNotBeReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ public class Card224_019 extends AbstractCapitalStarship {
     public Card224_019() {
         super(Side.LIGHT, 2, 4, 5, 4, null, 3, 7, "Liberator", Uniqueness.UNIQUE, ExpansionSet.SET_24, Rarity.V);
         setLore("Phoenix Squadron.");
-        setGameText("May add 3 pilots and 4 passengers. Permanent pilot provides ability of 2. Phoenix Squadron pilots deploy -1 aboard. While at opponent's battleground system, Force drains may not be modified or canceled here.");
+        setGameText("May add 3 pilots and 4 passengers. Permanent pilot provides ability of 2. Phoenix Squadron pilots deploy -1 aboard. While at opponent's battleground system, Force drains here may not be reduced or canceled.");
         addIcons(Icon.NAV_COMPUTER, Icon.SCOMP_LINK, Icon.VIRTUAL_SET_24);
         addIcon(Icon.PILOT, 1);
         addKeywords(Keyword.PHOENIX_SQUADRON);
@@ -71,12 +71,11 @@ public class Card224_019 extends AbstractCapitalStarship {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
         Condition atOpponentsBattlegroundSystem = new AtCondition(self, Filters.and(Filters.opponents(playerId), Filters.battleground_system));
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainsMayNotBeModifiedModifier(self, Filters.here(self), atOpponentsBattlegroundSystem, opponent, playerId));
-        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), atOpponentsBattlegroundSystem, opponent, playerId));
+        modifiers.add(new ForceDrainsMayNotBeReducedModifier(self, Filters.here(self), atOpponentsBattlegroundSystem, null, null));
+        modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), atOpponentsBattlegroundSystem, null, null));
         return modifiers;
     }
 }

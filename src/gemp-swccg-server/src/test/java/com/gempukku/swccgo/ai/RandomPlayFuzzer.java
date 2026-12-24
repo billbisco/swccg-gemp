@@ -300,9 +300,12 @@ public final class RandomPlayFuzzer {
                 if (ids == null || ids.length == 0 || mayPass && random.nextInt(12) == 0)
                     return new Choice("", "");
                 int index = random.nextInt(ids.length);
-                String text = params.get("actionText") == null ? "" : params.get("actionText")[index].replaceAll("<[^>]*>", "");
                 String card = params.get("cardId") == null ? "" : params.get("cardId")[index];
                 String blueprint = params.get("blueprintId") == null ? "" : params.get("blueprintId")[index];
+                String[] texts = params.get("actionText");
+                if (texts != null && texts[index] == null)
+                    throw new IllegalStateException("Action without a text offered by card " + card + " " + blueprint);
+                String text = texts == null ? "" : texts[index].replaceAll("<[^>]*>", "");
                 return new Choice(ids[index], text + " [" + card + " " + blueprint + "]", card);
             }
             case ARBITRARY_CARDS:

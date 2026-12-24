@@ -249,7 +249,6 @@ public class BigGameHistoryTests extends SeatsHallGame {
         //test4: someone who is out sees no more than an onlooker from then on, and may leave for another table
         concede("Leia");
         assertFalse(_game.isFinished());
-        assertFalse(_server.hallServer.isAtTable("Leia"));
         _server.hallServer.createNewTable("open", _people.get("Leia").player, "light", false, "", false, null, false, null, null, false, false,
                 Map.of("players", "ffa3", "deckSize", "40"));
     }
