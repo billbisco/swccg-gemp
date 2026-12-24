@@ -13,6 +13,7 @@
     <link rel="stylesheet" type="text/css" href="css/hack.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/muted-users.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/lookCheck.css?v=20261223">
 
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
@@ -59,6 +60,7 @@
     <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261222-achimg"></script>
     <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261209-easy"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
+    <script type="text/javascript" src="js/gemp-016/lookCheck.js?v=20261223"></script>
 
     <!-- Audio file downloaded from https://material.io/design/sound/sound-resources.html -->
     <audio id="awaitAction" src="audio/awaiting_decision.mp3" type="audio/mpeg" preload="metadata"></audio>
@@ -87,10 +89,13 @@
 
                 ui.layoutUI(true);
 
-                if (replay == null)
+                if (replay == null && getUrlParam("lookcheck") == "1")
+                    new LookCheckPanel(ui).start();
+                else if (replay == null)
                     ui.startGameSession();
                 else
                     ui.startReplaySession(replay);
+
             });
 </script>
 
