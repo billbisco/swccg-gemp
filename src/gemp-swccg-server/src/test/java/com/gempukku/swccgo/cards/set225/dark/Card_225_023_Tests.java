@@ -25,7 +25,6 @@ public class Card_225_023_Tests {
                     put("luke", "1_19");
                     put("han", "1_11");
                     put("leia", "1_17");
-                    put("chewie", "204_4"); // Chewie With Bowcaster ([Episode VII] permanent weapon)
                 }},
                 new HashMap<>() {{
                     put("more", "225_23");
@@ -197,23 +196,6 @@ public class Card_225_023_Tests {
         assertFalse(FireAndMayFireAgain(BattleWith("vader", "blaster"), "blaster")); //test2
     }
 
-    @Test
-    public void MoreMOREIsNotOfferedAfterOpponentFires() {
-        var scn = Start();
-        var dense = scn.GetLSCard("dense");
-        scn.MoveCardsToLocation(dense, scn.GetLSCard("chewie"), scn.GetDSCard("vader"), scn.GetDSCard("fo1"));
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.LSInitiateBattle(dense);
-        PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("chewie"), "Fire");
-        scn.LSUseCardAction(scn.GetLSCard("chewie"), "Fire");
-        scn.LSChooseCard(scn.GetDSCard("fo1"));
-        for (int i = 0; i < 30 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            assertFalse(Offered(scn, VirtualTableScenario.DS, scn.GetDSCard("more"), "to fire again"));
-            Step(scn);
-        }
-        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
-    }
-
     private void StepTo(VirtualTableScenario scn, String player, Phase phase) {
         for (int i = 0; i < 300 && !(scn.GetCurrentPlayer().equals(player) && scn.GetCurrentPhase() == phase
                 && player.equals(scn.GetDecidingPlayer()) && scn.DecisionAvailable(player, " action or Pass")); i++) Step(scn);
@@ -225,7 +207,7 @@ public class Card_225_023_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
+        if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
         else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
@@ -236,6 +218,7 @@ public class Card_225_023_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

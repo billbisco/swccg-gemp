@@ -26,7 +26,6 @@ public class Card_217_036_Tests {
                     put("wookiee2", "7_50");
                     put("han", "1_11");
                     put("bowcaster", "2_77"); // Bowcaster
-                    put("bowcaster2", "2_77");
                     put("blaster", "1_152");
                 }},
                 new HashMap<>() {{

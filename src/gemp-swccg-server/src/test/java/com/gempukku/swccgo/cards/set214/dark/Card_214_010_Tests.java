@@ -188,6 +188,7 @@ public class Card_214_010_Tests {
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
         else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
     }
 

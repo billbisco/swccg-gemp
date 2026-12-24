@@ -21,7 +21,6 @@ public class Card_214_007_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
-                    put("han", "1_11");
                     put("xwing", "1_146");
                     put("trooper", "1_28");
                 }},
@@ -35,8 +34,6 @@ public class Card_214_007_Tests {
                     put("throne", "214_4"); // Exegol: Sith Throne
                     put("bay", "1_285");
                     put("vader", "1_168");
-                    put("youngFool", "9_141"); // Young Fool
-                    put("skull", "7_264"); // Tauntaun Skull
                     put("st1", "1_194");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
@@ -183,7 +180,7 @@ public class Card_214_007_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
+        if (prompt.contains("battle destiny?") || prompt.contains("still want to forfeit")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
         else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
@@ -193,6 +190,13 @@ public class Card_214_007_Tests {
         else if (prompt.startsWith("Choose Force to lose")) scn.LSPayForceLossFromReserveDeck();
         else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
             scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (MustChooseCard(scn, decider)) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
+        else if (scn.GetAwaitingDecision(decider).getDecisionParameters().containsKey("results")) scn.PlayerDecided(decider, "0");
         else scn.PlayerPass(decider);
+    }
+
+    private boolean MustChooseCard(VirtualTableScenario scn, String decider) {
+        var parameters = scn.GetAwaitingDecision(decider).getDecisionParameters();
+        return parameters.containsKey("cardId") && parameters.containsKey("min") && !parameters.get("min")[0].equals("0");
     }
 }
