@@ -215,7 +215,7 @@ public class Card211_031 extends AbstractNormalEffect {
 
             if (!matchingStarfighters.isEmpty()) {
                 for (PhysicalCard matchingStarfighter : matchingStarfighters) {
-                    if (independentStarfighter.accepts(game, matchingStarfighter)) {
+                    if (matchingStarfighter.getBlueprint().hasIcon(Icon.INDEPENDENT)) {
                         choicesInReserveDeck.add(pilot);
                     }
                 }
@@ -234,8 +234,8 @@ public class Card211_031 extends AbstractNormalEffect {
                     @Override
                     protected void cardSelected(SwccgGame game, PhysicalCard card) {
                         if (card.getBlueprint().getCardCategory() == CardCategory.CHARACTER) {
-                            final Collection<PhysicalCard> matchingStarfightersInHand = Filters.filter(cardsInHand, game, Filters.and(independentStarfighter, Filters.matchingStarship(card)));
-                            final Collection<PhysicalCard> matchingStarfightersInReserve = Filters.filter(cardsInReserve, game, Filters.and(independentStarfighter, Filters.matchingStarship(card)));
+                            final Collection<PhysicalCard> matchingStarfightersInHand = Filters.filter(cardsInHand, game, Filters.and(Icon.INDEPENDENT, Filters.matchingStarship(card)));
+                            final Collection<PhysicalCard> matchingStarfightersInReserve = Filters.filter(cardsInReserve, game, Filters.and(Icon.INDEPENDENT, Filters.matchingStarship(card)));
 
                             getMatchingCard(self, action, playerId, matchingStarfightersInHand, matchingStarfightersInReserve, "starfighter", card);
 
