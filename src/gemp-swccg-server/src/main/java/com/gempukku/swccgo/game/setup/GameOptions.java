@@ -3,6 +3,8 @@ package com.gempukku.swccgo.game.setup;
 import com.gempukku.swccgo.game.DeckSize;
 import com.gempukku.swccgo.game.StartingCredits;
 import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.game.seats.Multiplayer;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.setup.GameOption.Kind;
 import com.gempukku.swccgo.game.setup.GameOption.Scope;
 import com.gempukku.swccgo.game.setup.GameOption.Type;
@@ -19,6 +21,10 @@ import java.util.Map;
  * chips and the stored setup need; its effect on the game is wired where the rule lives.
  */
 public final class GameOptions {
+    /** How many seats a table has and how they are teamed: a {@link SeatPlan.Mode} id (docs/multiplayer.md). */
+    public static final String PLAYERS = "players";
+    /** In 2 against 2: teammates may not share a unique card or an Objective. */
+    public static final String TEAM_NO_DUPLICATES = "teamNoDuplicates";
     public static final String DECK_SIZE = "deckSize";
     public static final String STARTING_CREDITS = "startingCredits";
     public static final String TIMER = "timer";
@@ -41,7 +47,22 @@ public final class GameOptions {
 
     static {
         // #175: labels and chips read "Area: setting" (Bill 2026-11-04), and the form lists options by area in the
-        // order registered here: Deck, Shields, Starting, Objectives, Timer.
+        // order registered here: Players, Deck, Shields, Starting, Objectives, Timer.
+        GameOption.Builder players = GameOption.builder(PLAYERS, Kind.MODE, Type.CHOICE, "Players: how many")
+                .help("How many people and bots play, and who plays together. Each player brings a deck.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> SeatPlan.Mode.ONE_ON_ONE.getId());
+        for (SeatPlan.Mode mode : SeatPlan.Mode.values())
+            players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel());
+        register(players.build());
+        register(GameOption.builder(TEAM_NO_DUPLICATES, Kind.MODE, Type.BOOLEAN, "Players: no duplicates in a team")
+                .help("In 2 against 2, teammates' decks may not share a unique card or an Objective.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "false")
+                .shortLabel(v -> "true".equals(v) ? "Players: no duplicates in a team" : "Players: duplicates allowed in a team")
+                .build());
         register(GameOption.builder(DECK_SIZE, Kind.DECK_RULES, Type.INTEGER, "Deck: size")
                 .help("Every deck in this game must have exactly this many cards. Empty uses the format's own size.")
                 .defaultValue(f -> f.getMinimumDeckSize() == f.getMaximumDeckSize() ? String.valueOf(f.getRequiredDeckSize()) : null)

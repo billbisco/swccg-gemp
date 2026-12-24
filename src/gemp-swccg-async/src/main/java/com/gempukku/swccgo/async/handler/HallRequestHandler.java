@@ -367,6 +367,8 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
             hall.appendChild(elem);
         }
         for (com.gempukku.swccgo.game.setup.GameOption option : com.gempukku.swccgo.game.setup.GameOptions.all()) {
+            if (isHidden(option))
+                continue;
             Element optionElem = doc.createElement("gameOption");
             optionElem.setAttribute("id", option.getId());
             optionElem.setAttribute("kind", option.getKind().name());
@@ -388,9 +390,17 @@ public class HallRequestHandler extends SwccgoServerRequestHandler implements Ur
         }
     }
 
+    /** Where games for more than two players are off, the hall page hears nothing about them. */
+    private static boolean isHidden(com.gempukku.swccgo.game.setup.GameOption option) {
+        return option.getKind() == com.gempukku.swccgo.game.setup.GameOption.Kind.MODE
+                && !com.gempukku.swccgo.game.seats.Multiplayer.enabled();
+    }
+
     /** {@code opt-<id>-available / -default / -defaultLabel / -min / -max} for one format (#116). */
     static void addFormatOptionAttributes(Element formatElem, SwccgFormat format) {
         for (com.gempukku.swccgo.game.setup.GameOption option : com.gempukku.swccgo.game.setup.GameOptions.all()) {
+            if (isHidden(option))
+                continue;
             String prefix = "opt-" + option.getId() + "-";
             boolean available = option.isAvailable(format);
             formatElem.setAttribute(prefix + "available", String.valueOf(available));
