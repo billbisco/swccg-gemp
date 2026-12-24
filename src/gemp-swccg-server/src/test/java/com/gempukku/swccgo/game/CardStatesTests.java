@@ -46,16 +46,20 @@ public class CardStatesTests {
     @Test
     public void EveryStateHasItsWordOnThePage() throws Exception {
         //test1: one situation for each state, all on one table
-        scn = new VirtualTableScenario(cards("luke:1_19 han:1_11 leia:1_17 chewie:2_3 ben:1_15 dutch:1_7 biggs:1_3 xwing:1_146 speeder:3_68 podracer:11_47 droid:2_12"),
-                cards("vader:1_168 trooper:1_194 prison:1_284 effect:4_116 other:1_194 spy:1_177 site:1_290"), 20, 20,
+        scn = new VirtualTableScenario(cards("luke:1_19 han:1_11 leia:1_17 chewie:2_3 ben:1_15 dutch:1_7 biggs:1_3 falcon:1_143 threepio:1_5 speeder:3_68 podracer:11_47 droid:2_12"),
+                cards("vader:1_168 trooper:1_194 prison:1_284 effect:4_116 other:1_194 spy:1_177 site:1_290 system:1_289 destroyer:2_155 tractor:2_115"), 20, 20,
                 StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation, StartingSetup.NoLSStartingInterrupts,
                 StartingSetup.NoDSStartingInterrupts, StartingSetup.NoLSShields, StartingSetup.NoDSShields, "open");
         scn.StartGame();
         PhysicalCardImpl site = scn.GetLSStartingLocation(), prison = scn.GetDSCard("prison"), collapsed = scn.GetDSCard("site");
         scn.MoveLocationToTable(prison);
         scn.MoveLocationToTable(collapsed);
-        scn.MoveCardsToLocation(site, ls("luke"), ls("han"), ls("leia"), ls("chewie"), ls("ben"), ls("dutch"), ls("biggs"), ls("xwing"), ls("speeder"), ls("droid"),
+        scn.MoveCardsToLocation(site, ls("luke"), ls("han"), ls("leia"), ls("chewie"), ls("ben"), ls("dutch"), ls("biggs"), ls("speeder"), ls("droid"),
                 ds("vader"), ds("trooper"), ds("other"), ds("spy"));
+        scn.MoveLocationToTable(ds("system"));
+        scn.MoveCardsToLocation(ds("system"), ds("destroyer"), ls("falcon"));
+        scn.AttachCardsTo(ds("destroyer"), ds("tractor"));
+        scn.BoardAsPassenger(ls("falcon"), ls("threepio"));
         scn.MoveCardsToDSSideOfTable(ds("effect"));
         scn.MoveCardsToLSSideOfTable(ls("podracer"));
         scn.SkipToDSTurn(Phase.CONTROL);
@@ -75,11 +79,14 @@ public class CardStatesTests {
         cause("dutch", "Disarmed", ls("dutch"), action -> new DisarmCharacterEffect(action, ls("dutch"), vader));
         cause("biggs", "Frozen", ls("biggs"), action -> new FreezeCharacterEffect(action, ls("biggs")));
         cause("droid", "Off", ls("droid"), action -> new TurnOffBinaryDroidEffect(action, ls("droid")));
-        scn.gameState().captureStarship(scn.game(), ls("xwing"), prison);
-        expect("Captured", ls("xwing"));
+        scn.gameState().captureStarship(scn.game(), ls("falcon"), ds("destroyer"));
+        // Its passenger keeps it from being stolen, the tractor beam from getting free
+        expect("Captured", ls("falcon"));
         next();
         // Outside a battle a character that is hit is lost at once
-        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSPass();
+        turn = "Choose Battle action";
+        next();
         scn.DSInitiateBattle(site);
         turn = "Choose weapons segment action";
         next();
@@ -127,7 +134,9 @@ public class CardStatesTests {
         for (int i = 0; i < 30; i++) {
             if (scn.DSGetDecision() != null && scn.DSGetDecision().getText().toLowerCase(java.util.Locale.ROOT).startsWith(turn.toLowerCase(java.util.Locale.ROOT)))
                 return;
-            if (scn.DSGetDecision() != null) scn.DSPass();
+            if (scn.GetCurrentDecision().getText().toLowerCase(java.util.Locale.ROOT).contains("required"))
+                scn.PlayerDecided(scn.GetDecidingPlayer(), scn.GetCurrentDecision().getDecisionParameters().get("actionId")[0]);
+            else if (scn.DSGetDecision() != null) scn.DSPass();
             else if (scn.LSGetDecision() != null) scn.LSPass();
         }
         throw new IllegalStateException("Dark Side does not get to act: " + (scn.DSGetDecision() == null ? scn.LSGetDecision().getText() : scn.DSGetDecision().getText()));
