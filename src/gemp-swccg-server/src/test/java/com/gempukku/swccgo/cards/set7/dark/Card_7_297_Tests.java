@@ -98,7 +98,7 @@ public class Card_7_297_Tests {
             scn.DSChooseCard(scn.GetDSCard("chamber"));
         else
             scn.DSPass();
-        if (scn.DSDecisionAvailable("On which side"))
+        if (chamber)
             scn.DSChoose("Left");
         scn.DSExpectDecision("Choose Epic Duel to deploy");
         if (epicDuel)
@@ -168,8 +168,7 @@ public class Card_7_297_Tests {
         int force = scn.GetDSForcePileCount();
 
         scn.DSUseCardAction(objective, "Take Vader into hand");
-        if (scn.DSHasCardChoiceAvailable(vader))
-            scn.DSChooseCard(vader);
+        scn.DSChooseCard(vader);
         scn.PassAllResponses();
         assertInHand(vader);
         assertInZone(Zone.USED_PILE, saber);
@@ -208,8 +207,7 @@ public class Card_7_297_Tests {
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(scn.GetLSCard("alter"));
         scn.LSChooseCard(effect);
-        if (scn.LSDecisionAvailable("highest-ability"))
-            scn.LSChooseCard(scn.GetLSCard("obi"));
+        scn.LSChooseCard(scn.GetLSCard("obi"));
         scn.PassAllResponses();
         return !effect.getZone().isInPlay();
     }
@@ -225,8 +223,7 @@ public class Card_7_297_Tests {
         scn.PrepareDSDestiny(destiny);
         scn.LSPlayCard(scn.GetLSCard("attack"), "hand");
         scn.DSPlayCard(scn.GetDSCard("sense"));
-        if (scn.DSDecisionAvailable("highest-ability"))
-            scn.DSChooseCard(scn.GetDSCard("vader"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
         scn.PassAllResponses();
         return scn.GetLSCard("attack").getZone() == Zone.TOP_OF_LOST_PILE;
     }

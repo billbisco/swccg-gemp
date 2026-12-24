@@ -108,12 +108,10 @@ public class Card_112_015_Tests {
     private VirtualTableScenario GetStartedScenario(boolean wellGuarded) {
         var scn = GetScenario();
         scn.StartGame();
-        while (!scn.DSDecisionAvailable("Choose Rep")) {
-            if (scn.DSDecisionAvailable("On which side"))
-                scn.DSChoose("Left");
-            else
-                scn.DSChooseCard(scn.GetLSStartingLocation());
-        }
+        scn.DSExpectDecision("On which side");
+        scn.DSChoose("Left");
+        scn.DSExpectDecision("next to");
+        scn.DSChooseCard(scn.GetLSStartingLocation());
         scn.DSExpectDecision("Choose Rep");
         assertTrue(DSMayChoose(scn, scn.GetDSCard("rep")));
         assertTrue(DSMayChoose(scn, scn.GetDSCard("ponda")));
@@ -265,7 +263,6 @@ public class Card_112_015_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSForceDrainAt(cantina);
         assertTrue(scn.DSCardActionAvailable(objective, "Cancel Force drain"));
-    System.out.println("\nDBG "+scn.GetCurrentPhase()+" DS:"+scn.DescribeDecision(scn.DS)+scn.DSGetADParamAsList("actionText")+scn.DSGetADParamAsList("results")+" LS:"+scn.DescribeDecision(scn.LS)+scn.LSGetADParamAsList("actionText")+scn.LSGetADParamAsList("results")+scn.DSGetADParamAsList("cardId")+scn.DSGetADParamAsList("blueprintId")+objective.getCardId());
         scn.DSUseCardAction(objective, "Cancel Force drain");
         scn.DSChooseCard(rep);
         scn.PassAllResponses();
@@ -306,15 +303,11 @@ public class Card_112_015_Tests {
         scn.PassAllResponses();
         scn.PrepareLSDestiny(5);
         scn.PassWeaponsSegmentActions();
-        while (!scn.DSDecisionAvailable("Just drew")) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseYes();
-            else
-                scn.PassResponses();
-        }
-    System.out.println("\nDBG "+scn.GetCurrentPhase()+" DS:"+scn.DescribeDecision(scn.DS)+scn.DSGetADParamAsList("actionText")+scn.DSGetADParamAsList("results")+" LS:"+scn.DescribeDecision(scn.LS)+scn.LSGetADParamAsList("actionText")+scn.LSGetADParamAsList("results")+scn.DSGetADParamAsList("cardId")+scn.DSGetADParamAsList("blueprintId")+objective.getCardId());
+        while (!scn.LSDecisionAvailable("battle destiny?"))
+            scn.PassResponses();
+        scn.LSChooseYes();
+        while (!scn.DSDecisionAvailable("Just drew"))
+            scn.PassResponses();
         scn.DSUseCardAction(objective, "Cancel battle destiny");
         scn.DSChooseCard(scn.GetDSCard("rep2"));
         scn.PassAllResponses();
@@ -334,11 +327,9 @@ public class Card_112_015_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSUseCardAction(objective, "Retrieve");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose")) {
-            assertTrue(DSMayChoose(scn, rodian));
-            assertEquals(1, scn.DSGetSelectableCount());
-            scn.DSChooseCard(rodian);
-        }
+        assertTrue(DSMayChoose(scn, rodian));
+        assertEquals(1, scn.DSGetSelectableCount());
+        scn.DSChooseCard(rodian);
         scn.PassAllResponses();
         assertEquals(2, scn.GetDSLostPileCount());
         assertInZone(Zone.TOP_OF_USED_PILE, rodian);
@@ -351,14 +342,14 @@ public class Card_112_015_Tests {
     /** Both players draw every battle destiny they can, and no optional response is taken. Ends when the draws are over. */
     private void DrawAllBattleDestinies(VirtualTableScenario scn) {
         scn.PassWeaponsSegmentActions();
-        while (!scn.IsAttritionCalculated() && scn.GetCurrentDecision() != null) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseYes();
-            else if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseYes();
-            else
-                scn.PassResponses();
-        }
+        while (!scn.DSDecisionAvailable("battle destiny?"))
+            scn.PassResponses();
+        scn.DSChooseYes();
+        while (!scn.LSDecisionAvailable("battle destiny?"))
+            scn.PassResponses();
+        scn.LSChooseYes();
+        while (!scn.IsAttritionCalculated())
+            scn.PassResponses();
     }
 
     private int GetBattleDestiny(boolean jabba, boolean bib) {

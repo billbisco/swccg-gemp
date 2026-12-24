@@ -83,7 +83,7 @@ public class Card_3_052_Tests {
             scn.SkipToPhase(Phase.DEPLOY);
             scn.DSDeployCard(card);
             scn.DSChooseCard(name.equals("deathMark") ? scn.GetDSCard("camp") : scn.GetDSCard("greedo"));
-            if (scn.DSDecisionAvailable("target"))
+            if (!name.equals("ketMaliss"))
                 scn.DSChooseCard(scn.GetLSCard(name.equals("wrong") ? "leia" : "smuggler"));
             scn.PassAllResponses();
             assertTrue(card.getZone().isInPlay());
@@ -94,8 +94,7 @@ public class Card_3_052_Tests {
             scn.DSPass();
             assertTrue(scn.LSCardPlayAvailable(who, "Cancel"));
             scn.LSPlayCard(who, "Cancel");
-            if (scn.LSHasCardChoiceAvailable(card))
-                scn.LSChooseCard(card);
+            scn.LSChooseCard(card);
             scn.PassAllResponses();
             assertInZone(Zone.TOP_OF_LOST_PILE, card);
             assertInZone(Zone.TOP_OF_USED_PILE, who);
@@ -145,8 +144,7 @@ public class Card_3_052_Tests {
         scn.DSPass();
 
         scn.LSPlayCard(who, "Double");
-        if (scn.LSHasCardChoiceAvailable(rennek))
-            scn.LSChooseCard(rennek);
+        scn.LSChooseCard(rennek);
         scn.PassAllResponses();
         assertEquals(4, scn.GetPower(rennek));
         scn.SkipToPhase(Phase.DRAW);

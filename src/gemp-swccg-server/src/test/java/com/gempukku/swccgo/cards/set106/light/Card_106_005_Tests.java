@@ -125,12 +125,8 @@ public class Card_106_005_Tests {
     private void assertCanceled(VirtualTableScenario scn, String name) {
         var hit = scn.GetLSCard("hit");
         // costs come before the Interrupt can be answered
-        while (!scn.LSDecisionAvailable("Playing")) {
-            if (scn.DSDecisionAvailable("Do you want to use"))
-                scn.DSChooseYes();
-            else
-                scn.PassResponses();
-        }
+        while (!scn.LSDecisionAvailable("Playing"))
+            scn.PassResponses();
         assertTrue(scn.LSPlayLostInterruptAvailable(hit));
         scn.LSPlayLostInterrupt(hit);
         scn.PassAllResponses();
@@ -150,6 +146,9 @@ public class Card_106_005_Tests {
         scn.DSChooseCard(scn.GetDSStartingLocation());
         while (!scn.LSAnyDecisionsAvailable())
             scn.DSChooseCard(scn.DSHasCardChoiceAvailable(vader) ? vader : scn.GetLSCard("camp"));
+        scn.PassAllResponses();
+        scn.DSExpectDecision("Do you want to use");
+        scn.DSChooseYes();
         assertCanceled(scn, "elis");
         assertAtLocation(scn.GetDSStartingLocation(), vader);
     }

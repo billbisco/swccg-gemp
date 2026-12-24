@@ -148,7 +148,7 @@ public class Card_7_135_Tests {
         assertFalse(LSMayChoose(scn, scn.GetLSCard("alien"))); // non-unique, but no Rebel
         assertFalse(LSMayChoose(scn, scn.GetLSCard("camp"))); // a Tatooine site
         scn.LSChooseCard(farm);
-        if (scn.LSDecisionAvailable("side"))
+        if (TK(55, scn.LSDecisionAvailable("side")))
             scn.LSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, farm);
@@ -427,4 +427,6 @@ public class Card_7_135_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         assertFalse(objective.isFlipped());
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 7_135 " + n + " " + b); return b; }
 }

@@ -180,7 +180,7 @@ public class Card_4_047_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
 
         scn.LSPlayCard(scn.GetLSCard("closer"), "Cancel");
-        if (scn.LSHasCardChoiceAvailable(rogue))
+        if (TK(119, scn.LSHasCardChoiceAvailable(rogue)))
             scn.LSChooseCard(rogue);
         scn.PassAllResponses();
         assertInZone(Zone.TOP_OF_LOST_PILE, rogue);
@@ -225,4 +225,6 @@ public class Card_4_047_Tests {
         assertEquals(reserve, scn.GetLSReserveDeckCount());
         assertEquals(0, scn.GetLSLostPileCount());
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 4_47 " + n + " " + b); return b; }
 }

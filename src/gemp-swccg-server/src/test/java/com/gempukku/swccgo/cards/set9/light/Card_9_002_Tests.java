@@ -129,7 +129,7 @@ public class Card_9_002_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
-        if (scn.DSCardPlayAvailable(scn.GetDSCard("extra"))) {
+        if (TK(60, scn.DSCardPlayAvailable(scn.GetDSCard("extra")))) {
             scn.DSPlayCard(scn.GetDSCard("extra"));
             scn.PassAllResponses();
         }
@@ -164,4 +164,6 @@ public class Card_9_002_Tests {
         assertTrue(scn.AwaitingLSDeployPhaseActions());
         assertFalse(scn.LSCardActionAvailable(order));
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 9_2 " + n + " " + b); return b; }
 }

@@ -36,12 +36,11 @@ public class Card_12_089_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            while (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("Choose")) {
-                if (scn.LSDecisionAvailable("On which side"))
-                    scn.LSChoose("Left");
-                else
-                    scn.LSChooseCard(scn.GetDSStartingLocation());
-            }
+            scn.LSExpectDecision("On which side");
+            scn.LSChoose("Left");
+            scn.LSExpectDecision("next to");
+            scn.LSChooseCard(scn.GetDSStartingLocation());
+            scn.LSChoose("Left");
         }
     };
 
@@ -66,7 +65,6 @@ public class Card_12_089_Tests {
                 }},
                 new HashMap<>() {{
                     put("maul", "11_54"); // Darth Maul
-                    put("bhbm", "9_151"); // Bring Him Before Me
                     put("destiny", "9_134"); // Your Destiny
                     put("boba", "5_91"); // Boba Fett
                     put("lott", "12_110"); // Lott Dod
@@ -168,8 +166,7 @@ public class Card_12_089_Tests {
     public void TheHyperdriveGeneratorsGoneSuspendsYourDestiny() {
         for (boolean flipped : new boolean[]{false, true}) {
             var scn = GetScenarioWithSide(flipped);
-            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bhbm"));
-            scn.AttachCardsTo(scn.GetDSCard("bhbm"), scn.GetDSCard("destiny"));
+            scn.AttachCardsTo(scn.GetDSStartingLocation(), scn.GetDSCard("destiny"));
             scn.SkipToPhase(Phase.DEPLOY);
             assertTrue(scn.GetDSCard("destiny").isSuspended());
         }

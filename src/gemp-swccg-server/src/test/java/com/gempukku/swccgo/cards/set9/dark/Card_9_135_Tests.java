@@ -89,7 +89,7 @@ public class Card_9_135_Tests {
         scn.MoveCardsToDSHand(operational);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(operational);
-        if (scn.DSDecisionAvailable("Choose where to deploy")) {
+        if (TK(29, scn.DSDecisionAvailable("Choose where to deploy"))) {
             assertEquals(1, scn.DSGetCardChoiceCount());
             scn.DSChooseCard(scn.GetDSCard("reactor"));
         }
@@ -293,4 +293,6 @@ public class Card_9_135_Tests {
         assertEquals(lost + 2 * (2 * 4) + 3, scn.GetDSLostPileCount());
         assertInZone(Zone.AT_LOCATION, xwing);
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 9_135 " + n + " " + b); return b; }
 }

@@ -130,7 +130,7 @@ public class Card_11_064_Tests {
         scn.DSActivateMaxForceAndPass();
         while (scn.DSDecisionAvailable("Required responses"))
             scn.DSDecided(0);
-        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("camp")))
+        if (TK(69, scn.DSHasCardChoiceAvailable(scn.GetDSCard("camp"))))
             scn.DSChooseCard(scn.GetDSCard("camp"));
         scn.DSChooseCard(droid2);
         scn.PassAllResponses();
@@ -189,4 +189,6 @@ public class Card_11_064_Tests {
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("droid")));
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 11_64 " + n + " " + b); return b; }
 }

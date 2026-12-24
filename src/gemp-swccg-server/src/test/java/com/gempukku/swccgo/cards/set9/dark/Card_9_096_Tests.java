@@ -88,7 +88,7 @@ public class Card_9_096_Tests {
         int force = scn.GetDSForcePileCount();
         scn.DSDeployCard(scn.GetDSCard(pilot));
         scn.DSChooseCard(scn.GetDSCard(starship));
-        if (scn.DSDecisionAvailable("capacity slot"))
+        if (TK(27, scn.DSDecisionAvailable("capacity slot")))
             scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(scn.GetDSCard(starship), scn.GetDSCard(pilot)));
@@ -119,7 +119,7 @@ public class Card_9_096_Tests {
         int force = scn.GetLSForcePileCount();
         scn.LSDeployCard(biggs);
         scn.LSChooseCard(frigate);
-        if (scn.LSDecisionAvailable("capacity slot"))
+        if (TK(58, scn.LSDecisionAvailable("capacity slot")))
             scn.LSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(frigate, biggs));
@@ -215,4 +215,6 @@ public class Card_9_096_Tests {
         assertTrue(scn.AwaitingDSControlPhaseActions());
         assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("order")));
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 9_96 " + n + " " + b); return b; }
 }

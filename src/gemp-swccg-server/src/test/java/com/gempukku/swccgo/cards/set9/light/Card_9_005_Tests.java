@@ -113,11 +113,9 @@ public class Card_9_005_Tests {
 
         assertTrue(scn.LSCardActionAvailable(order, "Reduce defense value"));
         scn.LSUseCardAction(order, "Reduce defense value");
-        if (scn.LSDecisionAvailable("Choose capital starship")) {
-            // neither your own starship nor the opponent's starfighter
-            assertEquals(1, scn.LSGetCardChoiceCount());
-            scn.LSChooseCard(opponents);
-        }
+        // neither your own starship nor the opponent's starfighter
+        assertEquals(1, scn.LSGetCardChoiceCount());
+        scn.LSChooseCard(opponents);
         scn.PassAllResponses();
         assertEquals(opponentsDefense - 4, scn.GetDefense(opponents));
         assertEquals(ownDefense, scn.GetDefense(own));
@@ -125,8 +123,7 @@ public class Card_9_005_Tests {
         // the opponent may do so too, although it is your Admiral's Order
         assertTrue(scn.DSCardActionAvailable(order, "Reduce defense value"));
         scn.DSUseCardAction(order, "Reduce defense value");
-        if (scn.DSDecisionAvailable("Choose capital starship"))
-            scn.DSChooseCard(own);
+        scn.DSChooseCard(own);
         scn.PassAllResponses();
         assertEquals(ownDefense - 4, scn.GetDefense(own));
 
@@ -146,8 +143,7 @@ public class Card_9_005_Tests {
         int defense = scn.GetDefense(opponents);
         InitiateBattle(scn);
         scn.LSUseCardAction(order, "Reduce defense value");
-        if (scn.LSDecisionAvailable("Choose capital starship"))
-            scn.LSChooseCard(opponents);
+        scn.LSChooseCard(opponents);
         scn.PassAllResponses();
         scn.PrepareLSDestiny(0);
         scn.SkipToPowerSegment();

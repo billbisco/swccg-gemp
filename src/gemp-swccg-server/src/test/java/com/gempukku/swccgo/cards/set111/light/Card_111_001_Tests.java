@@ -107,7 +107,7 @@ public class Card_111_001_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("base"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(scn.GetLSCard("base"));
-        if (scn.LSDecisionAvailable("Choose where to deploy")) {
+        if (TK(24, scn.LSDecisionAvailable("Choose where to deploy"))) {
             assertEquals(1, scn.LSGetCardChoiceCount());
             scn.LSChooseCard(scn.GetLSCard("generators"));
         }
@@ -207,7 +207,7 @@ public class Card_111_001_Tests {
             assertTrue(LSMayChoose(scn, cards[i]));
         }
         scn.LSChooseCards(cards);
-        if (scn.LSDecisionAvailable("Choose up to"))
+        if (TK(124, scn.LSDecisionAvailable("Choose up to")))
             scn.LSPass();
         scn.PassAllResponses();
         assertInHand(cards);
@@ -250,4 +250,6 @@ public class Card_111_001_Tests {
         assertFalse(LSMayChoose(scn, scn.GetLSCard("echoEffect2")));
         assertFalse(LSMayChoose(scn, scn.GetLSCard("hoth")));
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 111_1 " + n + " " + b); return b; }
 }

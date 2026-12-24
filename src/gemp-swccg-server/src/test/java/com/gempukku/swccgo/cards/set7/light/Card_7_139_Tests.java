@@ -315,7 +315,7 @@ public class Card_7_139_Tests {
         scn.PassAllResponses();
         if (captured) {
             scn.DSChooseSeizeCaptive();
-            if (scn.DSDecisionAvailable("Choose"))
+            if (TK(228, scn.DSDecisionAvailable("Choose")))
                 scn.DSChooseCard(vader);
             scn.PassAllResponses();
             assertTrue(leia.isCaptive());
@@ -350,4 +350,6 @@ public class Card_7_139_Tests {
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("objective")));
     }
+
+    private static boolean TK(int n, boolean b) { System.out.println("\nTK 7_139 " + n + " " + b); return b; }
 }
