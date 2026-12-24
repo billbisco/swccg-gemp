@@ -48,7 +48,22 @@ public final class LookChecks {
             elisHelrot(),
             undercoverSpy(),
             speederBikeFollows(),
-            jediArchives());
+            jediArchives(),
+            detentionBlockControlRoom(),
+            theyreTrackingUs(),
+            gold2(),
+            eyesInTheDark(),
+            thisIsNotGood(),
+            im4(),
+            independentOperation(),
+            dreadedImperialStarfleet(),
+            skrilling(),
+            quietlyObserving(),
+            eWebBlaster(),
+            whaaaaaow(),
+            jabbasPalaceSabacc(),
+            droidsToDuneSea(),
+            shieldWillBeDown());
 
     private LookChecks() {
     }
@@ -859,5 +874,383 @@ public final class LookChecks {
                         use(LIGHT, "archives", "Deploy"))
                 .shouldSee("After: Jedi Archives stands right beside the Jedi Council Chamber, and the other Coruscant site is not between them.",
                         "Luke is still at the Jedi Council Chamber.");
+    }
+
+    private static LookCheck detentionBlockControlRoom() {
+        return LookCheck.of("detention-block-control-room", "Detention Block Control Room: the converted site comes back", "7_280", "1_123")
+                .why("Your site lies hidden under your opponent's site and has to come back to the top, with everybody standing there.")
+                .playedBy(LIGHT)
+                .light("lightRoom", "1_123").light("luke", "1_19").light("trooper", "1_28")
+                .dark("darkRoom", "7_280")
+                .arrange(table -> {
+                    table.locations("lightRoom", "darkRoom");
+                    table.at("darkRoom", "luke", "trooper");
+                    table.skipTo(LIGHT, Phase.CONTROL);
+                })
+                .step("Click the Detention Block Control Room and choose \"Raise converted Detention Block Control Room\".",
+                        use(LIGHT, "darkRoom", "Raise converted"))
+                .shouldSee("Before: only your opponent's Detention Block Control Room can be seen, with Luke and the Rebel trooper at it.",
+                        "After: your own Detention Block Control Room, with its different picture, is in the same place, and there is still only one.",
+                        "Luke and the Rebel trooper are still there, on your side.",
+                        "Wrong would be: two Control Rooms side by side, an empty space in the row, or Luke gone.");
+    }
+
+    private static LookCheck theyreTrackingUs() {
+        return LookCheck.of("theyre-tracking-us", "They're Tracking Us: a system appears in your opponent's turn", "7_108")
+                .why("You are asked in the middle of your opponent's turn, and a new location comes onto the table from your Reserve Deck.")
+                .playedBy(LIGHT)
+                .light("tracking", "7_108").light("endor", "8_68")
+                .dark("forest", "8_161")
+                .arrange(table -> {
+                    table.hand("tracking");
+                    table.hand("forest");
+                    table.skipTo(DARK, Phase.DEPLOY);
+                    table.onTopOf(Zone.RESERVE_DECK, "endor");
+                })
+                .step("Your opponent deploys Endor: Dark Forest by themselves, and you are asked at once. Click They're Tracking Us in your hand.",
+                        use(DARK, "forest", "Deploy"),
+                        use(LIGHT, "tracking", "Deploy Endor system"))
+                .step("Your Reserve Deck is shown. Choose the Endor system.",
+                        pick(LIGHT, "", "endor"))
+                .shouldSee("In step 1 They're Tracking Us lights up in your hand as soon as the Dark Forest is on the table.",
+                        "In step 2 only the Endor system can be chosen.",
+                        "After step 2: the Endor system and the Dark Forest are both in the row of locations, each once, and the other two sites are still there.",
+                        "Wrong would be: you are not asked at all, or the Endor system does not appear.");
+    }
+
+    private static LookCheck gold2() {
+        return LookCheck.of("gold-2", "Gold 2: lost in place of another starfighter", "2_69")
+                .why("A starfighter that is hit, and shown so, has to look normal again because another one goes in its place.")
+                .playedBy(LIGHT)
+                .startingLocations("6_87", "1_282")
+                .light("gold2", "2_69").light("biggs", "1_3").light("xwing", "1_146").light("trench", "2_62")
+                .dark("deathStar", "2_143").dark("tie", "1_304").dark("otherTie", "1_304").dark("cannon", "2_158").dark("draw", "3_159")
+                .arrange(table -> {
+                    table.locations("deathStar", "trench");
+                    table.at("trench", "gold2", "xwing", "tie", "otherTie");
+                    table.pilot("gold2", "biggs");
+                    table.attach("tie", "cannon");
+                    table.force(DARK, 5);
+                    table.force(LIGHT, 5);
+                    table.skipTo(LIGHT, Phase.BATTLE);
+                    table.onTopOf(Zone.RESERVE_DECK, "draw");
+                })
+                .step("Click the Death Star: Trench and start a battle.",
+                        use(LIGHT, "trench", "Initiate battle"))
+                .step("Pass until Gold 2 lights up (your opponent hits the X-wing by themselves). Click Gold 2, choose \"Forfeit to restore other 'hit' starfighter\", then choose the X-wing.",
+                        use(DARK, "cannon", "Fire"),
+                        pick(DARK, "", "xwing"),
+                        use(LIGHT, "gold2", "Forfeit to restore"),
+                        pick(LIGHT, "", "xwing"))
+                .shouldSee("When Gold 2 lights up: the X-wing lies on its side, because it is hit. Gold 2 stands upright. (Do not pass then: the question does not come back.)",
+                        "After step 2: Gold 2 is in your Lost Pile, and Biggs Darklighter with it.",
+                        "The X-wing is still at the Trench and stands upright again.",
+                        "Wrong would be: the X-wing is lost too, or it still lies on its side.");
+    }
+
+    private static LookCheck eyesInTheDark() {
+        return LookCheck.of("eyes-in-the-dark", "Eyes In The Dark: a Lost Pile turned face down", "1_50")
+                .why("A Lost Pile is always face up. This card turns one over, and cards lost later must stay hidden too.")
+                .playedBy(LIGHT)
+                .light("eyes", "1_50").light("luke", "1_19").light("han", "1_11").light("leia", "1_17")
+                .dark("tarkin", "1_179").dark("trooper", "1_194")
+                .arrange(table -> {
+                    table.at(table.darkStart(), "luke", "han", "trooper");
+                    table.hand("eyes");
+                    table.force(LIGHT, 6);
+                    table.onTopOf(Zone.LOST_PILE, "leia", "tarkin");
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Click Eyes In The Dark in your hand, then click your opponent's Lost Pile (Grand Moff Tarkin is on top of it).",
+                        use(LIGHT, "eyes", "Deploy"),
+                        pick(LIGHT, "", "tarkin"))
+                .step("Pass to your battle phase, click Tatooine: Marketplace and start a battle there. Pass until it is over (your opponent loses the battle and pays by themselves).",
+                        passUntil(LIGHT, LIGHT, Phase.BATTLE),
+                        use(LIGHT, "dark-start", "Initiate battle"),
+                        passUntil(LIGHT, LIGHT, Phase.BATTLE))
+                .shouldSee("Before: Tarkin lies face up on your opponent's Lost Pile, and Leia face up on yours.",
+                        "After step 1: your opponent's Lost Pile shows the back of a card. Yours still shows Leia.",
+                        "After step 2: your opponent's Lost Pile has grown and still shows the back of a card. The cards taken from their Reserve Deck were not shown to you.",
+                        "Wrong would be: any card of that pile can still be seen, or your own pile is turned over too.");
+    }
+
+    private static LookCheck thisIsNotGood() {
+        return LookCheck.of("this-is-not-good", "This Is Not Good: hyperspeed becomes 0", "14_108")
+                .why("A number on a starship changes for one turn, and you should be able to see it.")
+                .playedBy(DARK)
+                .light("xwing", "1_146")
+                .dark("notGood", "14_108").dark("flagship", "14_114").dark("naboo", "12_169")
+                .arrange(table -> {
+                    table.locations("naboo");
+                    table.at("naboo", "flagship", "xwing");
+                    table.hand("notGood");
+                    table.force(DARK, 6);
+                    table.skipTo(DARK, Phase.DEPLOY);
+                })
+                .step("Click This Is Not Good in your hand, choose \"Reset starship's hyperspeed to 0\", then choose the X-wing.",
+                        use(DARK, "notGood", "Reset starship's hyperspeed"),
+                        pick(DARK, "", "xwing"))
+                .step("Look at the X-wing: right-click it and its information opens. Then pass until your opponent's turn begins and look at it again.",
+                        passUntil(DARK, LIGHT, Phase.ACTIVATE))
+                .shouldSee("After step 1: you used 3 Force, and the information of the X-wing says hyperspeed 0.",
+                        "After step 2, in your opponent's turn: the X-wing has hyperspeed 5 again.",
+                        "Wrong would be: the hyperspeed never changes, or the Blockade Flagship is changed too.");
+    }
+
+    private static LookCheck im4() {
+        return LookCheck.of("im4-099", "IM4-099: four stormtroopers arrive at once", "7_181")
+                .why("Your opponent drains, and up to four of your troopers come in one after the other, with a question after each.")
+                .playedBy(DARK)
+                .light("farm", "1_132").light("luke", "1_19")
+                .dark("im4", "7_181").dark("t1", "1_194").dark("t2", "1_194").dark("t3", "1_194").dark("t4", "1_194").dark("t5", "1_194")
+                .arrange(table -> {
+                    table.locations("farm");
+                    table.at("farm", "luke");
+                    table.at(table.darkStart(), "im4");
+                    table.hand("t1", "t2", "t3", "t4", "t5");
+                    table.skipTo(LIGHT, Phase.CONTROL);
+                    table.force(DARK, 6);
+                })
+                .step("Your opponent Force drains at the Lars' Moisture Farm by themselves. Click IM4-099, choose \"Deploy up to four troopers as a 'react'\" and choose a stormtrooper.",
+                        use(LIGHT, "farm", "orce drain"),
+                        use(DARK, "im4", "Deploy up to four troopers"),
+                        pick(DARK, "", "t1"))
+                .step("Each time you are asked for another trooper, choose one. Do this three times.",
+                        pick(DARK, "another trooper", "t2"),
+                        pick(DARK, "another trooper", "t3"),
+                        pick(DARK, "another trooper", "t4"))
+                .shouldSee("After step 1: one stormtrooper stands opposite Luke, and you are asked for another one.",
+                        "After step 2: four stormtroopers stand there, one is left in your hand, and you are not asked for a fifth.",
+                        "The Force drain is over and you lost nothing to it.",
+                        "Wrong would be: you are asked only once, or the Force drain still costs you Force.");
+    }
+
+    private static LookCheck independentOperation() {
+        return LookCheck.of("independent-operation", "Quiet Mining Colony turns over and back", "109_4")
+                .why("The Objective turns over by itself as soon as its conditions are met, and turns back in your opponent's turn.")
+                .playedBy(LIGHT)
+                .light("objective", "109_4").light("bespin", "5_76").light("sector", "5_77").light("chamber", "5_78").light("corridor", "5_82")
+                .light("car", "5_88").light("trooper", "1_28").light("lando", "5_5")
+                .dark("tie", "1_304")
+                .arrange(table -> {
+                    table.locations("bespin", "sector", "chamber", "corridor");
+                    table.objective("objective");
+                    table.at("sector", "car");
+                    table.hand("lando");
+                    table.hand("tie");
+                    table.force(LIGHT, 6);
+                    table.force(DARK, 6);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Deploy Lando from your hand to the Carbonite Chamber.",
+                        use(LIGHT, "lando", "Deploy"),
+                        pick(LIGHT, "", "chamber"))
+                .step("Pass until your opponent has deployed in their turn (a TIE fighter goes to the Bespin system by itself).",
+                        passUntil(LIGHT, DARK, Phase.DEPLOY),
+                        use(DARK, "tie", "Deploy"),
+                        pick(DARK, "", "bespin"),
+                        passUntil(LIGHT, DARK, Phase.BATTLE))
+                .shouldSee("Before: the Objective on your side of the table shows Quiet Mining Colony.",
+                        "After step 1: it has turned over by itself and shows Independent Operation. You can point at it and read that side.",
+                        "After step 2: with the TIE at Bespin it has turned back and shows Quiet Mining Colony again.",
+                        "Wrong would be: the picture and the text you read belong to different sides, or nothing turns over.");
+    }
+
+    private static LookCheck dreadedImperialStarfleet() {
+        return LookCheck.of("dreaded-imperial-starfleet", "Dreaded Imperial Starfleet: starfighters wait on an Effect", "7_227")
+                .why("A starfighter goes from your hand onto an Effect beside the table and has to be clickable there a turn later.")
+                .playedBy(DARK)
+                .startingLocations("6_87", "1_282")
+                .light("xwing", "1_146")
+                .dark("starfleet", "7_227").dark("tie", "1_304").dark("advanced", "1_303")
+                .arrange(table -> {
+                    table.sideOfTable("starfleet");
+                    table.at(table.darkStart(), "xwing");
+                    table.hand("tie", "advanced");
+                    table.force(DARK, 6);
+                    table.skipTo(LIGHT, Phase.CONTROL);
+                })
+                .step("Your opponent Force drains at Dantooine by themselves. Click Dreaded Imperial Starfleet, choose \"Cancel Force drain\" and choose the TIE Fighter.",
+                        use(LIGHT, "dark-start", "orce drain"),
+                        use(DARK, "starfleet", "Cancel Force drain"),
+                        pick(DARK, "", "tie"))
+                .step("Pass until your next deploy phase. Click the TIE on Dreaded Imperial Starfleet and deploy it to Dantooine.",
+                        passUntil(DARK, DARK, Phase.DEPLOY),
+                        use(DARK, "tie", "Deploy"),
+                        pick(DARK, "", "dark-start"))
+                .shouldSee("After step 1: the TIE sticks out from behind Dreaded Imperial Starfleet, you can point at each and read it, and you lost no Force.",
+                        "In step 2 the TIE there lights up as a card you can deploy.",
+                        "After step 2: the TIE is at Dantooine opposite the X-wing, and nothing is left on the Effect.",
+                        "Wrong would be: the TIE cannot be seen or clicked on the Effect.");
+    }
+
+    private static LookCheck skrilling() {
+        return LookCheck.of("skrilling", "Skrilling steals a weapon", "6_123")
+                .why("A card of your opponent becomes yours: it moves from a character that is lost to one of your own.")
+                .playedBy(DARK)
+                .light("trooper", "1_28").light("blaster", "1_152")
+                .dark("skrilling", "6_123").dark("vader", "1_168")
+                .arrange(table -> {
+                    table.at(table.darkStart(), "vader", "skrilling", "trooper");
+                    table.attach("trooper", "blaster");
+                    table.force(DARK, 5);
+                    table.skipTo(DARK, Phase.BATTLE);
+                })
+                .step("Click Tatooine: Marketplace and start a battle.",
+                        use(DARK, "dark-start", "Initiate battle"))
+                .step("Pass until Skrilling lights up (your opponent forfeits the Rebel trooper by themselves). Click Skrilling and take the Blaster.",
+                        pick(LIGHT, "", "trooper"),
+                        use(DARK, "skrilling", "Blaster"),
+                        pick(DARK, "", "blaster"))
+                .shouldSee("Before: the Rebel trooper carries a Blaster.",
+                        "After step 2: the Rebel trooper is in your opponent's Lost Pile.",
+                        "The Blaster is on Skrilling, facing you like your own cards.",
+                        "Wrong would be: the Blaster is in the Lost Pile, or shown twice.");
+    }
+
+    private static LookCheck quietlyObserving() {
+        return LookCheck.of("quietly-observing", "Quietly Observing: Aurra Sing steals Luke's lightsaber", "11_74")
+                .why("A weapon jumps from your opponent's character to yours, while both stay on the table.")
+                .playedBy(DARK)
+                .light("luke", "1_19").light("saber", "9_90")
+                .dark("observing", "11_74").dark("aurra", "11_52").dark("draw", "3_159")
+                .arrange(table -> {
+                    table.at(table.darkStart(), "aurra", "luke");
+                    table.attach("aurra", "observing");
+                    table.attach("luke", "saber");
+                    table.force(DARK, 4);
+                    table.skipTo(DARK, Phase.MOVE);
+                    table.onTopOf(Zone.RESERVE_DECK, "draw");
+                })
+                .step("Click Quietly Observing (on Aurra Sing), choose \"'Steal' lightsaber\" and choose Luke's Lightsaber. When you are asked whether to steal it, say yes.",
+                        use(DARK, "observing", "'Steal' lightsaber"),
+                        pick(DARK, "", "saber"),
+                        choose(DARK, "", "Yes"))
+                .shouldSee("Before: Quietly Observing is on Aurra Sing and the lightsaber on Luke.",
+                        "After: the lightsaber is on Aurra Sing, and Luke has none.",
+                        "Quietly Observing is in your Lost Pile, and Luke and Aurra Sing have not moved.",
+                        "Wrong would be: the lightsaber stays on Luke, or is shown on both.");
+    }
+
+    private static LookCheck eWebBlaster() {
+        return LookCheck.of("e-web-blaster", "E-web Blaster: two warriors carry a gun", "3_159")
+                .why("The gun stands at a site by itself. Two warriors carry it to the next site, and all three move together.")
+                .playedBy(DARK)
+                .dark("eweb", "3_159").dark("cantina", "1_290").dark("first", "1_194").dark("second", "1_194").dark("tarkin", "1_179")
+                .arrange(table -> {
+                    table.locations("cantina");
+                    table.at("cantina", "first", "second", "tarkin");
+                    table.attach("cantina", "eweb");
+                    table.force(DARK, 6);
+                    table.skipTo(DARK, Phase.MOVE);
+                })
+                .step("Click the E-web Blaster and choose \"Move using two warriors\". Choose Tatooine: Marketplace, then one stormtrooper, then the other.",
+                        use(DARK, "eweb", "Move using two warriors"),
+                        pick(DARK, "Choose site", "dark-start"),
+                        pick(DARK, "Choose first warrior", "first"),
+                        pick(DARK, "Choose second warrior", "second"))
+                .shouldSee("Before: three characters are at the Cantina. The gun lies half hidden under that site; you can point at it and read it.",
+                        "After: both stormtroopers are at the Marketplace, and the gun lies under that site now. Tarkin is still at the Cantina.",
+                        "You used 3 Force.",
+                        "Wrong would be: the gun is left behind, or is shown at both sites.");
+    }
+
+    private static LookCheck whaaaaaow() {
+        return LookCheck.of("whaaaaaow", "WHAAAAAAAAAOOOOW!: thrown to the next site", "4_71")
+                .why("A Rancor is about to eat your character, and he flies to the next site instead.")
+                .playedBy(LIGHT)
+                .light("whaaaow", "4_71").light("trooper", "1_28").light("farm", "1_132")
+                .dark("rancor", "6_139")
+                .arrange(table -> {
+                    table.locations("farm");
+                    table.at(table.darkStart(), "rancor", "trooper");
+                    table.hand("whaaaow");
+                    table.skipTo(DARK, Phase.BATTLE);
+                })
+                .step("Your opponent's Rancor attacks the Rebel trooper by itself. Pass until WHAAAAAAAAAOOOOW! lights up in your hand, click it, then choose the Lars' Moisture Farm.",
+                        use(DARK, "rancor", "attack"),
+                        use(LIGHT, "whaaaow", ""),
+                        pick(LIGHT, "", "farm"))
+                .shouldSee("While the Rancor attacks, a red frame shows the Rancor against the Rebel trooper.",
+                        "After: the Rebel trooper stands at the Lars' Moisture Farm. The Rancor is alone at the Marketplace.",
+                        "The red frame is gone.",
+                        "Wrong would be: the Rebel trooper is in your Lost Pile, or the red frame stays.");
+    }
+
+    private static LookCheck jabbasPalaceSabacc() {
+        return LookCheck.of("jabbas-palace-sabacc", "Jabba's Palace Sabacc: Jabba plays aliens as 4's", "6_156")
+                .why("A card game inside the card game, with its own hand of cards, its own questions and a total that is counted for you.")
+                .playedBy(DARK)
+                .light("lightOne", "1_27").light("lightTwo", "1_27")
+                .dark("sabacc", "6_156").dark("chamber", "6_162").dark("jabba", "6_109").dark("one", "6_123").dark("two", "6_123")
+                .arrange(table -> {
+                    table.locations("chamber");
+                    table.at("chamber", "jabba");
+                    table.hand("sabacc");
+                    table.force(DARK, 4);
+                    table.skipTo(DARK, Phase.CONTROL);
+                    table.onTopOf(Zone.RESERVE_DECK, "one", "two", "lightOne", "lightTwo");
+                })
+                .step("Click Jabba's Palace Sabacc in your hand and choose Jabba. When you are asked whether to draw another sabacc card, say no.",
+                        use(DARK, "sabacc", ""),
+                        pick(DARK, "", "jabba"),
+                        choose(DARK, "draw another sabacc card", "No"))
+                .step("Click the first Skrilling and say yes to using 4 as its value. Do the same with the second one.",
+                        pick(DARK, "", "one"),
+                        choose(DARK, "as the clone card value", "Yes"),
+                        pick(DARK, "", "two"),
+                        choose(DARK, "as the clone card value", "Yes"))
+                .shouldSee("After step 1: you see your two cards, both Skrilling, and are asked to pick one.",
+                        "In step 2 it is clear each time which card the question is about.",
+                        "At the end the message box says your total is 8, your opponent's total is 6, and you win.",
+                        "Wrong would be: a total of 0 or 4 for you, or sabacc cards that stay in front of you when it is over.");
+    }
+
+    private static LookCheck droidsToDuneSea() {
+        return LookCheck.of("r2d2-c3po-dune-sea", "R2-D2 & C-3PO escape to Dune Sea (V)", "203_11", "203_14")
+                .why("Their starship is lost, but the droids inside it jump from space down to a site.")
+                .playedBy(LIGHT)
+                .light("droids", "203_11").light("tapes", "203_14").light("dune", "1_130").light("tatooine", "1_127").light("ywing", "1_147")
+                .dark("tie", "1_304").dark("squadron", "2_153")
+                .arrange(table -> {
+                    table.locations("dune", "tatooine");
+                    table.at("tatooine", "ywing", "tie", "squadron");
+                    table.passenger("ywing", "droids");
+                    table.attach("droids", "tapes");
+                    table.force(LIGHT, 5);
+                    table.skipTo(LIGHT, Phase.BATTLE);
+                })
+                .step("Click the Tatooine system and start a battle there.",
+                        use(LIGHT, "tatooine", "Initiate battle"))
+                .step("Pass until you have to lose or forfeit cards. Click the Y-wing to forfeit it and say yes.",
+                        pick(LIGHT, "", "ywing"),
+                        choose(LIGHT, "", "Yes"),
+                        action(LIGHT, "Relocate to Dune Sea"))
+                .shouldSee("Before: the droids are inside the Y-wing at the Tatooine system, with Stolen Data Tapes on them.",
+                        "After step 2: the Y-wing is in your Lost Pile.",
+                        "The droids stand at Tatooine: Dune Sea on your side, a card of their own that you can read.",
+                        "Wrong would be: the droids are lost with the Y-wing, or still drawn in the battle.");
+    }
+
+    private static LookCheck shieldWillBeDown() {
+        return LookCheck.of("shield-will-be-down", "The Shield Will Be Down In Moments cancels Echo Base Sensors (V)", "222_14", "13_17")
+                .why("A card is put on the table and must leave it again at once, without a trace.")
+                .playedBy(LIGHT)
+                .startingLocations("5_79", "222_14")
+                .light("sensors", "13_17")
+                .dark("prepare", "209_42").dark("marker5", "3_148").dark("ridge", "217_12").dark("generators", "222_9")
+                .arrange(table -> {
+                    table.locations("marker5", "ridge", "generators");
+                    table.sideOfTable("prepare");
+                    table.hand("sensors");
+                    table.force(LIGHT, 6);
+                    table.skipTo(LIGHT, Phase.DEPLOY);
+                })
+                .step("Click Echo Base Sensors in your hand and deploy it on Hoth: North Ridge.",
+                        use(LIGHT, "sensors", "Deploy"),
+                        pick(LIGHT, "", "ridge"))
+                .shouldSee("After: Echo Base Sensors is in your Lost Pile, and the message box says that it was canceled.",
+                        "Nothing is left on North Ridge, and the three Hoth sites stand as before.",
+                        "Wrong would be: Echo Base Sensors is still on North Ridge.");
     }
 }

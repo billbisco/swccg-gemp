@@ -457,4 +457,200 @@ public class LookChecksTests {
         assertNextToEachOther(table, "archives", "council");
         assertSame(table.card("council"), table.card("luke").getAtLocation());
     }
+
+    private static boolean lostPileIsFaceDown(LookTable table, String player) {
+        return table.gameState().isLostPileTurnedOver(player);
+    }
+
+    private static float hyperspeed(LookTable table, String name) {
+        return table.game().getModifiersQuerying().getHyperspeed(table.gameState(), table.card(name));
+    }
+
+    @Test
+    public void DetentionBlockControlRoomComesBackToTheTopWithEverybodyThere() {
+        LookTable table = board("detention-block-control-room");
+        assertTrue(row(table).contains(table.card("darkRoom")));
+        assertFalse(row(table).contains(table.card("lightRoom")));
+        int place = row(table).indexOf(table.card("darkRoom"));
+
+        table.playAll();
+        assertEquals(place, row(table).indexOf(table.card("lightRoom")));
+        assertFalse(row(table).contains(table.card("darkRoom")));
+        assertSame(table.card("lightRoom"), table.card("luke").getAtLocation());
+        assertSame(table.card("lightRoom"), table.card("trooper").getAtLocation());
+    }
+
+    @Test
+    public void TheyreTrackingUsBringsTheEndorSystemInTheOpponentsTurn() {
+        LookTable table = board("theyre-tracking-us");
+        table.playStep(1);
+        assertTrue(row(table).contains(table.card("forest")));
+        assertFalse(row(table).contains(table.card("endor")));
+
+        table.playStep(2);
+        assertEquals(DS, table.gameState().getCurrentPlayerId());
+        assertTrue(row(table).containsAll(List.of(table.card("forest"), table.card("endor"), table.lightStart(), table.darkStart())));
+        assertTrue(inLostPile(table.card("tracking")));
+    }
+
+    @Test
+    public void Gold2IsLostAndTheXwingIsNoLongerHit() {
+        LookTable table = board("gold-2");
+        table.playStep(1);
+        assertTrue(table.gameState().getBattleState().getAllCardsParticipating()
+                .containsAll(List.of(table.card("gold2"), table.card("xwing"), table.card("tie"))));
+
+        // Gold 2 is offered only while another starfighter there is hit
+        table.playStep(2);
+        assertTrue(inLostPile(table.card("gold2")));
+        assertTrue(inLostPile(table.card("biggs")));
+        assertFalse(table.card("xwing").isHit());
+        assertSame(table.card("trench"), table.card("xwing").getAtLocation());
+    }
+
+    @Test
+    public void EyesInTheDarkHidesTheOpponentsLostPileOnly() {
+        LookTable table = board("eyes-in-the-dark");
+        assertEquals(Zone.TOP_OF_LOST_PILE, table.card("tarkin").getZone());
+        assertEquals(Zone.TOP_OF_LOST_PILE, table.card("leia").getZone());
+
+        table.playStep(1);
+        assertTrue(lostPileIsFaceDown(table, DS));
+        assertFalse(lostPileIsFaceDown(table, LS));
+        int lost = table.gameState().getLostPile(DS).size();
+
+        table.playStep(2);
+        assertTrue(table.gameState().getLostPile(DS).size() > lost + 1);
+        assertTrue(lostPileIsFaceDown(table, DS));
+        assertNull(table.gameState().getBattleState());
+    }
+
+    @Test
+    public void ThisIsNotGoodSetsHyperspeedToZeroUntilTheTurnEnds() {
+        LookTable table = board("this-is-not-good");
+        assertEquals(5, hyperspeed(table, "xwing"), 0.001);
+        int force = table.gameState().getForcePileSize(DS);
+
+        table.playStep(1);
+        assertEquals(0, hyperspeed(table, "xwing"), 0.001);
+        assertEquals(3, hyperspeed(table, "flagship"), 0.001);
+        assertEquals(force - 3, table.gameState().getForcePileSize(DS));
+
+        table.playStep(2);
+        assertEquals(5, hyperspeed(table, "xwing"), 0.001);
+    }
+
+    @Test
+    public void Im4BringsFourStormtroopersAndEndsTheForceDrain() {
+        LookTable table = board("im4-099");
+        List<String> troopers = List.of("t1", "t2", "t3", "t4", "t5");
+        table.playStep(1);
+        assertEquals(1, troopers.stream().filter(name -> table.card(name).getAtLocation() == table.card("farm")).count());
+
+        table.playStep(2);
+        assertEquals(4, troopers.stream().filter(name -> table.card(name).getAtLocation() == table.card("farm")).count());
+        assertEquals(1, table.gameState().getHand(DS).size());
+        assertTrue(table.gameState().getLostPile(DS).isEmpty());
+        assertNull(table.gameState().getForceDrainState());
+    }
+
+    @Test
+    public void IndependentOperationTurnsOverAndBack() {
+        LookTable table = board("independent-operation");
+        assertFalse(table.card("objective").isFlipped());
+
+        table.playStep(1);
+        assertTrue(table.card("objective").isFlipped());
+
+        table.playStep(2);
+        assertSame(table.card("bespin"), table.card("tie").getAtLocation());
+        assertFalse(table.card("objective").isFlipped());
+    }
+
+    @Test
+    public void DreadedImperialStarfleetHoldsTheTieUntilItDeploys() {
+        LookTable table = board("dreaded-imperial-starfleet");
+        table.playStep(1);
+        assertSame(table.card("starfleet"), table.card("tie").getStackedOn());
+        assertEquals(Zone.STACKED, table.card("tie").getZone());
+        assertTrue(table.gameState().getLostPile(DS).isEmpty());
+
+        table.playStep(2);
+        assertSame(table.darkStart(), table.card("tie").getAtLocation());
+        assertTrue(table.gameState().getStackedCards(table.card("starfleet")).isEmpty());
+    }
+
+    @Test
+    public void SkrillingCarriesTheStolenBlaster() {
+        LookTable table = board("skrilling");
+        assertSame(table.card("trooper"), table.card("blaster").getAttachedTo());
+
+        table.playAll();
+        assertTrue(inLostPile(table.card("trooper")));
+        assertSame(table.card("skrilling"), table.card("blaster").getAttachedTo());
+        assertEquals(DS, table.card("blaster").getOwner());
+    }
+
+    @Test
+    public void QuietlyObservingGivesTheLightsaberToAurraSing() {
+        LookTable table = board("quietly-observing");
+        table.playAll();
+        assertSame(table.card("aurra"), table.card("saber").getAttachedTo());
+        assertTrue(inLostPile(table.card("observing")));
+        assertSame(table.darkStart(), table.card("luke").getAtLocation());
+        assertSame(table.darkStart(), table.card("aurra").getAtLocation());
+    }
+
+    @Test
+    public void EWebBlasterMovesWithItsTwoWarriors() {
+        LookTable table = board("e-web-blaster");
+        int force = table.gameState().getForcePileSize(DS);
+
+        table.playAll();
+        assertSame(table.darkStart(), table.card("eweb").getAttachedTo());
+        assertSame(table.darkStart(), table.card("first").getAtLocation());
+        assertSame(table.darkStart(), table.card("second").getAtLocation());
+        assertSame(table.card("cantina"), table.card("tarkin").getAtLocation());
+        assertEquals(force - 3, table.gameState().getForcePileSize(DS));
+    }
+
+    @Test
+    public void WhaaaaaowThrowsTheTrooperToTheNextSite() {
+        LookTable table = board("whaaaaaow");
+        table.playAll();
+        assertSame(table.card("farm"), table.card("trooper").getAtLocation());
+        assertSame(table.darkStart(), table.card("rancor").getAtLocation());
+        assertNull(table.gameState().getAttackState());
+    }
+
+    @Test
+    public void JabbasPalaceSabaccCountsJabbasTwoAliensAsFours() {
+        LookTable table = board("jabbas-palace-sabacc");
+        table.playStep(1);
+        assertEquals(2, table.gameState().getSabaccHand(DS).size());
+
+        table.playStep(2);
+        assertEquals(0, table.gameState().getSabaccHand(DS).size());
+        // 4 + 4 beats 3 + 3: the winner takes a card of the loser, which is no stake, so it is lost
+        assertEquals(1, List.of("lightOne", "lightTwo").stream().filter(name -> inLostPile(table.card(name))).count());
+    }
+
+    @Test
+    public void R2D2AndC3POLandAtDuneSeaWhenTheirStarshipIsLost() {
+        LookTable table = board("r2d2-c3po-dune-sea");
+        assertSame(table.card("ywing"), table.card("droids").getAttachedTo());
+
+        table.playAll();
+        assertTrue(inLostPile(table.card("ywing")));
+        assertSame(table.card("dune"), table.card("droids").getAtLocation());
+    }
+
+    @Test
+    public void TheShieldWillBeDownInMomentsCancelsEchoBaseSensorsAtOnce() {
+        LookTable table = board("shield-will-be-down");
+        table.playAll();
+        assertTrue(inLostPile(table.card("sensors")));
+        assertTrue(table.gameState().getAttachedCards(table.card("ridge")).isEmpty());
+        assertTrue(row(table).containsAll(List.of(table.card("marker5"), table.card("ridge"), table.card("generators"))));
+    }
 }

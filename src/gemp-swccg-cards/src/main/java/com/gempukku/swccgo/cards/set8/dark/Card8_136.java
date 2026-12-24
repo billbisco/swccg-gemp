@@ -40,7 +40,7 @@ import java.util.List;
 public class Card8_136 extends AbstractUsedOrStartingInterrupt {
     public Card8_136() {
         super(Side.DARK, 5, Title.Combat_Readiness, Uniqueness.UNIQUE, ExpansionSet.ENDOR, Rarity.C);
-        setLore("Imperial troops prepared for quick deployment to seize valuable terrain.");
+        setLore("Imperial troops remain prepared for quick deployment to seize valuable terrain.");
         setGameText("USED: If a battle was just initiated, draw destiny and activate up to that much Force. STARTING: If you have not deployed an Objective, deploy from Reserve Deck one battleground site (or two ◇ sites) related to your starting location. Place Interrupt in Reserve Deck.");
         addIcons(Icon.ENDOR);
     }

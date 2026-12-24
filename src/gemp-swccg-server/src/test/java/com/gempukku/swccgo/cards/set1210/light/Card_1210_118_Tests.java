@@ -32,6 +32,7 @@ public class Card_1210_118_Tests {
                     put("milk", "2_046");
                     put("camie", "7_009");
                     put("owen", "1_22");
+                    put("cliegg", "217_32"); // Cliegg Lars
                 }},
                 new HashMap<>() {{
                     put("stormtrooper", "1_194");
@@ -164,6 +165,25 @@ public class Card_1210_118_Tests {
         scn.LSChooseCard(camie);
         scn.PassAllResponses();
         assertEquals(Zone.HAND, camie.getZone());
+    }
+
+    @Test
+    public void LarsVaporatorTakesClieggAsALars() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("farm"));
+        scn.AttachCardsTo(scn.GetLSCard("farm"), scn.GetLSCard("vaporator"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("stew"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("cliegg"), scn.GetLSCard("luke"));
+        scn.LSPlayCard(scn.GetLSCard("stew"));
+        for (int i = 0; i < 12 && scn.GetLSAvailableActions().stream().noneMatch(x -> x.contains("from Reserve Deck")); i++)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        scn.LSChooseAction("Take a card into hand from Reserve Deck");
+        scn.PassCardAndForceUseResponses();
+        scn.LSChooseCard(scn.GetLSCard("cliegg"));
+        scn.PassAllResponses();
+        assertEquals(Zone.HAND, scn.GetLSCard("cliegg").getZone());
     }
 
     @Test

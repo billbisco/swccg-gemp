@@ -104,7 +104,7 @@ public class Card200_024 extends AbstractDroid {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.coverBroken(game, effectResult, Filters.and(Filters.spy, Filters.here(self)))
-                || TriggerConditions.justLostFromLocation(game, effectResult, Filters.spy, Filters.location)) {
+                || TriggerConditions.justLostFromLocation(game, effectResult, Filters.spy, Filters.sameLocation(self))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Place in Used Pile");

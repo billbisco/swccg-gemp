@@ -45,7 +45,7 @@ import java.util.List;
 public class Card12_054 extends AbstractLostInterrupt {
     public Card12_054() {
         super(Side.LIGHT, 4, Title.Alter, Uniqueness.UNRESTRICTED, ExpansionSet.CORUSCANT, Rarity.U);
-        setLore("The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.");
+        setLore("The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.'");
         setGameText("Target an Effect, Utinni Effect, or Political Effect (even if just being deployed), and one of your characters on table. Draw destiny. If destiny < ability of character, target Effect is canceled. OR Cancel Sense.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }

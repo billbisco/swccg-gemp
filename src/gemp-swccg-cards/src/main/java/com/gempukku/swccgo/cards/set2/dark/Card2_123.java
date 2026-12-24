@@ -83,7 +83,7 @@ public class Card2_123 extends AbstractNormalEffect {
                             float maneuver = modifiersQuerying.getManeuver(gameState, starfighter);
                             gameState.sendMessage("Maneuver: " + GuiUtils.formatAsString(maneuver));
 
-                            if (((totalDestiny != null ? totalDestiny : 0) + maneuver) < 5) {
+                            if (totalDestiny == null || (totalDestiny + maneuver) < 5) {
                                 gameState.sendMessage("Result: Succeeded");
                                 action.appendEffect(
                                         new LoseCardFromTableEffect(action, starfighter));
