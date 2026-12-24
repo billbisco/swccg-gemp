@@ -72,6 +72,7 @@ const TableModel = {
             asked: TableModel.asked(ui),
             choice: TableModel.playerChoice(ui),
             choiceText: TableModel.choiceText(ui),
+            battleChoice: TableModel.battleChoice(ui),
             spectator: ui.spectatorMode === true,
             result: TableModel.result(ui),
             fight: null
@@ -153,6 +154,28 @@ const TableModel = {
     playerChoice: function (ui) {
         const answers = TableModel.playerAnswers(ui).map((answer) => answer.player);
         return answers.length > 1 && answers.every((id) => ui.allPlayerIds.indexOf(id) >= 0) ? answers : null;
+    },
+
+    /**
+     * The two questions about a battle with several players (docs/multiplayer.md), or null:
+     * kind "battle": whom to battle, one, some or all; options [{players: [ids]}], an empty one is Cancel;
+     * kind "join": whether to help somebody; options [{label, side}], attackers and defenders are the sides so far.
+     */
+    battleChoice: function (ui) {
+        const answers = TableModel.playerAnswers(ui), decision = answers.length ? ui.smallDialog.data("decision") : null;
+        if (!decision)
+            return null;
+        const values = {};
+        Array.from(decision.getElementsByTagName("parameter")).forEach((p) => (values[p.getAttribute("name")] = values[p.getAttribute("name")] || []).push(p.getAttribute("value")));
+        const results = values.results || [], kind = (values.choose || [])[0], list = (text) => (text || "").split(",").filter(Boolean);
+        // The dialog may show another question by now
+        if ((kind !== "battle" && kind !== "join") || results.length !== answers.length || results.some((r, i) => r.trim() !== answers[i].player))
+            return null;
+        return {
+            key: decision.getAttribute("id") + " " + decision.getAttribute("text"), kind: kind, locationIndex: Number((values.locationIndex || [])[0]),
+            attackers: list((values.attackers || [])[0]), defenders: list((values.defenders || [])[0]),
+            options: results.map((label, i) => ({label: label, players: list((values.players || [])[i]), side: (values.side || [])[i] || ""}))
+        };
     },
 
     /** What that dialog asks, as its own nodes in html: the words and the links to cards before its answers. */
@@ -355,6 +378,10 @@ const TableModel = {
             return null;
 
         const groups = model.locations[index].groups;
+        const battle = kind === "Battle" && stats ? TableModel.battleSides(ui) : null;
+        if (battle)
+            return TableModel.sidesOfSeveral(model, groups, battle, own, takesPart, index);
+
         // In a game of more than two the fight is between the players with cards or numbers in it
         const sides = groups.map((g) => {
             const s = side(g.player, values(g.player));
@@ -365,6 +392,43 @@ const TableModel = {
         const fighting = sides.filter(inIt);
         const rest = sides.filter((s) => !inIt(s) && s.aside.length > 0);
         return {kind: kind, index: index, sides: fighting.reverse(), rest: rest};
+    },
+
+    /** The sides of a battle with several players: [{side, players, joined, ...}] as sent, or null. */
+    battleSides: function (ui) {
+        const sides = Array.from(ui.lastGameStats.getElementsByTagName("battleSide")).map((element) => {
+            const side = {};
+            Array.from(element.attributes).forEach((a) => side[a.name] = a.value);
+            ["players", "joined", "acted", "passed"].forEach((name) => side[name] = (side[name] || "").split(",").filter(Boolean));
+            return side;
+        });
+        return sides.length === 2 ? sides : null;
+    },
+
+    /** Each side has its totals and its players, `parties`, with their cards, their part of the power and their own share to settle. */
+    sidesOfSeveral: function (model, groups, battle, own, takesPart, index) {
+        const sides = battle.map((sent) => {
+            const parties = sent.players.map((id) => model.players.find((p) => p.id === id)).filter(Boolean).map((player) => {
+                const party = {
+                    player: player, cards: [], aside: [], joined: sent.joined.indexOf(player.id) >= 0,
+                    turn: sent.turn === player.id ? "turn" : sent.acted.indexOf(player.id) >= 0 ? "acted" : sent.passed.indexOf(player.id) >= 0 ? "passed" : "",
+                    power: TableModel.number(own(player).battlePower), damage: TableModel.count(own(player).battleDamageRemaining),
+                    attrition: TableModel.count(own(player).battleAttritionRemaining), immune: own(player).immuneToRemainingAttrition === "true"
+                };
+                (groups.find((g) => g.player === player) || {cards: []}).cards.forEach((card) => (takesPart(card) ? party.cards : party.aside).push(card));
+                return party;
+            });
+            return {
+                player: null, role: sent.side === "attackers" ? "Attackers" : "Defenders", parties: parties, go: sent.go === "true",
+                cards: [].concat(...parties.map((p) => p.cards)), aside: [].concat(...parties.map((p) => p.aside)),
+                total: TableModel.number(sent.power), draws: TableModel.count(sent.numBattleDestiny), toPower: TableModel.count(sent.numDestinyToPower), toAttrition: TableModel.count(sent.numDestinyToAttrition)
+            };
+        });
+        const has = (side, test) => side.parties.some((p) => test(p.player));
+        // My side is the last; somebody who is in neither sees the attackers there
+        const mine = sides.find((s) => has(s, (p) => p.mine)) || sides.find((s) => has(s, (p) => p.near)) || sides[0];
+        const rest = groups.filter((g) => g.cards.length && !sides.some((s) => has(s, (p) => p === g.player))).map((g) => ({player: g.player, cards: [], aside: g.cards}));
+        return {kind: "Battle", index: index, several: true, sides: [sides.find((s) => s !== mine), mine], rest: rest};
     },
 
     immune: (div) => div != null && div[0] != null && /ffcc00|255, 204, 0/i.test(div[0].style.backgroundColor || ""),

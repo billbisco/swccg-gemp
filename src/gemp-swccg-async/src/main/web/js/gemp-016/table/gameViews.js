@@ -21,7 +21,7 @@ class GameViews {
         if (phone.addEventListener)
             phone.addEventListener("change", (e) => { this.settings.phone = e.matches; this.changed(); });
         this.view = new TableView(ui, new CardFacts(url, () => this.changed()), this.settings, {
-            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), moveCard: (id, target, after) => this.moveCard(id, target, after)
+            views: () => GameViews.LIST.filter((v) => !this.onlyNew || v.id === "new"), use: (id) => this.use(id), redraw: () => this.changed(), hall: () => { window.location.href = GEMP_UI_ROOT + "hall.html"; }, watchFrom: (id) => { this.ui.watchFrom = id; this.changed(); }, pickPlayer: (id) => this.pickPlayer(id), answerAt: (index) => this.answerAt(index), moveCard: (id, target, after) => this.moveCard(id, target, after)
         });
         $("#main").before(this.view.root.hide());
         this.observer = new MutationObserver((changes) => { GameViews.keepAnimationsVisible(changes); this.changed(); });
@@ -66,7 +66,15 @@ class GameViews {
 
     /** Answers "which player" through the original's own dialog, as if the player had chosen there. */
     pickPlayer(id) {
-        const answer = TableModel.playerAnswers(this.ui).find((a) => a.player === id);
+        this.answer(TableModel.playerAnswers(this.ui).find((a) => a.player === id));
+    }
+
+    /** Gives the answer with this place in the list of the original's dialog. */
+    answerAt(index) {
+        this.answer(TableModel.playerAnswers(this.ui)[index]);
+    }
+
+    answer(answer) {
         if (!answer || this.ui.replayMode)
             return;
         if (answer.element.tagName === "OPTION") {
@@ -156,7 +164,7 @@ class GameViews {
             if (alertBox && !alertBox.hasClass("nt-question")) alertBox.addClass("nt-question");
             const model = TableModel.read(this.ui);
             if (this.ui.smallDialog)
-                this.ui.smallDialog.closest(".ui-dialog").toggleClass("nt-choice", model.choice != null);
+                this.ui.smallDialog.closest(".ui-dialog").toggleClass("nt-choice", model.choice != null || model.battleChoice != null);
             this.view.draw(model);
         } catch (e) {
             if (window.console && console.error) console.error("The new table failed; back to the original", e);
