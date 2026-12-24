@@ -27,6 +27,7 @@ import com.gempukku.swccgo.logic.timing.results.BeforeBattleDestinyDrawsResult;
 import com.gempukku.swccgo.logic.timing.results.InitialAttritionCalculatedResult;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -280,6 +281,9 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                                 {
                                     if (battleState.getSides() != null && !battleState.getSides().alliesOf(_playerId).isEmpty()) {
                                         setParam("choose", "destiny");
+                                        List<String> order = battleState.getAskingOrder(_playerId);
+                                        battleState.setAsked(_playerId, Collections.<String>emptySet(), isForAbility(gameState, battleState, modifiersQuerying)
+                                                ? order.subList(0, Math.max(0, order.indexOf(_playerId))) : Collections.<String>emptySet());
                                         setParam("passTo", String.join(",", getPassTo(gameState, battleState, modifiersQuerying)));
                                     }
                                 }

@@ -100,6 +100,9 @@ The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEv
 
 A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
+### Whom the table waits for
+`<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
+
 ### Battles with several players (proposed by the page, 24 December 2026)
 Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
 
@@ -107,10 +110,11 @@ Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only
 |---|---|---|
 | `GS` | two children `<battleSide side="attackers" players="p1,p4" .../>` and `side="defenders"` | The sides, players in the order they are asked. Missing: the page shows two players as before |
 | the same | `joined="p4"` | Who of `players` came in by choosing to help |
-| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side |
-| the same | `go="true"` | This side's go in the weapons segment; missing on both outside of it |
-| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go (somebody asked again is taken out of `passed`) |
-| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | As today, but the player's own part and own share |
+| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side; `numBattleDestiny` with what single players add |
+| the same | `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition="true"` | What the whole side still has to satisfy, one number each; missing: nothing |
+| the same | `go="true"` | This side is asked now: weapons segment, battle destiny, or forfeiting; missing on both otherwise |
+| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go, the same when the side is asked for battle destiny or to forfeit (somebody asked again is taken out of `passed`) |
+| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
 | `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
 
 Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
@@ -119,6 +123,15 @@ Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog,
 |---|---|---|
 | "Battle at X: whom?" | One for every allowed choice: `p2`, `p3`, `p2 and p3`; last `Cancel` | `choose` = `battle`; `locationIndex`; `players`, one for each result: `p2`, `p3`, `p2,p3`, and empty for Cancel. Players who only come together (a team) are together in every result |
 | "Y attacks Z at X: join?" | `Stay out`, `Help Y`, `Help Z` (only what is allowed) | `choose` = `join`; `asButtons` = `true`; `locationIndex`; `attackers` and `defenders`, the sides so far (`p1`, `p2,p3`); `side`, one for each result: empty, `attackers`, `defenders` |
+
+Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battle to forfeit", and battle destiny the yes-or-no question. With more than one player on the side both carry (the first two as in [multiplayer-battles.md](multiplayer-battles.md)):
+
+| Parameter | Meaning on the page |
+|---|---|
+| `choose` = `pay` or `destiny` | Which of the two it is |
+| `passTo` = `p3,p5` | Who can do it after this player; the first one is named. Forfeiting: send `min` = `0`, the button says "Pass to p3", and choosing no card is the pass. Destiny: "If not, p3 is asked." |
+| `passTo` empty | Forfeiting: `min` = `1`, no button, and the line "You cannot pass: nobody after you can pay." |
+| `passNote` = `p3 has nothing left to forfeit` | May be left out. A line of the engine's own instead of the one above |
 
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 

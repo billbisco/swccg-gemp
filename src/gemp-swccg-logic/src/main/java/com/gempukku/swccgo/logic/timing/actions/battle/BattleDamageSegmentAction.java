@@ -61,6 +61,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                             cardInBattle.setImmunityToAttritionOfExactly(modifiersQuerying.getImmunityToAttritionOfExactly(gameState, cardInBattle));
                         }
 
+                        battleState.setAsked(null, Collections.<String>emptySet(), Collections.<String>emptySet());
                         // Set the damage segment as reached
                         battleState.reachedDamageSegment();
                         game.getModifiersEnvironment().removeReachedDamageSegmentOfBattle();
@@ -69,7 +70,8 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         );
         BattleSides sides = game.getGameState().getBattleState().getSides();
         if (sides != null) {
-            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder());
+            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(),
+                    game.getGameState().getSeatsInPlay().getPaymentOrder());
             appendEffect(new AskNextPayerEffect(this));
             return;
         }
@@ -419,7 +421,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                             // Choose card to lose or forfeit
                             List<String> passTo = getPassTo(game);
                             if (!passTo.isEmpty())
-                                _text += ", or click 'Done' to leave it to " + BattleStart.names(passTo);
+                                _text += ", or pass to " + BattleStart.names(passTo);
                             chooseCardDecision(game, subAction, selectableCards, isOptionalSelection || !passTo.isEmpty());
                         }
                     }
@@ -450,6 +452,7 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
                             BattleSides sides = game.getGameState().getBattleState().getSides();
                             if (sides != null && !sides.alliesOf(_playerId).isEmpty()) {
                                 setParam("choose", "pay");
+                                game.getGameState().getBattleState().setAsked(_playerId, Collections.<String>emptySet(), _payments.getPassed());
                                 setParam("passTo", String.join(",", getPassTo(game)));
                             }
                         }

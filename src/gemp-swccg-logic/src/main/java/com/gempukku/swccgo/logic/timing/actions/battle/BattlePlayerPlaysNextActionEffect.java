@@ -36,6 +36,9 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
             battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
         }
 
+        if (sideTurns != null)
+            game.getGameState().getBattleState().setAsked(playerId, sideTurns.getActed(), sideTurns.getPassed());
+
         // Get the top-level actions that the player can perform
         final List<Action> playableActions = game.getActionsEnvironment().getTopLevelActions(playerId);
 

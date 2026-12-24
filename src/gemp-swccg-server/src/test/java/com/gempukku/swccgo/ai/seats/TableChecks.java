@@ -158,7 +158,14 @@ final class TableChecks {
         }
         for (Map.Entry<String, Integer> life : _lifeAtStart.entrySet())
             if (!sides.isIn(life.getKey()) && state.getPlayerLifeForce(life.getKey()) < life.getValue()) {
+                life.setValue(state.getPlayerLifeForce(life.getKey()));
                 PhysicalCard card = null;
+                boolean own = false;
+                for (Action action : actions)
+                    own |= life.getKey().equals(action.getPerformingPlayer());
+                // Somebody outside may still play a card and pay for it
+                if (own)
+                    continue;
                 for (Action action : actions)
                     if (cardOf(action) != null)
                         card = cardOf(action);
@@ -200,7 +207,7 @@ final class TableChecks {
         if (_passedTo != null && !_passedTo.contains(asked))
             for (String player : _passedTo)
                 if (canPay(battle, player))
-                    breach("passed to a teammate who is not asked", battle.getBattleLocation(), "passed to " + _passedTo + ", asked is " + asked);
+                    breach("passed to a teammate who is not asked", battle.getBattleLocation(), "passed to " + _passedTo + ", asked is " + asked + ", messages " + _messages);
         _passedTo = null;
         Map<String, String[]> params = decision.getDecisionParameters();
         List<String> passTo = passTo(decision);

@@ -372,7 +372,7 @@ public class SeatsBattleTests {
         return decision != null && decision.getText().matches("Choose (Force to lose or )?a card from battle to forfeit.*");
     }
 
-    private static final String LEAVE_IT = ", or click 'Done' to leave it to ";
+    private static final String LEAVE_IT = ", or pass to ";
 
     @Test
     public void AttritionMayBeLeftToATeammateWhoIsAble() throws Exception {
