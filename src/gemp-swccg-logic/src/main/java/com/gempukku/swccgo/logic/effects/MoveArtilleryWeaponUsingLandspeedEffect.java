@@ -33,10 +33,11 @@ public class MoveArtilleryWeaponUsingLandspeedEffect extends MoveUsingLandspeedE
     @Override
     protected void movedToNextSite(SwccgGame game, PhysicalCard fromSite, PhysicalCard toSite) {
         // The artillery weapon may have left the table (or the site) in response to the move
-        if (!Filters.and(Filters.onTable, Filters.attachedTo(fromSite)).accepts(game, _artilleryWeapon))
+        GameState gameState = game.getGameState();
+        if (!Filters.onTable.accepts(game, _artilleryWeapon)
+                || !Filters.sameCardId(fromSite).accepts(game, game.getModifiersQuerying().getLocationThatCardIsAt(gameState, _artilleryWeapon)))
             return;
 
-        GameState gameState = game.getGameState();
         String playerId = _action.getPerformingPlayer();
         gameState.sendMessage(playerId + " carries " + GameUtils.getCardLink(_artilleryWeapon) + " to " + GameUtils.getCardLink(toSite));
         gameState.moveCardToAttached(_artilleryWeapon, toSite);
