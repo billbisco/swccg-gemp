@@ -850,7 +850,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, phase);
     }
 
     /**
@@ -878,7 +878,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringYourPhase(SwccgGame game, PhysicalCard self, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isOnceDuringYourPhase(game, self, null, gameTextSourceCardId, gameTextActionId, phase);
+        return isOnceDuringYourPhase(game, self, self.getOwner(), gameTextSourceCardId, gameTextActionId, phase);
     }
 
     /**
