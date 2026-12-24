@@ -60,6 +60,9 @@ const TableModel = {
             players: players,
             locations: ui.locationDivs.map((div, index) => TableModel.location(ui, div, index, players, stats)),
             hand: [], extra: [], sabacc: [], other: [],
+            // Two choices of the original's Settings: the background, and how foil cards look
+            background: TableModel.background(),
+            foil: TableModel.foil(),
             phase: $(".phase").first().text(),
             question: TableModel.clock("#clock-1"),
             last: $("#chatBox .gameMessage").last().text(),
@@ -99,6 +102,9 @@ const TableModel = {
         return model;
     },
 
+    background: () => $("#gameBackgroundSetting").val() || "darkHive",
+    foil: () => $("body").hasClass("foil-none") ? "" : new URL(Card.getFoilOverlaySrc(), document.baseURI).href,
+
     isHidden: (card) => TableModel.HIDDEN.indexOf(card.zone) >= 0 || (card.zone === "TOP_OF_FROZEN_PILE" && card.bareBlueprint !== TableModel.FROZEN_ASSETS),
 
     /** A running clock: its text, and how urgent the original says it is ("", "warn", "danger" or "expired"). */
@@ -132,7 +138,7 @@ const TableModel = {
         const card = entry.card, classes = entry.element.classList;
         return {
             id: card.cardId, blueprintId: card.bareBlueprint, owner: card.owner, zone: card.zone,
-            image: card.getTableImageUrl(), text: card.testingText,
+            image: card.getTableImageUrl(), foil: card.foil === true, text: card.testingText,
             faceDown: /^-1_/.test(card.bareBlueprint) || card.zone === "STACKED_FACE_DOWN",
             horizontal: card.horizontal === true || card.horizontal === "true",
             state: classes.contains("selectedCard") ? "picked"
