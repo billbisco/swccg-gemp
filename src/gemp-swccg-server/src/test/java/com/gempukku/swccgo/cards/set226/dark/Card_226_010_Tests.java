@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -21,9 +22,13 @@ public class Card_226_010_Tests {
                 new HashMap<>() {{
                     put("chewie", "13_9"); // Chewie, Enraged ([Maintenance])
                     put("obiwan", "1_21");
+                    put("lando", "13_27"); // Lando Calrissian, Scoundrel ([Maintenance] pilot)
+                    put("falcon", "1_143");
                 }},
                 new HashMap<>() {{
                     put("rystall", "226_10");
+                    put("dantooine", "1_281");
+                    put("destroyer", "1_302");
                     put("city", "7_277"); // Coruscant: Imperial City
                     put("vigo", "10_53"); // (Black Sun agent)
                     put("xizor", "10_45"); // Prince Xizor (Black Sun agent)
@@ -154,6 +159,29 @@ public class Card_226_010_Tests {
         assertFalse(MayBattle("chewie", true)); //test1
         assertTrue(MayBattle("obiwan", true)); //test2
         assertTrue(MayBattle("chewie", false)); //test3
+    }
+
+    @Test
+    public void RystallKeepsMaintenancePilotDeployedTogetherWithStarshipFromBattling() {
+        //test1: the pilot may not battle; test2: the starship is no [Maintenance] card
+        var scn = Start();
+        var dantooine = scn.GetDSCard("dantooine");
+        var lando = scn.GetLSCard("lando");
+        var falcon = scn.GetLSCard("falcon");
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, scn.GetDSCard("destroyer"));
+        scn.BoardAsPilot(scn.GetDSCard("destroyer"), scn.GetDSCard("vader"));
+        scn.BoardAsPassenger(scn.GetDSCard("destroyer"), scn.GetDSCard("rystall"));
+        scn.MoveCardsToLSHand(lando, falcon);
+        LSReady(scn, 12);
+        scn.LSDeployCard(falcon);
+        scn.LSChooseCard(lando);
+        scn.LSChooseCard(dantooine);
+        Settle(scn);
+        assertAtLocation(dantooine, falcon);
+        assertTrue(scn.IsAboardAsPilot(falcon, lando));
+        assertTrue(scn.game().getModifiersQuerying().isProhibitedFromParticipatingInBattle(scn.gameState(), lando, VirtualTableScenario.LS)); //test1
+        assertFalse(scn.game().getModifiersQuerying().isProhibitedFromParticipatingInBattle(scn.gameState(), falcon, VirtualTableScenario.LS)); //test2
     }
 
     private void Settle(VirtualTableScenario scn) {

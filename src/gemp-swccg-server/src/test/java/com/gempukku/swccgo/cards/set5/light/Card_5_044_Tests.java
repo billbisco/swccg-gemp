@@ -265,7 +265,7 @@ public class Card_5_044_Tests {
         assertEquals(disarm, luke.isDisarmed());
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(scn.GetLSCard("lefty"), "Relocate");
-        if (scn.LSHasCardChoiceAvailable(luke)) scn.LSChooseCard(luke);
+        scn.LSChooseCard(luke);
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("vane"), luke.getStackedOn());
         scn.SkipToPhase(Phase.MOVE);
