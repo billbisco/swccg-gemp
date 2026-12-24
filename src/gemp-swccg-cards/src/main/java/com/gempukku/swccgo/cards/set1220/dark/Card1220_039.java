@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -21,6 +22,7 @@ import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
 import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveCardEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeDestinyCardIntoHandEffect;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -51,8 +53,11 @@ public class Card1220_039 extends AbstractNormalEffect {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        // Garindan (V) (Virtual Block 7): "[Virtual Block 2] Imperial Domination ignores Garindan."
+        Filter ignored = GameConditions.hasGameTextModification(game, self, ModifyGameTextType.LEGACY__IMPERIAL_DOMINATION_IGNORES_GARINDAN)
+                ? Filters.title("Garindan") : Filters.none;
         if (TriggerConditions.isTableChanged(game, effectResult)
-                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self),
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.not(ignored),
                 Filters.or(Filters.and(Filters.character, Filters.not(Filters.Imperial)),
                         Filters.and(Filters.starship, Icon.INDEPENDENT))))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

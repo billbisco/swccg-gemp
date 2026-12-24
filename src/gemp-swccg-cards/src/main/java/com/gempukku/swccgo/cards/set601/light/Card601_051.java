@@ -14,6 +14,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.decisions.ArbitraryCardsSelectionDecision;
@@ -24,11 +25,14 @@ import com.gempukku.swccgo.logic.effects.TakeCardFromVoidIntoHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardsFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeOneCardIntoHandFromOffTableEffect;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.Action;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Set: Block 6
@@ -120,32 +124,8 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
                             // Perform result(s)
                             action.appendEffect(
                                     new DeployCardFromReserveDeckEffect(action, startingEffectFilter(), true, false));
-                            //TODO this doesn't actually enforce the icon limit. something like ChooseCardCombinationFromHandAndOrCardPileEffect where you say what the valid combinations are seems like the right way to go
                             action.appendEffect(
-                                    new DeployCardsFromReserveDeckEffect(action, Filters.generic_site, 1, maxStartingSites(), true, false));
-//                            action.appendEffect(
-//                                    new ChooseCardCombinationFromCardPileEffect(action, playerId, Zone.RESERVE_DECK) {
-//
-//                                        @Override
-//                                        public Filter getValidToSelectFilter(SwccgGame game, Collection<PhysicalCard> cardsSelected) {
-//                                            return Filters.generic_site;
-//                                        }
-//
-//                                        @Override
-//                                        public boolean isSelectionValid(SwccgGame game, Collection<PhysicalCard> cardsSelected) {
-//                                            int forceIconTotal = 0;
-//                                            for (PhysicalCard card: cardsSelected) {
-//                                                forceIconTotal += card.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
-//                                            }
-//                                            return forceIconTotal < 3;
-//                                        }
-//
-//                                        @Override
-//                                        public void cardsChosen(List<PhysicalCard> cardsChosen) {
-////                                            new DeployCardsFromReserveDeckEffect(action, playerId, cardsChosen);
-//                                        }
-//                                    }
-//                            );
+                                    new DeployCardsFromReserveDeckEffect(action, startingSiteFilter(game), 1, maxStartingSites(), true, false));
                             action.appendEffect(
                                     new TakeCardFromVoidIntoHandEffect(action, playerId, self));
                         }
@@ -155,5 +135,27 @@ public class Card601_051 extends AbstractUsedOrStartingInterrupt {
         }
 
         return null;
+    }
+
+    /**
+     * <> sites that keep the sites deployed by this Interrupt below 3 [Light Side Force] in total. Accepts nothing more
+     * once the limit is reached.
+     */
+    private Filter startingSiteFilter(SwccgGame game) {
+        final Set<Integer> alreadyOnTable = new HashSet<>();
+        for (PhysicalCard location : game.getGameState().getTopLocations())
+            alreadyOnTable.add(location.getPermanentCardId());
+
+        return Filters.and(Filters.generic_site, new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                int total = physicalCard.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
+                for (PhysicalCard location : gameState.getTopLocations()) {
+                    if (!alreadyOnTable.contains(location.getPermanentCardId()))
+                        total += location.getBlueprint().getIconCount(Icon.LIGHT_FORCE);
+                }
+                return total < 3;
+            }
+        });
     }
 }
