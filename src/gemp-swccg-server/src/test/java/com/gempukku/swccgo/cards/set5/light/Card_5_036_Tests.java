@@ -1503,4 +1503,79 @@ public class Card_5_036_Tests {
         scn.LSDismissRevealedCards();
     }
 
+    @Test
+    public void CaptiveFuryBattleMayStillBeInitiatedWhileITOIsOnTable() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var ito = scn.GetDSCard("it-o");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+        var elsewhere = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.MoveCardsToLocation(elsewhere, ito);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+
+        assertTrue(scn.LSPlayUsedInterruptAvailable(fury));
+        assertTrue(scn.LSPlayLostInterruptAvailable(fury));
+        scn.LSPlayLostInterrupt(fury);
+        scn.LSChooseCard(site);
+        scn.LSChooseCard(chewie);
+        scn.PassCardAndForceUseResponses();
+        scn.PassBattleStartResponses();
+
+        assertTrue(scn.IsParticipatingInBattle(chewie));
+        assertTrue(scn.IsParticipatingInBattle(boba));
+    }
+
+    @Test
+    public void CaptiveFuryUsedOptionRequiresITO() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardPlayAvailable(fury)); //neither option outside your battle phase
+
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.LSPlayUsedInterruptAvailable(fury));
+        assertTrue(scn.LSPlayLostInterruptAvailable(fury));
+    }
+
+    @Test
+    public void CaptiveFuryLostOptionNotPlayableDuringOpponentsBattlePhase() {
+        var scn = GetScenario();
+
+        var fury = scn.GetLSCard("fury");
+        var chewie = scn.GetLSCard("chewie");
+        var boba = scn.GetDSCard("boba");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+
+        scn.MoveCardsToHand(fury);
+        scn.MoveCardsToLocation(site, boba);
+        scn.CaptureCardWith(boba, chewie);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSPass();
+        assertTrue(scn.AwaitingLSBattlePhaseActions());
+        assertFalse(scn.LSCardPlayAvailable(fury));
+    }
 }
