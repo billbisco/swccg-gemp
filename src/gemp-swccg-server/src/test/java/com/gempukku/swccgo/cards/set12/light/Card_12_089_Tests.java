@@ -109,6 +109,11 @@ public class Card_12_089_Tests {
         return false;
     }
 
+    /** Immune to any attrition, not only to attrition less than some number. */
+    private boolean isImmuneToAllAttrition(VirtualTableScenario scn, PhysicalCardImpl card) {
+        return scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), card) == Float.MAX_VALUE;
+    }
+
     /** Four cards beneath Credits Will Do Fine; Dark's first control phase. */
     private VirtualTableScenario GetFlippedScenario() {
         var scn = GetScenario();
@@ -202,9 +207,8 @@ public class Card_12_089_Tests {
         for (boolean flipped : new boolean[]{false, true}) {
             var scn = GetScenarioWithSide(flipped);
             scn.MoveCardsToLocation(scn.GetLSCard("junkyard"), scn.GetDSCard("maul"), scn.GetDSCard("vader"));
-            assertEquals(!flipped, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), scn.GetDSCard("maul")) > 100
-                    || scn.IsImmuneToAttrition(scn.GetDSCard("maul")));
-            assertFalse(scn.IsImmuneToAttrition(scn.GetDSCard("vader")));
+            assertEquals(!flipped, isImmuneToAllAttrition(scn, scn.GetDSCard("maul")));
+            assertFalse(isImmuneToAllAttrition(scn, scn.GetDSCard("vader")));
         }
     }
 
