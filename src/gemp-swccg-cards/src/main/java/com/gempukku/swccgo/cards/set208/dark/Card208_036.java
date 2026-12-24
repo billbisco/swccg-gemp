@@ -42,7 +42,7 @@ public class Card208_036 extends AbstractImperial {
     public Card208_036() {
         super(Side.DARK, 4, 3, 4, 3, 5, "Myn Kyneugh", Uniqueness.UNIQUE, ExpansionSet.SET_8, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Royal guard leader. Remembers nothing of his past other than serving his Emperor. Early instructor of Kir Kanos and Carnor Jax.");
+        setLore("Royal Guard leader. Remembers nothing of his past other than serving his Emperor. Early instructor of Kir Kanos and Carnor Jax.");
         setGameText("When deployed, may play a Defensive Shield from under your Starting Effect (as if from hand). While at opponent's battleground, Force drains here may not be reduced. Once per game, may use 1 Force to place opponent's just-played Interrupt out of play.");
         addIcons(Icon.DEATH_STAR_II, Icon.WARRIOR, Icon.VIRTUAL_SET_8);
         addKeywords(Keyword.ROYAL_GUARD, Keyword.LEADER);
