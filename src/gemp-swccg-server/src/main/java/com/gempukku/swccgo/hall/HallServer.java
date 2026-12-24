@@ -911,7 +911,7 @@ public class HallServer extends AbstractServer {
                     _seatsLoading = 0;
                     continue;
                 }
-                LOG.warn("Game " + gameId + " for more than two players can't go on after the restart", exp);
+                LOG.error("Game " + gameId + " for more than two players can't go on after the restart", exp);
                 saves.forget(gameId);
                 _swccgoServer.removeGame(gameId);
             }
@@ -2274,7 +2274,10 @@ public class HallServer extends AbstractServer {
                             deckArchetypeMap.put(participant.getPlayerId(),
                                     swccgGameMediator.getDeckArchetypeLabel(participant.getPlayerId()));
                         }
-                        visitor.visitTable(runningGame.getKey(), swccgGameMediator.getGameId(), !swccgGameMediator
+                        // out of a game for more than two: they may watch it, but the hall doesn't call them back to it
+                        boolean stillIn = swccgGameMediator.isPlayerStillIn(player.getName());
+                        boolean out = !stillIn && swccgGameMediator.isPlayerPlaying(player.getName());
+                        visitor.visitTable(runningGame.getKey(), swccgGameMediator.getGameId(), out || !swccgGameMediator
                                 .isPrivate()
                                 && (player.hasType(Player.Type.ADMIN) || (swccgGameMediator.isAllowSpectators()
                                         && (!swccgGameMediator.getFormat().isPlaytesting() || playtestingVisible))
@@ -2285,7 +2288,7 @@ public class HallServer extends AbstractServer {
                                 null,
                                 runningTable.getTournamentName(),
                                 runningTable.getTableDesc(), playersInOrder(runningTable), deckArchetypeMap,
-                                swccgGameMediator.isPlayerPlaying(player.getName()), swccgGameMediator.getWinner(),
+                                stillIn, swccgGameMediator.getWinner(),
                                 false, _library, swccgGameMediator.getFormat().isPlaytesting() && !playtestingVisible,
 
                                 //conditions that cause Deck Archetypes to be hidden ("hideDecks"): Private, Playtesting, or No Spectators
@@ -2300,7 +2303,7 @@ public class HallServer extends AbstractServer {
                     } else {
                         finishedTables.put(runningGame.getKey(), runningTable);
                     }
-                    if (!swccgGameMediator.isFinished() && swccgGameMediator.isPlayerPlaying(player.getName()))
+                    if (!swccgGameMediator.isFinished() && swccgGameMediator.isPlayerStillIn(player.getName()))
                         visitor.runningPlayerGame(swccgGameMediator.getGameId());
                 }
             }

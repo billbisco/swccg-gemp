@@ -42,11 +42,15 @@ import java.util.List;
  * Set: Coruscant
  * Type: Objective
  * Title: The Hyperdrive Generator's Gone / We'll Need A New One
+ * <p>
+ * The 7 side as errata'd by the Players Committee (2013 and 2017 errata slips, 2018 E card, SWCCG 2023 Advanced
+ * Rulebook Appendix A): "Whenever you complete a non-substituted battle destiny draw, may retrieve 1 Force". The
+ * printed text ("Whenever you draw battle destiny") is the text state 12_89o_BACK (Card12_089o_BACK).
  */
 public class Card12_089_BACK extends AbstractObjective {
     public Card12_089_BACK() {
         super(Side.LIGHT, 7, Title.Well_Need_A_New_One, ExpansionSet.CORUSCANT, Rarity.U);
-        setGameText("While this side up, your unique (•) Republic characters are power +1 and forfeit +2. Aliens may not have their deploy cost modified and Imperials deploy +1 to Tatooine sites. Whenever you draw battle destiny (unless canceled), may retrieve 1 Force (Force retrieved in this way may be taken into hand.) While Queen's Royal Starship at a planet system, once during each of opponent's control phases may activate up to 2 Force. Once during each of your control phases, opponent loses 1 Force for each battleground site you occupy with a senator.");
+        setGameText("While this side up, your unique (•) Republic characters are power +1 and forfeit +2. Aliens may not have their deploy cost modified and Imperials deploy +1 to Tatooine sites. Whenever you complete a non-substituted battle destiny draw, may retrieve 1 Force (Force retrieved in this way may be taken into hand). While Queen's Royal Starship at a planet system, once during each of opponent's control phases may activate up to 2 Force. Once during each of your control phases, opponent loses 1 Force for each battleground site you occupy with a senator.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 
@@ -67,28 +71,37 @@ public class Card12_089_BACK extends AbstractObjective {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
 
         // Check condition(s)
-        if (TriggerConditions.isBattleDestinyDrawComplete(game, effectResult, playerId)) {
-            DestinyDrawCompleteResult result = (DestinyDrawCompleteResult) effectResult;
-            if (result.getCard() != null) {
-
-                OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-                action.setText("Retrieve 1 Force");
-                // Perform result(s)
-                action.appendEffect(
-                        new RetrieveForceEffect(action, playerId, 1) {
-                            @Override
-                            public boolean mayBeTakenIntoHand() {
-                                return true;
-                            }
-                            @Override
-                            public Collection<PhysicalCard> getAdditionalCardsInvolvedInForceRetrieval() {
-                                return Filters.filterActive(game, null, Filters.and(Filters.your(playerId), Filters.participatingInBattle));
-                            }
-                        });
-                return Collections.singletonList(action);
-            }
+        if (isRetrievalTrigger(game, effectResult, playerId)) {
+            OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Retrieve 1 Force");
+            // Perform result(s)
+            action.appendEffect(
+                    new RetrieveForceEffect(action, playerId, 1) {
+                        @Override
+                        public boolean mayBeTakenIntoHand() {
+                            return true;
+                        }
+                        @Override
+                        public Collection<PhysicalCard> getAdditionalCardsInvolvedInForceRetrieval() {
+                            return Filters.filterActive(game, null, Filters.and(Filters.your(playerId), Filters.participatingInBattle));
+                        }
+                    });
+            return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Errata: the retrieval is offered when you complete a battle destiny draw that was not substituted. A canceled
+     * draw is never completed, and a substituted destiny has no drawn card.
+     * @param game the game
+     * @param effectResult the effect result
+     * @param playerId the player who controls this card
+     * @return true if this effect result offers the retrieval
+     */
+    protected boolean isRetrievalTrigger(SwccgGame game, EffectResult effectResult, String playerId) {
+        return TriggerConditions.isBattleDestinyDrawComplete(game, effectResult, playerId)
+                && ((DestinyDrawCompleteResult) effectResult).getCard() != null;
     }
 
     @Override

@@ -104,7 +104,7 @@ public class SeatsCardTests {
         table.picks("p1", "Peek at opponent's hand");
         assertEquals(Arrays.asList("p2", "p3"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
         String question = table.feedback.getAwaitingDecision("p1").getText().replaceAll("<[^>]*>", "");
-        assertTrue(question, question.endsWith(" \u2013 Peek at opponent's hand \u2013 whom?") && !question.startsWith(" "));
+        assertTrue(question, question.endsWith(" - Peek at opponent's hand: whom?") && !question.startsWith(" "));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> showsHand(table, "p1", "p3"), 60));
         assertEquals("p3", table.game.getOpponent("p1"));
@@ -121,7 +121,7 @@ public class SeatsCardTests {
         table.state().playCardToLocation(vader, battleground, "p1");
         assertTrue(table.playUntil(() -> table.state().getCurrentPlayerId().equals("p1") && table.state().getSeatsInPlay().getRound() == 2, 2000));
         int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
-        assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().endsWith(" \u2013 whom?"));
+        assertTrue(table.feedback.getAwaitingDecision("p1").getText(), table.feedback.getAwaitingDecision("p1").getText().matches(".*Your Destiny.*: whom\\?"));
         table.answers("p1", "1");
         assertTrue(table.playUntil(() -> table.state().getCurrentPhase() == Phase.ACTIVATE, 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));

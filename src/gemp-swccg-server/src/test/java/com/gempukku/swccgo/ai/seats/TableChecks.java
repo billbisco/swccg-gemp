@@ -1,0 +1,295 @@
+package com.gempukku.swccgo.ai.seats;
+
+import com.gempukku.swccgo.common.CardCategory;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
+import com.gempukku.swccgo.game.state.BattleState;
+import com.gempukku.swccgo.game.state.ForceDrainState;
+import com.gempukku.swccgo.game.state.GameEvent;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.timing.Action;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Things that must be true in any game with more than two seats, checked while bots play it ({@link SeatsFaultHuntTests}).
+ * A breach is noted once for each kind and card, with the turn it was first seen.
+ */
+final class TableChecks {
+    private final SwccgGame _game;
+    private final Map<String, String> _breaches = new LinkedHashMap<>();
+    private final Map<Integer, String> _missingAtStart = new HashMap<>();
+    private boolean _counted;
+    private ForceDrainState _drain;
+    private int _drainRound = -1;
+    private final Map<Integer, String> _drained = new HashMap<>();
+    private String _turn = "";
+    private final Set<String> _chose = new HashSet<>();
+    /** How it was clear who loses Force, and how often. */
+    private final Map<String, Integer> _why = new java.util.TreeMap<>();
+    private int _turns, _drains, _losses, _affected;
+
+    TableChecks(SwccgGame game) {
+        _game = game;
+    }
+
+    /** Kind and card, with where it was first seen. */
+    String getCounts() {
+        return _turns + " turns, " + _drains + " drains, " + _losses + " Force losses, " + _affected + " cards affecting others, Force lost because " + _why;
+    }
+
+    Map<String, String> getBreaches() {
+        return _breaches;
+    }
+
+    private void breach(String kind, PhysicalCard card, String more) {
+        String what = kind + (card == null ? "" : ": " + card.getTitle() + " (" + card.getBlueprintId(true) + ")");
+        _breaches.putIfAbsent(what, _turn + (more.isEmpty() ? "" : "; " + more));
+    }
+
+    /** Before a player answers. */
+    void atQuestion(String asked, AwaitingDecision decision) throws Exception {
+        GameState state = _game.getGameState();
+        SeatsInPlay seats = state.getSeatsInPlay();
+        List<Action> actions = _game.getActionsEnvironment().getActionsInProgress();
+        if (actions.isEmpty())
+            _chose.clear();
+        String current = state.getCurrentPlayerId();
+        boolean newTurn = false;
+        if (current != null && actions.isEmpty() && seats.getRound() > 0) {
+            String turn = "round " + seats.getRound() + ", turn " + state.getPlayersLatestTurnNumber(current) + " of " + current;
+            newTurn = !turn.equals(_turn);
+            _turn = turn;
+        }
+        if (!seats.isIn(asked) && !seats.isLeaving(asked))
+            breach("a player who is out is asked", null, asked + ": " + decision.getText());
+        if (actions.isEmpty() && current != null && seats.getRound() > 0 && !seats.isIn(current) && !seats.isLeaving(current))
+            breach("it is the turn of a player who is out", null, current);
+
+        BattleState battle = state.getBattleState();
+        if (battle != null && !seats.areOpponents(battle.getDarkPlayer(), battle.getLightPlayer()))
+            breach("a battle between partners", battle.getBattleLocation(), battle.getDarkPlayer() + " and " + battle.getLightPlayer());
+        ForceDrainState drain = state.getForceDrainState();
+        if (drain != null && drain != _drain) {
+            _drains++;
+            if (!seats.areOpponents(drain.getPlayerId(), drain.getOpponent()))
+                breach("a Force drain against a partner", drain.getLocation(), drain.getPlayerId() + " against " + drain.getOpponent());
+            if (_drainRound != seats.getRound()) {
+                _drainRound = seats.getRound();
+                _drained.clear();
+            }
+            String before = _drained.put(drain.getLocation().getPermanentCardId(), drain.getPlayerId());
+            if (before != null)
+                breach("a location drained twice in a round", drain.getLocation(), "by " + before + " and " + drain.getPlayerId());
+        }
+        _drain = drain;
+
+        if (decision.getText() != null && decision.getText().startsWith("Choose Force to lose") && !actions.isEmpty()) {
+            _losses++;
+            whoChoseThem(seats, actions, asked);
+            for (int i = actions.size() - 1; i >= 0; i--) {
+                Action action = actions.get(i);
+                if (action.getPerformingPlayer() == null || cardOf(action) == null)
+                    continue;
+                if (isPartner(seats, action.getPerformingPlayer(), asked) && namesOpponentOnly(cardOf(action)))
+                    breach("a partner loses Force to a card that says opponent", cardOf(action),
+                            action.getPerformingPlayer() + "'s action \"" + action.getText() + "\", " + asked + " loses");
+                break;
+            }
+        }
+        if (newTurn)
+            _turns++;
+        if (newTurn)
+            atTurn(state, seats);
+    }
+
+    /** A player answered: remembers who chose a player or a card since nothing was being played. */
+    void answered(String player, AwaitingDecision decision, String answer) {
+        if (answer == null || answer.isEmpty())
+            return;
+        AwaitingDecisionType type = decision.getDecisionType();
+        if (type == AwaitingDecisionType.CARD_SELECTION)
+            _chose.add(player);
+        if (type == AwaitingDecisionType.MULTIPLE_CHOICE) {
+            String[] results = decision.getDecisionParameters().get("results");
+            if (results != null && results.length > 0 && MultiSeatAi.playerIn(results[0], _game.getGameState().getSeatedPlayers()) != null)
+                _chose.add(player);
+        }
+    }
+
+    /**
+     * Whoever makes an opponent lose Force chose that opponent, or chose a card, or could mean nobody else: a battle
+     * between the two, or only one opponent left. What is noted here can be right (a card that reacts to something the
+     * opponent did); it is a list to read.
+     */
+    private void whoChoseThem(SeatsInPlay seats, List<Action> actions, String loser) {
+        BattleState battle = _game.getGameState().getBattleState();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            Action action = actions.get(i);
+            String performer = action.getPerformingPlayer();
+            PhysicalCard source = cardOf(action);
+            if (performer == null || source == null)
+                continue;
+            String clear = performer.equals(loser) ? "own action" : !seats.areOpponents(performer, loser) ? "partner"
+                    : seats.getOpponents(performer).size() < 2 ? "one opponent left" : _chose.contains(performer) ? "chose a player or card" : null;
+            for (Action each : actions)
+                if (clear == null && each.getChosenOpponent() != null)
+                    clear = "chosen for the action";
+            if (clear != null) {
+                _why.merge(clear, 1, Integer::sum);
+                return;
+            }
+            if (battle != null && (loser.equals(battle.getDarkPlayer()) || loser.equals(battle.getLightPlayer()))
+                    && (performer.equals(battle.getDarkPlayer()) || performer.equals(battle.getLightPlayer()))) {
+                _why.merge("in battle", 1, Integer::sum);
+                return;
+            }
+            String text = text(source);
+            if (text.contains("each opponent") || text.contains("each player") || text.contains("both players") || text.contains("every opponent")) {
+                _why.merge("every opponent", 1, Integer::sum);
+                return;
+            }
+            breach("an opponent loses Force and nobody chose which", source, performer + "'s action \"" + action.getText() + "\" ("
+                    + action.getClass().getSimpleName() + "), " + loser + " loses");
+            _why.merge("nobody chose", 1, Integer::sum);
+            return;
+        }
+        StringBuilder chain = new StringBuilder("no action with a card:");
+        for (Action action : actions)
+            chain.append(' ').append(action.getClass().getSimpleName());
+        _why.merge(chain.toString(), 1, Integer::sum);
+    }
+
+    /** What the page is told: a card affecting others. */
+    void onEvent(GameEvent event) {
+        if (event.getType() != GameEvent.Type.CAC || event.getOtherCardIds() == null || event.getCardId() == null)
+            return;
+        _affected++;
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+        PhysicalCard source = _game.getGameState().findCardById(event.getCardId());
+        String performer = event.getParticipantId();
+        if (source == null || performer == null || !targetsOpponent(source))
+            return;
+        PhysicalCard partners = null;
+        for (int id : event.getOtherCardIds()) {
+            PhysicalCard target = _game.getGameState().findCardById(id);
+            if (target == null || target.getBlueprint().getCardCategory() == CardCategory.LOCATION)
+                continue;
+            if (!isPartner(seats, performer, target.getOwner()))
+                return;
+            partners = target;
+        }
+        if (partners != null)
+            breach("a card that says opponent affects only a partner's card", source, performer + " on " + partners.getOwner() + "'s " + partners.getTitle());
+    }
+
+    private void atTurn(GameState state, SeatsInPlay seats) throws Exception {
+        Map<PhysicalCard, List<String>> places = places(state);
+        if (!_counted) {
+            _counted = true;
+            for (PhysicalCard card : state.getAllPermanentCards())
+                if (!places.containsKey(card))
+                    _missingAtStart.put(card.getPermanentCardId(), card.getTitle());
+        }
+        for (PhysicalCard card : state.getAllPermanentCards()) {
+            List<String> where = places.get(card);
+            if (where == null && !_missingAtStart.containsKey(card.getPermanentCardId()))
+                breach("a card is nowhere", card, "owner " + card.getOwner() + ", zone " + card.getZone());
+            else if (where != null && where.size() > 1)
+                breach("a card is in two places", card, where.toString());
+        }
+
+        Map<String, PhysicalCard> uniques = new HashMap<>();
+        for (Map.Entry<PhysicalCard, List<String>> entry : places.entrySet()) {
+            PhysicalCard card = entry.getKey();
+            SwccgCardBlueprint blueprint = card.getBlueprint();
+            Zone zone = card.getZone();
+            boolean location = blueprint.getCardCategory() == CardCategory.LOCATION;
+            boolean out = !seats.isIn(card.getOwner()) && !seats.isLeaving(card.getOwner());
+            // A card that an opponent took and keeps under a card of their own (grabbers) stays there
+            boolean kept = card.getStackedOn() != null && seats.isIn(card.getStackedOn().getOwner());
+            if (out && !location && !kept && zone != Zone.LOST_PILE && zone != Zone.TOP_OF_LOST_PILE && zone != Zone.OUT_OF_PLAY
+                    && zone != Zone.OUTSIDE_OF_DECK)
+                breach("a card of a player who is out is still in " + zone, card, "owner " + card.getOwner());
+            String where = entry.getValue().get(0);
+            if (zone != null && (where.startsWith("_reserve") || where.startsWith("_force") || where.startsWith("_used") || where.startsWith("_lost") || where.startsWith("_hands"))
+                    && !where.endsWith(" of " + card.getOwner()) && !card.isInserted())
+                breach("a card is in somebody else's pile", card, "owner " + card.getOwner() + ", in " + where);
+            for (PhysicalCard on : new PhysicalCard[]{card.getAttachedTo(), card.getStackedOn()}) {
+                if (on == null)
+                    continue;
+                if (!places.containsKey(on) || !on.getZone().isInPlay() && on.getZone() != Zone.STACKED)
+                    breach("a card is on something that left the table", card, "on " + on.getTitle() + " in " + on.getZone());
+            }
+            if (zone != null && zone.isInPlay() && card.getZoneOwner() != null && !location
+                    && !seats.isIn(card.getZoneOwner()) && !seats.isLeaving(card.getZoneOwner()) && zone != Zone.ATTACHED)
+                breach("a card stands on the side of a player who is out", card, "owner " + card.getOwner() + ", side of " + card.getZoneOwner());
+            if (zone != null && zone.isInPlay() && blueprint.getUniqueness() == Uniqueness.UNIQUE && !location) {
+                PhysicalCard other = uniques.put(card.getOwner() + "|" + card.getTitle(), card);
+                if (other != null)
+                    breach("a unique card twice on the table for one owner", card, "owner " + card.getOwner() + ", " + other.getZone() + " and " + zone);
+            }
+        }
+        for (String player : seats.getPlayersIn())
+            if (state.getPlayerLifeForce(player) <= 0)
+                breach("a player with no Life Force plays on", null, player);
+    }
+
+    /** Every card with the lists it is in. The engine's own lists are private and have no common way in. */
+    @SuppressWarnings("unchecked")
+    private static Map<PhysicalCard, List<String>> places(GameState state) throws Exception {
+        Map<PhysicalCard, List<String>> places = new IdentityHashMap<>();
+        for (Field field : GameState.class.getDeclaredFields()) {
+            boolean cards = field.getGenericType().getTypeName().endsWith("List<com.gempukku.swccgo.game.PhysicalCard>>");
+            if (!cards && !field.getName().equals("_inPlay"))
+                continue;
+            field.setAccessible(true);
+            Object value = field.get(state);
+            Map<String, List<PhysicalCard>> lists = cards ? (Map<String, List<PhysicalCard>>) value : Collections.singletonMap(null, (List<PhysicalCard>) value);
+            for (String owner : lists.keySet())
+                for (PhysicalCard card : lists.get(owner))
+                    places.computeIfAbsent(card, key -> new ArrayList<>()).add(field.getName() + (owner == null ? "" : " of " + owner));
+        }
+        return places;
+    }
+
+    private static PhysicalCard cardOf(Action action) {
+        return action.getActionSource() != null ? action.getActionSource() : action.getActionAttachedToCard();
+    }
+
+    private static boolean isPartner(SeatsInPlay seats, String player, String other) {
+        return player != null && other != null && !player.equals(other) && !seats.areOpponents(player, other);
+    }
+
+    private static String text(PhysicalCard card) {
+        SwccgCardBlueprint blueprint = card.getBlueprint();
+        String text = blueprint.getCardCategory() == CardCategory.LOCATION
+                ? blueprint.getLocationDarkSideGameText() + " " + blueprint.getLocationLightSideGameText() : String.valueOf(blueprint.getGameText());
+        return text.toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean namesOpponentOnly(PhysicalCard card) {
+        String text = text(card);
+        return text.contains("opponent") && !text.contains("both players") && !text.contains("each player");
+    }
+
+    private static boolean targetsOpponent(PhysicalCard card) {
+        return text(card).contains("opponent's") || text(card).contains("an opponent");
+    }
+}

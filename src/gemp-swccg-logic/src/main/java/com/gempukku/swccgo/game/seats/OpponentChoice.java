@@ -6,12 +6,15 @@ import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.actions.AbstractAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.TargetCardsAtSameLocationEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.TargetingEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -193,6 +196,24 @@ public final class OpponentChoice {
             offered.computeIfAbsent(numbered(seen, action.getClass().getName() + "|" + withoutName(action, opponent)), key -> new LinkedHashMap<>()).put(opponent, action);
     }
 
+    /**
+     * What the opponent is chosen for, short enough to read at once: "Force drain at Hoth: whom?",
+     * "Fear - Make opponent lose Force: whom?"; and what the answer is needed for besides.
+     */
+    private static String getQuestion(Action picked) {
+        String text = withoutNames(picked, picked.getActionsByOpponent().keySet());
+        // A Force drain has no source; it is offered at its location
+        PhysicalCard source = picked.getActionSource() != null ? picked.getActionSource() : picked.getActionAttachedToCard();
+        if (source != null) {
+            boolean location = source.getBlueprint().getCardCategory() == CardCategory.LOCATION;
+            text = location ? text + " at " + GameUtils.getCardLink(source) : GameUtils.getCardLink(source) + (text.isEmpty() ? "" : " - " + text);
+        }
+        TargetingEffect next = picked instanceof AbstractAction ? ((AbstractAction) picked).getNextTargeting() : null;
+        String cards = next instanceof ChoosesOnTable && ((ChoosesOnTable) next).getMaximum() > 1 || next instanceof TargetCardsAtSameLocationEffect
+                ? " (the cards you choose next belong to that player)" : "";
+        return text + ": whom?" + cards;
+    }
+
     private static String withoutNames(Action action, Collection<String> opponents) {
         String text = action.getText() == null ? "" : action.getText();
         for (String opponent : opponents)
@@ -225,26 +246,13 @@ public final class OpponentChoice {
             inSeatOrder.retainAll(byOpponent.keySet());
             final String[] opponents = inSeatOrder.toArray(new String[0]);
             game.getUserFeedback().sendAwaitingDecision(playerId,
-                    new MultipleChoiceAwaitingDecision(question(picked), opponents) {
+                    new MultipleChoiceAwaitingDecision(getQuestion(picked), opponents) {
                         @Override
                         protected void validDecisionMade(int index, String result) {
                             against.accept(opponents[index]);
                         }
                     });
         }).nextStep();
-    }
-
-    /** Names what the opponent is chosen for: "Force drain at Hoth: Echo Docking Bay – whom?", "Fear – Make opponent lose Force – whom?" */
-    private static String question(Action picked) {
-        String text = withoutNames(picked, picked.getActionsByOpponent().keySet());
-        // A Force drain has no source; it is offered at its location
-        PhysicalCard source = picked.getActionSource() != null ? picked.getActionSource() : picked.getActionAttachedToCard();
-        if (source == null)
-            return text + " \u2013 whom?";
-        String card = GameUtils.getCardLink(source);
-        if (source.getBlueprint().getCardCategory() == CardCategory.LOCATION)
-            return (text.isEmpty() ? "" : text + " at ") + card + " \u2013 whom?";
-        return card + (text.isEmpty() ? "" : " \u2013 " + text) + " \u2013 whom?";
     }
 
     /**

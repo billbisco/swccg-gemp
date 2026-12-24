@@ -5,6 +5,7 @@ import com.gempukku.swccgo.ai.SwccgAiController;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.state.actions.DefaultActionsEnvironment;
+import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import org.junit.jupiter.api.Test;
 
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -262,6 +263,24 @@ public class GameSaveTests {
             }
         }
         assertTrue(checked > 1000);
+    }
+
+    @Test
+    public void GameSaveFindsACardThatLeadsBackToAMapWithItselfInIt() {
+        //test1: a location that is a map's key is found there after a load, also when the map was reached through that very
+        // location: its cards' lasting effects lead to the rules, which list the cards forfeited from it this turn
+        Recorded r = new Recorded(7, "yoda", "ozzel");
+        r.playUntil(GameSaveTests::midBattle);
+        List<PhysicalCard> locations = r.root().game().getGameState().getTopLocations();
+        for (PhysicalCard location : locations)
+            r.root().game().getModifiersQuerying().forfeitedFromLocation(location, location);
+        for (PhysicalCard location : locations) {
+            Object[] loaded = (Object[]) CODEC.decode(CODEC.encode(new Object[]{location, r.root().game()}));
+            Map<PhysicalCard, Set<PhysicalCard>> forfeited = ((DefaultSwccgGame) loaded[1]).getModifiersQuerying().getForfeitedFromLocationsThisTurn();
+            assertEquals(locations.size(), forfeited.size());
+            for (PhysicalCard key : forfeited.keySet())
+                assertTrue(forfeited.containsKey(key) && forfeited.get(key).contains(key), key.getTitle()); //test1
+        }
     }
 
     @Test

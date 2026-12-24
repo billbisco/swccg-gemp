@@ -2426,14 +2426,50 @@ td.gemp-table-empty {
 .table-seat-who { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
 .table-seat-note { display: block; font-size: 12px; color: #cfcfcf; }
 .table-seat-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.table-seats-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+/* stays in sight under a long list of seats */
+.table-seats-actions { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: -18px; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
+.table-seats-actions .play-submit-button.ui-button:not(.ui-state-disabled) { background: #7a4a1c; border-color: #d4af37; color: #fff; font-weight: bold; }
 @media (max-width: 700px) {
     /* the option chips and the bar fit a phone, so Play and a table's players can be reached */
     .hall-primary-actions { flex-wrap: nowrap; min-width: 0; }
     .hall-primary-actions .hall-play-button { flex: 1 1 0; width: auto; min-width: 0; padding-left: 4px; padding-right: 4px; }
     .hall-primary-actions .hall-play-button .bigger-icon { display: none; }
     table.tables .game-option-chip { white-space: normal; }
-    .table-seat-number { flex-basis: 100%; }
-    .table-seat-buttons, .table-seats-actions { flex-basis: 100%; }
-    .table-seat-buttons .ui-button, .table-seats-actions .ui-button { flex: 1 1 auto; min-height: 40px; }
+    /* a seat is one line, its buttons at the right: eight seats fit one screen */
+    .table-seat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 5px 6px 5px 10px; }
+    .table-seat-number { font-size: 12px; }
+    .table-seat-who { grid-column: 1; }
+    .table-seat-buttons { grid-column: 2; grid-row: 1 / 3; align-self: center; flex-wrap: nowrap; }
+    .table-seat-buttons .ui-button { min-height: 44px; max-width: 116px; margin: 0; padding: 2px 8px; font-size: 13px; }
+    .table-seats-actions .ui-button { flex: 1 1 0; min-height: 44px; margin: 0; font-size: 15px; }
+
+    /* the lists of tables: a card for each table instead of five narrow columns */
+    table.waitingTables, table.playingTables, table.finishedTables,
+    table.waitingTables tbody, table.playingTables tbody, table.finishedTables tbody { display: block; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid #aaa; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) tr:has(th) { display: none; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td { border: 0; padding: 0; overflow-wrap: anywhere; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(1) { grid-area: 1 / 1; font-weight: bold; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: #cfcfcf; font-size: 90%; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(4) { grid-area: 3 / 1; }
+    :is(table.waitingTables, table.playingTables, table.finishedTables) td:nth-child(5) { grid-area: 3 / 2; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    table.finishedTables td:nth-child(5) { grid-area: 4 / 1 / 5 / 3; display: block; }
+    table.finishedTables td:nth-child(5):not(:empty)::before { content: "Won by "; }
+    :is(table.waitingTables, table.playingTables) td:nth-child(5) .ui-button { min-height: 40px; margin: 0; padding: 4px 12px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+    :is(table.waitingTables, table.playingTables) td:nth-child(5) .ui-button-text { white-space: nowrap; }
+    #create-table-popup .play-form-actions { bottom: 0; }
+    .hall-ready-dialog { max-width: calc(100vw - 16px); left: 8px !important; right: 8px; margin: 0 auto; }
+    .hall-ready-dialog .hall-ready-open.ui-button { display: flex; min-height: 46px; align-items: center; justify-content: center; font-size: 16px; }
+
+    /* the Play forms: fingers, and text of 16px so that a phone does not zoom in on a field */
+    .play-flow select, .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]) { font-size: 16px; min-height: 40px; }
+    .play-flow input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
+    .play-flow label:has(> input[type=checkbox]) { min-height: 36px; display: flex; align-items: center; gap: 6px; }
+    .play-flow .play-back-button, .play-flow .play-close-button, .play-flow .player-picker-toggle { min-height: 40px; min-width: 40px; }
+    .play-flow .play-options-body button, .play-flow .invitee-add { min-height: 40px; font-size: 13px; }
+    .invitee-list button { min-width: 40px; min-height: 40px; }
+    .play-flow .player-picker-menu .ui-menu-item > div { padding: 10px 8px; }
+    .play-form-actions { position: sticky; bottom: -18px; z-index: 2; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
+    .play-form-actions .play-submit-button, #join-table-popup .play-form-actions .play-submit-button { flex: 1 1 100%; min-height: 46px; font-size: 16px !important; background: #7a4a1c; border-color: #d4af37; color: #fff; }
 }
