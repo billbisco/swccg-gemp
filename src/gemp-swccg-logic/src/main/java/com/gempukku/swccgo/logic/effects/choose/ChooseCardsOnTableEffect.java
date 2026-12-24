@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.effects.choose;
 
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.ChoosesOnTable;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.InactiveReason;
 import com.gempukku.swccgo.filters.Filters;
@@ -19,7 +21,7 @@ import java.util.*;
  * Note: The choosing of cards provided by this effect does not involve persisting the cards selected or any targeting
  * reasons. This is just choosing cards, and calling the cardsSelected method with the card chosen.
  */
-public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect implements TargetingEffect {
+public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect implements TargetingEffect, ChoosesOnTable {
     private String _playerId;
     private int _minimum;
     private int _maximum;
@@ -30,6 +32,7 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
     private Filterable _filters;
     private String _choiceText;
     private boolean cardSelectionFailed;
+    private boolean _chosenAhead;
 
     /**
      * Creates an effect that causes the player to choose cards from the specified collection of cards on the table.
@@ -171,16 +174,10 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
             return Filters.canSpot(game, _action.getActionSource(), _minimum, _spotOverrides, _filters);
     }
 
-    @Override
-    protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
-        // If player is not set, set to current player to make choices
-        if (_playerId == null) {
-            _playerId = game.getGameState().getCurrentPlayerId();
-        }
-
+    /** The cards to choose from; the count is how often the filters accept them. */
+    private Collection<PhysicalCard> findCards(SwccgGame game, int[] acceptsCountTotal) {
         // Determine the cards to choose from. This only reads the game, so it runs in one query scope (#136): checking
         // every card on a big table repeats the same modifier, presence and deploy-cost questions for each card.
-        final int[] acceptsCountTotal = {0};
         Collection<PhysicalCard> selectableCards = game.getModifiersQuerying().withQueryCache(() -> {
             Collection<PhysicalCard> candidates;
             if (_cards != null)
@@ -199,7 +196,67 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
             }
             return validCards;
         });
-        int acceptsCountSoFar = acceptsCountTotal[0];
+        Collection<PhysicalCard> ofChosenOpponent = OpponentChoice.ofChosenOpponent(game, _action, selectableCards);
+        if (ofChosenOpponent != selectableCards) {
+            int count = Filters.count(ofChosenOpponent, game, true, _filters);
+            if (count >= _minimum) {
+                acceptsCountTotal[0] = count;
+                return ofChosenOpponent;
+            }
+        }
+        return selectableCards;
+    }
+
+    @Override
+    public String getChooser() {
+        return _playerId;
+    }
+
+    @Override
+    public String getChoiceText() {
+        return _choiceText;
+    }
+
+    @Override
+    public int getMinimum() {
+        return _minimum;
+    }
+
+    @Override
+    public int getMaximum() {
+        return _maximum;
+    }
+
+    @Override
+    public boolean choosesTheOnlyCard() {
+        return getUseShortcut();
+    }
+
+    @Override
+    public Collection<PhysicalCard> getSelectableCards(SwccgGame game) {
+        int[] acceptsCount = {0};
+        Collection<PhysicalCard> cards = findCards(game, acceptsCount);
+        return acceptsCount[0] < _minimum ? Collections.<PhysicalCard>emptyList() : cards;
+    }
+
+    @Override
+    public void chooseAhead(SwccgGame game, Collection<PhysicalCard> cards) {
+        _chosenAhead = true;
+        cardSelectionFailed = Filters.count(cards, game, true, _filters) < _minimum;
+        if (!cardSelectionFailed)
+            cardsSelected(cards);
+    }
+
+    @Override
+    protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
+        // If player is not set, set to current player to make choices
+        if (_playerId == null) {
+            _playerId = game.getGameState().getCurrentPlayerId();
+        }
+
+        int[] acceptsCount = {0};
+        Collection<PhysicalCard> selectableCards = findCards(game, acceptsCount);
+        int acceptsCountSoFar = acceptsCount[0];
 
         // Make sure at least the minimum number of cards can be found
         if (acceptsCountSoFar < _minimum) {
@@ -238,7 +295,7 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
 
     @Override
     public boolean wasCarriedOut() {
-        return super.wasCarriedOut() && !cardSelectionFailed;
+        return (_chosenAhead || super.wasCarriedOut()) && !cardSelectionFailed;
     }
 
     /**

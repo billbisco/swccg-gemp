@@ -89,10 +89,23 @@ final class EraseRewriter {
         }
         if (!seated)
             return null;
+        // a game for more than two players
+        if (h.clocks != null && h.clocks.containsKey(oldName))
+            h.clocks.put(placeholder, h.clocks.remove(oldName));
+        if (h.out != null)
+            h.out.replaceAll(p -> p.equals(oldName) ? placeholder : p);
+        if (h.tableDesc != null) {
+            String[] names = h.tableDesc.split(", ");
+            for (int i = 0; i < names.length; i++)
+                names[i] = names[i].equals(oldName) ? placeholder : names[i];
+            h.tableDesc = String.join(", ", names);
+        }
         DecisionLog in = DecisionLog.fromBytes(log);
         DecisionLog out = new DecisionLog();
         for (DecisionLog.Entry e : in.getEntries()) {
-            out.add(oldName.equals(e.player()) ? placeholder : e.player(),
+            DecisionLog.Mark mark = DecisionLog.Mark.in(e.player());
+            boolean marked = mark != null && oldName.equals(mark.playerIn(e.player()));
+            out.add(marked ? mark.of(placeholder) : oldName.equals(e.player()) ? placeholder : e.player(),
                     oldName.equals(e.answer()) ? placeholder : e.answer(), null);
         }
         return new Save(h.toJson(), out.toBytes());

@@ -48,14 +48,14 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
         else if (result == Result.DARK_WINS) {
             battleState.setWinner(game.getDarkPlayer());
             battleState.setLoser(game.getLightPlayer());
-            game.getGameState().sendMessage("Dark side wins battle");
+            game.getGameState().sendMessage(game.getGameState().getSideOrPlayer(game.getDarkPlayer()) + " wins battle");
             game.getActionsEnvironment().emitEffectResult(
                     new BattleResultDeterminedResult(game.getDarkPlayer(), game.getLightPlayer(), battleState.getBattleLocation()));
         }
         else {
             battleState.setWinner(game.getLightPlayer());
             battleState.setLoser(game.getDarkPlayer());
-            game.getGameState().sendMessage("Light side wins battle");
+            game.getGameState().sendMessage(game.getGameState().getSideOrPlayer(game.getLightPlayer()) + " wins battle");
             game.getActionsEnvironment().emitEffectResult(
                     new BattleResultDeterminedResult(game.getLightPlayer(), game.getDarkPlayer(), battleState.getBattleLocation()));
         }
@@ -75,14 +75,18 @@ public class DetermineBattleWinnerEffect extends AbstractSuccessfulEffect {
         battleState.setAbilityWhenResultDetermined(playerId, total);
     }
 
+    private static String totalPowerOf(GameState gameState, String playerId) {
+        return gameState.getSideOrPlayer(playerId) + (gameState.isNamedByPlayer() ? "'s" : "") + " total power: ";
+    }
+
     private Result getUpcomingResult(SwccgGame game) {
         GameState gameState = game.getGameState();
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
         BattleState battleState = gameState.getBattleState();
         float darkSideTotalPower = GuiUtils.getBattleTotalPower(game, game.getDarkPlayer());
         float lightSideTotalPower = GuiUtils.getBattleTotalPower(game, game.getLightPlayer());
-        gameState.sendMessage("Dark side total power: " + GuiUtils.formatAsString(darkSideTotalPower));
-        gameState.sendMessage("Light side total power: " + GuiUtils.formatAsString(lightSideTotalPower));
+        gameState.sendMessage(totalPowerOf(gameState, game.getDarkPlayer()) + GuiUtils.formatAsString(darkSideTotalPower));
+        gameState.sendMessage(totalPowerOf(gameState, game.getLightPlayer()) + GuiUtils.formatAsString(lightSideTotalPower));
 
         // Set battle damage and return result
         if (darkSideTotalPower == lightSideTotalPower) {

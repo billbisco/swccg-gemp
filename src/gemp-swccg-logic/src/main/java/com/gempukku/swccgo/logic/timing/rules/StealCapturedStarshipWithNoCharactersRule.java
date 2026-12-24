@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.AbstractActionProxy;
@@ -43,16 +45,14 @@ public class StealCapturedStarshipWithNoCharactersRule implements Rule {
 
                             List<TriggerAction> triggerActions = new LinkedList<TriggerAction>();
 
-                            String darkSidePlayerId = game.getDarkPlayer();
-
                             // Check all the cards in play to see if there are any captured starships with no characters aboard
-                            Collection<PhysicalCard> starshipsThatShouldBeStolen = Filters.filterAllOnTable(game,
-                                    Filters.and(Filters.opponents(darkSidePlayerId), Filters.captured_starship,
-                                            Filters.not(Filters.hasAboard(null, SpotOverride.INCLUDE_ALL, Filters.character))
-                                    )
-                            );
+                            Filter withoutCharacters = Filters.and(Filters.captured_starship, Filters.not(Filters.hasAboard(null, SpotOverride.INCLUDE_ALL, Filters.character)));
+                            for (String darkSidePlayerId : game.getGameState().getPlayersOnSide(Side.DARK)) {
+                                Collection<PhysicalCard> starshipsThatShouldBeStolen = Filters.filterAllOnTable(game,
+                                        Filters.and(Filters.opponents(darkSidePlayerId), withoutCharacters, heldBy(game, darkSidePlayerId)));
+                                if (starshipsThatShouldBeStolen.isEmpty())
+                                    continue;
 
-                            if (!starshipsThatShouldBeStolen.isEmpty()) {
                                 RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
                                 action.setText("Steal captured starship with no characters aboard");
                                 action.setMessage("Steal captured starship with no characters aboard");
@@ -67,5 +67,13 @@ public class StealCapturedStarshipWithNoCharactersRule implements Rule {
                     }
                 }
         );
+    }
+
+    /** With several Dark players the one whose tractor beam holds the starship steals it. */
+    private static Filter heldBy(SwccgGame game, String playerId) {
+        if (game.getGameState().getSeatsInPlay() == null)
+            return Filters.any;
+        Filter tractorBeam = Filters.and(Filters.tractor_beam, Filters.owner(playerId));
+        return Filters.or(Filters.attachedTo(Filters.hasAttached(tractorBeam)), Filters.attachedTo(Filters.siteOfStarshipOrVehicle(Filters.hasAttached(tractorBeam))));
     }
 }

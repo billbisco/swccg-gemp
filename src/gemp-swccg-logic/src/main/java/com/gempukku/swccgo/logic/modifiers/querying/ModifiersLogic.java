@@ -820,7 +820,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card) {
-        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
+        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), card, () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
         if (modifiers != null)
             _alwaysOnModifiersMap.put(card.getPermanentCardId(), modifiers);
     }
@@ -3148,7 +3148,10 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
                                     if (modifier.getSource(gameState) == null || modifier.isPersistent() || modifier.getLocationSidePlayer() == null || !isLocationGameTextCanceledForPlayer(gameState, modifier.getSource(gameState), modifier.getLocationSidePlayer())) {
                                         // For some modifier types, the affects card checking is faster than the condition checking, so for those check the affects card first
                                         boolean checkAffectsCardFirst = (modifierType == ModifierType.GIVE_ICON || modifierType == ModifierType.CANCEL_FORCE_ICON || modifierType == ModifierType.CANCEL_FORCE_ICONS || modifierType == ModifierType.CANCEL_ICONS || modifierType == ModifierType.EQUALIZE_FORCE_ICONS || modifierType == ModifierType.MAY_NOT_ADD_ICON
-                                                || modifierType == ModifierType.SUSPEND_CARD || modifierType == ModifierType.POWER);
+                                                || modifierType == ModifierType.SUSPEND_CARD || modifierType == ModifierType.POWER
+                                                // Only a few cards are ever doubled, but every ability asks. Kiffex doubles when its player occupies it, which asks for
+                                                // abilities again; with many players each has such a modifier, and they asked each other over and over
+                                                || modifierType == ModifierType.IS_DOUBLED);
                                         if (!checkAffectsCardFirst || card == null || modifier.affectsCard(gameState, query(), card)) {
                                             Condition condition = modifier.getCondition();
                                             Condition additionalCondition = modifier.getAdditionalCondition(gameState, query(), card);
