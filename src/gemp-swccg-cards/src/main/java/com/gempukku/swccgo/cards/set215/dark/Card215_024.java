@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.cards.set215.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
-import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ArmedWithCondition;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -62,36 +61,35 @@ public class Card215_024 extends AbstractAlien {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<>();
 
         // Check condition(s)
-        if (GameConditions.isPresentAt(game, self, Filters.site)) {
-            // Prevent character removal from Lost Pile
-            if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.here(self))) {
-                final PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
-                if (lostCard != null) {
-                    final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                    action.setText("Prevent removing " + GameUtils.getFullName(lostCard) + " from Lost Pile");
-                    action.appendEffect(
-                            new AddUntilEndOfEffectResultModifierEffect(action, effectResult, new MayNotRemoveJustLostCardsFromLostPileModifier(self, Filters.sameCardId(lostCard)),
-                                    GameUtils.getCardLink(lostCard) + " may not be removed from Lost Pile")
-                    );
-                    actions.add(action);
-                }
-            }
-
-            // Cards 'hit' by Dannik are power/forfeit -2
-            if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
-                PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
-
+        // Prevent character removal from Lost Pile
+        if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.here(self))) {
+            final PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
+            if (lostCard != null) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setText("Make " + GameUtils.getFullName(cardHit) + " power and forfeit - 2.");
-                action.setActionMsg("Make " + GameUtils.getCardLink(cardHit) + " power and forfeit - 2.");
-                // Perform result(s)
+                action.setText("Prevent removing " + GameUtils.getFullName(lostCard) + " from Lost Pile");
                 action.appendEffect(
-                        new ModifyPowerEffect(action, cardHit, -2));
-                action.appendEffect(
-                        new ModifyForfeitEffect(action, cardHit, -2));
+                        new AddUntilEndOfEffectResultModifierEffect(action, effectResult, new MayNotRemoveJustLostCardsFromLostPileModifier(self, Filters.sameCardId(lostCard)),
+                                GameUtils.getCardLink(lostCard) + " may not be removed from Lost Pile")
+                );
                 actions.add(action);
             }
         }
+
+        // Cards 'hit' by Dannik are power/forfeit -2
+        if (TriggerConditions.justHitBy(game, effectResult, Filters.any, self)) {
+            PhysicalCard cardHit = ((HitResult) effectResult).getCardHit();
+
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setText("Make " + GameUtils.getFullName(cardHit) + " power and forfeit - 2.");
+            action.setActionMsg("Make " + GameUtils.getCardLink(cardHit) + " power and forfeit - 2.");
+            // Perform result(s)
+            action.appendEffect(
+                    new ModifyPowerEffect(action, cardHit, -2));
+            action.appendEffect(
+                    new ModifyForfeitEffect(action, cardHit, -2));
+            actions.add(action);
+        }
+
         return actions;
     }
 }

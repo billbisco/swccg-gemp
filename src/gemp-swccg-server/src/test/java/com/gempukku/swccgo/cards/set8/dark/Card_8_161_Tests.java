@@ -11,11 +11,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -26,9 +28,14 @@ public class Card_8_161_Tests {
                 new HashMap<>() {{
                     put("wuta", "8_33");
                     put("wutaV", "225_10");
+                    put("ewok", "8_12");
+                    put("platform", "8_76");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("darkForest", "8_161");
+                    put("yuzzum", "6_137");
+                    put("trooper", "1_194");
                 }},
                 10,
                 10,
@@ -74,8 +81,8 @@ public class Card_8_161_Tests {
             add(Icon.PLANET);
             add(Icon.ENDOR);
         }});
-        assertEquals(2, card.getIconCount(Icon.DARK_FORCE));
-        assertEquals(1, card.getIconCount(Icon.LIGHT_FORCE));
+        assertEquals(2, scn.GetIconCount(scn.GetDSCard("darkForest"), Icon.DARK_FORCE));
+        assertEquals(1, scn.GetIconCount(scn.GetDSCard("darkForest"), Icon.LIGHT_FORCE));
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.FOREST);
         }});
@@ -117,5 +124,80 @@ public class Card_8_161_Tests {
         assertTrue(scn.LSForceDrainAvailable(darkForest));
         scn.LSForceDrainAt(darkForest);
         scn.PassForceDrainStartResponses();
+    }
+
+    @Test
+    public void EndorDarkForestMakesYourEwoksDeployPlusOneHere() {
+        var scn = GetScenario();
+        //test1: 1 more Force here than at another Endor site
+
+        var ewok = scn.GetLSCard("ewok");
+        var darkForest = scn.GetDSCard("darkForest");
+        var platform = scn.GetLSCard("platform");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(darkForest);
+        scn.MoveLocationToTable(platform);
+        scn.MoveCardsToLSHand(ewok);
+        scn.EnsureLSForcePile(5);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(ewok);
+        scn.LSChooseCard(darkForest);
+        scn.PassAllResponses();
+        assertAtLocation(darkForest, ewok);
+        assertEquals(force - ewok.getBlueprint().getDeployCost() - 1, scn.GetLSForcePileCount(), scn.epsilon);
+
+        scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("darkForest"));
+        scn.MoveLocationToTable(scn.GetLSCard("platform"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("ewok"));
+        scn.EnsureLSForcePile(5);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        force = scn.GetLSForcePileCount();
+        scn.LSDeployCard(scn.GetLSCard("ewok"));
+        scn.LSChooseCard(scn.GetLSCard("platform"));
+        scn.PassAllResponses();
+        assertEquals(force - ewok.getBlueprint().getDeployCost(), scn.GetLSForcePileCount(), scn.epsilon);
+    }
+
+    @Test
+    public void EndorDarkForestMakesYourYuzzumPowerPlusOneHereOnly() {
+        var scn = GetScenario();
+
+        var yuzzum = scn.GetDSCard("yuzzum");
+        var trooper = scn.GetDSCard("trooper");
+        var darkForest = scn.GetDSCard("darkForest");
+        var platform = scn.GetLSCard("platform");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(darkForest);
+        scn.MoveLocationToTable(platform);
+        scn.MoveCardsToLocation(darkForest, yuzzum, trooper);
+        assertEquals(yuzzum.getBlueprint().getPower() + 1, scn.GetPower(yuzzum), scn.epsilon);
+        assertEquals(1, scn.GetPower(trooper));
+        scn.MoveCardsToLocation(platform, yuzzum);
+        assertEquals(yuzzum.getBlueprint().getPower(), scn.GetPower(yuzzum), scn.epsilon);
+    }
+
+    /** Dark Side Force drains at Endor: Dark Forest with the named character there; returns the amount. */
+    private int DarkSideForceDrain(VirtualTableScenario scn, String character) {
+        var darkForest = scn.GetDSCard("darkForest");
+        scn.StartGame();
+        scn.MoveLocationToTable(darkForest);
+        scn.MoveCardsToLocation(darkForest, scn.GetDSCard(character));
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.DSForceDrainAt(darkForest);
+        scn.PassForceDrainStartResponses();
+        return scn.GetForceDrainTotal();
+    }
+
+    @Test
+    public void EndorDarkForestAddsOneToDarkSideForceDrainWithImperialPresent() {
+        //test1: 1 Light Side icon + 1 with an Imperial
+        //test2: 1 with an alien
+        assertEquals(2, DarkSideForceDrain(GetScenario(), "trooper")); //test1
+        assertEquals(1, DarkSideForceDrain(GetScenario(), "yuzzum")); //test2
     }
 }

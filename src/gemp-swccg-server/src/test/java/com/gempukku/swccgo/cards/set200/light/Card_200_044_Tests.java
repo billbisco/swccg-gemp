@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -16,6 +17,8 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_200_044_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -28,8 +31,11 @@ public class Card_200_044_Tests {
                     put("profundity", "207_018");
                     put("dantooine", "1_122");
                     put("rebel", "1_028");
+                    put("cruiser", "9_79");
+                    put("kessel", "1_126");
                 }},
                 new HashMap<>() {{
+                    put("destroyer", "1_302");
                 }},
                 20,
                 20,
@@ -115,5 +121,57 @@ public class Card_200_044_Tests {
         scn.PassAllResponses();
         assertAtLocation(system, starship);
         return forcePile - scn.GetLSForcePileCount();
+    }
+
+    @Test
+    public void MonCalamariDockyardsLetsStarCruisersIgnoreTheirDeploymentRestrictions() {
+        //test1: Mon Calamari Star Cruiser deploys at Kessel, although its text allows only Mon Calamari or a Rebel Base
+        //test2: without Mon Calamari Dockyards it may not
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("dockyards"));
+        assertEquals(8 - 2, ForceUsedToDeploy(scn, scn.GetLSCard("cruiser"), scn.GetLSCard("kessel"))); //test1
+
+        scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("kessel"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("cruiser"));
+        scn.LSActivateForceCheat(15);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertTrue(scn.AwaitingLSDeployPhaseActions());
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("cruiser"))); //test2
+    }
+
+    private int BattleDestinyCount(VirtualTableScenario scn, String starship, boolean dockyardsOnTable) {
+        var system = scn.GetLSStartingLocation();
+        scn.StartGame();
+        if (dockyardsOnTable)
+            scn.MoveCardsToLSSideOfTable(scn.GetLSCard("dockyards"));
+        scn.MoveCardsToLocation(system, scn.GetLSCard(starship), scn.GetDSCard("destroyer"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(system);
+        scn.PassAllResponses();
+        return scn.GetLSBattleDestinyCount();
+    }
+
+    @Test
+    public void MonCalamariDockyardsGivesStarCruisersABattleDestinyIfUnableToOtherwise() {
+        assertEquals(0, BattleDestinyCount(GetScenario(), "liberty", false));
+        assertEquals(1, BattleDestinyCount(GetScenario(), "liberty", true));
+        assertEquals(BattleDestinyCount(GetScenario(), "profundity", false), BattleDestinyCount(GetScenario(), "profundity", true));
+    }
+
+    @Test
+    public void MonCalamariDockyardsMakesStarCruisersExceptProfundityImmuneToAttritionLessThanFour() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("dockyards"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("liberty"), scn.GetLSCard("profundity"));
+        var query = scn.game().getModifiersQuerying();
+        assertEquals(4, query.getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("liberty")), scn.epsilon);
+        float profundity = query.getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("profundity"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("dockyards"));
+        assertEquals(profundity, query.getImmunityToAttritionLessThan(scn.gameState(), scn.GetLSCard("profundity")), scn.epsilon);
     }
 }
