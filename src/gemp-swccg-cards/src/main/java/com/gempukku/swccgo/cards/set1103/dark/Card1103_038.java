@@ -37,7 +37,7 @@ public class Card1103_038 extends AbstractNormalEffect {
     public Card1103_038() {
         super(Side.DARK, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Ket_Maliss, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_3, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Assassins are highly valued by Jabba the Hutt and other gangsters. Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.");
+        setLore("Assassins are highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.");
         setGameText("Deploy on table. Unless Emperor Palpatine on table, Black Sun agents are defense value +1 and forfeit +2. Once per turn, may take Beedo, Dannik Jerriko, Greedo, Hem Dazon, or Reegesk into hand from Reserve Deck; reshuffle. During your deploy phase, may deploy a docking bay from Reserve Deck; reshuffle. (Immune to Alter.)");
         addImmuneToCardTitle(Title.Alter);
     }

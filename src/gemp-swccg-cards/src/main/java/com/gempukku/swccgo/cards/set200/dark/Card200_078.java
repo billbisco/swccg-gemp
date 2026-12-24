@@ -34,7 +34,7 @@ public class Card200_078 extends AbstractImperial {
     public Card200_078() {
         super(Side.DARK, 1, 6, 6, 6, 8, "Darth Vader", Uniqueness.UNIQUE, ExpansionSet.SET_0, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Dark Lord of the Sith. Servant of Emperor's. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.");
+        setLore("Dark Lord of the Sith. Servant of Emperor. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.");
         setGameText("[Pilot] 3. While aboard a starship, it is immune to attrition < 5. During battle at same system (twice if with your Black Squadron pilot), may cumulatively subtract 2 from a just drawn destiny. Immune to attrition < 5.");
         addPersona(Persona.VADER);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_0);

@@ -21,8 +21,10 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.DeployCostAboardModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -48,7 +50,8 @@ public class Card6_172 extends AbstractTransportVehicle {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.Deploys_on_Tatooine;
+        Collection<PhysicalCard> jabbasSailBargeMayDeployHere = game.getModifiersQuerying().getActiveCardsAffectedByModifier(game.getGameState(), ModifierType.JABBAS_SAIL_BARGE_MAY_DEPLOY_HERE);
+        return Filters.or(Filters.Deploys_on_Tatooine, Filters.in(jabbasSailBargeMayDeployHere));
     }
 
     @Override

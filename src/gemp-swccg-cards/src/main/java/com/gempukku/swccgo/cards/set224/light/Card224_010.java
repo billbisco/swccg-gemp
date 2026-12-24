@@ -45,10 +45,10 @@ public class Card224_010 extends AbstractAlien {
     public Card224_010() {
         super(Side.LIGHT, 2, 5, 6, 2, 6, Title.Beilert_Valance, Uniqueness.UNIQUE, ExpansionSet.SET_24, Rarity.V);
         setArmor(5);
-        setLore("Chorinian. Cyborg. Former miner.");
+        setLore("Chorin cyborg mercenary. Former miner.");
         setGameText("[Pilot] 2. Draws one battle destiny if unable to otherwise. Unless a Jedi here, may cause a character just 'hit' by Valance to be lost. Once per game, may [download] Cyborg Construct on Valance.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_24);
-        addKeywords(Keyword.MINER);
+        addKeywords(Keyword.MERCENARY, Keyword.MINER);
         setSpecies(Species.CHORINIAN);
     }
 
