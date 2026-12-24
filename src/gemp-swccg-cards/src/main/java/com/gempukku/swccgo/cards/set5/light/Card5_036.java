@@ -96,6 +96,8 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
             action.setActionMsg("Initiate battle with escorted captives");
 
             var selectedCaptives = new ArrayList<PhysicalCard>();
+            // Who holds the captives
+            final String opponent = game.getOpponent(playerId);
 
             chooseCaptives(action, playerId, validCaptives, selectedCaptives);
 
@@ -103,6 +105,7 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
+                            action.setChosenOpponent(opponent);
                             // Update usage limit(s)
                             action.addAnimationGroup(selectedCaptives);
                             var firstCaptive = selectedCaptives.getFirst();
