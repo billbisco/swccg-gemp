@@ -43,6 +43,12 @@ public class TextStatesTests {
      */
     public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o");
 
+    /**
+     * Printed text states of a card whose errata changed its type (one lineage, so still the same card):
+     * Working Much More Closely was a Lost Interrupt until its errata of 29 December 2024 made it an Effect.
+     */
+    public static final Set<String> PRINTED_WITH_ANOTHER_CARD_TYPE = Set.of("213_22o");
+
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
     private static CollectionsManager collections;
@@ -115,8 +121,13 @@ public class TextStatesTests {
                 assertEquals(id, current.getUniqueness(), state.getUniqueness());
             }
             assertEquals(id, current.getSide(), state.getSide());
-            assertEquals(id, current.getCardCategory(), state.getCardCategory());
-            assertEquals(id, current.getCardTypes(), state.getCardTypes());
+            if (PRINTED_WITH_ANOTHER_CARD_TYPE.contains(id)) {
+                assertFalse(id, current.getCardTypes().equals(state.getCardTypes()));
+            }
+            else {
+                assertEquals(id, current.getCardCategory(), state.getCardCategory());
+                assertEquals(id, current.getCardTypes(), state.getCardTypes());
+            }
             assertEquals(id, current.getExpansionSet(), state.getExpansionSet());
             assertEquals(id, current.getRarity(), state.getRarity());
             assertEquals(id, current.getPersonas(), state.getPersonas());
