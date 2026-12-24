@@ -1,7 +1,7 @@
 # Games for more than two players: the rules in use
 
 For 2 against 2 and for free-for-all with 3 to 8 players. Two-player games are not touched by any of this.
-Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rule 7 and the choice in rule 5 are decided by Bill (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "14b".
+Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rules marked as decided, the choice in rule 5 and rules 7 to 10c are Bill's (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "16b".
 
 ## Turns, opponents, partners
 **1. Turns.** Players take turns in seat order; in 2 against 2 the teams alternate. A round is one turn for everybody still in the game. The first seat begins, whatever a card says about which side goes first.
@@ -19,48 +19,56 @@ Each rule says what the game does **now**, what it **could** do instead, and **w
 
 **6. Lasting effects reach every opponent.** "Opponent's battle destiny draws are -1" counts for all of them. "Unless opponent..." fails as soon as one opponent does it. "If you have more than opponent" means more than each of them. *Could:* (a) choose one opponent when the card is played. *Why:* there is nothing to remember.
 
-**7. Force drains.** You choose which opponent loses the Force. You need control: presence there, and no opponent with presence. Each location can be drained once in your turn; partners who both control it share that one drain each round. The amount is the number of icons of the side opposite your deck.
-*Could:* (a) every opponent loses the Force, (b) each partner may drain. *Why:* the choice is decided; one drain keeps 2 against 2 from ending too early.
+**7. Force drains.** You choose which opponent loses the Force. You need control: presence there, and no opponent with presence. From one location the same player loses Force only once a round to your whole team; your partner may drain the other opponent there. The amount is the number of icons of the side opposite your deck.
+*Could:* (a) every opponent loses the Force, (b) no limit for a team (a table option). *Why:* two partners at one site should not drain one player twice.
 
 ## Battles
-**8. Two players fight.** Whoever starts a battle chooses one opponent who is there. Everybody else's cards at that location are left out: they add no power, cannot be used and cannot be targeted until the battle is over. Weapons, destiny, damage and attrition are between the two. There is still only one battle at a location each turn, so you cannot fight two opponents there in one turn.
-*Could:* (a) one battle for each opponent there, (b) a partner's cards join in, (c) everybody there fights. *Why:* all cards for battles are written for two sides.
+Rules 8 to 10c are decided by Bill, except where it says "could".
 
-**9. What the others can do meanwhile.** They are asked for responses in turn order, after the two who fight.
-- **They can** play Interrupts that work on any battle, such as one that cancels a battle just started, and use cards that do not need to be in the battle. Their lasting effects on battles count, against both fighters if both are opponents.
-- **They cannot** add battle destiny, or add destiny to power or attrition, and they take no battle damage or attrition.
+**8. Who fights.** In a free-for-all the player who starts a battle chooses one, some or all opponents who are there. Everybody else there then decides, in turn order and openly: stay out, help the attacker, or help the defenders. In 2 against 2 the whole defending team fights with the cards it has there; the attacker's partner does not. Only the player who starts the battle pays for it. There is one battle at a location each turn.
+Cards of players who stay out are left alone: they add nothing and cannot be targeted.
 
-*Could:* (a) only the two who fight may play cards, (b) a partner may add destiny. *Why:* watching a battle you could stop is part of the fun, but three hands of destiny against one is not.
+**9. A side fights as one.** Power and ability are added up. An effect on "opponent's" power or destiny counts once for the whole side. If the card is about a person ("opponent loses 1 Force"), you choose one player of the other side.
+
+**10a. Taking turns.** The order inside a side is drawn once for each battle: who was in it first comes before who joined, people before bots. The attacker's side begins. When it is your side's turn, each of you may do one thing or pass; whoever passed is asked again if a teammate does something after that.
+
+**10b. Battle destiny.** With enough ability together, the first player of the side is asked whether to draw; if they say no, the next one is. Destiny that a card adds is drawn by the player of that card, in addition. "If unable to otherwise" only counts when nobody of the side can draw.
+
+**10c. Attrition and battle damage.** One total for each side, and the sides take turns forfeiting as always. You may leave it to a teammate, unless none of them is able to: then you must. Whoever paid the most so far in this battle is asked first. *Could (a table option):* whoever paid last, or always the drawn order.
+
+**11. What the others can do meanwhile.** Players who are not in the battle are asked for responses last. They may play cards that work on any battle, and their lasting effects count. They cannot add battle destiny, or destiny to power or attrition. *Could:* (a) nobody outside may play cards into a battle. *Why:* stopping a battle of others is part of the fun.
 
 ## Limits and unique cards
-**10. Unique cards.** One for each player: every player may have their own Luke, partners too, even at the same site. *Could:* (a) one on table for everybody, (b) one for each team. *Why:* two people who bring the same card can both play it. The host can also forbid duplicates within a team before the start.
+**12. Unique cards.** One for each player: every player may have their own Luke, partners too, even at the same site. *Could:* (a) one on table for everybody, (b) one for each team. *Why:* two people who bring the same card can both play it. The host can also forbid duplicates within a team before the start.
 
-**11. "Once per game" and "once per turn".** Counted for each player, so everybody has their own Defensive Shields. *Could:* (a) counted for each opponent, (b) counted for the team. *Why:* it is what each player is used to.
+**12a. Out of play.** A unique character, starship or vehicle that is out of play stops only its owner from playing it again (decided by Bill). With the table option "True out of play" it stops everybody. Cards already on table stay.
 
-**12. Grabbers.** A grabber such as [Allegations Of Corruption](https://wiki.swccg.com/Allegations_Of_Corruption) catches cards of every opponent, never a partner's. *Could:* (a) one chosen opponent only. *Why:* a grabber that misses most of the table is not worth its place.
+**13. "Once per game" and "once per turn".** Counted for each player, so everybody has their own Defensive Shields. *Could:* (a) counted for each opponent, (b) counted for the team. *Why:* it is what each player is used to.
 
-**13. Locations.** Shared by all, and everybody uses the icons and text of their own side, also when several players have the same side. *Could:* (a) each player only uses locations they or their partner deployed. *Why:* it is the same as with two players.
+**14. Grabbers.** A grabber such as [Allegations Of Corruption](https://wiki.swccg.com/Allegations_Of_Corruption) catches cards of every opponent, never a partner's. *Could:* (a) one chosen opponent only. *Why:* a grabber that misses most of the table is not worth its place.
+
+**15. Locations.** Shared by all, and everybody uses the icons and text of their own side, also when several players have the same side. *Could:* (a) each player only uses locations they or their partner deployed. *Why:* it is the same as with two players.
 
 ## Going out and winning
-**14. A player who is out.** Without Life Force, after conceding or when their time is up, a player is out once the action in progress is finished. Their cards leave the table, captives go free, and their locations stay. They may keep watching.
+**16. A player who is out.** Without Life Force, after conceding or when their time is up, a player is out once the action in progress is finished. Their cards leave the table, captives go free, and their locations stay. They may keep watching.
 *Could:* (a) their cards stay as they are, (b) their locations go too. *Why:* nobody should have to fight cards that no one plays, or lose the site they stand on.
 
-**15. Winning.** The last player, or the last team with a player left, wins. A partner who is out wins with the one who is left. *Could:* (a) the game ends when the first player is out and the most Life Force wins, (b) play a fixed number of rounds. *Why:* it is the usual goal; (a) or (b) would make games for 8 much shorter.
+**17. Winning.** The last player, or the last team with a player left, wins. A partner who is out wins with the one who is left. *Could:* (a) the game ends when the first player is out and the most Life Force wins, (b) play a fixed number of rounds. *Why:* it is the usual goal; (a) or (b) would make games for 8 much shorter.
 
-**16. Cancelling, taking back, more time.** All players still in the game have to agree. *Could:* (a) a majority is enough. *Why:* nobody loses a turn against their will.
+**18. Cancelling, taking back, more time.** All players still in the game have to agree. *Could:* (a) a majority is enough. *Why:* nobody loses a turn against their will.
 
 ## Special cards
-**17. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** Everybody may race, with one race destiny a round. The winner needs more than 24 and more than every opponent. The loser is the opponent with the lowest total, also one who did not race. *Could:* (a) every other racer loses. *Why:* the card names one winner and one loser.
+**19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** Everybody may race, with one race destiny a round. The winner needs more than 24 and more than every opponent. The loser is the opponent with the lowest total, also one who did not race. *Could:* (a) every other racer loses. *Why:* the card names one winner and one loser.
 
-**18. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means every player pays, so nobody may be short of Force. *Could:* (a) only you and one chosen opponent pay. *Why:* it is what the cards say. The larger the table, the harder these cards are to use.
+**20. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means every player pays, so nobody may be short of Force. *Could:* (a) only you and one chosen opponent pay. *Why:* it is what the cards say. The larger the table, the harder these cards are to use.
 
-**19. [Brainiac](https://wiki.swccg.com/Brainiac).** Counts the cards in the hands of all players of a side. *Could:* (a) your hand and one opponent's. *Why:* the card names the sides, not the players.
+**21. [Brainiac](https://wiki.swccg.com/Brainiac).** Counts the cards in the hands of all players of a side. *Could:* (a) your hand and one opponent's. *Why:* the card names the sides, not the players.
 
-**20. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds power for the Light player in the battle. When the cover is broken in a battle, that player may steal the droid. *Could:* (a) you choose the Light player. *Why:* the player in the battle is the one it concerns.
+**22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds power for the Light player in the battle. When the cover is broken in a battle, that player may steal the droid. *Could:* (a) you choose the Light player. *Why:* the player in the battle is the one it concerns.
 
-**21. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every Dark player has their own; they are not added together. *Could:* (a) one pile for all. *Why:* otherwise one player could use what another put there.
+**23. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every Dark player has their own; they are not added together. *Could:* (a) one pile for all. *Why:* otherwise one player could use what another put there.
 
-**22. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. *Could:* (a) one for each opponent. *Why:* there is only one card.
+**24. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. *Could:* (a) one for each opponent. *Why:* there is only one card.
 
 ## Not in the first version
 Leagues, tournaments, rankings and achievements stay for two players.
