@@ -11,9 +11,13 @@ const TableLayout = {
      * only when less than STRIP of each would show. On a phone they stand in lines, as large as fits.
      * Returns {w, gap}; a negative gap is the overlap.
      */
-    HAND: {w: 77, gap: 5, strip: 18, phone: 110, ratio: 1.403},
+    HAND: {w: 77, grown: 96, gap: 5, strip: 18, phone: 110, ratio: 1.403},
     hand: function (n, width, height, lines) {
-        const o = TableLayout.HAND;
+        const o = Object.assign({}, TableLayout.HAND);
+        // On a large window the hand's line is higher: its cards grow, side by side while that keeps them well readable
+        const high = Math.floor(height / o.ratio);
+        if (!lines && high > o.w)
+            o.w = Math.min(high, Math.max(Math.min(high, o.grown), Math.floor((width - (n - 1) * o.gap) / n)));
         if (n === 0)
             return {w: o.w, gap: o.gap};
         if (!lines) {
@@ -34,6 +38,7 @@ const TableLayout = {
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,
+    TOP: 11, // the top of an attached card is never lower: its V is readable
     // The gaps and borders of newTable.css; `narrow` is a phone
     ROOM: {gap: 5, head: 29, pad: 14, column: 14}, NARROW_ROOM: {gap: 3, head: 23, pad: 8, column: 7},
 
@@ -42,7 +47,7 @@ const TableLayout = {
     /** Cards side by side in a group of n when at most `most` fit: 4 with room for 3 stand 2 and 2, not 3 and 1. */
     across: (n, most) => n <= most ? n : Math.ceil(n / Math.ceil(n / most)),
 
-    unitHeight: (unit, w) => w * (unit.scale || 1) / unit.ratio + 4 + unit.tops * (Math.max(7, w * .137) + 1) + (unit.notes || 0) * 13,
+    unitHeight: (unit, w) => w * (unit.scale || 1) / unit.ratio + 4 + unit.tops * (Math.max(TableLayout.TOP, w * .137) + 1) + (unit.notes || 0) * 13,
 
     group: function (cards, most, w) {
         if (cards.length === 0)
@@ -167,7 +172,7 @@ const TableLayout = {
         const places = Math.max.apply(null, [].concat(...items.map((i) => i.blocks.map((b) => b.places.length))));
         const quiet = Math.max.apply(null, [1].concat(items.map((i) => i.quiet ? i.blocks.length : 1)));
         // The locations of a system belong in one line, as on a real table; two lines must give much larger pictures.
-        const worth = (p) => p.fits ? p.w * (p.per < places ? (options.narrow ? .95 : .85) : 1) - (p.most > 3 ? p.most - 3 : 0) : -p.high / 100;
+        const worth = (p) => p.fits ? p.w * (p.per < places ? (options.narrow ? .95 : .87) : 1) - (p.most > 3 ? p.most - 3 : 0) : -p.high / 100;
         let best = null;
         const consider = (most, per, columns) => {
             const plan = TableLayout.largest(items, Object.assign({}, options, {most: most, per: per, quiet: columns}), space);
