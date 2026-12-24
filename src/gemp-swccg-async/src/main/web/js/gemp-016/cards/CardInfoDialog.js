@@ -8,6 +8,7 @@ class CardInfoDialog {
 	hasDetails = false;
 	footerDiv = null;
 	hasFooter = false;
+	stacked = false;
 
 	cardDisplay = null;
 
@@ -150,8 +151,15 @@ class CardInfoDialog {
 		}
 	}
 
+	/** On a phone the details stand under the card: beside it there is no room for both. Only the new table asks for this. */
+	stack(on) {
+		this.stacked = on;
+		this.infoDialog.toggleClass("card-info-stacked", on);
+		this.updateMaxBoundaries(window.innerWidth, window.innerHeight);
+	}
+
 	updateMaxBoundaries(width, height) {
-		this.maxWidth = width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding; 
+		this.maxWidth = this.stacked ? width - CardInfoDialog.DialogPadding * 2 : width - CardInfoDialog.DetailsWidth - CardInfoDialog.DialogPadding;
 
 		this.maxHeight = height - (CardInfoDialog.DialogPadding * 3);
 
@@ -174,6 +182,12 @@ class CardInfoDialog {
 		}
 		else {
 			this.cardDisplay.resize(horizontal, maxLong, maxLong);
+		}
+
+		if(this.stacked) {
+			// newTable.css gives it the width of the screen and its place
+			this.infoDialog.dialog({ width: this.maxWidth, height: "auto" });
+			return;
 		}
 
 		let width = this.cardDisplay.width() + CardInfoDialog.DialogPadding + (this.hasDetails ? CardInfoDialog.DetailsWidth : 0)

@@ -50,6 +50,7 @@ all = table();
 text = {'#hand0': '4', '#hand1': '7'};
 const two = {allPlayerIds: ['you', 'me'], bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'you', locationDivs: [div('')], darkPowerAtLocationDivs: [div('5')], lightPowerAtLocationDivs: [div('8', 'hidden')],
     battleLocationIndex: '0', darkBattlePowerDiv: div('12'), lightBattlePowerDiv: div('9'), darkBattleNumBattleDestinyDiv: div('+2'), lightBattleDamageRemainingDiv: div('6'), darkBattleAttritionRemainingDiv: div('3', '', {backgroundColor: 'rgb(255, 204, 0)'})};
+TableModel.background = () => 'black'; TableModel.foil = () => 'foil.jpg';
 let model = TableModel.read(two);
 complete(model, 'every shown card is in the model exactly once');
 assert.strictEqual(model.last, 'me deploys Luke');
