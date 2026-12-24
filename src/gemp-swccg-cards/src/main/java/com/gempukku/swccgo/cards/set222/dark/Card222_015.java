@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set222.dark;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AtCondition;
+import com.gempukku.swccgo.cards.effects.usage.NumTimesPerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.TwicePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -21,7 +22,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
-import com.gempukku.swccgo.logic.modifiers.ImmuneToCardTitleWithOwnerModifier;
+import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
@@ -57,8 +58,7 @@ public class Card222_015 extends AbstractAlien {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new PowerModifier(self, atCantinaOrNightClub, 2));
         modifiers.add(new ForfeitModifier(self, atCantinaOrNightClub, 2));
-        modifiers.add(new ImmuneToCardTitleWithOwnerModifier(self, Title.Kiffex, self.getOwner()));
-        modifiers.add(new ImmuneToCardTitleWithOwnerModifier(self, Title.Kiffex, game.getOpponent(self.getOwner())));
+        modifiers.add(new ImmuneToTitleModifier(self, Title.Kiffex));
         return modifiers;
     }
 
@@ -68,7 +68,7 @@ public class Card222_015 extends AbstractAlien {
 
         // Check condition(s)
         if (TriggerConditions.isBattleDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isNumTimesPerBattle(game, self, 2, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isNumTimesPerBattle(game, self, playerId, 2, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isInBattle(game, self)) {
             // Check more condition(s)
             DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
@@ -77,6 +77,9 @@ public class Card222_015 extends AbstractAlien {
                     && drawnCard.getDestinyValueToUse() == 2) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Double the destiny");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new NumTimesPerBattleEffect(action, 2));
                 // Perform result(s)
                 action.appendEffect(
                         new ModifyDestinyEffect(action, 2));
