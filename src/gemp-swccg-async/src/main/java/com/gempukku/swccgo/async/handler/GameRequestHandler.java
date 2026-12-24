@@ -55,6 +55,9 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         if (uri.startsWith("/") && uri.endsWith("/cardInfo") && request.method() == HttpMethod.GET) {
             getCardInfo(request, uri.substring(1, uri.length() - 9), responseWriter);
         }
+        else if (uri.startsWith("/") && uri.endsWith("/question") && request.method() == HttpMethod.GET) {
+            getQuestionStatus(request, uri.substring(1, uri.length() - 9), responseWriter);
+        }
         else if (uri.startsWith("/") && uri.endsWith("/concede") && request.method() == HttpMethod.POST) {
             concede(request, uri.substring(1, uri.length() - 8), responseWriter);
         }
@@ -191,6 +194,33 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
         finally {
             postDecoder.destroy();
         }
+    }
+
+    /**
+     * Which question the server waits for from this player, and whether the player is still in the game. A page with an open
+     * question does not poll, so this tells it when the question ended without its answer. It takes no events.
+     */
+    private void getQuestionStatus(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
+        Player resourceOwner = resolveGameParticipant(request, getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId"), gameId);
+        SwccgGameMediator gameMediator = _swccgoServer.getGameById(gameId);
+        if (gameMediator == null)
+            throw new HttpProcessingException(404);
+
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        Element status = doc.createElement("status");
+        doc.appendChild(status);
+        // Waits for the engine when it is busy, so not on this thread (#136)
+        GameEngineExecutor.execute(() -> {
+            try {
+                Integer question = gameMediator.getOpenQuestion(resourceOwner.getName());
+                status.setAttribute("question", question == null ? "" : question.toString());
+                status.setAttribute("in", String.valueOf(gameMediator.isPlayerStillIn(resourceOwner.getName())));
+                responseWriter.writeXmlResponse(doc);
+            } catch (RuntimeException e) {
+                LOG.error("Error reading a game's open question", e);
+                responseWriter.writeError(500);
+            }
+        });
     }
 
     private void concede(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {

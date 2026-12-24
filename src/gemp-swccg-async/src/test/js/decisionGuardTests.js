@@ -64,4 +64,35 @@ function decision(id, type) {
     ui.decisionFunction('1', '');
     assert.deepStrictEqual(sent, []);
 }
+// 5. A question that ended without its answer leaves the page, and the page asks for events again; one that is open stays.
+{
+    const {ui, anim, sent} = setup();
+    let polls = 0, asked = 0, answer = null;
+    const status = (question, still) => ({documentElement: {tagName: 'status', getAttribute: k => k === 'question' ? question : still}});
+    Object.assign(ui, {allPlayerIds: ['a', 'b', 'c'], cleanupDecision() {}, stopDecisionCountdown() {}, updateGameState() { polls++; }});
+    ui.communication.getQuestionStatus = done => { asked++; done(answer); };
+    ctx.$ = () => ({queue(fn) { fn(() => {}); return this; }, html() {}, remove() {}, hide() {}});
+    anim.processDecision(decision(12, 'INTEGER'), false);
+    ui.ownDecisionPending = true;
+    answer = status('12', 'true');
+    ui.checkQuestion();
+    assert.deepStrictEqual([asked, polls, ui.pendingDecisionId], [1, 0, '12']);
+    answer = status('', 'false');
+    ui.checkQuestion();
+    assert.deepStrictEqual([asked, polls, ui.pendingDecisionId, ui.outOfGame], [2, 1, null, true]);
+    ui.checkQuestion();                                     // nothing is open: nothing is asked, no second poll
+    ui.leaveQuestion(false);
+    assert.deepStrictEqual([asked, polls], [2, 1]);
+    ui.decisionFunction('12', '1');                         // a late answer goes nowhere
+    assert.deepStrictEqual(sent, []);
+    // two players: only when the own clock has run out
+    ui.allPlayerIds = ['a', 'b'];
+    anim.processDecision(decision(13, 'INTEGER'), false);
+    ui.ownDecisionPending = true;
+    ui.checkQuestion();
+    assert.equal(asked, 2);
+    ui.ownClockRanOut = true;
+    ui.checkQuestion();
+    assert.deepStrictEqual([asked, polls], [3, 2]);
+}
 console.log('decision guard passed');

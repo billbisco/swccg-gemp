@@ -9,7 +9,8 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
   2. the hand: 8, 12 and 20 cards, at three widths, chat open and closed, never scroll and are never cut off;
   3. a click counts although the table is drawn again, or its element replaced, between pressing and letting go; the
      keyboard's place and the enlarged card stay; a redraw that changes nothing replaces nothing;
-  4. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
+  4. a question that ends without its answer (conceding, out of time, the game is over) leaves the page, which goes on;
+  5. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
@@ -65,7 +66,8 @@ def read(path):
 
 
 class Page:
-    def __init__(self, playwright, xml, size, view):
+    def __init__(self, playwright, xml, size, view, server=None):
+        """server: a game instead of a replay; it answers (what, parameters) with xml."""
         self.browser = playwright.chromium.launch()
         self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]})
         self.errors = []
@@ -74,7 +76,13 @@ class Page:
         def answer(route):
             path = urllib.parse.unquote(urllib.parse.urlparse(route.request.url).path)
             local = os.path.join(WEB, path[len("/gemp-swccg/"):]) if path.startswith("/gemp-swccg/") else ""
-            if "/replay/" in path:
+            if server and "/gemp-swccg-server/game/1" in path:
+                request = route.request
+                what = path.split("/game/1")[1] or ("/start" if request.method == "GET" else "/poll")
+                route.fulfill(body=server(what, urllib.parse.parse_qs(request.post_data or "")), content_type="text/xml")
+            elif server and "/chat/" in path:
+                route.fulfill(body='<chat roomName="Game1"/>', content_type="text/xml")
+            elif "/replay/" in path:
                 route.fulfill(body=xml, content_type="text/xml")
             elif path.endswith("/cardFacts"):
                 route.fulfill(body="{}", content_type="application/json")
@@ -88,7 +96,7 @@ class Page:
                 route.fulfill(status=404, body="")
 
         self.page.route("**/*", answer)
-        self.page.goto("http://page.test/gemp-swccg/game.html?replayId=x$x&view=" + view)
+        self.page.goto("http://page.test/gemp-swccg/game.html?" + ("gameId=1&participantId=me" if server else "replayId=x$x") + "&view=" + view)
         self.page.wait_for_timeout(700)
 
     def __enter__(self):
@@ -198,6 +206,61 @@ def clicks(p, report):
         report("no errors in all this", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+def questions(p, report):
+    """A stand-in server with one open question; the events after it are only sent when the page asks for them."""
+    ids = ["1", "2"]
+    ask = lambda number: f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_SELECTION" text="Choose Force to lose"><parameter name="min" value="1"/><parameter name="max" value="1"/>' + "".join(f'<parameter name="cardId" value="{i}"/>' for i in ids) + "</ge>"
+    dialog = '<ge type="D" id="7" participantId="me" decisionType="MULTIPLE_CHOICE" text="Choose"><parameter name="defaultIndex" value="-1"/><parameter name="results" value="Yes"/><parameter name="results" value="No"/></ge>'
+    put = "".join(f'<ge type="PCIP" blueprintId="1_{i}" cardId="{i}" participantId="me" zoneOwnerId="me" zone="HAND" locationIndex="0" horizontal="false" phase="Deploy"/>' for i in ids)
+    stuck = "[document.querySelectorAll('.selectableCard, .nt-can').length, [...document.querySelectorAll('.ui-dialog')].filter((d) => d.offsetHeight).length, ui.alertText.text(), ui.pendingDecisionId]"
+    for players, view, question, how in (("you,me,her", "new", ask(7), "concede"), ("you,me,her", "new", dialog, "concede"), ("you,me", "original", ask(7), "concede"), ("you,me,her", "new", ask(7), "server"), ("you,me", "original", ask(7), "clock"), ("you,me,her", "new", ask(7), "open")):
+        log, state = [], {"question": "7", "in": "true", "later": ""}
+        many = players.count(",") > 1
+
+        def server(what, parameters):
+            log.append(what if "decisionId" not in parameters else "answer")
+            if what == "/start":
+                return f'<gameState cn="1"><ge type="P" allParticipantIds="{players}" participantId="me"/>{put}{question}<clocks><clock participantId="me">900</clock><clock participantId="you">900</clock></clocks></gameState>'
+            if what == "/question":
+                return f'<status question="{state["question"]}" in="{state["in"]}"/>'
+            if what == "/concede":
+                state["later"] = '<ge type="M" message="me lost due to: Conceded"/>' + (ask(8) + '<ge type="M" message="you is the winner"/>' if many else '<ge type="M" message="you is the winner"/>')
+                return ""
+            later, state["later"] = state["later"], ""
+            return f'<update cn="1">{later}</update>'
+
+        with Page(p, "", (1040, 860), view, server) as t:
+            page = t.page
+            page.wait_for_timeout(500)
+            opened = page.evaluate(stuck)
+            log.clear()
+            if how == "concede":
+                page.evaluate("document.querySelector('#concedeGame').click()")
+                page.wait_for_timeout(200)
+                asked = page.locator(".ui-dialog:visible", has_text="Concede this game?").count() == 1
+                silent = "/concede" not in log
+                if many:
+                    page.locator(".ui-dialog-buttonpane:visible button", has_text="Concede").click()
+                good = asked == many and silent == many
+            else:
+                good = True
+                if how == "clock":
+                    page.evaluate("ui.checkQuestion()")
+                    page.wait_for_timeout(200)
+                    good = "/question" not in log  # two players: only when the own clock has run out
+                    page.evaluate("ui.ownClockRanOut = true")
+                if how != "open":
+                    state.update(question="", later='<ge type="M" message="you is the winner"/>', **{"in": "false" if how == "clock" else "true"})
+                page.evaluate("ui.checkQuestion()")
+            page.wait_for_timeout(900)
+            now, chat = page.evaluate(stuck), page.evaluate("document.querySelector('#chatBox').textContent")
+            if how == "open":
+                good = now == opened and "/poll" not in log
+            else:
+                good = good and opened[3] == "7" and now == [0, 0, "", None] and "/poll" in log and "answer" not in log and "you is the winner" in chat
+            report(f"a question that ended: {how}, {players.count(',') + 1} players, {'dialog' if question is dialog else 'cards'}, {view} table", good and not t.errors, "" if good else str([opened, now, log, t.errors[:2]]))
+
+
 def main(files):
     failed = 0
 
@@ -242,6 +305,7 @@ def main(files):
                         report(f"hand of {n} at {size[0]}, chat {'open' if chat else 'closed'}", shown == n)
 
         clicks(p, report)
+        questions(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

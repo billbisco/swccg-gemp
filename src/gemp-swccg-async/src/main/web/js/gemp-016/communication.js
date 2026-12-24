@@ -344,7 +344,19 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    concede:function (errorMap) {
+    /** Whether the question on the page is still open: <status question="id or empty" in="true|false"/>. Takes no events. */
+    getQuestionStatus:function (callback) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/game/" + getUrlParam("gameId") + "/question",
+            cache:false,
+            data:{ participantId:getUrlParam("participantId") },
+            timeout:10000,
+            success:this.deliveryCheck(callback),
+            dataType:"xml" // no error handling: it is asked again later
+        });
+    },
+    concede:function (errorMap, done) {
         $.ajax({
             type:"POST",
             url:this.url + "/game/" + getUrlParam("gameId") + "/concede",
@@ -352,6 +364,8 @@ var GempSwccgCommunication = Class.extend({
             data:{
                 participantId:getUrlParam("participantId")},
             error:this.errorCheck(errorMap),
+            // not "success": the answer is empty, which is no xml
+            complete:function (xhr) { if (xhr.status >= 200 && xhr.status < 300 && done) done(); },
             dataType:"xml"
         });
     },
