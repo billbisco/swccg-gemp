@@ -36,6 +36,15 @@ public class SeatsBattleFromCardTests {
         return table;
     }
 
+    /** A location of p1; the player may have started with it. */
+    private static PhysicalCard location(SeatsTable table, String blueprintId) {
+        for (PhysicalCard onTable : table.state().getTopLocations()) {
+            if (onTable.getBlueprintId(true).equals(blueprintId))
+                return onTable;
+        }
+        return table.location("p1", blueprintId);
+    }
+
     private static boolean asked(SeatsTable table, String player, String text) {
         return table.feedback.getAwaitingDecision(player) != null && table.feedback.getAwaitingDecision(player).getText().contains(text);
     }
@@ -66,19 +75,16 @@ public class SeatsBattleFromCardTests {
     public void LocalTroubleIsAgainstTheOwnerOfTheCharacter() throws Exception {
         //test1: Local Trouble (V), "opponent takes no battle damage here": p1 picks p3's character; p2 is there too and is not in it
         SeatsTable table = table("p1", "1102_41," + CANTINA + "," + TROOPER + "," + TROOPER, "p2", LUKE, "p3", LUKE);
-        PhysicalCard onTable = Filters.findFirstFromTopLocationsOnTable(table.game, Filters.Cantina);
-        PhysicalCard cantina = onTable != null ? onTable : table.location("p1", CANTINA);
+        PhysicalCard cantina = location(table, CANTINA);
         PhysicalCard first = table.at(cantina, "p1", TROOPER), second = table.at(cantina, "p1", TROOPER);
         PhysicalCard other = table.at(cantina, "p2", LUKE), attacked = table.at(cantina, "p3", LUKE);
         table.inHand("p1", "1102_41");
         table.giveForce("p1", 5);
         assertTrue(table.pending(), table.playUntil(() -> isOffered(table, "p1", "Initiate Local Trouble battle"), 100));
         table.picks("p1", "Initiate Local Trouble battle");
-        if (asked(table, "p1", "two Imperials"))
-            table.answers("p1", ids(first, second));
-        assertTrue(table.pending(), table.playUntil(() -> asked(table, "p1", "whom?") || asked(table, "p1", "opponent's character"), 10));
-        if (asked(table, "p1", "whom?"))
-            says(table, "p1", "p3");
+        says(table, "p1", "p3");
+        table.answers("p1", ids(first, second));
+        // There is one character to choose
         if (asked(table, "p1", "opponent's character"))
             table.answers("p1", ids(attacked));
         assertTrue(table.pending(), table.playUntil(() -> table.state().isDuringBattle(), 50));
@@ -96,7 +102,7 @@ public class SeatsBattleFromCardTests {
     public void BesiegedIsAgainstTheOwnersOfTheCharactersAboard() throws Exception {
         //test2: Besieged on p2's captured Falcon with p2's character aboard; p3 has somebody in the Launch Bay and is not in it
         SeatsTable table = table("p1", "2_117,2_155,2_115,4_165,1_289," + TROOPER, "p2", "1_143," + LUKE, "p3", LUKE);
-        PhysicalCard system = table.location("p1", "1_289");
+        PhysicalCard system = location(table, "1_289");
         // A captured starship escapes from a Star Destroyer without a tractor beam
         table.state().attachCard(table.take("p1", "2_115"), table.at(system, "p1", "2_155"));
         PhysicalCard bay = table.location("p1", "4_165");
@@ -130,6 +136,7 @@ public class SeatsBattleFromCardTests {
             table.characterAt("p2", site);
         }
         PhysicalCard outside = table.at(site, "p3", LUKE);
+        PhysicalCard counterattack = table.take("p1", "8_138"), hereWeGoAgain = table.take("p3", "8_54");
         table.playTo("p2", Phase.CONTROL);
         table.giveForce("p1", 5);
         table.giveForce("p2", 5);
@@ -139,11 +146,13 @@ public class SeatsBattleFromCardTests {
         says(table, "p2", "p1");
         assertTrue(table.pending(), table.playUntil(() -> table.state().isDuringBattle(), 50));
         assertEquals(Collections.singletonList("p1"), table.state().getBattleState().getSides().getDefenders());
-        // Not before the battle, or it may be lost to pay for something
-        table.inHand("p1", "8_138");
-        table.inHand("p3", "8_54");
         boolean[] offeredToP3 = {false};
-        assertTrue(table.pending(), table.playUntil(() -> {
+        assertTrue(table.pending() + " " + counterattack.getZone(), table.playUntil(() -> {
+            // The simplest answers pay battle damage with cards from hand
+            if (table.state().isDuringBattle()) {
+                keepInHand(table, counterattack);
+                keepInHand(table, hereWeGoAgain);
+            }
             offeredToP3[0] |= isOffered(table, "p3", "Initiate a new battle");
             return isOffered(table, "p1", "Initiate a new battle");
         }, 300));
@@ -161,6 +170,14 @@ public class SeatsBattleFromCardTests {
         for (String player : Arrays.asList("p1", "p2"))
             assertTrue(player, table.game.getModifiersQuerying().isTakesNoBattleDamage(table.state(), player));
         assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 300));
+    }
+
+    private static void keepInHand(SeatsTable table, PhysicalCard card) {
+        if (card.getZone() == Zone.HAND)
+            return;
+        if (table.state().getLostPile(card.getOwner()).contains(card))
+            table.state().removeCardsFromZone(Collections.singleton(card));
+        table.state().addCardToZone(card, Zone.HAND, card.getOwner());
     }
 
     @Test
