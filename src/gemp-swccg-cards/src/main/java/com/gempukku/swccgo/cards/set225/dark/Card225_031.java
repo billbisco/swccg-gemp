@@ -65,13 +65,14 @@ public class Card225_031 extends AbstractImmediateEffect {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-        String opponent = game.getOpponent(playerId);
+        List<String> playersToReveal = new LinkedList<>(game.getGameState().getPlayersFrom(playerId));
+        playersToReveal.removeIf(player -> !GameConditions.hasReserveDeck(game, player));
 
         // Check condition(s)
         if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canTarget(game, self, Filters.and(Filters.bounty_hunter, Filters.here(self)))
-                && GameConditions.hasReserveDeck(game, playerId)
-                && GameConditions.hasReserveDeck(game, opponent)) {
+                && playersToReveal.contains(playerId)
+                && playersToReveal.size() > 1) {
             
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Reveal top card of Reserve Decks");
@@ -82,10 +83,10 @@ public class Card225_031 extends AbstractImmediateEffect {
 
             // Perform result(s)
             List<StandardEffect> effects = new LinkedList<>();
-            effects.add(
-                    new RevealTopCardOfReserveDeckEffect(action, playerId, playerId));
-            effects.add(
-                    new RevealTopCardOfReserveDeckEffect(action, playerId, opponent));
+            for (String player : playersToReveal) {
+                effects.add(
+                        new RevealTopCardOfReserveDeckEffect(action, playerId, player));
+            }
 
             action.appendEffect(
                     new ChooseEffectOrderEffect(action, effects));

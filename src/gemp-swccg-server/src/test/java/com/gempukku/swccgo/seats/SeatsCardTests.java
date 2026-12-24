@@ -3,9 +3,11 @@ package com.gempukku.swccgo.seats;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.OccupiesCondition;
 import com.gempukku.swccgo.common.GameEndReason;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.conditions.Condition;
@@ -165,6 +167,72 @@ public class SeatsCardTests {
                 affected.add(modifier.getForPlayer());
         }
         assertEquals(Arrays.asList("p2", "p3"), affected);
+    }
+
+    @Test
+    public void PartnersEachUseTheirOwnCopyOfAUniqueCard() throws Exception {
+        //test8: Grand Admiral Thrawn of both partners at one site; both count, except in a battle, which is between two players
+        Map<String, String> cards = new HashMap<>();
+        cards.put("p1", "10_40");
+        cards.put("p3", "10_40");
+        SeatsTable table = SeatsTable.withCards(SeatPlan.Mode.TWO_ON_TWO, "wc96", cards, D, L, D, L);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard first = table.take("p1", "10_40"), third = table.take("p3", "10_40");
+        table.state().playCardToLocation(first, site, "p1");
+        table.state().playCardToLocation(third, site, "p3");
+        table.characterAt("p2", site);
+        table.playTo("p3", Phase.DEPLOY);
+        assertTrue(Filters.Thrawn.accepts(table.game, first) && Filters.Thrawn.accepts(table.game, third));
+        assertEquals(Arrays.asList(true, true), Arrays.asList(table.state().isCardInPlayActive(first), table.state().isCardInPlayActive(third)));
+        assertEquals(2, power(table, site, "p1"), 0);
+        assertEquals(2, power(table, site, "p3"), 0);
+        table.giveForce("p3", 3);
+        table.playTo("p3", Phase.BATTLE);
+        table.picks("p3", "Initiate battle");
+        assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
+        assertTrue(Filters.participatingInBattle.accepts(table.game, third));
+        assertFalse(Filters.participatingInBattle.accepts(table.game, first));
+        assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 200));
+        assertEquals(site, first.getAtLocation());
+        assertEquals(2, power(table, site, "p1"), 0);
+    }
+
+    private static float power(SeatsTable table, PhysicalCard site, String player) {
+        return table.game.getModifiersQuerying().getTotalPowerAtLocation(table.state(), site, player, false, false);
+    }
+
+    @Test
+    public void LimitsOnATitleAreCountedForEachPlayer() throws Exception {
+        //test9: p1 deploys Thrawn; that uses up p1's title for the turn and the game, not that of another Dark player
+        SeatsTable table = table(new Side[]{D, L, D}, "p1", "10_40,10_40", "p3", "10_40");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard thrawn = table.inHand("p1", "10_40"), again = table.inHand("p1", "10_40"), other = table.inHand("p3", "10_40");
+        table.giveForce("p1", 15);
+        table.playTo("p1", Phase.DEPLOY);
+        assertFalse(table.game.getModifiersQuerying().isPlayingCardTitleTurnLimitReached(table.state(), again));
+        table.picksCard("p1", thrawn);
+        table.answers("p1", String.valueOf(site.getCardId()));
+        assertTrue(table.playUntil(() -> thrawn.getZone().isInPlay(), 50));
+        assertTrue(table.game.getModifiersQuerying().isPlayingCardTitleTurnLimitReached(table.state(), again));
+        assertFalse(table.game.getModifiersQuerying().isPlayingCardTitleTurnLimitReached(table.state(), other));
+        assertTrue(table.game.getModifiersQuerying().isUniquenessOnTableLimitReached(table.state(), again));
+        assertFalse(table.game.getModifiersQuerying().isUniquenessOnTableLimitReached(table.state(), other));
+        assertFalse(GameConditions.isOncePerGame(table.game, again, GameTextActionId.DEPLOY_CARD_ACTION));
+        assertTrue(GameConditions.isOncePerGame(table.game, other, GameTextActionId.DEPLOY_CARD_ACTION));
+    }
+
+    @Test
+    public void EachPlayersReserveDeckIsRevealed() throws Exception {
+        //test10: Echo Base Trooper, "reveal the top card of each player's Reserve Deck"
+        SeatsTable table = table(new Side[]{L, D, D}, "p1", "222_20");
+        table.playTo("p1", Phase.CONTROL);
+        table.state().playCardToLocation(table.take("p1", "222_20"), table.site(), "p1");
+        table.playTo("p1", Phase.DEPLOY);
+        table.picks("p1", "Reveal top card of Reserve Decks");
+        assertTrue(table.playUntil(() -> table.messages().stream().filter(message -> message.contains("reveals")).count() >= 3, 60));
     }
 
     /** Whether a player is shown exactly the cards in another player's hand. */

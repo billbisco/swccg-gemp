@@ -34,7 +34,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             Uniqueness uniqueness = getComponentUniqueness(gameState, card, component);
             if (uniqueness == null || uniqueness == Uniqueness.UNRESTRICTED || uniqueness.isPerSystem()) continue;
             constrained = true;
-            if (uniqueness.getValue() <= getTitleComponentPlayedTurnLimitCounter(component).getUsedLimit()) return true;
+            if (uniqueness.getValue() <= getTitleComponentPlayedTurnLimitCounter(card, component).getUsedLimit()) return true;
         }
         if (!constrained) return false;
 
@@ -43,7 +43,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         Set<Persona> personas = new HashSet<Persona>(card.getBlueprint().getPersonas());
         personas.addAll(getPersonas(gameState, card));
         for (Persona persona : personas) {
-            if (isPersonaPlayedThisTurn(persona)) {
+            if (isPersonaPlayedThisTurn(card, persona)) {
                 return true;
             }
         }
@@ -100,7 +100,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
             // any captives (check for the light side player only)
             if (game().getSide(card.getOwner()) == Side.LIGHT
-                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.captive, Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
+                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(captivesThatCountFor(card.getOwner()), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
             }
         }
@@ -137,7 +137,10 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
             if (weaponUniqueness != null) {
 
-                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(Filters.not(card), Filters.or(Filters.title(weaponTitle), Filters.hasPermanentAboard(Filters.title(weaponTitle)), Filters.hasPermanentWeapon(Filters.title(weaponTitle)))));
+                Filter counted = Filters.not(card);
+                if (gameState.getSeatsInPlay() != null)
+                    counted = Filters.and(counted, Filters.or(Filters.your(card), Filters.stolen));
+                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(counted, Filters.or(Filters.title(weaponTitle), Filters.hasPermanentAboard(Filters.title(weaponTitle)), Filters.hasPermanentWeapon(Filters.title(weaponTitle)))));
 
                 if (weaponUniqueness == Uniqueness.UNIQUE
                         && count > 0) {
@@ -167,6 +170,11 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         return cards;
     }
 
+    /** With several Light players a captive counts only for the player who owns it. */
+    private Filter captivesThatCountFor(String playerId) {
+        return game().getGameState().getSeatsInPlay() == null ? Filters.captive : Filters.and(Filters.captive, Filters.your(playerId));
+    }
+
     default Collection<PhysicalCard> getCardsForPersonaChecking(String playerId) {
         Collection<PhysicalCard> cards = new LinkedList<>();
         //my cards on table
@@ -183,7 +191,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
         //captives on table (only for the light side player)
         if (game().getSide(playerId) == Side.LIGHT) {
-            cards.addAll(Filters.filterAllOnTable(game(), Filters.captive));
+            cards.addAll(Filters.filterAllOnTable(game(), captivesThatCountFor(playerId)));
         }
 
         return cards;
