@@ -35,7 +35,7 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - The question "Do you want to draw 1 battle destiny?" goes to the first player of the side's order. Yes: that player draws from their own deck, for the side. No: the next player is asked the same.
 - Cards that add battle destiny add it for the player who has the card: that player draws those, in addition, from their own deck. All draws count for the side's total.
 - As in a game for two, the attacker's side draws all of its battle destiny first, and a player draws all of theirs or none.
-- "Draws X battle destiny if unable to otherwise" (The Mandalorian & Grogu): only if nobody of the side can draw otherwise, by ability or by an added destiny.
+- "Draws X battle destiny if unable to otherwise" (The Mandalorian & Grogu): the larger number, as with two players. If the side would draw fewer than X without it (for ability and added), the player of the card is asked to draw X in place of all of that; otherwise the card adds nothing.
 - No limit on the number of draws for a side (keep the constant, set to "none").
 
 **Cards that name characters, not owners** (Bill, 07:14; for ALL games, also same side against same side with two players)
@@ -75,6 +75,8 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 - People before bots: `BattleSides.drawOrder` goes by the name (`Player.isBot`: bots' names start with `~`, which no person can register). Its second parameter puts those who joined last; on in free-for-all.
 - `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
 - `BattleSideQuery` (logic, `modifiers/querying`): the lasting effects that count for a side, each once: copies made for several opponents, and two cards of one title from allies, are one effect. In a free-for-all a player's effect on "opponent" does not hit an ally of the battle.
+- `action.setAboutSideOfBattle()` marks a card action that changes a value of the battle (74 of them, found by a script): with several enemies nobody is asked which one is meant. A player outside the battle still says which side.
+- `BattleThisTurnRecord` keeps everybody of the winning and the losing side.
 - `BattleStart` (logic, `game/seats`): the two questions at the start. A battle that a card starts by itself (Local Trouble, Besieged) is between the owners of the cards that take part; nobody is asked to join.
 - `BattleState.getCardsParticipating(player)` are the player's own cards, `getCardsParticipatingOnSide(player)` those of the side. `Filters.opponents` leaves out an ally's card that is in the battle; `GameState.areOpponents` does not know about battles.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z). Forfeiting and battle destiny with several players on the side carry the parameters `choose` (`pay` or `destiny`) and `passTo` (the teammates after this player who can do it, with commas; empty when nobody): choosing no card passes, "No" passes.

@@ -47,6 +47,7 @@ public class Card2_024 extends AbstractAlien {
                 && GameConditions.canUseForce(game, playerId, 1)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Reduce opponent's total battle destiny");
             action.setActionMsg("Reduce opponent's total battle destiny by 1");

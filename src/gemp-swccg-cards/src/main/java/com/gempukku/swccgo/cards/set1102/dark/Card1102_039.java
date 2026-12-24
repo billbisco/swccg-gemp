@@ -61,6 +61,7 @@ public class Card1102_039 extends AbstractAlien {
                 && GameConditions.canSpot(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.present(self)))) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            action.setAboutSideOfBattle();
             action.setText("Add to attrition");
             action.setActionMsg("Add 1 to attrition against opponent for each opponent's character present");
             action.appendUsage(

@@ -73,6 +73,7 @@ public class Card10_027 extends AbstractUsedOrLostInterrupt {
                 || GameConditions.isAttritionRemaining(game, opponent))) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Reduce all attrition to zero");
             // Allow response(s)
             action.allowResponses(
