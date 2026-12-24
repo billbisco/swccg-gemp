@@ -19,11 +19,14 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.CaptureWithSeizureEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
-
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -96,5 +99,25 @@ public class Card1250_019 extends AbstractNormalEffect {
             actions.add(action);
         }
         return actions;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        String playerId = self.getOwner();
+        PhysicalCard character = self.getAttachedTo();
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__NUTE_GUNRAYS_BOUNTY__FORCE_LOSS;
+
+        // Check if reached end of owner's control phase and action was not performed yet.
+        if (character != null
+                && TriggerConditions.isEndOfYourPhase(game, self, effectResult, Phase.CONTROL)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && Filters.escortedBy(self, Filters.alien).accepts(game, character)) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Make opponent lose 1 Force");
+            action.setActionMsg("Make opponent lose 1 Force, since " + GameUtils.getCardLink(character) + " is escorted by an alien");
+            action.appendEffect(new LoseForceEffect(action, game.getOpponent(playerId), 1));
+            return Collections.singletonList(action);
+        }
+        return null;
     }
 }
