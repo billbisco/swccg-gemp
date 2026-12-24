@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -68,18 +69,22 @@ public class Card5_073 extends AbstractLostInterrupt {
             actions.add(action);
         }
 
+        // Han and Leia may be anybody's, but only the player's own cards can be forfeited
+        Filter yourHanOrLeia = Filters.and(Filters.your(self), Filters.or(Filters.Han, Filters.Leia), Filters.participatingInBattle);
+
         // Check condition(s)
         if (TriggerConditions.isResolvingBattleDamageAndAttrition(game, effectResult, playerId)
                 && GameConditions.isDuringBattleLostBy(game, playerId)
                 && (GameConditions.isBattleDamageRemaining(game, playerId) || GameConditions.isAttritionRemaining(game, playerId))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Han, Filters.canBeTargetedBy(self)))
-                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Leia, Filters.canBeTargetedBy(self)))) {
+                && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.Leia, Filters.canBeTargetedBy(self)))
+                && GameConditions.canTarget(game, self, yourHanOrLeia)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Forfeit Han or Leia");
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Choose Han or Leia", Filters.or(Filters.Han, Filters.Leia)) {
+                    new TargetCardOnTableEffect(action, playerId, "Choose Han or Leia", yourHanOrLeia) {
                         @Override
                         protected void cardTargeted(int targetGroupId, final PhysicalCard targetedCard) {
                             final boolean cannotSatisfyAttrition = game.getModifiersQuerying().cannotSatisfyAttrition(game.getGameState(), targetedCard);
