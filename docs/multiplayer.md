@@ -19,7 +19,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - All such games together have at most `multiplayer.maxSeats` (24) seats: three games for 8, or six for 4. A finished game counts until it is removed from memory (5 minutes). Games with nobody but bots left take turns: one is played, the others wait. The next table stays open and its host is told.
 - At the end the hall lists everyone and the whole winning team. The log ends with the order of finish (`FinishOrder`, `SeatsInPlay.getFinishOrder`): "Order of finish: 1. Leia; 2. Han (out in round 9: Conceded)"; the page reads that line (`TableModel.order`).
 - **Play again** (`HallServer.playAgain`, `POST /hall/<game id>/again`): the first of its people who asks opens an invite-only table for the same people, bots, seats and options; the others sit down on their old seats. Someone who is out may ask before the game is over. It works while the finished game is on the server.
-- **History** (`GameRecorder.recordSeats`): a game that is won goes to the tables `big_game` and `big_game_player` (`BigGameDAO`), with everybody's place, deck and reason, and a replay for each account. `game_history` never hears of it, so statistics, ratings, leagues, deck lists and achievements can't count it. The page is `GET /gameHistory/big`, shown under My Game History. The server does not make the tables: run `db-scripts/update_add_big_games.sql`. Until then nothing is kept and nothing is shown. A game called off is not kept. After a restart the replay starts at the restart.
+- **History** (`GameRecorder.recordSeats`): a game that is won goes to the tables `big_game` and `big_game_player` (`BigGameDAO`), with everybody's place, deck and reason, and a replay for each account, written to disk while the game goes on (`ReplayOnDisk`). `game_history` never hears of it, so statistics, ratings, leagues, deck lists and achievements can't count it. The page is `GET /gameHistory/big`, shown under My Game History. The server does not make the tables: run `db-scripts/update_add_big_games.sql`. Until then nothing is kept and nothing is shown. A game called off is not kept. After a restart the replay starts at the restart.
 - **Onlookers** may come at any moment unless the table is private, and may chat. They get only cards of zones that are open to all (`GameCommunicationChannel`).
 - **A restart does not end a game** (`SeatSaves`). It is saved as Play now games are, in the table `game_save` under the owner `~seats`: at the first quiet point of each turn, and when the server stops. After the start `HallServer.resumeSeatGames` (every minute, for games that found no room) puts each game back: same table, people, bots, chat room, clocks. Everyone has 5 minutes to come back before time runs. A game with only bots left is not resumed. If the game can't go on after an update, the hall says so.
   - The save is the start (`GameSaveHeader`: seat plan, decks, skills, options, seed) and a log of everything that changed the game: every answer, the bots' too, so their dice don't matter; and as marked entries (`DecisionLog.Mark`) the server's passes, players who went out, auto-pass settings, and each load from a snapshot. Anything new that changes a game without being an answer needs a mark, or the replay goes another way.
@@ -179,15 +179,43 @@ Do this in this order. Nothing here changes games for two players.
 | `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
 | `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
 
-**Load and memory.** `MULTIPLAYER_MAX_SEATS` counts the seats of all big games in memory, finished ones too for 5 minutes. 24 is three games for 8 or six for 4. When it is full, the next table stays open and its host is told.
-- The games: 8 to 18 MB each at their end, about 55 to 65 MB for 24 seats (measured, [multiplayer-bots.md](multiplayer-bots.md)).
-- The replays: each person's replay is kept in memory until the game ends. In sample games for 8 it was 2.6 to 4 MB of text for each person. In memory it is more; that was not measured. Allow for 100 to 300 MB for 24 people (an estimate). Play's server runs with up to 15 GB (`docker-compose-prod.yml`), Test's with 4.
-- The processor: with bots only, a round for 8 takes about 4 seconds of one core, at most 6. People play much slower than that. Games left to bots alone take turns, one at a time.
-- Do not raise the limit before looking at the "Pace of game" lines of real games.
+**How many at once: three games for 8, that is `MULTIPLAYER_MAX_SEATS=24`, the default.** Neither memory nor processor stands in the way. Look at the "Pace of game" lines of the first evenings; if they are calm, 64 seats (eight games for 8) is the next step. The setting counts the seats of all big games in memory, finished ones too for 5 minutes. When it is full, the next table stays open and its host is told.
+
+**Load and memory**, measured on 24 December 2026 with `BigGamesLoadTests` (`-Dseats.load=3`), on a test machine with 2 cores, not on Play. Three games for 8 at once, 24 scripted people with an open page, a replay and saves each, 60-card decks, 5 to 8 rounds, beside one game for two against a bot.
+
+| Memory (heap after a full clean-up) | |
+|---|---|
+| The server with a game for two, before | 85 MB |
+| Three games at rounds 5 to 8 | about 65 MB more: 42 MB for the 20 states each game keeps to go back to, 24 MB for all the rest |
+| The replays, if they were held in memory as before | 108 MB more, and about 20 MB more with every round. They were the biggest part, so they are now written to disk as they grow (`ReplayOnDisk`) and take at most 64 KB of text each |
+| The games over, still on the server | about 20 MB more |
+| After they left the server | nothing stays behind |
+
+| On disk | |
+|---|---|
+| A saved game | 0.1 MB for the snapshot and 0.02 MB for the move log, one row each in `game_save` |
+| All 24 replays, finished | 3.5 MB |
+| All 24 replays, while they grow | up to 4 MB each, uncompressed, in the folder `replays/~unfinished`; what a stopped server leaves there is deleted when the next big game starts |
+
+| Processor | |
+|---|---|
+| One answer in a big game | half need less than 2 ms, 95 of 100 less than 12 ms, 99 less than 23 ms |
+| Showing it to all 8 pages | 0.3 ms on average, 99 of 100 less than 3 ms |
+| All three tables with one answer a second each, as fast people play | 5 to 10% of one core, with the game for two and the scripts themselves |
+| All three as fast as the machine can (nobody plays like that) | one to two cores |
+| The end of a game: finishing 8 replays | about half a second, for this game only |
+
+| What the game for two notices: time until its answer is done | Half under | 95 of 100 under | Longest |
+|---|---|---|---|
+| Alone | 5 ms | 23 ms | 78 ms |
+| Beside three big games at a human pace | 2 ms | 10 ms | 124 ms |
+| Beside three big games at full speed | 8 ms | 41 ms | 400 ms |
+
+At a human pace it notices nothing (the first line is slower only because the engine was still warming up). The processor and answer times are the worst of runs 2 to 4. In the first run, before the replays went to disk, one answer in each big game took about 3 seconds of processor time; it did not happen again and the cause is not known. Play has a heap of 15 GB (`docker-compose-prod.yml`), so the memory of 24 seats is about half a percent of it; Test has 4 GB. Games with bots only cost about 4 seconds of one core for a round of 8 ([multiplayer-bots.md](multiplayer-bots.md)), and one such game is played at a time.
 
 **What to watch** in the server's log, the first days:
 - `Pace of game`: where the time of a game went.
-- `is missing in the history`: a finished game could not be stored.
+- `is missing in the history`: a finished game could not be stored. `can't be written; it is given up`: a replay is missing, the game itself went on.
 - `can't go on after the restart` and `is not being saved`: saved games that failed.
 - The server's memory and answer times on an evening with three big games, and the folder `replays`: every person in a big game adds a file.
 
