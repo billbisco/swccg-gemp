@@ -1,7 +1,7 @@
 package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
-import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 
 import java.util.Locale;
 
@@ -14,19 +14,10 @@ public final class SeatPace {
     private int _bots, _botsNothing, _people, _peopleNothing, _peopleSkipped;
     private long _botWaits, _botThinks, _botEngine, _peopleTake, _peopleNothingTake, _peopleEngine;
 
-    /** Whether a question offers no choice at all: "Optional responses" to someone who has none. */
-    public static boolean isNothingToChoose(AwaitingDecision decision) {
-        if (decision.getDecisionType() != AwaitingDecisionType.CARD_ACTION_CHOICE)
-            return false;
-        String[] actions = decision.getDecisionParameters().get("actionId");
-        String[] noPass = decision.getDecisionParameters().get("noPass");
-        return actions != null && actions.length == 0 && (noPass == null || !"true".equals(noPass[0]));
-    }
-
     /** @param waited nanoseconds between the bots' last answer and this one's start (other games, people, the lock) */
     public void bot(AwaitingDecision decision, long waited, long thought, long engine) {
         _bots++;
-        if (isNothingToChoose(decision))
+        if (DefaultUserFeedback.hasNoChoice(decision))
             _botsNothing++;
         _botWaits += waited;
         _botThinks += thought;
@@ -37,15 +28,15 @@ public final class SeatPace {
     public void person(AwaitingDecision decision, long took, long engine) {
         _people++;
         _peopleTake += took;
-        if (isNothingToChoose(decision)) {
+        if (DefaultUserFeedback.hasNoChoice(decision)) {
             _peopleNothing++;
             _peopleNothingTake += took;
         }
         _peopleEngine += engine;
     }
 
-    /** A person was not asked a question without a choice. */
-    public void personSkipped() {
+    /** The server passed for a person who had no choice. */
+    public void personPassed() {
         _peopleSkipped++;
     }
 
