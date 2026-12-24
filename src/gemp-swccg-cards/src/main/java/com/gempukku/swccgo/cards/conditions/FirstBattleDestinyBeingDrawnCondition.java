@@ -28,7 +28,8 @@ public class FirstBattleDestinyBeingDrawnCondition implements Condition {
                 return false;
             }
             List<?> draws = battleState.getBattleDestinyDraws(effect.getPlayerDrawingDestiny());
-            return draws == null || draws.size() <= 1;
+            // the list is filled when all draws of the effect are complete; the effect itself counts the draws so far
+            return (draws == null || draws.isEmpty()) && effect.getNumDestinyDrawnSoFar() <= 1;
         }
         List<?> dsDraws = battleState.getBattleDestinyDraws(gameState.getDarkPlayer());
         List<?> lsDraws = battleState.getBattleDestinyDraws(gameState.getLightPlayer());

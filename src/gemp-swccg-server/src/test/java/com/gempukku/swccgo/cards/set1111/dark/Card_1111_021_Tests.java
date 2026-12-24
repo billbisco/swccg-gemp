@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -20,18 +21,26 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1111_021_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
+                    put("artoo", "6_3");
+                    put("hero", "5_33");
+                    put("speak", "1108_8");
+                    put("farm", "1_132");
                 }},
                 new HashMap<>() {{
+                    put("landing2", "1111_21");
+                    put("feeling", "1105_28");
+                    put("epic", "5_129");
+                    put("duel", "5_141");
                     put("landing", "1111_21");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -49,7 +58,7 @@ public class Card_1111_021_Tests {
 
         assertEquals("Forced Landing", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(5, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.NORMAL, card.getCardSubtype());
@@ -79,5 +88,46 @@ public class Card_1111_021_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, landing);
         assertTrue(scn.game().getModifiersQuerying().hasFlagActive(
                 scn.gameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE));
+    }
+
+    @Test
+    public void ForcedLandingMovesASearchFromYourControlPhaseToYourDeployPhase() {
+        var scn = GetScenario();
+        var artoo = scn.GetLSCard("artoo");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), artoo);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSCardActionAvailable(artoo));
+
+        scn = GetScenario();
+        artoo = scn.GetLSCard("artoo");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("landing"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), artoo);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(artoo));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.LSCardActionAvailable(artoo));
+        scn.SkipToPhase(Phase.BATTLE);
+        assertFalse(scn.LSCardActionAvailable(artoo));
+    }
+
+    @Test
+    public void ForcedLandingLimitsBothPlayersAndSearchesWithoutAPhaseToTheirDeployPhase() {
+        var scn = GetScenario();
+        var speak = scn.GetLSCard("speak");
+        var feeling = scn.GetDSCard("feeling");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("landing"), feeling);
+        scn.MoveCardsToLSSideOfTable(speak);
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(2);
+        assertFalse(scn.DSCardActionAvailable(feeling, "Take a duel card"));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.DSCardActionAvailable(feeling, "Take a duel card"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(speak));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.LSCardActionAvailable(speak));
     }
 }

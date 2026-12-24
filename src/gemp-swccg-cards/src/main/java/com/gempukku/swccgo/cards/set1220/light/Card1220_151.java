@@ -134,7 +134,7 @@ public class Card1220_151 extends AbstractUsedInterrupt {
 
         final List<PhysicalCard> cardsFaceDown = new LinkedList<PhysicalCard>();
         cardsFaceDown.addAll(Filters.filterAllOnTable(game, Filters.and(Filters.face_down, Filters.at(Filters.location))));
-        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.and(Filters.face_down, Filters.stackedOn(self, Filters.locationAndCardsAtLocation(Filters.location)))));
+        cardsFaceDown.addAll(Filters.filterStacked(game, Filters.face_down));
         if (!cardsFaceDown.isEmpty()) {
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Peek at face-down card");

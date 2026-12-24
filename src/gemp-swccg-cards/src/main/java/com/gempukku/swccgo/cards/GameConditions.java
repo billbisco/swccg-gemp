@@ -3286,9 +3286,7 @@ public class GameConditions {
         if (!asReact && !skipDeployPhaseCheck && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
             return false;
 
-        if (cardPile == Zone.RESERVE_DECK && !asReact
-                && modifiersQuerying.hasFlagActive(gameState, ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId))
+        if (cardPile == Zone.RESERVE_DECK && !asReact && mayNotTakeOrDeployFromReserveDeckNow(game, playerId))
             return false;
 
         // Check the player is able to use the card action to search the card pile
@@ -3367,11 +3365,20 @@ public class GameConditions {
      * @return true if card pile is allowed to be searched to take cards into hand, otherwise false
      */
     public static boolean canTakeCardsIntoHandFromReserveDeck(SwccgGame game, String playerId, PhysicalCard self, GameTextActionId gameTextActionId) {
-        if (game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
-                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)) {
+        if (mayNotTakeOrDeployFromReserveDeckNow(game, playerId)) {
             return false;
         }
         return canSearchReserveDeck(game, playerId, self, gameTextActionId);
+    }
+
+    /**
+     * Forced Landing (V), Fear Will Keep Them In Line (V) and the like: "players may only take into hand or deploy from
+     * Reserve Deck (except as a 'react' or response) during their deploy phase".
+     */
+    private static boolean mayNotTakeOrDeployFromReserveDeckNow(SwccgGame game, String playerId) {
+        return game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.MAY_ONLY_TAKE_OR_DEPLOY_FROM_RESERVE_DURING_DEPLOY_PHASE)
+                && !isPhaseForPlayer(game, Phase.DEPLOY, playerId)
+                && !game.getActionsEnvironment().isGatheringResponses();
     }
 
     /**

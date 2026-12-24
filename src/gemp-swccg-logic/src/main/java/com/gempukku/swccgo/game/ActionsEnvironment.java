@@ -179,4 +179,11 @@ public interface ActionsEnvironment extends Snapshotable<ActionsEnvironment> {
      * @return the effect results to be triggered
      */
     Set<EffectResult> consumeEffectResults();
+
+    /**
+     * Determines if the actions being gathered now are responses (to an effect or an effect result), as opposed to
+     * top-level actions.
+     * @return true if gathering responses, otherwise false
+     */
+    boolean isGatheringResponses();
 }
