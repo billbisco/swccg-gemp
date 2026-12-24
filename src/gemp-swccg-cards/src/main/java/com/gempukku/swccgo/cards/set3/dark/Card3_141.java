@@ -44,7 +44,7 @@ public class Card3_141 extends AbstractLostInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self) {
         final TargetingReason targetingReason = TargetingReason.TO_BE_LOST;
-        Filter filter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, Filters.at(Filters.sameOrAdjacentSiteAs(self, Filters.and(Filters.exterior_site,
+        Filter filter = Filters.and(Filters.your(self), Filters.piloted, Filters.AT_AT, Filters.presentAt(Filters.sameOrAdjacentSiteAs(self, Filters.and(Filters.exterior_site,
                         Filters.wherePresent(self, Filters.and(Filters.opponents(self), Filters.trooper, Filters.canBeTargetedBy(self, targetingReason)))))));
 
         // Check condition(s)

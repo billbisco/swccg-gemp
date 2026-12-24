@@ -69,7 +69,7 @@ public class Card4_010 extends AbstractDevice {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalBeforeTriggers(String playerId, final SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
         Filter starshipOrVehicle = Filters.and(Filters.or(Filters.starship, Filters.vehicle), Filters.or(Filters.hasAttached(self), Filters.hasAboard(self)));
-        Filter filter = Filters.and(Filters.or(Filters.Interrupt, Filters.and(Filters.Effect_of_any_Kind, Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)))),
+        Filter filter = Filters.and(Filters.or(Filters.Interrupt, Filters.and(getEffectFilter(), Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)))),
                 Filters.cardBeingPlayedTargeting(self, starshipOrVehicle));
 
         // Check condition(s)
@@ -91,7 +91,7 @@ public class Card4_010 extends AbstractDevice {
     @Override
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         Filter starshipOrVehicle = Filters.and(Filters.or(Filters.starship, Filters.vehicle), Filters.or(Filters.hasAttached(self), Filters.hasAboard(self)));
-        Filter filter = Filters.and(Filters.Effect_of_any_Kind, Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)), Filters.cardOnTableTargeting(starshipOrVehicle));
+        Filter filter = Filters.and(getEffectFilter(), Filters.not(Filters.or(Filters.immune_to_Alter, Filters.immune_to_Control)), Filters.cardOnTableTargeting(starshipOrVehicle));
 
         // Check condition(s)
         if (GameConditions.canUseForce(game, playerId, 1)
@@ -100,11 +100,25 @@ public class Card4_010 extends AbstractDevice {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             // Build action using common utility
-            CancelCardActionBuilder.buildCancelCardAction(action, filter, "Effect of any kind", 1);
+            CancelCardActionBuilder.buildCancelCardAction(action, filter, getEffectDescription(), 1);
             action.appendUsage(
                     new UseDeviceEffect(action, self));
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /**
+     * Gets the filter for the Effects that may be canceled.
+     */
+    protected Filter getEffectFilter() {
+        return Filters.Effect_of_any_Kind;
+    }
+
+    /**
+     * Gets the description of the Effects that may be canceled.
+     */
+    protected String getEffectDescription() {
+        return "Effect of any kind";
     }
 }

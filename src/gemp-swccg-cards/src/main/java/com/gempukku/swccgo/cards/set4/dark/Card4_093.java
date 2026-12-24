@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.TargetId;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -50,9 +51,9 @@ public class Card4_093 extends AbstractImperial {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
+        modifiers.add(getPilotBonusModifier(self));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, Filters.and(Filters.Avenger, Filters.hasPiloting(self)), 4));
-        modifiers.add(new MayNotBeForfeitedInBattleModifier(self, Filters.and(Filters.other(self), Filters.your(self), Filters.here(self), Filters.not(Filters.hit), Filters.character)));
+        modifiers.add(new MayNotBeForfeitedInBattleModifier(self, Filters.and(Filters.other(self), Filters.your(self), Filters.here(self), getMayNotBeForfeitedFilter(), Filters.character)));
         return modifiers;
     }
 
@@ -93,5 +94,19 @@ public class Card4_093 extends AbstractImperial {
             }
         }
         return null;
+    }
+
+    /**
+     * Gets the modifier for the power added to what he pilots.
+     */
+    protected Modifier getPilotBonusModifier(PhysicalCard self) {
+        return new AddsPowerToPilotedBySelfModifier(self, 2);
+    }
+
+    /**
+     * Gets an additional filter for your other characters that may not be forfeited while Needa is in battle.
+     */
+    protected Filter getMayNotBeForfeitedFilter() {
+        return Filters.not(Filters.hit);
     }
 }
