@@ -49,3 +49,22 @@ Paths are under `src/gemp-swccg-server/src/main/java/com/gempukku/swccgo/`.
 | `ai/AiRegistry` | Nothing: it always held one controller for each player of a game | Fine |
 | `guest/PlayNowBot` | One bot of each kind, plain name | Fine: Play now is for two |
 
+## Playing whole games to test
+`MultiSeatBotBatchTests` plays games with a bot in every seat and writes one line per game: winner, turns, decisions, milliseconds, processor time, the slowest single decision and what it was, the most decisions in one phase, memory, refused answers, Life Force at the end, the exception with the first line of our code, and a fingerprint of all decisions. From `src/`:
+
+```
+mvn -pl gemp-swccg-server -am test -Dtest=MultiSeatBotBatchTests -Dsurefire.failIfNoSpecifiedTests=false \
+    -Dseats.modes='1v1,ffa3,ffa4,2v2,ffa6,ffa8' -Dseats.games=5 -Dseats.csv=/tmp/seats.csv
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `seats.modes` | `1v1` | List of `mode[:skills[:decks[:games]]]`, for example `2v2:ADVANCED,ffa4:BEGINNER+RANDO:wc96:10` |
+| `seats.games`, `seats.seed` | 1, 1 | Games for each mode, and the first seed. The next game takes the next seed |
+| `seats.skills` | `BEGINNER` | `BEGINNER`, `ADVANCED`, `RANDO`; one for each seat with `+` in between, repeated |
+| `seats.decks` | `open40` | `open40` (40-card beginner decks) or `wc96` (60-card 1996 decks). Dark and Light alternate |
+| `seats.maxDecisions`, `seats.maxMillis` | 60000, 300000 | Stop a game after this |
+| `seats.memory` | false | Measure the memory the game holds at its end (slow) |
+| `seats.fail` | true | Whether a game that does not finish fails the test |
+
+A mode the engine can't start is skipped, and the output says so. The same seed plays the same game with BEGINNER and ADVANCED; RANDO rolls its own dice. Two runs with equal fingerprints made the same decisions: that is how to check that a change leaves games for two alone.
