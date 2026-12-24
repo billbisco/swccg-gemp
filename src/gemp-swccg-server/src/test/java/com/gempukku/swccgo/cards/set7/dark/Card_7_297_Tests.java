@@ -107,6 +107,11 @@ public class Card_7_297_Tests {
             scn.DSPass();
         scn.PassAllResponses();
         assertTrue(scn.AwaitingDSActivatePhaseActions());
+        // the opening hands were drawn after these choices
+        for (var card : new ArrayList<>(scn.GetDSHand()))
+            scn.MoveCardsToBottomOfDSReserveDeck((PhysicalCardImpl) card);
+        for (var card : new ArrayList<>(scn.GetLSHand()))
+            scn.MoveCardsToBottomOfLSReserveDeck((PhysicalCardImpl) card);
         return scn;
     }
 
