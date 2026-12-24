@@ -12,6 +12,8 @@ import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -142,6 +144,27 @@ public class SeatsCardTests {
         table.characterAt("p3", site);
         assertFalse(nobodyThere.isFulfilled(table.state(), table.game.getModifiersQuerying()));
         assertFalse(GameConditions.isTrueForNoOpponent(table.game, "p1", each -> GameConditions.occupies(table.game, each, site)));
+    }
+
+    @Test
+    public void DarkSideMeansEveryDarkPlayer() throws Exception {
+        //test7: Ahsoka Tano, "each Dark battle destiny here is -1", counts for both Dark players and not for the Light ones
+        SeatsTable table = table(new Side[]{L, D, D}, "p1", "211_59");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard ahsoka = table.take("p1", "211_59");
+        table.state().playCardToLocation(ahsoka, site, "p1");
+        table.characterAt("p2", site);
+        table.giveForce("p1", 5);
+        table.playTo("p1", Phase.BATTLE);
+        table.picks("p1", "Initiate battle");
+        assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
+        List<String> affected = new ArrayList<>();
+        for (Modifier modifier : table.game.getModifiersQuerying().getModifiersAffectingCard(table.state(), ModifierType.EACH_BATTLE_DESTINY_AT_LOCATION, site)) {
+            if (modifier.getSource(table.state()) == ahsoka)
+                affected.add(modifier.getForPlayer());
+        }
+        assertEquals(Arrays.asList("p2", "p3"), affected);
     }
 
     /** Whether a player is shown exactly the cards in another player's hand. */
