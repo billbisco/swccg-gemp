@@ -91,6 +91,8 @@ public class Card_14_71_Tests {
         scn.MoveLocationToTable(hallway);
         scn.MoveCardsToLocation(hallway, scn.GetLSCard("luke"), scn.GetDSCard("threeb3"));
         scn.SkipToLSTurn(Phase.BATTLE);
+        // keep the given cards out of the Force Pile
+        scn.MoveCardsToBottomOfOwnReserveDeck(reserve);
         scn.DSUseForceCheat(scn.GetDSForcePileCount());
         scn.DSActivateForceCheat(force);
         scn.MoveCardsToTopOfOwnReserveDeck(reserve);
@@ -154,10 +156,11 @@ public class Card_14_71_Tests {
         var vader = scn.GetDSCard("vader");
 
         BattleAtHallway(scn, 5, vader, bd2, bd1);
+        int forcePile = scn.GetDSForcePileCount();
         scn.DSUseCardAction(threeb3, "Reveal cards from Reserve Deck");
         scn.DSDecided(2);
         scn.PassAllResponses();
-        assertEquals(3, scn.GetDSForcePileCount());
+        assertEquals(forcePile - 2, scn.GetDSForcePileCount());
         scn.DSPass();
         scn.LSPass();
         assertTrue(scn.DSHasCardChoicesAvailable(bd1, bd2));
