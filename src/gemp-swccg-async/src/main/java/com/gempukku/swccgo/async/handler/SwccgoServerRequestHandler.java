@@ -60,7 +60,7 @@ public class SwccgoServerRequestHandler {
         _playNowGames = extractObject(context, PlayNowGames.class);
     }
 
-    private boolean isTest() {
+    protected final boolean isTest() {
         return Boolean.parseBoolean(System.getProperty("test"));
     }
 
@@ -188,6 +188,7 @@ public class SwccgoServerRequestHandler {
      * <ul>
      * <li>The owner of a Play now game sitting as a guest seat acts as that seat: a guest (guestSession cookie, no
      * login), or a guest who signed up and carries on under their account.</li>
+     * <li>A guest in the look check they opened themselves acts as their seat there (Test server only).</li>
      * <li>A guest cookie opens nothing else: 401.</li>
      * <li>Everyone else as {@link #getResourceOwnerSafely}.</li>
      * </ul>
@@ -200,6 +201,11 @@ public class SwccgoServerRequestHandler {
             PlayNowGames.Entry game = _playNowGames.get(gameId);
             if (game != null && game.getOwner().equals(owner) && !game.getSeatId().equals(owner))
                 return new GuestSeatPlayer(game.getSeatId(), loggedUser);
+        }
+        if (guestId != null && _playNowGames != null && RootUriRequestHandler.lookChecksOpen(request)) {
+            String seatId = _playNowGames.lookSeatFor(gameId, guestId);
+            if (seatId != null)
+                return new GuestSeatPlayer(seatId);
         }
         if (guestId != null)
             throw new HttpProcessingException(401);

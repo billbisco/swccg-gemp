@@ -138,6 +138,8 @@ var GempSwccgGameUI = Class.extend({
     // Play now game (game.html?playNow=1); guestMode when the player has no account (&guest=1)
     playNowMode: false,
     guestMode: false,
+    lookCheckMode: false,
+    guestStartPage: "guest.html",
     playNowEndShown: false,
     countdownIntervalId: 0,
     decisionLastRemaining: null,
@@ -167,7 +169,9 @@ var GempSwccgGameUI = Class.extend({
         this.watchMode = !replayMode && getUrlParam("watch") == "1";
         this.watchStarted = false;
         this.playNowMode = !replayMode && getUrlParam("playNow") == "1";
-        this.guestMode = this.playNowMode && getUrlParam("guest") == "1";
+        this.lookCheckMode = !replayMode && getUrlParam("lookcheck") == "1";
+        this.guestMode = (this.playNowMode || this.lookCheckMode) && getUrlParam("guest") == "1";
+        this.guestStartPage = this.lookCheckMode ? "lookchecks.html" : "guest.html";
         this.achievementQueue = [];
         this.achievementSlot = null;
         this.achievementHoldTimer = null;
@@ -188,7 +192,7 @@ var GempSwccgGameUI = Class.extend({
                             that.chatBox.appendMessage("This game was saved and put away while nobody was playing. <a href='guest.html'>Resume it</a>.", "warningMessage");
                             return;
                         } else if (xhr.status == 401 && that.guestMode) {
-                            that.chatBox.appendMessage("This game isn't open in this browser any more. <a href='guest.html'>Start a new game</a>.", "warningMessage");
+                            that.chatBox.appendMessage("This game isn't open in this browser any more. <a href='" + that.guestStartPage + "'>Start a new game</a>.", "warningMessage");
                             return;
                         } else if (xhr.status == 401) {
                             that.chatBox.appendMessage("Game problem - You're not logged in, go to the <a href='index.html'>main page</a> to log in", "warningMessage");
@@ -1423,12 +1427,13 @@ var GempSwccgGameUI = Class.extend({
         if (this.guestMode && this.chatBox.chatTalkDiv != null) {
             // Guests read the chat (spectators can coach them) but can't write in it.
             this.chatBox.chatTalkDiv.hide();
-            this.chatBox.appendMessage("Spectators can give you tips here. <a href='index.html' target='_blank'>Create an account</a> to chat back.", "systemMessage");
+            if (!this.lookCheckMode)
+                this.chatBox.appendMessage("Spectators can give you tips here. <a href='index.html' target='_blank'>Create an account</a> to chat back.", "systemMessage");
         }
 
         if (this.playNowMode && !this.spectatorMode) {
             this.addPlayNowOptions();
-        } else if (!this.spectatorMode && !this.replayMode) {
+        } else if (!this.spectatorMode && !this.replayMode && !this.guestMode) {
             $("#gameOptionsBox").append("<button id='concedeGame'>Concede game</button><br/>");
             $("#concedeGame").button().click(
                 function () {
@@ -2354,9 +2359,10 @@ var GempSwccgGameUI = Class.extend({
         if (this.guestMode)
             gameHallButton = false;
         if (playNowButton) {
+            var startPage = this.guestStartPage;
             buttons["Start a new game"] =
                 function () {
-                    location.href = GEMP_UI_ROOT + "guest.html";
+                    location.href = GEMP_UI_ROOT + startPage;
                 };
         }
         if (reloadButton) {
