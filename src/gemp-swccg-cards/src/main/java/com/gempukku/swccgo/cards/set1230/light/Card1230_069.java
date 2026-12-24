@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set1230.light;
 
 import com.gempukku.swccgo.cards.AbstractRebel;
+import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.conditions.FirstBattleDestinyBeingDrawnCondition;
 import com.gempukku.swccgo.cards.conditions.PilotingCondition;
 import com.gempukku.swccgo.common.DestinyType;
@@ -22,8 +23,8 @@ import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
 import com.gempukku.swccgo.logic.effects.CancelDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
+import com.gempukku.swccgo.logic.modifiers.BattleDestinyMayNotBeReducedModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotCancelBattleDestinyModifier;
-import com.gempukku.swccgo.logic.modifiers.MayNotReduceBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 
@@ -39,7 +40,12 @@ import java.util.List;
  */
 public class Card1230_069 extends AbstractRebel {
     public Card1230_069() {
-        super(Side.LIGHT, 3, 2, 1, 2, 3, Title.General_Walex_Blissex, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_069(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, 2, 1, 2, 3, Title.General_Walex_Blissex, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Engineer who worked with Jan Dodonna to design the A-wing starfighter. Given honorary rank due to his service to the Rebellion.");
         setGameText("Adds 1 to power of anything he pilots. While piloting a capital starship at a battleground system, in each battle a player's first battle destiny draw may not be canceled or reduced and if opponent canceled a just drawn battle destiny, they lose 1 Force.");
@@ -51,33 +57,37 @@ public class Card1230_069 extends AbstractRebel {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         Condition pilotingCapitalAtBattlegroundSystem = new AndCondition(
                 new PilotingCondition(self, Filters.capital_starship),
-                new com.gempukku.swccgo.cards.conditions.AtCondition(self, Filters.and(Filters.system, Filters.battleground)));
+                new AtCondition(self, Filters.and(Filters.system, Filters.battleground)));
         Condition firstBattleDestiny = new AndCondition(pilotingCapitalAtBattlegroundSystem, new FirstBattleDestinyBeingDrawnCondition());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 1));
-        modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.any, firstBattleDestiny, null));
-        modifiers.add(new MayNotReduceBattleDestinyModifier(self, Filters.any, firstBattleDestiny));
+        // "In each battle": at any location, and for every player
+        modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.any,
+                new AndCondition(pilotingCapitalAtBattlegroundSystem, new FirstBattleDestinyBeingDrawnCondition(true)), null));
+        modifiers.add(new BattleDestinyMayNotBeReducedModifier(self, Filters.any, firstBattleDestiny, null));
         return modifiers;
     }
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
+        String performer = effect.getAction() == null ? null : effect.getAction().getPerformingPlayer();
         DrawDestinyState drawDestinyState = game.getGameState().getTopDrawDestinyState();
         if ((effect instanceof CancelDestinyEffect || effect instanceof CancelDestinyAndCauseRedrawEffect)
+                && performer != null
+                && game.getGameState().areOpponents(playerId, performer)
                 && drawDestinyState != null
                 && drawDestinyState.getDrawDestinyEffect().getDestinyType() == DestinyType.BATTLE_DESTINY
-                && opponent.equals(effect.getAction().getPerformingPlayer())
-                && game.getGameState().isDuringBattle()
+                && !drawDestinyState.getDrawDestinyEffect().isDestinyCanceled()
+                && !drawDestinyState.getDrawDestinyEffect().mayNotBeCanceledByPlayer(performer)
                 && Filters.and(Filters.piloting(Filters.capital_starship), Filters.at(Filters.and(Filters.system, Filters.battleground))).accepts(game, self)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Opponent loses 1 Force");
             action.setActionMsg("Make opponent lose 1 Force for canceling a just drawn battle destiny");
             action.appendEffect(
-                    new LoseForceEffect(action, opponent, 1));
+                    new LoseForceEffect(action, performer, 1));
             return Collections.singletonList(action);
         }
         return null;

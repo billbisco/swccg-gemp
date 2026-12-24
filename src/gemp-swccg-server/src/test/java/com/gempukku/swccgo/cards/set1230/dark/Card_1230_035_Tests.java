@@ -106,7 +106,6 @@ public class Card_1230_035_Tests {
     public void InconsequentialLossesForfeitsANonLightsaberWeaponForThreeIntoUsedPile() {
         var scn = battleDamageToPay();
         int damage = scn.GetUnpaidDSBattleDamage();
-        scn.DSUseCardAction(scn.GetDSCard("losses"), "Forfeit a weapon");
         assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("saber")));
         scn.DSChooseCard(scn.GetDSCard("rifle"));
         scn.PassAllResponsesUntil("");

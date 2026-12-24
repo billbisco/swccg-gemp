@@ -112,7 +112,8 @@ public class Card_1114_005_Tests {
         for (int destiny : new int[]{5, 5, 5}) {
             scn.PrepareLSDestiny(destiny);
         }
-        scn.SkipToPowerSegment();
+        scn.PassAllResponsesUntil("weapons segment action");
+        scn.PassWeaponsSegmentActions();
         scn.PassAllResponsesUntil("battle destiny?");
         scn.LSChooseYes();
         passToOpponentsResponseToADrawnDestiny(scn);

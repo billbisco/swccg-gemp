@@ -86,7 +86,7 @@ public class ModifyDestinyEffect extends AbstractSuccessfulEffect {
 
                 if (_modifierAmount < 0
                         && drawDestinyEffect.getDestinyType() == DestinyType.BATTLE_DESTINY
-                        && modifiersQuerying.mayNotReduceBattleDestinyDraws(gameState)) {
+                        && BattleDestinyMayNotBeReducedModifier.appliesTo(modifiersQuerying, gameState, drawDestinyEffect.getPlayerDrawingDestiny())) {
                     gameState.sendMessage(playerId + " may not reduce the " + drawDestinyEffect.getDestinyType().getHumanReadable());
                     return;
                 }

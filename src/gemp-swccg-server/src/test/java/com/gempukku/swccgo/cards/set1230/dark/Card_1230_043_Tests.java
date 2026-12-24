@@ -93,7 +93,7 @@ public class Card_1230_043_Tests {
         assertTrue(mayBePlayed(scn, "luke", true, 1));
         int hand = scn.GetLSHandCount();
         scn.DSPlayCard(scn.GetDSCard("none"));
-        scn.PassAllResponsesUntil("draw two cards");
+        scn.PassAllResponsesUntil("Draw two cards");
         assertEquals(0, scn.GetDSForcePileCount());
         assertEquals(scn.GetLSCard("luke"), scn.GetLSForcePile().getLast());
         scn.LSChooseYes();
@@ -107,7 +107,7 @@ public class Card_1230_043_Tests {
         assertTrue(mayBePlayed(scn, "chewie", true, 1));
         int hand = scn.GetLSHandCount();
         scn.DSPlayCard(scn.GetDSCard("none"));
-        scn.PassAllResponsesUntil("draw two cards");
+        scn.PassAllResponsesUntil("Draw two cards");
         scn.LSChooseNo();
         scn.PassAllResponses();
         assertEquals(hand, scn.GetLSHandCount());

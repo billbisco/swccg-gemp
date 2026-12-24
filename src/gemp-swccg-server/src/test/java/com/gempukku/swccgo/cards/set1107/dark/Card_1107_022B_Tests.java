@@ -70,6 +70,7 @@ public class Card_1107_022B_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.BOUNTY_HUNTER);
+            add(Keyword.SCOUT);
         }});
         scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
             add(Persona.ZUCKUSS);

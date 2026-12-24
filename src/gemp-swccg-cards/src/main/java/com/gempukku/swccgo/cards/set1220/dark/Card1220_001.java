@@ -63,32 +63,32 @@ public class Card1220_001 extends AbstractImperial {
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        // "In each battle": at any location, and for either player
+        // "In each battle": at any location, and for every player
         modifiers.add(new MayNotCancelBattleDestinyModifier(self, Filters.any,
                 new AndCondition(pilotingCapitalAtBattlegroundSystem, new FirstBattleDestinyBeingDrawnCondition(true)), null));
-        modifiers.add(new BattleDestinyMayNotBeReducedModifier(self, Filters.any, firstBattleDestiny, game.getDarkPlayer()));
-        modifiers.add(new BattleDestinyMayNotBeReducedModifier(self, Filters.any, firstBattleDestiny, game.getLightPlayer()));
+        modifiers.add(new BattleDestinyMayNotBeReducedModifier(self, Filters.any, firstBattleDestiny, null));
         return modifiers;
     }
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
+        String performer = effect.getAction() == null ? null : effect.getAction().getPerformingPlayer();
         DrawDestinyState drawDestinyState = game.getGameState().getTopDrawDestinyState();
         if ((effect instanceof CancelDestinyEffect || effect instanceof CancelDestinyAndCauseRedrawEffect)
-                && opponent.equals(effect.getAction().getPerformingPlayer())
+                && performer != null
+                && game.getGameState().areOpponents(playerId, performer)
                 && drawDestinyState != null
                 && drawDestinyState.getDrawDestinyEffect().getDestinyType() == DestinyType.BATTLE_DESTINY
                 && !drawDestinyState.getDrawDestinyEffect().isDestinyCanceled()
-                && !drawDestinyState.getDrawDestinyEffect().mayNotBeCanceledByPlayer(opponent)
+                && !drawDestinyState.getDrawDestinyEffect().mayNotBeCanceledByPlayer(performer)
                 && Filters.and(Filters.piloting(Filters.capital_starship), Filters.at(Filters.and(Filters.system, Filters.battleground))).accepts(game, self)) {
 
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Opponent loses 1 Force");
             action.setActionMsg("Make opponent lose 1 Force for canceling a just drawn battle destiny");
             action.appendEffect(
-                    new LoseForceEffect(action, opponent, 1));
+                    new LoseForceEffect(action, performer, 1));
             return Collections.singletonList(action);
         }
         return null;
