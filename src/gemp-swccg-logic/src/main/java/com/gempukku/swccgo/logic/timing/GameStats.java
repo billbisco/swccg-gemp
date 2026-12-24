@@ -55,6 +55,7 @@ public class GameStats {
     private Map<Integer, Float> _lightPowerAtLocations = new HashMap<Integer, Float>();
     private Map<Integer, String> _cardStates = Collections.emptyMap();
     private Map<String, SeatStats> _seats = Collections.emptyMap(); // only with more than two players
+    private PodraceStats _podrace; // only with more than two players
     private List<BattleSideStats> _battleSides = Collections.emptyList(); // only in a battle with several players on a side
 
     /**
@@ -80,6 +81,12 @@ public class GameStats {
         if (!newSeats.equals(_seats)) {
             changed = true;
             _seats = newSeats;
+        }
+
+        PodraceStats newPodrace = PodraceStats.of(game);
+        if (!java.util.Objects.equals(newPodrace, _podrace)) {
+            changed = true;
+            _podrace = newPodrace;
         }
 
         List<BattleSideStats> newBattleSides = BattleSideStats.ofBattle(game);
@@ -348,6 +355,11 @@ public class GameStats {
         return Collections.unmodifiableMap(_seats);
     }
 
+    /** The Podrace that is going on in a game with more than two players, or null. */
+    public PodraceStats getPodrace() {
+        return _podrace;
+    }
+
     /** The attackers and the defenders of a battle with several players on a side; empty otherwise. */
     public List<BattleSideStats> getBattleSides() {
         return _battleSides;
@@ -550,6 +562,7 @@ public class GameStats {
 
         copy._cardStates = _cardStates;
         copy._battleSides = _battleSides;
+        copy._podrace = _podrace;
         copy._zoneSizes = _zoneSizes;
         copy._darkPowerAtLocations = _darkPowerAtLocations;
         copy._lightPowerAtLocations = _lightPowerAtLocations;

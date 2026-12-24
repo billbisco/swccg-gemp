@@ -21,6 +21,7 @@ import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.decisions.YesNoDecision;
+import com.gempukku.swccgo.logic.effects.OneOtherPlayerUsesForceEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -55,18 +56,20 @@ public class Card6_022 extends AbstractAlien {
         final String playerId = self.getOwner();
         // Check condition(s)
         if (TriggerConditions.isPlayingCard(game, effect, playerId, Filters.Jawa_Siesta)
-                && game.getGameState().getPlayersFrom(playerId).stream().allMatch(player -> GameConditions.canUseForce(game, player, 6))) {
+                && GameConditions.canUseForce(game, playerId, 6)
+                && !game.getModifiersQuerying().getOthersWhoCanUseForce(game.getGameState(), playerId, 6, 6).isEmpty()) {
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.appendEffect(
                     new PlayoutDecisionEffect(action, playerId,
                             new YesNoDecision("Deploy for 6 force from each player?") {
                                 @Override
                                 protected void yes() {
-                                    for (String player : game.getGameState().getPlayersFrom(playerId)) {
-                                        action.appendEffect(
-                                                new UseForceEffect(action, player, 6)
-                                        );
-                                    }
+                                    action.appendEffect(
+                                            new UseForceEffect(action, playerId, 6));
+                                    action.appendEffect(
+                                            game.getGameState().getSeatsInPlay() != null
+                                                    ? new OneOtherPlayerUsesForceEffect(action, playerId, 6, 0)
+                                                    : new UseForceEffect(action, game.getOpponent(playerId), 6));
                                 }
                             }
                     ));

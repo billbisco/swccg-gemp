@@ -74,6 +74,8 @@ public class GameState implements Snapshotable<GameState> {
 
     private PhysicalCard _podraceInitiatedByCard;
     private boolean _podraceFinishing;
+    /** Whether the loser of the Podrace that is finishing is known; until then getPodraceLoser is the one of the race before. */
+    private boolean _podraceLoserKnown;
     private String _podraceWinner;
     private String _podraceLoser;
     /** With more than two players: everybody who won or lost a Podrace so far. */
@@ -405,6 +407,7 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._insertFound = _insertFound;
         snapshot._podraceInitiatedByCard = snapshotData.getDataForSnapshot(_podraceInitiatedByCard);
         snapshot._podraceFinishing = _podraceFinishing;
+        snapshot._podraceLoserKnown = _podraceLoserKnown;
         snapshot._podraceWinner = _podraceWinner;
         snapshot._podraceLoser = _podraceLoser;
         snapshot._podraceWinners.addAll(_podraceWinners);
@@ -998,6 +1001,16 @@ public class GameState implements Snapshotable<GameState> {
     /** Whether these are two players of one team. */
     public boolean arePartners(String playerId, String otherPlayerId) {
         return !playerId.equals(otherPlayerId) && !areOpponents(playerId, otherPlayerId);
+    }
+
+    /**
+     * Which side of a location a player uses: the side of their deck. At Tatooine: Bluffs with more than two players only
+     * who played it, with their teammates, uses the Dark side, and everybody else the Light side.
+     */
+    public Side getSideOfLocation(String playerId, PhysicalCard location) {
+        if (_seatsInPlay == null || !location.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, location))
+            return getSide(playerId);
+        return areOpponents(location.getOwner(), playerId) ? Side.LIGHT : Side.DARK;
     }
 
     public String getPlayer(Side side) {
@@ -1870,6 +1883,7 @@ public class GameState implements Snapshotable<GameState> {
         _game.getModifiersEnvironment().removeEndOfPodrace();
         _podraceInitiatedByCard = null;
         _podraceFinishing = false;
+        _podraceLoserKnown = false;
     }
 
     /**
@@ -1895,6 +1909,7 @@ public class GameState implements Snapshotable<GameState> {
      */
     public void setPodraceLoser(String loser) {
         _podraceLoser = loser;
+        _podraceLoserKnown = true;
         _podraceLosers.add(loser);
     }
 
@@ -1904,6 +1919,15 @@ public class GameState implements Snapshotable<GameState> {
      */
     public String getPodraceLoser() {
         return _podraceLoser;
+    }
+
+    /** The card that started the Podrace that is going on, or null. */
+    public PhysicalCard getPodraceInitiatedByCard() {
+        return _podraceInitiatedByCard;
+    }
+
+    public boolean isPodraceLoserKnown() {
+        return _podraceLoserKnown;
     }
 
     /** Whether this player won a Podrace; in a game for two the last one that was finished. */
@@ -3549,23 +3573,21 @@ public class GameState implements Snapshotable<GameState> {
      *
      * @param physicalCardVisitor the card visitor
      * @param playerId the player
+     * @param teammatesToo also a teammate's cards that offer something to "each player"
      * @return true if visitor did not need to visit all cards, otherwise false
      */
-    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId) {
+    public boolean iterateOpponentsCardsWithOptionalActions(PhysicalCardVisitor physicalCardVisitor, String playerId, boolean teammatesToo) {
         // The player may use the "active" card in play if the player does not own the card and
         // the card is not a location.
         for (PhysicalCard physicalCard : _inPlay) {
-            if ((areOpponents(playerId, physicalCard.getOwner()) || isPartnersCardForEverybody(playerId, physicalCard)) && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
+            boolean offered = areOpponents(playerId, physicalCard.getOwner())
+                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner());
+            if (offered && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
                     && physicalCard.getZone().isInPlay())
                 if (physicalCardVisitor.visitPhysicalCard(physicalCard))
                     return true;
         }
         return false;
-    }
-
-    /** Boonta Eve Podrace: "either player" starts the Podrace and "each player" races, partners of its owner too. */
-    private boolean isPartnersCardForEverybody(String playerId, PhysicalCard card) {
-        return _seatsInPlay != null && !playerId.equals(card.getOwner()) && Title.Boonta_Eve_Podrace.equals(card.getBlueprint().getTitle());
     }
 
     public PhysicalCard findCardById(Integer cardId) {

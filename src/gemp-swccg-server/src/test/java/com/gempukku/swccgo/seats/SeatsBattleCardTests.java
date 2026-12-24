@@ -173,4 +173,20 @@ public class SeatsBattleCardTests {
         assertTrue(table.playUntil(() -> !table.state().isDuringBattle(), 200));
         assertTrue(table.state().isCardInPlayActive(outside));
     }
+
+    @Test
+    public void WhatEachPlayerMayDoIsForTeammatesToo() throws Exception {
+        //test7: 2 against 2: M-HYD "any player may use 1 Force to turn off" is offered to its owner, both opponents and the teammate
+        SeatsTable table = table(SeatPlan.Mode.TWO_ON_TWO, new Side[]{L, D, L, D}, "p1", "2_12");
+        table.at(table.site(), "p1", "2_12");
+        for (String player : table.plan.getPlayers())
+            table.giveForce(player, 3);
+        table.playTo("p1", Phase.DEPLOY);
+        for (String player : table.plan.getPlayers()) {
+            assertTrue(player, table.playUntil(() -> table.feedback.getAwaitingDecision(player) != null
+                    && table.feedback.getAwaitingDecision(player).getText().contains(" action or Pass"), 20));
+            assertTrue(player, table.actions(player).contains("Turn off"));
+        }
+        table.picks("p4", "Turn off");
+    }
 }

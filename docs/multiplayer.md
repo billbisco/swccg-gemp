@@ -54,7 +54,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Life Force | Each player has their own |
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
-| Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
+| Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force. At Tatooine: Bluffs who played it and their teammates use the Dark side, everybody else the Light side, whatever their decks |
 | Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
 | Out of play (decided by Bill, 24 December 2026) | A unique character, starship or vehicle out of play, by title or persona, stops only its owner from playing it again. With the table option "True out of play" (`trueOutOfPlay`, off) anybody's stops everybody. Cards of that name on table stay in both cases. A card text such as "if Luke is out of play" looks at everybody's cards (a default). `getCardsOutOfPlayFor(player)` is the rule, `getAllOutOfPlayCards()` what a text sees |
@@ -76,7 +76,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
-| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
+| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts: in a game for two a canceled Force drain is not made again either, and otherwise each partner could try again until one is not canceled); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
 | A card says "opponent" | The card targeted decides: its owner is the opponent, and further targets are that player's cards. The player is asked to pick an opponent only when no card decides it (a hand, a Reserve Deck, Force loss). A lasting effect applies to every opponent |
 | A card on an opponent's card | "Opponent" is the owner of that card, also for its lasting effects |
 | "Insert" cards, cards played to opponent's side | The player picks whose Reserve Deck or side; "opponent" is that player when the card is revealed |
@@ -113,6 +113,19 @@ The `P` event has `tableRules="battlePayments:mostPaid,teamForceDrains:once,part
 
 ### Whom the table waits for
 `<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
+
+### A Podrace with more than two players
+`playerZones` has everybody's `raceTotal` as before. During the race `GS` has one more child (`PodraceStats`); without it the page shows the totals only:
+`<podrace racers="p1,p2,p4" controlOf="p3" winner="p2" losers="p4"/>`
+
+| Attribute | Meaning |
+|---|---|
+| `racers` | Who has a Podracer or race destiny |
+| `controlOf` | Whose control phase brings the next race destiny ("opponent's control phase": the next opponent after the owner of the card who is still in) |
+| `winner`, `losers` | Only while the race is being finished, `losers` once they are known; several with the table option "Multiple Podrace losers". |
+
+### Bluff cards
+Nothing new: each bluff card is a stacked face-down card with its own owner. With cards of several players on one location the page shows a stack for each, with the player's number and how many.
 
 ### Battles with several players
 Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.

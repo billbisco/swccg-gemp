@@ -10,6 +10,7 @@ import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
+import com.gempukku.swccgo.logic.timing.PodraceStats;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -388,5 +389,30 @@ public class SeatsPodraceTests {
         //test13: with and without the option
         assertFalse(decksFor(false, "p1").contains("p3"));
         assertFalse(decksFor(true, "p1").contains("p3"));
+    }
+
+    private String told() {
+        table.game.getGameStats().updateGameStats(table.game);
+        PodraceStats podrace = table.game.getGameStats().getPodrace();
+        return podrace == null ? "nothing" : podrace.racers() + " " + podrace.controlOf() + " " + podrace.winner() + " " + podrace.losers();
+    }
+
+    @Test
+    public void ThePageIsToldAboutTheRace() throws Exception {
+        //test: who races, whose control phase counts (Light card: the next opponent after its owner), winner and loser while the race is finished
+        setUp(SeatPlan.Mode.FREE_FOR_ALL_3, L);
+        assertEquals("nothing", told());
+        start("p1");
+        assertEquals("[] p2 null []", told());
+        raceDestinies("p3", 1);
+        assertEquals("[p3] p2 null []", told());
+        isFarAhead("p1");
+        List<String> seen = new ArrayList<>();
+        assertTrue(table.pending(), table.playUntil(() -> {
+            seen.add(told());
+            return !table.state().isDuringPodrace();
+        }, 300));
+        assertTrue(seen.toString(), seen.contains("[p1, p3] null p1 [p2]"));
+        assertEquals("nothing", seen.get(seen.size() - 1));
     }
 }

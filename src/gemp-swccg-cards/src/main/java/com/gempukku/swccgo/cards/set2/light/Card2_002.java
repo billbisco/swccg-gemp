@@ -1,14 +1,13 @@
 package com.gempukku.swccgo.cards.set2.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
-import com.gempukku.swccgo.cards.evaluators.HandSizeEvaluator;
+import com.gempukku.swccgo.cards.SideOrOwner;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Species;
 import com.gempukku.swccgo.common.Uniqueness;
-import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
@@ -48,19 +47,26 @@ public class Card2_002 extends AbstractAlien {
                     public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
                         PhysicalCard self = gameState.findCardByPermanentId(permCardId);
 
-                        int totalDarkIcons = 0;
-                        int totalLightIcons = 0;
-                        for (PhysicalCard card : Filters.filterActive(game, self, Filters.in_play)) {
-                            totalDarkIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.DARK_FORCE);
-                            totalLightIcons += modifiersQuerying.getForceIconCount(gameState, self, card, Icon.LIGHT_FORCE);
-                        }
-                        double value = Math.max(1.0, (3 * (gameState.getCardsInHandsOfSide(Side.DARK) - gameState.getCardsInHandsOfSide(Side.LIGHT))) +
-                                (2 * (totalDarkIcons - totalLightIcons)) + Math.PI);
+                        double value = Math.max(1.0, (3 * (SideOrOwner.getCardsInOpponentsHand(gameState, self, true) - SideOrOwner.getCardsInYourHand(gameState, self))) +
+                                (2 * SideOrOwner.getOpponentsIconsMoreThanYours(game, self)) + Math.PI);
                         return (float) Math.max(1.0, Math.sqrt(value));
                     }
                 }));
-        modifiers.add(new DefinedByGameTextDeployCostModifier(self, new HandSizeEvaluator(Side.LIGHT)));
-        modifiers.add(new DefinedByGameTextForfeitModifier(self, new HandSizeEvaluator(Side.DARK)));
+        modifiers.add(new DefinedByGameTextDeployCostModifier(self,
+                new BaseEvaluator() {
+                    @Override
+                    public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
+                        return SideOrOwner.getCardsInYourHand(gameState, gameState.findCardByPermanentId(permCardId));
+                    }
+                }));
+        // More cards in the opponent's hand are better for all of it: power and forfeit
+        modifiers.add(new DefinedByGameTextForfeitModifier(self,
+                new BaseEvaluator() {
+                    @Override
+                    public float evaluateExpression(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard cardAffected) {
+                        return SideOrOwner.getCardsInOpponentsHand(gameState, gameState.findCardByPermanentId(permCardId), true);
+                    }
+                }));
         return modifiers;
     }
 }

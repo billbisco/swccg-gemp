@@ -71,7 +71,7 @@ const TableModel = {
             last: TableModel.lastLine($("#chatBox .gameMessage").last()),
             asked: TableModel.asked(ui),
             boxed: TableModel.boxed(ui),
-            tableRules: ui.tableRules || [], changedRules: ui.changedRules || [],
+            tableRules: ui.tableRules || "",
             choice: TableModel.playerChoice(ui),
             choiceText: TableModel.choiceText(ui),
             battleChoice: TableModel.battleChoice(ui),
@@ -110,6 +110,7 @@ const TableModel = {
                 model.other.push(unit(entry));
         });
         model.fight = TableModel.fight(ui, model, stats);
+        model.race = players.length > 2 ? TableModel.race(ui, players) : null;
         return model;
     },
 
@@ -184,6 +185,22 @@ const TableModel = {
 
     /** A folded series of the log says it all in its first line. */
     lastLine: (line) => { const folded = line.find ? line.find("summary") : []; return folded.length ? folded.text() : line.text(); },
+
+    /**
+     * A Podrace with more than two players: everybody's total, the highest first; whose control phase brings the next race
+     * destiny, the winner and who loses to them, as far as the server says it (docs/multiplayer.md). Null without a race.
+     */
+    race: function (ui, players) {
+        if (!players.some((p) => p.race !== ""))
+            return null;
+        const sent = ui.lastGameStats ? ui.lastGameStats.getElementsByTagName("podrace")[0] : null;
+        const list = (name) => ((sent && sent.getAttribute(name)) || "").split(",").filter(Boolean);
+        const racers = list("racers"), named = (name) => players.filter((p) => list(name).indexOf(p.id) >= 0);
+        return {
+            racers: players.filter((p) => racers.length ? racers.indexOf(p.id) >= 0 : Number(p.race) > 0).sort((a, b) => Number(b.race) - Number(a.race) || a.index - b.index),
+            next: named("controlOf"), winners: named("winner"), losers: named("losers")
+        };
+    },
 
     /** The original's small window (yes or no, a number, a list) is open. It stands where the question box is. */
     boxed: (ui) => !!ui.smallDialog && ui.smallDialog.dialog("isOpen") === true,
@@ -298,6 +315,9 @@ const TableModel = {
         });
         const me = players.find((p) => p.mine);
         players.forEach((p) => p.near = p.mine || (me != null && p.team === me.team));
+        // With teams of several: the name the hall gives them; mine is mine
+        const teamed = players.length > 2 && players.some((p) => players.some((q) => q !== p && q.team === p.team));
+        players.forEach((p) => p.teamName = !teamed ? "" : p.near && ui.spectatorMode !== true ? "Your team" : "Team " + (Number(p.team) + 1));
         return players;
     },
 
@@ -360,8 +380,8 @@ const TableModel = {
         };
     },
 
-    /** Me, my team, then the opponents, each in seat order. */
-    seated: (players) => players.filter((p) => p.mine).concat(players.filter((p) => p.near && !p.mine), players.filter((p) => !p.near)),
+    /** Me, my team, then the opponents, team by team, each in seat order. */
+    seated: (players) => players.filter((p) => p.mine).concat(players.filter((p) => p.near && !p.mine), players.filter((p) => !p.near).sort((a, b) => Number(a.team) - Number(b.team) || a.index - b.index)),
 
     // The original marks lightsaber combat only by the color of its frame.
     duelName: function (ui) {

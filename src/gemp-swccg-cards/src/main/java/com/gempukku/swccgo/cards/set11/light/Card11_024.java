@@ -45,6 +45,7 @@ public class Card11_024 extends AbstractEpicEventDeployable {
     public Card11_024() {
         super(Side.LIGHT, PlayCardZoneOption.ATTACHED, Title.Boonta_Eve_Podrace, Uniqueness.UNRESTRICTED, ExpansionSet.TATOOINE, Rarity.R);
         setGameText("Deploy on Podrace Arena. Once per game, either player may initiate a Podrace: During opponent's control phase, each player may draw one race destiny. Each player may place any drawn race destiny on their Podracer (or on Podrace Arena if they have none) or in their Used Pile. During any move phase, winner is any player with a race total > 24 and greater than opponent's highest race total. Winner retrieves 6 Force and loser loses 6 Force. Place all race destiny cards in owner's Used Piles and all Podracers are lost.");
+        setForEveryPlayer();
         addIcons(Icon.EPISODE_I, Icon.TATOOINE);
     }
 

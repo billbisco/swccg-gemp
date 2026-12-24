@@ -1834,6 +1834,11 @@ public interface SwccgCardBlueprint {
     boolean isLegacy();
 
     /**
+     * Whether what this card offers an opponent is for "each player" or "any player", so for the owner's teammates too.
+     */
+    boolean isForEveryPlayer();
+
+    /**
      * Gets the historical (pre-errata) version information when this blueprint is an older version of a
      * Legacy card (blueprint sets 2200-2292, see docs/legacy-versions.md).
      * @return the version information, or null if this is not an older version

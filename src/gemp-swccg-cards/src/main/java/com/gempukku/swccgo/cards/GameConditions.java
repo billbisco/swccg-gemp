@@ -4840,7 +4840,7 @@ public class GameConditions {
         return self.getZone() == Zone.LOCATIONS
                 && !game.getModifiersQuerying().isBluffCardStackedThisTurn()
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && game.getSide(player) == Side.DARK
+                && game.getGameState().getSideOfLocation(player, self) == Side.DARK
                 && isDuringYourTurn(game, player)
                 && hasHand(game, player);
     }
@@ -4857,10 +4857,11 @@ public class GameConditions {
     // Checks if player can flip a 'bluff card' at location.
     public static boolean canFlipBluffCardAtLocation(String player, SwccgGame game, PhysicalCard self) {
         return self.getZone() == Zone.LOCATIONS
-                && game.getSide(player) == Side.LIGHT
+                && game.getGameState().getSideOfLocation(player, self) == Side.LIGHT
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && isPhaseForPlayer(game, Phase.DEPLOY, game.getDarkPlayer())
-                && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCard)
+                && game.getGameState().getCurrentPhase() == Phase.DEPLOY
+                && game.getGameState().getSideOfLocation(game.getGameState().getCurrentPlayerId(), self) == Side.DARK
+                && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCardToFlip)
                 && canUseForce(game, player, game.getModifiersQuerying().getExtraForceCostToFlipBluffCard(game.getGameState(), self, player));
     }
 
@@ -5809,11 +5810,10 @@ public class GameConditions {
         }
 
         if (useBothForcePiles) {
-            final float cost = deployCostForOpponent;
-            boolean othersCanPay = gameState.getOtherPlayers(self.getOwner()).stream().allMatch(player -> cost <= forceAvailableToUse(game, player));
+            boolean othersCanPay = !modifiersQuerying.getOthersWhoCanUseForce(gameState, self.getOwner(), deployCostForOpponent, deployCostForPlayer).isEmpty();
             int maxOpponentsForceToUse = modifiersQuerying.getOpponentsForceAvailableToUse(gameState, self.getOwner());
 
-            if (maxOpponentsForceToUse > 1) {
+            if (maxOpponentsForceToUse > 1 && gameState.getSeatsInPlay() == null) {
                 if (!othersCanPay)
                     return false;
 

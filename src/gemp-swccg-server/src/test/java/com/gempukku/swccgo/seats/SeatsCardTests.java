@@ -314,27 +314,28 @@ public class SeatsCardTests {
     }
 
     @Test
-    public void DarkSideHandCardsAreThoseOfEveryDarkPlayer() {
-        //test14: Brainiac's forfeit is the number of Dark Side cards in hand
+    public void DarkSideHandCardsAreThoseOfTheOpponentWithMost() {
+        //test14: Brainiac's forfeit is the number of Dark Side cards in hand: those of the opponent with the most
         SeatsTable table = table(new Side[]{L, D, D}, "p1", "2_2");
         table.playTo("p1", Phase.CONTROL);
         PhysicalCard brainiac = table.take("p1", "2_2");
         table.state().playCardToLocation(brainiac, table.site(), "p1");
-        int dark = table.state().getHand("p2").size() + table.state().getHand("p3").size();
-        assertTrue(dark > table.state().getHand("p2").size());
+        PhysicalCard extra = table.state().getReserveDeck("p3").get(0);
+        table.state().removeCardsFromZone(Collections.singleton(extra));
+        table.state().addCardToZone(extra, Zone.HAND, "p3");
+        int dark = Math.max(table.state().getHand("p2").size(), table.state().getHand("p3").size());
         assertEquals(dark, table.game.getModifiersQuerying().getForfeit(table.state(), brainiac), 0);
     }
 
     @Test
-    public void EachPlayersForcePilePaysForAJawa() throws Exception {
-        //test15: Jawa, "to deploy, requires 1 Force from each player's Force Pile": nobody may be without Force
+    public void OneOtherPlayersForcePilePaysForAJawa() throws Exception {
+        //test15: Jawa, "to deploy, requires 1 Force from each player's Force Pile": one other player pays, whom p1 chooses
         SeatsTable table = table(new Side[]{D, L, L}, "p1", "12_108,1_293");
         table.playTo("p1", Phase.CONTROL);
         PhysicalCard site = table.location("p1", "1_293"), jawa = table.inHand("p1", "12_108");
         table.giveForce("p1", 3);
-        table.giveForce("p2", 1);
         table.playTo("p1", Phase.DEPLOY);
-        assertEquals(0, table.state().getForcePile("p3").size());
+        assertEquals(0, table.state().getForcePile("p2").size() + table.state().getForcePile("p3").size());
         assertFalse(GameConditions.canUseForceToDeployCard(table.game, jawa, jawa, null, false, 0, false));
         table.giveForce("p3", 2);
         assertTrue(GameConditions.canUseForceToDeployCard(table.game, jawa, jawa, null, false, 0, false));
@@ -349,9 +350,11 @@ public class SeatsCardTests {
             before.put(player, table.state().getForcePile(player).size());
         table.picksCard("p1", jawa);
         table.answers("p1", String.valueOf(site.getCardId()));
+        assertTrue(table.pending(), table.playUntil(() -> table.pending().contains("whose Force"), 30));
+        table.answers("p1", "1");
         assertTrue(table.playUntil(() -> jawa.getZone().isInPlay(), 30));
         for (String player : table.plan.getPlayers())
-            assertEquals(player, before.get(player) - 1, table.state().getForcePile(player).size());
+            assertEquals(player, before.get(player) - (player.equals("p2") ? 0 : 1), table.state().getForcePile(player).size());
     }
 
     @Test
@@ -379,16 +382,16 @@ public class SeatsCardTests {
     }
 
     @Test
-    public void EveryPlayerPaysForKalitsJawas() throws Exception {
-        //test17: Kalit, "your Jawa Siesta deploys for 6 Force from each player": not offered while one player cannot pay
-        for (boolean everyoneCanPay : new boolean[]{false, true}) {
+    public void OneOtherPlayerPaysForKalitsJawas() throws Exception {
+        //test17: Kalit, "your Jawa Siesta deploys for 6 Force from each player": not offered while no other player can pay
+        for (boolean somebodyCanPay : new boolean[]{false, true}) {
             SeatsTable table = table(new Side[]{L, D, D}, "p1", "6_22,1_51");
             table.playTo("p1", Phase.CONTROL);
             table.at(table.site(), "p1", "6_22");
             PhysicalCard siesta = table.inHand("p1", "1_51");
             table.giveForce("p1", 6);
-            table.giveForce("p2", 6);
-            table.giveForce("p3", everyoneCanPay ? 6 : 5);
+            table.giveForce("p2", 5);
+            table.giveForce("p3", somebodyCanPay ? 6 : 5);
             table.playTo("p1", Phase.DEPLOY);
             Map<String, Integer> before = new HashMap<>();
             for (String player : table.plan.getPlayers())
@@ -396,12 +399,12 @@ public class SeatsCardTests {
             table.picksCard("p1", siesta);
             boolean asked = table.playUntil(() -> table.feedback.getAwaitingDecision("p1") != null
                     && table.feedback.getAwaitingDecision("p1").getText().startsWith("Deploy for 6 force"), 20);
-            assertEquals(everyoneCanPay, asked);
+            assertEquals(somebodyCanPay, asked);
             if (asked) {
                 table.answers("p1", "0");
                 assertTrue(table.playUntil(() -> siesta.getZone().isInPlay(), 30));
                 for (String player : table.plan.getPlayers())
-                    assertEquals(player, before.get(player) - 6, table.state().getForcePile(player).size());
+                    assertEquals(player, before.get(player) - (player.equals("p2") ? 0 : 6), table.state().getForcePile(player).size());
             }
         }
     }

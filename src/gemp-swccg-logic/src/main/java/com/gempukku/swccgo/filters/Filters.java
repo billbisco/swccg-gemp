@@ -11557,6 +11557,15 @@ public class Filters {
         }
     };
 
+    /** With more than two players only the cards of the player whose turn it is: each has a stack of their own. */
+    public static final Filter bluffCardToFlip = new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return physicalCard.isBluffCard()
+                    && (gameState.getSeatsInPlay() == null || physicalCard.getOwner().equals(gameState.getCurrentPlayerId()));
+        }
+    };
+
     public static final Filter buriedMine = new Filter() {
         @Override
         public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -14139,10 +14148,8 @@ public class Filters {
                 }
 
                 if (useBothForcePiles) {
-                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
-                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
-                            return false;
-                    }
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;
@@ -14196,10 +14203,8 @@ public class Filters {
                 }
 
                 if (useBothForcePiles) {
-                    for (String otherPlayer : gameState.getOtherPlayers(playerId)) {
-                        if (deployCostForOpponent > modifiersQuerying.getForceAvailableToUse(gameState, otherPlayer))
-                            return false;
-                    }
+                    if (modifiersQuerying.getOthersWhoCanUseForce(gameState, playerId, deployCostForOpponent, deployCostForPlayer).isEmpty())
+                        return false;
                 }
 
                 return true;

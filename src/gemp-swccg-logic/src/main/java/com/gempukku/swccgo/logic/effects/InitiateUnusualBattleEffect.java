@@ -3,6 +3,7 @@ package com.gempukku.swccgo.logic.effects;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.actions.SubAction;
 import com.gempukku.swccgo.logic.timing.AbstractSubActionEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -60,17 +61,26 @@ public class InitiateUnusualBattleEffect extends AbstractSubActionEffect {
         subAction.appendEffect(
                 _options.getEndedSides() == null
                         ? new BattleEffect(subAction, _options.getLocation(), false, null, _options.getExtraUntilEndOfBattleModifiers())
-                        : new BattleEffect(subAction, _options.getLocation(), getDefenders(game), _options.getExtraUntilEndOfBattleModifiers()));
+                        : new BattleEffect(subAction, _options.getLocation(), getSides(game), _options.getExtraUntilEndOfBattleModifiers()));
 
         return subAction;
     }
 
-    /** Who attacked in the battle that just ended and still has somebody there; the one who initiated it comes first. */
-    private List<String> getDefenders(SwccgGame game) {
-        List<String> defenders = new ArrayList<>(_options.getEndedSides().getAttackers());
-        defenders.removeIf(player -> !player.equals(_options.getEndedSides().getAttacker())
-                && !Filters.canSpot(game, null, Filters.and(Filters.owner(player), Filters.or(Filters.character, Filters.starship, Filters.vehicle), Filters.at(_options.getLocation()))));
-        return defenders;
+    /** The same players as in the battle that just ended, the other way round; who has nobody there any more is not in it. */
+    private BattleSides getSides(SwccgGame game) {
+        BattleSides ended = _options.getEndedSides();
+        List<String> defenders = new ArrayList<>(ended.getAttackers());
+        defenders.removeIf(player -> !player.equals(ended.getAttacker()) && !hasSomebodyThere(game, player));
+        BattleSides sides = new BattleSides(_options.getPlayerId(), defenders);
+        for (String ally : ended.alliesOf(_options.getPlayerId())) {
+            if (hasSomebodyThere(game, ally))
+                sides.join(ally, true);
+        }
+        return sides;
+    }
+
+    private boolean hasSomebodyThere(SwccgGame game, String player) {
+        return Filters.canSpot(game, null, Filters.and(Filters.owner(player), Filters.or(Filters.character, Filters.starship, Filters.vehicle), Filters.at(_options.getLocation())));
     }
 
     @Override

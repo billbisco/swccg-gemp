@@ -1054,9 +1054,12 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
                 }
             };
 
-            boolean severalDarkPlayers = game.getGameState().getSeatsInPlay() != null;
-            for (String darkPlayer : game.getGameState().getPlayersOnSide(Side.DARK)) {
-                Filter bluffCards = severalDarkPlayers ? Filters.and(Filters.bluffCard, Filters.owner(darkPlayer)) : Filters.bluffCard;
+            boolean moreThanTwo = game.getGameState().getSeatsInPlay() != null;
+            for (String darkPlayer : moreThanTwo ? game.getGameState().getSeatedPlayers() : Collections.singletonList(game.getDarkPlayer())) {
+                // Who played it, and their teammates: each has a stack of their own
+                if (moreThanTwo && game.getGameState().areOpponents(self.getOwner(), darkPlayer))
+                    continue;
+                Filter bluffCards = moreThanTwo ? Filters.and(Filters.bluffCard, Filters.owner(darkPlayer)) : Filters.bluffCard;
                 modifiers.add(new ForceDrainModifier(self, bluffRulesCondition, new StackedEvaluator(self, Filters.Bluffs, bluffCards), darkPlayer));
             }
         }
