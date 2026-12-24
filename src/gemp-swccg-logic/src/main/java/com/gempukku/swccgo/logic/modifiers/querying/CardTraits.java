@@ -6,6 +6,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.modifiers.*;
@@ -27,6 +28,8 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
      */
     default boolean isPlayingCardTitleTurnLimitReached(GameState gameState, PhysicalCard card) {
         if (gameState.getCurrentPhase()== Phase.PLAY_STARTING_CARDS)
+            return false;
+        if (gameState.getSeatsInPlay() != null && getUniqueCardsFor(gameState, card) == SeatsInPlay.UniqueCards.UNLIMITED)
             return false;
 
         boolean constrained = false;
@@ -61,6 +64,8 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
     default boolean isUniquenessOnTableLimitReached(GameState gameState, PhysicalCard card) {
         SwccgCardBlueprint blueprint = card.getBlueprint();
         SwccgBuiltInCardBlueprint permanentWeapon = null;
+        Filter countedWithSeats = gameState.getSeatsInPlay() == null ? null
+                : Filters.and(Filters.not(card), getCardsCountedForUniqueness(gameState, card.getOwner()));
 
         // Get any personas (including any permanents aboard).
         Set<Persona> personas = new HashSet<Persona>(getPersonas(gameState, card));
@@ -85,6 +90,12 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
         // Check uniqueness of any personas (within the card) on table
         for (Persona persona : personas) {
+            if (countedWithSeats != null) {
+                if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(countedWithSeats, isOrHasPermanent(Filters.persona(persona)))))
+                    return true;
+                continue;
+            }
+
             // cards owned by the same player
             if (Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.your(card), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
@@ -97,7 +108,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
             // any captives (check for the light side player only)
             if (game().getSide(card.getOwner()) == Side.LIGHT
-                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(captivesThatCountFor(card.getOwner()), Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
+                    && Filters.canSpotForUniquenessChecking(gameState.getGame(), Filters.and(Filters.captive, Filters.not(card), Filters.or(Filters.persona(persona), Filters.hasPermanentAboard(Filters.persona(persona)), Filters.hasPermanentWeapon(Filters.persona(persona)))))) {
                 return true;
             }
         }
@@ -110,11 +121,13 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
             Filter filterForUniqueness = Filters.and(Filters.not(card), identity);
             if (blueprint.getCardCategory() == CardCategory.LOCATION) {
                 filterForUniqueness = Filters.and(filterForUniqueness, Filters.owner(card.getOwner()), Filters.not(Filters.collapsed), Filters.not(Filters.perSystemUniqueness));
+            } else if (countedWithSeats != null) {
+                filterForUniqueness = Filters.and(countedWithSeats, isOrHasPermanent(identity));
             } else {
                 // #176 (Bill 2026-11-05): in a same-side game uniqueness is per player: the player's own cards, plus
                 // opponent's cards the player has stolen (as for personas above). In a Light vs Dark game the opponent's
                 // cards still count, which is what lets a card convert its opposite-side version.
-                if (gameState.isSameSideGame() || gameState.getSeatsInPlay() != null)
+                if (gameState.isSameSideGame())
                     filterForUniqueness = Filters.and(filterForUniqueness, Filters.or(Filters.your(card), Filters.and(Filters.opponents(card), Filters.stolen)));
                 filterForUniqueness = Filters.or(filterForUniqueness,
                         Filters.and(Filters.your(card), Filters.not(card), Filters.hasPermanentAboard(identity)),
@@ -134,10 +147,8 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
 
             if (weaponUniqueness != null) {
 
-                Filter counted = Filters.not(card);
-                if (gameState.getSeatsInPlay() != null)
-                    counted = Filters.and(counted, Filters.or(Filters.your(card), Filters.stolen));
-                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(counted, Filters.or(Filters.title(weaponTitle), Filters.hasPermanentAboard(Filters.title(weaponTitle)), Filters.hasPermanentWeapon(Filters.title(weaponTitle)))));
+                Filter counted = countedWithSeats == null ? Filters.not(card) : countedWithSeats;
+                int count = Filters.countForUniquenessChecking(gameState.getGame(), Filters.and(counted, isOrHasPermanent(Filters.title(weaponTitle))));
 
                 if (weaponUniqueness == Uniqueness.UNIQUE
                         && count > 0) {
@@ -151,6 +162,44 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         }
 
         return false;
+    }
+
+    private static Filter isOrHasPermanent(Filter identity) {
+        return Filters.or(identity, Filters.hasPermanentAboard(identity), Filters.hasPermanentWeapon(identity));
+    }
+
+    /**
+     * With more than two players: whose copies count against each other when this card is played, the table option for
+     * unique cards. It is about cards that deploy; everything else stays one for each player.
+     */
+    default SeatsInPlay.UniqueCards getUniqueCardsFor(GameState gameState, PhysicalCard card) {
+        CardCategory category = card.getBlueprint().getCardCategory();
+        if (category == CardCategory.LOCATION || category == CardCategory.INTERRUPT || Filters.or(Filters.Objective, Filters.Defensive_Shield).accepts(gameState, query(), card))
+            return SeatsInPlay.UniqueCards.PER_PLAYER;
+        return getUniqueCardsNow(gameState);
+    }
+
+    /** Nobody may be kept from starting by somebody else's starting cards. */
+    private static SeatsInPlay.UniqueCards getUniqueCardsNow(GameState gameState) {
+        SeatsInPlay.UniqueCards option = gameState.getSeatsInPlay().getUniqueCards();
+        return gameState.getCurrentPhase() == Phase.PLAY_STARTING_CARDS && option != SeatsInPlay.UniqueCards.UNLIMITED
+                ? SeatsInPlay.UniqueCards.PER_PLAYER : option;
+    }
+
+    /**
+     * With more than two players: the cards on table, locations aside, that count against the uniqueness of a card of
+     * this player.
+     */
+    default Filter getCardsCountedForUniqueness(GameState gameState, String playerId) {
+        Filter ofPlayer = Filters.or(Filters.your(playerId), Filters.and(Filters.opponents(playerId), Filters.stolen));
+        Filter others = switch (getUniqueCardsNow(gameState)) {
+            case PER_PLAYER -> ofPlayer;
+            case PER_TEAM -> Filters.or(ofPlayer, Filters.not(Filters.opponents(playerId)));
+            case ONE_FOR_ALL -> Filters.any;
+            case UNLIMITED -> Filters.none;
+        };
+        Filter onePerPlayer = Filters.or(Filters.Objective, Filters.Defensive_Shield);
+        return Filters.or(Filters.and(onePerPlayer, ofPlayer), Filters.and(Filters.not(onePerPlayer), others));
     }
 
     /**
@@ -184,15 +233,11 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         return cards;
     }
 
-    /** With several Light players a captive counts only for the player who owns it. */
-    private Filter captivesThatCountFor(String playerId) {
-        return game().getGameState().getSeatsInPlay() == null ? Filters.captive : Filters.and(Filters.captive, Filters.your(playerId));
-    }
-
     default Collection<PhysicalCard> getCardsForPersonaChecking(String playerId) {
         Collection<PhysicalCard> cards = new LinkedList<>();
+        boolean withSeats = game().getGameState().getSeatsInPlay() != null;
         //my cards on table
-        cards.addAll(Filters.filterAllOnTable(game(), Filters.your(playerId)));
+        cards.addAll(Filters.filterAllOnTable(game(), withSeats ? getCardsCountedForUniqueness(game().getGameState(), playerId) : Filters.your(playerId)));
 
         //cards in my out of play pile
         cards.addAll(game().getGameState().getOutOfPlayPile(playerId));
@@ -204,12 +249,15 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
         if (isTrueOutOfPlay(game().getGameState()))
             cards.addAll(game().getGameState().getAllOutOfPlayCards());
 
+        if (withSeats)
+            return cards;
+
         //opponent's cards on table that are stolen
         cards.addAll(Filters.filterAllOnTable(game(), Filters.and(Filters.opponents(playerId), Filters.stolen)));
 
         //captives on table (only for the light side player)
         if (game().getSide(playerId) == Side.LIGHT) {
-            cards.addAll(Filters.filterAllOnTable(game(), captivesThatCountFor(playerId)));
+            cards.addAll(Filters.filterAllOnTable(game(), Filters.captive));
         }
 
         return cards;

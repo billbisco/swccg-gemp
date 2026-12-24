@@ -21629,11 +21629,11 @@
     "slug": "chasm",
     "slugWithSetName": "chasm-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Chasm",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -35310,6 +35310,46 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "1261_119",
+    "title": "Rebel Fleet",
+    "slug": "rebel-fleet",
+    "slugWithSetName": "rebel-fleet-virtual-block-6-1-reflections-iv",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Rebel Fleet",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_6_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "To avoid unnecessary Imperial entanglements, the Rebel fleet is continuously on the move.",
+    "gameText": "Deploy on table. While all your ability on table is provided by Rebels, Rebel starships, or Jedi: if you just drew a Rebel for destiny, may make that destiny = 3, and, once per battle, if you just drew a Rebel for destiny may retrieve a Rebel starship (or vice versa). (Immune to Alter.)",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_6",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ],
+    "hasVirtualSuffix": true
+  },
+  {
     "cardId": "1261_62",
     "title": "Baragwin",
     "slug": "baragwin",
@@ -38260,8 +38300,8 @@
       "REBEL",
       "REPUBLIC"
     ],
-    "lore": "Senator. Leader.",
-    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 Force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "lore": "Leader. Senator.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -42939,11 +42979,11 @@
     "slug": "much-to-learn-you-still-have",
     "slugWithSetName": "much-to-learn-you-still-have-virtual-block-9-1",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Much to Learn, You Still Have",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_9_1",
@@ -89297,11 +89337,11 @@
     "slug": "chasm",
     "slugWithSetName": "chasm-virtual-shields",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Chasm",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "VIRTUAL_SHIELDS",
@@ -112565,6 +112605,67 @@
     ]
   },
   {
+    "cardId": "2272_1014",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 Force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
+  },
+  {
     "cardId": "2272_1018",
     "title": "Tarfful, Wookiee Insurgent",
     "slug": "tarfful-wookiee-insurgent",
@@ -112699,6 +112800,67 @@
     "hasVirtualSuffix": true
   },
   {
+    "cardId": "2272_14",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
+  },
+  {
     "cardId": "2272_15",
     "title": "Rahm Kota, Blind Jedi",
     "slug": "rahm-kota-blind-jedi",
@@ -112793,6 +112955,67 @@
       "LEADER"
     ],
     "species": "WOOKIEE"
+  },
+  {
+    "cardId": "2272_2014",
+    "title": "Bail Organa, Father Of Rebellion",
+    "slug": "bail-organa-father-of-rebellion",
+    "slugWithSetName": "bail-organa-father-of-rebellion-virtual-block-7-2-ultimate-freedom",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Bail Organa, Father Of Rebellion",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_7_2",
+    "rarity": "V",
+    "cardCategory": "CHARACTER",
+    "cardTypes": [
+      "REBEL",
+      "REPUBLIC"
+    ],
+    "lore": "Senator. Leader.",
+    "gameText": "Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "ability": 3.0,
+    "forfeit": 5.0,
+    "landspeed": 1.0,
+    "politics": 2.0,
+    "icons": [
+      {
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "LEGACY_BLOCK_7",
+        "count": 1
+      },
+      {
+        "icon": "REBEL",
+        "count": 1
+      },
+      {
+        "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "LEADER",
+      "SENATOR"
+    ],
+    "personas": [
+      "BAIL"
+    ],
+    "species": "ALDERAANIAN"
   },
   {
     "cardId": "2272_2020",
@@ -117292,6 +117515,75 @@
     ],
     "cardSubtype": "NORMAL",
     "gameText": "Deploy on Infiltration with three [Scoundrel] cards from Reserve Deck face down under here. Once during your turn, at any time, may deploy a [Scoundrel] Effect from here. If a [Scoundrel] Effect just left table, stack it under here. At the start of your turn, stack all [Scoundrel] Effects under here (even if inactive). Once per turn, may place any card in Lost Pile out of play to deploy a character weapon (except a grenade) from Lost Pile. While two non-droid scoundrels present at battlegrounds, Their Fire Has Gone Out Of The Universe flips and may not flip back. (Immune to Alter.)",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "cardId": "2281_4032",
+    "title": "Imperial Navigation Charts",
+    "slug": "imperial-navigation-charts",
+    "slugWithSetName": "imperial-navigation-charts-virtual-block-8-1",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Imperial Navigation Charts",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "lore": "Spies and informants gave Rebels vital data to plan strategic turnabouts, create local insurgencies, and hamper Imperial activities.",
+    "gameText": "Deploy on a Nar Shaddaa battleground site. If you control three Nar Shaddaa locations or just won a battle (or initiated a Force drain) here, may 'steal' (relocate to your side of table). Place in Used Pile if opponent controls three Nar Shaddaa locations. (Immune to Alter).",
+    "destiny": 3.0,
+    "credits": 0,
+    "icons": [
+      {
+        "icon": "LEGACY_BLOCK_8",
+        "count": 1
+      },
+      {
+        "icon": "EFFECT",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "cardId": "2281_4037",
+    "title": "Scoundrel's Luck",
+    "slug": "scoundrels-luck",
+    "slugWithSetName": "scoundrels-luck-virtual-block-8-1",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Scoundrel's Luck",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "VIRTUAL_BLOCK_8_1",
+    "rarity": "V",
+    "cardCategory": "EFFECT",
+    "cardTypes": [
+      "EFFECT"
+    ],
+    "cardSubtype": "NORMAL",
+    "gameText": "Deploy on Infiltration with three [Scoundrel] cards from Reserve Deck face down under here. Once during your turn, at any time, may deploy a [Scoundrel] Effect from here. If a [Scoundrel] Effect just left table, stack it under here. At the start of your turn, stack all [Scoundrel] Effects under here. Once per turn, may place any card in Lost Pile out of play to deploy a character weapon (except a grenade) from Lost Pile. While two non-droid scoundrels present at battlegrounds, Their Fire Has Gone Out Of The Universe flips and may not flip back. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -138082,7 +138374,7 @@
       "DEFENSIVE_SHIELD"
     ],
     "lore": "Rebel sentries are stationed on raised sensor platforms. On watch for Imperial scouts and other hazards, they supplement data gathered by Yavin Base's main sensors.",
-    "gameText": "Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Episode I] lightsaber weapon destiny draws cannot be increased above their printed value.",
+    "gameText": "Plays on table. Colo Claw Fish is canceled. Opponent must first use X Force to deploy a non-unique card (except a Jawa or Tusken Raider) to a location, where X = the number of copies of that card at that location. [Reflections III] lightsaber weapon destiny draws cannot be increased above their printed value.",
     "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,

@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgBuiltInCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -751,11 +752,18 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         return _swccgGame.getGameState().getSeatsInPlay() == null ? title : title + "|" + card.getOwner();
     }
 
-    private record PlayedBy(Object what, String playerId) {
+    private record PlayedBy(Object what, Object playerOrTeam) {
     }
 
     private Object getPlayedKey(PhysicalCard card, Object what) {
-        return _swccgGame.getGameState().getSeatsInPlay() == null ? what : new PlayedBy(what, card.getOwner());
+        SeatsInPlay seats = _swccgGame.getGameState().getSeatsInPlay();
+        if (seats == null)
+            return what;
+        return switch (getUniqueCardsFor(_swccgGame.getGameState(), card)) {
+            case PER_PLAYER, UNLIMITED -> new PlayedBy(what, card.getOwner());
+            case PER_TEAM -> new PlayedBy(what, seats.getPlan().getSeat(card.getOwner()).getTeam());
+            case ONE_FOR_ALL -> what;
+        };
     }
 
     @Override

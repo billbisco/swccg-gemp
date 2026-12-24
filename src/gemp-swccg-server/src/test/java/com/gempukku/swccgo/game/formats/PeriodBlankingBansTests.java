@@ -22,6 +22,12 @@ public class PeriodBlankingBansTests {
     }
 
     @Test
+    public void RebelFleetVIsBannedAtEverySnapshot() throws Exception {
+        // Blanked 21 September 2009, before the first snapshot (2009 Worlds, October)
+        checkSnapshots("1261_119", 0);
+    }
+
+    @Test
     public void MediumTransportBecomesBannedAtThe2011Snapshot() throws Exception {
         checkSnapshots("1230_119", 2);
     }
@@ -110,7 +116,7 @@ public class PeriodBlankingBansTests {
     }
 
     private static SwccgDeck deck(String card) {
-        boolean shield = card.startsWith("1261_");
+        boolean shield = card.startsWith("1261_") && !card.equals("1261_119");
         boolean dark = card.equals("1261_115") || card.equals("1261_116")
                 || card.equals("601_151") || card.equals("1274_1")
                 || card.equals("601_179") || card.equals("1210_1");

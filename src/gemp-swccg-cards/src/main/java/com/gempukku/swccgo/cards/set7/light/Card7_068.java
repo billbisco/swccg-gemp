@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set7.light;
 
+import com.gempukku.swccgo.cards.effects.SetWhileInPlayDataEffect;
+import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.cards.AbstractImmediateEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
@@ -56,6 +58,10 @@ public class Card7_068 extends AbstractImmediateEffect {
                     Filters.starfighter, Filters.participatingInBattle), null);
             if (action != null) {
                 action.setText("Deploy due to lost " + GameUtils.getFullName(cardLost));
+                // With more than two players "opponent" is the one who lost the starship
+                if (game.getGameState().getSeatsInPlay() != null)
+                    action.appendBeforeCost(
+                            new SetWhileInPlayDataEffect(action, self, new WhileInPlayData().againstOpponent(cardLost.getOwner())));
                 return Collections.singletonList(action);
             }
         }

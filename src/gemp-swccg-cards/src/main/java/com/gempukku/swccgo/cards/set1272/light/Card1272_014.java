@@ -40,13 +40,14 @@ import java.util.List;
  * Type: Character
  * Subtype: Rebel/Republic
  * Title: Bail Organa, Father Of Rebellion
+ * Text: the Virtual Cards Master List (2013-04-27, PC-E3), "1 force" as printed. Older versions: 2272_14, 2272_1014, 2272_2014.
  */
 public class Card1272_014 extends AbstractRebelRepublic {
     public Card1272_014() {
         super(Side.LIGHT, 3, 2, 3, 3, 5, "Bail Organa, Father Of Rebellion", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_2, Rarity.V);
         setPolitics(2);
-        setLore("Senator. Leader.");
-        setGameText("Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 Force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.");
+        setLore("Leader. Senator.");
+        setGameText("Agenda: rebellion. Your [Coruscant] Political Effects and [Coruscant] senators are lost. Whenever you initiate a battle with a Rebel, may retrieve 1 force. While in a senate majority, during your control phase, may take one card into hand from Force Pile; reshuffle.");
         addPersona(Persona.BAIL);
         addIcons(Icon.JABBAS_PALACE, Icon.EPISODE_I);
         addKeywords(Keyword.SENATOR, Keyword.LEADER);

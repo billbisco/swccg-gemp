@@ -11,7 +11,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - Two teams: odd seats take Dark decks, even seats Light, unless "Deck: same side allowed" is on; then the side is only the usual one. With three teams (`2v2v2`) every seat takes any deck.
 - The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
-- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed), `trueOutOfPlay` (owner / everyone), `insertCards` (one / eachPlayer), `podraces` (perGame / perPlayer / unlimited), `podraceLosers` (one / everybody). A new one needs: the option and its list in `GameOptions`, a line in `applySetup` and in `SeatsInPlay.getTableRules`, and in `bigGames.js` its group on the form (`OPTIONS`) and a sentence for each choice (`RULES`, the usual choice first). Lobby and game page show what is not the usual rule, and all of them under "Show all rules".
+- Table options for more than two players (`GameOptions`, set on `SeatsInPlay` by `HallServer.applySetup`, also after a restart). With teams only: `teamNoDuplicates`, `teamForceDrains` (once / noLimit), `partnersJoinAttack`. For every big table: `battlePayments` (mostPaid / lastPayer / fixed), `trueOutOfPlay` (owner / everyone), `uniqueCards` (perPlayer / perTeam, with teams only / oneForAll / unlimited), `sideCards` (onePlayer / eachOpponent), `everyTurnLosses` (usual / everyTurn), `opponentsTurnForce` (oncePerRound / eachTurn), `insertCards` (one / eachPlayer), `podraces` (perGame / perPlayer / unlimited), `podraceLosers` (one / everybody). A new one needs: the option and its list in `GameOptions`, a line in `applySetup` and in `SeatsInPlay.getTableRules`, and in `bigGames.js` its group on the form (`OPTIONS`) and a sentence for each choice (`RULES`, the usual choice first). Lobby and game page show what is not the usual rule, and all of them under "Show all rules".
 - "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
 - The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
@@ -58,6 +58,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force. At Tatooine: Bluffs who played it and their teammates use the Dark side, everybody else the Light side, whatever their decks |
 | Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
+| Table option for unique cards (`SeatsInPlay.getUniqueCards()`) | `PER_PLAYER` (as above), `PER_TEAM`, `ONE_FOR_ALL` or `UNLIMITED`. See [Unique cards: the table option](#unique-cards-the-table-option) |
 | Out of play (decided by Bill, 24 December 2026) | A unique character, starship or vehicle out of play, by title or persona, stops only its owner from playing it again. With the table option "True out of play" (`trueOutOfPlay`, off) anybody's stops everybody. Cards of that name on table stay in both cases. A card text such as "if Luke is out of play" looks at everybody's cards (a default). `getCardsOutOfPlayFor(player)` is the rule, `getAllOutOfPlayCards()` what a text sees |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
@@ -88,6 +89,29 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Grabbers | Take from every opponent and stack all copies, also when the card says "opponent just played". A partner's card is never stacked and costs no extra Force. "All Interrupts of that title are unique" and "other copies are destiny -3" still count for everyone |
 | Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards (also two cards of one persona) and Objectives, but not locations and Defensive Shields |
 | Sides | 2 against 2: Dark against Light by default. Free-for-all: any mix |
+
+## Unique cards: the table option
+Only with more than two players. `CardTraits.getCardsCountedForUniqueness(player)` is the one place that says whose cards on table count; deploying from hand, "deploy ... from Reserve Deck", replacing a character and permanent weapons all ask it. Bill named the options; the details are defaults.
+
+| Question | Per player (default) | Per team | One for all | No limit |
+|---|---|---|---|---|
+| Which cards on table stop a unique card | The player's own, and those an opponent has stolen | The same, and those of partners | Everybody's, both sides of the Force: a Dark Lando stops a Light Lando | None, not even the player's own |
+| Same title, same persona, a permanent weapon, a card aboard | All count | the same | the same | None |
+| Two or three dots | Two or three for each player | for each team | on the whole table | None |
+| Combo cards | Each title is counted by its own dots | the same | the same | None |
+| Uniqueness changed by game text | The uniqueness the card has now is the one that counts | the same | the same | None |
+| Played this turn (cards that deploy) | Counted for the player | for the team | for everybody | Not counted |
+
+The same in every mode:
+- **Locations**: unchanged, one of a unique location for the whole table, and converting works as always. Diamonds ("one per system") are unchanged too.
+- **Interrupts**: a unique Interrupt is played once a turn by each player. "Once per game" and "once per turn" texts are counted for each player and title, so two copies of one player share them.
+- **Objectives and Defensive Shields**: one of a title for each player.
+- **Starting cards**: until the first turn begins, unique cards count per player, also with one for each team or one for all. So everybody can start with the same Objective, Effects and characters. All of these stay; after that nobody (nobody in the team) may deploy another while one is on table.
+- **Crossing over and stealing**: a card that comes to another player without being deployed stays, and so does the copy that is there. Only the old rule remains that one player with two cards of one persona loses one of them; with no limit that rule is off.
+- **Replacing a character with another version** works only on the player's own character, never on somebody else's copy. With no limit and two copies on table the choice is not offered; the new card can simply be deployed.
+- **Effects and side cards** (Visage Of The Emperor) are unique cards like any other: one for all means one on the table after the start.
+- **Out of play** has its own option (`trueOutOfPlay`), also with no limit: Luke out of play stops his owner from playing another.
+- **Two copies do not add up**: the rule that modifiers of cards with the same title count once unless they say "cumulatively" stays, so with no limit two Lukes add 1 to Force generation, not 2. What each copy does to itself (its power, its immunity) counts for each.
 
 ## What the game page reads with more than two seats
 Everything is added to what is sent today; with two seats nothing changes. The original page has places for two players, so a bigger game opens in the new table (`table/tableModel.js` is the one reader).
@@ -170,14 +194,18 @@ The expected sums of power on the page come from `powerAtLocations`, so they are
 Do this in this order. Nothing here changes games for two players.
 
 1. **The tables first.** Run `src/db-scripts/update_add_big_games.sql` on Play's database. It makes `big_game` and `big_game_player`, touches nothing else and may run twice. Without them big games work, but none is kept in the history, and games played before the script has run are not added later. The table `game_save` (`update_add_game_save.sql`) must be there too: it lets a game go on after a restart, and Play now already uses it. On Play the database `gemp-swccg` is in the container `swccg_wiki_db`, not in the stopped `gemp_swccg_db_1`; on Test it is `gemp_swccg_db_2`, where the tables exist since 24 December 2026.
-2. **Switch on.** Set `MULTIPLAYER_ENABLED=true` in the `.env` of the server's `src` folder and make the container anew (`docker compose up -d --force-recreate build`): a plain restart of the container keeps the old values, and the server reads the setting once, at its start. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
+2. **Switch on.** Done on 24 December 2026: `MULTIPLAYER_ENABLED=true` and `MULTIPLAYER_MAX_SEATS=24` stand in the `.env` of Play's `src` folder. The server reads them once, at its start, and a plain restart keeps the old values: the container has to be made anew. **Always with all of Play's compose files**; with `docker-compose.yml` alone Play would lose its database, its heap size and the sign-in:
+   ```
+   cd /opt/gemp-swccg/src && docker compose -p gemp_swccg_1 -f docker-compose.yml -f /root/playnow-play/override.yml -f /root/playnow-play/db-override.yml -f /root/playnow-play/ports-override.yml -f /root/playnow-play/swccg-login-override.yml up -d --no-deps --no-build --force-recreate build
+   ```
+   Do it when nobody plays, hold `/root/.vps-deploy.lock`, and copy `/root/.m2` out of the old container and into the new one, or the next deploy loads all of Maven's files again. Never use `TEST_ACCOUNTS_ENABLED` for this on Play; it also opens accounts with a name and a password.
 3. **Look.** The Play form offers "Players". Open a table for 3 with two bots, play a turn, concede. The end shows the order of finish, and My Game History lists the game with a replay that opens.
 
 | Setting | Test | Play |
 |---|---|---|
 | `TEST_ACCOUNTS_ENABLED` | `true`; this alone switches big games on | never set |
-| `MULTIPLAYER_ENABLED` | not needed | `false` until Bill opens them |
-| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 when not set |
+| `MULTIPLAYER_ENABLED` | not needed | `true` since 24 December 2026 (Bill) |
+| `MULTIPLAYER_MAX_SEATS` | 24 when not set | 24 |
 
 **How many at once: three games for 8, that is `MULTIPLAYER_MAX_SEATS=24`, the default.** Neither memory nor processor stands in the way. Look at the "Pace of game" lines of the first evenings; if they are calm, raise it in small steps (32, then 48) and look at the heap each time: more than three games at once were never measured, and Play's heap is 2 GB. The setting counts the seats of all big games in memory, finished ones too for 5 minutes. When it is full, the next table stays open and its host is told.
 

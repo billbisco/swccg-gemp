@@ -1,10 +1,12 @@
 package com.gempukku.swccgo.cards.set1109.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.logic.conditions.NoOpponentCondition;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.ControlsCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
+import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -81,13 +83,15 @@ public class Card1109_050 extends AbstractNormalEffect {
         String opponent = game.getOpponent(playerId);
         List<TopLevelGameTextAction> actions = new LinkedList<TopLevelGameTextAction>();
 
-        if (GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, Phase.DRAW)
+        if (GameConditions.isOnceForForceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_DEFAULT, Phase.DRAW)
                 && GameConditions.canSpot(game, self, opponentsIsolatedNonBattlegroundSite(self, opponent))) {
             if (GameConditions.canActivateForce(game, playerId)) {
                 final TopLevelGameTextAction activate = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                 activate.setText("Activate 1 Force");
                 activate.appendUsage(
                         new OncePerPhaseEffect(activate));
+                activate.appendUsage(
+                        new ForceInOpponentsTurnEffect(activate, playerId));
                 activate.appendEffect(
                         new ActivateForceEffect(activate, playerId, 1));
                 actions.add(activate);
@@ -97,6 +101,8 @@ public class Card1109_050 extends AbstractNormalEffect {
             retrieve.setText("Retrieve 1 Force");
             retrieve.appendUsage(
                     new OncePerPhaseEffect(retrieve));
+            retrieve.appendUsage(
+                    new ForceInOpponentsTurnEffect(retrieve, playerId));
             retrieve.appendEffect(
                     new RetrieveForceEffect(retrieve, playerId, 1));
             actions.add(retrieve);

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.cards.effects.usage.ForceInOpponentsTurnEffect;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.cards.conditions.AllAbilityAtLocationProvidedByCondition;
@@ -30,6 +31,7 @@ import com.gempukku.swccgo.common.TargetingReason;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.UtinniEffectStatus;
 import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -997,6 +999,28 @@ public class GameConditions {
     public static boolean isNumTimesDuringYourPhase(SwccgGame game, PhysicalCard self, String playerId, int count, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
         return isDuringYourPhase(game, playerId, phase)
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < count;
+    }
+
+    /**
+     * "Once during opponent's turn ... may activate Force": with more than two players once between two turns of the player,
+     * in an opponent's turn they like, unless the table chose each opponent's turn. With two players the usual once a turn.
+     */
+    public static boolean isOnceForForceDuringOpponentsTurn(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId) {
+        return isOnceDuringOpponentsTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+    }
+
+    /** The same for a card that names a phase of the opponent. */
+    public static boolean isOnceForForceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
+        return isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, phase)
+                && ForceInOpponentsTurnEffect.isLeft(game, self, playerId, gameTextSourceCardId, gameTextActionId);
+    }
+
+    /** "Opponent has more ... on table than you": one opponent who has is enough; the cards of several are never added up. */
+    public static boolean isAnyOpponentAhead(SwccgGame game, PhysicalCard self, Filterable cards) {
+        int yours = Filters.countActive(game, self, Filters.and(Filters.your(self), cards));
+        return game.getGameState().getOpponents(self.getOwner()).stream()
+                .anyMatch(opponent -> Filters.countActive(game, self, Filters.and(Filters.owner(opponent), cards)) > yours);
     }
 
     /**
@@ -3332,6 +3356,7 @@ public class GameConditions {
         if (!personas.isEmpty() || !titles.isEmpty()) {
 
             Collection<PhysicalCard> outOfPlay = modifiersQuerying.getCardsOutOfPlayFor(gameState, playerId);
+            Filter countedWithSeats = gameState.getSeatsInPlay() == null ? null : modifiersQuerying.getCardsCountedForUniqueness(gameState, playerId);
 
             for (Persona persona : personas) {
                 // Check if persona is out of play (only if it's a character, vehicle, or starship)
@@ -3342,6 +3367,11 @@ public class GameConditions {
                     continue;
 
                 // Check if persona is in play (and cannot be converted by player)
+                if (countedWithSeats != null) {
+                    if (Filters.canSpotForUniquenessChecking(game, Filters.and(countedWithSeats, persona)))
+                        continue;
+                    return true;
+                }
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.your(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
@@ -3362,6 +3392,7 @@ public class GameConditions {
 
                 // Find cards in play with same title (and cannot be converted by player)
                 Collection<PhysicalCard> cardsInPlay = Filters.filterForUniquenessChecking(game, Filters.and(Filters.title(title),
+                        countedWithSeats == null ? Filters.any : Filters.or(Filters.location, countedWithSeats),
                         Filters.not(Filters.or(Filters.non_unique, Filters.perSystemUniqueness, Filters.collapsed, Filters.canBeConvertedByDeployment(playerId)))));
                 if (!cardsInPlay.isEmpty()) {
                     Uniqueness uniqueness = modifiersQuerying.getUniqueness(gameState, cardsInPlay.iterator().next());
