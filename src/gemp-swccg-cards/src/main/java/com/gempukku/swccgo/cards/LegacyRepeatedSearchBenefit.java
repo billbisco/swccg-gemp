@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards;
 
 import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -36,6 +37,14 @@ public final class LegacyRepeatedSearchBenefit {
         }
     });
 
+    // Anger, Fear, Aggression (V): "Players do not draw or activate using Drop!."
+    private static final Filter STOPS_DROP = Filters.and(Filters.title(Title.Anger_Fear_Aggression), new Filter() {
+        @Override
+        public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+            return physicalCard.getBlueprint().getExpansionSet() == ExpansionSet.VIRTUAL_ORIGINAL_SET_15;
+        }
+    });
+
     private LegacyRepeatedSearchBenefit() {
     }
 
@@ -47,6 +56,16 @@ public final class LegacyRepeatedSearchBenefit {
      */
     public static boolean isStoppedForThrownBack(SwccgGame game, PhysicalCard self) {
         return GameConditions.canSpot(game, self, STOPS_THROWN_BACK);
+    }
+
+    /**
+     * Determines if a card on table stops players from drawing or activating with Drop!.
+     * @param game the game
+     * @param self the Drop!
+     * @return true or false
+     */
+    public static boolean isStoppedForDrop(SwccgGame game, PhysicalCard self) {
+        return GameConditions.canSpot(game, self, STOPS_DROP);
     }
 
     /**

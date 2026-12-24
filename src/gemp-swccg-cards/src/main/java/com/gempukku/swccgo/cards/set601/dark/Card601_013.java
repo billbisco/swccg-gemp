@@ -3,6 +3,11 @@ package com.gempukku.swccgo.cards.set601.dark;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.conditions.*;
 import com.gempukku.swccgo.common.*;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.filters.Filter;
+import com.gempukku.swccgo.logic.modifiers.MayDeployToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.MayUseWeaponModifier;
+import com.gempukku.swccgo.logic.modifiers.FiresForFreeModifier;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -33,6 +38,7 @@ public class Card601_013 extends AbstractAlien {
         addKeywords(Keyword.SCOUT, Keyword.ASSASSIN);
         addPersona(Persona.JANGO_FETT);
         setMatchingStarshipFilter(Filters.Slave_I);
+        setMatchingWeaponFilter(Filters.title(Title.SD_17_Homing_Missile));
         setAsLegacy(true);
     }
 
@@ -50,8 +56,11 @@ public class Card601_013 extends AbstractAlien {
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 3));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, Filters.Slave_I, condition, 9));
         modifiers.add(new AddsBattleDestinyModifier(self, 1));
+        // "When fired may go to Lost Pile instead" is on the missiles (1115_60, 1230_60)
+        Filter missile = Filters.and(Filters.your(self), Filters.title(Title.SD_17_Homing_Missile));
+        modifiers.add(new MayDeployToTargetModifier(self, missile, self));
+        modifiers.add(new MayUseWeaponModifier(self, missile));
+        modifiers.add(new FiresForFreeModifier(self, Filters.and(missile, Filters.attachedTo(self))));
         return modifiers;
     }
-
-    //TODO ignored SD-17 Homing Missile text
 }
