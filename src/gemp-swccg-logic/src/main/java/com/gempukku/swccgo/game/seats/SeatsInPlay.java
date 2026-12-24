@@ -46,6 +46,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Set<String> _out = new LinkedHashSet<>();
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
+    private final Map<String, Integer> _lostInRound = new HashMap<>();
     private final Map<String, String> _lastFaced = new HashMap<>();
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
@@ -91,6 +92,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._out.addAll(_out);
         snapshot._leaving.addAll(_leaving);
         snapshot._lostBecause.putAll(_lostBecause);
+        snapshot._lostInRound.putAll(_lostInRound);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
@@ -126,11 +128,22 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     public void startLeaving(String playerId, String reason) {
         _leaving.add(playerId);
         _lostBecause.put(playerId, reason);
+        _lostInRound.put(playerId, _round);
     }
 
     /** Why each player who is out lost, in the order they went out. */
     public Map<String, String> getLostBecause() {
         return new LinkedHashMap<>(_lostBecause);
+    }
+
+    /** Who came in which place, when these players have won. */
+    public List<FinishOrder.Place> getFinishOrder(List<String> winners) {
+        return FinishOrder.of(_plan, winners, new ArrayList<>(_lostBecause.keySet()));
+    }
+
+    /** The same as one line for the log, with when and why each player went out. */
+    public String describeFinish(List<String> winners) {
+        return FinishOrder.describe(getFinishOrder(winners), _lostBecause, _lostInRound);
     }
 
     public void left(String playerId) {

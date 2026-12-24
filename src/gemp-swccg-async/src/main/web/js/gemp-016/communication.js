@@ -974,6 +974,18 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    playAgain:function (gameId, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/hall/" + gameId + "/again",
+            cache:false,
+            data:{
+                participantId:getUrlParam("participantId")},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
     startTable:function (tableId, callback, errorMap) {
         $.ajax({
             type:"POST",

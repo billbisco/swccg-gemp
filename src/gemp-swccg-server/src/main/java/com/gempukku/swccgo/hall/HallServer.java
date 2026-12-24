@@ -935,10 +935,101 @@ public class HallServer extends AbstractServer {
         mediator.addGameResultListener(_notifyHallListeners);
         RunningTable table = new RunningTable(mediator, mediator.getFormat().getName(), header.tournamentName, header.tableDesc, null, null);
         table.setSeatPlan(header.toSeatPlan());
+        try {
+            table.setStartedFrom(tableOf(mediator, header));
+        } catch (HallException | RuntimeException exp) {
+            LOG.warn("Game " + header.gameId + " can't be offered again when it ends", exp);
+        }
         _runningTables.put(header.tableId, table);
         mediator.sendMessageToPlayers("The server was restarted. The game goes on where it was"
                 + (header.seats.stream().filter(seat -> seat.bot == null).count() > 1 ? "; everyone has 5 minutes to come back before time runs again." : "."));
         mediator.resumeGame();
+    }
+
+    /** The table a saved game was started from. */
+    private AwaitingTable tableOf(SwccgGameMediator mediator, GameSaveHeader header) throws HallException {
+        AwaitingTable table = new AwaitingTable(mediator.getFormat(), CollectionType.ALL_CARDS, null, null, header.tableDesc,
+                Boolean.TRUE.equals(header.isPrivate), false, HallGameTimer.fromCode(header.timer));
+        table.setGameSetup(mediator.getGameSetup());
+        table.setStartingCredits(header.startingCredits);
+        TableSeats seats = new TableSeats(header.toSeatPlan().getMode(), true,
+                "true".equals(mediator.getGameSetup().getChosen(GameOptions.TEAM_NO_DUPLICATES)), _library);
+        for (int i = 0; i < header.seats.size(); i++) {
+            GameSaveHeader.Seat seat = header.seats.get(i);
+            if (seat.bot != null)
+                seats.seatBot(i, seat.bot, seat.toDeck());
+            else
+                seats.seatPerson(i, seat.playerId, seat.toDeck());
+        }
+        table.setSeats(header.tableId, seats);
+        return table;
+    }
+
+    /**
+     * "Play again" after a game for more than two players: a table with the same settings, bots and decks. Whoever asks
+     * first opens it; everybody else who played sits down there, each in their old seat.
+     * @return the id of the table
+     */
+    public String playAgain(String gameId, Player player) throws HallException {
+        if (_shutdown)
+            throw new HallException(
+                    "Server is in shutdown mode. No games may be started. Server will be restarted after all games have finished.");
+        if (!_operational)
+            throw new HallException("Server is not yet in operational mode. Games may not be started yet.");
+        _hallDataAccessLock.writeLock().lock();
+        try {
+            RunningTable game = null;
+            for (RunningTable running : _runningTables.values())
+                if (running.getStartedFrom() != null && running.getSwccgoGameMediator().getGameId().equals(gameId))
+                    game = running;
+            if (game == null)
+                throw new HallException("That game is no longer here. Open a new table with Play.");
+            if (!game.getSwccgoGameMediator().isFinished())
+                throw new HallException("The game is still going on.");
+            AwaitingTable played = game.getStartedFrom();
+            int seat = game.getSeatPlan().getPlayers().indexOf(player.getName());
+            if (seat < 0)
+                throw new HallException("Only those who played can play again.");
+            if (!Multiplayer.enabled())
+                throw new HallException(Multiplayer.OFF_MESSAGE);
+
+            String tableId = game.getAgainTableId();
+            AwaitingTable table = tableId == null ? null : _awaitingTables.get(tableId);
+            boolean opened = table == null;
+            if (opened) {
+                verifyNotExceedingMaxTables(player, true);
+                tableId = new SwccgUuid().generateNewTableId();
+                table = played.again(tableId, _library, isSameSideAllowed(played));
+            } else if (table.hasPlayer(player.getName())) {
+                return tableId;
+            }
+            TableSeats seats = table.getSeats();
+            SwccgDeck deck = played.getSeats().get(seat).getDeck();
+            int index = seats.get(seat).isOpen() ? seat : openSeatFor(seats, deck.getSide(_library));
+            Object[] before = seats.save();
+            if (opened) {
+                seats.seatPerson(index, player.getName(), deck);
+                _awaitingTables.put(tableId, table);
+                game.setAgainTableId(tableId);
+            } else {
+                if (seats.getRemovedBy(player.getName()) != null)
+                    throw new HallException(seats.getRemovedBy(player.getName()) + " removed you from this table. Choose another table, or open your own.");
+                verifyNotExceedingMaxTables(player, false);
+                seats.seatPerson(index, player.getName(), deck);
+            }
+            if (seats.isFull() && !seats.hasBot()) {
+                try {
+                    startMultiSeatGame(tableId, table);
+                } catch (HallException | RuntimeException exp) {
+                    seats.restore(before);
+                    throw exp;
+                }
+            }
+            hallChanged();
+            return tableId;
+        } finally {
+            _hallDataAccessLock.writeLock().unlock();
+        }
     }
 
     /** Says in the hall that a game is over because it can't be played on after an update. */
@@ -1952,6 +2043,7 @@ public class HallServer extends AbstractServer {
             throw new HallException("The game could not be started because of an error. Please report it.");
         }
         table.setStartedGameId(gameId);
+        _runningTables.get(tableId).setStartedFrom(table);
         _awaitingTables.remove(tableId);
         removeWaitingTablesWithPlayers(new LinkedHashSet<SwccgGameParticipant>(participants));
         return gameId;
