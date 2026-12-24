@@ -48,7 +48,7 @@ public class AiCardHelper {
     public static int getAbility(PhysicalCard card) {
         if (card == null) return 0;
         SwccgCardBlueprint blueprint = card.getBlueprint();
-        if (blueprint == null) return 0;
+        if (blueprint == null || !blueprint.hasAbilityAttribute()) return 0;
         Float ability = blueprint.getAbility();
         return ability != null ? ability.intValue() : 0;
     }
