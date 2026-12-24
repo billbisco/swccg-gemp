@@ -71,7 +71,47 @@ var GameAnimations = Class.extend({
     },
 
     getAnimationLength:function (origValue) {
-        return origValue * this.replaySpeed;
+        var length = origValue * this.replaySpeed;
+        return this.hurryUntil == null ? length : Math.max(1, Math.min(length, this.hurryUntil - Date.now())) /* 0 would be the usual length */;
+    },
+
+    /** How long the events that have an animation take, in milliseconds. */
+    LASTING: {PCIP: 700, RCFP: 750, CAC: 1000, IP: 1000, DD: 1000, CA: 1100},
+    /** What may still be played when it is somebody else's move, and when there is a question for this player. */
+    MOST_ANIMATED: 2000,
+    MOST_ANIMATED_BEFORE_QUESTION: 1500,
+
+    /**
+     * More than two players: only the last events of what just came are played, the ones before are put on the table at
+     * once; the log has all of them. What takes longer than planned is cut short.
+     * @return the index of the first event to animate
+     */
+    hurry:function (gameEvents) {
+        var that = this, asked = false, count = gameEvents.length;
+        for (var i = 0; i < count; i++)
+            asked = asked || gameEvents[i].getAttribute("type") == "D";
+        var left = asked && !this.game.outOfGame ? this.MOST_ANIMATED_BEFORE_QUESTION : this.MOST_ANIMATED, first = count;
+        var lasts = function (event) {
+            return event.getAttribute("type") == "PCIP" && /PILE|DECK|HAND/.test(event.getAttribute("zone")) ? 0 : that.LASTING[event.getAttribute("type")] || 0;
+        };
+        while (first > 0 && left >= lasts(gameEvents[first - 1]))
+            left -= lasts(gameEvents[--first]);
+        // The time runs from the first one that is played, not from the work before it
+        this.hurryUntil = null;
+        this.hurryFor = (asked && !this.game.outOfGame ? this.MOST_ANIMATED_BEFORE_QUESTION : this.MOST_ANIMATED) + 300;
+        if (first == 0)
+            $("#main").queue(function (next) { that.hurryUntil = Date.now() + that.hurryFor; next(); });
+        return first;
+    },
+
+    /** Between the events that were put on the table at once and those that are played. */
+    layoutNow:function () {
+        var that = this;
+        $("#main").queue(function (next) {
+            that.game.layoutUI(false);
+            that.hurryUntil = Date.now() + that.hurryFor;
+            next();
+        });
     },
 
     cardActivated:function (element, animate) {

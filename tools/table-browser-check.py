@@ -343,6 +343,44 @@ def clicks(p, report):
         report("no errors in all this", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+def no_long_wait(p, report):
+    """Many moves of others in one go: with more than two players the question after them comes soon, and nothing is lost."""
+    ask = lambda number: f'<ge type="D" id="{number}" participantId="me" decisionType="CARD_ACTION_CHOICE" text="Optional responses"><parameter name="noPass" value="false"/><parameter name="cardId" value="1"/><parameter name="actionId" value="0"/><parameter name="actionText" value="x"/><parameter name="blueprintId" value="1_3"/>' \
+        '<parameter name="testingText" value="null"/><parameter name="backSideTestingText" value="null"/><parameter name="horizontal" value="false"/></ge>'
+    put = '<ge type="PCIP" blueprintId="1_%d" cardId="%d" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="%s" phase="Deploy"%s/>'
+    moves = "".join(put % (3 + i, 10 + i, "you", "you", "AT_LOCATION", "false", "") + f'<ge type="M" message="you deploys card {i}"/>' + ('<ge type="CAC" participantId="you" cardId="10" otherCardIds="1"/>' if i % 3 == 0 else "") for i in range(24))
+    for players in ("you,me,her", "you,me"):
+        answered = []
+
+        def server(what, parameters):
+            if what == "/start":
+                return f'<gameState cn="1"><ge type="P" allParticipantIds="{players}" participantId="me"/>' + put % (125, 9, "me", "me", "LOCATIONS", "true", ' systemName="Hoth"') + put % (3, 1, "me", "me", "AT_LOCATION", "false", "") + ask(5) + "</gameState>"
+            if "decisionId" in parameters and not answered:
+                answered.append(1)
+                return f'<update cn="1">{moves}{ask(6)}</update>'
+            return '<update cn="1"/>'
+
+        with Page(p, "", (1280, 860), "new", server=server) as t:
+            page = t.page
+            page.wait_for_timeout(1200)
+            page.evaluate("""() => { window.T = {}; ui.decisionFunction(5, ''); const from = Date.now(); const watch = setInterval(() => {
+                if (!T.title && document.title === 'Waiting for your decision') T.title = Date.now() - from;
+                if (ui.pendingDecisionId === '6') { T.asked = Date.now() - from; T.messages = $('.gameMessage').length; T.cards = document.querySelectorAll('#newTable .nt-table [data-card]').length; clearInterval(watch); } }, 20); }""")
+            page.wait_for_timeout(600)
+            page.evaluate("document.title = 'Game of Gemp-Swccg'")
+            for _ in range(60):
+                page.wait_for_timeout(500)
+                if page.evaluate("T.asked"):
+                    break
+            page.wait_for_timeout(1500)
+            seen = page.evaluate("[T.asked, T.messages, document.querySelectorAll('#newTable .nt-table [data-card]').length, document.title, T.title || 0]")
+            if players == "you,me":
+                report("two players: every move is played as before", seen[0] is not None and seen[0] > 8000 and seen[1] == 24 and seen[2] == 26, str(seen))
+            else:
+                report("more than two: the question comes soon after many moves, the log and the table are complete", seen[0] is not None and seen[0] < 4000 and seen[1:3] == [24, 26] and not t.errors, str(seen) + str(t.errors[:2]))
+                report("the title waits for the question", seen[4] == 0 or seen[4] >= seen[0] - 700, str(seen))
+
+
 def questions(p, report):
     """A stand-in server with one open question; the events after it are only sent when the page asks for them."""
     ids = ["1", "2"]
@@ -732,6 +770,7 @@ def main(files):
         big_log_and_strips(p, report)
         teams_and_races(p, report)
         clicks(p, report)
+        no_long_wait(p, report)
         questions(p, report)
         original_offers(p, report)
         fingers_and_sizes(p, report)
