@@ -28,6 +28,7 @@ public class MultiSeatAiTests {
     private final Map<String, List<String>> _partnersOf = new HashMap<>();
     private final Map<String, Float> _loss = new HashMap<>();
     private final Map<String, Float> _destiny = new HashMap<>();
+    private int _threat, _hand = 5;
     private String _botAnswer = "0";
     private AwaitingDecision _botWasAsked;
 
@@ -65,6 +66,15 @@ public class MultiSeatAiTests {
             public float getLossPerPoint(String player) { return _loss.getOrDefault(player, 2f); }
             @Override
             public float getAverageDestiny(String player) { return _destiny.getOrDefault(player, 3f); }
+            @Override
+            int getThreat(String player) { return _threat; }
+            @Override
+            boolean isEndless(String player) {
+                return false;
+            }
+
+            @Override
+            int getHandSize(String player) { return _hand; }
             @Override
             PhysicalCard locationOf(PhysicalCard card) { return card; }
             @Override
@@ -347,5 +357,25 @@ public class MultiSeatAiTests {
         _teammates = Collections.singletonList("Ann");
         assertEquals("1", bot().decide("me", who("Choose whose Force is used too", "Ann", "Ben"), _state));
         assertEquals("0", bot().decide("me", who("Choose whose Force is used too", "Ann"), _state));
+    }
+
+    @Test
+    public void keepsLifeForceForWhatTheOpponentsCanDo() {
+        //test16: draws while two rounds of threats and 4 more stay; stops at 12 cards; with 2 cards in hand one round is enough
+        AwaitingDecision draw = decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Draw action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"10"}, "actionText", new String[]{"Draw card into hand from Force Pile"}, "noPass", "false");
+        card("10", "me", Zone.LOCATIONS);
+        _threat = 5;
+        _lifeForce.put("me", 15);
+        assertEquals("0", bot().decide("me", draw, _state));
+        _lifeForce.put("me", 14);
+        assertEquals("", bot().decide("me", draw, _state));
+        _hand = 2;
+        assertEquals("0", bot().decide("me", draw, _state));
+        _lifeForce.put("me", 9);
+        assertEquals("", bot().decide("me", draw, _state));
+        _lifeForce.put("me", 40);
+        _hand = 12;
+        assertEquals("", bot().decide("me", draw, _state));
     }
 }

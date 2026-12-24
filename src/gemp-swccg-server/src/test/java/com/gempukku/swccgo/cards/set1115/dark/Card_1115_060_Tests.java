@@ -32,6 +32,9 @@ public class Card_1115_060_Tests {
                 }},
                 new HashMap<>() {{
                     put("missile", "1115_60");
+                    put("jango", "601_13");
+                    put("dengar", "4_100");
+                    put("pack", "6_140");
                     put("boba", "5_91");
                     put("mandal", "6_140");
                     put("greedo", "1_171");
@@ -167,5 +170,62 @@ public class Card_1115_060_Tests {
         scn.DSDeployCard(scn.GetDSCard("missile"));
         assertTrue(scn.DSHasCardChoicesAvailable(scn.GetDSCard("boba"), scn.GetDSCard("greedo")));
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("vader")));
+    }
+
+    /** Jango Fett, The Assassin fires the missile at Luke (defense value 4) for free. */
+    private VirtualTableScenario jangoFires(boolean toLostPile) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var jango = scn.GetDSCard("jango");
+        var missile = scn.GetDSCard("missile");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, jango, scn.GetLSCard("luke"));
+        scn.MoveCardsToDSHand(missile);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSDeployCard(missile);
+        scn.DSChooseCard(jango);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(jango, missile));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        int force = scn.GetDSForcePileCount();
+        scn.PrepareDSDestiny(6);
+        scn.DSUseCardAction(missile, "Fire");
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        assertTrue(scn.DSDecisionAvailable("in Lost Pile instead of Used Pile?"));
+        if (toLostPile) scn.DSChooseYes(); else scn.DSChooseNo();
+        scn.PassAllResponses();
+        assertEquals(force, scn.GetDSForcePileCount());
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("luke")));
+        return scn;
+    }
+
+    @Test
+    public void Sd17HomingMissileFiredByJangoFettTheAssassinIsFreeAndMayGoToLostPile() {
+        var scn = jangoFires(true);
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("missile")));
+    }
+
+    @Test
+    public void Sd17HomingMissileFiredByJangoFettTheAssassinMayStillGoToUsedPile() {
+        var scn = jangoFires(false);
+        assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("missile")));
+    }
+
+    @Test
+    public void Sd17HomingMissileMayNotBeUsedOnceTheJetPackIsGone() {
+        var scn = GetScenario();
+        var missile = scn.GetDSCard("missile");
+        var dengar = scn.GetDSCard("dengar");
+        var pack = scn.GetDSCard("pack");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), dengar);
+        scn.AttachCardsTo(dengar, pack, missile);
+        assertTrue(scn.IsCardActive(missile));
+        scn.MoveCardsToTopOfDSLostPile(pack);
+        assertFalse(scn.IsCardActive(missile));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.AwaitingLSControlPhaseActions());
     }
 }

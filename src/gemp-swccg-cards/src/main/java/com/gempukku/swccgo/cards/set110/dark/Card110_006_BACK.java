@@ -83,13 +83,13 @@ public class Card110_006_BACK extends AbstractObjective {
         List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
 
         String playerId = self.getOwner();
-        String opponent = game.getOpponent(playerId);
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_3;
 
         // Check condition(s)
         if (TriggerConditions.justEatenBy(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.or(Filters.Sarlacc, Filters.Rancor))) {
             EatenResult eatenResult = (EatenResult) effectResult;
+            String opponent = game.getGameState().getOpponentWithCard(playerId, eatenResult.getCardEaten());
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Make " + opponent + " lose " + GuiUtils.formatAsString(eatenResult.getForfeitValue()) + " Force");

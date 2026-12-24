@@ -40,7 +40,7 @@ import static org.junit.Assert.assertTrue;
  * hunt.special (true: Jawas, Brainiac, Beggar, U-3PO, Bluffs and insert cards in every deck), hunt.games (first-last, to play some of them again), hunt.report (the file to write).
  */
 public class SeatsFaultHuntTests {
-    private record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
+    record Deal(SeatPlan.Mode mode, List<SwccgDeck> decks, long seed) {
     }
 
     @Test
@@ -67,7 +67,7 @@ public class SeatsFaultHuntTests {
                         : "1_128 1_128 1_132 1_12 1_12 12_9 12_9 6_22 1_51 1_51 2_2 2_2 2_2 1_44 1_44 4_27 4_27 1_42 1_42").split(" "))
                     deck.addCard(card);
         System.out.println("[hunt] " + decks.size() + " decks");
-        List<Deal> deals = deals(decks, pass, library);
+        List<Deal> deals = deals(decks, pass, library, System.getProperty("hunt.modes"));
         String[] range = System.getProperty("hunt.games", "1-" + deals.size()).split("-");
         Path report = Paths.get(System.getProperty("hunt.report", "target/fault-hunt.txt"));
         int faults = 0;
@@ -140,7 +140,7 @@ public class SeatsFaultHuntTests {
     }
 
     /** The hall's library and the Jawa decks, as the database scripts have them. */
-    private static List<SwccgDeck> library(SwccgCardBlueprintLibrary library) throws Exception {
+    static List<SwccgDeck> library(SwccgCardBlueprintLibrary library) throws Exception {
         List<SwccgDeck> decks = new ArrayList<>();
         Pattern line = Pattern.compile("'Librarian'\\),\\s*'((?:[^']|'')*)',\\s*'([^']*)'\\)");
         for (String file : new String[]{"sample_decks.sql", "utinni_sample_decks.sql"}) {
@@ -157,10 +157,9 @@ public class SeatsFaultHuntTests {
     }
 
     /** Every deck once in ffa3, once in 2 against 2 and once in ffa4; some also in ffa6. */
-    private static List<Deal> deals(List<SwccgDeck> decks, long pass, SwccgCardBlueprintLibrary library) {
+    static List<Deal> deals(List<SwccgDeck> decks, long pass, SwccgCardBlueprintLibrary library, String chosen) {
         Random random = new Random(pass);
         List<Deal> deals = new ArrayList<>();
-        String chosen = System.getProperty("hunt.modes");
         List<SeatPlan.Mode> modes = new ArrayList<>(List.of(SeatPlan.Mode.FREE_FOR_ALL_3, SeatPlan.Mode.TWO_ON_TWO, SeatPlan.Mode.FREE_FOR_ALL_4, SeatPlan.Mode.FREE_FOR_ALL_6));
         if (chosen != null) {
             modes.clear();
@@ -172,7 +171,7 @@ public class SeatsFaultHuntTests {
         for (SeatPlan.Mode mode : modes) {
             List<SwccgDeck> order = new ArrayList<>(decks);
             Collections.shuffle(order, random);
-            if (mode.isTeams())
+            if (mode.isTeams() || mode == SeatPlan.Mode.ONE_ON_ONE)
                 order = bySide(order, library);
             if (chosen == null && mode == SeatPlan.Mode.FREE_FOR_ALL_6)
                 order = order.subList(0, 30);

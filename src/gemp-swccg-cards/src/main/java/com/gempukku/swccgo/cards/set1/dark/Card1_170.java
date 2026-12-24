@@ -31,7 +31,7 @@ public class Card1_170 extends AbstractImperial {
         setLore("Elite soldiers trained in combat techniques and weapons skills. Devin Cant augmented security personnel guarding Princess Leia in Detention Block AA-23.");
         setGameText("Deploy only on Death Star, but may move elsewhere. Power -1 at a site other than a Death Star site.");
         addIcons(Icon.WARRIOR);
-        addKeywords(Keyword.DEATH_STAR_TROOPER);
+        addKeywords(Keyword.DEATH_STAR_TROOPER, Keyword.GUARD);
     }
 
     @Override

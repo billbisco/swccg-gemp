@@ -47,6 +47,8 @@ public final class MultiSeatBotRunner {
         public int personSeat = -1;
         /** The bots battle as many players at once as they can, and join most battles, on either side ({@link EagerToFight}). */
         public boolean eager = false;
+        /** 0: all bots mind their Life Force when they draw. 1: those in odd seats draw freely, 2: those in even seats (counted from 0), 3: all. */
+        public int freeDrawers = 0;
         /** Looks at the game while it is played, or null. */
         public Watcher watcher;
         public long seed = 1;
@@ -194,6 +196,13 @@ public final class MultiSeatBotRunner {
             decks.put(players.get(seat), deck);
             SwccgAiController bot = newBot(config.skills.get(seat % config.skills.size()));
             bots.put(players.get(seat), seat == config.personSeat ? new ScriptedPerson(config.seed) : players.size() > 2 ? config.eager ? new MultiSeatAi(bot, new EagerToFight(config.seed + seat)) : new MultiSeatAi(bot) : bot);
+        }
+
+        int place = 0;
+        for (SwccgAiController bot : bots.values()) {
+            if (bot instanceof MultiSeatAi && (config.freeDrawers & (place % 2 == 1 ? 1 : 2)) != 0)
+                ((MultiSeatAi) bot).drawFreely();
+            place++;
         }
 
         long heapBefore = config.memory ? usedHeap() : 0;
