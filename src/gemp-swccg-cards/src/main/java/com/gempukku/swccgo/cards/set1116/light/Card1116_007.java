@@ -5,6 +5,8 @@ import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.HereCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
@@ -33,12 +35,12 @@ import java.util.List;
 public class Card1116_007 extends AbstractUniqueStarshipSite {
     public Card1116_007() {
         super(Side.LIGHT, "Blockade Flagship: Prison", Persona.BLOCKADE_FLAGSHIP, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
-        setVirtualSuffix(true);
         setLocationLightSideGameText("If you occupy during your control phase, may release an imprisoned captive here. Immune to Revolution.");
         setLocationDarkSideGameText("While Palpatine imprisoned here, opponent's Force drains everywhere are -1.");
         addIcon(Icon.LIGHT_FORCE, 1);
         addIcon(Icon.DARK_FORCE, 1);
-        addIcons(Icon.ENDOR, Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.STARSHIP_SITE, Icon.MOBILE, Icon.SCOMP_LINK);
+        addIcons(Icon.ENDOR, Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.MOBILE, Icon.SCOMP_LINK);
+        addKeyword(Keyword.PRISON);
     }
 
     @Override
@@ -52,7 +54,7 @@ public class Card1116_007 extends AbstractUniqueStarshipSite {
     protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
         String opponent = game.getOpponent(playerOnDarkSideOfLocation);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainModifier(self, Filters.location, new HereCondition(self, Filters.and(Filters.imprisoned, Filters.titleContains("Palpatine"))), -1, opponent));
+        modifiers.add(new ForceDrainModifier(self, Filters.location, new HereCondition(self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.imprisoned, Filters.Palpatine)), -1, opponent));
         return modifiers;
     }
 
@@ -60,11 +62,11 @@ public class Card1116_007 extends AbstractUniqueStarshipSite {
     protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(final String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         if (GameConditions.isDuringYourPhase(game, playerOnLightSideOfLocation, Phase.CONTROL)
                 && GameConditions.occupies(game, playerOnLightSideOfLocation, self)
-                && GameConditions.canSpot(game, self, Filters.and(Filters.imprisoned, Filters.here(self)))) {
+                && GameConditions.canSpot(game, self, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.imprisoned, Filters.here(self), Filters.canBeTargetedBy(self)))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId);
             action.setText("Release an imprisoned captive");
-            action.appendTargeting(new ChooseCardOnTableEffect(action, playerOnLightSideOfLocation, "Choose captive to release",
-                    Filters.and(Filters.imprisoned, Filters.here(self))) {
+            action.appendTargeting(new ChooseCardOnTableEffect(action, playerOnLightSideOfLocation, "Choose captive to release", SpotOverride.INCLUDE_CAPTIVE,
+                    Filters.and(Filters.imprisoned, Filters.here(self), Filters.canBeTargetedBy(self))) {
                 @Override
                 protected void cardSelected(PhysicalCard selectedCard) {
                     action.appendEffect(new ReleaseCaptiveEffect(action, selectedCard));
