@@ -53,6 +53,9 @@ public class Card_2_113_Tests {
                     put("speeder", "8_169");
                     put("dsBlaster", "1_317");
                     put("bewil", "5_092");
+                    put("db327", "1_285");
+                    put("bast", "1_165");
+                    put("ozzel", "3_082");
                 }},
                 10,
                 10,
@@ -421,5 +424,194 @@ public class Card_2_113_Tests {
         var gate = scn.GetDSCard("laserGate");
         assertTrue(Filters.Laser_Gate.accepts(scn.game(), gate));
         assertTrue(Filters.or(Filters.Laser_Gate, Filters.Heart_Of_The_Chasm, Filters.Rite_Of_Passage).accepts(scn.game(), gate));
+    }
+
+    @Test
+    public void LaserGateDeploysBetweenInteriorSiteAndDockingBay327() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var warRoom = scn.GetDSCard("warRoom");
+        var db327 = scn.GetDSCard("db327");
+        var conference = scn.GetDSCard("conference");
+        var stormie = scn.GetDSCard("stormie");
+
+        scn.StartGame();
+        putLocation(scn, warRoom);
+        putLocation(scn, db327);
+        scn.MoveCardsToHand(gate);
+        scn.SkipToPhase(Phase.DEPLOY);
+
+        scn.DSPlayCard(gate);
+        scn.DSChooseCard(warRoom);
+        if (scn.DSHasCardChoiceAvailable(db327)) {
+            scn.DSChooseCard(db327);
+        }
+        scn.PassAllResponses();
+
+        //test1: the gate has its own column between the two sites
+        assertEquals(Zone.BETWEEN_SITES, gate.getZone()); //test1
+        List<PhysicalCard> row = visualRow(scn);
+        assertEquals(1, Math.abs(row.indexOf(gate) - row.indexOf(warRoom))); //test1
+        assertEquals(1, Math.abs(row.indexOf(gate) - row.indexOf(db327))); //test1
+        assertTrue(Filters.betweenSitesIncluding(warRoom).accepts(scn.game(), gate));
+        assertTrue(Filters.betweenSitesIncluding(db327).accepts(scn.game(), gate));
+
+        //test2: it blocks movement in that gap
+        scn.MoveCardsToLocation(warRoom, stormie);
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSMoveAvailable(stormie)); //test2
+
+        //test3: a new interior site leaves the gate in a legal gap
+        scn.MoveLocationToTable(conference);
+        row = visualRow(scn);
+        assertTrue(row.contains(gate)); //test3
+        assertNotNull(scn.gameState().getBetweenSiteLeft(gate)); //test3
+        assertNotNull(scn.gameState().getBetweenSiteRight(gate)); //test3
+    }
+
+    @Test
+    public void LaserGateBlocksPowerPlusAbilityOf4ButNot5() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var bast = scn.GetDSCard("bast");
+        var ozzel = scn.GetDSCard("ozzel");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        deployGateBetween(scn, gate, corridor, warRoom);
+        scn.MoveCardsToLocation(corridor, bast, ozzel);
+
+        scn.SkipToPhase(Phase.MOVE);
+        assertEquals(4, scn.GetPower(bast) + scn.GetAbility(bast));
+        assertEquals(5, scn.GetPower(ozzel) + scn.GetAbility(ozzel));
+        assertFalse(scn.DSMoveAvailable(bast));
+        assertTrue(scn.DSMoveAvailable(ozzel));
+    }
+
+    @Test
+    public void LaserGateBlocksOpponentsWeakCharacters() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var trooper = scn.GetLSCard("trooper");
+        var luke = scn.GetLSCard("luke");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        deployGateBetween(scn, gate, corridor, warRoom);
+        scn.MoveCardsToLocation(warRoom, trooper, luke);
+
+        scn.SkipToLSTurn(Phase.MOVE);
+        assertFalse(scn.LSMoveAvailable(trooper));
+        assertTrue(scn.LSMoveAvailable(luke));
+        scn.LSMoveCard(luke, corridor);
+        scn.PassAllResponses();
+        assertTrue(scn.CardsAtLocation(corridor, luke));
+    }
+
+    @Test
+    public void LaserGateHitByCharacterWeaponIsLostAfterBattle() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var luke = scn.GetLSCard("luke");
+        var blaster = scn.GetLSCard("blaster");
+        var trooper = scn.GetLSCard("trooper");
+        var stormie = scn.GetDSCard("stormie");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        deployGateBetween(scn, gate, corridor, warRoom);
+        scn.MoveCardsToLocation(corridor, luke, stormie);
+        scn.AttachCardsTo(luke, blaster);
+        scn.MoveCardsToLocation(warRoom, trooper);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(4);
+        scn.LSInitiateBattle(corridor);
+        scn.PassBattleStartResponses();
+        scn.PrepareLSDestiny(4);
+        scn.LSUseCardAction(blaster);
+        scn.LSChooseCard(gate);
+        scn.PassWeaponFireWithDestinyDraw();
+        scn.PassAllResponses();
+
+        //test1: hit by the total of 4 against defense value 3, the gate is lost
+        assertTrue(scn.GetDSLostPile().contains(gate)); //test1
+        assertFalse(visualRow(scn).contains(gate)); //test1
+
+        //test2: with the gate gone a weak character may pass
+        scn.SkipToDamageSegment(false);
+        scn.DSPayBattleDamageFromCardInPlay(stormie);
+        scn.PassDamageSegmentActions();
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.MOVE);
+        assertTrue(scn.LSMoveAvailable(trooper)); //test2
+    }
+
+    @Test
+    public void LaserGateMissedByCharacterWeaponStays() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var luke = scn.GetLSCard("luke");
+        var blaster = scn.GetLSCard("blaster");
+        var stormie = scn.GetDSCard("stormie");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        deployGateBetween(scn, gate, corridor, warRoom);
+        scn.MoveCardsToLocation(corridor, luke, stormie);
+        scn.AttachCardsTo(luke, blaster);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(4);
+        scn.LSInitiateBattle(corridor);
+        scn.PassBattleStartResponses();
+        scn.PrepareLSDestiny(2);
+        scn.LSUseCardAction(blaster);
+        scn.LSChooseCard(gate);
+        scn.PassWeaponFireWithDestinyDraw();
+        assertFalse(gate.isHit());
+        assertEquals(Zone.BETWEEN_SITES, gate.getZone());
+    }
+
+    @Test
+    public void LaserGateCannotBeTargetedFromBeyondTheBoundingSites() {
+        var scn = GetScenario();
+        var gate = scn.GetDSCard("laserGate");
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("warRoom");
+        var conference = scn.GetDSCard("conference");
+        var luke = scn.GetLSCard("luke");
+        var blaster = scn.GetLSCard("blaster");
+        var stormie = scn.GetDSCard("stormie");
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        putLocation(scn, conference);
+        List<PhysicalCard> sites = new ArrayList<>(visualRow(scn));
+        sites.retainAll(java.util.Arrays.asList(corridor, warRoom, conference));
+        deployGateBetween(scn, gate, (PhysicalCardImpl) sites.get(0), (PhysicalCardImpl) sites.get(1));
+        PhysicalCardImpl far = (PhysicalCardImpl) sites.get(2);
+        scn.MoveCardsToLocation(far, luke, stormie);
+        scn.AttachCardsTo(luke, blaster);
+
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.LSInitiateBattle(far);
+        scn.PassBattleStartResponses();
+        scn.LSUseCardAction(blaster);
+        assertFalse(scn.LSHasCardChoiceAvailable(gate));
     }
 }
