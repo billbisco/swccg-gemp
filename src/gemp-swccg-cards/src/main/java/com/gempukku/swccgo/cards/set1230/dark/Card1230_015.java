@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1230_015 extends AbstractAlien {
     public Card1230_015() {
-        super(Side.DARK, 3, 6, 2, 1, 3, Title.Malakili, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_015(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, 6, 2, 1, 3, Title.Malakili, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Corellian. Worked for Circus Horrificus. Disapproves of Jabba's treatment of the rancor. Plotting with Lady Valarian to steal the immense beast away from Jabba's palace.");
         setGameText("Deploys -4 on Tatooine. Rancors may deploy here (even if Malakili is not the only character, habitat permitting), are defense value +4 here, and may not attack Malakili. During your deploy phase, may deploy one Rancor here from Reserve Deck; reshuffle.");

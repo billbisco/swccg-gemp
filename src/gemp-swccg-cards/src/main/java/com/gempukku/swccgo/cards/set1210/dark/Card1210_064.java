@@ -14,6 +14,8 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromHandOnUsedPileEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TakeCardFromVoidIntoHandEffect;
@@ -27,7 +29,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
-
 /**
  * Set: Virtual Block 1
  * Type: Interrupt
@@ -36,9 +37,14 @@ import java.util.List;
  */
 public class Card1210_064 extends AbstractUsedOrStartingInterrupt {
     public Card1210_064() {
-        super(Side.DARK, 3, Title.Look_Sir_Droids, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1210_064(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, Title.Look_Sir_Droids, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Trooper 1124, Davin Felth, discovered droid plating dropped by R2- D2 and C-3PO when exiting escape pod.");
+        setLore("Trooper 1124, Davin Felth, discovered droid plating dropped by R2-D2 and C-3PO when exiting escape pod.");
         setGameText("USED: [upload] a non-[Droid with Presence], non-[Permanent Weapon] droid. OR Place a card from hand on Used Pile. STARTING: [download] two always [Immune to Alter] Effects. If you have only one location (with < 3 [Dark Side Force]) on table, may [download] Central Office or Mos Eisley. Place this Interrupt in hand.");
     }
 
@@ -108,7 +114,13 @@ public class Card1210_064 extends AbstractUsedOrStartingInterrupt {
                                     PhysicalCard location = myLocations.iterator().next();
                                     if (game.getModifiersQuerying().getForceIconCount(game.getGameState(), self, location, Icon.DARK_FORCE) < 3) {
                                         action.appendEffect(
-                                                new DeployCardFromReserveDeckEffect(action, Filters.or(Filters.title("Coruscant: ISB Central Office"), Filters.Mos_Eisley), true, true));
+                                                new PlayoutDecisionEffect(action, playerId, new YesNoDecision("Deploy Central Office or Mos Eisley from Reserve Deck?") {
+                                                    @Override
+                                                    protected void yes() {
+                                                        action.insertEffect(
+                                                                new DeployCardFromReserveDeckEffect(action, Filters.or(Filters.title("Coruscant: ISB Central Office"), Filters.Mos_Eisley), true, true));
+                                                    }
+                                                }));
                                     }
                                 }
                             }

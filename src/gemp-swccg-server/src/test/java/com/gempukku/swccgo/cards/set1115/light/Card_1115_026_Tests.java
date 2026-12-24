@@ -4,6 +4,7 @@ import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
@@ -11,6 +12,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -62,6 +64,7 @@ public class Card_1115_026_Tests {
         var card = scn.GetLSCard("corvette").getBlueprint();
 
         assertEquals("Republic Corvette", card.getTitle());
+        assertEquals("", card.getLore());
         assertTrue(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
@@ -90,6 +93,7 @@ public class Card_1115_026_Tests {
             add(Icon.SCOMP_LINK);
         }});
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, card.getExpansionSet());
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{ add(Keyword.SHIP_DOCKING_CAPABILITY); }});
         assertEquals(Rarity.V, card.getRarity());
     }
 

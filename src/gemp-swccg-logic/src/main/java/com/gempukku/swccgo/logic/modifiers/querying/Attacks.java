@@ -50,7 +50,8 @@ public interface Attacks extends BaseQuery, Defense, LocationControl {
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_ATTACKED, target)) {
             PhysicalCard source = modifier.getSource(gameState);
             // A creature that is immune to the card may attack despite it
-            if (source == null || !query().isImmuneToCardTitle(gameState, card, source.getTitle())) {
+            if (modifier.isAffectedTarget(gameState, query(), card)
+                    && (source == null || !query().isImmuneToCardTitle(gameState, card, source.getTitle()))) {
                 return true;
             }
         }

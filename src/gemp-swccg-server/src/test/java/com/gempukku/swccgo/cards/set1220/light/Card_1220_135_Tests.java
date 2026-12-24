@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -112,28 +113,26 @@ public class Card_1220_135_Tests {
         scn.MoveCardsToLSSideOfTable(vane);
         scn.StackCardsOn(vane, luke);
         scn.SkipToLSTurn(Phase.ACTIVATE);
+        assertTrue(scn.IsStackedOn(vane, luke));
         scn.SkipToPhase(Phase.CONTROL);
-        int safety = 0;
-        while (safety++ < 16 && scn.LSGetDecision() != null
-                && !scn.LSHasCardChoiceAvailable(site)
-                && !String.valueOf(scn.LSGetDecision().getText()).toLowerCase().contains("cloud city")
-                && !String.valueOf(scn.LSGetDecision().getText()).toLowerCase().contains("used pile")) {
-            scn.LSPass();
-        }
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-            scn.PassAllResponses();
-            assertEquals(site, luke.getAtLocation());
-        }
-        else if (scn.LSGetDecision() != null
-                && String.valueOf(scn.LSGetDecision().getText()).toLowerCase().contains("used pile")) {
-            scn.PassAllResponses();
-            assertTrue(luke.getZone() == Zone.USED_PILE || luke.getZone() == Zone.TOP_OF_USED_PILE
-                    || luke.getZone() == Zone.STACKED);
-        }
-        else {
-            assertTrue(luke.getZone() == Zone.STACKED || luke.getAtLocation() == site
-                    || luke.getZone() == Zone.USED_PILE || luke.getZone() == Zone.TOP_OF_USED_PILE);
-        }
+        scn.PassAllResponses();
+        assertEquals(site, luke.getAtLocation());
+    }
+
+    @Test
+    public void WeatherVanePlacesACharacterInItsOwnersUsedPileInThatPlayersControlPhaseIfEverySiteIsOccupied() {
+        var scn = GetScenario();
+        var vane = scn.GetLSCard("vane");
+        var vader = scn.GetDSCard("vader");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(vane);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"));
+        scn.SkipToLSTurn(Phase.ACTIVATE);
+        scn.StackCardsOn(vane, vader);
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.IsStackedOn(vane, vader));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSUsedPile().contains(vader));
     }
 }

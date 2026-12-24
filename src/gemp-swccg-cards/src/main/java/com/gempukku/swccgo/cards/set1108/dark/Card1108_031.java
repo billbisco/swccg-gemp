@@ -47,7 +47,7 @@ public class Card1108_031 extends AbstractNormalEffect {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         String playerId = self.getOwner();
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        // Engine isProhibitedFromHavingForfeitReduced is a boolean with no except-source; Molator exception is an engine gap.
+        // Molator (V) gives a forfeit value of 0 to use when forfeited, which this does not stop: "except by Molator"
         modifiers.add(new MayNotHaveForfeitValueReducedModifier(self, Filters.and(Filters.your(self), Filters.alien, Filters.abilityLessThan(3))));
         modifiers.add(new EachBattleDestinyModifier(self,
                 Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.character, Filters.loreContains("plotting to kill Jabba"))),

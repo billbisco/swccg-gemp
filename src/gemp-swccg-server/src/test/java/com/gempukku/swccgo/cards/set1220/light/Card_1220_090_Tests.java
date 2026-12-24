@@ -11,13 +11,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1220_090_Tests {
@@ -63,6 +63,7 @@ public class Card_1220_090_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.GENERAL);
+            add(Keyword.LEADER);
         }});
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.REBEL);

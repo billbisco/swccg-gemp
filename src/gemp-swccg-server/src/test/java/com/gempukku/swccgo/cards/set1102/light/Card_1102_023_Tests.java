@@ -12,6 +12,10 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -29,6 +33,7 @@ public class Card_1102_023_Tests {
                     put("mods", "1102_23");
                     put("falcon", "1_143");
                     put("luke", "1_19");
+                    put("corvette", "1_140");
                 }},
                 new HashMap<>() {{
                     put("isd", "1_302");
@@ -134,5 +139,59 @@ public class Card_1102_023_Tests {
         scn.PassResponses("ABOUT_TO_BE_LOST");
         scn.PassAllResponses();
         assertTrue(falcon.getZone().isInPlay());
+    }
+
+    /** Dark Side makes the starship lost now, at Dark Side's own decision. */
+    private void loseStarship(VirtualTableScenario scn, PhysicalCardImpl starship) {
+        var source = scn.GetDSStartingLocation();
+        var action = new TopLevelGameTextAction(source, scn.DS, source.getCardId());
+        action.appendEffect(new LoseCardFromTableEffect(action, starship));
+        scn.carryOutEffectInPhaseActionByPlayer(scn.DS, action);
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void SpecialModificationsKeepsOnlyYourStarshipsAndOnlyDuringTheWeaponsSegment() {
+        var scn = GetScenario();
+        var falcon = scn.GetLSCard("falcon");
+        var corvette = scn.GetLSCard("corvette");
+        var isd = scn.GetDSCard("isd");
+        var system = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("mods"));
+        scn.MoveCardsToLocation(system, falcon, corvette, isd);
+        scn.BoardAsPilot(falcon, scn.GetLSCard("luke"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        loseStarship(scn, corvette);
+        assertTrue(scn.GetLSLostPile().contains(corvette));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(system);
+        loseStarship(scn, falcon);
+        assertEquals(system, falcon.getAtLocation());
+        scn.LSPass();
+        loseStarship(scn, isd);
+        assertTrue(scn.GetDSLostPile().contains(isd));
+    }
+
+    @Test
+    public void SpecialModificationsMakesOnlyTheChosenStarshipImmuneUntilEndOfTurn() {
+        var scn = GetScenario();
+        var mods = scn.GetLSCard("mods");
+        var falcon = scn.GetLSCard("falcon");
+        var corvette = scn.GetLSCard("corvette");
+        var isd = scn.GetDSCard("isd");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(mods);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), falcon, corvette, isd);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSUseCardAction(mods, "Make a starship immune to attrition");
+        assertFalse(scn.LSHasCardChoiceAvailable(isd));
+        assertTrue(scn.LSHasCardChoiceAvailable(corvette));
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        assertTrue(scn.game().getModifiersQuerying().hasAnyImmunityToAttrition(scn.gameState(), falcon));
+        assertFalse(scn.game().getModifiersQuerying().hasAnyImmunityToAttrition(scn.gameState(), corvette));
+        scn.SkipToDSTurn();
+        assertFalse(scn.game().getModifiersQuerying().hasAnyImmunityToAttrition(scn.gameState(), falcon));
     }
 }

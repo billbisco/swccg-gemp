@@ -96,6 +96,7 @@ public class ModifyDestinyEffect extends AbstractSuccessfulEffect {
                 else {
                     drawDestinyEffect.modifyDestiny(_action.getActionSource().getTitles(), _action.getGameTextActionId(), _modifierAmount, _cumulative);
                 }
+                drawDestinyEffect.setLastModifiedByPlayer(playerId);
 
                 drawDestinyEffect.setDrawnDestinyModifiedBy(playerId);
                 if (_modifierAmount > 0) {

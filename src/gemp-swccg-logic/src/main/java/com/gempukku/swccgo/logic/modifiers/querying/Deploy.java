@@ -792,8 +792,8 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
         // Check if card is deploying for free, but not due to its own game text
         boolean forFreeOwnGameText = forFree && sourceCard != null && sourceCard.getCardId() == cardToDeploy.getCardId();
+        boolean forFreeNotFromOwnGameText = forFree && !forFreeOwnGameText;
         if (!forFreeOwnGameText) {
-            boolean forFreeNotFromOwnGameText = forFree;
 
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOYS_FREE, cardToDeploy)) {
                 if (modifier.getSource(gameState) != null && modifier.getSource(gameState).getCardId() == cardToDeploy.getCardId()) {

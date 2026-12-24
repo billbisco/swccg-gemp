@@ -12,13 +12,17 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1113_012_Tests {
@@ -29,7 +33,6 @@ public class Card_1113_012_Tests {
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -66,44 +69,77 @@ public class Card_1113_012_Tests {
     }
 
     @Test
-    public void ThroughTheForcePlacesTopCardOfUsedPileOnForcePile() {
+    public void ThroughTheForcePlacesTopCardOfUsedPileOnTopOfForcePileThenGoesOutOfPlay() {
         var scn = GetScenario();
         var through = scn.GetLSCard("through");
         var luke = scn.GetLSCard("luke");
-
         scn.StartGame();
         scn.MoveCardsToLSHand(through);
-        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.SkipToLSTurn(Phase.ACTIVATE);
         scn.MoveCardsToTopOfLSUsedPile(luke);
-        for (int i = 0; i < 16; i++) {
-            if (scn.LSAnyActionsAvailable()
-                    && scn.LSCardPlayAvailable(through, "Place top card of Used Pile on Force Pile")) {
-                break;
-            }
-            if (scn.LSGetDecision() != null && !scn.LSAnyActionsAvailable()) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            scn.PassAllResponses();
-        }
-
-        assertTrue("ls=" + scn.GetLSAvailableActions() + " lukeZone=" + luke.getZone()
-                        + " lsDec=" + (scn.LSGetDecision() != null ? scn.LSGetDecision().getText() : null),
-                scn.LSAnyActionsAvailable()
-                        && scn.LSCardPlayAvailable(through, "Place top card of Used Pile on Force Pile"));
+        scn.SkipToPhase(Phase.CONTROL);
+        int used = scn.GetLSUsedPileCount();
         scn.LSPlayCard(through, "Place top card of Used Pile on Force Pile");
-        for (int i = 0; i < 12; i++) {
-            if (through.getZone() == Zone.OUT_OF_PLAY
-                    && (luke.getZone() == Zone.FORCE_PILE || luke.getZone() == Zone.TOP_OF_FORCE_PILE)) {
-                break;
-            }
-            scn.PassAllResponses();
-        }
-        assertInZone(Zone.FORCE_PILE, luke);
+        scn.PassAllResponses();
+        assertEquals(luke, scn.GetTopOfLSForcePile());
+        assertEquals(used - 1, scn.GetLSUsedPileCount());
         assertInZone(Zone.OUT_OF_PLAY, through);
+    }
+
+    @Test
+    public void ThroughTheForceNeedsAUsedPile() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("through"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(0, scn.GetLSUsedPileCount());
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("through")));
+    }
+
+    /** Light Side's draw phase with the given Force Pile and Used Pile; both players pass until the turn ends or Light Side may respond. */
+    private VirtualTableScenario EndOfTurn(int force, int used) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("through"));
+        scn.SkipToLSTurn(Phase.DRAW);
+        scn.EnsureLSForcePile(force);
+        scn.DrainLSForcePileTo(force);
+        while (scn.GetLSUsedPileCount() > used) {
+            scn.MoveCardsToBottomOfLSReserveDeck((PhysicalCardImpl) scn.GetTopOfLSUsedPile());
+        }
+        while (scn.GetLSUsedPileCount() < used) {
+            scn.MoveCardsToTopOfLSUsedPile(scn.GetTopOfLSReserveDeck());
+        }
+        scn.LSPass();
+        scn.DSPass();
+        while (scn.GetCurrentPhase() == Phase.END_OF_TURN && !(scn.GetDecidingPlayer().equals(scn.LS)
+                && scn.LSCardPlayAvailable(scn.GetLSCard("through"), "Place Used Pile under Force Pile"))) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn;
+    }
+
+    @Test
+    public void ThroughTheForcePlacesUsedPileUnderForcePileInsteadOfRecirculating() {
+        var scn = EndOfTurn(3, 2);
+        var top = scn.GetTopOfLSForcePile();
+        int reserve = scn.GetLSReserveDeckCount();
+        scn.LSPlayCard(scn.GetLSCard("through"), "Place Used Pile under Force Pile");
+        scn.PassAllResponses();
+        assertEquals(5, scn.GetLSForcePileCount());
+        assertEquals(top, scn.GetTopOfLSForcePile());
+        assertEquals(0, scn.GetLSUsedPileCount());
+        assertEquals(reserve, scn.GetLSReserveDeckCount());
+        assertInZone(Zone.OUT_OF_PLAY, scn.GetLSCard("through"));
+    }
+
+    @Test
+    public void ThroughTheForceCannotReplaceRecirculationWhenUsedPileIsAsLargeAsForcePile() {
+        var scn = EndOfTurn(2, 2);
+        assertEquals(scn.DS, scn.GetCurrentPlayer());
+        assertInHand(scn.GetLSCard("through"));
+        assertEquals(0, scn.GetLSUsedPileCount());
+        assertEquals(2, scn.GetLSForcePileCount());
     }
 }

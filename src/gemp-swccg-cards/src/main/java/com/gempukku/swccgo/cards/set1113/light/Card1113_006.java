@@ -55,6 +55,11 @@ public class Card1113_006 extends AbstractNormalEffect {
     }
 
     @Override
+    protected boolean mayDeployOnHolosite() {
+        return true;
+    }
+
+    @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new IgnoresLocationsInGameTextModifier(self, virtualSet9WipeThemOut(), null, Filters.here(self)));

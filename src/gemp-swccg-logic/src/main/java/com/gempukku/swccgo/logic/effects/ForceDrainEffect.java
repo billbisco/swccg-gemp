@@ -14,6 +14,9 @@ import com.gempukku.swccgo.logic.timing.PassthruEffect;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainCompletedResult;
 import com.gempukku.swccgo.logic.timing.results.ForceDrainInitiatedResult;
 
+import java.util.Collection;
+import java.util.Collections;
+
 /**
  * An effect that performs a Force drain.
  */
