@@ -37,9 +37,9 @@ public class Card7_062 extends AbstractNormalEffect {
         String opponent = game.getOpponent(self.getOwner());
 
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.opponents(self), Filters.character, Filters.abilityMoreThan(2)), 2));
+        modifiers.add(new DeployCostModifier(self, Filters.and(Filters.owner(game.getOpponent(self.getOwner())), Filters.character, Filters.abilityMoreThan(2)), 2));
         modifiers.add(new MayNotPlayModifier(self, Filters.Surprise, opponent));
-        modifiers.add(new CancelsGameTextModifier(self, Filters.and(Filters.opponents(self), Filters.Miiyoom_Onith)));
+        modifiers.add(new CancelsGameTextModifier(self, Filters.and(Filters.owner(game.getOpponent(self.getOwner())), Filters.Miiyoom_Onith)));
         return modifiers;
     }
 }

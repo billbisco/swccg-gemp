@@ -61,6 +61,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
     private final transient Deque<Pair> _facing = new ArrayDeque<>();
+    private final transient Deque<String[]> _onlyOpponent = new ArrayDeque<>();
     private transient String _locationTextReader;
     private transient String _watched;
     private transient boolean _watchedAsked;
@@ -324,6 +325,23 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     public void faced(String playerId, String opponent) {
         _lastFaced.put(playerId, opponent);
         _lastFaced.put(opponent, playerId);
+    }
+
+    /** The same for a card that means only this opponent: also "opponent's turn" is only that player's turn. */
+    public <T> T facingOnly(String playerId, String opponent, Supplier<T> computation) {
+        _onlyOpponent.push(new String[]{playerId, opponent});
+        try {
+            return facing(playerId, opponent, computation);
+        } finally {
+            _onlyOpponent.pop();
+        }
+    }
+
+    /** Whether the player whose turn it is counts as "opponent" for this player. */
+    public boolean isOpponentsTurn(GameState gameState, String playerId) {
+        String current = gameState.getCurrentPlayerId();
+        String[] only = _onlyOpponent.peek();
+        return areOpponents(playerId, current) && (only == null || !only[0].equals(playerId) || only[1].equals(current));
     }
 
     /**
