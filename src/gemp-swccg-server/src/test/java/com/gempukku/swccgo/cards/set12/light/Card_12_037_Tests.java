@@ -65,6 +65,13 @@ public class Card_12_037_Tests {
         assertTrue(scn.LSCardActionAvailable(card));
     }
 
+    /** Light Side's choice for You Swindled Me!, with nothing to retrieve. */
+    private void LSLetsBothRetrieve(VirtualTableScenario scn) {
+        System.out.println("DBG3 " + scn.DescribeDecision(VirtualTableScenario.LS)+scn.LSGetMultipleChoices());
+        scn.LSChoose("retrieve");
+        scn.PassAllResponses();
+    }
+
     /** The opponent plays the Interrupt on its own turn. */
     private void OpponentPlays(VirtualTableScenario scn, PhysicalCardImpl interrupt) {
         scn.MoveCardsToDSHand(interrupt);
@@ -91,6 +98,7 @@ public class Card_12_037_Tests {
         scn.LSUseCardAction(card);
         scn.PassAllResponses();
         assertTrue(scn.IsStackedOn(card, first)); //test1
+        LSLetsBothRetrieve(scn);
         assertEquals(used + 1, scn.GetLSUsedPileCount());
         scn.MoveCardsToDSHand(second);
         scn.SkipToDSTurn(Phase.CONTROL);
@@ -114,6 +122,7 @@ public class Card_12_037_Tests {
         scn.LSPass();
         scn.PassAllResponses();
         assertFalse(scn.IsStackedOn(card, first));
+        LSLetsBothRetrieve(scn);
         assertInZone(Zone.LOST_PILE, first);
     }
 

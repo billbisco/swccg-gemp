@@ -65,7 +65,7 @@ public class Card_9_013_Tests {
         }});
     }
 
-    private int ForceSpentToDeployAsPilot(VirtualTableScenario scn, PhysicalCardImpl starship) {
+    private int ForceSpentToDeployAsPilot(VirtualTableScenario scn, PhysicalCardImpl starship, boolean hasPassengerSeat) {
         var lando = scn.GetLSCard("card");
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), starship);
@@ -76,7 +76,9 @@ public class Card_9_013_Tests {
         int before = scn.GetLSForcePileCount();
         scn.LSDeployCard(lando);
         scn.LSChooseCard(starship);
-        scn.LSChoose("Pilot");
+        if (hasPassengerSeat) {
+            scn.LSChoose("Pilot");
+        }
         scn.PassAllResponses();
         return before - scn.GetLSForcePileCount();
     }
@@ -84,13 +86,13 @@ public class Card_9_013_Tests {
     @Test
     public void GeneralCalrissianDeploysForTwoLessAboardFalcon() {
         var scn = GetScenario();
-        assertEquals(4 - 2, ForceSpentToDeployAsPilot(scn, scn.GetLSCard("falcon")));
+        assertEquals(4 - 2, ForceSpentToDeployAsPilot(scn, scn.GetLSCard("falcon"), true));
     }
 
     @Test
     public void GeneralCalrissianDeploysAtFullCostAboardAnotherStarship() {
         var scn = GetScenario();
-        assertEquals(4, ForceSpentToDeployAsPilot(scn, scn.GetLSCard("red1")));
+        assertEquals(4, ForceSpentToDeployAsPilot(scn, scn.GetLSCard("red1"), false));
     }
 
     private int BattleDestiniesWhenPiloting(VirtualTableScenario scn, PhysicalCardImpl starship) {
