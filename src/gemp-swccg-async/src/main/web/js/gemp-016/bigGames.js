@@ -17,13 +17,17 @@ var BigGames = {
         "These games do not count for ratings, leagues or statistics. You find them, with your replay, in My Game History."
     ],
 
-    /** The options of a table (GameOptions), as they are grouped on the form of a new table. teams: only with teams. */
+    /** The options of a table (GameOptions), as they are grouped on the form of a new table. teams: only with teams; teamChoice: a choice only with teams. */
     OPTIONS: {
         partnersJoinAttack: {group: "Battles", label: "Teammates may join an attack", teams: true},
         battlePayments: {group: "Battles", label: "Who pays for a battle first"},
         teamForceDrains: {group: "Force", label: "Force drains by a team", teams: true},
         teamNoDuplicates: {group: "Cards", label: "No duplicates in a team", teams: true},
         trueOutOfPlay: {group: "Cards", label: "Cards out of play"},
+        uniqueCards: {group: "Cards", label: "Unique cards", teamChoice: "perTeam"},
+        sideCards: {group: "Cards", label: "Cards on one opponent's side"},
+        everyTurnLosses: {group: "Cards", label: "Visage Of The Emperor, Mournful Roar"},
+        opponentsTurnForce: {group: "Cards", label: "Force in opponents' turns"},
         insertCards: {group: "Cards", label: "Insert cards"},
         podraces: {group: "Cards", label: "Podraces"},
         podraceLosers: {group: "Cards", label: "Podrace losers"}
@@ -51,6 +55,24 @@ var BigGames = {
         trueOutOfPlay: {
             owner: "Cards out of play: only their owner cannot play them again.",
             everyone: "Cards out of play: nobody can play them again. Copies already on the table stay."
+        },
+        uniqueCards: {
+            perPlayer: "Unique cards: each player may have their own on the table, for example every player a Darth Vader.",
+            perTeam: "Unique cards: a team may have only one of the same unique card on the table; the other team may have its own.",
+            oneForAll: "Unique cards: only one of the same unique card may be on the whole table. While one player has Lando there, nobody else can deploy a Lando, Dark or Light. Everybody can still start with their starting cards.",
+            unlimited: "Unique cards: no limit. Everybody may have several of the same unique card on the table. Locations, Objectives and Defensive Shields stay as usual."
+        },
+        sideCards: {
+            onePlayer: "Cards on one opponent's side of the table (Goo Nee Tay, Bad Feeling Have I and similar) work against that opponent only.",
+            eachOpponent: "Cards on one opponent's side of the table (Goo Nee Tay, Bad Feeling Have I and similar) work against each of your opponents."
+        },
+        everyTurnLosses: {
+            usual: "Visage Of The Emperor and Mournful Roar cost Force as often as in a game for two, not at the end of every turn.",
+            everyTurn: "Visage Of The Emperor and Mournful Roar cost Force at the end of every player's turn."
+        },
+        opponentsTurnForce: {
+            oncePerRound: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in one opponent's turn of your choice, once between two turns of your own.",
+            eachTurn: "Another Pathetic Lifeform, \"Wipe Them Out, All Of Them\" and similar: you activate the Force in each opponent's turn."
         },
         insertCards: {
             one: "Insert cards: opponents can put only one of the same name in a Reserve Deck.",
