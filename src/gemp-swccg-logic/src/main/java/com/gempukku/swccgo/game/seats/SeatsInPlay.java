@@ -49,6 +49,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
     private boolean _teamDrainsAgain;
+    private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
+    private boolean _partnersMayJoinAttack;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -83,6 +85,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
+        snapshot._paymentOrder = _paymentOrder;
+        snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
         snapshot._round = _round;
     }
 
@@ -200,6 +204,26 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     private String drain(PhysicalCard location, String playerId, String opponent) {
         return location.getPermanentCardId() + " " + _plan.getSeat(playerId).getTeam() + " " + opponent;
+    }
+
+    // Table options for battles (docs/multiplayer-battles.md)
+
+    /** Who of a side has the first choice when attrition and battle damage are paid. */
+    public SidePayments.Order getPaymentOrder() {
+        return _paymentOrder;
+    }
+
+    public void setPaymentOrder(SidePayments.Order order) {
+        _paymentOrder = order;
+    }
+
+    /** Whether partners of an attacker who have cards there are asked to join the attack. */
+    public boolean isPartnersMayJoinAttack() {
+        return _partnersMayJoinAttack;
+    }
+
+    public void setPartnersMayJoinAttack(boolean mayJoin) {
+        _partnersMayJoinAttack = mayJoin;
     }
 
     // Who faces whom

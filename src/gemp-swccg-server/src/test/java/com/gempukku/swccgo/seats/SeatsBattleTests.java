@@ -43,6 +43,10 @@ public class SeatsBattleTests {
 
     /** Everybody named has a character at one site, and p1 is about to battle. */
     private void setUp(SeatPlan.Mode mode, String... there) throws Exception {
+        setUp(mode, false, there);
+    }
+
+    private void setUp(SeatPlan.Mode mode, boolean partnersMayJoin, String... there) throws Exception {
         table = SeatsTable.withStockDecks(mode, "wc96", mode.getSeats() == 3 ? new Side[]{D, L, L} : new Side[]{D, L, D, L});
         table.game.startGame();
         table.playTo("p1", Phase.CONTROL);
@@ -51,6 +55,7 @@ public class SeatsBattleTests {
             table.characterAt(player, site);
         table.giveForce("p1", 5);
         table.playTo("p1", Phase.BATTLE);
+        table.state().getSeatsInPlay().setPartnersMayJoinAttack(partnersMayJoin);
         table.picks("p1", "Initiate battle");
     }
 
@@ -91,6 +96,22 @@ public class SeatsBattleTests {
         assertTrue(table.pending(), table.playUntil(() -> !table.state().isDuringBattle(), 600));
         assertFalse(table.game.isFinished());
         table.playTo("p2", Phase.ACTIVATE);
+    }
+
+    @Test
+    public void TeammatesMayJoinAnAttackWhereTheTableSaysSo() throws Exception {
+        //test1: 2 against 2 with the option: p3 is asked, and can only help the attacker; the defenders are not asked
+        setUp(SeatPlan.Mode.TWO_ON_TWO, true, "p1", "p2", "p3", "p4");
+        isAsked("p3", "join?", "Stay out", "Help p1");
+        assertEquals(Arrays.asList("", "attackers"), Arrays.asList(parameter("p3", "side")));
+        answers("p3", "Help p1");
+        assertSides(battle(), List.of("p1", "p3"), List.of("p2", "p4"));
+        playsToTheEnd();
+        //test2: they may stay out
+        setUp(SeatPlan.Mode.TWO_ON_TWO, true, "p1", "p2", "p3");
+        isAsked("p3", "join?", "Stay out", "Help p1");
+        answers("p3", "Stay out");
+        assertSides(battle(), List.of("p1"), List.of("p2"));
     }
 
     @Test

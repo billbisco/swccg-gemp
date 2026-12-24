@@ -332,7 +332,8 @@ public class SeatsRulesTests {
         assertEquals(partner, table.state().getPlayerLifeForce("p3"));
         table.playTo("p3", Phase.CONTROL);
         assertEquals(1, table.state().getSeatsInPlay().getRound());
-        assertFalse(GameConditions.canInitiateForceDrainAtLocation(table.game, "p3", site));
+        // p2 was drained there this round, so p3 may only drain p4 (SeatsForceDrainTests)
+        assertTrue(GameConditions.canInitiateForceDrainAtLocation(table.game, "p3", site));
     }
 
     @Test

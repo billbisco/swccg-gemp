@@ -145,7 +145,7 @@ public class SeatsSaveTests extends SeatsHallGame {
     @Test
     public void ThreeTeamsAndTheirForceDrainOption() throws Exception {
         //test1: 2 against 2 against 2, stopped twice: the teams and the option on Force drains come back both ways
-        _options = Map.of("teamForceDrains", "noLimit");
+        _options = Map.of("teamForceDrains", "noLimit", "battlePayments", "fixed", "partnersJoinAttack", "true");
         start("2v2v2", "Bill:dark", "BEGINNER:light", "Leia:dark", "ADVANCED:dark", "BEGINNER:light", "BEGINNER:dark");
         for (boolean snapshots : new boolean[]{true, false}) {
             int next = turns() + 3;
@@ -157,6 +157,8 @@ public class SeatsSaveTests extends SeatsHallGame {
             var seats = _game.getGameState().getSeatsInPlay();
             assertEquals(List.of("Bill", seats.getPlan().getPlayers().get(3)), seats.getTeam(0));
             var location = _game.getGameState().getTopLocations().get(0);
+            assertEquals(com.gempukku.swccgo.game.seats.SidePayments.Order.FIXED, seats.getPaymentOrder());
+            assertTrue(seats.isPartnersMayJoinAttack());
             assertTrue("no limit", !drainedAfterADrain(location));
         }
         playToTheEnd("2v2v2 after two restarts");
@@ -401,7 +403,9 @@ public class SeatsSaveTests extends SeatsHallGame {
         String asked = null;
         for (int i = 0; asked == null && i < 5000; i++) {
             for (String name : _people.keySet())
-                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action"))
+                if (_game.getAwaitingDecision(name) != null && _game.getAwaitingDecision(name).getText().startsWith("Choose Deploy action")
+                        // the server passes for somebody without a choice, perhaps right now
+                        && !com.gempukku.swccgo.logic.timing.DefaultUserFeedback.hasNoChoice(_game.getAwaitingDecision(name)))
                     asked = name;
             if (asked == null)
                 for (Person person : _people.values())

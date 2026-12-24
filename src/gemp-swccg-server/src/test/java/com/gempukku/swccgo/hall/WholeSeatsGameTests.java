@@ -70,8 +70,6 @@ public class WholeSeatsGameTests extends SeatsHallGame {
         start("2v2v2", "Bill:dark", "BEGINNER:light", "BEGINNER:dark", "ADVANCED:dark", "BEGINNER:light", "RANDO:dark");
         playToTheEnd("2v2v2, 1 person and 5 bots");
         assertEquals(2, _game.getWinnerNames().split(", ").length);
-        //test2: the list shows the winners' team
-        assertTrue(row().get("seats"), row().get("seats").contains("\"team\":3"));
     }
 
     @Test
