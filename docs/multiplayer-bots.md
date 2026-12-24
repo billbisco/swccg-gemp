@@ -91,6 +91,8 @@ Bots have no delay built in; they answer in well under a millisecond and take tu
 - A bot no longer uses a card's search again in the same game when it found nothing. **This also changes what bots do in games for two**: 39 of 50 test games went differently. Without this one rule all 50 were the same as before.
 
 ## What a game costs
+Three games for 8 at once on a real hall with people, pages, saves and replays are measured in [multiplayer.md](multiplayer.md), "Opening big games on Play". Below: one game after the other, memory at its end only, when most players are out.
+
 With at most 20 kept states for a revert (24 December 2026), one core of the test machine, only bots, 60-card decks unless it says otherwise. 99 whole games, all played to the end without an exception or a refused answer. Memory was measured in 41 games of the same kinds, not in every one of these.
 
 | Game | Games | Decisions | Processor time for a round | Memory at the end |
