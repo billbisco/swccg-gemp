@@ -425,6 +425,7 @@ const TableModel = {
             kind = "Battle";
             takesPart = (card) => card.inBattle;
             values = (p) => stats ? {
+                role: {attacker: "Attacker", defender: "Defender"}[own(p).battleRole] || "",
                 total: TableModel.number(own(p).battlePower), draws: TableModel.count(own(p).battleNumBattleDestiny), toPower: TableModel.count(own(p).battleNumDestinyToPower),
                 toAttrition: TableModel.count(own(p).battleNumDestinyToAttrition), damage: TableModel.count(own(p).battleDamageRemaining),
                 attrition: TableModel.count(own(p).battleAttritionRemaining), immune: own(p).immuneToRemainingAttrition === "true"

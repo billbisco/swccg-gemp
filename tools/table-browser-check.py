@@ -675,6 +675,10 @@ def battles_of_several(p, report):
             page.wait_for_timeout(200)
             report(f"whether to help: {size[0]}", sums == "4,6,6,6,4,8" and page.evaluate("ANSWERS.join()") == "1", sums)
             page.evaluate("ui.cleanupDecision()")
+            t.feed('<ge type="SB" participantId="p1" locationIndex="0" otherCardIds="11,21"/>' + stats(inside=' battlePower="6"').replace('name="p1" ', 'name="p1" battleRole="attacker" ').replace('name="p2" ', 'name="p2" battleRole="defender" ').replace('battlePower="6"', 'battlePower="-1"').replace('battleRole="attacker" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="-1"', 'battleRole="attacker" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="3"').replace('battleRole="defender" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="-1"', 'battleRole="defender" HAND="4" RESERVE_DECK="20" forceGeneration="5" battlePower="4"'))
+            seen = page.evaluate("$('.nt-fight-panel .nt-fname').map((i, e) => $(e).find('.nt-num').text() + $(e).children('span').text()).get().join()")
+            report(f"one against one says who attacked: {size[0]}", seen == "2Defender,1Attacker", seen)
+            t.feed('<ge type="EB"/>' + stats())
             t.feed(battle)
             page.wait_for_timeout(400)
             seen = page.evaluate("""() => { const body = document.querySelector('.nt-fbody'), r = body.getBoundingClientRect();

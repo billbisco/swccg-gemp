@@ -441,4 +441,21 @@ public class SeatsPodraceTests {
         assertTrue(seen.toString(), seen.contains("[p1, p3] null p1 [p2]"));
         assertEquals("nothing", seen.get(seen.size() - 1));
     }
+
+    @Test
+    public void ThePageIsToldThatEverybodyElseLost() throws Exception {
+        //test: with the option every opponent of the winner is named, the winner's partner is not
+        setUp(SeatPlan.Mode.TWO_ON_TWO, D);
+        seats().setEverybodyElseLosesPodrace(true);
+        start("p1");
+        assertEquals("[] p1 null []", told());
+        isFarAhead("p1");
+        List<String> seen = new ArrayList<>();
+        assertTrue(table.pending(), table.playUntil(() -> {
+            seen.add(told());
+            return !table.state().isDuringPodrace();
+        }, 400));
+        assertTrue(seen.toString(), seen.contains("[p1] null p1 [p2, p4]"));
+        assertEquals("nothing", seen.get(seen.size() - 1));
+    }
 }
