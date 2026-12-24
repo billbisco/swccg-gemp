@@ -1309,4 +1309,50 @@ public class Card_3_077_Tests {
         assertTrue(scn.CardsAtLocation(jp, scn.GetLSCard("mando1"), scn.GetLSCard("mando2")));
         assertTrue(scn.IsAttachedTo(jp, mrbc));
     }
+
+    @Test
+    public void MRBCStaysWhereACarrierIsLostDuringTheMove() {
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("mrbc", "3_077");
+                    put("cantina", "1_128");
+                    put("jp", "7_131");
+                    put("mando1", "216_030"); //landspeed = 3
+                    put("mando2", "216_030");
+                }},
+                new HashMap<>() {{
+                    put("mine", "3_160"); //'explodes' if a character moves across its site
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+        var mrbc = scn.GetLSCard("mrbc");
+        var mando1 = scn.GetLSCard("mando1");
+        var mando2 = scn.GetLSCard("mando2");
+        var mine = scn.GetDSCard("mine");
+        var marketplace = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("cantina"));
+        scn.MoveLocationToTable(scn.GetLSCard("jp")); //site order is jp - marketplace - cantina
+        scn.MoveCardsToLocation(scn.GetLSCard("cantina"), mando1, mando2);
+        scn.AttachCardsTo(scn.GetLSCard("cantina"), mrbc);
+        scn.AttachCardsTo(marketplace, mine);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.PrepareDSDestiny(7);
+        scn.LSUseCardAction(mrbc, "Move using two warriors");
+        scn.LSChooseCard(scn.GetLSCard("jp"));
+        scn.LSChooseCard(mando1);
+        scn.LSChooseCard(mando2);
+        scn.PassAllResponses();
+        assertEquals(Zone.LOST_PILE, com.gempukku.swccgo.logic.GameUtils.getZoneFromZoneTop(mando1.getZone()));
+        assertTrue(scn.CardsAtLocation(marketplace, mando2));
+        assertTrue(scn.IsAttachedTo(marketplace, mrbc));
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+    }
 }
