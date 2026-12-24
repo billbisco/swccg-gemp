@@ -931,20 +931,21 @@ public final class LookChecks {
                     table.pilot("gold2", "biggs");
                     table.attach("tie", "cannon");
                     table.force(DARK, 5);
-                    table.skipTo(DARK, Phase.BATTLE);
+                    table.force(LIGHT, 5);
+                    table.skipTo(LIGHT, Phase.BATTLE);
                     table.onTopOf(Zone.RESERVE_DECK, "draw");
                 })
-                .step("Your opponent starts a battle at the Trench and hits the X-wing by themselves. Pass until Gold 2 lights up.",
-                        use(DARK, "trench", "Initiate battle"),
+                .step("Click the Death Star: Trench and start a battle.",
+                        use(LIGHT, "trench", "Initiate battle"))
+                .step("Pass until Gold 2 lights up (your opponent hits the X-wing by themselves). Click Gold 2, choose \"Forfeit to restore other 'hit' starfighter\", then choose the X-wing.",
                         use(DARK, "cannon", "Fire"),
-                        pick(DARK, "", "xwing"))
-                .step("Click Gold 2, choose \"Forfeit to restore other 'hit' starfighter\", then choose the X-wing.",
+                        pick(DARK, "", "xwing"),
                         use(LIGHT, "gold2", "Forfeit to restore"),
                         pick(LIGHT, "", "xwing"))
-                .shouldSee("After step 1: the X-wing is shown as hit, Gold 2 is not.",
+                .shouldSee("When Gold 2 lights up: the X-wing lies on its side, because it is hit. Gold 2 stands upright. (Do not pass then: the question does not come back.)",
                         "After step 2: Gold 2 is in your Lost Pile, and Biggs Darklighter with it.",
-                        "The X-wing is still at the Trench and looks normal again.",
-                        "Wrong would be: the X-wing is lost too, or it still looks hit.");
+                        "The X-wing is still at the Trench and stands upright again.",
+                        "Wrong would be: the X-wing is lost too, or it still lies on its side.");
     }
 
     private static LookCheck eyesInTheDark() {
@@ -989,7 +990,7 @@ public final class LookChecks {
                 .step("Click This Is Not Good in your hand, choose \"Reset starship's hyperspeed to 0\", then choose the X-wing.",
                         use(DARK, "notGood", "Reset starship's hyperspeed"),
                         pick(DARK, "", "xwing"))
-                .step("Look at the X-wing: right-click it and choose \"Card info\". Then pass until your opponent's turn begins and look at it again.",
+                .step("Look at the X-wing: right-click it and its information opens. Then pass until your opponent's turn begins and look at it again.",
                         passUntil(DARK, LIGHT, Phase.ACTIVATE))
                 .shouldSee("After step 1: you used 3 Force, and the information of the X-wing says hyperspeed 0.",
                         "After step 2, in your opponent's turn: the X-wing has hyperspeed 5 again.",
@@ -1069,7 +1070,7 @@ public final class LookChecks {
                     table.force(DARK, 6);
                     table.skipTo(LIGHT, Phase.CONTROL);
                 })
-                .step("Your opponent Force drains at Dantooine by themselves. Click Dreaded Imperial Starfleet, choose \"Cancel Force drain\" and choose TIE/ln.",
+                .step("Your opponent Force drains at Dantooine by themselves. Click Dreaded Imperial Starfleet, choose \"Cancel Force drain\" and choose the TIE Fighter.",
                         use(LIGHT, "dark-start", "orce drain"),
                         use(DARK, "starfleet", "Cancel Force drain"),
                         pick(DARK, "", "tie"))
@@ -1077,7 +1078,7 @@ public final class LookChecks {
                         passUntil(DARK, DARK, Phase.DEPLOY),
                         use(DARK, "tie", "Deploy"),
                         pick(DARK, "", "dark-start"))
-                .shouldSee("After step 1: the TIE lies face up with Dreaded Imperial Starfleet, you can read both, and you lost no Force.",
+                .shouldSee("After step 1: the TIE sticks out from behind Dreaded Imperial Starfleet, you can point at each and read it, and you lost no Force.",
                         "In step 2 the TIE there lights up as a card you can deploy.",
                         "After step 2: the TIE is at Dantooine opposite the X-wing, and nothing is left on the Effect.",
                         "Wrong would be: the TIE cannot be seen or clicked on the Effect.");
@@ -1148,8 +1149,8 @@ public final class LookChecks {
                         pick(DARK, "Choose site", "dark-start"),
                         pick(DARK, "Choose first warrior", "first"),
                         pick(DARK, "Choose second warrior", "second"))
-                .shouldSee("Before: the gun and three characters are at the Cantina, and you can read the gun.",
-                        "After: the gun and both stormtroopers are at the Marketplace. Tarkin is still at the Cantina.",
+                .shouldSee("Before: three characters are at the Cantina. The gun lies half hidden under that site; you can point at it and read it.",
+                        "After: both stormtroopers are at the Marketplace, and the gun lies under that site now. Tarkin is still at the Cantina.",
                         "You used 3 Force.",
                         "Wrong would be: the gun is left behind, or is shown at both sites.");
     }
@@ -1170,15 +1171,15 @@ public final class LookChecks {
                         use(DARK, "rancor", "attack"),
                         use(LIGHT, "whaaaow", ""),
                         pick(LIGHT, "", "farm"))
-                .shouldSee("While the Rancor attacks, a window shows the Rancor against the Rebel trooper.",
+                .shouldSee("While the Rancor attacks, a red frame shows the Rancor against the Rebel trooper.",
                         "After: the Rebel trooper stands at the Lars' Moisture Farm. The Rancor is alone at the Marketplace.",
-                        "The attack window is closed.",
-                        "Wrong would be: the Rebel trooper is in your Lost Pile, or the attack window stays open.");
+                        "The red frame is gone.",
+                        "Wrong would be: the Rebel trooper is in your Lost Pile, or the red frame stays.");
     }
 
     private static LookCheck jabbasPalaceSabacc() {
         return LookCheck.of("jabbas-palace-sabacc", "Jabba's Palace Sabacc: Jabba plays aliens as 4's", "6_156")
-                .why("A card game inside the card game, with its own window, its own questions and a total that is counted for you.")
+                .why("A card game inside the card game, with its own hand of cards, its own questions and a total that is counted for you.")
                 .playedBy(DARK)
                 .light("lightOne", "1_27").light("lightTwo", "1_27")
                 .dark("sabacc", "6_156").dark("chamber", "6_162").dark("jabba", "6_109").dark("one", "6_123").dark("two", "6_123")
@@ -1202,7 +1203,7 @@ public final class LookChecks {
                 .shouldSee("After step 1: you see your two cards, both Skrilling, and are asked to pick one.",
                         "In step 2 it is clear each time which card the question is about.",
                         "At the end the message box says your total is 8, your opponent's total is 6, and you win.",
-                        "Wrong would be: a total of 0 or 4 for you, or a window that stays open.");
+                        "Wrong would be: a total of 0 or 4 for you, or sabacc cards that stay in front of you when it is over.");
     }
 
     private static LookCheck droidsToDuneSea() {
@@ -1216,15 +1217,15 @@ public final class LookChecks {
                     table.at("tatooine", "ywing", "tie", "squadron");
                     table.passenger("ywing", "droids");
                     table.attach("droids", "tapes");
-                    table.force(DARK, 5);
-                    table.skipTo(DARK, Phase.BATTLE);
+                    table.force(LIGHT, 5);
+                    table.skipTo(LIGHT, Phase.BATTLE);
                 })
-                .step("Your opponent starts a battle at the Tatooine system by themselves. Pass until you have to lose or forfeit cards.",
-                        use(DARK, "tatooine", "Initiate battle"))
-                .step("Click the Y-wing to forfeit it and say yes.",
+                .step("Click the Tatooine system and start a battle there.",
+                        use(LIGHT, "tatooine", "Initiate battle"))
+                .step("Pass until you have to lose or forfeit cards. Click the Y-wing to forfeit it and say yes.",
                         pick(LIGHT, "", "ywing"),
                         choose(LIGHT, "", "Yes"),
-                        action(DARK, "Relocate to Dune Sea"))
+                        action(LIGHT, "Relocate to Dune Sea"))
                 .shouldSee("Before: the droids are inside the Y-wing at the Tatooine system, with Stolen Data Tapes on them.",
                         "After step 2: the Y-wing is in your Lost Pile.",
                         "The droids stand at Tatooine: Dune Sea on your side, a card of their own that you can read.",

@@ -497,9 +497,10 @@ public class LookChecksTests {
     public void Gold2IsLostAndTheXwingIsNoLongerHit() {
         LookTable table = board("gold-2");
         table.playStep(1);
-        assertTrue(table.card("xwing").isHit());
-        assertFalse(table.card("gold2").isHit());
+        assertTrue(table.gameState().getBattleState().getAllCardsParticipating()
+                .containsAll(List.of(table.card("gold2"), table.card("xwing"), table.card("tie"))));
 
+        // Gold 2 is offered only while another starfighter there is hit
         table.playStep(2);
         assertTrue(inLostPile(table.card("gold2")));
         assertTrue(inLostPile(table.card("biggs")));
