@@ -61,6 +61,7 @@ const TableModel = {
             phase: $(".phase").first().text(),
             last: $("#chatBox .gameMessage").last().text(),
             asked: TableModel.asked(ui),
+            choice: TableModel.playerChoice(ui),
             spectator: ui.spectatorMode === true,
             fight: null
         };
@@ -95,6 +96,24 @@ const TableModel = {
 
     /** The question box asks only when it says something or has a button; a question in a dialog leaves it empty. */
     asked: (ui) => (ui.alertText != null && ui.alertText.text().trim() !== "") || (ui.alertButtons != null && ui.alertButtons.children().length > 0),
+
+    /**
+     * The players to choose from while the original's dialog asks which player (which opponent to battle, to drain, ...),
+     * or null. Any question whose every answer is a player of this game is one.
+     */
+    playerChoice: function (ui) {
+        const answers = TableModel.playerAnswers(ui).map((answer) => answer.player);
+        return answers.length > 1 && answers.every((id) => ui.allPlayerIds.indexOf(id) >= 0) ? answers : null;
+    },
+
+    /** The answers in that dialog: options of its list, or its buttons. */
+    playerAnswers: function (ui) {
+        const dialog = ui.smallDialog && ui.smallDialog[0];
+        if (!dialog || ui.allPlayerIds.length <= 2 || !ui.smallDialog.dialog("isOpen"))
+            return [];
+        const options = Array.from(dialog.querySelectorAll("#multipleChoiceDecision option"));
+        return (options.length ? options : Array.from(dialog.querySelectorAll("button"))).map((element) => ({player: element.textContent.trim(), element: element}));
+    },
 
     card: function (entry) {
         const card = entry.card, classes = entry.element.classList;

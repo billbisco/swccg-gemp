@@ -132,6 +132,11 @@ assert.deepStrictEqual(plain(pair.locations[0].groups.map((g) => [g.player.id, g
 assert.deepStrictEqual(plain(TableModel.read(seated(3, '0,1')).players.map((p) => p.team)), ['0', '1', '2'], 'teams that do not fit the players are ignored');
 assert.strictEqual(TableModel.read(seated(3, null, {lastGameStats: null})).players[0].handSize, '0', 'before the first statistics');
 
+// Which player: only a question whose every answer is a player, and only with more than two
+const asks = (more, ...answers) => Object.assign({allPlayerIds: names.slice(0, 4), smallDialog: {0: {querySelectorAll: (q) => q === 'button' ? answers.map((a) => ({textContent: a})) : []}, dialog: () => true}}, more);
+assert.deepStrictEqual(plain(TableModel.playerChoice(asks({}, 'ann', 'cat'))), ['ann', 'cat']);
+assert.deepStrictEqual([asks({}, 'Yes', 'No'), asks({}, 'ann', 'No'), asks({}, 'ann'), asks({allPlayerIds: ['ann', 'me']}, 'ann', 'me'), {allPlayerIds: names}].map((ui) => TableModel.playerChoice(ui)), [null, null, null, null, null]);
+
 // Layout: plain numbers in, rows and a size out
 const TableLayout = load(['tableLayout'])('TableLayout');
 const unit = (tops) => ({ratio: 1.53, tops: tops || 0, scale: 1});
@@ -199,6 +204,12 @@ assert.deepStrictEqual([0, 1, 2, 3].map(folded), ['', 'Hoth,Endor', 'Hoth,Endor,
 assert.deepStrictEqual([2, 3].map((crowd) => crowded.model.locations.map((p) => crowded.foldsPlace(p, crowd)).join()), ['false,false,false,false,false', 'false,true,true,false,true']);
 crowded.systemOpen = {Endor: true, Tatooine: false};
 assert.strictEqual(folded(1), 'Hoth,Tatooine', 'what the player opens or folds stays that way');
+crowded.systemOpen = {'location loc4': true}; crowded.crowd = 3;
+assert.ok(crowded.location(crowded.model.locations[4]).includes("class='nt-fold-again' data-system='location loc4'"), 'a location opened by hand can be folded again');
+assert.ok(!crowded.location(crowded.model.locations[3]).includes('nt-fold-again'));
+crowded.model.choice = ['ann', 'cat'];
+assert.ok(crowded.location(crowded.model.locations[4]).includes("data-pick='0'") && /data-pick='2'/.test(crowded.seat(crowded.model.players[2], 'small')) && !/data-pick/.test(crowded.seat(crowded.model.players[3], 'small')), 'the players asked about are the answers');
+crowded.model.choice = null;
 crowded.systemOpen = {}; crowded.crowd = 3;
 const drawnBlocks = [...TableView.systems(crowded.model.locations)].map((g) => crowded.block(g, 3)).join('');
 crowded.model.locations.forEach((l) => l.cards.concat(...l.groups.map((g) => g.cards)).forEach((c) => assert.strictEqual(drawnBlocks.split("data-card='" + c.id + "'").length, 2, 'folded cards are still there, once: ' + c.id)));
