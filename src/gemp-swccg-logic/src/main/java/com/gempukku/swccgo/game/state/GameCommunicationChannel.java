@@ -64,7 +64,7 @@ public class GameCommunicationChannel implements GameStateListener, LongPollable
         return false;
     }
 
-    private synchronized void appendEvent(GameEvent event) {
+    protected synchronized void appendEvent(GameEvent event) {
         _events.add(event);
         if (_waitingRequest != null) {
             _waitingRequest.processRequest();
