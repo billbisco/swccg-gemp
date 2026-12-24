@@ -60,11 +60,11 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 ## Special cards
 **19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** Everybody may race, with one race destiny a round. The winner needs more than 24 and more than every opponent. The loser is the opponent with the lowest total, also one who did not race. *Could:* (a) every other racer loses. *Why:* the card names one winner and one loser.
 
-**20. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means every player pays, so nobody may be short of Force. *Could:* (a) only you and one chosen opponent pay. *Why:* it is what the cards say. The larger the table, the harder these cards are to use.
+**20. [Jawas](https://wiki.swccg.com/Jawa), [Kalit](https://wiki.swccg.com/Kalit), [Wittin](https://wiki.swccg.com/Wittin).** "From each player" means you pay and choose one other player who pays too; a teammate is allowed. Only players who have enough Force can be chosen. *Decided by Bill.*
 
-**21. [Brainiac](https://wiki.swccg.com/Brainiac).** Counts the cards in the hands of all players of a side. *Could:* (a) your hand and one opponent's. *Why:* the card names the sides, not the players.
+**21. [Brainiac](https://wiki.swccg.com/Brainiac).** Compares your hand with the hand of the opponent that is best for you; nobody is asked. A teammate's hand does not count. *Decided by Bill.*
 
-**22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds power for the Light player in the battle. When the cover is broken in a battle, that player may steal the droid. *Could:* (a) you choose the Light player. *Why:* the player in the battle is the one it concerns.
+**22. [U-3PO](https://wiki.swccg.com/U-3PO_(Yoo-Threepio)).** Adds his power to the side that fights against his owner. When his cover is broken in a battle, an opponent in that battle may steal him. *Decided by Bill.*
 
 **23. Bluff cards** at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs). Every Dark player has their own; they are not added together. *Could:* (a) one pile for all. *Why:* otherwise one player could use what another put there.
 
