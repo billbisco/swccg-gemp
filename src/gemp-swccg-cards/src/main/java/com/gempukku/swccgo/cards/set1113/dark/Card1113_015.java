@@ -63,10 +63,10 @@ public class Card1113_015 extends AbstractSite {
         PhysicalCard played = ((RespondablePlayingCardEffect) effect).getCard();
         if (!TriggerConditions.isPlayingCard(game, effect, game.getOpponent(playerOnDarkSideOfLocation), Filters.and(Filters.Interrupt, Filters.titleContains("Rebel")))
                 || !GameConditions.canBeGrabbed(game, self, played)
-                || !GameConditions.isOncePerGame(game, self, GameTextActionId.OTHER_CARD_ACTION_1)) {
+                || !GameConditions.isOncePerGame(game, self, GameTextActionId.OVS__STACK_INTERRUPT_WITH_REBEL_IN_TITLE)) {
             return null;
         }
-        final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
+        final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerOnDarkSideOfLocation, gameTextSourceCardId, GameTextActionId.OVS__STACK_INTERRUPT_WITH_REBEL_IN_TITLE);
         action.setText("Stack " + GameUtils.getFullName(played));
         action.appendUsage(new OncePerGameEffect(action));
         action.appendEffect(new StackCardFromVoidEffect(action, played, self));

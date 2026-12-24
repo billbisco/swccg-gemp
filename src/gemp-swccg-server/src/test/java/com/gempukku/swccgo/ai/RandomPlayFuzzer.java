@@ -47,6 +47,7 @@ public final class RandomPlayFuzzer {
     private final Map<Side, List<String>> objectives = new HashMap<>();
     private final Map<Side, List<String>> shields = new HashMap<>();
     private final Map<Side, List<String>> others = new HashMap<>();
+    private Path detailFolder;
     private final Map<String, Integer> played = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws Exception {
@@ -56,6 +57,7 @@ public final class RandomPlayFuzzer {
         Path out = Path.of(args[3]);
         long deadline = System.currentTimeMillis() + 60_000L * (args.length > 4 ? Integer.parseInt(args[4]) : 60);
         Files.createDirectories(out);
+        fuzzer.detailFolder = out;
         int threads = args.length > 5 ? Integer.parseInt(args[5]) : 1;
         AtomicLong next = new AtomicLong(first);
         AtomicInteger done = new AtomicInteger(), failed = new AtomicInteger();
@@ -147,6 +149,7 @@ public final class RandomPlayFuzzer {
         DefaultUserFeedback feedback = new DefaultUserFeedback();
         String lastAction = "";
         String step = "setup";
+        java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
         int decisions = 0;
         try {
             DefaultSwccgGame game = new DefaultSwccgGame(formats.getFormat("open"), decks, feedback, library, clocks, false);
@@ -176,6 +179,9 @@ public final class RandomPlayFuzzer {
                     try {
                         decision.decisionMade(choice.answer);
                         accepted = true;
+                        recent.add(player + ": " + decision.getText() + " -> " + (choice.description.isEmpty() ? choice.answer : choice.description));
+                        if (recent.size() > 12)
+                            recent.remove();
                         if (!choice.description.isEmpty()) {
                             lastAction = choice.description;
                             count(game, choice.cardId);
@@ -196,7 +202,21 @@ public final class RandomPlayFuzzer {
             }
             return null;
         } catch (Throwable exp) {
+            details(seed, recent, exp);
             return fail(exp.getClass().getSimpleName(), step, lastAction, decisions, exp);
+        }
+    }
+
+    /** What led up to a failure: the last decisions and the whole stack. */
+    private void details(long seed, Iterable<String> recent, Throwable exp) {
+        if (detailFolder == null)
+            return;
+        try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(detailFolder.resolve(seed + ".txt")))) {
+            recent.forEach(writer::println);
+            writer.println();
+            exp.printStackTrace(writer);
+        } catch (java.io.IOException ignored) {
+            // the summary row is still written
         }
     }
 
