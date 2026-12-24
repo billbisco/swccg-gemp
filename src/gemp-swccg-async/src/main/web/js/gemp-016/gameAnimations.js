@@ -259,8 +259,9 @@ var GameAnimations = Class.extend({
                             $("#main").append(cardDiv);
 
                             targetCard = targetCard[0];
-                            var targetCardWidth = $(targetCard).width();
-                            var targetCardHeight = $(targetCard).height();
+                            var shown = that.game.shownBox(targetCard);
+                            var targetCardWidth = shown.width;
+                            var targetCardHeight = shown.height;
 
                             var shadowStartPosX;
                             var shadowStartPosY;
@@ -269,13 +270,13 @@ var GameAnimations = Class.extend({
                             if (card.horizontal != $(targetCard).data("card").horizontal) {
                                 shadowWidth = targetCardHeight;
                                 shadowHeight = targetCardWidth;
-                                shadowStartPosX = $(targetCard).position().left - (shadowWidth - targetCardWidth) / 2;
-                                shadowStartPosY = $(targetCard).position().top - (shadowHeight - targetCardHeight) / 2;
+                                shadowStartPosX = shown.left - (shadowWidth - targetCardWidth) / 2;
+                                shadowStartPosY = shown.top - (shadowHeight - targetCardHeight) / 2;
                             } else {
                                 shadowWidth = targetCardWidth;
                                 shadowHeight = targetCardHeight;
-                                shadowStartPosX = $(targetCard).position().left;
-                                shadowStartPosY = $(targetCard).position().top;
+                                shadowStartPosX = shown.left;
+                                shadowStartPosY = shown.top;
                             }
                             that.handleCardAnimatedStart(cardDiv);
                             $(cardDiv).css(

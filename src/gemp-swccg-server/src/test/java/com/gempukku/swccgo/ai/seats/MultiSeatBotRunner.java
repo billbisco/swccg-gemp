@@ -152,7 +152,7 @@ public final class MultiSeatBotRunner {
         return HeadlessBotVsBotRunner.DECK_WC96.equals(decks);
     }
 
-    private static String contents(String decks, boolean dark) {
+    static String contents(String decks, boolean dark) {
         if (isWc96(decks))
             return dark ? HeadlessBotVsBotRunner.WC96_ANH_DARK : HeadlessBotVsBotRunner.WC96_ANH_LIGHT;
         return dark ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT;

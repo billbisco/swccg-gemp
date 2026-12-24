@@ -68,7 +68,7 @@ public class Card11_038 extends AbstractLostInterrupt {
                             protected void performActionResults(Action targetingAction) {
                                 // Perform result(s)
                                 if (gameState.getCurrentPhase() != Phase.ACTIVATE && gameState.getCurrentPhase() != Phase.CONTROL) {
-                                    String nextTurnOwner = game.getOpponent(gameState.getCurrentPlayerId());
+                                    String nextTurnOwner = gameState.getNextPlayer(gameState.getCurrentPlayerId());
                                     action.appendEffect(
                                             new AddUntilEndOfPlayersNextTurnModifierEffect(action, nextTurnOwner, new MayNotDrawRaceDestinyModifier(self, new PhaseCondition(Phase.CONTROL, nextTurnOwner), opponent),
                                                     "Makes opponent draw no race destiny next control phase"));

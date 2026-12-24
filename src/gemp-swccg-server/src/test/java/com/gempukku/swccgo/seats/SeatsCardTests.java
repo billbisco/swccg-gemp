@@ -16,6 +16,11 @@ import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
+import com.gempukku.swccgo.cards.conditions.OccupiesMoreThanOpponentCondition;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.results.EndOfTurnResult;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -27,6 +32,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** Unchanged cards that say "opponent" at a table with more than one. */
@@ -233,6 +239,85 @@ public class SeatsCardTests {
         table.playTo("p1", Phase.DEPLOY);
         table.picks("p1", "Reveal top card of Reserve Decks");
         assertTrue(table.playUntil(() -> table.messages().stream().filter(message -> message.contains("reveals")).count() >= 3, 60));
+    }
+
+    @Test
+    public void MoreThanOpponentMeansMoreThanEachOfThem() {
+        //test11: "while you occupy more battlegrounds than opponent"
+        SeatsTable table = table(new Side[]{D, L, D});
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard first = table.site(), second = table.site();
+        Condition more = new OccupiesMoreThanOpponentCondition("p1", Filters.any);
+        table.characterAt("p1", first);
+        assertTrue(more.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        table.characterAt("p3", first);
+        assertFalse(more.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        table.characterAt("p1", second);
+        table.characterAt("p2", second);
+        assertTrue(more.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+        table.characterAt("p3", second);
+        assertFalse(more.isFulfilled(table.state(), table.game.getModifiersQuerying()));
+    }
+
+    @Test
+    public void TheEndOfATurnIsAboutThePlayerWhoseTurnItIs() {
+        //test12: Visage Of The Emperor, "each player loses 1 Force at the end of their own turn"
+        SeatsTable table = table(new Side[]{D, L, L}, "p1", "213_16");
+        table.playTo("p1", Phase.DRAW);
+        table.state().attachCard(table.take("p1", "213_16"), table.site());
+        table.playTo("p2", Phase.DRAW);
+        int second = table.state().getPlayerLifeForce("p2"), third = table.state().getPlayerLifeForce("p3");
+        table.playTo("p3", Phase.ACTIVATE);
+        assertEquals(second - 1, table.state().getPlayerLifeForce("p2"));
+        assertEquals(third, table.state().getPlayerLifeForce("p3"));
+        assertEquals("p2", OpponentChoice.causedBy(tableOfTurn(table, "p2"), new EndOfTurnResult()));
+    }
+
+    private static SwccgGame tableOfTurn(SeatsTable table, String player) {
+        table.playTo(player, Phase.CONTROL);
+        return table.game;
+    }
+
+    @Test
+    public void APodraceHasOneWinnerAndTheLastOpponentLoses() {
+        //test13: three players race; the highest total wins, the lowest of the winner's opponents loses
+        SeatsTable table = table(new Side[]{D, L, D}, "p1", "11_94");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard arena = table.location("p1", "11_94");
+        assertNull(table.game.getModifiersQuerying().getPlayerLeadingPodrace(table.state()));
+        raceDestinies(table, arena, "p1", 2);
+        raceDestinies(table, arena, "p2", 1);
+        raceDestinies(table, arena, "p3", 6);
+        ModifiersQuerying querying = table.game.getModifiersQuerying();
+        assertTrue(querying.getHighestRaceTotal(table.state(), "p3") > querying.getHighestRaceTotal(table.state(), "p1"));
+        assertTrue(querying.getHighestRaceTotal(table.state(), "p1") > querying.getHighestRaceTotal(table.state(), "p2"));
+        assertEquals("p3", querying.getPlayerLeadingPodrace(table.state()));
+        assertEquals("p2", querying.getPlayerLastInPodrace(table.state(), "p3"));
+    }
+
+    /** Stacks cards of destiny 3 as race destinies of a player. */
+    private static void raceDestinies(SeatsTable table, PhysicalCard arena, String player, int number) {
+        for (PhysicalCard card : new ArrayList<>(table.state().getReserveDeck(player))) {
+            if (number > 0 && Float.valueOf(3).equals(card.getBlueprint().getDestiny())) {
+                table.state().removeCardsFromZone(Collections.singleton(card));
+                card.setRaceDestinyForPlayer(player);
+                table.state().stackCard(card, arena, false, false, false);
+                number--;
+            }
+        }
+        assertEquals("cards of destiny 3", 0, number);
+    }
+
+    @Test
+    public void DarkSideHandCardsAreThoseOfEveryDarkPlayer() {
+        //test14: Brainiac's forfeit is the number of Dark Side cards in hand
+        SeatsTable table = table(new Side[]{L, D, D}, "p1", "2_2");
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard brainiac = table.take("p1", "2_2");
+        table.state().playCardToLocation(brainiac, table.site(), "p1");
+        int dark = table.state().getHand("p2").size() + table.state().getHand("p3").size();
+        assertTrue(dark > table.state().getHand("p2").size());
+        assertEquals(dark, table.game.getModifiersQuerying().getForfeit(table.state(), brainiac), 0);
     }
 
     /** Whether a player is shown exactly the cards in another player's hand. */

@@ -53,9 +53,9 @@ public class Card201_030o extends AbstractNormalEffect {
     }
 
     private static boolean occupiesAtLeastAsManyLocations(SwccgGame game, String playerId) {
-        String opponent = game.getOpponent(playerId);
-        return Filters.countTopLocationsOnTable(game, Filters.occupies(playerId, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE))
-                >= Filters.countTopLocationsOnTable(game, Filters.occupies(opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE));
+        int yours = Filters.countTopLocationsOnTable(game, Filters.occupies(playerId, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE));
+        return GameConditions.isTrueForNoOpponent(game, playerId, opponent ->
+                Filters.countTopLocationsOnTable(game, Filters.occupies(opponent, SpotOverride.INCLUDE_EXCLUDED_FROM_BATTLE)) > yours);
     }
 
     @Override

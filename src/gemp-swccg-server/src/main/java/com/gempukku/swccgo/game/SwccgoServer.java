@@ -306,6 +306,15 @@ public class SwccgoServer extends AbstractServer {
         }
     }
 
+    /** The seats of games for more than two players that are over but still in memory. */
+    public int countSeatsOfFinishedBigGames() {
+        int seats = 0;
+        for (SwccgGameMediator game : _runningGames.values())
+            if (game.getSeatCount() > 2 && game.isFinished())
+                seats += game.getSeatCount();
+        return seats;
+    }
+
     /** Takes a game off the server at once (a Play now game that was saved and unloaded). */
     public void removeGame(String gameId) {
         _lock.writeLock().lock();

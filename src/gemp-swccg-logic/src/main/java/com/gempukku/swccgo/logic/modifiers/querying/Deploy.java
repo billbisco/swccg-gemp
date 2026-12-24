@@ -182,9 +182,9 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             if (!deployCostMayNotBeModified) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST_USING_DEJARIK_RULES, cardToDeploy)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
                         float modifierValue = modifier.getDeployCostModifier(gameState, query(), cardToDeploy);
-                        if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
+                        if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
                             result += modifierValue;
                         }
                     }
@@ -279,10 +279,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
         if (!deployCostMayNotBeModified) {
             for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST, cardToDeploy)) {
                 String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                if (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
+                if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
                     if (targetCard == null || !isImmuneToDeployCostToTargetModifierFromCard(gameState, cardToDeploy, targetCard, modifier.getSource(gameState))) {
                         float modifierValue = modifier.getDeployCostModifier(gameState, query(), cardToDeploy);
-                        if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
+                        if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
                             result += modifierValue;
                             if (modifierValue < 0) {
                                 totalReduceCostModifiers -= modifierValue;
@@ -298,10 +298,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             if (withPilot != null) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST_WITH_PILOT, cardToDeploy)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, cardToDeploy, targetCard, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostWithPilotModifier(gameState, query(), withPilot);
-                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     totalReduceCostModifiers -= modifierValue;
@@ -330,10 +330,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                 // From something else already in play
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST_TO_TARGET, targetCard)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeModifiedByOpponent : deployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, cardToDeploy, targetCard, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostToTargetModifier(gameState, query(), cardToDeploy, targetCard);
-                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!deployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? deployCostMayNotBeIncreasedByOpponent : deployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     totalReduceCostModifiers -= modifierValue;
@@ -519,11 +519,11 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                 // Check if deploy cost is modified by something else already in play
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST, pilot)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, pilot, starship, modifier.getSource(gameState))
                                 && !isImmuneToDeployCostToTargetModifierFromCard(gameState, pilot, targetCard, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostModifier(gameState, query(), pilot);
-                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     pilotTotalReduceCostModifiers -= modifierValue;
@@ -535,10 +535,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                 // Check if deploy cost is affected when deployed to specific targets
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST_TO_TARGET, starship)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, pilot, starship, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostToTargetModifier(gameState, query(), pilot, starship);
-                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     pilotTotalReduceCostModifiers -= modifierValue;
@@ -549,10 +549,10 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                 }
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOY_COST_TO_TARGET, targetCard)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
                         if (!isImmuneToDeployCostToTargetModifierFromCard(gameState, pilot, targetCard, modifier.getSource(gameState))) {
                             float modifierValue = modifier.getDeployCostToTargetModifier(gameState, query(), pilot, targetCard);
-                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     pilotTotalReduceCostModifiers -= modifierValue;
@@ -564,12 +564,12 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
                 // Check if deploy cost is affected when simultaneously deployed with ship
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.SIMULTANEOUS_PILOT_DEPLOY_COST, starship)) {
                     String modifierOwner = modifier.getSource(gameState) != null ? modifier.getSource(gameState).getOwner() : null;
-                    if (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
+                    if (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeModifiedByOpponent : pilotDeployCostMayNotBeModifiedByOwner)) {
                         if (modifier.isAffectedPilot(gameState, query(), pilot)
                                 && modifier.isAffectedTarget(gameState, query(), targetCard)
                                 && (!isImmuneToDeployCostToTargetModifierFromCard(gameState, pilot, targetCard, modifier.getSource(gameState)))) {
                             float modifierValue = modifier.getDeployCostToTargetModifier(gameState, query(), pilot, targetCard);
-                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(opponent.equals(modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
+                            if (modifierValue < 0 || (!pilotDeployCostMayNotBeIncreased && (modifierOwner == null || !(gameState.areOpponents(owner, modifierOwner) ? pilotDeployCostMayNotBeIncreasedByOpponent : pilotDeployCostMayNotBeIncreasedByOwner)))) {
                                 result += modifierValue;
                                 if (modifierValue < 0) {
                                     pilotTotalReduceCostModifiers -= modifierValue;

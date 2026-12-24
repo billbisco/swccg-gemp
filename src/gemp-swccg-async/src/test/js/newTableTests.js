@@ -50,6 +50,7 @@ all = table();
 text = {'#hand0': '4', '#hand1': '7'};
 const two = {allPlayerIds: ['you', 'me'], bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'you', locationDivs: [div('')], darkPowerAtLocationDivs: [div('5')], lightPowerAtLocationDivs: [div('8', 'hidden')],
     battleLocationIndex: '0', darkBattlePowerDiv: div('12'), lightBattlePowerDiv: div('9'), darkBattleNumBattleDestinyDiv: div('+2'), lightBattleDamageRemainingDiv: div('6'), darkBattleAttritionRemainingDiv: div('3', '', {backgroundColor: 'rgb(255, 204, 0)'})};
+TableModel.background = () => 'black'; TableModel.foil = () => 'foil.jpg';
 let model = TableModel.read(two);
 complete(model, 'every shown card is in the model exactly once');
 assert.strictEqual(model.last, 'me deploys Luke');
@@ -186,7 +187,7 @@ assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 1
     Array(4).fill('35,77,150,150,34'), 'the largest size is found from any first guess');
 
 // Strips and colors: a seat keeps its color and number for everybody, mine is the whole strip, names are escaped
-const player = (id, index, mine, near) => ({id, index, number: index + 1, name: '<' + id + '>', mine, near: mine || near === true, side: [], piles: {}, race: '', politics: '', clock: '', outOfPlay: '0'});
+const player = (id, index, mine, near) => ({id, index, number: index + 1, name: '<' + id + '>', mine, near: mine || near === true, side: [], piles: {}, race: '', politics: '', clock: {text: '', level: ''}, outOfPlay: '0'});
 const drawn = (players, phone) => { const view = Object.create(TableView.prototype); Object.assign(view, {model: {players}, settings: {phone}, facts: {get: () => null, pending: () => false}, ui: {}}); return view; };
 let view = drawn([player('a', 0, false), player('b', 1, true)], false), seats = view.seats(view.model);
 assert.ok(/nt-lv-full nt-s1/.test(seats.far) && /nt-lv-full nt-s0/.test(seats.near) && !/'nt-num /.test(seats.far), 'two players: my color first, no numbers');
@@ -219,12 +220,21 @@ const drawnBlocks = [...TableView.systems(crowded.model.locations)].map((g) => c
 crowded.model.locations.forEach((l) => l.cards.concat(...l.groups.map((g) => g.cards)).forEach((c) => assert.strictEqual(drawnBlocks.split("data-card='" + c.id + "'").length, 2, 'folded cards are still there, once: ' + c.id)));
 assert.strictEqual(crowded.items(1)[0].groups.length, 2, 'the tiles stand together');
 
+// A strip: the clock and how urgent it is, the life with frozen Force, the back of the cards for the hand, the open top of a pile to look at
+const own = Object.assign(player('b', 1, true), {clock: {text: '0:40', level: 'danger'}, frozen: '3', handSize: '2',
+    piles: {reserve: {id: 'r', faceDown: true, image: 'back.gif', count: '10'}, lost: {id: 'l', blueprintId: '1_1', image: 'front.gif', count: '4'}}});
+const strip = drawn([player('a', 0, false), own], false).seat(own, 'full');
+assert.ok(strip.includes("<i class='nt-clock nt-danger'>0:40</i>") && strip.includes('<b>13</b><span>Life</span>'), strip);
+assert.ok(/nt-handback'><img alt='' src='back.gif'/.test(strip) && strip.includes("nt-p-lost' data-look='l'") && !strip.includes("data-look='r'"));
+assert.ok([['TOP_OF_FROZEN_PILE', '1_9', true], ['TOP_OF_FROZEN_PILE', '5_23', false], ['HAND', '1_9', false]].every(([zone, bareBlueprint, hidden]) => TableModel.isHidden({zone, bareBlueprint}) === hidden), 'only Frozen Assets itself shows');
+
 // The hand never scrolls: it overlaps when it must, shrinks last, and stands in lines on a phone
 [1, 8, 12, 20, 40, 60].forEach((n) => [300, 613, 850].forEach((width) => {
     const h = TableLayout.hand(n, width, 108, false);
     assert.ok(n * h.w + (n - 1) * h.gap <= width + 1 && (n === 1 || h.w + h.gap >= 4), n + ' cards in ' + width + ': ' + JSON.stringify(h));
 }));
 assert.deepStrictEqual(plain(TableLayout.hand(5, 613, 108, false)), {w: 77, gap: 5});
+assert.deepStrictEqual([3, 7, 10, 20].map((n) => TableLayout.hand(n, 800, 182, false).w), [129, 110, 96, 96], 'a large window: larger cards, side by side while there is room');
 assert.strictEqual(TableLayout.hand(20, 613, 108, false).w, 77, '20 cards overlap at full size');
 [8, 12, 20].forEach((n) => { const h = TableLayout.hand(n, 370, 503, true), across = Math.floor((370 + 5) / (h.w + 5)); assert.ok(Math.ceil(n / across) * (h.w * 1.403 + 5) <= 510, n + ' on a phone'); });
 

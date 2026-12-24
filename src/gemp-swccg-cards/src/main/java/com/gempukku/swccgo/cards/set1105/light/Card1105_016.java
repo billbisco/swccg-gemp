@@ -81,8 +81,8 @@ public class Card1105_016 extends AbstractNormalEffect {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getOpponentsCardGameTextOptionalBeforeTriggers(final String playerId, SwccgGame game, Effect effect, final PhysicalCard self, int gameTextSourceCardId) {
-        String owner = self.getOwner();
-        if (isPlayingUsedInterrupt(effect) && TriggerConditions.isPlayingCard(game, effect, owner, Filters.Interrupt)) {
+        if (isPlayingUsedInterrupt(effect) && game.getGameState().getOpponents(playerId).stream().anyMatch(player ->
+                TriggerConditions.isPlayingCard(game, effect, player, Filters.Interrupt))) {
             OptionalGameTextTriggerAction action = grabUsedInterrupt(playerId, game, effect, self, gameTextSourceCardId);
             if (action != null) {
                 return Collections.singletonList(action);

@@ -153,15 +153,29 @@ class SeatsTable {
                         || card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) == 0
                         || state().getTopLocations().stream().anyMatch(location -> location.getTitle().equals(card.getTitle())))
                     continue;
-                List<LocationPlacement> placements = state().getLocationPlacement(game, card, null, null);
-                if (placements == null || placements.isEmpty())
-                    continue;
-                state().removeCardsFromZone(Collections.singleton(card));
-                state().addLocationToTable(game, card, placements.get(0));
-                return card;
+                if (putOnTable(card))
+                    return card;
             }
         }
         throw new IllegalStateException("No such site in the decks");
+    }
+
+    /** Puts a location of the player on table. */
+    PhysicalCard location(String player, String blueprintId) {
+        for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
+            if (card.getBlueprintId(true).equals(blueprintId) && putOnTable(card))
+                return card;
+        }
+        throw new IllegalStateException(player + " cannot place " + blueprintId);
+    }
+
+    private boolean putOnTable(PhysicalCard location) {
+        List<LocationPlacement> placements = state().getLocationPlacement(game, location, null, null);
+        if (placements == null || placements.isEmpty())
+            return false;
+        state().removeCardsFromZone(Collections.singleton(location));
+        state().addLocationToTable(game, location, placements.get(0));
+        return true;
     }
 
     /** Puts a character of the player's Reserve Deck at the location without paying. */

@@ -82,8 +82,8 @@ public class Card1240_051 extends AbstractSite {
             public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
                 if (playerId == null)
                     return false;
-                String opponent = gameState.getGame().getOpponent(playerId);
-                return modifiersQuerying.getTotalInfluenceAtLocation(gameState, opponent, site) > influence;
+                return gameState.getOpponents(playerId).stream().anyMatch(opponent ->
+                        modifiersQuerying.getTotalInfluenceAtLocation(gameState, opponent, site) > influence);
             }
         };
     }

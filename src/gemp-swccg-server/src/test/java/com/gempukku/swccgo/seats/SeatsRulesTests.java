@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.timing.GameResultListener;
 import com.gempukku.swccgo.logic.timing.GameSnapshot;
@@ -306,5 +307,69 @@ public class SeatsRulesTests {
         table.game.carryOutPendingActionsUntilDecisionNeeded();
         assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 4, 3000));
         assertTrue(table.game.getSnapshots().size() <= 20);
+    }
+
+    @Test
+    public void PartnersShareALocationWithoutContestingIt() throws Exception {
+        //test14: both control it and either may drain there, against an opponent, once a round for the two of them
+        SeatsTable table = twoAgainstTwo();
+        table.playTo("p1", Phase.ACTIVATE);
+        PhysicalCard site = table.site();
+        table.characterAt("p1", site);
+        table.characterAt("p3", site);
+        table.playTo("p1", Phase.CONTROL);
+        assertTrue(Filters.controls("p1").accepts(table.game, site));
+        assertTrue(Filters.controls("p3").accepts(table.game, site));
+        assertFalse(Filters.controls("p2").accepts(table.game, site));
+        int partner = table.state().getPlayerLifeForce("p3");
+        table.picks("p1", "Force drain");
+        assertEquals(Arrays.asList("p2", "p4"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
+        table.answers("p1", "0");
+        assertTrue(table.playUntil(() -> !table.state().isDuringForceDrain(), 100));
+        assertEquals(partner, table.state().getPlayerLifeForce("p3"));
+        table.playTo("p3", Phase.CONTROL);
+        assertEquals(1, table.state().getSeatsInPlay().getRound());
+        assertFalse(GameConditions.canInitiateForceDrainAtLocation(table.game, "p3", site));
+    }
+
+    @Test
+    public void APartnerCannotBeBattled() throws Exception {
+        //test15: partners alone at a site have nobody to battle; with an opponent there only that one can be battled
+        SeatsTable table = twoAgainstTwo();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard own = table.characterAt("p1", site), partners = table.characterAt("p3", site);
+        table.giveForce("p1", 5);
+        table.playTo("p1", Phase.BATTLE);
+        assertFalse(table.actions("p1").contains("Initiate battle"));
+        PhysicalCard opponents = table.characterAt("p4", site);
+        assertFalse(Filters.controls("p1").accepts(table.game, site));
+        table.playTo("p3", Phase.CONTROL);
+        table.giveForce("p3", 5);
+        table.playTo("p3", Phase.BATTLE);
+        table.picks("p3", "Initiate battle");
+        assertTrue(table.playUntil(() -> table.state().isDuringBattle(), 50));
+        assertEquals(new HashSet<>(Arrays.asList(partners, opponents)), new HashSet<>(table.state().getBattleState().getAllCardsParticipating()));
+        assertEquals(Zone.AT_LOCATION, own.getZone());
+    }
+
+    @Test
+    public void AnAnswerThatDependsOnTheOpponentIsNotReusedForAnother() {
+        //test16: one round of questions about p1's Force drain, facing p2, then p3, then p2 again
+        SeatsTable table = threePlayers();
+        table.playTo("p1", Phase.CONTROL);
+        PhysicalCard site = table.site();
+        PhysicalCard own = table.characterAt("p1", site);
+        Condition facingSecond = (gameState, querying) -> "p2".equals(gameState.getOpponent("p1"));
+        table.game.getModifiersEnvironment().addUntilEndOfTurnModifier(new ForceDrainModifier(own, Filters.sameLocation(own), facingSecond, 1, "p1"));
+        List<Float> amounts = table.game.getModifiersQuerying().withQueryCache(() -> {
+            List<Float> found = new ArrayList<>();
+            for (String opponent : Arrays.asList("p2", "p3", "p2"))
+                found.add(table.state().getSeatsInPlay().facing("p1", opponent,
+                        () -> table.game.getModifiersQuerying().getForceDrainAmount(table.state(), site, "p1")));
+            return found;
+        });
+        assertEquals(amounts.get(1) + 1, amounts.get(0), 0);
+        assertEquals(amounts.get(0), amounts.get(2));
     }
 }

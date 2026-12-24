@@ -118,7 +118,7 @@ public class Card2_041 extends AbstractImmediateEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ExtraForceCostToPlayInterruptModifier(self, Filters.and(Filters.Interrupt, Filters.sameTitleAsStackedOn(self)),
+        modifiers.add(new ExtraForceCostToPlayInterruptModifier(self, Filters.and(Filters.Interrupt, Filters.not(Filters.partners(self)), Filters.sameTitleAsStackedOn(self)),
                 new AddEvaluator(new StackedEvaluator(self), 1)));
         return modifiers;
     }

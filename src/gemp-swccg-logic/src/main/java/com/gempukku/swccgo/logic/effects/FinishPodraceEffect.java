@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.logic.effects;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -59,20 +62,13 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
                         gameState.setPodraceFinishing();
 
                         // Set winner/loser
-                        float darkRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, game.getDarkPlayer());
-                        float lightRaceTotal = modifiersQuerying.getHighestRaceTotal(gameState, game.getLightPlayer());
-                        if (darkRaceTotal > lightRaceTotal) {
-                            gameState.setPodraceWinner(game.getDarkPlayer());
-                            gameState.setPodraceLoser(game.getLightPlayer());
-                            gameState.setPodraceWinnerRaceTotal(darkRaceTotal);
-                            gameState.setPodraceLoserRaceTotal(lightRaceTotal);
-                        }
-                        else {
-                            gameState.setPodraceWinner(game.getLightPlayer());
-                            gameState.setPodraceLoser(game.getDarkPlayer());
-                            gameState.setPodraceWinnerRaceTotal(lightRaceTotal);
-                            gameState.setPodraceLoserRaceTotal(darkRaceTotal);
-                        }
+                        String leader = modifiersQuerying.getPlayerLeadingPodrace(gameState);
+                        String winner = leader != null ? leader : game.getLightPlayer();
+                        String loser = modifiersQuerying.getPlayerLastInPodrace(gameState, winner);
+                        gameState.setPodraceWinner(winner);
+                        gameState.setPodraceLoser(loser);
+                        gameState.setPodraceWinnerRaceTotal(modifiersQuerying.getHighestRaceTotal(gameState, winner));
+                        gameState.setPodraceLoserRaceTotal(modifiersQuerying.getHighestRaceTotal(gameState, loser));
 
                         // Force retrieval/loss for winner/loser
                         SubAction retrieveOrLoseForceAction = new SubAction(subAction);
@@ -107,26 +103,24 @@ public class FinishPodraceEffect extends AbstractSubActionEffect {
                 new PassthruEffect(subAction) {
                     @Override
                     protected void doPlayEffect(SwccgGame game) {
-                        String winner = gameState.getPodraceWinner();
-                        String loser = gameState.getPodraceLoser();
-                        Collection<PhysicalCard> winnersRaceDestinies = Filters.filterStacked(game, Filters.and(Filters.raceDestiny, Filters.owner(winner)));
-                        Collection<PhysicalCard> losersRaceDestinies = Filters.filterStacked(game, Filters.and(Filters.raceDestiny, Filters.owner(loser)));
-                        Collection<PhysicalCard> winnersPodracers = Filters.filterAllOnTable(game, Filters.and(Filters.Podracer, Filters.owner(winner)));
-                        Collection<PhysicalCard> losersPodracers = Filters.filterAllOnTable(game, Filters.and(Filters.Podracer, Filters.owner(loser)));
+                        Set<String> racers = new LinkedHashSet<>(Arrays.asList(gameState.getPodraceWinner(), gameState.getPodraceLoser()));
+                        racers.addAll(gameState.getSeatedPlayers());
 
                         SubAction raceDestinyAndPodraceAction = new SubAction(subAction);
 
                         // Place all race destinies to place in Used Piles
-                        raceDestinyAndPodraceAction.appendEffect(
-                                new PutStackedCardsInUsedPileEffect(raceDestinyAndPodraceAction, winner, winnersRaceDestinies, false));
-                        raceDestinyAndPodraceAction.appendEffect(
-                                new PutStackedCardsInUsedPileEffect(raceDestinyAndPodraceAction, loser, losersRaceDestinies, false));
+                        for (String racer : racers) {
+                            Collection<PhysicalCard> raceDestinies = Filters.filterStacked(game, Filters.and(Filters.raceDestiny, Filters.owner(racer)));
+                            raceDestinyAndPodraceAction.appendEffect(
+                                    new PutStackedCardsInUsedPileEffect(raceDestinyAndPodraceAction, racer, raceDestinies, false));
+                        }
 
                         // All Podracers are lost
-                        raceDestinyAndPodraceAction.appendEffect(
-                                new LoseCardsFromTableEffect(raceDestinyAndPodraceAction, winnersPodracers));
-                        raceDestinyAndPodraceAction.appendEffect(
-                                new LoseCardsFromTableEffect(raceDestinyAndPodraceAction, losersPodracers));
+                        for (String racer : racers) {
+                            Collection<PhysicalCard> podracers = Filters.filterAllOnTable(game, Filters.and(Filters.Podracer, Filters.owner(racer)));
+                            raceDestinyAndPodraceAction.appendEffect(
+                                    new LoseCardsFromTableEffect(raceDestinyAndPodraceAction, podracers));
+                        }
 
                         // Stack sub-action
                         subAction.stackSubAction(raceDestinyAndPodraceAction);

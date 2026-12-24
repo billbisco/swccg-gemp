@@ -879,6 +879,14 @@ public class GameState implements Snapshotable<GameState> {
         return players;
     }
 
+    /** "Dark Side cards in hand": the cards in the hands of every player of that side. */
+    public int getCardsInHandsOfSide(Side side) {
+        int cards = 0;
+        for (String player : getPlayersOnSide(side))
+            cards += getHand(player).size();
+        return cards;
+    }
+
     /**
      * Who pays when a card says "Dark Side loses" or "Light Side loses" because a location is blown away: the location's
      * owner when that is their side, else the player of that side who is involved.
@@ -915,6 +923,11 @@ public class GameState implements Snapshotable<GameState> {
     /** Whether the two players are opponents, whoever they are facing now. */
     public boolean areOpponents(String playerId, String otherPlayerId) {
         return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
+    }
+
+    /** Whether these are two players of one team. */
+    public boolean arePartners(String playerId, String otherPlayerId) {
+        return !playerId.equals(otherPlayerId) && !areOpponents(playerId, otherPlayerId);
     }
 
     public String getPlayer(Side side) {

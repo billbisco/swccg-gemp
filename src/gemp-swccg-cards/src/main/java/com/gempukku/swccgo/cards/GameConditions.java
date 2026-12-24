@@ -1295,6 +1295,9 @@ public class GameConditions {
         if (cardToGrab.getStackedOn() != null && Filters.grabber.accepts(game, cardToGrab.getStackedOn())) {
             return false;
         }
+        if (source.getBlueprint().getCardCategory() != CardCategory.LOCATION && Filters.partners(source).accepts(game, cardToGrab)) {
+            return false;
+        }
         return !game.getModifiersQuerying().mayNotBeGrabbed(game.getGameState(), cardToGrab);
     }
 
@@ -5610,7 +5613,7 @@ public class GameConditions {
             return false;
 
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
-        return (modifiersQuerying.getHighestRaceTotal(gameState, playerId) > modifiersQuerying.getHighestRaceTotal(gameState, game.getOpponent(playerId)));
+        return isTrueForNoOpponent(game, playerId, opponent -> modifiersQuerying.getHighestRaceTotal(gameState, opponent) >= modifiersQuerying.getHighestRaceTotal(gameState, playerId));
     }
 
     /**
