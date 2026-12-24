@@ -1,7 +1,7 @@
 # Games for more than two players: the rules in use
 
 For 2 against 2 and for free-for-all with 3 to 8 players. Two-player games are not touched by any of this.
-Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rules marked as decided, the choice in rule 5, rules 7 to 10c and rules 19 to 24 are Bill's (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "16b".
+Each rule says what the game does **now**, what it **could** do instead, and **why** it does what it does now. Rules marked as decided, the choice in rule 5, rules 7 to 10c and rules 19 to 24f are Bill's (24 December 2026); all others are only the simplest sensible start. To change one, its number and letter are enough: "16b".
 
 ## Turns, opponents, partners
 **1. Turns.** Players take turns in seat order; in 2 against 2 the teams alternate. A round is one turn for everybody still in the game. The first seat begins, whatever a card says about which side goes first.
@@ -58,7 +58,7 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 **18. Cancelling, taking back, more time.** All players still in the game have to agree. *Could:* (a) a majority is enough. *Why:* nobody loses a turn against their will.
 
 ## Special cards
-Rules 19 to 24 are decided by Bill (24 December 2026).
+Rules 19 to 24f are decided by Bill (24 December 2026).
 
 **19. [Boonta Eve Podrace](https://wiki.swccg.com/Boonta_Eve_Podrace).** There is one Podrace in the whole game, and any player may start it. Everybody may draw one race destiny a round: in the owner's control phase (Dark card), or in the control phase of the next opponent after the owner (Light card). The winner needs more than 24 and more than every opponent. One player loses: the winner's opponent with the lowest total, also one who did not race; if several are lowest, the winner chooses. Your teammates never lose to you. *Table options:* everybody who is not on the winner's team loses; one Podrace for each player with the card; no limit. There is never more than one Podrace at a time.
 
@@ -73,6 +73,18 @@ Rules 19 to 24 are decided by Bill (24 December 2026).
 **23. Bluff cards at [Tatooine: Bluffs](https://wiki.swccg.com/Tatooine:_Bluffs).** In a free-for-all only the Dark player who deployed the site places bluff cards; everybody else, other Dark players too, uses the site as the Light Side does. In a team game each partner of that player may place bluff cards there as well, in a stack of their own, and every player of the other team may reveal them in their own deploy phase.
 
 **24. "Insert" cards.** You choose whose Reserve Deck they go into; that player is the opponent when the card comes up. A Reserve Deck holds one insert card of the same name from its owner's opponents, whoever put it there. *Table option:* each opponent may have one of that name there; the same player still only one.
+
+**24a. Cards about one opponent.** [Civil Disorder](https://wiki.swccg.com/Civil_Disorder), [Ability, Ability, Ability](https://wiki.swccg.com/Ability,_Ability,_Ability) and [Order To Engage](https://wiki.swccg.com/Order_To_Engage) are only about you and the player on whose side of the table they lie. [Legendary Starfighter](https://wiki.swccg.com/Legendary_Starfighter), [Pride Of The Empire](https://wiki.swccg.com/Pride_Of_The_Empire) and [Advantage](https://wiki.swccg.com/Advantage) are about the player who lost the starship or character: only that player pays, once a round in their own move phase. [Goo Nee Tay](https://wiki.swccg.com/Goo_Nee_Tay) and similar cards work against the player on whose side they lie. *Table option:* Goo Nee Tay and similar cards work against each opponent.
+
+**24b. Force loss after every turn.** [Visage Of The Emperor](https://wiki.swccg.com/Visage_Of_The_Emperor): at the end of the owner's turn and of the next player's turn the owner loses 1 Force, and so does one opponent the owner chooses each time. [Mournful Roar](https://wiki.swccg.com/Mournful_Roar): the player of Chewie loses 1 Force after their own turn and 1 after the turn of the card's owner. *Table option:* both cards count every player's turn, as printed.
+
+**24c. Force in opponents' turns.** With [Another Pathetic Lifeform](https://wiki.swccg.com/Another_Pathetic_Lifeform), [Wipe Them Out, All Of Them](https://wiki.swccg.com/Wipe_Them_Out,_All_Of_Them) and similar cards you activate the Force once between two turns of your own, in the opponent's turn you like. *Table option:* in each opponent's turn.
+
+**24d. "Opponent has more than you".** For [Imperial Reinforcements](https://wiki.swccg.com/Imperial_Reinforcements) and [Rebel Reinforcements](https://wiki.swccg.com/Rebel_Reinforcements) one opponent who has more than you is enough. The cards of several opponents are never added up.
+
+**24e. [Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe](https://wiki.swccg.com/Hunt_Down_And_Destroy_The_Jedi_/_Their_Fire_Has_Gone_Out_Of_The_Universe).** One opponent with Luke or a Jedi at a battleground site is enough to stop it or to flip it back. A teammate's Luke or Jedi does not count. What it adds to destiny draws for Sense and Alter is added for everybody.
+
+**24f. "Each player".** [Beru Stew](https://wiki.swccg.com/Beru_Stew), [Recoil In Fear](https://wiki.swccg.com/Recoil_In_Fear) and [Uncertain Is The Future](https://wiki.swccg.com/Uncertain_Is_The_Future) do what they say for every player at the table.
 
 ## After the game
 **25. Order of finish.** The winner or winning team is first; then whoever stayed in longest. A team has one place and stays in as long as its last player. Everybody at the table sees the order with the round and the reason each player went out, and can start a new game with the same people and options ("Play again"). If you are out you may watch to the end, leave, or join another table.

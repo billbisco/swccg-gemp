@@ -50,6 +50,8 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private final Map<String, String> _lastFaced = new HashMap<>();
     /** Location, draining team and drained player of each Force drain of this round. */
     private final Set<String> _drainedThisRound = new HashSet<>();
+    /** Player and use of a card that activated Force in an opponent's turn, since the player's own last turn. */
+    private final Set<String> _forceInOpponentsTurns = new HashSet<>();
     private boolean _teamDrainsAgain;
     private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
     private boolean _partnersMayJoinAttack;
@@ -100,6 +102,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._lostInRound.putAll(_lostInRound);
         snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
+        snapshot._forceInOpponentsTurns.addAll(_forceInOpponentsTurns);
         snapshot._teamDrainsAgain = _teamDrainsAgain;
         snapshot._paymentOrder = _paymentOrder;
         snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
@@ -205,10 +208,21 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
 
     /** Called when a turn starts. A new round starts when the turn comes back to an earlier seat; the first is round 1. */
     public void turnPasses(String fromPlayerId, String toPlayerId) {
+        _forceInOpponentsTurns.removeIf(use -> use.startsWith(toPlayerId + "|"));
         if (_plan.getSeat(toPlayerId).getIndex() <= _plan.getSeat(fromPlayerId).getIndex()) {
             _round++;
             _drainedThisRound.clear();
         }
+    }
+
+    // Cards that activate Force "during opponent's turn": once between two turns of the player, unless the table chose otherwise
+
+    public void activatedForceInOpponentsTurn(String playerId, String use) {
+        _forceInOpponentsTurns.add(playerId + "|" + use);
+    }
+
+    public boolean mayActivateForceInOpponentsTurn(String playerId, String use) {
+        return _forceEachOpponentsTurn || !_forceInOpponentsTurns.contains(playerId + "|" + use);
     }
 
     // Force drains: a team drains the same player at most once a round from one location, unless the table chose otherwise
