@@ -112,6 +112,7 @@ public class Card1281_010 extends AbstractUtinniEffect {
                     new DrawDestinyEffect(action, playerId) {
                         @Override
                         protected void destinyDraws(SwccgGame game, List<PhysicalCard> destinyCardDraws, List<Float> destinyDrawValues, Float totalDestiny) {
+                            final boolean yourDrawFailed = totalDestiny == null;
                             final float yourTotal = (totalDestiny != null ? totalDestiny : 0) + game.getModifiersQuerying().getPower(game.getGameState(), assassin)
                                     + DeathMarkTotalModifier.getDeathMarkTotalModifier(game.getGameState(), game.getModifiersQuerying(), assassin);
                             game.getGameState().sendMessage(playerId + "'s total: " + GuiUtils.formatAsString(yourTotal));
@@ -123,7 +124,7 @@ public class Card1281_010 extends AbstractUtinniEffect {
                                             float opponentsTotal = (totalDestiny != null ? totalDestiny : 0) + game.getModifiersQuerying().getDefenseValue(gameState, mark)
                                                     + DeathMarkTotalModifier.getDeathMarkTotalModifier(gameState, game.getModifiersQuerying(), mark);
                                             gameState.sendMessage(opponent + "'s total: " + GuiUtils.formatAsString(opponentsTotal));
-                                            if (yourTotal > opponentsTotal) {
+                                            if (!yourDrawFailed && (totalDestiny == null || yourTotal > opponentsTotal)) {
                                                 gameState.sendMessage("Result: " + GameUtils.getCardLink(mark) + " is 'assassinated'");
                                                 action.appendEffect(
                                                         new LoseForceEffect(action, opponent, Filters.Jedi.accepts(game, mark) ? 4 : 2));
