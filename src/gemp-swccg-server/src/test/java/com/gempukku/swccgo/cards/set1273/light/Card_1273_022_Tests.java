@@ -271,4 +271,90 @@ public class Card_1273_022_Tests {
                 VirtualTableScenario.Open
         );
     }
+
+    private VirtualTableScenario GetSpaceScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("dack", "1273_22");
+                    put("xwing", "1_146");
+                    put("cannon", "7_162");
+                }},
+                new HashMap<>() {{
+                    put("sonic", "601_27");
+                    put("custom", "1_306");
+                    put("dengar", "4_100");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSSpaceSystem,
+                StartingSetup.DefaultDSSpaceSystem,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** Dack's X-wing fires at Vader's Custom TIE, which an opponent's alien pilots, and Dack's text has been used. */
+    private void DackFiresAtAlienPilotedStarfighter(VirtualTableScenario scn, int destiny) {
+        var xwing = scn.GetLSCard("xwing");
+        var custom = scn.GetDSCard("custom");
+        var system = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("sonic"));
+        scn.MoveCardsToLocation(system, xwing, custom);
+        scn.BoardAsPilot(xwing, scn.GetLSCard("dack"));
+        scn.BoardAsPilot(custom, scn.GetDSCard("dengar"));
+        scn.AttachCardsTo(xwing, scn.GetLSCard("cannon"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.EnsureLSForcePile(5);
+        scn.LSStartBattleAndSkipToWeaponsSegment(system);
+        scn.PrepareLSDestiny(destiny);
+        scn.LSUseCardAction(scn.GetLSCard("cannon"));
+        scn.LSChooseCard(custom);
+        scn.LSDecided(0);
+        for (int i = 0; i < 40 && !scn.GetLSAvailableActions().toString().contains("Add 1 to total weapon destiny"); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.LSChooseAction("Add 1 to total weapon destiny");
+        for (int i = 0; i < 40 && !scn.DSDecisionAvailable("About to modify power") && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+    }
+
+    @Test
+    public void DackRalterPowerReductionOfAHitStarfighterMayBeCanceled() {
+        //test1: still 'hit'
+        //test2: power not reduced
+        var scn = GetSpaceScenario();
+        var custom = scn.GetDSCard("custom");
+        DackFiresAtAlienPilotedStarfighter(scn, 7);
+        int power = scn.GetPower(custom);
+        scn.DSPlayCard(scn.GetDSCard("sonic"), "Cancel attempt to modify power");
+        scn.PassAllResponses();
+        assertTrue(custom.isHit()); //test1
+        assertEquals(power, scn.GetPower(custom)); //test2
+    }
+
+    @Test
+    public void DackRalterMakesAHitStarfighterPowerMinusTwoUntilEndOfTurn() {
+        var scn = GetSpaceScenario();
+        var custom = scn.GetDSCard("custom");
+        DackFiresAtAlienPilotedStarfighter(scn, 7);
+        int power = scn.GetPower(custom);
+        scn.DSPass();
+        scn.PassAllResponses();
+        assertTrue(custom.isHit());
+        assertEquals(power - 2, scn.GetPower(custom));
+    }
+
+    @Test
+    public void DackRalterDoesNotReducePowerOfATargetHeMisses() {
+        var scn = GetSpaceScenario();
+        var custom = scn.GetDSCard("custom");
+        DackFiresAtAlienPilotedStarfighter(scn, 0);
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        assertFalse(custom.isHit());
+        assertEquals(4, scn.GetPower(custom)); // 2 printed + 2 from Dengar
+    }
 }

@@ -22,7 +22,8 @@ public class AboutToModifyPowerResult extends EffectResult {
      * @param effect the effect that can be used to prevent the power of the card from being modified
      */
     public AboutToModifyPowerResult(Action action, PhysicalCard card, PreventableCardEffect effect) {
-        super(Type.ABOUT_TO_MODIFY_POWER, action.getPerformingPlayer());
+        // A required trigger has no performing player, so the attempt is by the owner of its source card
+        super(Type.ABOUT_TO_MODIFY_POWER, action.getPerformingPlayer() != null ? action.getPerformingPlayer() : action.getActionSource().getOwner());
         _card = card;
         _effect = effect;
     }
