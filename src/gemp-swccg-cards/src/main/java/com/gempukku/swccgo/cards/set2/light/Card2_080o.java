@@ -1,12 +1,17 @@
 package com.gempukku.swccgo.cards.set2.light;
 
+import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.timing.Action;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Set: A New Hope
@@ -15,7 +20,8 @@ import java.time.LocalDate;
  * <p>
  * Text from swccg.com/wiki [[Motti Seeker]]; superseded by the Players Committee's Decipher Errata sheet (16 April 2013).
  * As printed it also makes Motti lost whatever his ability ("Motti or pilot of ability < 3"; the current text: ability < 3 for both),
- * and "when at same location", also aboard a vehicle or starship there (the current text: "present with").
+ * and "when at same location", also aboard a vehicle or starship there (the current text: "present with"). It moves during
+ * your control phase, not in the opponent's move phase as an Undercover spy does.
  */
 public class Card2_080o extends Card2_080 {
     public Card2_080o() {
@@ -34,5 +40,15 @@ public class Card2_080o extends Card2_080 {
     @Override
     protected Filter getSeekerRangeFilter(PhysicalCard self) {
         return Filters.and(Filters.character, Filters.atSameLocation(self));
+    }
+
+    /** As printed: "moves during your control phase (like a character)", not in the opponent's move phase like an Undercover spy. */
+    @Override
+    protected List<Action> getMoveCardActions(String playerId, SwccgGame game, PhysicalCard self) {
+        if (!GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())) {
+            return Collections.emptyList();
+        }
+        Action move = getMoveUsingLandspeedAction(playerId, game, self, false, 0, false, false, true, false, null, Filters.any);
+        return move != null ? Collections.singletonList(move) : Collections.<Action>emptyList();
     }
 }

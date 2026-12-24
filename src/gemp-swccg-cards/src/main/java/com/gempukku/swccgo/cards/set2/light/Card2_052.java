@@ -4,7 +4,6 @@ import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.InactiveReason;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -38,7 +37,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 
 
 /**
@@ -59,18 +57,18 @@ public class Card2_052 extends AbstractUsedInterrupt {
     @Override
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
-        final Filter spyFilter = Filters.and(Filters.your(playerId), Filters.spy, getSpyPlaceFilter());
+        final Filter spyFilter = Filters.and(Filters.your(playerId), Filters.spy, Filters.presentAt(Filters.Detention_Block_Corridor));
         final Filter captiveFilter = Filters.and(Filters.your(playerId), Filters.captive, Filters.at(Filters.Detention_Block_Corridor));
 
         // Check condition(s)
-        if (GameConditions.canSpot(game, self, getSpySpotOverride(), spyFilter)
+        if (GameConditions.canSpot(game, self, spyFilter)
                 && GameConditions.canTarget(game, self, SpotOverride.INCLUDE_CAPTIVE, captiveFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
             action.setText("Attempt to release captive");
             // Choose target(s)
             action.appendTargeting(
-                    new TargetCardOnTableEffect(action, playerId, "Choose spy", getSpySpotOverride(), spyFilter) {
+                    new TargetCardOnTableEffect(action, playerId, "Choose spy", spyFilter) {
                         @Override
                         protected void cardTargeted(final int targetGroupId1, final PhysicalCard spy) {
                             action.appendTargeting(
@@ -200,16 +198,6 @@ public class Card2_052 extends AbstractUsedInterrupt {
             );
             return Collections.singletonList(action);
         }
-        return null;
-    }
-
-    /** Where your spy must be (overridden by the printed text state). */
-    protected Filter getSpyPlaceFilter() {
-        return Filters.presentAt(Filters.Detention_Block_Corridor);
-    }
-
-    /** The otherwise inactive cards that count as your spy: none (overridden by the printed text state). */
-    protected Map<InactiveReason, Boolean> getSpySpotOverride() {
         return null;
     }
 }

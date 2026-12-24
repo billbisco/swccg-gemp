@@ -11,10 +11,12 @@ import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddCardsToMoveUsingLandspeedSimultaneouslyEffect;
+import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardsOnTableEffect;
 import com.gempukku.swccgo.logic.effects.UnrespondableEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
+import com.gempukku.swccgo.logic.modifiers.MayMoveModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.querying.Force;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -74,7 +76,7 @@ public class Card2_092o extends Card2_092 {
             if (troopers.size() >= 3) {
                 OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_1);
                 action.setText("Move with 'squad'");
-                joinMove(action, playerId, "Choose three troopers to move as 'squad'", 3, 3, troopers, movingResult, false);
+                joinMove(action, self, playerId, "Choose three troopers to move as 'squad'", 3, 3, troopers, movingResult, false);
                 actions.add(action);
             }
         }
@@ -84,13 +86,13 @@ public class Card2_092o extends Card2_092 {
             int max = Math.min(guards.size(), GameConditions.forceAvailableToUse(game, playerId));
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, GameTextActionId.OTHER_CARD_ACTION_2);
             action.setText("Move Imperial Trooper Guards with him");
-            joinMove(action, playerId, "Choose Imperial Trooper Guards to move with him", 1, max, guards, movingResult, true);
+            joinMove(action, self, playerId, "Choose Imperial Trooper Guards to move with him", 1, max, guards, movingResult, true);
             actions.add(action);
         }
         return actions;
     }
 
-    private void joinMove(final OptionalGameTextTriggerAction action, final String playerId, String choiceText, int min, int max, Collection<PhysicalCard> cards, final MovingUsingLandspeedResult movingResult, final boolean payForEach) {
+    private void joinMove(final OptionalGameTextTriggerAction action, final PhysicalCard self, final String playerId, String choiceText, int min, int max, Collection<PhysicalCard> cards, final MovingUsingLandspeedResult movingResult, final boolean payForEach) {
         // Choose target(s)
         action.appendTargeting(
                 new TargetCardsOnTableEffect(action, playerId, choiceText, min, max, Filters.in(cards)) {
@@ -108,6 +110,10 @@ public class Card2_092o extends Card2_092 {
                                     @Override
                                     protected void performActionResults(Action targetingAction) {
                                         // Perform result(s)
+                                        // Guards may not move on their own; these move with him
+                                        action.appendEffect(
+                                                new AddUntilEndOfTurnModifierEffect(action, new MayMoveModifier(self,
+                                                        Filters.and(Filters.Imperial_Trooper_Guard, Filters.in(targetedCards))), null));
                                         action.appendEffect(
                                                 new AddCardsToMoveUsingLandspeedSimultaneouslyEffect(action, targetedCards, movingResult));
                                     }

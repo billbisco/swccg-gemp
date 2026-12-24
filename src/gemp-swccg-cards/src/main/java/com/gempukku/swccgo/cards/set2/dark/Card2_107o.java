@@ -1,16 +1,19 @@
 package com.gempukku.swccgo.cards.set2.dark;
 
+import com.gempukku.swccgo.cards.conditions.InPlayDataSetCondition;
+import com.gempukku.swccgo.cards.conditions.UndercoverCondition;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.WhileInPlayData;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
+import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -40,12 +43,9 @@ public class Card2_107o extends Card2_107 {
         return actions;
     }
 
+    /** Game text is canceled after his cover was broken. */
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        // Game text is canceled after his cover was broken
-        if (self.getWhileInPlayData() != null && self.getWhileInPlayData().getBooleanValue()) {
-            return Collections.emptyList();
-        }
-        return super.getGameTextWhileActiveInPlayModifiers(game, self);
+    protected Condition getAddsPowerCondition(PhysicalCard self) {
+        return new AndCondition(new UndercoverCondition(self), new NotCondition(new InPlayDataSetCondition(self)));
     }
 }

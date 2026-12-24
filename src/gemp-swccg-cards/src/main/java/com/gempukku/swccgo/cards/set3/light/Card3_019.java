@@ -119,7 +119,7 @@ public class Card3_019 extends AbstractRebel {
             for (PhysicalCard trooper : troopers) {
 
                 boolean hasParticipatedInBattle = GameConditions.hasParticipatedInBattleThisTurn(game, trooper);
-                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(), currentLocationFilter).accepts(game, trooper);
+                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(game, trooper), currentLocationFilter).accepts(game, trooper);
                 if (!hasParticipatedInBattle && movableAsRegularMove) {
                     validTroopers.add(trooper);
                 }
@@ -144,7 +144,7 @@ public class Card3_019 extends AbstractRebel {
             for (PhysicalCard trooper : troopers) {
 
                 boolean hasParticipatedInBattle = GameConditions.hasParticipatedInBattleThisTurn(game, trooper);
-                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(), Filters.sameCardId(currentLocation)).accepts(game, trooper);
+                boolean movableAsRegularMove = Filters.movableAsRegularMove(playerId, false, 0, isAdditionalMove(game, trooper), Filters.sameCardId(currentLocation)).accepts(game, trooper);
                 if (!hasParticipatedInBattle && movableAsRegularMove) {
                     validTroopers.add(trooper);
                 }
@@ -161,8 +161,9 @@ public class Card3_019 extends AbstractRebel {
                         action.setActionMsg("Have " + GameUtils.getCardLink(trooperToMove) + " make a regular move");
 
                         // Perform result(s)
+                        beforeTrooperMoves(action, game, self, trooperToMove);
                         action.appendEffect(
-                                new MoveCardAsRegularMoveEffect(action, playerId, trooperToMove, false, isAdditionalMove(), currentLocation));
+                                new MoveCardAsRegularMoveEffect(action, playerId, trooperToMove, false, isAdditionalMove(game, trooperToMove), currentLocation));
 
                         // The rules team has ruled that each of the "move" actions is a separate action.
                         // However, all of these actions occur sequentially (without giving the opponent the chance to
@@ -206,7 +207,11 @@ public class Card3_019 extends AbstractRebel {
     }
 
     /** Whether the move is an additional move instead of the trooper's regular move (overridden by the printed text state). */
-    protected boolean isAdditionalMove() {
+    protected boolean isAdditionalMove(SwccgGame game, PhysicalCard trooper) {
         return false;
+    }
+
+    /** Called before a trooper moves (overridden by the printed text state). */
+    protected void beforeTrooperMoves(OptionalGameTextTriggerAction action, SwccgGame game, PhysicalCard self, PhysicalCard trooper) {
     }
 }

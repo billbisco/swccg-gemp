@@ -18,7 +18,7 @@ import java.util.List;
  * Text state: o (as printed, July 1996; docs/legacy-versions.md "Text states")
  * <p>
  * Text from swccg.com/wiki [[TIE Vanguard]]; superseded by the Decipher Glossary Version 2.0 errata (November 1998).
- * As printed cards may be deployed as a 'react' only to a battle at same system, not to a Force drain or at a sector.
+ * As printed cards may be deployed as a 'react' only to a battle at same system, not at a sector (or to a Force drain).
  */
 public class Card2_154o extends Card2_154 {
     public Card2_154o() {
