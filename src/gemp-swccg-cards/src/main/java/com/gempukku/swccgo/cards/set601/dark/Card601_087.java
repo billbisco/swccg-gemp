@@ -45,8 +45,8 @@ import java.util.List;
  * Set: Block 4
  * Type: Objective
  * Title: Hunt Down And Destroy The Jedi / Their Fire Has Gone Out Of The Universe (V)
- * Text: the Virtual Cards Master List (2013-04-27, PC-E2), the latest version. The older versions are 2240_58 (sheet) and
- * 2240_1058 (AR 2.0, PC-E1).
+ * Text: the Virtual Cards Master List (2013-04-27, PC-E3), the latest version. The older versions are 2240_58 (sheet),
+ * 2240_1058 (AR 2.0, PC-E1) and 2240_3058 (PC card image, PC-E2).
  */
 public class Card601_087 extends AbstractObjective {
     public Card601_087() {
@@ -94,7 +94,7 @@ public class Card601_087 extends AbstractObjective {
         return action;
     }
 
-    /** The Virtual Cards Master List (PC-E2) names this card; no card of this title exists, so the optional deploy finds nothing. */
+    /** The Virtual Cards Master List (PC-E3) names this card; no card of this title exists, so the optional deploy finds nothing. */
     public static final String YOUR_SPIES_HAVE_LOCATED_A_JEDI = "Your Spies Have Located A Jedi?";
 
     /** Title of the card the objective "may also deploy" (the older versions name If The Trace Was Correct). */
