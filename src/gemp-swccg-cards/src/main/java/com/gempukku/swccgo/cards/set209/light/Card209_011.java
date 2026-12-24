@@ -74,7 +74,7 @@ public class Card209_011 extends AbstractResistance {
 
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         if (GameConditions.isDuringBattle(game)
-                && GameConditions.isOncePerBattle(game, self, gameTextSourceCardId, gameTextActionId)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && TriggerConditions.isAboutToBeHit(game, effectResult, Filters.and(Filters.your(self), Filters.here(self), Filters.other(self), Filters.or(Filters.starship, Filters.Resistance_character)))) {
 
             // need to find a Rose card instead of using self because of Bane Malar

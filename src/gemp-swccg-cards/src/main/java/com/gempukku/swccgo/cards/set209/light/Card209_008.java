@@ -33,8 +33,8 @@ public class Card209_008 extends AbstractAlien {
     public Card209_008() {
         super(Side.LIGHT, 2, 3, 4, 2, 5, "Lak Sivrak", Uniqueness.UNIQUE, ExpansionSet.SET_9, Rarity.V);
         setLore("Lak Sivrak is a typical Shistavanen male. Ferocious, but not aggressive. Often trained as scouts at Imperial academies, but they despise the ambitions of the New Order.");
-        setGameText("[Pilot]2. May move as a 'react' for free. While at opponent's battleground, may not be targeted by opponent's Interrupts and your Force drains here may not be canceled or reduced by opponent.");
-        addIcons(Icon. PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_9);
+        setGameText("[Pilot] 2. May move as a 'react' for free. While at opponent's battleground, may not be targeted by opponent's Interrupts and your Force drains here may not be canceled or reduced by opponent.");
+        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_9);
         addKeywords(Keyword.SCOUT);
         setSpecies(Species.SHISTAVANEN);
     }

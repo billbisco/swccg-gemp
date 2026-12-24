@@ -39,7 +39,7 @@ import java.util.List;
  */
 public class Card227_027 extends AbstractUsedInterrupt {
     public Card227_027() {
-        super(Side.LIGHT, 6, "Watch That Crossfire, Boys", Uniqueness.UNIQUE, ExpansionSet.SET_27, Rarity.V);
+        super(Side.LIGHT, 6, "Watch That Crossfire, Boys", Uniqueness.UNRESTRICTED, ExpansionSet.SET_27, Rarity.V);
         setLore("Many pilots for the Rebellion learned their skills using modified T-47s and other airspeeders. Being able to weave in and out of combat has become second nature to them.");
         setGameText("Add 2 to power and maneuver of your T-47 until end of turn. (Interrupt may even affect the result of a destiny draw targeting the T-47's maneuver.) OR Once per game, if you are about to lose Force, reduce the loss by 1 for each marker site you occupy.");
         addIcons(Icon.VIRTUAL_SET_27);

@@ -6,6 +6,7 @@ import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredRuleTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
@@ -64,6 +65,7 @@ public class HitCardOutsideOfAttackOrBattleRule implements Rule {
 
                         if (!hitAndNotInAttackOrBattle.isEmpty()) {
                             RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
+                            action.setText("Make 'hit' " + GameUtils.getAppendedTextNames(hitAndNotInAttackOrBattle) + " lost");
                             // Each 'hit' makes its own card lost, but the other results all make the same cards lost
                             action.setSingletonTrigger(!justHit);
                             action.appendEffect(

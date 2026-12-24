@@ -40,7 +40,7 @@ public class Card1109_012 extends AbstractCharacterWeapon {
     public Card1109_012() {
         super(Side.LIGHT, 2, Title.Jedi_Lightsaber, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_9, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Elegant sword of pure energy. 'This is the weapon of a Jedi Knight. Not as clumsy or as random as a blaster. A lightsaber can be dangerous to an unskilled user.'");
+        setLore("Elegant sword of pure energy. 'This is the weapon of a Jedi Knight. Not as clumsy or as random as a blaster.' A lightsaber can be dangerous to an unskilled user.");
         setGameText("Deploy on Mace or Yoda. [Coruscant] sites may not cancel Force drain bonuses. May add 1 to a Force drain where present. May target a character or creature for free. Draw 2 destiny (3 if on Yoda and defending). Target hit, and its forfeit = 0, if total destiny > defense value.");
         
         addKeywords(Keyword.LIGHTSABER);

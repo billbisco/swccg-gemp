@@ -164,4 +164,29 @@ public class Card_601_211_Tests {
         scn.PassAllResponses();
         assertInHand(top);
     }
+
+    private int ForceUsedForStingerWith(String pilot) {
+        var scn = GetScenario();
+        var stinger = scn.GetDSCard("stinger");
+        var card = scn.GetDSCard(pilot);
+        scn.StartGame();
+        scn.MoveCardsToDSHand(stinger, card);
+        scn.DSActivateForceCheat(12);
+        scn.SkipToPhase(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCard(stinger);
+        scn.DSChooseCard(card);
+        scn.DSChooseCard(scn.GetDSStartingLocation());
+        scn.PassAllResponses();
+        assertTrue(scn.IsAboardAsPilot(stinger, card));
+        return force - scn.GetDSForcePileCount();
+    }
+
+    @Test
+    public void StingerVDeploysSimultaneouslyWithGuriForThreeLess() {
+        //test1: 2 for Stinger, 6 - 3 for Guri
+        //test2: full cost with another pilot: 2 + 2
+        assertEquals(2 + 3, ForceUsedForStingerWith("guri")); //test1
+        assertEquals(2 + 2, ForceUsedForStingerWith("pilot")); //test2
+    }
 }

@@ -29,6 +29,8 @@ public class Card_5_012_Tests {
                     put("luke", "1_19");
                     put("han", "1_11");
                     put("blaster", "1_152");
+                    put("hand2", "5_12");
+                    put("binoculars", "1_35");
                 }},
                 new HashMap<>() {{
                     put("disarmed", "1_214");
@@ -36,6 +38,7 @@ public class Card_5_012_Tests {
                     put("vader", "1_168");
                     put("rifle", "1_312");
                     put("trooper", "1_194");
+                    put("garouf", "1_195");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -171,5 +174,50 @@ public class Card_5_012_Tests {
         scn.PassAllResponses();
         assertTrue(luke.isDisarmed());
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("hand")));
+    }
+
+    @Test
+    public void BionicHandAddsToWeaponDestinyOfEachCharacterThatHasOne() {
+        //test1: the hand deployed first
+        //test2: the hand deployed second
+        for (String shooter : new String[]{"han", "luke"}) {
+            var scn = GetScenario();
+            var site = scn.GetDSStartingLocation();
+            var han = scn.GetLSCard("han");
+            var luke = scn.GetLSCard("luke");
+            var vader = scn.GetDSCard("vader");
+            var blaster = scn.GetLSCard("blaster");
+            scn.StartGame();
+            scn.MoveCardsToLocation(site, han, luke, vader);
+            scn.AttachCardsTo(han, scn.GetLSCard("hand2"));
+            scn.AttachCardsTo(luke, scn.GetLSCard("hand"));
+            scn.AttachCardsTo(scn.GetLSCard(shooter), blaster);
+            scn.LSActivateForceCheat(3);
+            scn.SkipToLSTurn(Phase.BATTLE);
+            scn.LSInitiateBattle(site);
+            scn.PassBattleStartResponses();
+            scn.LSUseCardAction(blaster);
+            scn.PrepareLSDestiny(6);
+            scn.LSChooseCard(vader);
+            scn.PassAllResponses();
+            assertTrue(vader.isHit()); //test1 //test2
+        }
+    }
+
+    private boolean thiefMayTargetDeviceOnLuke(String device) {
+        var scn = GetScenario();
+        var luke = scn.GetLSCard("luke");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), luke, scn.GetDSCard("garouf"));
+        scn.AttachCardsTo(luke, scn.GetLSCard(device));
+        scn.DSActivateForceCheat(4);
+        scn.SkipToPhase(Phase.CONTROL);
+        return scn.DSCardActionAvailable(scn.GetDSCard("garouf"), "Steal/destroy");
+    }
+
+    @Test
+    public void BionicHandMayNotBeStolenOrDestroyed() {
+        assertFalse(thiefMayTargetDeviceOnLuke("hand"));
+        assertTrue(thiefMayTargetDeviceOnLuke("binoculars"));
     }
 }

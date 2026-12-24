@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -38,6 +39,7 @@ public class Card223_009 extends AbstractNormalEffect {
         setGameText("If you control two Cloud City sites and opponent controls none, deploy on [Special Edition] Bespin. At related sites where you have an alien/Imperial pair, your Force drains are +1 and, if you just won a battle there, may take any one card into hand from Used Pile; reshuffle.");
         addImmuneToCardTitle(Title.Alter);
         addIcons(Icon.CLOUD_CITY, Icon.VIRTUAL_SET_23);
+        addKeywords(Keyword.DEPLOYS_ON_LOCATION);
         setVirtualSuffix(true);
     }
     

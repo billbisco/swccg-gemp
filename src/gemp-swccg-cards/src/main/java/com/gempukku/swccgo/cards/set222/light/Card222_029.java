@@ -20,7 +20,7 @@ import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.RetrieveCardIntoHandEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
-import com.gempukku.swccgo.logic.modifiers.DeployCostToTargetModifier;
+import com.gempukku.swccgo.logic.modifiers.DeployCostToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
@@ -38,7 +38,7 @@ import java.util.List;
 public class Card222_029 extends AbstractRebel {
     public Card222_029() {
         super(Side.LIGHT, 6, 8, 6, 6, 9, "Young Skywalker", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
-        setLore("Scout.");
+        setLore("'Greetings, Exalted One. Allow me to introduce myself. I am Luke Skywalker, Jedi Knight and friend to Captain Solo.' Scout.");
         setGameText("[Pilot] 2. Deploys -3 to Endor. Power +2 while armed with Luke's Lightsaber. " +
                 "Once per game, may retrieve A Jedi's Focus or A Jedi's Fury into hand. " +
                 "Immune to attrition < 5 (< 6 while armed with Luke's Lightsaber).");
@@ -50,7 +50,7 @@ public class Card222_029 extends AbstractRebel {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new DeployCostToTargetModifier(self, -3, Filters.and(Filters.Endor_location, Filters.battleground)));
+        modifiers.add(new DeployCostToLocationModifier(self, -3, Filters.Deploys_at_Endor));
         return modifiers;
     }
 

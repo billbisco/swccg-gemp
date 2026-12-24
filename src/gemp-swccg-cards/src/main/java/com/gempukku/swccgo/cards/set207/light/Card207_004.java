@@ -15,7 +15,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
 import com.gempukku.swccgo.logic.effects.PutCardFromLostPileInUsedPileEffect;
@@ -73,8 +72,8 @@ public class Card207_004 extends AbstractAlien {
     }
 
     @Override
-    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        String opponent = game.getOpponent(playerId);
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
+        String opponent = game.getOpponent(self.getOwner());
 
         // Check condition(s)
         if (TriggerConditions.isAboutToDrawDestiny(game, effectResult, opponent)) {
@@ -82,7 +81,7 @@ public class Card207_004 extends AbstractAlien {
             if (actionSource != null
                     && Filters.and(Filters.Interrupt, Filters.cardBeingPlayedTargeting(self, Filters.and(Filters.your(self), Filters.character, Filters.here(self)))).accepts(game, actionSource)) {
 
-                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Make opponent lose Force and shuffle");
                 action.setActionMsg("Make opponent lose 1 Force and shuffle Reserve Deck");
                 // Perform result(s)
