@@ -59,8 +59,8 @@ var BigGames = {
         uniqueCards: {
             perPlayer: "Unique cards: each player may have their own on the table, for example every player a Darth Vader.",
             perTeam: "Unique cards: a team may have only one of the same unique card on the table; the other team may have its own.",
-            oneForAll: "Unique cards: only one of the same unique card may be on the whole table. While one player has Darth Vader there, nobody else can deploy him.",
-            unlimited: "Unique cards: no limit. Everybody may have several of the same unique card on the table."
+            oneForAll: "Unique cards: only one of the same unique card may be on the whole table. While one player has Lando there, nobody else can deploy a Lando, Dark or Light. Everybody can still start with their starting cards.",
+            unlimited: "Unique cards: no limit. Everybody may have several of the same unique card on the table. Locations, Objectives and Defensive Shields stay as usual."
         },
         sideCards: {
             onePlayer: "Cards on one opponent's side of the table (Goo Nee Tay, Bad Feeling Have I and similar) work against that opponent only.",

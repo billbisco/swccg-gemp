@@ -39,7 +39,7 @@ Cards of players who stay out are left alone: they add nothing and cannot be tar
 **11. What the others can do meanwhile.** Players who are not in the battle are asked for responses last. They may play cards that work on any battle, and their lasting effects count. They cannot add battle destiny, or destiny to power or attrition. *Could:* (a) nobody outside may play cards into a battle. *Why:* stopping a battle of others is part of the fun.
 
 ## Limits and unique cards
-**12. Unique cards.** One for each player: every player may have their own Luke, partners too, even at the same site. *Table options* (**being built**)*:* one for each team, one for the whole table, or no limit. *Why:* two people who bring the same card can both play it. The host can also forbid duplicates within a team before the start.
+**12. Unique cards.** One for each player: every player may have their own Luke, partners too, even at the same site. *Table options* (**being built**)*:* one for each team, one for the whole table (a Dark Lando then stops a Light Lando), or no limit, not even for one player. Locations, Interrupts, Objectives, Defensive Shields, starting cards and cards out of play are the same with every choice. *Why:* two people who bring the same card can both play it. The host can also forbid duplicates within a team before the start.
 
 **12a. Out of play.** A unique character, starship or vehicle that is out of play stops only its owner from playing it again (decided by Bill). With the table option "True out of play" it stops everybody. Cards already on table stay.
 
