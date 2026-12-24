@@ -32,6 +32,7 @@ public class Card1114_008 extends AbstractCapitalStarship {
     public Card1114_008() {
         super(Side.LIGHT, 1, 8, 7, 5, null, 3, 9, "Mon Calamari Star Cruiser", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
+        setLore("Mon Cal MC80 cruiser. Originally a civilian ship. Converted to military use following the liberation of Mon Calamari from the Empire.");
         setGameText("For each Imperial starship on table, deploys -1 (to a minimum of 3). May add 5 pilots, 6 passengers, 1 vehicle, and 3 starfighters. Permanent pilot provides ability of 2. Has ship-docking capability.");
         addIcons(Icon.DEATH_STAR_II, Icon.PILOT, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addModelType(ModelType.MON_CALAMARI_STAR_CRUISER);
@@ -59,7 +60,7 @@ public class Card1114_008 extends AbstractCapitalStarship {
                 return reduction(gameState);
             }
             private float reduction(GameState gameState) {
-                int imperial = Filters.countActive(gameState.getGame(), self, Filters.and(Filters.Imperial, Filters.starship));
+                int imperial = Filters.countActive(gameState.getGame(), self, Filters.Imperial_starship);
                 return -Math.min(imperial, 5);
             }
         }));
