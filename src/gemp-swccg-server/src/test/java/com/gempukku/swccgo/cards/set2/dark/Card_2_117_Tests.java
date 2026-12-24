@@ -742,6 +742,10 @@ public class Card_2_117_Tests {
                     put("solo", "8_015");
                     put("scout", "8_010");
                     put("xwing", "1_146");
+                    put("ooc", "2_54"); // Out Of Commission
+                    put("proficiency", "5_35"); // Blaster Proficiency
+                    put("solohan", "1_111");
+                    put("hanpistol", "108_1"); // Han With Heavy Blaster Pistol
                 }},
                 new HashMap<>() {{
                     put("besieged", "2_117");
@@ -761,6 +765,14 @@ public class Card_2_117_Tests {
                     put("droid", "1_186");
                     put("spy", "1_177");
                     put("rifle", "1_317");
+                    put("executor", "4_167");
+                    put("chamber", "4_163"); // Executor: Meditation Chamber
+                    put("vader", "1_168");
+                    put("piett", "3_85");
+                    put("ozzel", "3_82");
+                    put("garrison", "13_87");
+                    put("blizzard", "13_56");
+                    put("tie2", "1_304");
                 }},
                 10,
                 10,
@@ -1008,7 +1020,7 @@ public class Card_2_117_Tests {
         scn.PrepareDSDestiny(4);
         scn.SkipToPowerSegment();
         scn.PassResponses("BEFORE_BATTLE_DESTINY_DRAWS");
-// "+scn.GetDecidingPlayer()+" | "+(scn.GetCurrentDecision()==null?"":scn.GetCurrentDecision().getText())+" | "+scn.gameState().getCurrentPhase());
+
         assertTrue(scn.DSDecisionAvailable("battle destiny?")); //test3
         scn.DSChooseYes();
         scn.PassDestinyDrawResponses();
@@ -1092,5 +1104,167 @@ public class Card_2_117_Tests {
         assertTrue(scn.IsParticipatingInBattle(isd, xwing)); //test2
         assertFalse(scn.IsParticipatingInBattle(pilot)); //test2
         assertFalse(scn.IsParticipatingInBattle(trooper)); //test2
+    }
+
+    @Test
+    public void BesiegedRulebookExampleOnTheExecutor() {
+        //test1: Vader "below decks", the TIE Fighter and Blizzard 4 may not battle; Dark may leave Piett out
+        //test2: the battle costs 1 Force and Light may use weapons and Interrupts as at a site
+        //test3: Han is still aboard afterwards, and the Falcon is still captured
+        //test4: released and launched, the Falcon keeps Besieged on it
+        var scn = GetDeathStarScenario();
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("hanpistol");
+        var ooc = scn.GetLSCard("ooc");
+        var proficiency = scn.GetLSCard("proficiency");
+        var soloHan = scn.GetLSCard("solohan");
+        var executor = scn.GetDSCard("executor");
+        var chamber = scn.GetDSCard("chamber");
+        var vader = scn.GetDSCard("vader");
+        var piett = scn.GetDSCard("piett");
+        var ozzel = scn.GetDSCard("ozzel");
+        var garrison = scn.GetDSCard("garrison");
+        var blizzard = scn.GetDSCard("blizzard");
+        var tie = scn.GetDSCard("tie2");
+        var besieged = scn.GetDSCard("besieged");
+        var system = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(system, executor, falcon);
+        scn.MoveLocationToTable(chamber);
+        scn.MoveCardsToLocation(chamber, vader);
+        scn.BoardAsPassenger(falcon, han);
+        scn.BoardAsPassenger(executor, piett, ozzel, garrison);
+        scn.BoardAsVehicle(executor, blizzard, tie);
+        scn.AttachCardsTo(executor, scn.GetDSCard("tractor"));
+        captureStarship(scn, falcon, executor);
+        scn.AttachCardsTo(falcon, besieged);
+        scn.MoveCardsToLSHand(proficiency, soloHan, ooc);
+        scn.EnsureLSForcePile(6);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(besieged, "Initiate Besieged battle");
+        assertTrue(scn.DSHasCardChoicesAvailable(piett, ozzel, garrison)); //test1
+        assertTrue(scn.DSHasCardChoicesNotAvailable(vader, blizzard, tie)); //test1
+        scn.DSChooseCards(ozzel, garrison);
+        scn.PassForceUseResponses();
+        scn.PassBattleStartResponses();
+        assertEquals(force - 1, scn.GetDSForcePileCount()); //test2
+        assertTrue(scn.IsParticipatingInBattle(ozzel, garrison, han)); //test1
+        assertFalse(scn.IsParticipatingInBattle(piett)); //test1
+        assertFalse(scn.IsParticipatingInBattle(vader)); //test1
+        assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+        scn.DSPass();
+        assertTrue(scn.LSCardPlayAvailable(soloHan)); //test2
+        scn.LSPlayCard(soloHan);
+        scn.PassAllResponses();
+        scn.DSPass();
+        scn.PrepareLSDestiny(5);
+        scn.LSUseCardAction(han, "Fire");
+        scn.LSChooseCard(garrison);
+        for (int i = 0; i < 20 && !(scn.LSAnyDecisionsAvailable() && garrison.isHit() && scn.LSCardPlayAvailable(proficiency)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(garrison.isHit());
+        scn.LSPlayCard(proficiency);
+        scn.LSChooseCard(garrison);
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        scn.PassAllResponses();
+        assertTrue(inLostPile(garrison)); //test2
+        scn.SkipToPowerSegment();
+        assertEquals(2, scn.GetLSBattleDestinyCount()); //test2
+
+        for (int i = 0; i < 40 && scn.IsActiveBattle(); i++) {
+            if (scn.DSDecisionAvailable("battle destiny?") || scn.LSDecisionAvailable("battle destiny?")) {
+                scn.PlayerChooseNo(scn.GetDecidingPlayer());
+            }
+            else if (scn.AwaitingDSBattleDamagePayment()) {
+                scn.DSPayRemainingBattleDamageFromReserveDeck();
+            }
+            else {
+                scn.PlayerPass(scn.GetDecidingPlayer());
+            }
+        }
+        assertFalse(scn.IsActiveBattle());
+        assertTrue(scn.IsAttachedTo(falcon, han)); //test3
+        assertTrue(falcon.isCapturedStarship()); //test3
+
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponsesUntil("Choose maintenance option");
+        scn.DSChoose("Use 1 Force to maintain");
+        scn.PassAllResponses();
+        assertEquals(scn.LS, scn.GetCurrentPlayer());
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureLSForcePile(3);
+        scn.LSPlayCard(ooc, "Release");
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        scn.LSChoose("Launch");
+        scn.PassAllResponses();
+        assertFalse(falcon.isCapturedStarship()); //test4
+        assertEquals(system, falcon.getAtLocation()); //test4
+        assertTrue(scn.IsAttachedTo(falcon, besieged)); //test4
+    }
+
+    @Test
+    public void BesiegedWorksAgainWhenLaunchedStarshipIsCapturedAgain() {
+        //test1: Besieged stays on the launched Falcon, but there is no Besieged battle while it is free
+        //test2: Dark may use it again as soon as the Falcon is captured again
+        var scn = GetDeathStarScenario();
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("han");
+        var ooc = scn.GetLSCard("ooc");
+        var vcsd = scn.GetDSCard("vcsd");
+        var trooper = scn.GetDSCard("trooper");
+        var besieged = scn.GetDSCard("besieged");
+
+        scn.StartGame();
+        setupCapturedUnderStarDestroyer(scn);
+        scn.BoardAsPassenger(vcsd, trooper);
+        scn.MoveCardsToLSHand(ooc);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(3);
+        scn.LSPlayCard(ooc, "Release");
+        scn.LSChooseCard(falcon);
+        scn.PassAllResponses();
+        scn.LSChoose("Launch");
+        scn.PassAllResponses();
+        assertFalse(falcon.isCapturedStarship());
+
+        scn.SkipToDSTurn(Phase.BATTLE);
+        assertTrue(scn.IsAttachedTo(falcon, besieged)); //test1
+        assertFalse(scn.DSCardActionAvailable(besieged)); //test1
+
+        scn.SkipToLSTurn();
+        captureStarship(scn, falcon, vcsd);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        initiateBesiegedBattle(scn, besieged, trooper); //test2
+        assertTrue(scn.IsParticipatingInBattle(trooper, han)); //test2
+    }
+
+    @Test
+    public void BesiegedCannotBeUsedAfterNormalBattleAtTheSameSiteThatTurn() {
+        var scn = GetDeathStarScenario();
+        var besieged = scn.GetDSCard("besieged");
+        var db327 = scn.GetDSCard("db327");
+
+        scn.StartGame();
+        setupCapturedAtDockingBay327(scn);
+        scn.MoveCardsToLocation(db327, scn.GetDSCard("trooper"), scn.GetDSCard("trooper2"), scn.GetLSCard("rebel"));
+
+        scn.SkipToPhase(Phase.BATTLE);
+        assertTrue(scn.DSCardActionAvailable(besieged));
+        scn.DSInitiateBattle(db327);
+        scn.SkipToDamageSegment(false);
+        scn.LSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassDamageSegmentActions();
+        if (scn.AwaitingLSBattlePhaseActions()) scn.LSPass();
+        assertTrue(scn.AwaitingDSBattlePhaseActions());
+        assertTrue(scn.GetDSForcePileCount() > 0);
+        assertFalse(scn.DSCardActionAvailable(besieged));
     }
 }
