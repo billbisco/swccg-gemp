@@ -24,6 +24,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 | Question | Default |
 |---|---|
 | Order inside a side | Drawn at random once when the battle starts, kept for the whole battle |
+| "Takes the first weapons segment action" | That player's side begins, and they are asked first in it for the whole segment |
+| "Takes the first two weapons segment actions" | They are asked twice before anybody else; then the segment goes on with their side's go, them included. A pass there does not count towards the end of the segment, because partners and the other side had no say yet |
+| Who may respond first to something done in a battle | The other side, in its order; then the acting player's own side, beginning after that player; the acting player last; then others at the table. Where a card gives its own player the first response, that player's side comes first |
 | Joining | Asked in turn order from the attacker, openly, final. Costs nothing. Cards that join have been in a battle this turn |
 | Initiation cost, "initiates a battle" | The attacker alone, once |
 | Total power | The sum of everybody on the side |
