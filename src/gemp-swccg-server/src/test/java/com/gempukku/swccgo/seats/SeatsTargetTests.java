@@ -161,7 +161,7 @@ public class SeatsTargetTests {
         table.playTo("p1", Phase.CONTROL);
         table.picks("p1", "Peek at opponent's hand");
         String question = table.feedback.getAwaitingDecision("p1").getText();
-        assertTrue(question, question.matches("Choose an opponent for .*Radar Scanner.*: Peek at opponent's hand"));
+        assertTrue(question, question.matches(".*Radar Scanner.* - Peek at opponent's hand: whom\\?"));
         assertEquals(Arrays.asList("p2", "p4"), Arrays.asList(table.feedback.getAwaitingDecision("p1").getDecisionParameters().get("results")));
     }
 }
