@@ -71,7 +71,9 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
 
-The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page.
+The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page. `FightsReplayDump` does the same for an attack, a duel, a lightsaber combat and a hand of sabacc.
+
+A question whose every answer is a player's name ("Choose an opponent") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
 ## Switched on where
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
