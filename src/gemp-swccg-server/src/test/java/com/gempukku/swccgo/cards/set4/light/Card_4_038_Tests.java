@@ -432,7 +432,6 @@ public class Card_4_038_Tests {
         scn.PassMoveActions();
         scn.PassAllResponses();
 
-        System.err.println("XX "+scn.GetCurrentPhase()+scn.DescribeDecision(scn.DS)+scn.DescribeDecision(scn.LS));
         assertEquals(Zone.OUT_OF_PLAY, kessel_run_v.getZone());
         assertEquals(0, scn.GetLSLostPileCount()); //4 retrieved without a choice
         assertEquals(0, scn.GetLSHandCount());
