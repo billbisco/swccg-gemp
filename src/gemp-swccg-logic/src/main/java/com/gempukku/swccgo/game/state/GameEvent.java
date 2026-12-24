@@ -29,7 +29,9 @@ public class GameEvent {
         GS,
         CAC, IP, DD, CA, D,
         // Achievement
-        ACH
+        ACH,
+        // Whom the table waits for, more than two players only
+        WF
     }
 
     private String _message;
@@ -57,6 +59,7 @@ public class GameEvent {
     private Boolean _collapsed;
     private Integer _count;
     private String _destinyText;
+    private Collection<Integer> _seconds;
     private int[] _otherCardIds;
     private int[] _otherCardIds2;
     private String _playerAttacking;
@@ -393,6 +396,16 @@ public class GameEvent {
 
     public GameEvent collapsed(Boolean collapsed) {
         _collapsed = collapsed;
+        return this;
+    }
+
+    /** WF: how long each of the players named has been asked. */
+    public Collection<Integer> getSeconds() {
+        return _seconds;
+    }
+
+    public GameEvent seconds(Collection<Integer> seconds) {
+        _seconds = seconds;
         return this;
     }
 

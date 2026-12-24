@@ -120,6 +120,11 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
         return _asked;
     }
 
+    /** Who of the side has passed since it was last asked to pay. */
+    public Set<String> getPassed() {
+        return new HashSet<>(_passed);
+    }
+
     /** Whether the player who is asked may pass. */
     public boolean mayPass(Debt debt) {
         return debt.of(asked()) == Owes.MAY || !getPassTo(debt).isEmpty();
