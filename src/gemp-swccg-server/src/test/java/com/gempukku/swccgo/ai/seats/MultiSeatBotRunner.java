@@ -209,7 +209,8 @@ public final class MultiSeatBotRunner {
             sides.add(dark ? Side.DARK : Side.LIGHT);
             decks.put(players.get(seat), DeckSerialization.buildDeckFromContents(config.decks + (dark ? " Dark" : " Light"),
                     contents(config.decks, dark), library));
-            bots.put(players.get(seat), newBot(config.skills.get(seat % config.skills.size())));
+            SwccgAiController bot = newBot(config.skills.get(seat % config.skills.size()));
+            bots.put(players.get(seat), players.size() > 2 ? new MultiSeatAi(bot) : bot);
         }
 
         long heapBefore = config.memory ? usedHeap() : 0;

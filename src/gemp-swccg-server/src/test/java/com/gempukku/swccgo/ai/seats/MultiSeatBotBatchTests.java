@@ -18,27 +18,29 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Whole games with a bot in every seat, written to a CSV file (docs/multiplayer-bots.md). Settings:
- * seats.modes (default 1v1), seats.games (per mode, default 1), seats.seed (first seed, default 1), seats.skills
- * (one per seat, repeated; default BEGINNER), seats.decks (open40 or wc96), seats.csv, seats.memory, seats.maxDecisions, seats.maxMillis,
- * seats.fail (default true: the test fails when a game does not finish).
+ * seats.modes, a list of mode[:skills[:decks[:games]]], for example "1v1,2v2:ADVANCED,ffa4:BEGINNER+ADVANCED:wc96:10"
+ * (default 1v1); seats.games (default 1), seats.skills (one per seat, repeated; default BEGINNER) and seats.decks
+ * (open40 or wc96) where a mode does not say; seats.seed (first seed, default 1), seats.csv, seats.memory,
+ * seats.maxDecisions, seats.maxMillis, seats.fail (default true: the test fails when a game does not finish).
  */
 public class MultiSeatBotBatchTests {
     @Test
     public void botsPlayWholeGames() throws Exception {
         //test1: every game of every mode ends with a winner, without an exception or an endless loop
-        List<SeatPlan.Mode> modes = new ArrayList<>();
+        List<String[]> runs = new ArrayList<>();
         List<String> waiting = new ArrayList<>();
-        for (String id : System.getProperty("seats.modes", "1v1").split(",")) {
-            SeatPlan.Mode mode = SeatPlan.Mode.of(id.trim());
-            assertTrue("unknown mode " + id, mode != null);
+        for (String run : System.getProperty("seats.modes", "1v1").split(",")) {
+            String[] parts = run.trim().split(":");
+            SeatPlan.Mode mode = SeatPlan.Mode.of(parts[0]);
+            assertTrue("unknown mode " + run, mode != null);
             if (MultiSeatBotRunner.canPlay(mode))
-                modes.add(mode);
+                runs.add(parts);
             else
                 waiting.add(mode.getId());
         }
         if (!waiting.isEmpty())
             System.out.println("[seats] SKIPPED, this engine can't start a game with more than two seats yet: " + waiting);
-        Assume.assumeFalse("The engine can't start " + waiting + " yet", modes.isEmpty());
+        Assume.assumeFalse("The engine can't start " + waiting + " yet", runs.isEmpty());
 
         SwccgCardBlueprintLibrary library = new SwccgCardBlueprintLibrary();
         SwccgoFormatLibrary formats = new SwccgoFormatLibrary(library);
@@ -47,13 +49,14 @@ public class MultiSeatBotBatchTests {
         List<String> failures = new ArrayList<>();
         try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(csv))) {
             out.println(MultiSeatBotRunner.Result.csvHeader());
-            for (SeatPlan.Mode mode : modes)
-                for (int game = 0; game < Integer.getInteger("seats.games", 1); game++) {
+            for (String[] run : runs) {
+                int games = run.length > 3 ? Integer.parseInt(run[3]) : Integer.getInteger("seats.games", 1);
+                for (int game = 0; game < games; game++) {
                     MultiSeatBotRunner.Config config = new MultiSeatBotRunner.Config();
-                    config.mode = mode;
+                    config.mode = SeatPlan.Mode.of(run[0]);
                     config.seed = Long.getLong("seats.seed", 1L) + game;
-                    config.skills = Arrays.asList(System.getProperty("seats.skills", "BEGINNER").split(","));
-                    config.decks = System.getProperty("seats.decks", config.decks);
+                    config.skills = Arrays.asList((run.length > 1 ? run[1] : System.getProperty("seats.skills", "BEGINNER")).split("[+]"));
+                    config.decks = run.length > 2 ? run[2] : System.getProperty("seats.decks", config.decks);
                     config.memory = Boolean.getBoolean("seats.memory");
                     config.maxDecisions = Integer.getInteger("seats.maxDecisions", config.maxDecisions);
                     config.maxMillis = Long.getLong("seats.maxMillis", config.maxMillis);
@@ -66,6 +69,7 @@ public class MultiSeatBotBatchTests {
                         System.out.println(failures.get(failures.size() - 1));
                     }
                 }
+            }
         }
         System.out.println("[seats] wrote " + csv);
         if (Boolean.parseBoolean(System.getProperty("seats.fail", "true")))
