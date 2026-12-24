@@ -237,6 +237,18 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         _partnersMayJoinAttack = mayJoin;
     }
 
+    /** These options by the ids and values the hall uses (GameOptions), for the page to show; those about teams only with teams. */
+    public Map<String, String> getTableRules() {
+        Map<String, String> rules = new LinkedHashMap<>();
+        rules.put("battlePayments", _paymentOrder == SidePayments.Order.FIXED ? "fixed" : _paymentOrder == SidePayments.Order.LAST_PAYER_FIRST ? "lastPayer" : "mostPaid");
+        if (_plan.getMode().isTeams()) {
+            rules.put("teamForceDrains", _teamDrainsAgain ? "noLimit" : "once");
+            rules.put("partnersJoinAttack", String.valueOf(_partnersMayJoinAttack));
+        }
+        rules.put("trueOutOfPlay", _trueOutOfPlay ? "everyone" : "owner");
+        return rules;
+    }
+
     // Who faces whom
 
     public Side getSide(String playerId) {

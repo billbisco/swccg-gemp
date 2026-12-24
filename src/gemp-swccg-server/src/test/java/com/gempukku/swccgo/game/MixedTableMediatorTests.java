@@ -71,7 +71,7 @@ public class MixedTableMediatorTests {
     private static class Page implements ParticipantCommunicationVisitor {
         final Player player;
         final List<String> waitsFor = new ArrayList<>();
-        int channel, question = -1;
+        int channel, question = -1, answered = -1;
         com.gempukku.swccgo.logic.decisions.AwaitingDecision decision;
 
         Page(SwccgGameMediator game, int id, String name) throws Exception {
@@ -98,6 +98,14 @@ public class MixedTableMediatorTests {
                 waitsFor.add(String.join(",", event.getAllParticipantIds()));
             }
         }
+    }
+
+    /** The names in the last thing the page was told. */
+    private static TreeSet<String> namesTold(SwccgGameMediator game, Page page) throws Exception {
+        page.look(game);
+        TreeSet<String> names = new TreeSet<>(List.of(page.waitsFor.get(page.waitsFor.size() - 1).split(",")));
+        names.remove("");
+        return names;
     }
 
     @Test
@@ -128,15 +136,38 @@ public class MixedTableMediatorTests {
         //test2: who opens the page later is told too
         Page late = new Page(game, 9, "Watcher");
         assertEquals(pages.get("Bill").waitsFor, late.waitsFor);
-        //test3: the answer takes the name back, unless the same player is asked again at once
+        //test3: a refused answer changes nothing, the same question is still open
         Page first = pages.get(asked.first());
         int before = first.question;
-        game.playerAnswered(first.player, first.channel, before, com.gempukku.swccgo.game.seats.ForcedAnswers.answers(first.decision).get(0));
-        late.look(game);
-        first.look(game);
-        List<String> last = List.of(late.waitsFor.get(late.waitsFor.size() - 1).split(","));
-        assertTrue("still waits for " + last, first.question != before || !last.contains(first.player.getName()));
-        //test4: a game for two is told nothing
+        game.playerAnswered(first.player, first.channel, before, "no such answer");
+        assertFalse(game.isFinished());
+        assertEquals(asked, namesTold(game, late));
+        //test4: an accepted answer takes the name back at once; it only stays for somebody who has a new question by then
+        for (int answers = 0; answers < 12; answers++) {
+            // Passes that the server makes for people happen on another thread
+            Page asking = null;
+            for (int looks = 0; asking == null && looks < 1000; looks++) {
+                if (looks > 0)
+                    Thread.sleep(10);
+                for (Page page : pages.values()) {
+                    page.look(game);
+                    if (page.question != page.answered && (asking == null || namesTold(game, late).contains(page.player.getName())))
+                        asking = page;
+                }
+            }
+            assertNotNull("nobody is asked", asking);
+            asking.answered = asking.question;
+            game.playerAnswered(asking.player, asking.channel, asking.question, com.gempukku.swccgo.game.seats.ForcedAnswers.answers(asking.decision).get(0));
+            asking.look(game);
+            if (asking.question == asking.answered)
+                assertFalse("answered, but told " + late.waitsFor, namesTold(game, late).contains(asking.player.getName()));
+            if (answers % 4 == 3) {
+                Thread.sleep(600);
+                game.cleanup();
+            }
+        }
+        assertFalse(game.isFinished());
+        //test5: a game for two is told nothing
         AiRegistry.unregisterGame("mixed");
         SwccgGameMediator two = game("Bill", "Leia");
         two.startGame();
