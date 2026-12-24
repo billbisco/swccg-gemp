@@ -10,6 +10,9 @@ class TableView {
         DEVICE: "weapon", EFFECT: "effect", INTERRUPT: "effect", ADMIRALS_ORDER: "effect", EPIC_EVENT: "effect", JEDI_TEST: "effect", MISSION: "effect",
         DEFENSIVE_SHIELD: "shield", OBJECTIVE: "objective"};
     static BARE = .8;
+    static CROWDED = 3;
+    // Below this picture width the systems where nothing concerns me fold into tiles
+    static COMFORT = {desktop: 44, phone: 36};
 
     constructor(ui, facts, settings, actions) {
         this.ui = ui;
@@ -22,6 +25,8 @@ class TableView {
         this.menuOpen = false;
         this.handOpen = false;
         this.seatOpen = null;
+        this.crowd = 0; // 0: everything is open, 1 to 3: see folds() and foldsPlace()
+        this.systemOpen = {}; // what the player opened or closed by hand
         this.root = $("<div id='newTable'></div>");
         this.reader = $("<div id='newTableReader'></div>").appendTo(this.root);
         this.board = $("<div class='nt-board'></div>").appendTo(this.root);
@@ -154,7 +159,7 @@ class TableView {
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.turn ? "<em>Turn</em>" : "");
-        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.clock].filter(Boolean).join(", ");
+        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck, player.clock].filter(Boolean).join(", ");
         const html = "<div class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
             + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + open + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (small ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
@@ -216,6 +221,10 @@ class TableView {
         // The fight has its own large display, with this location in it; its place in the system stays marked.
         if (this.fought(place))
             return "<div class='nt-place nt-away'><div class='nt-half'></div><div class='nt-site'>" + TableView.esc(place.fight) + "</div><div class='nt-half'></div></div>";
+        const folded = this.foldsPlace(place, this.crowd), cards = this.half(place, "far") + this.half(place, "near");
+        if (folded)
+            return "<div class='nt-place nt-bare nt-place-folded" + (/ nt-(can|picked)['"]/.test(cards) ? " nt-pick" : "") + "'><div class='nt-half'><button type='button' class='nt-tilechips' data-system='" + TableView.esc(TableView.placeKey(place)) + "' aria-expanded='false'>"
+                + this.chips([place]) + "</button><div class='nt-kept'>" + cards + "</div></div><div class='nt-site'>" + this.site(place) + "</div><div class='nt-half'></div></div>";
         return "<div class='nt-place" + (TableView.isBare(place) ? " nt-bare" : "") + (shown && TableView.isSystem(shown) ? " nt-system" : "") + "'>"
             + this.half(place, "far") + "<div class='nt-site'>" + this.site(place) + "</div>" + this.half(place, "near") + "</div>";
     }
@@ -246,16 +255,80 @@ class TableView {
         return title.indexOf(":") > 0 ? title.split(":")[0] : group.name.toLowerCase().replace(/_/g, " ").replace(/\b[a-z]/g, (c) => c.toUpperCase());
     }
 
-    block(group) {
-        return "<div class='nt-block'><h3>" + TableView.esc(this.systemName(group)) + "</h3><div class='nt-places'>" + group.places.map((p) => this.location(p)).join("") + "</div></div>";
+    /**
+     * With too much on the table for readable pictures some systems fold into tiles: first those without a card of mine
+     * or my team and without two opponents facing each other, then all without ours. A tap opens or folds any of them.
+     */
+    folds(group, crowd) {
+        if (crowd === 0 || group.places.some((p) => this.fought(p)))
+            return false;
+        if (this.systemOpen[group.name] !== undefined)
+            return !this.systemOpen[group.name];
+        const there = (place, near) => place.groups.filter((g) => g.near === near && g.cards.length > 0);
+        if (group.places.some((p) => there(p, true).length > 0))
+            return false;
+        return crowd > 1 || !group.places.some((p) => there(p, false).some((g) => g.player.team !== there(p, false)[0].player.team));
+    }
+
+    /** The last step: in the open systems, a location without a card of mine or my team shows who is there, not their cards. */
+    foldsPlace(place, crowd) {
+        if (crowd < TableView.CROWDED || this.fought(place) || TableView.isBare(place) || !place.cards.length)
+            return false;
+        const open = this.systemOpen[TableView.placeKey(place)];
+        return open === undefined ? !place.groups.some((g) => g.near && g.cards.length) : !open;
+    }
+
+    static placeKey(place) {
+        return "location " + place.cards[place.cards.length - 1].id;
+    }
+
+    chips(places) {
+        return this.presence({places: places}).map((a) => "<span class='nt-tilechip nt-s" + this.color(a.player) + "'>" + this.badge(a.player) + "<b>" + a.power + "</b></span>").join("");
+    }
+
+    /** The systems as they stand on the table: the ones where nobody is, and the folded ones, share the first item. */
+    items(crowd) {
+        const groups = TableView.systems(this.model.locations);
+        const folded = groups.filter((g) => this.folds(g, crowd));
+        const bare = this.opening || crowd > 0 ? [] : groups.filter((g) => g.places.length <= 2 && g.places.every((p) => TableView.isBare(p)));
+        const stack = folded.length ? folded : bare.length > 1 ? bare : [];
+        return (stack.length ? [{quiet: true, groups: stack}] : []).concat(groups.filter((g) => stack.indexOf(g) < 0).map((g) => ({quiet: false, groups: [g]})));
+    }
+
+    /** Who is in this system, and the power they have in it. */
+    presence(group) {
+        const all = [];
+        group.places.forEach((p) => p.groups.filter((g) => g.cards.length).forEach((g) => {
+            let own = all.find((a) => a.player === g.player);
+            if (!own) all.push(own = {player: g.player, power: 0});
+            own.power += Number(g.power) || 0;
+        }));
+        return all;
+    }
+
+    block(group, crowd) {
+        const folded = this.folds(group, crowd), name = TableView.esc(this.systemName(group));
+        const places = "<div class='nt-places'>" + group.places.map((p) => this.location(p)).join("") + "</div>";
+        if (crowd === 0)
+            return "<div class='nt-block'><h3>" + name + "</h3>" + places + "</div>";
+        const pick = folded && / nt-(can|picked)['"]/.test(places);
+        const chips = folded ? this.chips(group.places) : "";
+        return "<div class='nt-block" + (folded ? " nt-folded" : "") + (pick ? " nt-pick" : "") + "'" + (folded ? " data-system='" + TableView.esc(group.name) + "' aria-expanded='false'" : "") + "><h3><button type='button' class='nt-fold' data-system='" + TableView.esc(group.name) + "' aria-expanded='" + !folded + "'>"
+            + name + "</button></h3>" + (chips ? "<div class='nt-tilechips'>" + chips + "</div>" : "") + places + "</div>";
     }
 
     /** The same systems as numbers, for TableLayout. */
-    measure(group) {
+    measure(group, crowd) {
+        if (this.folds(group, crowd))
+            return {name: this.systemName(group), folded: true, chips: this.presence(group).length, places: []};
         const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: (card.attached || []).length, notes: (card.notes || []).length, scale: scale || 1});
         return {name: this.systemName(group), places: group.places.map((p) => {
             if (this.fought(p))
                 return {far: [], near: [], site: {ratio: 2, tops: 0, scale: .1}, least: 62};
+            if (this.foldsPlace(p, crowd)) {
+                const chips = this.presence({places: [p]}).length;
+                return {far: [], near: [], site: unit(p.cards[p.cards.length - 1], TableView.BARE), above: (p.cards.length - 1) * 14 + Math.ceil(chips / 2) * 19 + 6, least: chips > 1 ? 88 : 46};
+            }
             const shown = p.cards[p.cards.length - 1], bare = TableView.isBare(p);
             const side = (near) => p.groups.filter((g) => g.near === near && g.cards.length).map((g) => g.cards.map((c) => unit(c)));
             return {far: side(false), near: side(true), above: p.cards.slice(0, -1).length * 14,
@@ -319,12 +392,18 @@ class TableView {
     draw(model) {
         this.model = model;
         this.facts.want(TableModel.everyCard(model).filter((c) => !c.faceDown).map((c) => c.blueprintId));
-        const groups = TableView.systems(model.locations);
         this.opening = model.locations.every((p) => TableView.isBare(p)); // nobody anywhere yet: the locations are the table
-        const quiet = this.opening ? [] : groups.filter((g) => g.places.length <= 2 && g.places.every((p) => TableView.isBare(p)));
-        const stack = quiet.length > 1 ? quiet : [];
-        const items = (stack.length ? [{quiet: true, groups: stack}] : []).concat(groups.filter((g) => stack.indexOf(g) < 0).map((g) => ({quiet: false, groups: [g]})));
-        const systems = items.map((item) => item.quiet ? "<div class='nt-quiet-systems'>" + item.groups.map((g) => this.block(g)).join("") + "</div>" : this.block(item.groups[0])).join("");
+        this.paint();
+        const crowd = this.wantedCrowd();
+        if (crowd !== this.crowd) {
+            this.crowd = crowd;
+            this.paint();
+        }
+    }
+
+    paint() {
+        const model = this.model, items = this.items(this.crowd);
+        const systems = items.map((item) => item.quiet ? "<div class='nt-quiet-systems'>" + item.groups.map((g) => this.block(g, this.crowd)).join("") + "</div>" : this.block(item.groups[0], this.crowd)).join("");
         const other = model.other.concat(model.sabacc);
         const loose = other.length ? "<div class='nt-loose'><h3>Other cards</h3><div class='nt-group'>" + other.map((c) => this.unit(c)).join("") + "</div></div>" : "";
         const extra = model.extra.length ? "<div class='nt-extra'><span>Also possible</span>" + model.extra.map((c) => this.full(c)).join("") + "</div>" : "";
@@ -333,11 +412,11 @@ class TableView {
         const html = seats.far + "<div class='nt-middle'>" + this.fight(model.fight) + "<div class='nt-table'><div class='nt-blocks'>" + systems + "</div>" + loose + "</div></div>" + seats.near
             + "<div class='nt-foot'><div class='nt-tools'><button type='button' data-tool='menu' aria-expanded='" + this.menuOpen + "'>Display</button>"
             + "<button type='button' data-tool='log' aria-pressed='" + this.settings.get("log") + "'>Chat</button><button type='button' data-tool='hand' aria-pressed='" + this.handOpen + "'>Hand " + model.hand.length + "</button>"
-            + "<span class='nt-phase'>" + TableView.esc(model.phase) + "</span></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
+            + "<button type='button' class='nt-last' data-tool='log' title='" + TableView.esc(model.last) + "'><b>" + TableView.esc(model.phase) + "</b><span>" + TableView.esc(model.last) + "</span></button></div><div class='nt-hand'>" + extra + hand + "</div><div class='nt-asking'></div></div>" + (this.menuOpen ? this.menu() : "");
         const body = $("body");
         DisplaySettings.CHOICES.forEach((c) => body.toggleClass("nt-show-" + c.key, this.settings.get(c.key)));
         body.toggleClass("nt-phone", this.phone()).toggleClass("nt-handopen", this.handOpen).toggleClass("nt-asked", model.asked)
-            .toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening);
+            .toggleClass("nt-seats-many", model.players.length > 2).toggleClass("nt-fighting", model.fight != null).toggleClass("nt-opening", this.opening).toggleClass("nt-replaying", this.ui.replayMode === true);
         if (html !== this.html) {
             this.html = html;
             this.board.html(html);
@@ -394,14 +473,37 @@ class TableView {
         });
     }
 
+    options() {
+        return {power: this.settings.get("power"), seats: this.many(), narrow: this.phone()};
+    }
+
+    measured(items, crowd) {
+        return items.map((item) => ({quiet: item.quiet, blocks: item.groups.map((g) => this.measure(g, crowd))}));
+    }
+
+    /** As much open as gives readable pictures; to open more again takes some room to spare, so it does not flip. */
+    wantedCrowd() {
+        if (!this.space || this.opening)
+            return 0;
+        const comfort = this.phone() ? TableView.COMFORT.phone : TableView.COMFORT.desktop;
+        const fine = (plan, crowd) => plan.fits && plan.w >= comfort * (crowd < this.crowd ? 1.15 : 1);
+        if (this.crowd === 0 && fine(this.plan, 0))
+            return 0;
+        for (let crowd = 0; crowd < TableView.CROWDED; crowd++) {
+            const plan = crowd === this.crowd ? this.plan : TableLayout.plan(this.measured(this.items(crowd), crowd), this.space, this.options(), null);
+            if (fine(plan, crowd))
+                return crowd;
+        }
+        return TableView.CROWDED;
+    }
+
     /** Rows and sizes from TableLayout; then the real page has the last word on the size. */
     fit(items) {
         const middle = $(".nt-table", this.board)[0], blocks = $(".nt-blocks", this.board)[0];
         if (!middle || !blocks)
             return;
-        const space = {width: middle.clientWidth, height: middle.clientHeight - (middle.children[1] ? middle.children[1].offsetHeight + 5 : 0)};
-        const options = {power: this.settings.get("power"), seats: this.many(), narrow: this.phone()};
-        const measured = items.map((item) => ({quiet: item.quiet, blocks: item.groups.map((g) => this.measure(g))}));
+        const space = this.space = {width: middle.clientWidth, height: middle.clientHeight - (middle.children[1] ? middle.children[1].offsetHeight + 5 : 0)};
+        const options = this.options(), measured = this.measured(items, this.crowd);
         const planFor = JSON.stringify([measured, space, options]);
         if (planFor === this.planFor)
             return;
@@ -421,7 +523,7 @@ class TableView {
         this.root[0].setAttribute("data-most", Math.max(2, plan.most));
         // More than two players: a side with several players gets lines of its own
         const seatLines = (place, sizes) => ["far", "near"].forEach((side) => {
-            const half = place.querySelector(".nt-half-" + side), groups = half ? Array.from(half.children) : [];
+            const half = place.classList.contains("nt-place-folded") ? null : place.querySelector(".nt-half-" + side), groups = half ? Array.from(half.children) : [];
             if (groups.length < 2)
                 return;
             TableLayout.half(sizes[side], plan.most, plan.w, true).lines.forEach((count) => {
@@ -432,6 +534,8 @@ class TableView {
             });
         });
         const lines = (block, count, sizes) => {
+            if (sizes.folded)
+                return;
             if (this.many())
                 Array.from(block.querySelectorAll(".nt-place")).forEach((place, i) => seatLines(place, sizes.places[i]));
             const places = Array.from(block.querySelectorAll(".nt-place")), across = TableLayout.across(count, plan.per);
@@ -531,7 +635,10 @@ class TableView {
                 if (e.shiftKey) that.details(card); else that.choose(card, e);
             } else if (at("data-out") !== undefined)
                 openSizeDialog(that.ui.outOfPlayPileDialogs[that.ui.allPlayerIds[Number(at("data-out"))]]);
-            else if (at("data-seat") !== undefined) {
+            else if (at("data-system") !== undefined) {
+                const open = $(e.target).closest("[data-system]").attr("aria-expanded") === "true";
+                that.systemOpen[at("data-system")] = !open; that.actions.redraw();
+            } else if (at("data-seat") !== undefined) {
                 const id = that.ui.allPlayerIds[Number(at("data-seat"))];
                 that.seatOpen = that.seatOpen === id ? null : id; that.actions.redraw();
             } else if (at("data-choice") !== undefined) {

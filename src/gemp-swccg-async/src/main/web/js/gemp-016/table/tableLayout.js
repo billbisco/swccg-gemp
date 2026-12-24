@@ -67,7 +67,12 @@ const TableLayout = {
         return {w: wide + TableLayout.room(o).column * (places.length - 1), h: far + site + near + 6};
     },
 
+    /** A system folded to a tile: its name, and under it a chip for each player who is there. */
+    tile: (block, o) => ({w: Math.max(block.name.length * 7.5, block.chips * 46) + 14, h: block.chips ? 46 : o.narrow ? 40 : 27}),
+
     block: function (block, o, w) {
+        if (block.folded)
+            return TableLayout.tile(block, o);
         const lines = Math.ceil(block.places.length / o.per), across = TableLayout.across(block.places.length, o.per);
         let wide = block.name.length * 7.5, high = 0;
         for (let i = 0; i < lines; i++) {
@@ -133,7 +138,7 @@ const TableLayout = {
     plan: function (items, space, options, before) {
         if (items.length === 0)
             return {w: TableLayout.WIDEST, fits: true, rows: [], most: 3, per: 99, quiet: 1};
-        const cards = Math.max.apply(null, [1].concat(...items.map((i) => i.blocks.map((b) => Math.max.apply(null, b.places.map((p) => Math.max.apply(null, [0].concat(p.far.concat(p.near).map((g) => g.length)))))))));
+        const cards = Math.max.apply(null, [1].concat(...items.map((i) => i.blocks.map((b) => Math.max.apply(null, [0].concat(b.places.map((p) => Math.max.apply(null, [0].concat(p.far.concat(p.near).map((g) => g.length))))))))));
         const places = Math.max.apply(null, [].concat(...items.map((i) => i.blocks.map((b) => b.places.length))));
         const quiet = Math.max.apply(null, [1].concat(items.map((i) => i.quiet ? i.blocks.length : 1)));
         // The locations of a system belong in one line, as on a real table; two lines must give much larger pictures.
@@ -146,7 +151,7 @@ const TableLayout = {
         };
         for (let most = Math.min(2, cards); most <= Math.min(6, cards); most++)
             [99, 6, 5, 4, 3, 2].filter((per) => per === 99 || per < places).forEach((per) =>
-                [1, 2, 3, quiet].filter((n, i, all) => n <= quiet && all.indexOf(n) === i).forEach((columns) => consider(most, per, columns)));
+                [1, 2, 3, 4, 5, quiet].filter((n, i, all) => n <= quiet && all.indexOf(n) === i).forEach((columns) => consider(most, per, columns)));
         if (!best) // something is wider than the table even at the smallest size: one location to a line, and it scrolls
             best = {w: TableLayout.NARROWEST, fits: false, rows: items.map((item, i) => ({from: i, to: i + 1, h: 1, sizes: [{w: 1, h: 1}]})), most: 2, per: 2, quiet: 1};
         const same = before && before.rows.length && before.rows[before.rows.length - 1].to === items.length && before.fits;

@@ -30,7 +30,7 @@ const element = (card, ...classes) => ({card, classList: {contains: (c) => class
 const make = (cardId, zone, owner, more, ...classes) => element(Object.assign({cardId, zone, owner, bareBlueprint: '1_' + cardId, attachedCards: [], getTableImageUrl: () => 'x'}, more), ...classes);
 let all = [], text = {};
 const fake = (what, inside) => typeof what === 'string'
-    ? {each: (f) => what === '.card' && all.forEach((e) => f.call(e)), text: () => inside ? inside.card.count || '' : text[what] || '', first: () => ({text: () => 'Battle'})}
+    ? {each: (f) => what === '.card' && all.forEach((e) => f.call(e)), text: () => inside ? inside.card.count || '' : text[what] || '', first: () => ({text: () => 'Battle'}), last: () => ({text: () => 'me deploys Luke'})}
     : {data: () => what.card, text: () => ''};
 const TableModel = load(['tableModel'], {$: fake, playerNameText: (n) => n})('TableModel');
 const div = (value, visibility, style) => ({0: {style: Object.assign({visibility}, style)}, text: () => value, data: () => 'Tatooine'});
@@ -52,6 +52,7 @@ const two = {allPlayerIds: ['you', 'me'], bottomPlayerId: 'me', bottomPlayerInde
     battleLocationIndex: '0', darkBattlePowerDiv: div('12'), lightBattlePowerDiv: div('9'), darkBattleNumBattleDestinyDiv: div('+2'), lightBattleDamageRemainingDiv: div('6'), darkBattleAttritionRemainingDiv: div('3', '', {backgroundColor: 'rgb(255, 204, 0)'})};
 let model = TableModel.read(two);
 complete(model, 'every shown card is in the model exactly once');
+assert.strictEqual(model.last, 'me deploys Luke');
 assert.strictEqual(model.other[0].id, '10', 'a card in an unknown zone is still shown');
 const [mine, theirs] = model.locations[0].groups;
 assert.deepStrictEqual([mine.player.id, theirs.player.id, mine.near, theirs.near], ['me', 'you', true, false], 'my group first, then the opponent');
@@ -125,7 +126,8 @@ const seated = (n, teams, more) => Object.assign({
     assert.deepStrictEqual(plain(battle.sides.map((s) => [s.player.id, s.total, s.draws, s.damage, s.cards.length])), [['cat', '9', '2', '', 1], ['me', '8', '1', '', 1]], 'the battle is between the two who fight');
     assert.deepStrictEqual(plain(battle.rest.map((s) => s.player.id)).sort(), names.slice(0, n).filter((x) => x !== 'me' && x !== 'cat').sort(), 'the others are apart');
 });
-const pair = TableModel.read(seated(4, '0,1,0,1'));
+const pair = TableModel.read(seated(4, '0,1,0,1', {playerSides: 'DARK,LIGHT,DARK,LIGHT'}));
+assert.deepStrictEqual(plain(pair.players.map((p) => p.deck)), ['Dark', 'Light', 'Dark', 'Light']);
 assert.deepStrictEqual(plain(pair.locations[0].groups.map((g) => [g.player.id, g.near])), [['me', true], ['dan', true], ['ann', false], ['cat', false]], 'me, my team, then the opponents');
 assert.deepStrictEqual(plain(TableModel.read(seated(3, '0,1')).players.map((p) => p.team)), ['0', '1', '2'], 'teams that do not fit the players are ignored');
 assert.strictEqual(TableModel.read(seated(3, null, {lastGameStats: null})).players[0].handSize, '0', 'before the first statistics');
@@ -185,4 +187,20 @@ assert.strictEqual(seats.far.split('nt-lv-small').length, 8, 'seven opponents: s
 assert.ok(/nt-lv-full nt-s1/.test(seats.near) && /<i class='nt-num nt-s1'>2</.test(seats.near));
 view = drawn([0, 1, 2, 3].map((i) => player(names[i], i, i === 1, i === 3)), true); seats = view.seats(view.model);
 assert.ok(seats.near.indexOf('nt-s3') < seats.near.indexOf('nt-lv-full') && seats.near.indexOf('nt-s3') >= 0, 'my team above me, mine at the bottom');
+
+// A crowded table: systems without me fold first unless opponents face each other there, then all without me, then single locations
+const card = (id, owner) => ({id, blueprintId: '1_1', owner, zone: 'AT_LOCATION', image: 'x', attached: [], notes: [], state: ''});
+const crowded = drawn(names.map((n, i) => Object.assign(player(n, i, i === 1), {team: String(i)})), false);
+const spot = (system, id, ...owners) => ({index: id, system, cards: [Object.assign(card('loc' + id, 'me'), {zone: 'LOCATIONS'})], fight: '', groups: crowded.model.players.map((p) => ({player: p, near: p.mine, power: 3, cards: owners.filter((o) => o === p.id).map((o) => card(o + id, o))}))});
+crowded.model.fight = null; crowded.systemOpen = {}; crowded.crowd = 0; crowded.opening = false;
+crowded.model.locations = [spot('Hoth', 0), spot('Endor', 1, 'ann'), spot('Kessel', 2, 'ann', 'cat'), spot('Tatooine', 3, 'me', 'ann'), spot('Tatooine', 4, 'ann')];
+const folded = (crowd) => { crowded.crowd = crowd; return [...TableView.systems(crowded.model.locations)].filter((g) => crowded.folds(g, crowd)).map((g) => g.name).join(); };
+assert.deepStrictEqual([0, 1, 2, 3].map(folded), ['', 'Hoth,Endor', 'Hoth,Endor,Kessel', 'Hoth,Endor,Kessel']);
+assert.deepStrictEqual([2, 3].map((crowd) => crowded.model.locations.map((p) => crowded.foldsPlace(p, crowd)).join()), ['false,false,false,false,false', 'false,true,true,false,true']);
+crowded.systemOpen = {Endor: true, Tatooine: false};
+assert.strictEqual(folded(1), 'Hoth,Tatooine', 'what the player opens or folds stays that way');
+crowded.systemOpen = {}; crowded.crowd = 3;
+const drawnBlocks = [...TableView.systems(crowded.model.locations)].map((g) => crowded.block(g, 3)).join('');
+crowded.model.locations.forEach((l) => l.cards.concat(...l.groups.map((g) => g.cards)).forEach((c) => assert.strictEqual(drawnBlocks.split("data-card='" + c.id + "'").length, 2, 'folded cards are still there, once: ' + c.id)));
+assert.strictEqual(crowded.items(1)[0].groups.length, 2, 'the tiles stand together');
 console.log('new table passed');
