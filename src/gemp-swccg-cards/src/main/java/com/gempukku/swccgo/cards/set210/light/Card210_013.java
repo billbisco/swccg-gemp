@@ -37,6 +37,7 @@ import java.util.List;
 public class Card210_013 extends AbstractRebel {
     public Card210_013() {
         super(Side.LIGHT, 1, 2, 2, 2, 4, Title.Dutch, Uniqueness.UNIQUE, ExpansionSet.SET_10, Rarity.V);
+        setLore("Jon 'Dutch' Vander. Gold Squadron leader at Battle of Yavin. Prefers Y-wing fighters. Previously led squadron at Renforra Base. Emblem of Specter Squadron on his helmet.");
         setGameText("[Pilot] 2, 3: Gold 1. While piloting a Y-wing, for each Y-wing you have in a battle, attrition against opponent is +1 and attrition against you is -1. Y-wing pilots are forfeit +1 here.");
         addPersona(Persona.DUTCH);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_10);
