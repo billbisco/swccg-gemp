@@ -69,6 +69,29 @@ class GameTable implements OpponentPicker.TableFacts {
         return least;
     }
 
+    /**
+     * The Force the player may expect to lose until their next turn: what opponents drain at the locations they control,
+     * all of it for the player with the least Life Force (bots drain that one), else their share; and Visage Of The Emperor,
+     * which costs everybody 1 at the end of each player's turn.
+     */
+    int getThreat(String player) {
+        GameState state = _game.getGameState();
+        float drains = 0;
+        for (PhysicalCard location : state.getTopLocations())
+            for (String opponent : getOpponents(player))
+                if (Filters.controls(opponent).accepts(_game, location))
+                    drains += _game.getModifiersQuerying().getForceDrainAmount(state, location, opponent);
+        int weaker = 0;
+        for (String opponent : getOpponents(player))
+            weaker += getLifeForce(opponent) < getLifeForce(player) ? 1 : 0;
+        int visages = Filters.filterActive(_game, null, Filters.Visage_Of_The_Emperor).size();
+        return Math.round(weaker == 0 ? drains : drains / 2) + visages * state.getSeatsInPlay().getPlayersIn().size();
+    }
+
+    int getHandSize(String player) {
+        return _game.getGameState().getHand(player).size();
+    }
+
     @Override
     public float getAverageDestiny(String player) {
         List<PhysicalCard> cards = _game.getGameState().getReserveDeck(player);
