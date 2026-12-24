@@ -100,6 +100,7 @@ public class Card_216_006_Tests {
         scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.PILOT);
             add(Icon.WARRIOR);
+            add(Icon.EPISODE_I);
             add(Icon.SITH);
             add(Icon.VIRTUAL_SET_16);
         }});
