@@ -412,8 +412,7 @@ const TableModel = {
                 const party = {
                     player: player, cards: [], aside: [], joined: sent.joined.indexOf(player.id) >= 0,
                     turn: sent.turn === player.id ? "turn" : sent.acted.indexOf(player.id) >= 0 ? "acted" : sent.passed.indexOf(player.id) >= 0 ? "passed" : "",
-                    power: TableModel.number(own(player).battlePower), damage: TableModel.count(own(player).battleDamageRemaining),
-                    attrition: TableModel.count(own(player).battleAttritionRemaining), immune: own(player).immuneToRemainingAttrition === "true"
+                    power: TableModel.number(own(player).battlePower), added: TableModel.count(own(player).addedBattleDestiny)
                 };
                 (groups.find((g) => g.player === player) || {cards: []}).cards.forEach((card) => (takesPart(card) ? party.cards : party.aside).push(card));
                 return party;
@@ -421,6 +420,7 @@ const TableModel = {
             return {
                 player: null, role: sent.side === "attackers" ? "Attackers" : "Defenders", parties: parties, go: sent.go === "true",
                 cards: [].concat(...parties.map((p) => p.cards)), aside: [].concat(...parties.map((p) => p.aside)),
+                damage: TableModel.count(sent.battleDamageRemaining), attrition: TableModel.count(sent.battleAttritionRemaining), immune: sent.immuneToRemainingAttrition === "true",
                 total: TableModel.number(sent.power), draws: TableModel.count(sent.numBattleDestiny), toPower: TableModel.count(sent.numDestinyToPower), toAttrition: TableModel.count(sent.numDestinyToAttrition)
             };
         });

@@ -474,7 +474,7 @@ def battles_of_several(p, report):
     stats = lambda more="", inside="": '<ge type="GS" cardStates="">' + "".join(f'<playerZones name="{n}" HAND="4" RESERVE_DECK="20" forceGeneration="5"{inside}/>' for n in ids) + "<darkPowerAtLocations/><lightPowerAtLocations/>" + power(2) + more + "</ge>"
     side = lambda name, players, total, more="": f'<battleSide side="{name}" players="{players}" power="{total}" numBattleDestiny="1" {more}/>'
     battle = '<ge type="SB" participantId="p1" locationIndex="0" otherCardIds="' + ",".join(f"{i}{j}" for i in range(1, 9) if i != 7 for j in (1, 2)) + '"/>' \
-        + stats(side("attackers", "p1,p3,p5", 18, 'joined="p5" go="true" turn="p5" acted="p1" passed="p3"') + side("defenders", "p2,p4,p6,p8", 40, 'joined="p8"'), ' battlePower="6" battleDamageRemaining="3" battleAttritionRemaining="2"')
+        + stats(side("attackers", "p1,p3,p5", 18, 'joined="p5" go="true" turn="p5" acted="p1" passed="p3" battleDamageRemaining="3" battleAttritionRemaining="2"') + side("defenders", "p2,p4,p6,p8", 40, 'joined="p8"'), ' battlePower="6" addedBattleDestiny="2"')
     parameters = lambda **all: "".join(f'<parameter name="{name}" value="{v}"/>' for name, values in all.items() for v in (values if isinstance(values, list) else [values]))
     options = ["p2", "p3", "p2,p3", ""]
     whom = '<ge type="D" id="%d" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Battle at Cantina: whom?">' + parameters(results=[o.replace(",", " and ") or "Cancel" for o in options], choose="battle", locationIndex="0", players=options, defaultIndex="-1") + "</ge>"
@@ -511,8 +511,16 @@ def battles_of_several(p, report):
             seen = page.evaluate("""() => { const body = document.querySelector('.nt-fbody'), r = body.getBoundingClientRect();
                 return [[...body.querySelectorAll('.nt-fside')].map((s) => [...s.querySelectorAll('.nt-party')].map((e) => e.querySelector('.nt-num').textContent + [...e.querySelectorAll('em')].map((m) => m.textContent[0]).join('') + e.querySelectorAll('[data-card]').length).join()),
                     [...body.querySelectorAll('.nt-fmain b')].map((e) => e.textContent).join(), document.querySelector('.nt-whosego').textContent, document.querySelectorAll('.nt-frest [data-card]').length,
-                    [...body.querySelectorAll('.nt-party, .nt-fhead')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }), document.querySelector('.nt-share-left').textContent]; }""")
-            report(f"three against four, everybody whole on the panel: {size[0]}", seen == [["22,42,62,8H2", "1A2,3P2,5HN2"], "40,18", "p5's move", 2, True, "Left: 3 damage, 2 attrition"], str(seen))
+                    [...body.querySelectorAll('.nt-party, .nt-fhead')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }), [...body.querySelectorAll('.nt-fbad b')].map((e) => e.textContent).join() + document.querySelector('.nt-added').textContent]; }""")
+            report(f"three against four, everybody whole on the panel: {size[0]}", seen == [["22,42,62,8H2", "1A2,3P2,5HN2"], "40,18", "p5's move", 2, True, "3,2+2 battle destinies"], str(seen))
+            for names, button, note in (({"min": "0", "passTo": "p5 <b>"}, "Pass to p5 <b>", ""), ({"min": "1", "passNote": "p5 has nothing <b>left</b> to forfeit"}, "", "p5 has nothing <b>left</b> to forfeit")):
+                page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+                t.feed('<ge type="D" id="8" participantId="p1" decisionType="CARD_SELECTION" text="Choose a card from battle to forfeit">' + parameters(cardId=["11", "12"], max="1", **{k: v.replace("<", "&lt;") for k, v in names.items()}) + "</ge>")
+                seen = page.evaluate("[$('#Done').text(), $('.nt-question .passNote').text(), document.querySelectorAll('#newTable .nt-can').length]")
+                if button:
+                    page.evaluate("$('#Done').click()")  # the replay buttons of this page lie over it
+                    page.wait_for_timeout(150)
+                report(f"forfeiting, {'pass to the next one' if button else 'why not to pass'}: {size[0]}", seen[:2] == [button, note] and page.evaluate("ANSWERS.join('|') + ANSWERS.length") == ("1" if button else "0"), str([seen, page.evaluate("ANSWERS")]))
             report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 

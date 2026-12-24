@@ -435,19 +435,19 @@ class TableView {
                 + (rest ? "<div class='nt-frest'><span>Not taking part</span>" + rest + "</div>" : "") + "</div>" : "")).join("") + "</div></section>";
     }
 
-    /** A side of several players: its totals, then everybody with their cards, their part of the power and what they still have to settle. */
+    /** A side of several players: its totals, then everybody with their cards, their part of the power and the battle destinies their cards add. */
     severalSide(side, last) {
         const number = (value, label, more) => value === "" || value == null ? "" : "<div class='nt-fnumber" + (more || "") + "'><b>" + TableView.esc(value) + "</b><span>" + label + "</span></div>";
         const names = side.parties.map((p) => "<span class='nt-fwho nt-s" + this.color(p.player) + "'>" + this.badge(p.player) + "</span>").join("");
         const head = "<div class='nt-fhead" + (side.go ? " nt-go" : "") + "'><div class='nt-fname'><b>" + side.role + "</b>" + names + "</div>" + number(side.total, "Power", " nt-fmain")
+            + number(side.damage, "Damage left", " nt-fbad") + number(side.attrition, side.immune ? "Attrition left (immune)" : "Attrition left", side.immune ? "" : " nt-fbad")
             + number(side.draws, Number(side.draws) === 1 ? "Battle destiny" : "Battle destinies") + number(side.toPower, "Destiny to power") + number(side.toAttrition, "Destiny to attrition") + "</div>";
         const state = {turn: "Now", acted: "Acted", passed: "Passed"};
         const parties = side.parties.map((p) => {
-            const share = [p.damage !== "" ? "<b>" + TableView.esc(p.damage) + "</b> damage" : "", p.attrition !== "" ? "<b" + (p.immune ? " class='nt-immune'" : "") + ">" + TableView.esc(p.attrition) + "</b> attrition" + (p.immune ? " (immune)" : "") : ""].filter(Boolean).join(", ");
             const drawn = p.player.piles.destiny ? "<div class='nt-fdestiny'>" + this.full(p.player.piles.destiny) + "<span>Destiny</span></div>" : "";
             return "<div class='nt-party nt-s" + this.color(p.player) + (p.turn === "turn" ? " nt-now" : "") + "' data-key='party " + p.player.index + "'><div class='nt-chip'>" + this.badge(p.player) + "<strong>" + TableView.esc(p.player.name) + "</strong>"
                 + (p.power === "" ? "" : "<b class='nt-part'>" + TableView.esc(p.power) + "</b>") + (p.joined ? "<em>Helps</em>" : "") + (state[p.turn] ? "<em class='nt-did-" + p.turn + "'>" + state[p.turn] + "</em>" : "") + "</div>"
-                + "<div class='nt-fgroup'>" + p.cards.map((c) => this.unit(c)).join("") + drawn + "</div>" + (share ? "<div class='nt-share-left'>Left: " + share + "</div>" : "") + this.asideCards(p.aside) + "</div>";
+                + "<div class='nt-fgroup'>" + p.cards.map((c) => this.unit(c)).join("") + drawn + "</div>" + (p.added === "" ? "" : "<div class='nt-added'><b>+" + TableView.esc(p.added) + "</b> battle " + (Number(p.added) === 1 ? "destiny" : "destinies") + "</div>") + this.asideCards(p.aside) + "</div>";
         }).join("");
         const cards = "<div class='nt-fcards nt-parties'>" + parties + "</div>";
         return "<div class='nt-fside " + (last ? "nt-fnear" : "nt-ffar") + "'>" + (last ? cards + head : head + cards) + "</div>";

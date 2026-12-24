@@ -3881,6 +3881,11 @@ var GempSwccgGameUI = Class.extend({
         var min = this.getDecisionParameter(decision, "min");
         var max = this.getDecisionParameter(decision, "max");
         var cardIds = this.getDecisionParameters(decision, "cardId");
+        // A battle with several players on a side: who is asked next if I pay nothing, or why I have to
+        var passTo = this.getDecisionParameter(decision, "passTo");
+        var passNote = this.getDecisionParameter(decision, "passNote");
+        if (passNote)
+            text += $("<div>").append($("<div class='passNote'>").text(passNote)).html();
 
         var that = this;
 
@@ -3925,7 +3930,7 @@ var GempSwccgGameUI = Class.extend({
             }
             if (selectedCardIds.length >= min) {
                 if (that.alertButtons != null)
-                    that.alertButtons.append("<button id='Done' style='float: right'>Done</button>");
+                    that.alertButtons.append($("<button id='Done' style='float: right'>Done</button>").text(passTo && selectedCardIds.length == 0 ? "Pass to " + passTo : "Done"));
                 $("#Done").button().click(function () {
                     finishChoice();
                 });

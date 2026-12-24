@@ -104,10 +104,11 @@ Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only
 |---|---|---|
 | `GS` | two children `<battleSide side="attackers" players="p1,p4" .../>` and `side="defenders"` | The sides, players in the order they are asked. Missing: the page shows two players as before |
 | the same | `joined="p4"` | Who of `players` came in by choosing to help |
-| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side |
-| the same | `go="true"` | This side's go in the weapons segment; missing on both outside of it |
-| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go (somebody asked again is taken out of `passed`) |
-| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | As today, but the player's own part and own share |
+| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side; `numBattleDestiny` with what single players add |
+| the same | `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition="true"` | What the whole side still has to satisfy, one number each; missing: nothing |
+| the same | `go="true"` | This side is asked now: weapons segment, battle destiny, or forfeiting; missing on both otherwise |
+| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go, the same when the side is asked for battle destiny or to forfeit (somebody asked again is taken out of `passed`) |
+| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`; `addedBattleDestiny` | The player's own part of the power; battle destinies the player's own cards add, which the player draws (`2` is shown as "+2"; missing: none). No damage or attrition here: that belongs to the side |
 | `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
 
 Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
@@ -116,6 +117,13 @@ Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog,
 |---|---|---|
 | "Battle at X: whom?" | One for every allowed choice: `p2`, `p3`, `p2 and p3`; last `Cancel` | `choose` = `battle`; `locationIndex`; `players`, one for each result: `p2`, `p3`, `p2,p3`, and empty for Cancel. Players who only come together (a team) are together in every result |
 | "Y attacks Z at X: join?" | `Stay out`, `Help Y`, `Help Z` (only what is allowed) | `choose` = `join`; `asButtons` = `true`; `locationIndex`; `attackers` and `defenders`, the sides so far (`p1`, `p2,p3`); `side`, one for each result: empty, `attackers`, `defenders` |
+
+Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battle to forfeit", with one of two added parameters when the side has more than one player:
+
+| Parameter | Meaning |
+|---|---|
+| `passTo` = `p3` | The player may pass: send `min` = `0`; the button says "Pass to p3", and choosing no card is the pass |
+| `passNote` = `p3 has nothing left to forfeit` | The player may not pass: `min` = `1`, no button, and this line under the question. The engine writes the line, it knows the reason |
 
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 
