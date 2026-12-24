@@ -226,7 +226,7 @@ const TableModel = {
         const text = (name) => $("#" + name + index).text();
         const own = stats && (stats.players[id] || {});
         return {
-            id: id, index: index, number: index + 1, name: playerNameText(id), mine: id === ui.bottomPlayerId, turn: id === ui.currentPlayerId,
+            id: id, index: index, number: index + 1, name: playerNameText(id), mine: id === TableModel.viewer(ui), turn: id === ui.currentPlayerId,
             handSize: own ? own.HAND || "0" : text("hand"),
             generation: own ? TableModel.number(own.forceGeneration) : text("forceGeneration"),
             outOfPlay: own ? own.OUT_OF_PLAY || "0" : text("outOfPlay"),

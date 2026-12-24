@@ -186,9 +186,13 @@ class TableView {
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
         const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.gone ? "<em>Out</em>" : small && player.turn ? "<em>Turn</em>" : "");
-        const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
-        const html = "<div" + this.choice(player) + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
-            + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (small ? "</button>" : "</div>")
+        let words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.deck].filter(Boolean).join(", ");
+        // Somebody who only watches looks from the place they tap
+        const watch = this.model.spectator && !player.mine ? " data-watch='" + player.index + "'" : "";
+        if (this.model.spectator && player.mine) words = ["You look from here", words].filter(Boolean).join(", ");
+        const button = small || watch !== "";
+        const html = "<div" + this.choice(player) + watch + (watch ? " title='Look at the table from this place'" : "") + " class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
+            + (watch ? "<button type='button' class='nt-who' aria-label='Look at the table from the place of " + TableView.esc(player.name) + "'>" : small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + (this.seatOpen === player.id) + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (player.clock.text ? "<i class='nt-clock nt-" + (player.clock.level || "calm") + "'>" + TableView.esc(player.clock.text) + "</i>" : "") + (button ? "</button>" : "</div>")
             + "<div class='nt-numbers'>" + stat(player.generation || "0", "Per turn", " nt-more") + stat(life, "Life")
             + (player.race !== "" ? stat(player.race, "Race") : "") + (player.politics !== "" ? stat(player.politics, "Politics") : "") + "</div>"
             + "<div class='nt-piles'><div class='nt-pile nt-p-hand'><div class='nt-pilecard nt-handback'>" + this.back(player) + "</div><b>" + TableView.esc(player.handSize || "0") + "</b><span>Hand</span></div>"
@@ -923,7 +927,7 @@ class TableView {
 
     /** What a click here is about, as a name and a value that survive a drawing. */
     target(node, plain) {
-        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next"]) {
+        for (const name of ["data-pick", "data-card", "data-out", "data-system", "data-seat", "data-choice", "data-view", "data-tool", "data-look", "data-turn", "data-next", "data-watch"]) {
             const element = plain && name === "data-pick" ? null : node.closest("[" + name + "]");
             if (element)
                 return {name: name, value: element.getAttribute(name)};
@@ -939,6 +943,7 @@ class TableView {
         switch (target.name) {
             case "data-pick": return this.actions.pickPlayer(player);
             case "data-card": return e.shiftKey ? this.details(value) : this.choose(value, e);
+            case "data-watch": this.seatOpen = this.seatPointed = null; return this.actions.watchFrom(player);
             case "data-turn": return this.turn();
             case "data-next": {
                 const stack = this.stackOf(this.reading.id);
