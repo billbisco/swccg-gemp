@@ -35,7 +35,12 @@ import java.util.List;
  */
 public class Card1261_073 extends AbstractDefensiveShield {
     public Card1261_073() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Your_Insight_Serves_You_Well, ExpansionSet.VIRTUAL_BLOCK_6_1, Rarity.V);
+        this(0);
+    }
+
+    /** The Death Star II printing (1261_75) prints its base card's destiny number. */
+    protected Card1261_073(float destiny) {
+        super(Side.LIGHT, destiny, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Your_Insight_Serves_You_Well, ExpansionSet.VIRTUAL_BLOCK_6_1, Rarity.V);
         setVirtualSuffix(true);
         setBasePrintingDisplayTitle("Your Insight Serves You Well (Ref III)");
         setLore("Luke knew that while the dark side was quicker and more seductive, eventually evil would turn on itself.");

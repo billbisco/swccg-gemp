@@ -78,7 +78,8 @@ public class LegacyBatchB35TwoBasePrintingsTests {
         assertEquals(a.getSide(), b.getSide());
         assertEquals(a.getUniqueness(), b.getUniqueness());
         assertEquals(a.getCardCategory(), b.getCardCategory());
-        assertEquals(a.getDestiny(), b.getDestiny());
+        // Slip D58 prints the destiny number of its Death Star II base card; every other pair prints the same number
+        assertEquals(second.equals("1261_75") ? Float.valueOf(5) : a.getDestiny(), b.getDestiny());
     }
 
     @Test
