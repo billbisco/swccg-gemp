@@ -23,6 +23,9 @@ public class Card_8_52_Tests {
                     put("dsbike", "8_169");
                     put("dsbike2", "8_169");
                     put("warrior", "1_194");
+                    put("droid", "1_193");
+                    put("droid2", "1_193");
+                    put("skiff", "6_173");
                     put("dewback", "7_312");
                 }},
                 20, 20,
@@ -117,5 +120,29 @@ public class Card_8_52_Tests {
         assertEquals(scn.LS, dsbike.getOwner());
         assertTrue(scn.GetLSHand().contains(dsbike));
         assertEquals(0, scn.GetDSHandCount());
+    }
+
+    @Test
+    public void FreeRideMakesCharactersAboardStolenVehicleLost() {
+        var scn = GetScenario();
+        var ride = scn.GetLSCard("ride");
+        var luke = scn.GetLSCard("luke");
+        var skiff = scn.GetDSCard("skiff");
+        var droid = scn.GetDSCard("droid");
+        var droid2 = scn.GetDSCard("droid2");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, luke, skiff);
+        scn.BoardAsPassenger(skiff, droid);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), droid2);
+        scn.MoveCardsToLSHand(ride);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(ride, "Steal vehicle");
+        scn.LSChooseCard(skiff);
+        scn.PassAllResponses();
+        assertEquals(scn.LS, skiff.getOwner());
+        assertAtLocation(site, skiff, luke);
+        assertInZone(Zone.TOP_OF_LOST_PILE, droid);
+        assertAtLocation(scn.GetLSStartingLocation(), droid2);
     }
 }

@@ -27,6 +27,7 @@ public class Card_14_014_Tests {
                     put("vader", "1_168");
                     put("trooper", "1_194");
                     put("blaster", "1_317");
+                    put("precision", "4_129");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -225,5 +226,32 @@ public class Card_14_014_Tests {
         assertTrue(scn.GetUnpaidLSBattleDamage() > 0);
         scn.LSExpectDecision("Choose Force to lose or a card from battle to forfeit");
         assertAtLocation(scn.GetDSStartingLocation(), jerus);
+    }
+
+    @Test
+    public void JerusJannickSatisfiesOnlyBattleDamageIfHitWithPrecisionTargetingOnTable() {
+        var scn = GetScenario();
+        //test1: only battle damage is offered
+        //test2: Jerus is lost, the battle damage is gone and attrition remains
+        var jerus = scn.GetLSCard("jerus");
+        var amidala = scn.GetLSCard("amidala");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("precision"));
+        DSBattlesJerusAnd(scn, amidala);
+        scn.PrepareDSDestiny(6);
+        scn.DSUseCardAction(scn.GetDSCard("blaster"));
+        scn.DSChooseCard(jerus);
+        scn.PassAllResponses();
+        assertTrue(jerus.isHit());
+        SkipToDamageWithDSDestinyOf6(scn);
+        int attrition = scn.GetUnpaidLSAttrition();
+        assertTrue(attrition > 0);
+        assertTrue(scn.GetUnpaidLSBattleDamage() > 0);
+        assertFalse(scn.LSCardActionAvailable(jerus, "and attrition")); //test1
+        scn.LSUseCardAction(jerus, "Forfeit to satisfy all battle damage");
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, jerus); //test2
+        assertEquals(0, scn.GetUnpaidLSBattleDamage());
+        assertEquals(attrition, scn.GetUnpaidLSAttrition());
     }
 }
