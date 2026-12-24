@@ -23,7 +23,6 @@ import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromUsedPileEffect;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardsIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 
@@ -113,16 +112,19 @@ public class Card1108_045 extends AbstractUsedOrStartingInterrupt {
                         Filter jabbaInLoreOrGameText = Filters.or(Filters.loreContains("Jabba"), Filters.loreContains("Jabbas"), Filters.gameTextContains("Jabba"), Filters.gameTextContains("Jabbas"));
                         // Perform result(s)
                         action.appendEffect(
-                                new TakeCardIntoHandFromReserveDeckEffect(action, playerId, Filters.and(Filters.Effect_of_any_Kind, jabbaInLoreOrGameText), false) {
+                                new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 0, 1, Filters.and(Filters.Effect_of_any_Kind, jabbaInLoreOrGameText), false) {
                                     @Override
-                                    protected void cardTakenIntoHand(final PhysicalCard card) {
-                                        if (Filters.deployable(self, null, true, 0).accepts(game, card)) {
-                                            action.insertEffect(new PlayoutDecisionEffect(action, playerId, new YesNoDecision("Deploy " + GameUtils.getCardLink(card) + "?") {
-                                                @Override
-                                                protected void yes() {
-                                                    action.insertEffect(new DeployCardFromHandEffect(action, card, true));
-                                                }
-                                            }));
+                                    protected void cardsTakenIntoHand(Collection<PhysicalCard> cards) {
+                                        if (!cards.isEmpty()) {
+                                            final PhysicalCard card = cards.iterator().next();
+                                            if (Filters.deployable(self, null, true, 0).accepts(game, card)) {
+                                                action.insertEffect(new PlayoutDecisionEffect(action, playerId, new YesNoDecision("Deploy " + GameUtils.getCardLink(card) + "?") {
+                                                    @Override
+                                                    protected void yes() {
+                                                        action.insertEffect(new DeployCardFromHandEffect(action, card, true));
+                                                    }
+                                                }));
+                                            }
                                         }
                                     }
                                 });

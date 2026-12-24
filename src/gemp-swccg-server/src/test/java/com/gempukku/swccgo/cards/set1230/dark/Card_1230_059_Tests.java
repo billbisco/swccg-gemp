@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1230.dark;
 
+import com.gempukku.swccgo.cards.DeckSearchChoices;
 import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -12,6 +13,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -26,9 +28,15 @@ public class Card_1230_059_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("obi", "1_21");
+                    put("rebel", "1_28");
+                    put("interrupt", "1_87");
+                    put("weapon", "1_152");
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
+                    put("cantina", "1_290");
+                    put("tarkin", "1_171");
                     put("saber", "1230_59");
                     put("vader", "1_168");
                 }},
@@ -44,7 +52,7 @@ public class Card_1230_059_Tests {
     }
 
     @Test
-    public void StatsIconsAndKeywordsAreCorrect() {
+    public void DarthVadersLightsaberStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("saber").getBlueprint();
         assertEquals("Darth Vader's Lightsaber", card.getTitle());
@@ -65,19 +73,120 @@ public class Card_1230_059_Tests {
     }
 
     @Test
-    public void Gameplay() {
+    public void DarthVadersLightsaberDeploysOnlyOnVader() {
         var scn = GetScenario();
-        var saber = scn.GetDSCard("saber");
         var vader = scn.GetDSCard("vader");
-        var site = scn.GetDSStartingLocation();
+        var saber = scn.GetDSCard("saber");
         scn.StartGame();
-        scn.MoveCardsToLocation(site, vader);
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader, scn.GetDSCard("tarkin"));
         scn.MoveCardsToDSHand(saber);
         scn.SkipToDSTurn(Phase.DEPLOY);
-        assertTrue(scn.DSCardPlayAvailable(saber));
-        scn.DSPlayCard(saber);
+        scn.DSDeployCard(saber);
+        assertTrue(scn.DSHasCardChoiceAvailable(vader));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("tarkin")));
         scn.DSChooseCard(vader);
         scn.PassAllResponses();
-        assertEquals(vader, saber.getAttachedTo());
+        assertTrue(scn.IsAttachedTo(vader, saber));
+    }
+
+    private VirtualTableScenario forceDrainWithVader() {
+        var scn = GetScenario();
+        var site = scn.GetDSCard("cantina");
+        scn.StartGame();
+        scn.MoveLocationToTable(site);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSForceDrainAt(site);
+        scn.LSPass();
+        assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("saber"), "Add 1 to Force drain"));
+        return scn;
+    }
+
+    @Test
+    public void DarthVadersLightsaberMayAddOneToForceDrain() {
+        var scn = forceDrainWithVader();
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Add 1 to Force drain");
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSForceLossPayment());
+        assertEquals(3, scn.GetForceDrainTotal());
+    }
+
+    @Test
+    public void DarthVadersLightsaberDoesNotAddToForceDrainWhenDeclined() {
+        var scn = forceDrainWithVader();
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSForceLossPayment());
+        assertEquals(2, scn.GetForceDrainTotal());
+    }
+
+    /** Vader swings at Luke (defense value 4) for free, draws destinies 1, 3 and 5 and chooses two of them. */
+    private VirtualTableScenario swingAtLuke(int first, int second) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var saber = scn.GetDSCard("saber");
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"), scn.GetLSCard("obi"), scn.GetLSCard("rebel"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), saber);
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("interrupt"), scn.GetLSCard("weapon"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponsesUntil("weapons segment");
+        while (!scn.AwaitingDSWeaponsSegmentActions()) {
+            scn.LSPass();
+        }
+        scn.PrepareDSDestiny(1);
+        scn.PrepareDSDestiny(3);
+        scn.PrepareDSDestiny(5);
+        scn.DrainDSForcePileTo(0);
+        scn.DSUseCardAction(saber, "Fire");
+        assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("luke"), scn.GetLSCard("obi")));
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetLSCard("rebel")));
+        scn.DSChooseCard(scn.GetLSCard("luke"));
+        scn.PassAllResponsesUntil("Choose 2 destiny");
+        assertEquals(3, scn.DSGetCardChoiceCount());
+        scn.DSChooseCards(scn.GetDSDestiny(first), scn.GetDSDestiny(second));
+        for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().contains("Optional responses") && !mayPlaceInterrupt(scn); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return scn;
+    }
+
+    private boolean mayPlaceInterrupt(VirtualTableScenario scn) {
+        return scn.DSDecisionAvailable("Optional responses")
+                && scn.DSCardActionAvailable(scn.GetDSCard("saber"), "Place Interrupt from Lost Pile out of play");
+    }
+
+    @Test
+    public void DarthVadersLightsaberHitsWithTwoOfThreeDestiniesAndPlacesAnInterruptOutOfPlay() {
+        var scn = swingAtLuke(1, 5);
+        var luke = scn.GetLSCard("luke");
+        assertTrue(luke.isHit());
+        assertEquals(0, scn.GetForfeit(luke));
+        assertTrue(mayPlaceInterrupt(scn));
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Place Interrupt from Lost Pile out of play");
+        assertTrue(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetLSCard("interrupt")));
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetLSCard("weapon")));
+        scn.DSChooseCard(scn.GetLSCard("interrupt"));
+        scn.PassAllResponses();
+        assertInZone(Zone.OUT_OF_PLAY, scn.GetLSCard("interrupt"));
+    }
+
+    @Test
+    public void DarthVadersLightsaberLeavesTheLostPileAloneWhenDeclined() {
+        var scn = swingAtLuke(3, 5);
+        assertTrue(mayPlaceInterrupt(scn));
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSCard("luke").isHit());
+        assertEquals(0, scn.GetForfeit(scn.GetLSCard("luke")));
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("interrupt"));
+    }
+
+    @Test
+    public void DarthVadersLightsaberMissesWhenTotalEqualsDefenseValue() {
+        var scn = swingAtLuke(1, 3);
+        assertFalse(scn.GetLSCard("luke").isHit());
+        assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
+        assertFalse(mayPlaceInterrupt(scn));
     }
 }

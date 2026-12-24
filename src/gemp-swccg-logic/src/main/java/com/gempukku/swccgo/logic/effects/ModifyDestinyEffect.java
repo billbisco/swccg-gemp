@@ -83,6 +83,13 @@ public class ModifyDestinyEffect extends AbstractSuccessfulEffect {
                     return;
                 }
 
+                if (_modifierAmount < 0
+                        && drawDestinyEffect.getDestinyType() == DestinyType.BATTLE_DESTINY
+                        && modifiersQuerying.mayNotReduceBattleDestinyDraws(gameState)) {
+                    gameState.sendMessage(playerId + " may not reduce the " + drawDestinyEffect.getDestinyType().getHumanReadable());
+                    return;
+                }
+
                 if (_action.getActionSource() == null) {
                     drawDestinyEffect.modifyDestiny(_modifierAmount);
                 }
