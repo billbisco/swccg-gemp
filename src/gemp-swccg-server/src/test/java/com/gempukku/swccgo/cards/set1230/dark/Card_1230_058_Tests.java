@@ -46,7 +46,7 @@ public class Card_1230_058_Tests {
     }
 
     @Test
-    public void StatsIconsAndKeywordsAreCorrect() {
+    public void ConcussionMissilesStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
         var card = scn.GetDSCard("missiles").getBlueprint();
         assertEquals("Concussion Missiles", card.getTitle());
@@ -69,7 +69,7 @@ public class Card_1230_058_Tests {
     }
 
     @Test
-    public void Gameplay() {
+    public void ConcussionMissilesGameplay() {
         var scn = GetScenario();
         var missiles = scn.GetDSCard("missiles");
         var tie = scn.GetDSCard("tie");
