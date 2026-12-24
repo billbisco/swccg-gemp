@@ -51,6 +51,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     private boolean _teamDrainsAgain;
     private SidePayments.Order _paymentOrder = SidePayments.Order.DEFAULT;
     private boolean _partnersMayJoinAttack;
+    private boolean _trueOutOfPlay;
     private int _round;
 
     // Only while actions are gathered or modifiers are built, so never part of a snapshot.
@@ -88,6 +89,7 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
         snapshot._paymentOrder = _paymentOrder;
         snapshot._partnersMayJoinAttack = _partnersMayJoinAttack;
         snapshot._round = _round;
+        snapshot._trueOutOfPlay = _trueOutOfPlay;
     }
 
     public SeatPlan getPlan() {
@@ -220,6 +222,15 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
     /** Whether partners of an attacker who have cards there are asked to join the attack. */
     public boolean isPartnersMayJoinAttack() {
         return _partnersMayJoinAttack;
+    }
+
+    /** The table option "True out of play": anybody's card out of play stops everybody, not only its owner. */
+    public void setTrueOutOfPlay(boolean trueOutOfPlay) {
+        _trueOutOfPlay = trueOutOfPlay;
+    }
+
+    public boolean isTrueOutOfPlay() {
+        return _trueOutOfPlay;
     }
 
     public void setPartnersMayJoinAttack(boolean mayJoin) {
