@@ -93,7 +93,8 @@ public class Card_200_090_Tests {
         scn.MoveCardsToLocation(from, scn.GetLSCard("luke"));
         scn.MoveCardsToLSHand(scn.GetLSCard("nabrun"));
         scn.SkipToLSTurn(Phase.CONTROL);
-        if (!scn.LSCardPlayAvailable(scn.GetLSCard("nabrun"))) return false;
+        boolean playable = scn.LSCardPlayAvailable(scn.GetLSCard("nabrun"));
+        if (!playable) return false;
         scn.LSPlayCard(scn.GetLSCard("nabrun"));
         for (int i = 0; i < 6; i++) {
             if (mayChoose(scn, VirtualTableScenario.LS, to)) return true;
