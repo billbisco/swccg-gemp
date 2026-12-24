@@ -145,7 +145,7 @@ public class Card9_135 extends AbstractEpicEventDeployable {
                                             epicEventState.setStarfighter(starfighter);
                                             epicEventState.setPilot(pilot);
                                             final PhysicalCard deathStarII = Filters.findFirstFromTopLocationsOnTable(game, Filters.Death_Star_II_system);
-                                            String actionText = "Have " + (Filters.character.accepts(game, pilot) ? "Permanent pilot" : GameUtils.getCardLink(pilot))
+                                            String actionText = "Have " + (Filters.character.accepts(game, pilot) ? GameUtils.getCardLink(pilot) : "Permanent pilot")
                                                     + " aboard " + GameUtils.getCardLink(starfighter) + " attempt to 'blow away' " + GameUtils.getCardLink(deathStarII);
                                             // Allow response(s)
                                             action.allowResponses(actionText,
