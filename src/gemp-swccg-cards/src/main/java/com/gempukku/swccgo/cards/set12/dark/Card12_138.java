@@ -37,7 +37,7 @@ public class Card12_138 extends AbstractPoliticalEffect {
     public Card12_138() {
         super(Side.DARK, 3, "Our Blockade Is Perfectly Legal", Uniqueness.UNIQUE, ExpansionSet.CORUSCANT, Rarity.U);
         setLore("Until it could be proven otherwise, the Trade Federation maintained that they were pursuing a legal means of protesting the taxation of outlying trade routes.");
-        setGameText("Deploy on table. If no senator here, you may place a senator here from hand to add 3 to any battle destiny just drawn. If a blockade agenda here, during your turn you may cancel a 'react' or an attempt by opponent to move away from a battle.");
+        setGameText("Deploy on table. If no senator here, you may place a senator here from hand to add 3 to any battle destiny just drawn. If a blockade agenda here, once during your turn you may cancel a 'react' or an attempt by opponent to move away from a battle.");
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I);
     }
 
@@ -66,7 +66,7 @@ public class Card12_138 extends AbstractPoliticalEffect {
         gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_2;
 
         // Check condition(s)
-        if (TriggerConditions.movingAwayFromBattle(game, effectResult, playerId)
+        if (TriggerConditions.movingAwayFromBattle(game, effectResult, game.getOpponent(playerId))
                 && GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasStackedCards(game, self, Filters.blockade_agenda)) {
             final MovingResult movingResult = (MovingResult) effectResult;
