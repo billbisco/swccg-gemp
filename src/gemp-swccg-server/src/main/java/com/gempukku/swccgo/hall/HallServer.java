@@ -1805,6 +1805,12 @@ public class HallServer extends AbstractServer {
      * @return the game id
      */
     private String startMultiSeatGame(String tableId, AwaitingTable table) throws HallException {
+        int seats = table.getSeats().size(), inUse = 0;
+        for (RunningTable running : _runningTables.values())
+            if (running.getSeatPlan() != null && !running.getSwccgoGameMediator().isFinished())
+                inUse += running.getSeatPlan().getSeats().size();
+        if (inUse + seats > Multiplayer.getMaxSeats())
+            throw new HallException("The server has no room for another game for " + seats + " players right now. Your table stays open: try again when a big game ends.");
         SeatPlan plan = table.getSeats().toPlan();
         List<SwccgGameParticipant> participants = table.getSeats().getParticipants();
         String tournamentName = getTournamentName(table);

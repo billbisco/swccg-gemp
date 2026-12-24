@@ -395,7 +395,7 @@ public class WholeSeatsGameTests {
                     start(table[0], Arrays.copyOfRange(table, 1, table.length));
                     System.out.println("[hall seats] starts " + label + " seed " + _seed + " game " + _gameId);
                     playToTheEnd(label);
-                } catch (Exception | AssertionError e) {
+                } catch (Exception | AssertionError | OutOfMemoryError e) {
                     broken.add(label + " seed " + _seed + " game " + _gameId + ": " + e);
                     System.out.println("[hall seats] BROKEN " + broken.get(broken.size() - 1).replaceAll("\\s+", " "));
                     if (_gameId != null)
