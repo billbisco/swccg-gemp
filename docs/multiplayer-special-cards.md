@@ -29,6 +29,8 @@ Decided by Bill, 24 December 2026, 10:27. For games with more than two players u
 - Teams: every teammate of the player who played it may place their own bluff cards there, as if they were Dark; each player's bluff cards are a stack of their own. Every player of the other team may reveal them in their deploy phase as the Light Side does.
 - Built (`GameState.getSideOfLocation`, SeatsBluffsTests): the side a player uses is asked for this one location; it decides who places, who reveals, and whose Force icons count for Force generation and Force drains there. One card a turn, as before. They are revealed in the deploy phase of the player whose 'bluff cards' they are, and only that player's (Bill: "during Team 1 Light's deploy phase choose to reveal Light's bluff cards"). Game text that Expand The Empire adds to this site goes by the same sides.
 
+- When an opponent converts Bluffs with their own, the bluff cards of those who may not bluff there any more go to their Used Piles (default, Bill to confirm). When a player is out, their bluff cards at a teammate's Bluffs go to their Lost Pile.
+
 **"Insert" cards**
 - A Reserve Deck holds at most one insert card of the same name that opponents put there, whoever played it.
 - Table option "Multiplayer inserts": different players may each have one of that name in the same deck; the same player still only one.

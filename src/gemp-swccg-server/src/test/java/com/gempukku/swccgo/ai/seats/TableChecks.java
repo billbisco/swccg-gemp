@@ -62,6 +62,8 @@ final class TableChecks {
     private final Map<String, String> _whoseForce = new HashMap<>();
     private final Map<String, Integer> _special = new java.util.TreeMap<>();
     private String _paysToo;
+    /** Bots that joined the battle now going on. */
+    private final Set<String> _botJoined = new HashSet<>();
     private int _payments, _passes, _podraces, _podracesWithoutWinner;
     private final List<String> _messages = new ArrayList<>();
     private int _turns, _drains, _losses, _affected;
@@ -238,6 +240,10 @@ final class TableChecks {
         BattleSides sides = battle == null ? null : battle.getSides();
         if (sides == null || !battle.isReachedDamageSegment())
             return;
+        for (String player : _botJoined)
+            if (sides.isIn(player))
+                note(battle.isWinner(player) ? "a bot joined and won" : battle.isLoser(player) ? "a bot joined and lost" : "a bot joined, nobody won");
+        _botJoined.clear();
         for (String player : sides.getPlayers()) {
             if (!_game.getGameState().getSeatsInPlay().isIn(player))
                 continue;
@@ -290,7 +296,11 @@ final class TableChecks {
             if ("0".equals(answer))
                 _stayedOut++;
             else
+            {
                 _joined++;
+                if (Player.isBot(player))
+                    _botJoined.add(player);
+            }
         }
         BattleState battle = _game.getGameState().getBattleState();
         if ((answer == null || answer.isEmpty()) && battle != null && isPayment(battle, decision) && !passTo(decision).isEmpty()) {
@@ -443,6 +453,11 @@ final class TableChecks {
         }
     }
 
+    /** Kalit and Wittin: "your Jawa Siesta is not unique". */
+    private boolean isMadeNotUnique(GameState state, PhysicalCard card) {
+        return _game.getModifiersQuerying().getModifiersAffecting(state, card).stream().anyMatch(modifier -> modifier.getClass().getSimpleName().equals("NotUniqueModifier"));
+    }
+
     private void note(String what) {
         _special.merge(what, 1, Integer::sum);
     }
@@ -488,7 +503,7 @@ final class TableChecks {
             if (zone != null && zone.isInPlay() && card.getZoneOwner() != null && !location
                     && !seats.isIn(card.getZoneOwner()) && !seats.isLeaving(card.getZoneOwner()) && zone != Zone.ATTACHED)
                 breach("a card stands on the side of a player who is out", card, "owner " + card.getOwner() + ", side of " + card.getZoneOwner());
-            if (zone != null && zone.isInPlay() && blueprint.getUniqueness() == Uniqueness.UNIQUE && !location) {
+            if (zone != null && zone.isInPlay() && blueprint.getUniqueness() == Uniqueness.UNIQUE && !location && !isMadeNotUnique(state, card)) {
                 PhysicalCard other = uniques.put(card.getOwner() + "|" + card.getTitle(), card);
                 if (other != null)
                     breach("a unique card twice on the table for one owner", card, "owner " + card.getOwner() + ", " + other.getZone() + " and " + zone);

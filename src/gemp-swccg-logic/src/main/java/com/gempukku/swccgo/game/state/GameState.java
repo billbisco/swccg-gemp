@@ -829,6 +829,25 @@ public class GameState implements Snapshotable<GameState> {
         return _seatsInPlay;
     }
 
+    /**
+     * With more than two players an opponent can convert Tatooine: Bluffs with their own. Then the 'bluff cards' of those who
+     * may not bluff there any more go to their Used Piles: nobody could reveal them, and they would do nothing.
+     */
+    private void returnOpponentsBluffCards(PhysicalCard location, List<PhysicalCard> stackedCards) {
+        if (_seatsInPlay == null)
+            return;
+        List<PhysicalCard> returned = new ArrayList<PhysicalCard>();
+        for (PhysicalCard card : stackedCards)
+            if (card.isBluffCard() && areOpponents(location.getOwner(), card.getOwner()))
+                returned.add(card);
+        if (returned.isEmpty())
+            return;
+        removeCardsFromZone(returned);
+        for (PhysicalCard card : returned)
+            addCardToTopOfZone(card, Zone.USED_PILE, card.getOwner());
+        sendMessage("The 'bluff cards' of " + returned.get(0).getOwner() + "'s side go to Used Pile");
+    }
+
     /** A player who is out leaves: all their cards that are not on table go to their Lost Pile. Locations stay on table. */
     public void playerLeavesTable(String playerId) {
         List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
@@ -840,10 +859,10 @@ public class GameState implements Snapshotable<GameState> {
             cards.addAll(pile.get(playerId));
         // Locations stay on table, with what others stacked on them (race destinies on the player's Podrace Arena)
         cards.removeIf(card -> card.getStackedOn() != null && !playerId.equals(card.getOwner()) && card.getStackedOn().getBlueprint().getCardCategory() == CardCategory.LOCATION);
-        // Race destinies of the player are stacked on somebody's Podrace Arena
+        // Race destinies of the player are stacked on somebody's Podrace Arena, 'bluff cards' on a teammate's Bluffs
         for (List<PhysicalCard> stacked : _stacked.values())
             for (PhysicalCard card : stacked)
-                if (card.getRaceDestinyForPlayer() != null && playerId.equals(card.getOwner()) && !cards.contains(card))
+                if ((card.getRaceDestinyForPlayer() != null || card.isBluffCard()) && playerId.equals(card.getOwner()) && !cards.contains(card))
                     cards.add(card);
         // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
         for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
@@ -2697,6 +2716,7 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard stackedCard : stackedCardList) {
                 stackedCard.stackOn(card, stackedCard.isStackedAsInactive(), stackedCard.isStackedAsViaJediTest5());
             }
+            returnOpponentsBluffCards(card, stackedCardList);
 
             // Update cards at location to the converted location
             for (PhysicalCard cardAtLocation : atLocationCardList) {
