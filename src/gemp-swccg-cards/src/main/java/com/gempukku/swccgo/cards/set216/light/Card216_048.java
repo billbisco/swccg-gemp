@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set216.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.AtCondition;
 import com.gempukku.swccgo.cards.conditions.PresentAtCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -63,7 +64,7 @@ public class Card216_048 extends AbstractAlien {
         String playerId = self.getOwner();
         String opponent = game.getOpponent(playerId);
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new PowerModifier(self, wookieeWarriorPresentAtKashyyykSite, 1));
+        modifiers.add(new PowerModifier(self, new AtCondition(self, Filters.Kashyyyk_site), 1));
         modifiers.add(new ForceDrainsMayNotBeCanceledModifier(self, Filters.here(self), wookieeWarriorPresentAtKashyyykSite, opponent, playerId));
         modifiers.add(new ForceDrainsMayNotBeModifiedModifier(self, Filters.here(self), wookieeWarriorPresentAtKashyyykSite, opponent, playerId));
         return modifiers;

@@ -47,7 +47,7 @@ public class Card225_022 extends AbstractDarkJediMasterImperialRepublic {
     public Card225_022() {
         super(Side.DARK, 1, 6, 5, 7, 8, "Master Sidious", Uniqueness.UNIQUE, ExpansionSet.SET_25, Rarity.V);
         setLore("Leader. Trade Federation.");
-        setGameText("While alone on Coruscant, your apprentice is immune to attrition. Once per game, may [upload] Hyperwave Scan, Unlimited Power! or Young Fool. During your move phase, if on Coruscant, may use 1 Force to relocate to your apprentice's site. Immune to attrition.");
+        setGameText("While alone on Coruscant, your apprentice is immune to attrition. During your move phase, if on Coruscant, may use 1 Force to relocate to your apprentice's site. Once per game, may [upload] Hyperwave Scan, Unlimited Power!, or Young Fool. Immune to attrition.");
         addIcons(Icon.EPISODE_I, Icon.WARRIOR, Icon.SEPARATIST, Icon.VIRTUAL_SET_25);
         addKeywords(Keyword.LEADER);
         addPersona(Persona.SIDIOUS);
@@ -58,7 +58,7 @@ public class Card225_022 extends AbstractDarkJediMasterImperialRepublic {
         Condition aloneOnCoruscantCondition = new AndCondition(new AloneCondition(self), new OnCondition(self, Title.Coruscant));
 
         List<Modifier> modifiers = new ArrayList<>();
-        modifiers.add(new ImmuneToAttritionModifier(self, Filters.Sith_Apprentice, aloneOnCoruscantCondition));
+        modifiers.add(new ImmuneToAttritionModifier(self, Filters.and(Filters.your(self), Filters.Sith_Apprentice), aloneOnCoruscantCondition));
         modifiers.add(new ImmuneToAttritionModifier(self));
         return modifiers;
     }
@@ -72,9 +72,9 @@ public class Card225_022 extends AbstractDarkJediMasterImperialRepublic {
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.MOVE)
                 && GameConditions.isOnSystem(game, self, Title.Coruscant)
-                && GameConditions.canTarget(game, self, Filters.and(Filters.Sith_Apprentice))) {
+                && GameConditions.canTarget(game, self, Filters.and(Filters.your(self), Filters.Sith_Apprentice))) {
             
-            Filter siteToRelocateTo = Filters.and(Filters.sameLocationAs(self, Filters.Sith_Apprentice), Filters.site, Filters.locationCanBeRelocatedTo(self, false, 1));
+            Filter siteToRelocateTo = Filters.and(Filters.sameLocationAs(self, Filters.and(Filters.your(self), Filters.Sith_Apprentice)), Filters.site, Filters.locationCanBeRelocatedTo(self, false, 1));
             
             // Check more condition(s)
             if (GameConditions.canSpotLocation(game, siteToRelocateTo)) {
@@ -117,7 +117,7 @@ public class Card225_022 extends AbstractDarkJediMasterImperialRepublic {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take card into hand from Reserve Deck");
-            action.setActionMsg("Take Unlimited Power! or Young Fool into hand from Reserve Deck");
+            action.setActionMsg("Take Hyperwave Scan, Unlimited Power!, or Young Fool into hand from Reserve Deck");
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerGameEffect(action));
