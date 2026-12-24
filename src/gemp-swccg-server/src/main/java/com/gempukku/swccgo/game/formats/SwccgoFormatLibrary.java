@@ -455,6 +455,8 @@ public class SwccgoFormatLibrary {
         if (query == null || query.trim().length() < 2)
             return result;
         String q = query.trim().toLowerCase(java.util.Locale.ROOT);
+        if (q.matches("\\d+_\\d+[*^~]+"))
+            q = _cardLibrary.stripBlueprintModifiers(q);
         if (q.matches("\\d+_\\d+") && _cardLibrary.getSwccgoCardBlueprint(q) != null) {
             result.add(q);
             return result;

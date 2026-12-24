@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -86,7 +87,7 @@ final class CardTextSelection {
         String selected = _choices.get(family);
         if (selected == null)
             return id;
-        String modifiers = front.replaceAll("[^*^]", "");
+        String modifiers = BlueprintModifiers.of(front);
         return selected + modifiers + (slash < 0 ? "" : id.substring(slash));
     }
 

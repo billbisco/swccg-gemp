@@ -94,7 +94,7 @@ public class SortAndFilterCards {
                                             if (cardCategory == null || blueprint.getCardCategory() == cardCategory)
                                                 if (cardType == null || blueprint.isCardType(cardType))
                                                     if (cardSubtype == null || blueprint.getCardSubtype() == cardSubtype)
-                                                        if (containsAllWordsInTitle(blueprint, titleWords))
+                                                        if (containsAllWordsInTitle(blueprint, titleWords) || isNamedById(blueprintId, titleWords))
                                                             if (containsAllWordsInLore(blueprint, loreWords))
                                                                 if (containsAllWordsInGameText(blueprint, gametextWords))
                                                                     if (containsAllIcons(blueprint, icons))
@@ -599,7 +599,7 @@ public class SortAndFilterCards {
                     return false;
                 }
             } else {
-                if (blueprintId.startsWith(set + "_") || library.hasAlternateInSet(blueprintId, Integer.parseInt(set)))
+                if (blueprintId.startsWith(set + "_") || library.hasAlternateInSet(library.stripBlueprintModifiers(blueprintId), Integer.parseInt(set)))
                     return true;
             }
         }
@@ -688,6 +688,15 @@ public class SortAndFilterCards {
      * @param words the words
      * @return true or false
      */
+    private boolean isNamedById(String blueprintId, List<String> words) {
+        if (words.size() != 1 || !words.get(0).matches("\\d+_\\d+[a-zA-Z0-9]*[*^~]*"))
+            return false;
+        String wanted = words.get(0).toLowerCase(java.util.Locale.ROOT);
+        return BlueprintModifiers.isModified(wanted)
+                ? BlueprintModifiers.normalize(wanted).equals(BlueprintModifiers.normalize(blueprintId))
+                : wanted.equals(BlueprintModifiers.strip(blueprintId));
+    }
+
     private boolean containsAllWordsInTitle(SwccgCardBlueprint blueprint, List<String> words) {
         if (blueprint == null)
             return false;
@@ -1216,7 +1225,7 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private static boolean isFoil(String blueprintId) {
-        return blueprintId.endsWith("*");
+        return BlueprintModifiers.isFoil(blueprintId);
     }
 
     /**
@@ -1225,7 +1234,7 @@ public class SortAndFilterCards {
      * @return true or false
      */
     private static boolean isVirtualAI(String blueprintId) {
-        return blueprintId.endsWith("^");
+        return BlueprintModifiers.isAlternateImage(blueprintId);
     }
 
     private static class PacksFirstComparator implements Comparator<CardItem> {

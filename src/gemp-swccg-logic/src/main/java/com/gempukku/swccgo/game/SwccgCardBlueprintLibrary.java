@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -101,13 +102,12 @@ public class SwccgCardBlueprintLibrary {
 
     public SwccgCardBlueprint getSwccgoCardBlueprint(String blueprintId) {
         try {
-            int previousLength = blueprintId.length();
+            // fail if a marker is repeated
+            if (BlueprintModifiers.hasRepeatedModifier(blueprintId))
+                return null;
+
             boolean alternateImage = isAlternateImage(blueprintId);
             blueprintId = stripBlueprintModifiers(blueprintId);
-
-            // fail if there are multiple suffixes
-            if (blueprintId.length()<previousLength-1)
-                return null;
 
             // An alternate-image (ALT, "^") printing whose current card image prints game text of its own has a class
             // of its own (CardSSS_NNNai, docs/legacy-versions.md "AI printings"); every other ALT printing plays as the
@@ -191,15 +191,19 @@ public class SwccgCardBlueprintLibrary {
     }
 
     public String stripBlueprintModifiers(String blueprintId) {
-        return blueprintId.replaceAll("\\*", "").replaceAll("\\^", "");
+        return BlueprintModifiers.strip(blueprintId);
     }
 
     public boolean isFoil(String blueprintId) {
-        return blueprintId.contains("*");
+        return BlueprintModifiers.isFoil(blueprintId);
     }
 
     public boolean isAlternateImage(String blueprintId) {
-        return blueprintId.contains("^");
+        return BlueprintModifiers.isAlternateImage(blueprintId);
+    }
+
+    public boolean isLarge(String blueprintId) {
+        return BlueprintModifiers.isLarge(blueprintId);
     }
 
     private SwccgCardBlueprint getBlueprint(String blueprintId) {

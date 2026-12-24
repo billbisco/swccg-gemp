@@ -53,8 +53,13 @@ public final class LegacyCardPool {
         return ids;
     }
 
-    /** Numbered printings on the same published sheet keep their own artwork in All Cards decks. */
+    /**
+     * Numbered printings on the same published sheet keep their own artwork in All Cards decks, and the large cards
+     * every player can use keep their size.
+     */
     public static String defaultDeckPrinting(SwccgCardBlueprintLibrary library, String id) {
+        if (LargeCardPool.contains(id))
+            return id;
         String base = library.getBaseBlueprintId(id);
         if (id.equals(base))
             return id;

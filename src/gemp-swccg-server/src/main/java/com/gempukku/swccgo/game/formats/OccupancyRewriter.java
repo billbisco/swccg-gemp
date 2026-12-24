@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -109,7 +110,7 @@ public class OccupancyRewriter {
         int slash = id.indexOf('/');
         if (slash >= 0)
             id = id.substring(0, slash);
-        return id.replace("*", "").replace("^", "");
+        return BlueprintModifiers.strip(id);
     }
 
     private static Map<String, Row> load(String resource) {
