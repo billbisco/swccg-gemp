@@ -236,6 +236,18 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
             return modifiersQuerying.getNumBattleDestinyAddedBy(gameState, _playerId) + (isForAbility(gameState, battleState, modifiersQuerying) ? 1 : 0);
         }
 
+        /** The teammates who are asked for the same draw after this player. */
+        private List<String> getPassTo(GameState gameState, BattleState battleState, ModifiersQuerying modifiersQuerying) {
+            List<String> order = battleState.getAskingOrder(_playerId), passTo = new ArrayList<String>();
+            if (isForAbility(gameState, battleState, modifiersQuerying)) {
+                for (String player : order.subList(order.indexOf(_playerId) + 1, order.size())) {
+                    if (gameState.getReserveDeckSize(player) > 0)
+                        passTo.add(player);
+                }
+            }
+            return passTo;
+        }
+
         private boolean isForAbility(GameState gameState, BattleState battleState, ModifiersQuerying modifiersQuerying) {
             return !_ifUnableToOtherwise && !battleState.isDrawnForAbility(_playerId) && modifiersQuerying.isEnoughAbilityForBattleDestiny(gameState, _playerId);
         }
@@ -265,6 +277,13 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                     // Ask player if they want to draw battle destiny
                     game.getUserFeedback().sendAwaitingDecision(_playerId,
                             new MultipleChoiceAwaitingDecision(text, new String[]{"Yes", "No"}) {
+                                {
+                                    if (battleState.getSides() != null && !battleState.getSides().alliesOf(_playerId).isEmpty()) {
+                                        setParam("choose", "destiny");
+                                        setParam("passTo", String.join(",", getPassTo(gameState, battleState, modifiersQuerying)));
+                                    }
+                                }
+
                                 @Override
                                 protected void validDecisionMade(int index, String result) {
                                     if ("Yes".equals(result)) {
