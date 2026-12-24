@@ -20,26 +20,42 @@ Tickets: [#18](https://github.com/swccg-guild/work/issues/18), [#25](https://git
 
 Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts` → D1 again; `D1 acts` → A. `D1 pass, D2 acts, D1 pass` → A. `D1 acts, D2 pass` → A.
 
+**Attrition and battle damage** (Bill, 24 December 2026, 07:14; this replaces the even split)
+- One total of attrition and one of battle damage for the side. Whatever anybody of the side forfeits or loses for it counts for the whole side.
+- The sides alternate as in a game for two; the attacker's side has the first choice as today.
+- Within the side the players are asked in the side's order. A player may pass to the next one. The last one who is able to must do it. After one card is forfeited (or Force lost to battle damage) the other side is next.
+- Nobody may pass when no teammate after them can satisfy anything: no card left that may be forfeited (all forfeited, Captive Fury and every other card that prevents forfeiting), and for battle damage no Force to lose either.
+- Each time a side is asked, it starts again with the first player of its order. (Proposed to Bill, not decided: whoever paid last is asked first the next time. Keep that as one switch, off.)
+
+**Battle destiny** (Bill, 07:14; this replaces "the player with the most ability")
+- The side adds up its ability to see whether it may draw for ability.
+- The question "Do you want to draw 1 battle destiny?" goes to the first player of the side's order. Yes: that player draws from their own deck, for the side. No: the next player is asked the same.
+- Cards that add battle destiny add it for the player who has the card: that player draws those, in addition, from their own deck. All draws count for the side's total.
+- "Draws X battle destiny if unable to otherwise" (The Mandalorian & Grogu): only if nobody of the side can draw otherwise, by ability or by an added destiny.
+- No limit on the number of draws for a side (keep the constant, set to "none").
+
+**Cards that name characters, not owners** (Bill, 07:14; for ALL games, also same side against same side with two players)
+- "If Luke and Leia are in a battle together" (Skywalkers) needs no owner and no side: one may be a teammate's and one an opponent's. Only words such as "your" or "opponent's" restrict it.
+
+**Order and joining** (Bill, 07:14)
+- The order inside a side is drawn once when the battle starts and kept. People always come before bots.
+- Players who were not chosen decide in turn order, openly, and it is final. Joining costs nothing; only the first attacker pays. A card that joined has used its battle for the turn.
+- Allies may target each other's cards exactly where the ordinary rules let a player target their own cards. (The rulebook is being read for this; result below.)
+
 ## Defaults until Bill decides
 | Question | Default |
 |---|---|
-| Order inside a side | Drawn at random once when the battle starts, kept for the whole battle |
-| Joining | Asked in turn order from the attacker, openly, final. Costs nothing. Cards that join have been in a battle this turn |
-| Initiation cost, "initiates a battle" | The attacker alone, once |
 | Total power | The sum of everybody on the side |
-| Battle destiny | One for the side: its ability is added up for "enough ability to draw". Drawn from the deck of the player of the side with the most ability there (equal: the attacker or the first chosen defender, then turn order). Cards that add destiny add it for the side. "May not draw more than X" counts for the side |
-| Attrition | One total against the side, split as damage is |
-| Battle damage | The difference, split evenly over the losing side's players still in the battle; what does not divide goes to the players with the most power there. Everybody settles their own share with their own cards and Life Force; nothing is passed on |
-| Weapons and other targeting | "Opponent's" card is a card of anybody on the other side. Cards of your own side are no opponent's cards during the battle, also in free-for-all |
+| Weapons and other targeting | "Opponent's" card is a card of anybody on the other side. Cards of your own side are not "opponent's" during the battle, also in free-for-all |
 | A card says "opponent" and means a value of the battle (power, destiny, attrition, damage) | The other side |
 | A card says "opponent" and means a person (loses Force, hand, Reserve Deck) | The player chooses one player of the other side |
 | Winning and losing | Everybody on the side. "If you win a battle" works for each; Force retrieved for winning: each by their own card |
-| Somebody leaves the battle (moved away, excluded, all lost) or the game | The battle goes on while both sides have somebody. Their share of damage already due stays theirs |
+| Somebody leaves the battle (moved away, excluded, all lost) or the game | The battle goes on while both sides have somebody. What is due stays due for the others of the side |
 | Players who stay out | Their cards there are left out as today and cannot be targeted |
 | Duels, lightsaber combat, Epic Duels | Two players, as today |
 
 ## Where it lives
 - `BattleSides` (logic, `game/seats`): attackers and defenders in their order, who joined how, `sideOf(player)`, `alliesOf(player)`, `enemiesOf(player)`, `areEnemies(a, b)`; part of `BattleState` and its snapshots; null for two players.
 - `SideTurns` (logic, `game/seats`): the order of asking above, without any game objects, tested by itself: `next()`, `acted()`, `passed()`, `isFinished()`, "same player again", "first two actions".
-- `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition for the player's own share.
+- `BattleState` keeps its Dark and Light values for two players. In a bigger game the values belong to the side; what a player asks about (`getTotalPower(game, player)` and so on) answers for the player's side, damage and attrition too.
 - Questions the page and the bots get: "Battle at X: whom?" (one or more opponents), "Y attacks Z at X: join?" (stay out, help Y, help Z).
