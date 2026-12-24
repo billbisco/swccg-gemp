@@ -164,9 +164,7 @@ public class Card_1100_003_Tests {
         scn.ChooseAction(player, "Activate Force");
         scn.PlayerDecided(player, String.valueOf(force));
         String opponent = player.equals(scn.LS) ? scn.DS : scn.LS;
-        if (scn.DecisionAvailable(opponent, "to allow opponent to activate")) {
-            scn.PlayerDecided(opponent, String.valueOf(force));
-        }
+        scn.PlayerDecided(opponent, String.valueOf(force));
         scn.PassActivateActions();
         assertEquals(Phase.CONTROL, scn.GetCurrentPhase());
     }

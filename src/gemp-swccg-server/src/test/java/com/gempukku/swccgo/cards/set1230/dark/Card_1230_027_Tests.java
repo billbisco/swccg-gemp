@@ -96,9 +96,7 @@ public class Card_1230_027_Tests {
         scn.EnsureLSForcePile(1);
         int before = scn.GetForfeit(alien);
         scn.LSUseCardAction(jess);
-        if (scn.LSHasCardChoiceAvailable(alien)) {
-            scn.LSChooseCard(alien);
-        }
+        scn.LSChooseCard(alien);
         scn.PassAllResponses();
         return scn.GetForfeit(alien) - before;
     }
@@ -167,9 +165,7 @@ public class Card_1230_027_Tests {
         assertInZone(Zone.CONVERTED_LOCATIONS, yours);
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSUseCardAction(den, "Raise");
-        if (scn.DSHasCardChoiceAvailable(theirs)) {
-            scn.DSChooseCard(theirs);
-        }
+        scn.DSChooseCard(theirs);
         scn.PassAllResponses();
         scn.DSPayForceLossFromReserveDeck();
         scn.PassAllResponses();

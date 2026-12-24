@@ -142,7 +142,8 @@ public class Card_1220_045_Tests {
         scn.SkipToDamageSegment(false);
         scn.DrainDSForcePileTo(0);
         scn.DSPass();
-        scn.LSPayBattleDamageFromCardInPlay(han);
+        scn.LSChooseCard(han);
+        scn.PlayerPass(scn.DS);
         assertTrue(offered(scn, scn.LS, null, "Stack "));
         scn.LSChooseAction("Stack ");
         return offered(scn, scn.DS, scn.GetDSCard("delivery"), "Capture");

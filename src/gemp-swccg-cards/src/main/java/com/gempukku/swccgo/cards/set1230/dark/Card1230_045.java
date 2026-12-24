@@ -71,7 +71,7 @@ public class Card1230_045 extends AbstractUsedOrLostInterrupt {
         List<PlayInterruptAction> actions = new LinkedList<PlayInterruptAction>();
         if (TriggerConditions.wonBattleAt(game, effectResult, playerId, Filters.and(Filters.site, Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self))))
                 && GameConditions.canSpot(game, self, Filters.and(InterruptPersonaReferences.vader(game, self), Filters.participatingInBattle))) {
-            Filter alienAtSite = Filters.and(Filters.alien, Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self)));
+            Filter alienAtSite = Filters.and(Filters.alien, Filters.at(Filters.sameSiteAs(self, InterruptPersonaReferences.vader(game, self))));
             if (GameConditions.canTarget(game, self, alienAtSite)) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
                 action.setText("Place alien out of play");

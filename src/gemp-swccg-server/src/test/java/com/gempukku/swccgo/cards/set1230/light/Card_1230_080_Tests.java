@@ -91,9 +91,7 @@ public class Card_1230_080_Tests {
         scn.EnsureLSForcePile(3);
         scn.LSDeployCard(tamtel);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSStartingLocation()));
-        if (scn.LSHasCardChoiceAvailable(marketplace)) {
-            scn.LSChooseCard(marketplace);
-        }
+        scn.LSChooseCard(marketplace);
         scn.PassAllResponses();
         assertAtLocation(marketplace, tamtel);
         assertTrue(tamtel.isUndercover());

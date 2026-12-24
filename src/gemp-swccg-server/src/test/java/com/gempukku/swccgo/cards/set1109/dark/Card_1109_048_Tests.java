@@ -117,10 +117,6 @@ public class Card_1109_048_Tests {
         assertTrue(usedOfferedWhenBattleStarts(scn, true, true));
         scn.DSPlayCard(sneak, "Reserve Deck");
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("hoose card")) {
-            scn.DSChooseCard(vader);
-            scn.PassAllResponses();
-        }
         assertEquals(vader, scn.GetTopOfDSReserveDeck());
         assertTrue(scn.GetDSUsedPile().contains(sneak));
     }

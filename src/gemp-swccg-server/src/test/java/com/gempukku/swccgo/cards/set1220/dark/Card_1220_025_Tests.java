@@ -191,11 +191,8 @@ public class Card_1220_025_Tests {
         scn.PassAllResponses();
         int before = scn.GetPower(star);
         scn.LSPlayCard(precise);
-        for (var choice : new PhysicalCardImpl[]{scn.GetLSCard("torpedoes"), star}) {
-            if (scn.LSHasCardChoiceAvailable(choice)) {
-                scn.LSChooseCard(choice);
-            }
-        }
+        scn.LSChooseCard(scn.GetLSCard("torpedoes"));
+        scn.LSChooseCard(star);
         scn.PassAllResponses();
         return scn.GetPower(star) - before;
     }

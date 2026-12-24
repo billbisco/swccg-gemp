@@ -96,9 +96,7 @@ public class Card_1106_024_Tests {
         scn.DSUseCardAction(site, "Initiate battle");
         assertTrue(offered(scn, scn.DS, jquille, ""));
         scn.DSUseCardAction(jquille);
-        if (scn.DSHasCardChoiceAvailable(bothan)) {
-            scn.DSChooseCard(bothan);
-        }
+        scn.DSChooseCard(bothan);
         scn.PassAllResponses();
         assertTrue(scn.AwaitingDSForceLossPayment());
         scn.DSPayRemainingForceLossFromReserveDeck();

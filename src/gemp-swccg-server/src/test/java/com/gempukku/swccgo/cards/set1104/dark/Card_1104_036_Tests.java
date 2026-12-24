@@ -186,10 +186,8 @@ public class Card_1104_036_Tests {
         scn.PassAllResponses();
         scn.DSChooseCard(deckTie);
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("hoose where")) {
-            scn.DSChooseCard(scn.GetDSCard("tatooine"));
-            scn.PassAllResponses();
-        }
+        scn.DSChooseCard(scn.GetDSCard("tatooine"));
+        scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("tatooine"), deckTie);
         scn.LSPass();
         assertFalse(scn.DSCardActionAvailable(dsg, "TIE"));

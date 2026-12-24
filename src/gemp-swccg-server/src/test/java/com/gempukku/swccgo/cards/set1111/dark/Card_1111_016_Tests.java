@@ -198,10 +198,8 @@ public class Card_1111_016_Tests {
         coldFeetInHand(scn, true, Phase.CONTROL);
         scn.DSPlayCard(cold, "Yerka Mig");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(yerka)) {
-            scn.DSChooseCard(yerka);
-            scn.PassAllResponses();
-        }
+        scn.DSChooseCard(yerka);
+        scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(yerka));
     }
 

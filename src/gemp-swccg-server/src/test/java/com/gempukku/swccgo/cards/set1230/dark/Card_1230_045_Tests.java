@@ -99,7 +99,7 @@ public class Card_1230_045_Tests {
         assertTrue(scn.GetDSUsedPile().contains(tyranny));
     }
 
-    /** This Dark Side character wins a battle against Han and a Bothan Spy at Marketplace. */
+    /** This Dark Side character wins a battle against a Bothan Spy at Marketplace. */
     private boolean outOfPlayOffered(VirtualTableScenario scn, String winnerKey) {
         var site = scn.GetDSStartingLocation();
         var tyranny = scn.GetDSCard("tyranny");
@@ -109,25 +109,8 @@ public class Card_1230_045_Tests {
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.EnsureDSForcePile(1);
         scn.DSInitiateBattle(site);
-        scn.SkipToDamageSegment(false);
-        while (scn.IsActiveBattle() && scn.GetUnpaidLSBattleDamage() > 0) {
-            if (scn.AwaitingLSBattleDamagePayment()) {
-                scn.LSPayBattleDamageFromReserveDeck();
-            } else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
-            }
-        }
-        for (int i = 0; i < 20 && scn.GetCurrentDecision() != null; i++) {
-            String text = scn.GetCurrentDecision().getText();
-            if (scn.DSDecisionAvailable("ptional response") && scn.DSCardPlayAvailable(tyranny, "out of play")) {
-                return true;
-            }
-            if (!text.contains("ptional response") && !text.contains("damage segment")) {
-                break;
-            }
-            scn.PlayerPass(scn.GetDecidingPlayer());
-        }
-        return false;
+        scn.SkipToEndOfPowerSegment(false);
+        return offered(scn, scn.DS, tyranny, "out of play");
     }
 
     @Test

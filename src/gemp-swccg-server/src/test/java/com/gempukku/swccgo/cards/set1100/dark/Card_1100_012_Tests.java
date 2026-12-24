@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import org.junit.Test;
 
@@ -76,7 +77,7 @@ public class Card_1100_012_Tests {
         var scn = GetScenario();
         var shield = scn.GetDSCard("shield");
         bothPlayersRetrieve(scn, 0);
-        assertTrue(shieldMayRespond(scn));
+        assertTrue(offered(scn, scn.DS, scn.GetDSCard("shield"), ""));
         scn.DSUseCardAction(shield);
         scn.PassAllResponses();
         assertTrue(scn.IsStackedOn(shield, scn.GetLSCard("win")));
@@ -123,7 +124,7 @@ public class Card_1100_012_Tests {
         scn.DSPlayCard(swindled);
         scn.PassAllResponsesUntil("Choose effect");
         scn.LSChoose("etrieve 1 Force");
-        assertFalse(shieldMayRespond(scn));
+        assertFalse(offered(scn, scn.DS, scn.GetDSCard("shield"), ""));
         assertInZone(Zone.TOP_OF_LOST_PILE, swindled);
     }
 
@@ -152,17 +153,20 @@ public class Card_1100_012_Tests {
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSFillerRange(1, 5));
         scn.SkipToPhase(Phase.MOVE);
         scn.LSMoveCard(xwing, alderaan);
-        assertTrue(shieldMayRespond(scn));
+        assertTrue(offered(scn, scn.DS, scn.GetDSCard("shield"), ""));
         scn.DSUseCardAction(shield);
         scn.PassAllResponses();
         assertTrue(scn.IsStackedOn(shield, hour));
     }
 
-    /** Passes optional responses until the shield's own response is offered, or there are none left. */
-    private boolean shieldMayRespond(VirtualTableScenario scn) {
-        var shield = scn.GetDSCard("shield");
-        for (int i = 0; i < 50 && scn.GetCurrentDecision().getText().contains("ptional response"); i++) {
-            if (scn.DSDecisionAvailable("ptional response") && scn.DSCardActionAvailable(shield)) {
+    /** Passes optional responses until this response is offered to this player; false if there are none left. */
+    private boolean offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 80; i++) {
+            var decision = scn.GetCurrentDecision();
+            if (decision == null || !decision.getText().contains("ptional response")) {
+                return false;
+            }
+            if (player.equals(scn.GetDecidingPlayer()) && scn.ActionAvailable(player, card, text)) {
                 return true;
             }
             scn.PlayerPass(scn.GetDecidingPlayer());

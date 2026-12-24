@@ -120,13 +120,11 @@ public class Card_1230_064_Tests {
         controlPhase(scn, true);
         scn.LSUseCardAction(attark, "Retrieve");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("hoose card")) {
-            assertFalse(selectable(scn, scn.LS, scn.GetLSCard("repSpecies")));
-            assertFalse(selectable(scn, scn.LS, scn.GetLSCard("luke")));
-            assertFalse(selectable(scn, scn.LS, scn.GetLSCard("rebel")));
-            scn.LSChooseCard(devaronian);
-            scn.PassAllResponses();
-        }
+        assertFalse(selectable(scn, scn.LS, scn.GetLSCard("repSpecies")));
+        assertFalse(selectable(scn, scn.LS, scn.GetLSCard("luke")));
+        assertFalse(selectable(scn, scn.LS, scn.GetLSCard("rebel")));
+        scn.LSChooseCard(devaronian);
+        scn.PassAllResponses();
         assertTrue(scn.GetLSUsedPile().contains(devaronian));
         assertEquals(3, scn.GetLSLostPileCount());
         scn.DSPass();

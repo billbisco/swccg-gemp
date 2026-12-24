@@ -127,10 +127,6 @@ public class Card_1282_014_Tests {
         scn.PassAllResponses();
         scn.LSChooseCard(luck);
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("capacity slot")) {
-            scn.LSChoose("Pilot");
-            scn.PassAllResponses();
-        }
         assertAtLocation(system, luck);
         assertTrue(scn.IsAboardAsPilot(luck, lando));
     }

@@ -112,9 +112,7 @@ public class Card_1230_036_Tests {
         scn.DSForceDrainAt(site);
         assertTrue(offered(scn, scn.LS, snivvian, "react"));
         scn.LSUseCardAction(snivvian, "react");
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         return offered(scn, scn.DS, scn.GetDSCard("pinned"), "react");
     }
 
@@ -156,9 +154,7 @@ public class Card_1230_036_Tests {
         scn.DSForceDrainAt(site);
         assertTrue(offered(scn, scn.LS, speeder, "react"));
         scn.LSUseCardAction(speeder, "react");
-        if (scn.LSHasCardChoiceAvailable(site)) {
-            scn.LSChooseCard(site);
-        }
+        scn.LSChooseCard(site);
         assertTrue(offered(scn, scn.DS, pinned, "react"));
         scn.DSUseCardAction(pinned, "react");
         scn.PassAllResponses();
