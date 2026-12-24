@@ -33,7 +33,7 @@ import java.util.List;
  */
 public class Card601_044 extends AbstractNormalEffect {
     public Card601_044() {
-        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Flash Of Insight", Uniqueness.UNRESTRICTED, ExpansionSet.LEGACY, Rarity.V);
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "Flash Of Insight", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
         setLore("Occasionally Han was capable of such feats, even without Threepio there to tell him these things.");
         setGameText("Deploy on table. Play with the top card of your Reserve Deck revealed (if possible). During your draw phase, place this Effect in Used Pile and you may retrieve 1 Force.");

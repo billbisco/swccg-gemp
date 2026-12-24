@@ -2027,6 +2027,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "FEMALE",
       "INFORMATION_BROKER",
       "SMUGGLER"
@@ -4414,6 +4415,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "GENERAL",
       "LEADER"
     ],
@@ -19175,7 +19177,7 @@
       "VEHICLE"
     ],
     "cardSubtype": "TRANSPORT",
-    "lore": "Repulsor lift skiffs are used by traders and merchants to safely cross the deserts of Tatooine. Young thrill seekers sometimes upgrade them with high-powered engines.",
+    "lore": "Repulsorlift skiffs are used by traders and merchants to safely cross the deserts of Tatooine. Young thrill seekers sometimes upgrade them with high-powered engines.",
     "gameText": "May deploy with a non-unique alien driver as a 'react'. May add 1 driver and 3 passengers. May move as a 'react'. If lost, any characters aboard may 'jump off' (disembark).",
     "deployCost": 2.0,
     "destiny": 4.0,
@@ -21741,6 +21743,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "GENERAL",
       "LEADER"
     ],
@@ -32035,11 +32038,11 @@
     "slug": "eyes-in-the-dark",
     "slugWithSetName": "eyes-in-the-dark-virtual-block-4-expanded-universe",
     "side": "LIGHT",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Eyes In The Dark",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "VIRTUAL_BLOCK_4",
@@ -44899,7 +44902,7 @@
       "REPUBLIC"
     ],
     "lore": "One of many pilots who assisted at the Battle of Naboo. Determined to fight for the planet he's lived on all his life.",
-    "gameText": "Deploys -2 at Naboo. If just deployed aboard a N-1 starfighter, you may activate 1 Force. Adds 2 to the power of any starfighter he pilots (or 3 if piloting a N-1 starfighter). Forfeit + 1 when forfeited during a battle at a system.",
+    "gameText": "Deploys -2 at Naboo. If just deployed aboard a N-1 starfighter, you may activate 1 Force. Adds 2 to the power of any starfighter he pilots (or 3 if piloting a N-1 starfighter). Forfeit +1 while piloting.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -46679,7 +46682,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "LOST",
-    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.",
+    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.'",
     "gameText": "Target an Effect, Utinni Effect, or Political Effect (even if just being deployed), and one of your characters on table. Draw destiny. If destiny < ability of character, target Effect is canceled. OR Cancel Sense.",
     "destiny": 4.0,
     "credits": 0,
@@ -48470,7 +48473,7 @@
       "ALIEN"
     ],
     "lore": "Always on the prowl, Jawas work hard for every credit they earn.",
-    "gameText": "Deploys only on Tatooine. *To deploy, requires 1 Force from each players' Force Pile. Power +1 on Tatooine. While with another Jawa, if opponent just initiated a Force drain at adjacent site, may use 2 Force to reduce it by 1.",
+    "gameText": "Deploys only on Tatooine. *To deploy, requires 1 Force from each player's Force Pile. Power +1 on Tatooine. While with another Jawa, if opponent just initiated a Force drain at adjacent site, may use 2 Force to reduce it by 1.",
     "destiny": 3.0,
     "credits": 0,
     "power": 1.0,
@@ -48762,7 +48765,7 @@
     ],
     "cardSubtype": "CHARACTER",
     "lore": "Standard issue blaster given to Naboo security volunteers. Noted for its effectiveness in battle and cheap manufacturing cost.",
-    "gameText": "Use 1 Force to deploy on your warrior. May target a character, creature, vehicle using 1 Force. Draw destiny. Target hit if destiny +2 > defense value.",
+    "gameText": "Use 1 Force to deploy on your warrior. May target a character, creature, or vehicle using 1 Force. Draw destiny. Target hit if destiny +2 > defense value.",
     "destiny": 2.0,
     "credits": 0,
     "icons": [
@@ -52475,7 +52478,7 @@
     ],
     "cardSubtype": "IMMEDIATE",
     "lore": "The Queen realized that you must give up one battle in order to have an advantage in the next.",
-    "gameText": "If opponent just Force drained you at a location, deploy on that location. Opponent's Force drains here are +1. Your battle destiny draws here are +1 If you control this location, may place Immediate Effect in Used Pile to retrieve 4 Force. (Immune to Control.)",
+    "gameText": "If opponent just Force drained you at a location, deploy on that location. Opponent's Force drains here are +1. Your battle destiny draws here are +1. If you control this location, may place Immediate Effect in Used Pile to retrieve 4 Force. (Immune to Control.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -55992,6 +55995,9 @@
         "icon": "REBEL",
         "count": 1
       }
+    ],
+    "keywords": [
+      "CAPTAIN"
     ],
     "personas": [
       "HAN"
@@ -60325,6 +60331,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "GENERAL",
       "LEADER"
     ]
@@ -66582,7 +66589,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.",
+    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.'",
     "gameText": "USED: Cancel Sense. LOST: Target an Effect, Political Effect, or Utinni Effect, and one of your characters on table. Draw destiny. If destiny < character's ability, target Effect is canceled (you lose no Force to There Is No Try). (Immune to opponent's Objective.)",
     "destiny": 4.0,
     "credits": 0,
@@ -69553,7 +69560,7 @@
       "WEAPON"
     ],
     "cardSubtype": "CHARACTER",
-    "lore": "BlasTech DL-44 heavy pistol. Short range, but relatively powerful. Carries energy for 25 shots. Illegal or restricted on most systems.",
+    "lore": "BlasTech DL-44 heavy blaster pistol. Short range, but relatively powerful. Carries energy for 25 shots. Illegal or restricted in most systems.",
     "gameText": "Deploy on Han. Battles may not be canceled at same site. Greedo's game text is canceled here. May target a character. Draw destiny. Target hit, and its forfeit = 0, if destiny +2 > defense value. Once per game, if on Han, may fire during your control phase.",
     "destiny": 2.0,
     "credits": 0,
@@ -69663,6 +69670,10 @@
     "icons": [
       {
         "icon": "ENDOR",
+        "count": 1
+      },
+      {
+        "icon": "VIRTUAL_SET_0",
         "count": 1
       },
       {
@@ -69803,7 +69814,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Modified S-5 security blasters can be used for a wide array of purposes",
+    "lore": "Modified S-5 security blasters can be used for a wide array of purposes.",
     "gameText": "During your deploy phase, use X Force (minimum 1) to relocate X of your characters at an interior Theed Palace site to Theed Palace Throne Room. [Immune to Sense] OR If opponent occupies your location, peek at top two cards of your Reserve Deck and take one into hand.",
     "destiny": 5.0,
     "credits": 0,
@@ -75809,7 +75820,7 @@
     "cardTypes": [
       "RESISTANCE"
     ],
-    "lore": "Leader.",
+    "lore": "Female leader.",
     "gameText": "While at a war room or battleground, game text of Admiral's Orders is canceled and whenever you initiate a battle with a Resistance character, retrieve 1 Force (2 if initiating against a First Order character). Immune to attrition < 4.",
     "deployCost": 4.0,
     "destiny": 1.0,
@@ -78808,6 +78819,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "GENERAL",
       "LEADER"
     ],
@@ -79158,6 +79170,7 @@
     "cardTypes": [
       "REBEL"
     ],
+    "lore": "Jon 'Dutch' Vander. Gold Squadron leader at Battle of Yavin. Prefers Y-wing fighters. Previously led squadron at Renforra Base. Emblem of Specter Squadron on his helmet.",
     "gameText": "[Pilot] 2, 3: Gold 1. While piloting a Y-wing, for each Y-wing you have in a battle, attrition against opponent is +1 and attrition against you is -1. Y-wing pilots are forfeit +1 here.",
     "deployCost": 2.0,
     "destiny": 1.0,
@@ -79274,6 +79287,10 @@
     "destiny": 0.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "HOTH",
+        "count": 1
+      },
       {
         "icon": "VIRTUAL_SET_10",
         "count": 1
@@ -79692,7 +79709,7 @@
       "JEDI_MASTER"
     ],
     "lore": "Kel Dor Jedi Council member descended from a long line of Jedi. Known for exceptional sensory skills, Plo Koon's control of the Force is unmatched by most.",
-    "gameText": "Deploys -2 to same location as Ahsoka (or vice versa). Once per turn, may lose top card of Force Pile to make your character (or piloted [Episode I] starfighter) here forfeit +2 and immune to attrition for remainder of turn.",
+    "gameText": "[Pilot] 2. Deploys -2 to same location as Ahsoka (or vice versa). Once per turn, may lose top card of Force Pile to make your character (or piloted [Episode I] starfighter) here forfeit +2 and immune to attrition for remainder of turn.",
     "deployCost": 5.0,
     "destiny": 2.0,
     "credits": 0,
@@ -81410,15 +81427,15 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "JABBAS_PALACE",
-        "count": 1
-      },
-      {
         "icon": "VIRTUAL_SET_11",
         "count": 1
       },
       {
         "icon": "INTERRUPT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_VII",
         "count": 1
       }
     ]
@@ -83478,14 +83495,14 @@
   },
   {
     "cardId": "215_10",
-    "title": "For the Republic!",
+    "title": "For The Republic!",
     "slug": "for-the-republic",
     "slugWithSetName": "for-the-republic-set-15",
     "side": "LIGHT",
     "uniqueness": "UNIQUE",
     "titleComponents": [
       {
-        "name": "For the Republic!",
+        "name": "For The Republic!",
         "uniqueness": "UNIQUE"
       }
     ],
@@ -85812,7 +85829,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "'GHRRRRAARRRRHG!'",
+    "lore": "\"GHRRRRAARRRRHG!\"",
     "gameText": "When drawn for destiny, once per turn, choose one of your Wookiees to be power +1 for remainder of turn. If a battle was just initiated involving your Wookiee, add one destiny to total power. OR Cancel an attempt by opponent to target your Wookiee to be lost or captured.",
     "destiny": 3.0,
     "credits": 0,
@@ -86492,11 +86509,11 @@
     "slug": "hero-of-a-thousand-devices-v",
     "slugWithSetName": "hero-of-a-thousand-devices-v-set-17",
     "side": "LIGHT",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Hero Of A Thousand Devices",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "SET_17",
@@ -87375,10 +87392,15 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
+    "lore": "Luke had a falling out with his estranged father.",
     "gameText": "If opponent just lost a Dark Jedi or leader, take a card into hand from Used Pile; reshuffle. OR If opponent just retrieved Force, opponent loses 1 Force. OR If lightsaber combat or a duel was just initiated, lose 2 Force (3 if during your move phase) to cancel it.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CLOUD_CITY",
+        "count": 1
+      },
       {
         "icon": "VIRTUAL_SET_18",
         "count": 1
@@ -88425,7 +88447,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Besalisk. Information broker",
+    "lore": "Besalisk information broker.",
     "gameText": "Deploys -1 to (and power +1 at) a cantina, diner, or night club. When deployed, may take a Jedi here into hand (if a bounty hunter on table, may instead [upload] Obi-Wan). Your aliens here are immune to Stunning Leader.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -88473,7 +88495,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Commander. Leader. Padawan",
+    "lore": "Commander, leader, and Padawan.",
     "gameText": "Other Phoenix Squadron characters here are forfeit and defense value +2. Once per game, may retrieve a Phoenix Squadron character into hand. [Set 13] Maul may not modify destiny draws. Immune to attrition < 4.",
     "deployCost": 5.0,
     "destiny": 2.0,
@@ -93590,7 +93612,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "'Deal!'",
+    "lore": "\"Deal!\"",
     "gameText": "Each player may choose to play a Defensive Shield from under their Starting Effect or to exchange a card in hand with one of their race destinies. [Immune to Sense.] OR If a battle involving Qui-Gon was just initiated at a junkyard, weapons may not be fired this battle.",
     "destiny": 4.0,
     "credits": 0,
@@ -94398,7 +94420,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Specialized scanner technicians examine scanner output to identify the presence of life forms. Experienced operators can even identify species and gender.",
-    "gameText": "Deploy on a location. At same battleground, opponent may not cancel or reduce your Force drains here. Forfeit values and total battle destiny may not be increased here. You initiate battles here for free. If you just initiated battle here, may draw top card of Reserve Deck.",
+    "gameText": "Deploy on a location. At same battleground, opponent may not cancel or reduce your Force drains here. You initiate battles here for free. If you just initiated battle here, may draw top card of Reserve Deck. Total battle destiny and forfeit values may not be increased here.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -99784,11 +99806,11 @@
     "slug": "eyes-in-the-dark-v",
     "slugWithSetName": "eyes-in-the-dark-v-set-23",
     "side": "LIGHT",
-    "uniqueness": "UNIQUE",
+    "uniqueness": "UNRESTRICTED",
     "titleComponents": [
       {
         "name": "Eyes In The Dark",
-        "uniqueness": "UNIQUE"
+        "uniqueness": "UNRESTRICTED"
       }
     ],
     "expansionSet": "SET_23",
@@ -100012,7 +100034,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "I hope that old man got that tractor beam out of commission or this is gonna be a real short trip.",
+    "lore": "\"I hope that old man got that tractor beam out of commission or this is gonna be a real short trip.\"",
     "gameText": "Choose an artwork card to be lost. OR For remainder of turn, forfeit values may not be increased and opponent may not target your 'hit' cards to be lost. OR During your control phase, use 1 Force to relocate [Set 1] Obi-Wan to an adjacent site.",
     "destiny": 5.0,
     "credits": 0,
@@ -100105,6 +100127,10 @@
       },
       {
         "icon": "SELECTIVE_CREATURE",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_VII",
         "count": 1
       }
     ],
@@ -100224,7 +100250,7 @@
     "cardTypes": [
       "REBEL"
     ],
-    "lore": "Female Mandalorian Padawan.",
+    "lore": "Female Mandalorian. Padawan.",
     "gameText": "If Sabine just deployed (or won a battle), may choose an artwork card to be lost. Once per turn, if Sabine just 'hit' a character, opponent loses 2 Force. While with Ahsoka or Ezra, your total battle destiny here is +1. Immune to [Permanent Weapon] weapons and attrition < 3.",
     "deployCost": 4.0,
     "destiny": 2.0,
@@ -102066,7 +102092,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Lepi gambler, smuggler and thief. Star-hopper mercenary.",
+    "lore": "Lepi gambler, smuggler, and thief. Star-Hopper mercenary.",
     "gameText": "Deploys -1 to Cloud City. Any blaster may deploy on Jaxxon. Once per game, may deploy a blaster on Jaxxon from Lost Pile (or Jaxxon may steal one from opponent's Lost Pile). While at opponent's battleground, Imperial Enforcement is suspended.",
     "deployCost": 3.0,
     "destiny": 3.0,
@@ -102939,7 +102965,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "'You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.'",
+    "lore": "\"You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.\"",
     "gameText": "Deploys only to battlegrounds. Power +3 when defending a battle. You may not deploy [Episode I] Jedi. While with a Wookiee, adds one battle destiny. Once per game, may lose 2 Force from Force Pile to cancel a non-[Immune to Sense] Interrupt. Immune to attrition.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -103808,7 +103834,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "'You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.'",
+    "lore": "\"You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.\"",
     "gameText": "Deploys only to battlegrounds. Power +3 when defending a battle. You may not deploy [Episode I] Jedi. While with a Wookiee, adds one battle destiny. Once per game, may lose 2 Force from Force Pile to cancel a non-[Immune to Sense] Interrupt. Immune to attrition.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -104895,7 +104921,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "'You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.'",
+    "lore": "\"You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.\"",
     "gameText": "Deploys only to battlegrounds. Power +3 while defending a battle. You may not deploy [Episode I] Jedi. While with a Wookiee, adds one battle destiny. Once per game, may lose 2 Force from Force Pile to cancel a non-[Immune to Sense] Interrupt. Immune to attrition.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -110039,7 +110065,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "Modified S-5 security blasters can be used for a wide array of purposes",
+    "lore": "Modified S-5 security blasters can be used for a wide array of purposes.",
     "gameText": "USED: If opponent occupies your site, peek at the top two cards of Reserve Deck and take one into hand. \nLOST: During any move phase, lose 2 Force to relocate up to 3 of your characters from an interior Theed Palace site to a related Throne Room (or vice versa).",
     "destiny": 5.0,
     "credits": 0,
@@ -121079,7 +121105,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Smugglers and other rogues frequent spaceports along trade routes. 'Your friend is quite a mercenary. I wonder if he really cares about anything, or anybody.'",
-    "gameText": "If Elis Helrot just completed a transport, use 2 Force. Elis and all character transported are lost. (Immune to Sense.) OR Prevent a just deployed smuggler from moving this turn.",
+    "gameText": "If Elis Helrot just completed a transport, use 2 Force. Elis and all characters transported are lost. (Immune to Sense.) OR Prevent a just-deployed smuggler from moving this turn.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -134298,7 +134324,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "Modified S-5 security blasters can be used for a wide array of purposes",
+    "lore": "Modified S-5 security blasters can be used for a wide array of purposes.",
     "gameText": "USED: If opponent occupies your site, peek at the top two cards of Reserve Deck and take one into hand. \nLOST: During any move phase, lose 2 Force to relocate up to 3 of your characters from an interior Theed Palace site to any related Throne Room (or vice versa).",
     "destiny": 5.0,
     "credits": 0,
@@ -135454,7 +135480,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "News of Imperial defeat inspires the citizens of the galaxy. A major loss seriously undermines the Empire's ability to function.",
-    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Dark Jedi or a battle, they lose 1 Force. During your draw phase, use 3 Force or place this Effect in Used Pile.",
+    "gameText": "Deploy on table. All immunity to attrition is -3. You may not fire [Permanent Weapon] weapons. If opponent just lost a Dark Jedi or a battle, they lose 1 Force. During your draw phase, use 3 Force or place this Effect in Used Pile. [Immune to Alter]",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -135613,7 +135639,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
-    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.",
+    "lore": "The Force can be used to affect the things around a Jedi. 'Always remember, your focus determines your reality.'",
     "gameText": "USED: Cancel Sense. LOST: Target an Effect, Political Effect, or Utinni Effect, and one of your characters on table. Draw destiny. If destiny < character's ability, target Effect is canceled (you lose no Force to There Is No Try). (Immune to opponent's Objective.)",
     "destiny": 4.0,
     "credits": 0,
@@ -136978,11 +137004,11 @@
     "slug": "flash-of-insight",
     "slugWithSetName": "flash-of-insight-legacy",
     "side": "LIGHT",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "Flash Of Insight",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "LEGACY",
@@ -137809,7 +137835,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "'You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.'",
+    "lore": "\"You must feel the Force around you. Here, between you, me, the tree, the rock, everywhere! Yes, even between the land and the ship.\"",
     "gameText": "Deploys only to battlegrounds. Power +3 while defending a battle. You may not deploy [Episode I] Jedi. While with a Wookiee, adds one battle destiny. Once per game, may lose 2 Force from Force Pile to cancel a non-[Immune to Sense] Interrupt. Immune to attrition.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -139586,7 +139612,7 @@
       "ALIEN"
     ],
     "lore": "Gifted engineers. Sic-six believe their technology is superior. Have a poison stinger. Spin vast and intricate webs which create a hazard for landing starships. Avoided by pilots.",
-    "gameText": "Subtracts 2 from forfeit of each opponent's pilot at same site. Prevents characters from moving to or from same or adjacent sites using Elis Helrot or Nabrun Leids.",
+    "gameText": "Subtracts 2 from forfeit of each opponent's pilot at same site. Prevents characters from moving to or from same or adjacent site using Elis Helrot or Nabrun Leids.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -140913,7 +140939,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Most space-faring adventurers meet their fate with a calm, quiet dignity.",
-    "gameText": "If Boba Fett is defending a battle, draw one battle destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for the remainder of the turn, the game text of Jet Pack or any weapon that may fire repeatedly.",
+    "gameText": "If Boba Fett is defending a battle, draw one destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero). OR Cancel, for remainder of turn, the game text of Jet Pack or any weapon that may fire repeatedly.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -142392,7 +142418,7 @@
     ],
     "cardSubtype": "USED",
     "lore": "Leia's perception increased as she became more attuned to the Force. She attained the uncanny ability to spot objects at long distances.",
-    "gameText": "If opponent just deployed or moved a Star Destroyer, say 'Star Destroyer!' After placing interrupt in Used Pile, may place Used Pile on top of Reserve Deck.",
+    "gameText": "If opponent just deployed or moved a Star Destroyer, say 'Star Destroyer!' After placing Interrupt on Used Pile, may place Used Pile on top of Reserve Deck.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -146695,6 +146721,7 @@
       }
     ],
     "keywords": [
+      "CAPTAIN",
       "SCOUT",
       "SMUGGLER"
     ]
@@ -155821,7 +155848,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "SQUADRON",
-    "lore": "Utilizes dense formations on attack mission to concentrate firepower. This tactic is particularly effective in defeating deflector shields.",
+    "lore": "Utilizes dense formations on attack missions to concentrate firepower. This tactic is particularly effective in defeating deflector shields.",
     "gameText": "* Replaces 3 B-Wings at one location (B-wings go to Used Pile). Permanent pilots provide total ability of 3. Each of its weapon destiny draws is +1.",
     "destiny": 3.0,
     "credits": 0,

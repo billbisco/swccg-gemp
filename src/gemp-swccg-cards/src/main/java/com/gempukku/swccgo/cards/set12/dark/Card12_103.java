@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
@@ -42,6 +43,7 @@ public class Card12_103 extends AbstractRepublic {
         setGameText("At start of your draw phase, if you have no cards in your Force Pile may activate up to two Force. If your just drawn destiny was a destroyer droid or battle droid, once per turn you may take that card into hand to cancel that destiny and re-draw.");
         addPersona(Persona.DOFINE);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.PILOT);
+        addKeywords(Keyword.CAPTAIN);
         setSpecies(Species.NEIMOIDIAN);
     }
 

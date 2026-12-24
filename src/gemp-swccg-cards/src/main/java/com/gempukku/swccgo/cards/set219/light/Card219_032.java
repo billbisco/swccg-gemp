@@ -42,7 +42,7 @@ import java.util.List;
 public class Card219_032 extends AbstractAlien {
     public Card219_032() {
         super(Side.LIGHT, 2, 3, 3, 3, 5, "Dexter Jettster", Uniqueness.UNIQUE, ExpansionSet.SET_19, Rarity.V);
-        setLore("Besalisk. Information broker");
+        setLore("Besalisk information broker.");
         setGameText("Deploys -1 to (and power +1 at) a cantina, diner, or night club. " +
                     "When deployed, may take a Jedi here into hand (if a bounty hunter on table, may instead [upload] Obi-Wan). " +
                     "Your aliens here are immune to Stunning Leader.");

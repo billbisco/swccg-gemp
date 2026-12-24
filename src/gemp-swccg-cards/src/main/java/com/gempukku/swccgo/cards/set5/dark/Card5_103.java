@@ -35,10 +35,10 @@ import java.util.List;
 public class Card5_103 extends AbstractAlien {
     public Card5_103() {
         super(Side.DARK, 2, 0, 2, 1, 3, "Trooper Jerrol Blendin", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.U);
-        setLore("Corrupt captain of the Cloud City Wing Guard. Began working during the administration of Baron Raynor. Easily bribed. Keeps the peace through intimidation.");
+        setLore("Corrupt captain in the Cloud City Wing Guard. Began working during the administration of Baron Raynor. Easily bribed. Keeps the peace through intimidation.");
         setGameText("Deploys only on Cloud City, but may move elsewhere. Power +2 when participating in a battle you initiate. Opponent may use 2 Force to 'bribe' (exclude) Blendin from battle.");
         addIcons(Icon.CLOUD_CITY, Icon.WARRIOR);
-        addKeywords(Keyword.CLOUD_CITY_TROOPER, Keyword.GUARD);
+        addKeywords(Keyword.CLOUD_CITY_TROOPER, Keyword.GUARD, Keyword.CAPTAIN);
     }
 
     @Override

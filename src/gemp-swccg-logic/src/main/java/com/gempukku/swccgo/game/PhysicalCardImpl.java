@@ -992,7 +992,7 @@ public class PhysicalCardImpl implements PhysicalCard, Cloneable {
     }
 
     @Override
-    public void setDestinyValueToUse(float value) {
+    public void setDestinyValueToUse(Float value) {
         _destinyValueToUse = value;
     }
 

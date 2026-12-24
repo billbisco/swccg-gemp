@@ -90,7 +90,7 @@ public class Card218_015 extends AbstractNormalEffect {
             Collection<PhysicalCard> starfighters = Filters.filter(cardsToChooseFrom, game, Filters.and(Filters.unpiloted, Filters.or(Filters.Azure_Angel, Filters.Falcon, Filters.Red_5)));
 
             for (PhysicalCard starfighter : starfighters) {
-                if (Filters.canSpot(cardsToChooseFrom, game, Filters.and(Filters.matchingPilot(starfighter), Filters.deployableSimultaneouslyWith(self, starfighter, false, 0, false, 0)))) {
+                if (Filters.canSpot(cardsToChooseFrom, game, Filters.and(Filters.matchingPilot(starfighter), Filters.not(Icon.MAINTENANCE), Filters.deployableSimultaneouslyWith(self, starfighter, false, 0, false, 0)))) {
                     validStarfighters.add(starfighter);
                 }
             }

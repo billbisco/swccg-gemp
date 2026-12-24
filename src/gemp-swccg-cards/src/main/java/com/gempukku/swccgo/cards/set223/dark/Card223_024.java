@@ -131,7 +131,7 @@ public class Card223_024 extends AbstractUsedOrLostInterrupt {
                     // Action 2: force loss and relocation
                     Filter maraFilter = Filters.and(Filters.your(self), Filters.Mara_Jade, Filters.canBeRelocatedToLocation(Filters.battleground_site, true, 0));
 
-                    if (GameConditions.canTarget(game, self, Filters.Emperor)
+                    if (GameConditions.canSpot(game, self, Filters.Emperor)
                             && GameConditions.canTarget(game, self, maraFilter)) {
 
                         final PlayInterruptAction action2 = new PlayInterruptAction(game, self, CardSubtype.USED);

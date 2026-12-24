@@ -45,7 +45,7 @@ public class Card217_010 extends AbstractAlien {
         setLore("Mandalorian leader. Death Watch assassin.");
         setGameText("If deployed to a site where opponent has more than four characters, opponent loses 2 Force. Jedi here are defense value -1 for each of your Mandalorians here. While armed (or with a Mandalorian), opponent may not move away from (or cancel) battles here.");
         addKeywords(Keyword.LEADER, Keyword.ASSASSIN);
-        addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_17);
+        addIcons(Icon.EPISODE_I, Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_17);
         setSpecies(Species.MANDALORIAN);
     }
 

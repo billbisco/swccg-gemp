@@ -40,7 +40,7 @@ public class Card2_092 extends AbstractImperial {
         setLore("Captain Mod Terrik, a typical officer of the Desert Sands sandtrooper unit. Fearless and highly motivated. Willing to sacrifice as many troops as necessary.");
         setGameText("Adds 1 to forfeit of your other troopers at same site. When moving with a 'squad' of exactly three other troopers, all four move for 1 Force. Imperial Trooper Guards at same site may move.");
         addIcons(Icon.A_NEW_HOPE, Icon.WARRIOR);
-        addKeywords(Keyword.SANDTROOPER, Keyword.LEADER);
+        addKeywords(Keyword.SANDTROOPER, Keyword.LEADER, Keyword.CAPTAIN);
     }
 
     @Override

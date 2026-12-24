@@ -149,7 +149,7 @@ public class Card2_130 extends AbstractEpicEventPlayable {
                                                                                             float total = modifiersQuerying.getEpicEventCalculationTotal(gameState, self, (totalDestiny != null ? totalDestiny : 0) + valueForY - valueForZ);
                                                                                             gameState.sendMessage("Epic Event Total: " + GuiUtils.formatAsString(total));
 
-                                                                                            if (total > 8) {
+                                                                                            if (totalDestiny != null && total > 8) {
                                                                                                 gameState.sendMessage("Result: Succeeded");
                                                                                                 action.appendEffect(
                                                                                                         new BlowAwayEffect(action, planetSystem, true));
@@ -184,7 +184,7 @@ public class Card2_130 extends AbstractEpicEventPlayable {
                                                                                                                     float total = modifiersQuerying.getEpicEventCalculationTotal(gameState, self, (totalDestiny != null ? totalDestiny : 0) + valueForY - valueForZ);
                                                                                                                     gameState.sendMessage("Epic Event Total: " + GuiUtils.formatAsString(total));
 
-                                                                                                                    if (total > 8) {
+                                                                                                                    if (totalDestiny != null && total > 8) {
                                                                                                                         gameState.sendMessage("Result: Succeeded");
                                                                                                                         action.appendEffect(
                                                                                                                                 new BlowAwayEffect(action, planetSystem, true));

@@ -57,6 +57,7 @@ public class Card_2_092_Tests {
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.SANDTROOPER);
+            add(Keyword.CAPTAIN);
             add(Keyword.LEADER);
         }});
     }

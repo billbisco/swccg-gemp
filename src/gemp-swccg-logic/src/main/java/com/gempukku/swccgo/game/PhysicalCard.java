@@ -240,8 +240,16 @@ public interface PhysicalCard extends Filterable, Snapshotable<PhysicalCard> {
     void setMouthClosed(boolean mouthClosed);
     boolean isMouthClosed();
 
-    void setDestinyValueToUse(float value);
+    void setDestinyValueToUse(Float value);
     Float getDestinyValueToUse();
+
+    /**
+     * Gets the destiny value to use as a number. A card with no printed number (EG-4, EG-6: "*") counts as 0.
+     */
+    default float getDestinyNumberToUse() {
+        Float value = getDestinyValueToUse();
+        return value != null ? value : 0;
+    }
 
     void setWhileInPlayData(WhileInPlayData data);
     WhileInPlayData getWhileInPlayData();

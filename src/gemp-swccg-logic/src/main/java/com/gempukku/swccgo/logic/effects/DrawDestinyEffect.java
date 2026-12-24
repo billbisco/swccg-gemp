@@ -1405,7 +1405,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                                                         @Override
                                                                                         protected void doPlayEffect(SwccgGame game) {
                                                                                             if (GameUtils.getZoneFromZoneTop(_drawnDestinyCard.getZone()) == Zone.UNRESOLVED_DESTINY_DRAW) {
-                                                                                                float destinyValueToUse = _drawnDestinyCard.getDestinyValueToUse();
+                                                                                                Float destinyValueToUse = _drawnDestinyCard.getDestinyValueToUse();
                                                                                                 gameState.removeCardFromZone(_drawnDestinyCard);
                                                                                                 _drawnDestinyCard.setDestinyValueToUse(destinyValueToUse);
                                                                                                 gameState.stackCard(_drawnDestinyCard, stackRaceDestinyOn, false, false, false);
@@ -1691,7 +1691,7 @@ public abstract class DrawDestinyEffect extends AbstractSubActionEffect {
                                                                                                         @Override
                                                                                                         protected void doPlayEffect(SwccgGame game) {
                                                                                                             if (GameUtils.getZoneFromZoneTop(selectedCard.getZone()) == Zone.UNRESOLVED_DESTINY_DRAW) {
-                                                                                                                float destinyValueToUse = selectedCard.getDestinyValueToUse();
+                                                                                                                Float destinyValueToUse = selectedCard.getDestinyValueToUse();
                                                                                                                 gameState.removeCardFromZone(selectedCard);
                                                                                                                 selectedCard.setDestinyValueToUse(destinyValueToUse);
                                                                                                                 selectedCard.setRaceDestinyForPlayer(_performingPlayerId);

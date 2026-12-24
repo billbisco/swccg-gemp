@@ -37,12 +37,12 @@ public class Card222_004 extends AbstractAlien {
     public Card222_004() {
         super(Side.DARK, 2, 4, 6, 2, 5, "Black Krrsantan", Uniqueness.UNIQUE, ExpansionSet.SET_22, Rarity.V);
         setArmor(5);
-        setLore("Wookiee bounty hunter.");
+        setLore("Wookiee bounty hunter and guard.");
         setGameText("Vibro-Ax deploys free on Krrsantan. Power +1 while defending a battle. " +
                 "If a battle was just initiated here, each player who has four or more characters present with Krrsantan must choose one to return to hand.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_22);
         setSpecies(Species.WOOKIEE);
-        addKeywords(Keyword.BOUNTY_HUNTER);
+        addKeywords(Keyword.BOUNTY_HUNTER, Keyword.GUARD);
     }
 
     @Override
