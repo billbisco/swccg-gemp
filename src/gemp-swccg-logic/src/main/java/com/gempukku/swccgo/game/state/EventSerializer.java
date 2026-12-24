@@ -95,6 +95,8 @@ public class EventSerializer {
             eventElem.setAttribute("collapsed", gameEvent.isCollapsed().toString());
         if (gameEvent.getCount() != null)
             eventElem.setAttribute("count", gameEvent.getCount().toString());
+        if (gameEvent.getSeconds() != null)
+            eventElem.setAttribute("seconds", gameEvent.getSeconds().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
         if (gameEvent.getDestinyText() != null)
             eventElem.setAttribute("destinyText", gameEvent.getDestinyText());
         if (gameEvent.getPlayerAttacking() != null)

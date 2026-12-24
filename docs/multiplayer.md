@@ -97,6 +97,9 @@ The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEv
 
 A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
 
+### Whom the table waits for
+`<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
+
 ### Battles with several players (proposed by the page, 24 December 2026)
 Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
 
@@ -118,12 +121,14 @@ Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog,
 | "Battle at X: whom?" | One for every allowed choice: `p2`, `p3`, `p2 and p3`; last `Cancel` | `choose` = `battle`; `locationIndex`; `players`, one for each result: `p2`, `p3`, `p2,p3`, and empty for Cancel. Players who only come together (a team) are together in every result |
 | "Y attacks Z at X: join?" | `Stay out`, `Help Y`, `Help Z` (only what is allowed) | `choose` = `join`; `asButtons` = `true`; `locationIndex`; `attackers` and `defenders`, the sides so far (`p1`, `p2,p3`); `side`, one for each result: empty, `attackers`, `defenders` |
 
-Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battle to forfeit", with one of two added parameters when the side has more than one player:
+Forfeiting stays the `CARD_SELECTION` "Choose Force to lose or a card from battle to forfeit", and battle destiny the yes-or-no question. With more than one player on the side both carry (the first two as in [multiplayer-battles.md](multiplayer-battles.md)):
 
-| Parameter | Meaning |
+| Parameter | Meaning on the page |
 |---|---|
-| `passTo` = `p3` | The player may pass: send `min` = `0`; the button says "Pass to p3", and choosing no card is the pass |
-| `passNote` = `p3 has nothing left to forfeit` | The player may not pass: `min` = `1`, no button, and this line under the question. The engine writes the line, it knows the reason |
+| `choose` = `pay` or `destiny` | Which of the two it is |
+| `passTo` = `p3,p5` | Who can do it after this player; the first one is named. Forfeiting: send `min` = `0`, the button says "Pass to p3", and choosing no card is the pass. Destiny: "If not, p3 is asked." |
+| `passTo` empty | Forfeiting: `min` = `1`, no button, and the line "You cannot pass: nobody after you can pay." |
+| `passNote` = `p3 has nothing left to forfeit` | May be left out. A line of the engine's own instead of the one above |
 
 The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 

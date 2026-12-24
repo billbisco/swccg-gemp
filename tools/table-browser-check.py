@@ -513,7 +513,7 @@ def battles_of_several(p, report):
                     [...body.querySelectorAll('.nt-fmain b')].map((e) => e.textContent).join(), document.querySelector('.nt-whosego').textContent, document.querySelectorAll('.nt-frest [data-card]').length,
                     [...body.querySelectorAll('.nt-party, .nt-fhead')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }), [...body.querySelectorAll('.nt-fbad b')].map((e) => e.textContent).join() + document.querySelector('.nt-added').textContent]; }""")
             report(f"three against four, everybody whole on the panel: {size[0]}", seen == [["22,42,62,8H2", "1A2,3P2,5HN2"], "40,18", "p5's move", 2, True, "3,2+2 battle destinies"], str(seen))
-            for names, button, note in (({"min": "0", "passTo": "p5 <b>"}, "Pass to p5 <b>", ""), ({"min": "1", "passNote": "p5 has nothing <b>left</b> to forfeit"}, "", "p5 has nothing <b>left</b> to forfeit")):
+            for names, button, note in (({"min": "0", "choose": "pay", "passTo": "p5 <b>,p3"}, "Pass to p5 <b>", ""), ({"min": "1", "choose": "pay", "passTo": ""}, "", "You cannot pass: nobody after you can pay."), ({"min": "1", "choose": "pay", "passNote": "p5 has nothing <b>left</b> to forfeit"}, "", "p5 has nothing <b>left</b> to forfeit")):
                 page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
                 t.feed('<ge type="D" id="8" participantId="p1" decisionType="CARD_SELECTION" text="Choose a card from battle to forfeit">' + parameters(cardId=["11", "12"], max="1", **{k: v.replace("<", "&lt;") for k, v in names.items()}) + "</ge>")
                 seen = page.evaluate("[$('#Done').text(), $('.nt-question .passNote').text(), document.querySelectorAll('#newTable .nt-can').length]")
@@ -521,6 +521,22 @@ def battles_of_several(p, report):
                     page.evaluate("$('#Done').click()")  # the replay buttons of this page lie over it
                     page.wait_for_timeout(150)
                 report(f"forfeiting, {'pass to the next one' if button else 'why not to pass'}: {size[0]}", seen[:2] == [button, note] and page.evaluate("ANSWERS.join('|') + ANSWERS.length") == ("1" if button else "0"), str([seen, page.evaluate("ANSWERS")]))
+            page.evaluate("ui.cleanupDecision(); ANSWERS.length = 0")
+            t.feed('<ge type="D" id="9" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Do you want to draw 1 battle destiny?">' + parameters(results=["Yes", "No"], choose="destiny", passTo="p5,p3", defaultIndex="-1") + "</ge>")
+            seen = page.evaluate("[$('.ui-dialog:visible .passNote').text(), $('.ui-dialog:visible button').text()]")
+            report(f"battle destiny, who is asked next: {size[0]}", seen[0] == "If not, p5 is asked." and "YesNo" in seen[1], str(seen))
+            page.screenshot(path=f"/tmp/destiny-{size[0]}.png")
+            page.evaluate("ui.cleanupDecision(); ui.smallDialog.dialog('close'); ui.decisionLimit = 300; ui.ownDecisionPending = false")
+            line = "[...document.querySelectorAll('.nt-waiting')].filter((e) => e.offsetWidth).map((e) => e.textContent).join('|')"
+            waits = lambda who, seconds: t.feed(f'<ge type="WF" allParticipantIds="{who}" seconds="{seconds}"/>')
+            seen = []
+            for who, seconds in (("p4", "10"), ("p1,p2,p4", "0,1,2"), ("p2,p3,p4,p5,p6", "0,0,0,0,0"), ("", "")):
+                waits(who, seconds)
+                page.wait_for_timeout(200)
+                seen.append([page.evaluate(line), page.evaluate("[...document.querySelectorAll('.nt-choosing-now')].map((e) => e.closest('.nt-seat').querySelector('.nt-num').textContent).join()"), page.evaluate("[...document.querySelectorAll('.nt-choosing-now')].every((e) => /^(Choosing )?(4:[45]\\d|5:00)$/.test(e.textContent) && e.getBoundingClientRect().right <= e.closest('.nt-seat').getBoundingClientRect().right + 1 && e.getBoundingClientRect().bottom <= e.closest('.nt-seat').getBoundingClientRect().bottom + 1 && e.closest('.nt-seat').querySelector('.nt-name b').offsetWidth >= 14)")])
+                if "p6" in who:
+                    page.screenshot(path=f"/tmp/waits-{size[0]}.png")
+            report(f"whom the table waits for: {size[0]}", seen == [["Waiting for p4", "4", True], ["Waiting for p2 and p4", "2,4", True], ["Waiting for p2, p3, p4 and 2 more", "2,3,4,5,6", True], ["", "", True]], str(seen))
             report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 

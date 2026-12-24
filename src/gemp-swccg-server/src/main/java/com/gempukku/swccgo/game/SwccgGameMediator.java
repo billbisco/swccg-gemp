@@ -62,6 +62,7 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -129,6 +130,10 @@ public class SwccgGameMediator {
     private volatile SaveHooks _saveHooks;
     /** Set after a restart: nobody's time runs before this moment. */
     private long _clocksStandUntil;
+    /** What the pages were told last about who is asked: player, and since when. More than two players only. */
+    private volatile Map<String, Long> _waitsFor = Collections.emptyMap();
+    /** Shorter questions are not told, so that nothing flickers and passes made for a player do not show. */
+    private static final long WAIT_TOLD_AFTER_MILLIS = 500;
     private Long _randomSeed;
     private final Map<String, String> _autoPass = new HashMap<String, String>();
 
@@ -1571,6 +1576,7 @@ public class SwccgGameMediator {
                     _communicationChannels.remove(playerId);
                 }
             }
+            tellWhoIsAsked(true);
 
             if (isLeftToBots()) {
                 for (String bot : getBots())
@@ -1844,6 +1850,8 @@ public class SwccgGameMediator {
             _communicationChannels.put(playerName, participantCommunicationChannel);
 
             _swccgoGame.addGameStateListener(playerName, participantCommunicationChannel);
+            if (!_waitsFor.isEmpty())
+                participantCommunicationChannel.waitsFor(getSecondsAsked());
 
             visitor.visitChannelNumber(number);
 
@@ -1878,6 +1886,40 @@ public class SwccgGameMediator {
             if (_pace != null)
                 _askedAt.putIfAbsent(user, System.nanoTime());
         }
+        tellWhoIsAsked(false);
+    }
+
+    /**
+     * With more than two players the pages show whom the table waits for. New questions are told by the cleaner, once a
+     * second; an answered one is taken back at once.
+     */
+    private void tellWhoIsAsked(boolean withNew) {
+        if (!_manySeats)
+            return;
+        long before = System.currentTimeMillis() - WAIT_TOLD_AFTER_MILLIS;
+        Collection<String> pending = _swccgoGame.isFinished() ? Collections.<String>emptySet() : _userFeedback.getUsersPendingDecision();
+        Map<String, Long> now = new LinkedHashMap<>();
+        for (String player : _seatOrder) {
+            Long since = pending.contains(player) ? _decisionQuerySentTimes.get(player) : null;
+            if (since != null && (withNew ? since <= before || _waitsFor.containsKey(player) : _waitsFor.containsKey(player)))
+                now.put(player, withNew ? since : _waitsFor.get(player));
+        }
+        if (now.equals(_waitsFor))
+            return;
+        _waitsFor = now;
+        List<GameCommunicationChannel> channels;
+        synchronized (_communicationChannels) {
+            channels = new ArrayList<>(_communicationChannels.values());
+        }
+        for (GameCommunicationChannel channel : channels)
+            channel.waitsFor(getSecondsAsked());
+    }
+
+    private Map<String, Integer> getSecondsAsked() {
+        Map<String, Integer> seconds = new LinkedHashMap<>();
+        for (String player : _waitsFor.keySet())
+            seconds.put(player, getCurrentUserPendingTime(player));
+        return seconds;
     }
 
     private void addTimeSpentOnDecisionToUserClock(String participantId) {

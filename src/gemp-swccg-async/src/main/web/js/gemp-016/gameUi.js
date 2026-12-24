@@ -2749,6 +2749,11 @@ var GempSwccgGameUI = Class.extend({
             } else {
                 this.animations.processDecision(gameEvent, animate);
             }
+        } else if (eventType == "WF") {
+            // Whom the table waits for, more than two players only; the new table shows it
+            this.waitsFor = {players: gameEvent.getAttribute("allParticipantIds"), seconds: gameEvent.getAttribute("seconds"), at: Date.now()};
+            if (window.gameViews)
+                window.gameViews.changed();
         } else if (eventType == "ACH") {
             this.enqueueAchievement(gameEvent);
         }
@@ -3079,9 +3084,26 @@ var GempSwccgGameUI = Class.extend({
         $('.ui-dialog :button').blur();
     },
 
+    /** A battle with several players on a side (docs/multiplayer-battles.md): the teammate who is asked if I pass; empty without one. */
+    nextToAsk: function (decision) {
+        return (this.getDecisionParameter(decision, "passTo") || "").split(",")[0];
+    },
+
+    /** One line under such a question: who is asked after a "No", or why I cannot pass. */
+    passNote: function (decision, passTo) {
+        var choose = this.getDecisionParameter(decision, "choose");
+        var note = this.getDecisionParameter(decision, "passNote");
+        if (!note && choose == "pay" && !passTo && this.getDecisionParameter(decision, "min") != "0")
+            note = "You cannot pass: nobody after you can pay.";
+        if (!note && choose == "destiny" && passTo)
+            note = "If not, " + passTo + " is asked.";
+        return note ? $("<div>").append($("<div class='passNote'>").text(note)).html() : "";
+    },
+
     multipleChoiceDecision: function (decision) {
         var id = decision.getAttribute("id");
         var text = decision.getAttribute("text");
+        text += this.passNote(decision, this.nextToAsk(decision));
         var results = this.getDecisionParameters(decision, "results");
         var defaultIndex = this.getDecisionParameter(decision, "defaultIndex");
         var asButtons = this.getDecisionParameter(decision, "asButtons") == "true";
@@ -3881,11 +3903,8 @@ var GempSwccgGameUI = Class.extend({
         var min = this.getDecisionParameter(decision, "min");
         var max = this.getDecisionParameter(decision, "max");
         var cardIds = this.getDecisionParameters(decision, "cardId");
-        // A battle with several players on a side: who is asked next if I pay nothing, or why I have to
-        var passTo = this.getDecisionParameter(decision, "passTo");
-        var passNote = this.getDecisionParameter(decision, "passNote");
-        if (passNote)
-            text += $("<div>").append($("<div class='passNote'>").text(passNote)).html();
+        var passTo = this.nextToAsk(decision);
+        text += this.passNote(decision, passTo);
 
         var that = this;
 

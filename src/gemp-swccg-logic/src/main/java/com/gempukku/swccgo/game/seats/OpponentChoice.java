@@ -205,8 +205,13 @@ public final class OpponentChoice {
         // A Force drain has no source; it is offered at its location
         PhysicalCard source = picked.getActionSource() != null ? picked.getActionSource() : picked.getActionAttachedToCard();
         if (source != null) {
+            String card = GameUtils.getCardLink(source);
+            // An action without words of its own only says "Required response from <the card>"
+            if (text.matches("(?s)(Required|Optional) response from .*") && text.endsWith(card))
+                text = "";
             boolean location = source.getBlueprint().getCardCategory() == CardCategory.LOCATION;
-            text = location ? text + " at " + GameUtils.getCardLink(source) : GameUtils.getCardLink(source) + (text.isEmpty() ? "" : " - " + text);
+            if (!text.contains(card))
+                text = text.isEmpty() ? card : location ? text + " at " + card : card + " - " + text;
         }
         TargetingEffect next = picked instanceof AbstractAction ? ((AbstractAction) picked).getNextTargeting() : null;
         String cards = next instanceof ChoosesOnTable && ((ChoosesOnTable) next).getMaximum() > 1 || next instanceof TargetCardsAtSameLocationEffect
