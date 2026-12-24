@@ -19,7 +19,7 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.MoveCardAsRegularMoveEffect;
+import com.gempukku.swccgo.logic.effects.MoveCardToFollowEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.modifiers.ForfeitModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
@@ -83,7 +83,7 @@ public class Card8_117 extends AbstractNormalEffect {
                 final List<PhysicalCard> fromLocations = (effectResult.getType()==EffectResult.Type.MOVED_USING_LANDSPEED? ((MovedUsingLandspeedResult) movedResult).getLocationsAlongPath() : Collections.singletonList(movedResult.getMovedFrom()));
                 final Filter toLocation = Filters.sameLocation(movedResult.getMovedTo());
                 Filter movableFilter = Filters.and(speederBikeFilter, Filters.at(Filters.and(Filters.in(fromLocations), Filters.site)),
-                        Filters.movableAsRegularMove(playerId, true, 0, false, toLocation));
+                        Filters.movableToFollow(playerId, true, toLocation));
                 if (GameConditions.canTarget(game, self, movableFilter)) {
 
                     final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
@@ -99,7 +99,7 @@ public class Card8_117 extends AbstractNormalEffect {
                                     action.setActionMsg("Have " + GameUtils.getCardLink(speederBike) + " move to follow opponent's card");
                                     // Perform result(s)
                                     action.appendEffect(
-                                            new MoveCardAsRegularMoveEffect(action, playerId, speederBike, true, false, toLocation));
+                                            new MoveCardToFollowEffect(action, playerId, speederBike, true, toLocation));
                                 }
                             }
                     );

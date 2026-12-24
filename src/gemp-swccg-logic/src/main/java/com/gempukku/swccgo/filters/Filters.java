@@ -6420,6 +6420,23 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts cards that can follow another card to a location accepted by the move target filter.
+     *
+     * @param playerId the player to move the card
+     * @param forFree true if the movement is to be free, otherwise false
+     * @param moveTargetFilter the move target filter
+     * @return Filter
+     */
+    public static Filter movableToFollow(final String playerId, final boolean forFree, final Filter moveTargetFilter) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return physicalCard.getBlueprint().getFollowMoveAction(playerId, gameState.getGame(), physicalCard, forFree, moveTargetFilter) != null;
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards that can perform a "regular move" action to a location accepted by the move target filter.
      *
      * @param playerId the player to move the card

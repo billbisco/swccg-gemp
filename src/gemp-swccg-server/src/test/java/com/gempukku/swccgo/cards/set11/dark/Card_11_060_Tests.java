@@ -449,7 +449,7 @@ public class Card_11_060_Tests {
         var pitdroid1 = scn.GetDSCard("pitdroid1");
 
         scn.MoveCardsToLSHand(scn.GetLSCard("neck"));
-        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(scn.GetLSCard("neck"));
         scn.PassAllResponses();
         scn.LSPayForceLossFromReserveDeck();

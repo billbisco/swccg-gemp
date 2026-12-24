@@ -614,6 +614,19 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, changeInCost, skipPhaseCheck, asAdditionalMove, false, moveTargetFilter);
+    }
+
+    /**
+     * Gets the action to follow another card. A following card may only use landspeed, hyperspeed, sector movement, landing,
+     * taking off, movement between a mobile system and the system it orbits, or entering or exiting a starship or vehicle site.
+     */
+    @Override
+    public Action getFollowMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, Filter moveTargetFilter) {
+        return getRegularMoveAction(playerId, game, self, forFree, 0, true, false, true, moveTargetFilter);
+    }
+
+    private Action getRegularMoveAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean skipPhaseCheck, boolean asAdditionalMove, boolean asFollow, Filter moveTargetFilter) {
         if (!checkRegularMoveRequirements(playerId, game, self, asAdditionalMove))
             return null;
 
@@ -657,13 +670,13 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
 
         // Start Bombing Run
         Action startBombingRunAction = getMoveToStartBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
-        if (startBombingRunAction != null) {
+        if (!asFollow && startBombingRunAction != null) {
             regularMoveActions.add(startBombingRunAction);
         }
 
         // End Bombing Run
         Action endBombingRunAction = getMoveToEndBombingRunAction(playerId, game, self, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
-        if (endBombingRunAction != null) {
+        if (!asFollow && endBombingRunAction != null) {
             regularMoveActions.add(endBombingRunAction);
         }
 
@@ -693,18 +706,18 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
 
         // Shuttle
         Action shuttleAction = getShuttleAction(playerId, game, self, forFree, skipPhaseCheck, asAdditionalMove, moveTargetFilter);
-        if (shuttleAction != null) {
+        if (!asFollow && shuttleAction != null) {
             regularMoveActions.add(shuttleAction);
         }
 
         // Start of Attack Run (Light starfighter into Death Star: Trench) is a regular move.
         Action startAttackRunAction = getMoveAtStartOfAttackRunAction(playerId, game, self, moveTargetFilter);
-        if (startAttackRunAction != null) {
+        if (!asFollow && startAttackRunAction != null) {
             regularMoveActions.add(startAttackRunAction);
         }
 
         // Docking bay transit and movement using location text (during the move phase, these are actions of the location instead)
-        if (skipPhaseCheck) {
+        if (skipPhaseCheck && !asFollow) {
             Action dockingBayTransitAction = DockingBayTransitAction.forSingleCard(
                     playerId, game, self, forFree, changeInCost, moveTargetFilter);
             if (dockingBayTransitAction != null) {
