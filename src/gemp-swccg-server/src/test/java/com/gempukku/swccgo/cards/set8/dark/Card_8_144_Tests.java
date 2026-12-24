@@ -32,7 +32,6 @@ public class Card_8_144_Tests {
                 new HashMap<>()
                 {{
                     put("luke", "1_019");
-                    put("han", "1_013");
                 }},
                 new HashMap<>()
                 {{
@@ -83,7 +82,7 @@ public class Card_8_144_Tests {
     }
 
     /**
-     * Light Side battles at Hoth: Ice Plains with Luke and Han (total power 6) against the given Dark Side cards,
+     * Light Side battles at Hoth: Ice Plains with Luke and a Rebel Trooper (total power 4) against the given Dark Side cards,
      * with the given cards on top of Dark Side's Reserve Deck (last is topmost).
      */
     private void BattleAtIcePlains(VirtualTableScenario scn, PhysicalCardImpl[] darkSide, PhysicalCardImpl... reserve) {
@@ -91,7 +90,7 @@ public class Card_8_144_Tests {
         scn.StartGame();
         scn.MoveCardsToDSHand(scn.GetDSCard("goforhelp"));
         scn.MoveLocationToTable(icePlains);
-        scn.MoveCardsToLocation(icePlains, scn.GetLSCard("luke"), scn.GetLSCard("han"));
+        scn.MoveCardsToLocation(icePlains, scn.GetLSCard("luke"), scn.GetLSFiller(1));
         scn.MoveCardsToLocation(icePlains, darkSide);
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.MoveCardsToTopOfOwnReserveDeck(reserve);
@@ -123,14 +122,11 @@ public class Card_8_144_Tests {
         assertTrue(scn.DSDecisionAvailable("Choose card to deploy"));
         assertEquals(1, scn.DSGetChoiceMin());
         assertTrue(scn.DSHasCardChoicesAvailable(bikerscout, speederbike));
-        assertTrue(scn.DSHasCardChoiceNotAvailable(devastator));
+        assertEquals(2, scn.DSGetSelectableCount());
         scn.DSChooseCard(bikerscout);
         scn.PassAllResponses();
         assertAtLocation(icePlains, bikerscout);
-        assertTrue(scn.IsParticipatingInBattle(bikerscout));
-
-        scn.DSChooseCard(speederbike);
-        scn.PassAllResponses();
+        // the only card left to deploy follows by itself
         assertTrue(scn.IsParticipatingInBattle(bikerscout, speederbike));
 
         assertEquals(forcePile, scn.GetDSForcePileCount());
@@ -169,18 +165,18 @@ public class Card_8_144_Tests {
     @Test
     public void GoForHelpPlayableWhenOpponentHasExactlyDoublePower() {
         var scn = GetScenario();
-        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3)}, scn.GetDSCard("bikerscout"));
-        assertEquals(3, scn.GetDSTotalPower());
-        assertEquals(6, scn.GetLSTotalPower());
+        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSFiller(1), scn.GetDSFiller(2)}, scn.GetDSCard("bikerscout"));
+        assertEquals(2, scn.GetDSTotalPower());
+        assertEquals(4, scn.GetLSTotalPower());
         assertTrue(scn.DSCardPlayAvailable(scn.GetDSCard("goforhelp")));
     }
 
     @Test
     public void GoForHelpNotPlayableWhenOpponentHasLessThanDoublePower() {
         var scn = GetScenario();
-        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3), scn.GetDSFiller(4)}, scn.GetDSCard("bikerscout"));
-        assertEquals(4, scn.GetDSTotalPower());
-        assertEquals(6, scn.GetLSTotalPower());
+        BattleAtIcePlains(scn, new PhysicalCardImpl[]{scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3)}, scn.GetDSCard("bikerscout"));
+        assertEquals(3, scn.GetDSTotalPower());
+        assertEquals(4, scn.GetLSTotalPower());
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
     }
 
@@ -191,7 +187,7 @@ public class Card_8_144_Tests {
 
         scn.StartGame();
         scn.MoveCardsToDSHand(scn.GetDSCard("goforhelp"));
-        scn.MoveCardsToLocation(walkway, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetDSFiller(1));
+        scn.MoveCardsToLocation(walkway, scn.GetLSCard("luke"), scn.GetLSFiller(1), scn.GetDSFiller(1));
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(walkway);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
@@ -205,7 +201,7 @@ public class Card_8_144_Tests {
         scn.StartGame();
         scn.MoveCardsToDSHand(scn.GetDSCard("goforhelp"));
         scn.MoveLocationToTable(icePlains);
-        scn.MoveCardsToLocation(icePlains, scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetDSFiller(1));
+        scn.MoveCardsToLocation(icePlains, scn.GetLSCard("luke"), scn.GetLSFiller(1), scn.GetDSFiller(1));
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(icePlains);
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());

@@ -108,14 +108,15 @@ public class Card_14_71_Tests {
         var vader = scn.GetDSCard("vader");
         var hallway = scn.GetLSCard("hallway");
 
-        BattleAtHallway(scn, 5, vader, bd2, barrier, bd1);
+        BattleAtHallway(scn, 8, vader, bd2, barrier, bd1);
+        int forcePile = scn.GetDSForcePileCount();
 
         scn.DSUseCardAction(threeb3, "Reveal cards from Reserve Deck");
         assertEquals(1, scn.DSGetChoiceMin());
         assertEquals(4, scn.DSGetChoiceMax());
         scn.DSDecided(4);
         scn.PassAllResponses();
-        assertEquals(1, scn.GetDSForcePileCount());
+        assertEquals(forcePile - 4, scn.GetDSForcePileCount());
         // both players see the revealed cards
         assertTrue(scn.DSDecisionAvailable("Reserve Deck"));
         scn.DSPass();
@@ -123,7 +124,7 @@ public class Card_14_71_Tests {
         scn.LSPass();
 
         assertTrue(scn.DSHasCardChoicesAvailable(bd1, bd2));
-        assertTrue(scn.DSHasCardChoicesNotAvailable(vader, barrier));
+        assertEquals(2, scn.DSGetSelectableCount());
         scn.DSChooseCard(bd1);
         scn.PassAllResponses();
         scn.DSChooseCard(hallway);
@@ -136,8 +137,8 @@ public class Card_14_71_Tests {
         scn.PassAllResponses();
         assertTrue(scn.IsParticipatingInBattle(threeb3, bd1, bd2));
 
-        assertEquals(1, scn.GetDSForcePileCount());
-        System.out.println("ZZ3 " + scn.GetCurrentDecision().getText() + vader.getZone() + barrier.getZone());
+        assertEquals(forcePile - 4, scn.GetDSForcePileCount());
+        scn.DSChooseCard(vader);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, vader, barrier);
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
@@ -161,7 +162,7 @@ public class Card_14_71_Tests {
         scn.LSPass();
         assertTrue(scn.DSHasCardChoicesAvailable(bd1, bd2));
         scn.DSPass();
-        System.out.println("ZZ4 " + scn.GetCurrentDecision().getText() + bd1.getZone() + bd2.getZone());
+        scn.DSChooseCard(bd1);
         scn.PassAllResponses();
 
         assertInZone(Zone.LOST_PILE, bd1, bd2);
