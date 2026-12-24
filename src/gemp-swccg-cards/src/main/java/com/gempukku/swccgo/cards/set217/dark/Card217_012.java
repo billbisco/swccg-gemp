@@ -46,7 +46,7 @@ public class Card217_012 extends AbstractSite {
         List<Modifier> modifiers = new LinkedList<>();
         modifiers.add(new MovesFreeToLocationModifier(self, Filters.AT_AT, self));
         modifiers.add(new MovesFreeFromLocationModifier(self, Filters.AT_AT, self));
-        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.AT_AT, new DuringPlayersTurnNumberCondition(self.getOwner(), 1), self));
+        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.AT_AT, new DuringPlayersTurnNumberCondition(playerOnDarkSideOfLocation, 1), self));
         return modifiers;
     }
 

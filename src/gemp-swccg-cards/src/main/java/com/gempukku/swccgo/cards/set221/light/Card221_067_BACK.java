@@ -171,8 +171,7 @@ public class Card221_067_BACK extends AbstractObjective {
         if (TriggerConditions.isTableChanged(game, effectResult)
                 && GameConditions.canBeFlipped(game, self)) {
 
-
-            boolean flip = !GameConditions.hasAttached(game, self, Filters.Grievous_Will_Run_And_Hide);
+            boolean flip = GameConditions.canSpotLocation(game, Filters.and(Filters.battleground, Filters.hasAttached(Filters.Grievous_Will_Run_And_Hide)));
 
             if (!flip) {
                 // if Grievous is alone, make sure it isn't because other characters with him are excluded from battle

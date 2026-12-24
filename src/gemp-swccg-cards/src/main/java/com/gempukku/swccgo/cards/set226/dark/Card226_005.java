@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.cards.set226.dark;
 
 import com.gempukku.swccgo.cards.AbstractDroid;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.cards.conditions.HitCondition;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.cards.conditions.PresentWithCondition;
@@ -12,6 +13,7 @@ import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -24,6 +26,7 @@ import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotBeTargetedByWeaponsModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -51,13 +54,20 @@ public class Card226_005 extends AbstractDroid {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         String playerId = self.getOwner();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        Condition presentWithXizor = new PresentWithCondition(self, Filters.and(Filters.Xizor, Filters.present(self)));
-        modifiers.add(new ForceDrainModifier(self, Filters.sameSite(self), presentWithXizor, 1, playerId));
-        Condition presentWithXizorAndNotHit = new AndCondition(presentWithXizor, new NotCondition(new HitCondition(self)));
-        modifiers.add(new MayNotBeTargetedByWeaponsModifier(self, Filters.Xizor, presentWithXizorAndNotHit));
+        Condition treatXizorAsShada = new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__TREAT_XIZOR_AS_SHADA);
+        addModifiersForXizor(self, playerId, Filters.Xizor, new NotCondition(treatXizorAsShada), modifiers);
+        addModifiersForXizor(self, playerId, Filters.title("Shada"), treatXizorAsShada, modifiers);
+
         Condition yourRef2ObjectiveOnTable = new OnTableCondition(self, Filters.and(Filters.your(self), Icon.REFLECTIONS_II, Filters.Objective));
         modifiers.add(new DrawsBattleDestinyIfUnableToOtherwiseModifier(self, yourRef2ObjectiveOnTable, 1));
         modifiers.add(new ImmuneToAttritionLessThanModifier(self, yourRef2ObjectiveOnTable, 5));
         return modifiers;
+    }
+
+    private void addModifiersForXizor(PhysicalCard self, String playerId, Filter xizorFilter, Condition condition, List<Modifier> modifiers) {
+        Condition presentWithXizor = new AndCondition(condition, new PresentWithCondition(self, Filters.and(xizorFilter, Filters.present(self))));
+        modifiers.add(new ForceDrainModifier(self, Filters.sameSite(self), presentWithXizor, 1, playerId));
+        Condition presentWithXizorAndNotHit = new AndCondition(presentWithXizor, new NotCondition(new HitCondition(self)));
+        modifiers.add(new MayNotBeTargetedByWeaponsModifier(self, xizorFilter, presentWithXizorAndNotHit));
     }
 }

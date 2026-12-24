@@ -37,7 +37,7 @@ public class Card14_037 extends AbstractImmediateEffect {
     public Card14_037() {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, "They Win This Round", Uniqueness.UNIQUE, ExpansionSet.THEED_PALACE, Rarity.R);
         setLore("The Queen realized that you must give up one battle in order to have an advantage in the next.");
-        setGameText("If opponent just Force drained you at a location, deploy on that location. Opponent's Force drains here are +1. Your battle destiny draws here are +1 If you control this location, may place Immediate Effect in Used Pile to retrieve 4 Force. (Immune to Control.)");
+        setGameText("If opponent just Force drained you at a location, deploy on that location. Opponent's Force drains here are +1. Your battle destiny draws here are +1. If you control this location, may place Immediate Effect in Used Pile to retrieve 4 Force. (Immune to Control.)");
         addIcons(Icon.THEED_PALACE, Icon.EPISODE_I);
         addImmuneToCardTitle(Title.Control);
     }

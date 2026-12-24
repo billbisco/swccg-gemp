@@ -56,7 +56,7 @@ public class Card_1240_085_Tests extends EyesInTheDarkDejarikTestBase {
 
         assertEquals("Eyes In The Dark", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
-        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(5, card.getDestiny(), scn.epsilon);
         assertEquals(CardSubtype.NORMAL, card.getCardSubtype());

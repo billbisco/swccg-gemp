@@ -74,7 +74,7 @@ public class Card222_015 extends AbstractAlien {
             DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
             PhysicalCard drawnCard = destinyDrawnResult.getCard();
             if (drawnCard != null
-                    && drawnCard.getDestinyValueToUse() == 2) {
+                    && drawnCard.getDestinyNumberToUse() == 2) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 action.setText("Double the destiny");
                 // Perform result(s)

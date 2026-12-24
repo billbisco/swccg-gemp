@@ -299,18 +299,20 @@ public interface Weapons extends BaseQuery, Icons {
             }
         }
 
+        // Check if firing at this target has its own cost
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST, weapon)) {
+            if (modifier.isAffectedTarget(gameState, query(), weapon)
+                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
+                result = modifier.getValue(gameState, query(), cardFiringWeapon);
+            }
+        }
+
         // Check if fire weapon cost is changed
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_COST, weapon)) {
             result += modifier.getValue(gameState, query(), weapon);
         }
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_BY_COST, cardFiringWeapon)) {
             if (modifier.isAffectedTarget(gameState, query(), weapon)) {
-                result += modifier.getValue(gameState, query(), cardFiringWeapon);
-            }
-        }
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST, weapon)) {
-            if (modifier.isAffectedTarget(gameState, query(), weapon)
-                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
                 result += modifier.getValue(gameState, query(), cardFiringWeapon);
             }
         }
@@ -343,16 +345,18 @@ public interface Weapons extends BaseQuery, Icons {
             }
         }
 
+        // Check if firing at this target has its own cost
+        for (Modifier modifier : getModifiers(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST)) {
+            if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)
+                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
+                result = modifier.getValue(gameState, query(), cardFiringWeapon);
+            }
+        }
+
         // Check if fire weapon cost is changed
         for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.FIRE_WEAPON_FIRED_BY_COST, cardFiringWeapon)) {
             if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)) {
                 result += modifier.getValue(gameState, query(), permanentWeapon);
-            }
-        }
-        for (Modifier modifier : getModifiers(gameState, ModifierType.FIRE_WEAPON_FIRED_AT_COST)) {
-            if (modifier.isAffectedTarget(gameState, query(), permanentWeapon)
-                    && ((FireWeaponFiredAtCostModifier)modifier).isAffectedFiredAtTarget(gameState, query(), target)) {
-                result += modifier.getValue(gameState, query(), cardFiringWeapon);
             }
         }
 

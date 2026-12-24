@@ -12,21 +12,25 @@ import com.gempukku.swccgo.logic.evaluators.Evaluator;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.GuiUtils;
 
+/**
+ * A modifier that defines the cost for the affected weapons to fire at certain targets (e.g. "may target vehicles using
+ * 1 Force"), in place of the cost in the weapon's own game text.
+ */
 public class FireWeaponFiredAtCostModifier extends AbstractModifier {
     private Evaluator _evaluator;
     private Filter _weaponFilter;
     private Filter _targetFilter;
 
-    public FireWeaponFiredAtCostModifier(PhysicalCard source, int modifierAmount, Filterable weaponFilter, Filterable targetFilter) {
-        this(source, source, null, modifierAmount, weaponFilter, targetFilter);
+    public FireWeaponFiredAtCostModifier(PhysicalCard source, int cost, Filterable weaponFilter, Filterable targetFilter) {
+        this(source, source, null, cost, weaponFilter, targetFilter);
     }
 
-    public FireWeaponFiredAtCostModifier(PhysicalCard source, Filterable affectFilter, int modifierAmount, Filterable weaponFilter, Filterable targetFilter) {
-        this(source, affectFilter, null, modifierAmount, weaponFilter, targetFilter);
+    public FireWeaponFiredAtCostModifier(PhysicalCard source, Filterable affectFilter, int cost, Filterable weaponFilter, Filterable targetFilter) {
+        this(source, affectFilter, null, cost, weaponFilter, targetFilter);
     }
 
-    public FireWeaponFiredAtCostModifier(PhysicalCard source, Filterable affectFilter, Condition condition, int modifierAmount, Filterable weaponFilter, Filterable targetFilter) {
-        this(source, affectFilter, condition, new ConstantEvaluator(modifierAmount), weaponFilter, targetFilter);
+    public FireWeaponFiredAtCostModifier(PhysicalCard source, Filterable affectFilter, Condition condition, int cost, Filterable weaponFilter, Filterable targetFilter) {
+        this(source, affectFilter, condition, new ConstantEvaluator(cost), weaponFilter, targetFilter);
     }
 
     public FireWeaponFiredAtCostModifier(PhysicalCard source, Filterable affectFilter, Condition condition, Evaluator evaluator, Filterable weaponFilter, Filterable targetFilter) {
@@ -39,10 +43,7 @@ public class FireWeaponFiredAtCostModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
-        if (value >= 0)
-            return "Firing cost +" + GuiUtils.formatAsString(value)+" at certain targets";
-        else
-            return "Firing cost " + GuiUtils.formatAsString(value)+" at certain targets";
+        return "Firing cost is " + GuiUtils.formatAsString(value) + " at certain targets";
     }
 
     @Override

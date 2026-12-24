@@ -59,8 +59,9 @@ public class Card219_046 extends AbstractUsedInterrupt {
 
         GameTextActionId gameTextActionId = GameTextActionId.UTINNI__DOWNLOAD_OR_MOVE_JAWA;
 
-        final ReactActionOption reactActionOption = new ReactActionOption(self, false, -1, false, null, null, Filters.battleLocation, null, false);
-        final Filter filter = Filters.and(Filters.Jawa, Filters.deployableToTarget(self, Filters.battleLocation, true, false, -1, Filters.Jawa, null, null, null, reactActionOption));
+        final Filter reactLocation = Filters.or(Filters.forceDrainLocation, Filters.battleLocation);
+        final ReactActionOption reactActionOption = new ReactActionOption(self, false, -1, false, null, null, reactLocation, null, false);
+        final Filter filter = Filters.and(Filters.Jawa, Filters.deployableToTarget(self, reactLocation, true, false, -1, Filters.Jawa, null, null, null, reactActionOption));
 
         // Check condition(s)
         if ((TriggerConditions.mayReactToBattle(game, effectResult, playerId)
@@ -77,7 +78,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new DeployCardToTargetFromHandEffect(action, playerId, filter, Filters.or(Filters.forceDrainLocation, Filters.battleLocation), false, true, -1));
+                                    new DeployCardToTargetFromHandEffect(action, playerId, filter, reactLocation, false, true, -1));
                     }
                     }
             );

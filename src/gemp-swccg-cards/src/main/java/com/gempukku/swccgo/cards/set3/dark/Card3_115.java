@@ -169,7 +169,7 @@ public class Card3_115 extends AbstractEpicEventPlayable {
                                                                                     float total = modifiersQuerying.getEpicEventCalculationTotal(gameState, self, (totalDestiny != null ? totalDestiny : 0) + valueForX + valueForY);
                                                                                     gameState.sendMessage("Epic Event Total: " + GuiUtils.formatAsString(total));
 
-                                                                                    if (total > 8) {
+                                                                                    if (totalDestiny != null && total > 8) {
                                                                                         gameState.sendMessage("Result: Succeeded");
                                                                                         action.appendEffect(
                                                                                                 new BlowAwayEffect(action, mainPowerGenerators));
