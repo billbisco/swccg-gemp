@@ -415,6 +415,18 @@ public class SwccgGameMediator {
         return System.currentTimeMillis() <= channel.getLastAccessed() + _playerDecisionTimeoutPeriod;
     }
 
+    /**
+     * Gets the players and spectators whose game client is still polling this game (see hasLiveClientConnection).
+     */
+    public Set<String> getConnectedPlayers() {
+        Set<String> connectedPlayers;
+        synchronized (_communicationChannels) {
+            connectedPlayers = new HashSet<>(_communicationChannels.keySet());
+        }
+        connectedPlayers.removeIf(playerId -> !hasLiveClientConnection(playerId));
+        return connectedPlayers;
+    }
+
     private final List<EarnedAchievement> _earnedAchievements = new ArrayList<>();
     private final Set<String> _earnedKeys = new HashSet<>();
     private PriorAwards _priorAwards;
