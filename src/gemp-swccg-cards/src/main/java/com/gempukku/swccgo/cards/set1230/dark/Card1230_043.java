@@ -14,7 +14,9 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.decisions.YesNoDecision;
 import com.gempukku.swccgo.logic.effects.PlaceCardInForcePileFromTableEffect;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.UseForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.DrawCardsIntoHandFromReserveDeckEffect;
@@ -45,7 +47,7 @@ public class Card1230_043 extends AbstractUsedInterrupt {
         final String opponent = game.getOpponent(playerId);
         Filter justDeployed = Filters.and(Filters.opponents(self), Filters.character, Filters.not(Filters.Leia));
         if (TriggerConditions.justDeployedToLocation(game, effectResult, opponent, justDeployed, Filters.Jabbas_Palace_site)
-                && GameConditions.canUseForce(game, playerId, 1)
+                && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)
                 && effectResult instanceof PlayCardResult) {
             final PhysicalCard deployed = ((PlayCardResult) effectResult).getPlayedCard();
             if (deployed != null) {
@@ -60,7 +62,16 @@ public class Card1230_043 extends AbstractUsedInterrupt {
                                 action.appendEffect(
                                         new PlaceCardInForcePileFromTableEffect(action, deployed, true));
                                 action.appendEffect(
-                                        new DrawCardsIntoHandFromReserveDeckEffect(action, opponent, 2));
+                                        new PlayoutDecisionEffect(action, opponent,
+                                                new YesNoDecision("Do you want to draw two cards from Reserve Deck?") {
+                                                    @Override
+                                                    protected void yes() {
+                                                        action.appendEffect(
+                                                                new DrawCardsIntoHandFromReserveDeckEffect(action, opponent, 2));
+                                                    }
+                                                }
+                                        )
+                                );
                             }
                         }
                 );

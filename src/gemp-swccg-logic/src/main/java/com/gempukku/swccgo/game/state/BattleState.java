@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.logic.modifiers.ExcludedFromBattleModifier;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersEnvironment;
 import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
@@ -31,6 +32,7 @@ public class BattleState implements Snapshotable<BattleState> {
     private String _playerInitiatedBattle;
     private String _darkPlayer;
     private String _lightPlayer;
+    private BattleSides _sides;
     private PhysicalCard _location;
     private boolean _isLocalTrouble;
     private boolean _isBesieged;
@@ -40,6 +42,8 @@ public class BattleState implements Snapshotable<BattleState> {
     private Set<PhysicalCard> _lightCardsParticipants = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _darkCardsParticipantsWhenResultDetermined = new HashSet<PhysicalCard>();
     private Set<PhysicalCard> _lightCardsParticipantsWhenResultDetermined = new HashSet<PhysicalCard>();
+    private String _playerToTakeFirstWeaponsSegmentActions;
+    private boolean _takingFirstTwoWeaponsSegmentActions;
     private boolean _battleStarted;
     private boolean _reachedPowerSegment;
     private boolean _baseAttritionCalculated;
@@ -128,6 +132,7 @@ public class BattleState implements Snapshotable<BattleState> {
         snapshot._playerInitiatedBattle = _playerInitiatedBattle;
         snapshot._darkPlayer = _darkPlayer;
         snapshot._lightPlayer = _lightPlayer;
+        snapshot._sides = snapshotData.getDataForSnapshot(_sides);
         snapshot._location = snapshotData.getDataForSnapshot(_location);
         snapshot._isLocalTrouble = _isLocalTrouble;
         snapshot._isBesieged = _isBesieged;
@@ -149,6 +154,8 @@ public class BattleState implements Snapshotable<BattleState> {
         for (PhysicalCard card : _lightCardsParticipantsWhenResultDetermined) {
             snapshot._lightCardsParticipantsWhenResultDetermined.add(snapshotData.getDataForSnapshot(card));
         }
+        snapshot._playerToTakeFirstWeaponsSegmentActions = _playerToTakeFirstWeaponsSegmentActions;
+        snapshot._takingFirstTwoWeaponsSegmentActions = _takingFirstTwoWeaponsSegmentActions;
         snapshot._battleStarted = _battleStarted;
         snapshot._reachedPowerSegment = _reachedPowerSegment;
         if (_reachedPowerSegment) {
@@ -215,10 +222,45 @@ public class BattleState implements Snapshotable<BattleState> {
         _location = location;
         _isLocalTrouble = isLocalTrouble;
         _isBesieged = isBesieged;
+        if (game.getGameState().getSeatsInPlay() != null)
+            _sides = new BattleSides(playerId, Collections.singletonList(game.getOpponent(playerId)));
+    }
+
+    /** Who fights whom when the game has more than two players; null in a game for two. */
+    public BattleSides getSides() {
+        return _sides;
     }
 
     public String getPlayerInitiatedBattle() {
         return _playerInitiatedBattle;
+    }
+
+    /**
+     * Sets the player to take the first (or first two) weapons segment actions. Replaces any earlier player set, so the
+     * most recent card to resolve determines who goes first.
+     * @param playerId the player
+     * @param firstTwo true if the player takes the first two actions, otherwise false
+     */
+    public void setPlayerToTakeFirstWeaponsSegmentActions(String playerId, boolean firstTwo) {
+        _playerToTakeFirstWeaponsSegmentActions = playerId;
+        _takingFirstTwoWeaponsSegmentActions = firstTwo;
+    }
+
+    /**
+     * Gets the player a card caused to take the first weapons segment action.
+     * @return the player, or null if no card did so
+     */
+    public String getPlayerToTakeFirstWeaponsSegmentActions() {
+        return _playerToTakeFirstWeaponsSegmentActions;
+    }
+
+    /**
+     * Determines if a card caused the player to take the first two weapons segment actions.
+     * @param playerId the player
+     * @return true or false
+     */
+    public boolean isTakingFirstTwoWeaponsSegmentActions(String playerId) {
+        return _takingFirstTwoWeaponsSegmentActions && playerId.equals(_playerToTakeFirstWeaponsSegmentActions);
     }
 
     public String getDarkPlayer() {
@@ -376,10 +418,12 @@ public class BattleState implements Snapshotable<BattleState> {
 
         for (PhysicalCard currentParticipant : currentParticipants) {
             if (!previousParticipants.contains(currentParticipant)) {
-                // Only add participants if not reached power segment and card has not already participated in a battle,
+                // Only add participants if not reached power segment and card has not already participated in a battle
+                // (except a device or weapon that returns to this battle, e.g. on another character),
                 // otherwise set card as excluded from battle
                 if (!_reachedPowerSegment &&
-                        !modifiersQuerying.hasParticipatedInBattle(currentParticipant)) {
+                        (!modifiersQuerying.hasParticipatedInBattle(currentParticipant)
+                                || Filters.or(Filters.device, Filters.weapon).accepts(game, currentParticipant))) {
 
                     modifiersQuerying.participatedInBattle(currentParticipant, _location);
                     gameState.addCardToBattleGroup(currentParticipant);
@@ -398,8 +442,12 @@ public class BattleState implements Snapshotable<BattleState> {
         // via a react) never enter currentParticipants, so the exclude modifier above never applied.
         // Apply ExcludedFromBattleModifier so getCardState returns INACTIVE for the rest of the battle.
         // Do not mark them inactive before they arrive — react itself must still be legal.
+        // In a Besieged battle the cards at the site that are not in it (e.g. a tractor beam holding the starship) stay active.
         Collection<PhysicalCard> presentButIneligible;
-        if (_isLocalTrouble) {
+        if (_isBesieged) {
+            presentButIneligible = Collections.emptyList();
+        }
+        else if (_isLocalTrouble) {
             presentButIneligible = Filters.filterActive(game, null, Filters.and(
                     Filters.initiallyParticipatesInBattle(_location),
                     Filters.in(_localTroubleParticipants),

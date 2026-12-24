@@ -37,7 +37,7 @@ public class Card_1116_004_Tests {
         s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.REBEL, CardType.REPUBLIC)));
         s.BlueprintIconCheck(bp, new ArrayList<>(List.of(Icon.REBEL, Icon.REPUBLIC, Icon.EPISODE_I,
                 Icon.WARRIOR)));
-        s.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.LEADER, Keyword.SENATOR)));
+        s.BlueprintKeywordCheck(bp, new ArrayList<>(List.of(Keyword.LEADER, Keyword.SENATOR, Keyword.FEMALE)));
         s.StartGame(); s.MoveCardsToLocation(s.GetLSStartingLocation(), card);
         assertEquals(Set.of(Agenda.JUSTICE, Agenda.REBELLION),
                 Set.copyOf(s.game().getModifiersQuerying().getAgendas(s.gameState(), card)));

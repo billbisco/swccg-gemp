@@ -41,7 +41,7 @@ public class LookChecksOnlyOnTestTests {
 
     private RecordingResponseWriter send(FullHttpRequest request, String host) throws Exception {
         request.headers().set("Host", host);
-        request.headers().set("Origin", "https://" + host);
+        request.headers().set("Origin", "https://test.swccg.com");
         RecordingResponseWriter answer = new RecordingResponseWriter();
         new RootUriRequestHandler(f.context, null).handleRequest(request.uri(), request, f.context, answer, "10.0.0.1");
         return answer;
@@ -70,12 +70,45 @@ public class LookChecksOnlyOnTestTests {
     }
 
     @Test
-    public void LookChecksAreListedOnTestForASignedInPlayer() throws Exception {
+    public void LookChecksAreNotFoundOnPlayForAVisitorWithoutASession() throws Exception {
+        String guest = "guestSession=" + "a".repeat(32);
+        for (String visitor : new String[]{null, guest}) {
+            assertNotFound(Requests.get(LIST, visitor), "test.swccg.com");
+            assertNotFound(Requests.post(LIST + "/open", "id=frozen-assets", visitor), "test.swccg.com");
+        }
         flag("true");
-        RecordingResponseWriter answer = send(Requests.get(LIST, cookie), "test.swccg.com");
-        assertTrue(answer.body.contains("\"frozen-assets\""));
-        assertEquals(401, assertThrows(HttpProcessingException.class,
-                () -> send(Requests.get(LIST, null), "test.swccg.com")).getStatus());
+        for (String visitor : new String[]{null, guest}) {
+            for (String host : new String[]{"play.swccg.com", "www.play.swccg.com", "PLAY.swccg.com:443"}) {
+                assertNotFound(Requests.get(LIST, visitor), host);
+                assertNotFound(Requests.get(LIST + "/game?gameId=1", visitor), host);
+                assertNotFound(Requests.post(LIST + "/open", "id=frozen-assets", visitor), host);
+                assertNotFound(Requests.post(LIST + "/next", "gameId=1", visitor), host);
+                assertNotFound(Requests.post(LIST + "/result", "gameId=1&looksRight=true", visitor), host);
+                assertNotFound(Requests.get("/gemp-swccg/lookchecks.html", visitor), host);
+            }
+        }
+        verifyNoInteractions(f.swccgoServer);
+    }
+
+    @Test
+    public void LookChecksAreListedOnTestForAnybody() throws Exception {
+        flag("true");
+        for (String visitor : new String[]{cookie, null})
+            assertTrue(send(Requests.get(LIST, visitor), "test.swccg.com").body.contains("\"frozen-assets\""));
+    }
+
+    @Test
+    public void LookCheckCannotBeOpenedFromAnotherSite() throws Exception {
+        flag("true");
+        for (String origin : new String[]{"https://example.com", null}) {
+            FullHttpRequest request = Requests.post(LIST + "/open", "id=frozen-assets", null);
+            request.headers().set("Host", "test.swccg.com");
+            if (origin != null)
+                request.headers().set("Origin", origin);
+            assertEquals(403, assertThrows(HttpProcessingException.class, () -> new RootUriRequestHandler(f.context, null)
+                    .handleRequest(request.uri(), request, f.context, new RecordingResponseWriter(), "10.0.0.1")).getStatus());
+        }
+        verifyNoInteractions(f.swccgoServer);
     }
 
     @Test

@@ -99,7 +99,7 @@ public class Card6_016 extends AbstractAlien {
                                                             gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                             gameState.sendMessage("Ability: " + GuiUtils.formatAsString(ability));
 
-                                                            if (((totalDestiny != null ? totalDestiny : 0) + 3) > ability) {
+                                                            if (totalDestiny != null && (totalDestiny + 3) > ability) {
                                                                 gameState.sendMessage("Result: Succeeded");
                                                                 // Achievements (report only): Ghoel's target may not use ability toward battle destiny.
                                                                 AchievementListener listener = game.getAchievementListener();

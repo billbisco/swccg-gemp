@@ -17,7 +17,7 @@ import com.gempukku.swccgo.logic.conditions.OrCondition;
 import com.gempukku.swccgo.logic.effects.DrawDestinyEffect;
 import com.gempukku.swccgo.logic.effects.ResetForfeitEffect;
 import com.gempukku.swccgo.logic.effects.ShowCardOnScreenEffect;
-import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardOnTableEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckSimultaneouslyWithCardEffect;
 import com.gempukku.swccgo.logic.modifiers.*;
 
@@ -101,9 +101,9 @@ public class Card2282_014 extends AbstractAlien {
                     if (totalDestiny != null) {
                         int scoundrelCount = Filters.countActive(game, self, Filters.and(Filters.participatingInBattle, Filters.scoundrel, Filters.here(self)));
                         if (totalDestiny < 2*scoundrelCount) {
-                            action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target card to reset forfeit to 0", Filters.and(Filters.participatingInBattle, Filters.forfeitMayBeReduced)) {
+                            action.appendEffect(new ChooseCardOnTableEffect(action, playerId, "Choose card to reset forfeit to 0", Filters.and(Filters.participatingInBattle, Filters.forfeitMayBeReduced)) {
                                 @Override
-                                protected void cardTargeted(int targetGroupId, PhysicalCard targetedCard) {
+                                protected void cardSelected(PhysicalCard targetedCard) {
                                     action.appendEffect(new ResetForfeitEffect(action, targetedCard, 0));
                                 }
                             });

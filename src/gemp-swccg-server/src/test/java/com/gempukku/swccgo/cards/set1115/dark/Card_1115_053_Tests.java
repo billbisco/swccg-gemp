@@ -52,7 +52,7 @@ public class Card_1115_053_Tests {
         var card = scn.GetDSCard("letspass").getBlueprint();
 
         assertEquals("Let's Pass On That", card.getTitle());
-        assertTrue(card.hasVirtualSuffix());
+        assertFalse(card.hasVirtualSuffix());
         assertEquals("'Uu a'kingsa riika pagh bagla bis kachata weenow con bantha poodoo.'", card.getLore());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());

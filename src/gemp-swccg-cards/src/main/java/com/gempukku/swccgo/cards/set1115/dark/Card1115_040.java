@@ -49,9 +49,9 @@ public class Card1115_040 extends AbstractAlien {
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+    protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new DeployCostToLocationModifier(self, -1, Filters.Tatooine_location));
+        modifiers.add(new DeployCostToLocationModifier(self, -1, Filters.Deploys_at_Tatooine));
         return modifiers;
     }
 

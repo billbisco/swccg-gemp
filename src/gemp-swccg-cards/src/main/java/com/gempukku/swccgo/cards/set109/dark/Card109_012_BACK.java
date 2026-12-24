@@ -39,7 +39,7 @@ import java.util.List;
 public class Card109_012_BACK extends AbstractObjective {
     public Card109_012_BACK() {
         super(Side.DARK, 7, Title.Pray_I_Dont_Alter_It_Any_Further, ExpansionSet.ENHANCED_CLOUD_CITY, Rarity.PM);
-        setGameText("While this side up, Surreptitious Glance may not cancel Dark Deal, The Planet That It's Farthest From is suspended if targeting Bespin. Opponent loses 8 Force when you play All Too Easy. At each Bespin location you control with an Imperial, your Force drains may not be modified by opponent. If you have an alien/imperial pair in battle, your total battle destiny is +2 (+4 if alien is an Ugnaught). Flip this card if Dark Deal is canceled, if opponent controls Bespin or if Bespin is 'blown away'.");
+        setGameText("While this side up, Surreptitious Glance may not cancel Dark Deal. The Planet That It's Farthest From is suspended if targeting Bespin. Opponent loses 8 Force when you play All Too Easy. At each Bespin location you control with an Imperial, your Force drains may not be modified by opponent. If you have an alien/Imperial pair in battle, your total battle destiny is +2 (or +4 if alien is an Ugnaught). Flip this card if Dark Deal is canceled, if opponent controls Bespin system or if Bespin is 'blown away'.");
         addIcons(Icon.PREMIUM);
     }
 

@@ -24,14 +24,11 @@ import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.ChooseStackedCardsEffect;
-import com.gempukku.swccgo.logic.modifiers.MayDeployAsIfFromHandModifier;
-import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -41,7 +38,12 @@ import java.util.List;
  */
 public class Card1230_024 extends AbstractNormalEffect {
     public Card1230_024() {
-        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Bantha_Herd, Uniqueness.RESTRICTED_2, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_024(ExpansionSet expansionSet) {
+        super(Side.DARK, 4, PlayCardZoneOption.ATTACHED, Title.Bantha_Herd, Uniqueness.RESTRICTED_2, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("While banthas are found on many worlds, the largest herds are found on Tatooine. The Sand People of that planet learned to tame the beasts.");
         setGameText("Deploy on a Tatooine site. Once per turn, may place up to 3 cards from hand face down here. If a battle was just initiated against your lone Tusken Raider, may 'react' by deploying (for free) any Tusken Raider(s) and/or Bantha(s) here. (Immune to Alter.)");
@@ -53,13 +55,6 @@ public class Card1230_024 extends AbstractNormalEffect {
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
         return Filters.Tatooine_site;
-    }
-
-    @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new MayDeployAsIfFromHandModifier(self, Filters.and(Filters.or(Filters.Tusken_Raider, Filters.bantha), Filters.stackedOn(self))));
-        return modifiers;
     }
 
     @Override
@@ -82,8 +77,8 @@ public class Card1230_024 extends AbstractNormalEffect {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         String opponent = game.getOpponent(playerId);
         Filter tuskenOrBanthaStacked = Filters.and(Filters.or(Filters.Tusken_Raider, Filters.bantha), Filters.stackedOn(self));
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.here(self))
-                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Tusken_Raider, Filters.alone, Filters.here(self)))
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.any)
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Tusken_Raider, Filters.alone, Filters.at(Filters.battleLocation)))
                 && GameConditions.hasStackedCards(game, self, tuskenOrBanthaStacked)) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("React: deploy Tusken Raider or Bantha");
@@ -92,13 +87,13 @@ public class Card1230_024 extends AbstractNormalEffect {
                         @Override
                         protected void cardsSelected(SwccgGame game, Collection<PhysicalCard> selectedCards) {
                             final ReactActionOption react = new ReactActionOption(self, true, 0, false, "Deploy as 'react'",
-                                    Filters.in(selectedCards), Filters.here(self), null, true);
+                                    Filters.in(selectedCards), Filters.battleLocation, null, true);
                             for (final PhysicalCard stacked : selectedCards) {
                                 action.appendEffect(
                                         new PassthruEffect(action) {
                                             @Override
                                             protected void doPlayEffect(SwccgGame game) {
-                                                PlayCardAction play = stacked.getBlueprint().getPlayCardAction(playerId, game, stacked, self, true, 0, null, null, null, react, null, false, 0, Filters.here(self), null);
+                                                PlayCardAction play = stacked.getBlueprint().getPlayCardAction(playerId, game, stacked, self, true, 0, null, null, null, react, null, false, 0, Filters.battleLocation, null);
                                                 if (play != null) {
                                                     game.getActionsEnvironment().addActionToStack(play);
                                                 }

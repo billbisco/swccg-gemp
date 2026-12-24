@@ -83,7 +83,7 @@ public class Card8_149 extends AbstractUsedOrLostInterrupt {
         if (TriggerConditions.isInitialAttritionJustCalculated(game, effectResult)
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(self), Filters.alien))
                 && GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(self), Filters.Rebel))
-                && !GameConditions.isDuringBattleWithParticipant(game, Filters.and(Filters.opponents(self), Filters.protocol_droid))) {
+                && !GameConditions.isDuringBattleWithParticipant(game, Filters.protocol_droid)) {
             final BattleState battleState = game.getGameState().getBattleState();
             if (battleState.hasAttritionTotal(game.getOpponent(playerId))) {
 

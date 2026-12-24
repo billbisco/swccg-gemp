@@ -58,6 +58,7 @@ public class Card11_058 extends AbstractAlien {
                     && GameConditions.canUseForce(game, playerId, 1)) {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Return " + GameUtils.getFullName(cardJustDeployed) + " to hand");
                 // Choose target(s)
                 action.appendTargeting(

@@ -15,9 +15,12 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.ModifyDestinyEffect;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
@@ -25,6 +28,8 @@ import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.modifiers.UsedInterruptModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
+import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -50,10 +55,17 @@ public class Card1230_074 extends AbstractRebel {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
+        // The three "Once per game" choices share one use
+        Condition onceNotUsed = new Condition() {
+            @Override
+            public boolean isFulfilled(GameState gameState, ModifiersQuerying modifiersQuerying) {
+                return GameConditions.isOncePerGame(gameState.getGame(), self, GameTextActionId.LEGACY__BLOUNT_V__TAKE_DOUBLE_AGENT);
+            }
+        };
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
         modifiers.add(new UsedInterruptModifier(self, Filters.Double_Agent));
-        modifiers.add(new ModifyGameTextModifier(self, Filters.Double_Agent, ModifyGameTextType.LEGACY__BLOUNT_V__DOUBLE_AGENT_TARGETS_BOUNTY_HUNTER));
+        modifiers.add(new ModifyGameTextModifier(self, Filters.and(Filters.your(self), Filters.Double_Agent), onceNotUsed, ModifyGameTextType.LEGACY__BLOUNT_V__DOUBLE_AGENT_TARGETS_BOUNTY_HUNTER));
         return modifiers;
     }
 
@@ -77,11 +89,10 @@ public class Card1230_074 extends AbstractRebel {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__BLOUNT_V__ADD_DESTINY;
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__BLOUNT_V__TAKE_DOUBLE_AGENT;
 
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
-                && TriggerConditions.isDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.canSpot(game, self, Filters.and(Filters.Double_Agent, Filters.cardBeingPlayedTargeting(self, Filters.any)))) {
+                && TriggerConditions.isDestinyJustDrawnFor(game, effectResult, playerId, Filters.and(Filters.your(self), Filters.Double_Agent))) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Add 2 to total destiny");
@@ -89,6 +100,23 @@ public class Card1230_074 extends AbstractRebel {
                     new OncePerGameEffect(action));
             action.appendEffect(
                     new ModifyDestinyEffect(action, 2));
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
+
+    @Override
+    protected List<RequiredGameTextTriggerAction> getGameTextRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self, int gameTextSourceCardId) {
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__BLOUNT_V__TAKE_DOUBLE_AGENT;
+        String playerId = self.getOwner();
+
+        // Targeting a bounty hunter who is not a spy uses the "Once per game" choice
+        if (GameConditions.isOncePerGame(game, self, gameTextActionId)
+                && TriggerConditions.isPlayingCardTargeting(game, effect, playerId, Filters.Double_Agent, Filters.and(Filters.opponents(self), Filters.bounty_hunter, Filters.not(Filters.spy)))) {
+            RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Target bounty hunter with Double Agent");
+            action.appendUsage(
+                    new OncePerGameEffect(action));
             return Collections.singletonList(action);
         }
         return null;

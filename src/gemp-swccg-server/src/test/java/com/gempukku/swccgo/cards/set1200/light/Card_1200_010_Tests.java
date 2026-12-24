@@ -13,6 +13,7 @@ import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.DeploysFreeModifier;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -197,5 +198,24 @@ public class Card_1200_010_Tests {
 
         // Deploying for free: half of printed cost 2 (rounded up) = 1, and the "for 0 Force" clause does not stack
         darkDeploysPrajiUsing(scn, 1);
+    }
+
+    @Test
+    public void TheProfessorVChargesHalfPrintedCostWhenACharacterDeploysFreeByItsOwnGameText() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        var trooper = scn.GetDSCard("trooper");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("professor"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"));
+        scn.MoveCardsToDSHand(trooper);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        int force = scn.GetDSForcePileCount();
+        scn.DSDeployCard(trooper);
+        scn.DSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, trooper);
+        //deploys free with a character of ability > 2; half of printed cost 1, rounded up, is 1
+        assertEquals(force - 1, scn.GetDSForcePileCount());
     }
 }

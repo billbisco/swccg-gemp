@@ -36,7 +36,7 @@ import java.util.List;
 public class Card7_143 extends AbstractStarfighter {
     public Card7_143() {
         super(Side.LIGHT, 3, 1, 2, null, 3, 4, 3, Title.Gold_6, Uniqueness.UNIQUE, ExpansionSet.SPECIAL_EDITION, Rarity.U);
-        setLore("'Led an attack on an Imperial outpost at Kashyyyk. Disabled the outpost's shields with ion cannons. Flown by Hol Okand during the Battle of Yavin.");
+        setLore("Led an attack on an Imperial outpost at Kashyyyk. Disabled the outpost's shields with ion cannons. Flown by Hol Okand during the Battle of Yavin.");
         setGameText("If deployed to Kashyyyk, may retrieve 1 Force. May add 2 pilots or passengers. SW-4 Ion Cannon deploys and fires free aboard. Immune to attrition < 4 when matching pilot aboard.");
         addIcons(Icon.SPECIAL_EDITION, Icon.NAV_COMPUTER, Icon.SCOMP_LINK);
         addKeywords(Keyword.GOLD_SQUADRON);

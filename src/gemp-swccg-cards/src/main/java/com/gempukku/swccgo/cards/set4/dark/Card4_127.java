@@ -138,7 +138,7 @@ public class Card4_127 extends AbstractImmediateEffect {
                         Filters.present(self), Filters.or(Filters.hasAvailablePilotCapacity(attachedCharacter), Filters.hasAvailablePassengerCapacity(attachedCharacter)));
                 if (GameConditions.canSpot(game, self, capitalStarshipFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Rescue " + GameUtils.getFullName(attachedCharacter));
                     // Choose target(s)
                     action.appendTargeting(
@@ -204,7 +204,7 @@ public class Card4_127 extends AbstractImmediateEffect {
                 Filter capitalStarshipFilter = Filters.and(Filters.your(playerId), Filters.capital_starship, Filters.piloted, Filters.present(self));
                 if (GameConditions.canSpot(game, self, capitalStarshipFilter)) {
 
-                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+                    final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
                     action.setText("Capture " + GameUtils.getFullName(attachedCharacter));
                     action.addAnimationGroup(attachedCharacter);
                     // Allow response(s)

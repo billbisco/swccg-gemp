@@ -113,7 +113,7 @@ public class Card_1115_050_Tests {
 
     private void checkSide(VirtualTableScenario scn, com.gempukku.swccgo.game.SwccgCardBlueprint bp, String title, int destiny) {
         assertEquals(title, bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
+        assertFalse(bp.hasVirtualSuffix());
         assertEquals(Side.DARK, bp.getSide());
         assertEquals(destiny, bp.getDestiny(), scn.epsilon);
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_15, bp.getExpansionSet());

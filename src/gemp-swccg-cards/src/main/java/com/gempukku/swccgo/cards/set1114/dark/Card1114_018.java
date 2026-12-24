@@ -37,7 +37,7 @@ public class Card1114_018 extends AbstractDefensiveShield {
         super(Side.DARK, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "After Her!", ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
         setLore("'This one's a decoy!'");
-        setGameText("Plays on table. Unless present at a site, [Reflections III] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Set 3] Astromech Shortage into hand from Reserve Deck; reshuffle.");
+        setGameText("Plays on table. Unless she is present at a site, [Reflections III] Leia's game text is canceled. Each Amidala stacked on a Political Effect is a senator. Once per game, may take [Virtual Set 3] Astromech Shortage into hand from Reserve Deck; reshuffle.");
         addIcons(Icon.EPISODE_I, Icon.THEED_PALACE);
     }
 
@@ -64,7 +64,7 @@ public class Card1114_018 extends AbstractDefensiveShield {
                 && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
-            action.setText("Take [Virtual Block 1] Astromech Shortage into hand");
+            action.setText("Take [Virtual Set 3] Astromech Shortage into hand");
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(

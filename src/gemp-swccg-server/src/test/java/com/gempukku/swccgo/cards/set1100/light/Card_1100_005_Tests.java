@@ -4,29 +4,37 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1100_005_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("shield", "1100_5");
+                    put("dont", "1100_5");
+                    put("immediate", "9_44");
+                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
-                    
+                    put("stomach", "8_135");
+                    put("mob", "9_129");
+                    put("tie", "1_304");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -42,7 +50,7 @@ public class Card_1100_005_Tests {
     @Test
     public void DontDoThatAgainStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
-        var card = scn.GetLSCard("shield").getBlueprint();
+        var card = scn.GetLSCard("dont").getBlueprint();
 
         assertEquals("Don't Do That Again", card.getTitle());
         assertTrue(card.hasVirtualSuffix());
@@ -60,13 +68,125 @@ public class Card_1100_005_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void DontDoThatAgainPlaysOnTable() {
+
+    private VirtualTableScenario alwaysThinkingSucceedsAgainstLuke() {
         var scn = GetScenario();
-        var shield = scn.GetLSCard("shield");
+        var dont = scn.GetLSCard("dont");
+        var stomach = scn.GetDSCard("stomach");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetDSStartingLocation();
 
         scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(shield);
-        assertInZone(Zone.SIDE_OF_TABLE, shield);
+        scn.MoveCardsToLSSideOfTable(dont);
+        scn.MoveCardsToLocation(site, luke);
+        scn.MoveCardsToDSHand(stomach);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(4);
+        assertTrue(scn.LSForceDrainAvailable(site));
+        scn.LSForceDrainAt(site);
+        scn.LSPass();
+        assertTrue(dsMayPlay(scn, stomach, "Cancel Force drain"));
+        scn.DSPlayCard(stomach, "Cancel Force drain");
+        scn.PrepareDSDestiny(5);
+        var q = scn.game().getModifiersQuerying();
+        // Luke is the only character there, so he is chosen automatically once the destiny (5 > 1) succeeds.
+        for (int i = 0; i < 40 && !luke.isMissing() && q.getLandspeed(scn.gameState(), luke) != 0; i++) {
+            if (scn.GetDecidingPlayer() == null)
+                break;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, stomach);
+        return scn;
+    }
+
+
+    @Test
+    public void DontDoThatAgainLeavesMissingOnAlwaysThinkingAlone() {
+        var scn = alwaysThinkingSucceedsAgainstLuke();
+        assertTrue(scn.GetLSCard("luke").isMissing());
+    }
+
+    @Test
+    public void DontDoThatAgainTakesAnImmediateEffectFromReserveDeckOncePerGame() {
+        var scn = GetScenario();
+        var dont = scn.GetLSCard("dont");
+        var immediate = scn.GetLSCard("immediate");
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(dont);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfLSReserveDeck(immediate);
+
+        assertTrue(scn.LSCardActionAvailable(dont, "Immediate Effect"));
+        scn.LSUseCardAction(dont, "Immediate Effect");
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoiceAvailable(immediate));
+        scn.LSChooseCard(immediate);
+        scn.PassAllResponses();
+        assertInHand(immediate);
+
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertFalse(scn.LSCardActionAvailable(dont, "Immediate Effect"));
+    }
+
+    @Test
+    public void DontDoThatAgainSuspendsMobilizationPointsUnlessOpponentOccupiesABattlegroundSystem() {
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("dont", "1100_5");
+                    put("corellia", "2_61");
+                }},
+                new HashMap<>() {{
+                    put("mob", "9_129");
+                    put("tie", "1_304");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+        var dont = scn.GetLSCard("dont");
+        var mob = scn.GetDSCard("mob");
+        var corellia = scn.GetLSCard("corellia");
+        var tie = scn.GetDSCard("tie");
+
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(dont);
+        scn.MoveCardsToDSSideOfTable(mob);
+        scn.MoveLocationToTable(corellia);
+        AdvanceTableChanged(scn);
+        assertTrue(mob.isSuspended());
+
+        scn.MoveCardsToLocation(corellia, tie);
+        AdvanceTableChanged(scn);
+        assertFalse(mob.isSuspended());
+    }
+
+    private boolean dsMayPlay(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card, String text) {
+        String[] cardIds = scn.DSGetADParam("cardId");
+        String[] actionTexts = scn.DSGetADParam("actionText");
+        if (cardIds == null || actionTexts == null) {
+            return false;
+        }
+        String id = String.valueOf(card.getCardId());
+        for (int i = 0; i < cardIds.length; i++) {
+            if (cardIds[i].equals(id) && (text == null || actionTexts[i].contains(text))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void AdvanceTableChanged(VirtualTableScenario scn) {
+        if (scn.gameState().getCurrentPhase() == Phase.DEPLOY) {
+            scn.SkipToPhase(Phase.BATTLE);
+        } else {
+            scn.SkipToPhase(Phase.DEPLOY);
+        }
     }
 }

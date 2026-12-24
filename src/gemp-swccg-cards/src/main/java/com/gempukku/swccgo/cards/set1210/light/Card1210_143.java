@@ -16,6 +16,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
@@ -25,7 +26,9 @@ import com.gempukku.swccgo.logic.effects.LoseCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.ModifierType;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.logic.modifiers.TotalPowerModifier;
+import com.gempukku.swccgo.logic.modifiers.querying.ModifiersQuerying;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
@@ -39,7 +42,12 @@ import java.util.List;
  */
 public class Card1210_143 extends AbstractNormalEffect {
     public Card1210_143() {
-        super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, "Yerka Mig", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_143(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 3, PlayCardZoneOption.ATTACHED, "Yerka Mig", Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("An Imperial bureaucrat with high security clearance who resigned and fled in remorse after the occupation of his home planet, Ralltiir. Now a fugitive from the ISB.");
         setGameText("Deploy on Cantina. While all your ability on table is provided by aliens and [Independent Starship] starship pilots: whenever you deploy a unique (•) alien to a battleground, may retrieve 1 Force; and, during battle, your total power is +3. If opponent controls this location, this Effect lost.");
@@ -53,8 +61,22 @@ public class Card1210_143 extends AbstractNormalEffect {
         return Filters.or(Filters.alien, Filters.and(Filters.starship, Icon.INDEPENDENT));
     }
 
+    /**
+     * Jedi, while this Effect 'ignores Jedi' (Talon Karrde (V)): the ability they provide does not matter.
+     */
+    private static Filter ignoredJedi(PhysicalCard self) {
+        final int permCardId = self.getPermanentCardId();
+        return Filters.and(Filters.Jedi, new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return GameConditions.hasGameTextModification(gameState.getGame(), gameState.findCardByPermanentId(permCardId),
+                        ModifyGameTextType.LEGACY__YERKA_MIG__IGNORES_JEDI);
+            }
+        });
+    }
+
     private static Condition allAbilityFromAliens(PhysicalCard self) {
-        return new AllAbilityOnTableProvidedByCondition(self, self.getOwner(), aliensAndIndependentStarships());
+        return new AllAbilityOnTableProvidedByCondition(self, self.getOwner(), Filters.or(aliensAndIndependentStarships(), ignoredJedi(self)));
     }
 
     @Override

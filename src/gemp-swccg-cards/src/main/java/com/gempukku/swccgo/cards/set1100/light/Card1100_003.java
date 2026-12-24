@@ -25,7 +25,7 @@ import java.util.List;
  */
 public class Card1100_003 extends AbstractDefensiveShield {
     public Card1100_003() {
-        super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Battle_Plan, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
+        super(Side.LIGHT, 5, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Battle_Plan, ExpansionSet.VIRTUAL_ORIGINAL_SHIELDS, Rarity.V);
         setVirtualSuffix(true);
         setLore("Even though the landing of the stolen shuttle was successful, the Rebel strike team on Endor was forced to rethink their plans when Leia disappeared.");
         setGameText("Plays on table. Unless a player occupies a battleground site and a battleground system, that player must first use 3 Force to initiate a Force drain.");

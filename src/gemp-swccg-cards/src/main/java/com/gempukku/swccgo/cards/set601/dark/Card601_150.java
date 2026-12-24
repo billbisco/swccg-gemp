@@ -51,8 +51,8 @@ public class Card601_150 extends AbstractSite {
     protected List<Modifier> getGameTextLightSideWhileActiveModifiers(String playerOnLightSideOfLocation, SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DockingBayTransitFromCostModifier(self, 2, playerOnLightSideOfLocation));
-        modifiers.add(new DockingBayTransitFromForFreeModifier(self, Filters.at(Filters.Insidious_Prisoner), playerOnLightSideOfLocation));
-        modifiers.add(new DockingBayTransitFromForFreeModifier(self, Filters.at(Filters.Insidious_Prisoner), game.getOpponent(playerOnLightSideOfLocation)));
+        modifiers.add(new DockingBayTransitFromForFreeModifier(self, Filters.sameSiteAs(self, Filters.Insidious_Prisoner), playerOnLightSideOfLocation));
+        modifiers.add(new DockingBayTransitFromForFreeModifier(self, Filters.sameSiteAs(self, Filters.Insidious_Prisoner), game.getOpponent(playerOnLightSideOfLocation)));
         return modifiers;
     }
 }

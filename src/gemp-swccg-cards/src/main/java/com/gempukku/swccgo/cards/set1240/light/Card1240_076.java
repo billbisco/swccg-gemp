@@ -60,6 +60,7 @@ public class Card1240_076 extends AbstractRebel {
         if (TriggerConditions.justHitBy(game, effectResult, Filters.any, Filters.any, Filters.hasAboard(self))
                 && GameConditions.isWith(game, self, Filters.Jek)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+            action.setOpponentMeant(game.getOpponent(self.getOwner()));
             action.setText("Opponent loses 1 Force");
             action.appendEffect(new LoseForceFromReserveDeckEffect(action, game.getOpponent(self.getOwner()), 1));
             return Collections.singletonList(action);

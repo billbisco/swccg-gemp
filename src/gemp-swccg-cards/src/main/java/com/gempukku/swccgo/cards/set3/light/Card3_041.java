@@ -39,7 +39,7 @@ import java.util.List;
 public class Card3_041 extends AbstractUsedOrLostInterrupt {
     public Card3_041() {
         super(Side.LIGHT, 3, "Dark Dissension", Uniqueness.UNRESTRICTED, ExpansionSet.HOTH, Rarity.R1);
-        setLore("The huge Imperial officers corps, with its high rate of turnover, is ripe with competitiveness and ambition. Advancement comes at the expense of another's career.");
+        setLore("The huge Imperial officers corps, with its high rate of turnover, is rife with competitiveness and ambition. Advancement comes at the expense of another's career.");
         setGameText("USED: Cancel Dark Collaboration or Lone Pilot. LOST: If two Imperials each with ability > 2 are in a battle together, use 2 Force to draw two destiny. Subtract that amount from opponent's attrition and total power (cannot fall below zero).");
         addIcons(Icon.HOTH);
     }

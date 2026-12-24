@@ -62,8 +62,8 @@ public class Card601_146_BACK extends AbstractObjective {
         modifiers.add(new LegacyPlaceCardFromHandToDeployToLocationModifier(self, Filters.and(Filters.hasAbilityOrHasPermanentPilotWithAbility, Filters.not(Filters.Corellian)), Filters.Corellia_location));
         modifiers.add(new EachWeaponDestinyModifier(self, Filters.and(Filters.not(Filters.blaster), Filters.character_weapon, Filters.at(Filters.Corellia_site)), -2));
         modifiers.add(new ForceGenerationModifier(self, Filters.and(Filters.Corellia_site, Filters.spaceport_site), 1, playerId));
-        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.at(Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
-        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.at(Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
+        modifiers.add(new MayNotDeployToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.sameSiteAs(self, Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
+        modifiers.add(new MayNotMoveToLocationModifier(self, Filters.and(Filters.your(self), Filters.combat_vehicle), Filters.except(Filters.and(Filters.Corellia_site, Filters.sameSiteAs(self, Filters.and(Filters.opponents(playerId), Filters.vehicle))))));
         modifiers.add(new ModifyGameTextModifier(self, Filters.title("Palejo Reshad"), ModifyGameTextType.LEGACY__PALEJO_RESHAD__TREAT_AUDIENCE_CHAMBER_AS_CORELLIA));
         return modifiers;
     }

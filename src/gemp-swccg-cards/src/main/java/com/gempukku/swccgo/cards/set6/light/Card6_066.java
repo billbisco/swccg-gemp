@@ -91,7 +91,7 @@ public class Card6_066 extends AbstractUsedInterrupt {
                                                                 }
                                                                 gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                                 gameState.sendMessage("Total defense value: " + GuiUtils.formatAsString(totalDefenseValue));
-                                                                if (((totalDestiny != null ? totalDestiny : 0) + 2) > totalDefenseValue) {
+                                                                if (totalDestiny != null && (totalDestiny + 2) > totalDefenseValue) {
                                                                     gameState.sendMessage("Result: Succeeded");
                                                                     action.appendEffect(
                                                                             new LoseCardsFromTableEffect(action, finalCharacters));
@@ -151,7 +151,7 @@ public class Card6_066 extends AbstractUsedInterrupt {
                                                                         }
                                                                         gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                                         gameState.sendMessage("Total defense value: " + GuiUtils.formatAsString(totalDefenseValue));
-                                                                        if (((totalDestiny != null ? totalDestiny : 0) + 2) > totalDefenseValue) {
+                                                                        if (totalDestiny != null && (totalDestiny + 2) > totalDefenseValue) {
                                                                             gameState.sendMessage("Result: Succeeded");
                                                                             action.appendEffect(
                                                                                     new LoseCardsFromTableEffect(action, finalCharacters));
@@ -202,7 +202,7 @@ public class Card6_066 extends AbstractUsedInterrupt {
                                                                         float totalDefenseValue = game.getModifiersQuerying().getDefenseValue(gameState, finalCreature);
                                                                         gameState.sendMessage("Destiny: " + (totalDestiny != null ? GuiUtils.formatAsString(totalDestiny) : "Failed destiny draw"));
                                                                         gameState.sendMessage("Total defense value: " + GuiUtils.formatAsString(totalDefenseValue));
-                                                                        if (((totalDestiny != null ? totalDestiny : 0) + 2) > totalDefenseValue) {
+                                                                        if (totalDestiny != null && (totalDestiny + 2) > totalDefenseValue) {
                                                                             gameState.sendMessage("Result: Succeeded");
                                                                             action.appendEffect(
                                                                                     new LoseCardFromTableEffect(action, finalCreature));

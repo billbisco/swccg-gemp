@@ -46,7 +46,7 @@ public class Card1274_008 extends AbstractNormalEffect {
         super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, "Shadows Of The Empire", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_7_4, Rarity.V);
         setLore("Imposing. Ominous. Intimidating. Instrument for the evil Emperor's sinister reach across the galaxy. Used on a secret frequency of the Imperial HoloNet.");
         setGameText("Deploy on Agents Of Black Sun. Mistryl are lost. Once per game, may [upload] Secret Plans. May use 3 Force to [download] Imperial Square, and once per turn, if Emperor Palpatine there, may draw a card from Force Pile (and if you occupy three battlegrounds, opponent loses 1 Force). [Immune to Alter.]");
-        addIcons(Icon.DAGOBAH);
+        addIcons(Icon.DAGOBAH, Icon.SETUP);
         addImmuneToCardTitle(Title.Alter);
     }
 
@@ -110,6 +110,7 @@ public class Card1274_008 extends AbstractNormalEffect {
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Emperor, Filters.at(Filters.Coruscant_Imperial_Square)))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw a card from Force Pile");
             action.appendUsage(
                     new OncePerTurnEffect(action));

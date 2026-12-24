@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -16,7 +17,6 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.ShowCardOnScreenEffect;
 import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromHandEffect;
@@ -46,7 +46,13 @@ public class Card1220_040 extends AbstractNormalEffect {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new NotUniqueModifier(self, Filters.and(Filters.Imperial, Filters.pilot)));
+        modifiers.add(new NotUniqueModifier(self, Filters.and(Filters.Imperial, Filters.pilot, new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                // only the printed restriction (•••) is lifted; unique (•) pilots stay unique
+                return physicalCard.getBlueprint().getUniqueness() == Uniqueness.RESTRICTED_3;
+            }
+        })));
         return modifiers;
     }
 
@@ -66,7 +72,8 @@ public class Card1220_040 extends AbstractNormalEffect {
         Filter filter = Filters.or(nonUniqueImperialPilot, vehicleOrStarship);
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__IMPERIAL_WAR_MACHINE_V__DEPLOY_BOTH;
 
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasInHand(game, playerId, filter)
                 && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

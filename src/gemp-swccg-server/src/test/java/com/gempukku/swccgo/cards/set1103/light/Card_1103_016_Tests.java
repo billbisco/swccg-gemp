@@ -5,9 +5,11 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.ModelType;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -127,5 +129,205 @@ public class Card_1103_016_Tests {
         }
 
         assertFalse(scn.game().getModifiersQuerying().mayNotBePlacedInUsedPile(scn.gameState(), junk, scn.DS));
+    }
+
+    protected VirtualTableScenario GetFullScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("r2", "1103_16");
+                    put("r5", "2_15");
+                    put("fe", "2_25");
+                    put("cantina", "1_128");
+                    put("farm", "1_132");
+                    put("red2", "2_70");
+                    put("wedge", "2_23");
+                    put("kessel", "1_126");
+                    put("luke", "1_19");
+                    put("threepio", "1_5");
+                    for (int i = 1; i <= 13; i++)
+                        put("filler" + i, "2_25");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("blaster", "1_317");
+                    put("defensivefire", "4_140");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+
+    protected VirtualTableScenario GetLegacyScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("r2", "1103_16");
+                    put("luke", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                    put("blaster", "1_317");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                "legacy"
+        );
+    }
+
+
+
+    @Test
+    public void R2D2IsNoLongerImmuneToFireExtinguisher() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var fe = scn.GetLSCard("fe");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2);
+        scn.MoveCardsToLSHand(fe);
+        scn.LSActivateForceCheat(6);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertTrue("Fire Extinguisher should deploy on R2-D2. decision=" + scn.LSGetDecision(),
+                scn.LSCardActionAvailable(fe, "Deploy"));
+    }
+
+
+    @Test
+    public void R2D2MayNotBeTargetedByWeaponsDuringBattleWithC3PO() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var threepio = scn.GetLSCard("threepio");
+        var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetDSCard("trooper");
+        var blaster = scn.GetDSCard("blaster");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2, threepio, luke, trooper);
+        scn.AttachCardsTo(trooper, blaster);
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));
+        scn.DSUseCardAction(blaster, "Fire");
+        assertTrue(scn.DSHasCardChoiceAvailable(luke));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(r2));
+    }
+
+
+    @Test
+    public void R2D2MayBeTargetedByWeaponsInBattleWithoutC3PO() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetDSCard("trooper");
+        var blaster = scn.GetDSCard("blaster");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2, luke, trooper);
+        scn.AttachCardsTo(trooper, blaster);
+        scn.DSActivateForceCheat(4);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));
+        scn.DSUseCardAction(blaster, "Fire");
+        assertTrue(scn.DSHasCardChoiceAvailable(r2));
+    }
+
+
+    @Test
+    public void R2D2StopsOpponentPlacingCardsFromHandInUsedPileWithFewerThan13Cards() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var fire = scn.GetDSCard("defensivefire");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2);
+        for (int i = 1; i <= 12; i++)
+            scn.MoveCardsToLSHand(scn.GetLSCard("filler" + i));
+        scn.MoveCardsToDSHand(fire);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        int hand = scn.GetLSHandCount();
+        int used = scn.GetLSUsedPileCount();
+        assertTrue(hand < 13);
+        assertTrue(scn.game().getModifiersQuerying().mayNotBePlacedInUsedPile(scn.gameState(), scn.GetLSCard("filler1"), scn.GetDSCard("defensivefire").getOwner()));
+        scn.DSPlayCard(fire, "Place card from opponent's hand in Used Pile");
+        scn.PassAllResponses();
+        assertEquals(hand, scn.GetLSHandCount());
+        assertEquals(used, scn.GetLSUsedPileCount());
+    }
+
+
+    @Test
+    public void R2D2DoesNotProtectHandOf13OrMoreCards() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var fire = scn.GetDSCard("defensivefire");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2);
+        for (int i = 1; i <= 13; i++)
+            scn.MoveCardsToLSHand(scn.GetLSCard("filler" + i));
+        scn.MoveCardsToDSHand(fire);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        int hand = scn.GetLSHandCount();
+        assertTrue(hand >= 13);
+        scn.DSPlayCard(fire, "Place card from opponent's hand in Used Pile");
+        scn.PassAllResponses();
+        assertEquals(hand - 1, scn.GetLSHandCount());
+    }
+
+
+    @Test
+    public void R2D2HandProtectionDoesNotStopOwnerPlacingOwnCards() {
+        var scn = GetFullScenario();
+        var r2 = scn.GetLSCard("r2");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2);
+        scn.MoveCardsToLSHand(scn.GetLSCard("filler1"));
+        assertFalse(scn.game().getModifiersQuerying().mayNotBePlacedInUsedPile(scn.gameState(), scn.GetLSCard("filler1"), r2.getOwner()));
+    }
+
+
+    @Test
+    public void R2D2IsHeroicWhenLoreHeroicRuleIsOn() {
+        var scn = GetLegacyScenario();
+        var r2 = scn.GetLSCard("r2");
+        var luke = scn.GetLSCard("luke");
+        var trooper = scn.GetDSCard("trooper");
+        var blaster = scn.GetDSCard("blaster");
+        var site = scn.GetDSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, r2, luke, trooper);
+        scn.AttachCardsTo(trooper, blaster);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(Filters.and(Keyword.HEROIC).accepts(scn.game(), r2));
+        assertFalse(Filters.and(Keyword.HEROIC).accepts(scn.game(), luke));
+
+        scn.DSActivateForceCheat(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        assertTrue("Fire not offered. actions=" + scn.GetDSAvailableActions(),
+                scn.DSCardActionAvailable(blaster, "Fire"));
+        scn.DSUseCardAction(blaster, "Fire");
+        assertTrue(scn.DSHasCardChoiceAvailable(r2));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
     }
 }

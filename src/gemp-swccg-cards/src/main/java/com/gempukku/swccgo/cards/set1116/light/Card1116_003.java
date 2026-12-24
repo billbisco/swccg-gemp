@@ -42,7 +42,7 @@ public class Card1116_003 extends AbstractRebelRepublic {
         setLore("Adopted by Bail Organa. Former senator of Alderaan. Natural leader. Helped steal the Death Star plans. A key figure in the Rebel Alliance.");
         setGameText("Agendas: justice, rebellion. When deployed, may play a Defensive Shield from under your Starting Effect (as if from hand). While aboard Alderaan Consular Ship, it is immune to Lateral Damage and attrition. Attrition against opponent is +2 here.");
         setPolitics(1);
-        addIcons(Icon.SPECIAL_EDITION, Icon.EPISODE_I, Icon.WARRIOR);
+        addIcons(Icon.SPECIAL_EDITION, Icon.WARRIOR);
         addPersona(Persona.LEIA);
         addKeywords(Keyword.SENATOR, Keyword.LEADER, Keyword.FEMALE);
         setSpecies(Species.ALDERAANIAN);

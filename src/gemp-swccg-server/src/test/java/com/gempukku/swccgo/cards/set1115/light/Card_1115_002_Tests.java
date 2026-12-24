@@ -54,7 +54,7 @@ public class Card_1115_002_Tests {
         var scn = scenario();
         var card = scn.GetLSCard("ship").getBlueprint();
         assertEquals("Alderaan Consular Ship", card.getTitle());
-        assertTrue(card.hasVirtualSuffix());
+        assertFalse(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(2, card.getDestiny(), scn.epsilon);
         assertEquals(4, card.getDeployCost(), scn.epsilon);

@@ -184,7 +184,7 @@ public class Card4_142 extends AbstractLostInterrupt {
      * Does not use the deploy cost query, which collapses an undefined cost to 0.
      */
     private Float getFrustrationDeployCost(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard card) {
-        // #178: locations have no deploy cost (null), so they are never targeted here
+        // Locations have no deploy cost (null), so they are never targeted here
         Float printed = card.getBlueprint().getDeployCost();
 
         // Admiral's Orders, Defensive Shields, and Objectives always play for free

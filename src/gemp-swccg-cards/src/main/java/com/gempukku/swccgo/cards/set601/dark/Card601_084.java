@@ -77,6 +77,7 @@ public class Card601_084 extends AbstractImperial {
         if (GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.isPiloting(game, self, Filters.at(Filters.and(Filters.site, Filters.not(Filters.wherePresent(self, Filters.character)))))) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Peek at opponent's hand");
             action.appendUsage(new OncePerGameEffect(action));
             action.appendEffect(new PeekAtOpponentsHandEffect(action, playerId));
