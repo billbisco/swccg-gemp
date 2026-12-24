@@ -1,0 +1,327 @@
+package com.gempukku.swccgo.ai.seats;
+
+import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
+import com.gempukku.swccgo.logic.decisions.AwaitingDecisionType;
+import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Lets a bot that knows one opponent play against several (#25). It answers only the questions that do not exist in a
+ * two-player game (which opponent, which of several players' cards) and leaves everything else to the bot itself.
+ * Games for two players never use it, so their bots decide exactly as before.
+ */
+public final class MultiSeatAi implements SwccgAiController {
+    private final SwccgAiController _bot;
+    private final OpponentPicker _choice;
+    private GameTable _table;
+    /** The card of the bot's latest action: a battle or Force drain action belongs to its location. */
+    private PhysicalCard _lastActionCard;
+    private OpponentPicker.Reason _lastReason = OpponentPicker.Reason.TARGET;
+
+    public MultiSeatAi(SwccgAiController bot) {
+        this(bot, new WeakestFirst());
+    }
+
+    public MultiSeatAi(SwccgAiController bot, OpponentPicker choice) {
+        _bot = bot;
+        _choice = choice;
+    }
+
+    /** The bot behind this one. */
+    public SwccgAiController getBot() {
+        return _bot;
+    }
+
+    @Override
+    public void setGame(SwccgGame game) {
+        _table = game == null ? null : new GameTable(game);
+        _bot.setGame(game);
+    }
+
+    /** Tests. */
+    void setTable(GameTable table) {
+        _table = table;
+    }
+
+    @Override
+    public String getChatMessage() {
+        return _bot.getChatMessage();
+    }
+
+    @Override
+    public String decide(String player, AwaitingDecision decision, GameState gameState) {
+        AwaitingDecisionType type = decision.getDecisionType();
+        if (_table != null && gameState != null && gameState.getPlayerOrder() != null) {
+            if (type == AwaitingDecisionType.MULTIPLE_CHOICE) {
+                String answer = choosePlayer(player, decision);
+                if (answer != null)
+                    return answer;
+            } else if (type == AwaitingDecisionType.CARD_SELECTION) {
+                return _bot.decide(player, spareTeammates(player, decision), gameState);
+            } else if (type == AwaitingDecisionType.CARD_ACTION_CHOICE) {
+                return chooseAction(player, decision, gameState);
+            }
+        }
+        return _bot.decide(player, decision, gameState);
+    }
+
+    // ---- which player -----------------------------------------------------------------------------------------------
+
+    /** Answers a question whose choices are players, or returns null when it is another question. */
+    private String choosePlayer(String player, AwaitingDecision decision) {
+        String[] results = decision.getDecisionParameters().get("results");
+        if (results == null || results.length == 0)
+            return null;
+        Map<String, Integer> choices = new HashMap<>();
+        List<String> players = _table.getPlayers();
+        for (int i = 0; i < results.length; i++) {
+            String named = playerIn(results[i], players);
+            if (named != null)
+                choices.putIfAbsent(named, i);
+            else if (!SafeAnswers.isDeclining(results[i]))
+                return null;
+        }
+        if (choices.isEmpty())
+            return null;
+
+        String text = lower(decision.getText());
+        List<String> teammates = _table.getTeammates(player);
+        if (helps(text)) {
+            if (choices.containsKey(player))
+                return String.valueOf(choices.get(player));
+            for (String teammate : teammates)
+                if (choices.containsKey(teammate))
+                    return String.valueOf(choices.get(teammate));
+        }
+        List<String> opponents = new ArrayList<>(_table.getOpponents(player));
+        opponents.retainAll(choices.keySet());
+        if (opponents.isEmpty()) {
+            // Only our own team is offered: decline when we can, else a teammate before ourselves only if we must
+            for (int i = 0; i < results.length; i++)
+                if (SafeAnswers.isDeclining(results[i]))
+                    return String.valueOf(i);
+            return null;
+        }
+        OpponentPicker.Reason reason = reasonOf(text);
+        boolean aboutLastAction = reason == null || reason == _lastReason;
+        PhysicalCard location = aboutLastAction ? locationOf(_lastActionCard) : null;
+        String chosen = _choice.choose(reason != null ? reason : _lastReason, player, opponents, location, _table);
+        return String.valueOf(choices.get(chosen));
+    }
+
+    /** The player a choice names: exactly, or followed by something else ("Bill (Dark)"). */
+    static String playerIn(String text, List<String> players) {
+        String found = null;
+        for (String player : players)
+            if (text != null && text.startsWith(player) && (text.length() == player.length() || !Character.isLetterOrDigit(text.charAt(player.length()))))
+                if (found == null || player.length() > found.length())
+                    found = player;
+        return found;
+    }
+
+    private static OpponentPicker.Reason reasonOf(String text) {
+        if (text.contains("drain"))
+            return OpponentPicker.Reason.DRAIN;
+        if (text.contains("battle") || text.contains("attack") || text.contains("duel") || text.contains("fight"))
+            return OpponentPicker.Reason.FIGHT;
+        return text.contains("opponent") || text.contains("player") ? OpponentPicker.Reason.TARGET : null;
+    }
+
+    /** Whether being the chosen player is good for that player. */
+    private static boolean helps(String text) {
+        return text.contains("retrieve") || text.contains("to activate") || text.contains("to draw") || text.contains("teammate");
+    }
+
+    // ---- which card ------------------------------------------------------------------------------------------------
+
+    /** The same question without teammates' cards, when enough other cards are left to answer it. */
+    private AwaitingDecision spareTeammates(String player, AwaitingDecision decision) {
+        List<String> teammates = _table.getTeammates(player);
+        String[] ids = decision.getDecisionParameters().get("cardId");
+        if (teammates.isEmpty() || ids == null)
+            return decision;
+        List<Integer> kept = new ArrayList<>();
+        for (int i = 0; i < ids.length; i++) {
+            PhysicalCard card = _table.findCard(ids[i]);
+            if (card == null || card.getZone() == Zone.LOCATIONS || !teammates.contains(card.getOwner()))
+                kept.add(i);
+        }
+        int least = SafeAnswers.number(decision.getDecisionParameters().get("min"), 0);
+        if (kept.size() == ids.length || kept.size() < Math.max(1, least))
+            return decision;
+        return new Part(decision, kept, ids.length);
+    }
+
+    // ---- which action ----------------------------------------------------------------------------------------------
+
+    /**
+     * Lets the bot choose its action without battles nobody there would let us win, then takes the best place for a
+     * battle or a Force drain if the bot chose one.
+     */
+    private String chooseAction(String player, AwaitingDecision decision, GameState gameState) {
+        String[] texts = decision.getDecisionParameters().get("actionText");
+        String[] cards = decision.getDecisionParameters().get("cardId");
+        if (texts == null || cards == null || texts.length != cards.length)
+            return _bot.decide(player, decision, gameState);
+
+        List<Integer> kept = new ArrayList<>();
+        for (int i = 0; i < texts.length; i++)
+            if (!isBattle(texts[i]) || canWin(player, texts[i], cards[i]))
+                kept.add(i);
+        boolean mayPass = !"true".equals(first(decision.getDecisionParameters().get("noPass")));
+        if (kept.isEmpty() && mayPass)
+            return "";
+        String answer;
+        if (kept.size() == texts.length || kept.isEmpty()) {
+            answer = _bot.decide(player, decision, gameState);
+        } else {
+            answer = _bot.decide(player, new Part(decision, kept, texts.length), gameState);
+            int index = SafeAnswers.number(new String[]{answer}, -1);
+            if (index >= 0 && index < kept.size())
+                answer = String.valueOf(kept.get(index));
+        }
+
+        int chosen = SafeAnswers.number(new String[]{answer}, -1);
+        if (chosen < 0 || chosen >= texts.length)
+            return answer;
+        if (isBattle(texts[chosen]) || isDrain(texts[chosen]))
+            chosen = bestPlace(player, chosen, texts, cards, kept);
+        _lastActionCard = _table.findCard(cards[chosen]);
+        _lastReason = isBattle(texts[chosen]) ? OpponentPicker.Reason.FIGHT
+                : isDrain(texts[chosen]) ? OpponentPicker.Reason.DRAIN : OpponentPicker.Reason.TARGET;
+        return String.valueOf(chosen);
+    }
+
+    private static boolean isBattle(String text) {
+        return lower(text).startsWith("initiate battle");
+    }
+
+    private static boolean isDrain(String text) {
+        String lower = lower(text);
+        return lower.startsWith("force drain") || lower.startsWith("initiate force drain");
+    }
+
+    /** The opponents an action can be about: the one its text names, or everyone with something at the location. */
+    private List<String> opponentsFor(String player, String text, PhysicalCard location) {
+        List<String> opponents = new ArrayList<>();
+        for (String opponent : _table.getOpponents(player))
+            if (text.contains(opponent) && opponent.equals(longestIn(text)))
+                return new ArrayList<>(List.of(opponent));
+            else if (location == null || _table.getPower(opponent, location) > 0)
+                opponents.add(opponent);
+        return opponents;
+    }
+
+    private String longestIn(String text) {
+        String found = null;
+        for (String player : _table.getPlayers())
+            if (text.contains(player) && (found == null || player.length() > found.length()))
+                found = player;
+        return found;
+    }
+
+    private boolean canWin(String player, String text, String cardId) {
+        PhysicalCard location = _table.findCard(cardId);
+        List<String> opponents = opponentsFor(player, text, location);
+        for (String opponent : opponents)
+            if (_choice.isBeatable(player, opponent, location, _table))
+                return true;
+        return opponents.isEmpty();   // nobody with power there: nothing to fear
+    }
+
+    /** Among actions of the same kind, the one where the battle is the surest, or the drained player the weakest. */
+    private int bestPlace(String player, int chosen, String[] texts, String[] cards, List<Integer> kept) {
+        boolean battle = isBattle(texts[chosen]);
+        int best = chosen;
+        float bestValue = value(player, battle, texts[chosen], cards[chosen]);
+        for (int i : kept) {
+            if (i == chosen || isBattle(texts[i]) != battle || isDrain(texts[i]) == battle)
+                continue;
+            float value = value(player, battle, texts[i], cards[i]);
+            if (value > bestValue) {
+                best = i;
+                bestValue = value;
+            }
+        }
+        return best;
+    }
+
+    private float value(String player, boolean battle, String text, String cardId) {
+        PhysicalCard location = _table.findCard(cardId);
+        float best = Float.NEGATIVE_INFINITY;
+        if (battle) {
+            for (String opponent : opponentsFor(player, text, location))
+                best = Math.max(best, _table.getPower(player, location) - _table.getPower(opponent, location));
+        } else {
+            String named = longestIn(text);
+            for (String opponent : _table.getOpponents(player))
+                if (named == null || named.equals(opponent))
+                    best = Math.max(best, -_table.getLifeForce(opponent));
+        }
+        return best;
+    }
+
+    private static PhysicalCard locationOf(PhysicalCard card) {
+        return card != null && card.getZone() == Zone.LOCATIONS ? card : null;
+    }
+
+    private static String lower(String text) {
+        return text == null ? "" : text.toLowerCase(Locale.ROOT);
+    }
+
+    private static String first(String[] values) {
+        return values == null || values.length == 0 ? null : values[0];
+    }
+
+    /** A question with some of its choices left out. The bot answers it; the real question gets the answer. */
+    private static final class Part implements AwaitingDecision {
+        private final AwaitingDecision _whole;
+        private final Map<String, String[]> _params = new HashMap<>();
+
+        private Part(AwaitingDecision whole, List<Integer> kept, int size) {
+            _whole = whole;
+            for (Map.Entry<String, String[]> param : whole.getDecisionParameters().entrySet()) {
+                String[] values = param.getValue();
+                if (values == null || values.length != size || isSetting(param.getKey())) {
+                    _params.put(param.getKey(), values);
+                    continue;
+                }
+                String[] part = new String[kept.size()];
+                for (int i = 0; i < part.length; i++)
+                    part[i] = "actionId".equals(param.getKey()) ? String.valueOf(i) : values[kept.get(i)];
+                _params.put(param.getKey(), part);
+            }
+            String[] most = _params.get("max");
+            if (most != null && _params.get("cardId") != null)
+                _params.put("max", new String[]{String.valueOf(Math.min(SafeAnswers.number(most, kept.size()), kept.size()))});
+        }
+
+        /** Parameters about the whole question; with one choice they are as long as the lists of choices. */
+        private static boolean isSetting(String name) {
+            return !(name.equals("actionId") || name.equals("cardId") || name.equals("blueprintId") || name.equals("actionText")
+                    || name.equals("testingText") || name.equals("backSideTestingText") || name.equals("horizontal")
+                    || name.equals("selectable") || name.equals("cardText"));
+        }
+
+        @Override
+        public int getAwaitingDecisionId() { return _whole.getAwaitingDecisionId(); }
+        @Override
+        public String getText() { return _whole.getText(); }
+        @Override
+        public AwaitingDecisionType getDecisionType() { return _whole.getDecisionType(); }
+        @Override
+        public Map<String, String[]> getDecisionParameters() { return _params; }
+        @Override
+        public void decisionMade(String result) throws DecisionResultInvalidException { _whole.decisionMade(result); }
+    }
+}
