@@ -158,10 +158,12 @@ public class Card_10_016_Tests {
     @Test
     public void OutOfCommissionAndTransmissionTerminatedBlowsAwayImperialHolotableIfTotalDestinyMoreThanThree() {
         var scn = GetScenario();
+        //test1: no other card is lost: this combination does not make opponent lose Force
         var holotable = scn.GetDSCard("holotable");
         scn.StartGame();
         LSBlowsAwayHolotable(scn, 4);
         assertInZone(Zone.LOST_PILE, holotable);
+        assertEquals(1, scn.GetDSLostPileCount()); //test1
     }
 
     @Test
