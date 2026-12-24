@@ -3400,6 +3400,20 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic) {
+        return buildFireWeaponDrawXChooseYWithHitAction(drawX, chooseY, plusOrMinus, statistic, false);
+    }
+
+    /**
+     * Builds a fire weapon action that targets a card present with the weapon, draws X destiny and choose Y, and if successful target is hit
+     * (and, if specified, its forfeit is reset to 0).
+     * @param drawX the number of weapon destiny to draw
+     * @param chooseY the number of weapon destiny to choose
+     * @param plusOrMinus the amount to add to or subtract from total destiny during the calculation
+     * @param statistic the statistic to compare total weapon destiny against
+     * @param forfeitBecomesZero true if the forfeit of the target is reset to 0 when hit
+     * @return the action
+     */
+    public FireSingleWeaponAction buildFireWeaponDrawXChooseYWithHitAction(final int drawX, final int chooseY, final int plusOrMinus, final Statistic statistic, final boolean forfeitBecomesZero) {
         final FireSingleWeaponAction action = new FireSingleWeaponAction(_sourceCard, _weaponOrCardWithPermanentWeapon, _permanentWeapon, _repeatedFiring, _targetedAsCharacter, _defenseValueAsCharacter, _fireAtTargetFilter, _ignorePerAttackOrBattleLimit);
         action.setText("Fire " + action.getWeaponTitle(_game));
 
@@ -3468,8 +3482,15 @@ public class FireWeaponActionBuilder {
 
                                                         if ((totalDestiny + plusOrMinus) > valueToCompare) {
                                                             gameState.sendMessage("Result: Succeeded");
-                                                            action.appendEffect(
-                                                                    new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            if (forfeitBecomesZero) {
+                                                                float resetValue = PermanentWeaponForfeitReset.adjustResetValue(game, gameState, _permanentWeapon, _weaponOrCardWithPermanentWeapon, 0, cardFiredAt);
+                                                                action.appendEffect(
+                                                                        new HitCardAndResetForfeitEffect(action, cardFiredAt, resetValue, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon(), _repeatedFiring));
+                                                            }
+                                                            else {
+                                                                action.appendEffect(
+                                                                        new HitCardEffect(action, cardFiredAt, _weaponOrCardWithPermanentWeapon, _permanentWeapon, gameState.getWeaponFiringState().getCardFiringWeapon()));
+                                                            }
                                                         }
                                                         else {
                                                             gameState.sendMessage("Result: Failed");
