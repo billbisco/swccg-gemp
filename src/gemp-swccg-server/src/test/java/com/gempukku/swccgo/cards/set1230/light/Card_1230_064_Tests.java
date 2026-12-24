@@ -26,14 +26,13 @@ public class Card_1230_064_Tests {
                 new HashMap<>() {{
                     put("attark", "1230_64");
                     put("devaronian", "6_10");
-                    put("talz", "1_31");
                     put("rep", "6_17");
+                    put("occupier", "1_28");
                     put("repSpecies", "6_17");
                     put("luke", "1_19");
                     put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -102,13 +101,15 @@ public class Card_1230_064_Tests {
         scn.StartGame();
         var objective = scn.GetLSCard("objective");
         placeObjective(scn, objective);
+        scn.gameState().setRep(scn.LS, scn.GetLSCard("rep"));
+                scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("devaronian"), scn.GetLSCard("repSpecies"), scn.GetLSCard("luke"), scn.GetLSCard("rebel"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("attark"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("occupier"));
         if (noLoveForTheEmpire) {
             scn.gameState().flipCard(scn.game(), objective, true);
         }
-        scn.gameState().setRep(scn.LS, scn.GetLSCard("rep"));
-        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("attark"));
-        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("devaronian"), scn.GetLSCard("repSpecies"), scn.GetLSCard("luke"), scn.GetLSCard("rebel"));
         scn.SkipToLSTurn(Phase.CONTROL);
+        assertEquals(noLoveForTheEmpire, objective.isFlipped());
     }
 
     @Test

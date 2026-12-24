@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import org.junit.Test;
 
@@ -34,7 +35,6 @@ public class Card_1230_090_Tests {
                     put("rebel", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("vader", "1_168");
                     put("saber", "1_324");
                 }},
@@ -150,10 +150,9 @@ public class Card_1230_090_Tests {
         scn.SkipToDSTurn(Phase.CONTROL);
         int lost = scn.GetLSLostPileCount();
         scn.DSForceDrainAt(walkway);
+        assertTrue(offered(scn, scn.DS, scn.GetDSCard("saber"), "Add 1 to Force drain"));
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Add 1 to Force drain");
         scn.PassAllResponses();
-        while (scn.DSDecisionAvailable("ptional") || scn.LSDecisionAvailable("ptional")) {
-            scn.PassAllResponses();
-        }
         scn.LSPayRemainingForceLossFromReserveDeck();
         scn.PassAllResponses();
         return scn.GetLSLostPileCount() - lost;
@@ -181,5 +180,20 @@ public class Card_1230_090_Tests {
         scn.LSPass();
         scn.PassAllResponses();
         assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("optimism")));
+    }
+
+    /** Passes optional responses until this response is offered to this player; false if there are none left. */
+    private boolean offered(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
+        for (int i = 0; i < 80; i++) {
+            var decision = scn.GetCurrentDecision();
+            if (decision == null || !decision.getText().contains("ptional response")) {
+                return false;
+            }
+            if (player.equals(scn.GetDecidingPlayer()) && scn.ActionAvailable(player, card, text)) {
+                return true;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
     }
 }

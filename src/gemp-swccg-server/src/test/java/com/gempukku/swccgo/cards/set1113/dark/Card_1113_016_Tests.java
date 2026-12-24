@@ -158,7 +158,7 @@ public class Card_1113_016_Tests {
         scn.DSPlayCard(scan, "Peek");
         scn.DSChooseCard(grabber);
         scn.PassAllResponses();
-        assertTrue(scn.DSDecisionAvailable("eek"));
+        scn.DSExpectDecision("Face-down card");
         scn.DSDismissRevealedCards();
         scn.PassAllResponses();
         assertInZone(Zone.STACKED_FACE_DOWN, grabber);

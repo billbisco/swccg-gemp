@@ -30,11 +30,9 @@ public class Card_1230_080_Tests {
                     put("bothan", "7_5");
                     put("ax", "6_90");
                     put("dune", "1_130");
-                    put("camp", "1_131");
                     put("luke", "1_19");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("vader", "1_168");
                 }},
                 20, 20,

@@ -114,12 +114,13 @@ public class Card_1220_050_Tests {
         var boba = scn.GetDSCard(bobaKey);
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("bounty"));
+        scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToLocation(site, boba, scn.GetLSCard("obi"));
         if (withVader) {
             scn.MoveCardsToLocation(site, scn.GetDSCard("vader"));
         }
         scn.AttachCardsTo(boba, scn.GetDSCard("rifle"));
-        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.SkipToPhase(Phase.BATTLE);
         scn.EnsureDSForcePile(3);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();

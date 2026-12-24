@@ -113,7 +113,7 @@ public class Card1111_022 extends AbstractDefensiveShield {
         if (TriggerConditions.justRetrievedForce(game, effectResult, opponent)) {
             self.setWhileInPlayData(new WhileInPlayData(thisTurn));
         }
-        else if (TriggerConditions.isAboutToRetrieveForce(game, effectResult, opponent)
+        else if (TriggerConditions.isForceRetrievalJustInitiated(game, effectResult, opponent)
                 && self.getWhileInPlayData() != null
                 && thisTurn.equals(self.getWhileInPlayData().getTextValue())
                 && GameConditions.canSpot(game, self, VIRTUAL_SET_8_ELLORRS_MADAK)) {

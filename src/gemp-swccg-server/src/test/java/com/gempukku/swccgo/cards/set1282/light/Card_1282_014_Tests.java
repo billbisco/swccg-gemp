@@ -16,7 +16,6 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.assertCurrentCard;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
-import static org.junit.Assert.assertCurrentCard;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;

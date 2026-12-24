@@ -192,7 +192,7 @@ public class Card_1111_016_Tests {
         scn.MoveCardsToLSHand(yerka);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSDeployCard(yerka);
-        scn.LSChooseCard(scn.GetLSStartingLocation());
+        scn.LSChooseCard(scn.GetDSStartingLocation());
         scn.LSChooseCard(scn.GetDSCard("stormtrooper"));
         scn.PassAllResponses();
         coldFeetInHand(scn, true, Phase.CONTROL);
@@ -220,7 +220,10 @@ public class Card_1111_016_Tests {
         scn.PassAllResponses();
         assertEquals(6, scn.GetDeployCost(vader));
         assertTrue(goo.isSuspended());
-        scn.SkipToLSTurn();
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponses();
+        assertEquals(scn.LS, scn.GetCurrentPlayer());
         assertEquals(8, scn.GetDeployCost(vader));
     }
 
@@ -239,7 +242,10 @@ public class Card_1111_016_Tests {
         scn.PassAllResponses();
         assertTrue(bacta.isSuspended());
         assertTrue(scn.IsStackedOn(bacta, patient));
-        scn.SkipToLSTurn();
+        scn.SkipToPhase(Phase.DRAW);
+        scn.PassDrawActions();
+        scn.PassAllResponses();
+        assertEquals(scn.LS, scn.GetCurrentPlayer());
         assertFalse(bacta.isSuspended());
         assertTrue(scn.IsStackedOn(bacta, patient));
     }

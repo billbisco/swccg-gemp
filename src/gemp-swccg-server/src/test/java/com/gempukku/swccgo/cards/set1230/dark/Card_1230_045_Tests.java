@@ -28,7 +28,6 @@ public class Card_1230_045_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("bothan", "7_5");
                     put("han", "1_11");
                 }},
@@ -111,7 +110,7 @@ public class Card_1230_045_Tests {
         scn.EnsureDSForcePile(1);
         scn.DSInitiateBattle(site);
         scn.SkipToDamageSegment(false);
-        while (scn.GetUnpaidLSBattleDamage() > 0) {
+        while (scn.IsActiveBattle() && scn.GetUnpaidLSBattleDamage() > 0) {
             if (scn.AwaitingLSBattleDamagePayment()) {
                 scn.LSPayBattleDamageFromReserveDeck();
             } else {

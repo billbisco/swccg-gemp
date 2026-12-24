@@ -38,8 +38,7 @@ public class Card_1111_003_Tests {
                     put("bane", "1107_12");
                     put("reeyees", "6_121");
                     put("womprat", "7_215");
-                    put("rancor", "6_139");
-                    put("pit", "6_166");
+                    put("pit", "6_170");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -163,7 +162,7 @@ public class Card_1111_003_Tests {
     @Test
     public void DisarmingCreatureDoesNotHelpAtAPit() {
         var scn = GetScenario();
-        assertEquals(1, blastersThatMayFireDuringAttack(scn, true, "rancor", scn.GetDSCard("pit")));
+        assertEquals(1, blastersThatMayFireDuringAttack(scn, true, "womprat", scn.GetDSCard("pit")));
     }
 
     @Test

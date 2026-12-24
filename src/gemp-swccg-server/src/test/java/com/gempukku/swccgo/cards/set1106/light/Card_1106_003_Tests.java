@@ -126,13 +126,15 @@ public class Card_1106_003_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("bespin"));
         scn.MoveCardsToLSHand(hand);
         scn.SkipToLSTurn(Phase.DEPLOY);
-        scn.EnsureLSForcePile(4);
-        scn.DrainLSForcePileTo(4);
         for (String key : new String[]{"outrider", "dash", "yt", "rayc"}) {
             if (scn.GetLSCard(key).getZone() != Zone.HAND) {
                 scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard(key));
             }
         }
+        for (int i = 1; i <= 6; i++) {
+            scn.MoveCardsToTopOfLSForcePile(scn.GetLSFiller(i));
+        }
+        scn.DrainLSForcePileTo(4);
     }
 
     @Test

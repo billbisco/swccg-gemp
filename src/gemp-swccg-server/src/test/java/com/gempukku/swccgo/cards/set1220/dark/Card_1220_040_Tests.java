@@ -134,6 +134,8 @@ public class Card_1220_040_Tests {
         assertTrue(selectable(scn, scn.DS, scn.GetDSCard("walker")));
         scn.DSChooseCard(victory);
         scn.PassAllResponses();
+        scn.DSChoose("Pilot");
+        scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("tatooine"), victory);
         assertTrue(scn.IsAboardAsPilot(victory, helmsman));
         scn.LSPass();
@@ -176,5 +178,15 @@ public class Card_1220_040_Tests {
             }
         }
         return false;
+    }
+
+    @Test
+    public void ImperialWarMachineDeploysOnlyDuringYourDeployPhase() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("machine"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("helmsman"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("machine"), "Reveal"));
     }
 }

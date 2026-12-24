@@ -36,11 +36,8 @@ public class Card_1230_085_Tests {
                     put("ben", "7_4");
                     put("vb4", "1240_90");
                     put("other", "1_62");
-                    put("bothan", "7_5");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
-                    put("igar", "8_96");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -83,10 +80,11 @@ public class Card_1230_085_Tests {
         if (handKey != null) {
             scn.MoveCardsToLSHand(scn.GetLSCard(handKey));
         }
-        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.SkipToLSTurn(Phase.CONTROL);
         for (int i = 1; i <= 8; i++) {
             scn.MoveCardsToTopOfLSForcePile(scn.GetLSFiller(i));
         }
+        scn.SkipToPhase(Phase.DEPLOY);
     }
 
     private boolean captainHanMayDeployToMarketplace(VirtualTableScenario scn, boolean withTraining) {

@@ -38,7 +38,6 @@ public class Card_1230_068_Tests {
                     put("system", "1_127");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
                     put("vader", "1_168");
                 }},
                 20, 20,

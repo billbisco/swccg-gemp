@@ -6,6 +6,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -71,7 +72,8 @@ public class Card1220_040 extends AbstractNormalEffect {
         Filter filter = Filters.or(nonUniqueImperialPilot, vehicleOrStarship);
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__IMPERIAL_WAR_MACHINE_V__DEPLOY_BOTH;
 
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasInHand(game, playerId, filter)
                 && GameConditions.canSearchReserveDeck(game, playerId, self, gameTextActionId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);

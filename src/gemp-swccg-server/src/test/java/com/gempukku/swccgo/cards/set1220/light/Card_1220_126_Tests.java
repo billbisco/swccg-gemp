@@ -116,6 +116,8 @@ public class Card_1220_126_Tests {
         scn.StartGame();
         if (withManeuver) {
             scn.MoveCardsToLSSideOfTable(scn.GetLSCard("maneuver"));
+        } else {
+            scn.MoveOutOfPlay(scn.GetLSCard("maneuver"));
         }
         scn.MoveCardsToLocation(site, luke, shooter);
         if (weaponKey != null) {

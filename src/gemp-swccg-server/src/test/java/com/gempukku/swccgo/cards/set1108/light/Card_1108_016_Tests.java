@@ -97,6 +97,7 @@ public class Card_1108_016_Tests {
         scn.PassAllResponses();
         while (scn.LSDecisionAvailable("Choose card to put on Used Pile")) {
             scn.LSChooseCard((PhysicalCardImpl) scn.GetLSHand().getFirst());
+            scn.PassAllResponses();
         }
         scn.PassAllResponses();
         assertEquals(hand, scn.GetLSHandCount());
@@ -169,6 +170,7 @@ public class Card_1108_016_Tests {
         scn.PassAllResponses();
         while (scn.LSDecisionAvailable("Choose card to put on Used Pile")) {
             scn.LSChooseCard((PhysicalCardImpl) scn.GetLSHand().getFirst());
+            scn.PassAllResponses();
         }
         scn.PassAllResponses();
         return 4 - scn.GetLSForcePileCount();

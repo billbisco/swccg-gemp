@@ -35,6 +35,7 @@ public class Card_1230_027_Tests {
                     put("vizam", "1230_20");
                     put("dsChamber", "6_162");
                     put("vader", "1_168");
+                    put("reeyees", "6_121");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -114,12 +115,12 @@ public class Card_1230_027_Tests {
         assertTrue(forfeitAfterJessCharms(scn, false) < 0);
     }
 
-    private int battleDestinyAt(VirtualTableScenario scn, boolean vizamThere) {
+    private int battleDestinyAt(VirtualTableScenario scn, boolean plotterThere) {
         var site = scn.GetDSStartingLocation();
         scn.StartGame();
         scn.MoveCardsToDSSideOfTable(scn.GetDSCard("den"));
         scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("obi"));
-        scn.MoveCardsToLocation(vizamThere ? site : scn.GetLSStartingLocation(), scn.GetDSCard("vizam"));
+        scn.MoveCardsToLocation(plotterThere ? site : scn.GetLSStartingLocation(), scn.GetDSCard("reeyees"));
         scn.SkipToDSTurn(Phase.BATTLE);
         scn.EnsureDSForcePile(1);
         scn.DSInitiateBattle(site);

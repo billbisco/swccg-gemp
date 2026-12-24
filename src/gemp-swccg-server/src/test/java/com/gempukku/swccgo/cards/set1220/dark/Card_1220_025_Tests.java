@@ -134,6 +134,8 @@ public class Card_1220_025_Tests {
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("bast")));
         scn.DSChooseCard(praji);
         scn.PassAllResponses();
+        scn.DSChoose("Pilot");
+        scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("tatooine"), devastator);
         assertTrue(scn.IsAboardAsPilot(devastator, praji));
     }
@@ -150,6 +152,8 @@ public class Card_1220_025_Tests {
         scn.PassAllResponses();
         assertFalse(selectable(scn, scn.DS, scn.GetDSCard("star")));
         scn.DSChooseCard(devastator);
+        scn.PassAllResponses();
+        scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboardAsPilot(devastator, praji));
         scn.LSPass();

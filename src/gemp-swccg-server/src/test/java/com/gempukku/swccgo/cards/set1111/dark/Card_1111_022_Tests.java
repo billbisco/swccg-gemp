@@ -203,7 +203,7 @@ public class Card_1111_022_Tests {
         } else {
             scn.AttachCardsTo(scn.GetLSCard("beru"), scn.GetLSCard("oldEllorrs"));
         }
-        scn.MoveCardsToLSHand(scn.GetLSCard("win"), scn.GetLSCard("win2"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("win"), scn.GetLSCard("harvest"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSFillerRange(1, 8));
         scn.LSPlayCard(scn.GetLSCard("win"));
