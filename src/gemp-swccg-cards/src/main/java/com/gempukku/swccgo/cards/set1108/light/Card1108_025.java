@@ -3,6 +3,11 @@ package com.gempukku.swccgo.cards.set1108.light;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
+import com.gempukku.swccgo.cards.conditions.OnTableCondition;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
+import com.gempukku.swccgo.logic.conditions.OrCondition;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -54,7 +59,12 @@ public class Card1108_025 extends AbstractNormalEffect {
     }
 
     private static Condition allAbilityFromAliens(PhysicalCard self) {
-        return new AllAbilityOnTableProvidedByCondition(self, self.getOwner(), aliensAndIndependentStarships());
+        return new OrCondition(
+                new AllAbilityOnTableProvidedByCondition(self, self.getOwner(), aliensAndIndependentStarships()),
+                // Talon Karrde (V): "ignores Jedi"
+                new AndCondition(new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__YERKA_MIG__IGNORES_JEDI),
+                        new AllAbilityOnTableProvidedByCondition(self, self.getOwner(), Filters.or(aliensAndIndependentStarships(), Filters.Jedi)),
+                        new OnTableCondition(self, Filters.and(Filters.your(self), aliensAndIndependentStarships(), Filters.hasAbilityOrHasPermanentPilotWithAbility))));
     }
 
     @Override

@@ -38,7 +38,7 @@ public class Card1115_027 extends AbstractRepublic {
     }
 
     @Override
-    protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
+    protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostToLocationModifier(self, -1,
                 Filters.sameSiteAs(self, Filters.and(Filters.your(self), Filters.Republic, Keyword.LEADER))));
