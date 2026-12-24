@@ -80,7 +80,7 @@ public class Card223_040 extends AbstractUsedInterrupt {
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
                             action.appendEffect(
-                                    new DeployCardFromLostPileEffect(action, Filters.or(Filters.bowcaster, Filters.Ewok_weapon), true));                                    
+                                    new DeployCardFromLostPileEffect(action, Filters.or(Filters.bowcaster, Filters.Ewok_weapon), false));
                         }
                 }  
             );
