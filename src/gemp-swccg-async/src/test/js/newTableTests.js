@@ -191,7 +191,7 @@ assert.deepStrictEqual([...TableView.systems([{system: 'B'}, {system: 'A'}, {sys
 const size = (card, known) => { const f = TableView.frame(card, known); return ((f[2] - f[0]) / (f[3] - f[1])).toFixed(2); };
 [[{zone: 'SIDE_OF_TABLE'}, {category: 'OBJECTIVE', title: 'x'}], [{zone: 'AT_LOCATION'}, {category: 'CHARACTER', title: 'a & b'}], [{zone: 'LOCATIONS'}, {category: 'LOCATION', subtype: 'SYSTEM', title: 'x'}], [{zone: 'LOCATIONS', horizontal: true}, {category: 'LOCATION', title: 'x'}]]
     .forEach(([card, known]) => assert.strictEqual(size(card, null), size(card, known), card.zone + ' has the same shape before and after its facts'));
-assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 150]].map(([guess, least, most]) => [35, 77, 150, 999, 20].map((right) => TableView.search(guess, least, most, (w) => w <= right)).join()),
+assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 150]].map(([guess, least, most]) => [35, 77, 150, 999, 20].map((right) => { const steps = TableView.search(guess, least, most); let step = steps.next(); while (!step.done) step = steps.next(step.value <= right); return step.value; }).join()),
     Array(4).fill('35,77,150,150,34'), 'the largest size is found from any first guess');
 
 // Strips and colors: a seat keeps its color and number for everybody, mine is the whole strip, names are escaped

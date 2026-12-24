@@ -44,6 +44,7 @@ public class GameEvent {
     private String _systemName;
     private List<String> _allParticipantIds;
     private SeatPlan _seatPlan;
+    private java.util.Map<String, String> _tableRules;
     private Integer _index;
     private String _blueprintId;
     private String _testingText;
@@ -192,6 +193,15 @@ public class GameEvent {
     /** Who sits where; only with more than two players. */
     public SeatPlan getSeatPlan() {
         return _seatPlan;
+    }
+
+    public java.util.Map<String, String> getTableRules() {
+        return _tableRules;
+    }
+
+    public GameEvent tableRules(java.util.Map<String, String> tableRules) {
+        _tableRules = tableRules;
+        return this;
     }
 
     public GameEvent seatPlan(SeatPlan seatPlan) {

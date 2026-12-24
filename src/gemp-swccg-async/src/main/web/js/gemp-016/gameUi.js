@@ -2499,6 +2499,16 @@ var GempSwccgGameUI = Class.extend({
         }
     },
 
+    /** More than two players: the rules this table has chosen, as sentences on top of the Options tab. The new table's help has them too. */
+    showTableRules: function (sent) {
+        if (!sent)
+            return;
+        this.tableRules = BigGames.rulesOf(sent);
+        var list = $("<ul></ul>");
+        $.each(this.tableRules, function (i, line) { $("<li></li>").text(line).appendTo(list); });
+        $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(list));
+    },
+
     renderGameRulesButton: function () {
         var that = this;
         var box = $("#gameOptionsBox");
@@ -2697,6 +2707,7 @@ var GempSwccgGameUI = Class.extend({
             this.animations.turnCardOver(gameEvent, animate);
         } else if (eventType == "P") {
             this.participant(gameEvent);
+            this.showTableRules(gameEvent.getAttribute("tableRules"));
         } else if (eventType == "RCFP") {
             this.animations.removeCardFromPlay(gameEvent, animate);
         } else if (eventType == "RLFP") {

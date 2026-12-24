@@ -525,7 +525,11 @@ def battles_of_several(p, report):
             t.feed('<ge type="D" id="9" participantId="p1" decisionType="MULTIPLE_CHOICE" text="Do you want to draw 1 battle destiny?">' + parameters(results=["Yes", "No"], choose="destiny", passTo="p5,p3", defaultIndex="-1") + "</ge>")
             seen = page.evaluate("[$('.ui-dialog:visible .passNote').text(), $('.ui-dialog:visible button').text()]")
             report(f"battle destiny, who is asked next: {size[0]}", seen[0] == "If not, p5 is asked." and "YesNo" in seen[1], str(seen))
+            page.wait_for_timeout(200)
             page.screenshot(path=f"/tmp/destiny-{size[0]}.png")
+            box = page.evaluate("""() => { const b = document.querySelector('.ui-dialog.nt-box').getBoundingClientRect(), f = document.querySelector('.nt-middle').getBoundingClientRect(), me = document.querySelector('.nt-seat.nt-lv-full, .nt-mine').getBoundingClientRect();
+                return [b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.height < 200, b.top >= f.bottom || b.left >= f.right, b.top >= me.bottom - 1 || b.left >= me.right - 1, getComputedStyle(document.querySelector('.nt-box .ui-dialog-titlebar')).display]; }""")
+            report(f"a yes or no question stands in the small box: {size[0]}", box == [True, True, True, "none"], str(box))
             page.evaluate("ui.cleanupDecision(); ui.smallDialog.dialog('close'); ui.decisionLimit = 300; ui.ownDecisionPending = false")
             line = "[...document.querySelectorAll('.nt-waiting')].filter((e) => e.offsetWidth).map((e) => e.textContent).join('|')"
             waits = lambda who, seconds: t.feed(f'<ge type="WF" allParticipantIds="{who}" seconds="{seconds}"/>')
@@ -536,6 +540,15 @@ def battles_of_several(p, report):
                 seen.append([page.evaluate(line), page.evaluate("[...document.querySelectorAll('.nt-choosing-now')].map((e) => e.closest('.nt-seat').querySelector('.nt-num').textContent).join()"), page.evaluate("[...document.querySelectorAll('.nt-choosing-now')].every((e) => /^(Choosing )?(4:[45]\\d|5:00)$/.test(e.textContent) && e.getBoundingClientRect().right <= e.closest('.nt-seat').getBoundingClientRect().right + 1 && e.getBoundingClientRect().bottom <= e.closest('.nt-seat').getBoundingClientRect().bottom + 1 && e.closest('.nt-seat').querySelector('.nt-name b').offsetWidth >= 14)")])
                 if "p6" in who:
                     page.screenshot(path=f"/tmp/waits-{size[0]}.png")
+            page.evaluate("ui.processGameEvent($.parseXML('<ge type=\"P\" allParticipantIds=\"p1,p2,p3,p4,p5,p6,p7,p8\" participantId=\"p1\" teams=\"0,1,0,1,0,1,0,1\" sides=\"DARK,LIGHT,DARK,LIGHT,DARK,LIGHT,DARK,LIGHT\" tableRules=\"battlePayments:fixed,teamForceDrains:once,partnersJoinAttack:true,trueOutOfPlay:everyone,new:x\"/>').documentElement, false)")
+            page.wait_for_timeout(300)
+            for tool in ("menu", "help", "big"):
+                page.locator(f"#newTable [data-tool={tool}]").first.evaluate("(e) => e.click()")
+                page.wait_for_timeout(150)
+            rules = page.evaluate("[$('#gameOptionsBox .tableRules li').length, document.querySelectorAll('.nt-help ul')[0].children.length, document.querySelectorAll('.nt-help ul')[1].children.length, (() => { const r = document.querySelector('.nt-help').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()]")
+            page.screenshot(path=f"/tmp/big-{size[0]}.png")
+            page.locator("#newTable [data-tool=menu]").first.evaluate("(e) => e.click()")
+            report(f"the rules of the table and how big games work: {size[0]}", rules == [4, 4, 10, True], str(rules))
             report(f"whom the table waits for: {size[0]}", seen == [["Waiting for p4", "4", True], ["Waiting for p2 and p4", "2,4", True], ["Waiting for p2, p3, p4 and 2 more", "2,3,4,5,6", True], ["", "", True]], str(seen))
             report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
