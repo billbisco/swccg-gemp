@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
+import com.gempukku.swccgo.common.Persona;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Statistic;
@@ -39,6 +40,7 @@ public class Card601_216 extends AbstractCharacterWeapon {
     public Card601_216() {
         super(Side.DARK, 1, "Dooku's Lightsaber", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setGameText("Deploy on Dooku or a [Separatist] character of ability > 4. Adds 1 to this character's duel and lightsaber combat totals. May add 1 to Force drain where present. May target a character for free. Draw two destiny. Target hit, and its forfeit = 0, if total destiny > defense value.");
+        addPersona(Persona.DOOKUS_LIGHTSABER);
         addKeywords(Keyword.LIGHTSABER);
         addIcons(Icon.EPISODE_I, Icon.LEGACY_BLOCK_9);
         setMatchingCharacterFilter(Filters.Dooku);
