@@ -126,7 +126,7 @@ public class Card1_014 extends AbstractAlien {
         // Check condition(s)
         if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)) {
             final Filter yourWarriorAtSameSite = Filters.and(Filters.your(self), Filters.warrior, Filters.atSameSite(self));
-            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterActive(game, self, SpotOverride.INCLUDE_STOLEN,
+            Collection<PhysicalCard> stolenDevicesAndWeapons = Filters.filterAllOnTable(game,
                     Filters.and(Filters.or(Filters.device, Filters.weapon), Filters.stolen, Filters.attachedTo(self), Filters.deviceOrWeaponCanBeTransferredTo(true, yourWarriorAtSameSite)));
             if (!stolenDevicesAndWeapons.isEmpty()) {
 
