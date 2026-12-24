@@ -15,7 +15,6 @@ public class Card_1104_048_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("stalker", "1104_48");

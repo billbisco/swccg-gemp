@@ -100,21 +100,7 @@ public class Card_1106_042_Tests {
         scn.SkipToPowerSegment();
         scn.PrepareDSDestiny(3);
         scn.DSChooseYes();
-        int safety = 0;
-        while (safety++ < 16 && !scn.GetDSAvailableActions().toString().contains("Add 1 to destiny")) {
-            if (scn.DSDecisionAvailable("optional") || scn.DSDecisionAvailable("Optional")
-                    || (scn.DSGetDecision() != null && scn.GetDSAvailableActions().isEmpty())) {
-                scn.DSPass();
-            } else if (scn.LSDecisionAvailable("optional") || scn.LSDecisionAvailable("Optional")
-                    || scn.LSGetDecision() != null) {
-                scn.LSPass();
-            } else {
-                break;
-            }
-        }
-        assertTrue("Lando add destiny missing. decision=" + scn.DSGetDecision()
-                        + " actions=" + scn.GetDSAvailableActions(),
-                scn.GetDSAvailableActions().toString().contains("Add 1 to destiny"));
+        assertTrue(Offered(scn, scn.DS, lando));
         scn.DSChooseAction("Add 1 to destiny");
         scn.PassAllResponses();
         assertEquals(4, scn.GetDSTotalDestiny());
@@ -133,16 +119,9 @@ public class Card_1106_042_Tests {
         scn.MoveCardsToTopOfDSReserveDeck(hero);
         assertTrue(scn.DSCardActionAvailable(lando, "Take A Real Hero into hand from Reserve Deck"));
         scn.DSUseCardAction(lando, "Take A Real Hero into hand from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if (hero.getZone() == Zone.HAND) {
-                break;
-            }
-            if (scn.DSHasCardChoiceAvailable(hero)) {
-                scn.DSChooseCard(hero);
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+        scn.PassAllResponses();
+        scn.DSChooseCard(hero);
+        scn.PassAllResponses();
         assertEquals(Zone.HAND, hero.getZone());
     }
 

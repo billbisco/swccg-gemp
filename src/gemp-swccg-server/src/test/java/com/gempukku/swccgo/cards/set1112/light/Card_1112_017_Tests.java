@@ -93,8 +93,8 @@ public class Card_1112_017_Tests {
     public void OrrimaarkoMayTakeOnlyTheRifle() {
         var scn = Searching();
         scn.LSChooseCards(scn.GetLSCard("rifle"));
-        System.out.println("DBGo "+String.join(",", scn.LSGetADParam("cardId"))+"|"+String.join(",", scn.LSGetADParam("blueprintId"))+"|"+scn.LSGetChoiceMin()+scn.LSGetChoiceMax());
-        scn.LSDecided("");
+        // Confirming the same selection finishes the choice
+        scn.LSChooseCards(scn.GetLSCard("rifle"));
         scn.PassAllResponses();
         assertInHand(scn.GetLSCard("rifle"));
         assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("planning"), scn.GetLSCard("rifle2"));

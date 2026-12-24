@@ -27,7 +27,6 @@ public class Card_1105_035_Tests {
                     put("stinger", "10_49");
                     put("tie", "1_304");
                     put("system", "1_282");
-                    put("rifle2", "1_312");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

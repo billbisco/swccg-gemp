@@ -24,7 +24,6 @@ public class Card_1113_025_Tests {
                 new HashMap<>() {{
                     put("watch", "1113_25");
                     put("trooper", "1_194");
-                    put("vader", "1_168");
                     put("kessel", "1113_15");
                     put("carida", "8_156");
                     put("lando", "1106_42");

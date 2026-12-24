@@ -21,8 +21,6 @@ public class Card_1106_001_Tests {
                     put("han", "1_11");
                 }},
                 new HashMap<>() {{
-                    put("stunning", "2_140");
-                    put("vader", "1_168");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

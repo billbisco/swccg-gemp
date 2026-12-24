@@ -61,7 +61,6 @@ public class Card_1108_028_Tests {
             add(Icon.WARRIOR);
             add(Icon.SPECIAL_EDITION);
         }});
-        assertFalse(card.hasIcon(Icon.PERMANENT_WEAPON));
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_8, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }

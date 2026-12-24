@@ -94,6 +94,7 @@ public class Card_1113_001_Tests {
         public HashMap<String, String> Cards() {
             return new HashMap<>() {{
                 put("sycfa", "111_6");
+                // Deployed by Set Your Course For Alderaan at the start of the game
                 put("deathstar", "2_143");
                 put("alderaanSys", "1_281");
                 put("db327", "1_285");

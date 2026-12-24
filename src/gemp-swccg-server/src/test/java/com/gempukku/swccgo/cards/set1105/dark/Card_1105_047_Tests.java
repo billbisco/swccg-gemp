@@ -23,7 +23,6 @@ public class Card_1105_047_Tests {
                 new HashMap<>() {{
                     put("impact", "1105_47");
                     put("trooper", "1_168");
-                    put("vaderSaber", "1_324");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

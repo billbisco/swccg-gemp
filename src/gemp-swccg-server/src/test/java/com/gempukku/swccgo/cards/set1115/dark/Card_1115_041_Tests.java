@@ -120,50 +120,9 @@ public class Card_1115_041_Tests {
 
         assertTrue(scn.DSCardPlayAvailable(collateral, "Deploy Dewback"));
         scn.DSPlayCard(collateral, "Deploy Dewback");
-        for (int i = 0; i < 20; i++) {
-            if (dewback.getZone() == Zone.AT_LOCATION) {
-                break;
-            }
-            if (scn.DSHasCardChoiceAvailable(dewback)) {
-                scn.DSChooseCard(dewback);
-                continue;
-            }
-            if (scn.DSHasCardChoiceAvailable(site)) {
-                scn.DSChooseCard(site);
-                continue;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && scn.DSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.DSDecisionAvailable("Choose Force")) {
-                var force = scn.GetTopOfDSForcePile();
-                if (force != null) {
-                    scn.DSChooseCard(force);
-                }
-                continue;
-            }
-            break;
-        }
-        for (int i = 0; i < 10; i++) {
-            if (collateral.getZone() == Zone.USED_PILE) {
-                break;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null && scn.DSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.DSPass();
-                continue;
-            }
-            break;
-        }
-
+        scn.PassAllResponses();
+        scn.DSChooseCard(dewback);
+        scn.PassAllResponses();
         assertAtLocation(site, dewback);
         assertInZone(Zone.USED_PILE, collateral);
     }

@@ -16,7 +16,6 @@ public class Card_1108_050_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                 }},
                 new HashMap<>() {{
                     put("wooof", "1108_50");
@@ -26,7 +25,6 @@ public class Card_1108_050_Tests {
                     put("jabba", "6_109");
                     put("tie", "1_300");
                     put("system", "1_282");
-                    put("response", "9_121");
                     put("trooper", "1_194");
                 }},
                 20, 20,

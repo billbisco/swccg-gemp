@@ -15,9 +15,7 @@ public class Card_1104_035_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("luke", "1_19");
                     put("atgar", "3_72");
-                    put("golan", "3_75");
                     put("sense", "1_109");
                     put("trooper", "1_28");
                 }},
@@ -30,7 +28,6 @@ public class Card_1104_035_Tests {
                     put("empty", "3_157");
                     put("ridge", "3_149");
                     put("plains", "3_148");
-                    put("corridor", "3_146");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

@@ -141,8 +141,6 @@ public class Card_1117_015_Tests {
                     : scn.AwaitingDSAttritionPayment() && scn.GetUnpaidDSBattleDamage() == 0) return true;
             if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayBattleDamageFromReserveDeck();
             else if (scn.AwaitingDSBattleDamagePayment()) scn.DSPayBattleDamageFromReserveDeck();
-            else if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseYes();
-            else if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseYes();
             else scn.PassResponses();
         }
         fail("Battle never reached attrition payment or its end");
@@ -260,10 +258,7 @@ public class Card_1117_015_Tests {
         scn.PrepareLSDestiny(2);
         scn.SkipToEndOfPowerSegment(true);
         for (int i = 0; i < 20 && !scn.AwaitingLSBattleDamagePayment(); i++) {
-            if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseYes();
-            else if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseYes();
-            else if (scn.DSDecisionAvailable("(if desired)")) scn.DSPass();
-            else scn.PassResponses();
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertEquals(4, scn.GetUnpaidLSAttrition());
         assertTrue(scn.AwaitingLSBattleDamagePayment());

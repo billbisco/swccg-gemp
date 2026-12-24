@@ -18,7 +18,6 @@ public class Card_1105_010_Tests {
                 new HashMap<>() {{
                     put("luke", "1_19");
                     put("maneuver", "1105_10");
-                    put("lukeSaber", "9_90");
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");

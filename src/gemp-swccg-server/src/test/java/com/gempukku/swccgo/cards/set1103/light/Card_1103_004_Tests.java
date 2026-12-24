@@ -24,7 +24,6 @@ public class Card_1103_004_Tests {
                     put("atst", "1109_2");
                 }},
                 new HashMap<>() {{
-                    put("tie", "1_304");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,

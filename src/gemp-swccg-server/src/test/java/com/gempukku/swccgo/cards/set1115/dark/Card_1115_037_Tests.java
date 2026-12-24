@@ -74,10 +74,8 @@ public class Card_1115_037_Tests {
         assertTrue(scn.DSCardPlayAvailable(combo, "Deploy Nal Hutta from Reserve Deck"));
         scn.DSPlayCard(combo, "Deploy Nal Hutta from Reserve Deck");
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(nalhutta)) {
-            scn.DSChooseCard(nalhutta);
-            scn.PassAllResponses();
-        }
+        scn.DSChooseCard(nalhutta);
+        scn.PassAllResponses();
         assertTrue(nalhutta.getZone() == Zone.AT_LOCATION || nalhutta.getZone() == Zone.LOCATIONS);
     }
 

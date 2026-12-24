@@ -154,7 +154,7 @@ public class Card_1112_037_Tests {
         alderaan.setBlownAway(true);
         scn.MoveCardsToLSHand(scn.GetLSCard("corvette"));
         scn.LSActivateForceCheat(5);
-        scn.SkipToPhase(Phase.CONTROL);
+        scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSUseCardAction(maneuver, "Target a system as Subjugated");
         scn.DSChooseCard(tatooine);
         scn.PassAllResponses();

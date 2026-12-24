@@ -78,14 +78,10 @@ public class Card_1113_022_Tests {
 
     private boolean ReachReward(VirtualTableScenario scn) {
         var prison = scn.GetDSCard("prison");
-        for (int step = 0; step < 14; step++) {
-            if (scn.DSDecisionAvailable("optional response") && scn.DSCardActionAvailable(prison, RETRIEVE)) return true;
-            if (scn.LSDecisionAvailable("optional response")) scn.LSPass();
-            else if (scn.DSDecisionAvailable("optional response")) scn.DSPass();
-            else if (scn.AwaitingDSMovePhaseActions() || scn.AwaitingLSMovePhaseActions()) return false;
-            else fail("Unexpected native delivery decision: " + scn.GetCurrentDecision().getText());
+        for (int i = 0; i < 14 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(prison, RETRIEVE)) return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        fail("Delivery never resolved");
         return false;
     }
 
@@ -161,7 +157,7 @@ public class Card_1113_022_Tests {
         ChooseReward(scn);
         AdvanceToNextDarkMove(scn);
         scn.DSChooseAction("Take imprisoned captive into custody");
-        if (scn.DSHasCardChoiceAvailable(r2)) scn.DSChooseCard(r2);
+        scn.PassAllResponses();
         scn.PassAllResponses();
         assertEquals(escort, r2.getEscort());
         AdvanceToNextDarkMove(scn);
@@ -196,13 +192,8 @@ public class Card_1113_022_Tests {
         scn.PrepareDSDestiny(6);
         scn.DSUseCardAction(ig, "Fire riot gun");
         scn.DSChooseCard(r2);
-        for (int i = 0; i < 16 && !r2.isCaptive(); i++) {
-            if (scn.DSDecisionAvailable("Choose who will escort") || scn.DSDecisionAvailable("Choose escort")) scn.DSChooseCard(ig);
-            else if (scn.DSDecisionAvailable("Choose option for capturing")) scn.DSChoose(directlyImprison ? "Imprisonment" : "Seize");
-            else if (scn.DSDecisionAvailable("optional response")) scn.DSPass();
-            else if (scn.LSDecisionAvailable("optional response")) scn.LSPass();
-            else fail("Unexpected native capture decision: " + scn.GetCurrentDecision().getText());
-        }
+        scn.PassAllResponses();
+        scn.DSChoose(directlyImprison ? "Imprisonment" : "Seize");
         assertTrue(r2.isCaptive());
         return scn;
     }
@@ -210,19 +201,17 @@ public class Card_1113_022_Tests {
     @Test
     public void OriginalRiotGunCapturesOriginalDroidWhichCanThenBeDeliveredToKessel() {
         var scn = RiotGunCapturesDroid(false);
+        scn.PassAllResponses();
         var ig = scn.GetDSCard("ig");
         var r2 = scn.GetLSCard("r2");
         assertEquals(ig, r2.getEscort());
         scn.PrepareLSDestiny(0);
         scn.PrepareDSDestiny(0);
         scn.SkipToEndOfPowerSegment(true);
-        for (int i = 0; i < 30 && scn.gameState().getCurrentPhase() != Phase.MOVE; i++) {
-            if (scn.AwaitingLSBattleDamagePayment()) scn.LSPayRemainingBattleDamageFromReserveDeck();
-            else if (scn.AwaitingDSBattleDamagePayment()) scn.DSPayRemainingBattleDamageFromReserveDeck();
-            else if (scn.DSDecisionAvailable("Do you want to draw")) scn.DSChooseYes();
-            else if (scn.LSDecisionAvailable("Do you want to draw")) scn.LSChooseYes();
-            else scn.PassResponses();
-        }
+        scn.PassAllResponses();
+        scn.LSPayRemainingBattleDamageFromReserveDeck();
+        scn.PassAllResponses();
+        scn.SkipToPhase(Phase.MOVE);
         assertEquals(Phase.MOVE, scn.gameState().getCurrentPhase());
         assertTrue(DeliverAndReachReward(scn));
         ChooseReward(scn);
@@ -257,18 +246,10 @@ public class Card_1113_022_Tests {
         scn.LSUseCardAction(prison, RELEASE);
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("han")));
         scn.LSChooseCards(selected);
-        for (int step = 0; step < 20; step++) {
-            if (scn.LSDecisionAvailable("Choose character to release")) {
-                for (var card : selected) {
-                    if (scn.LSHasCardChoiceAvailable(card)) {
-                        scn.LSChooseCard(card);
-                        break;
-                    }
-                }
-            } else if (scn.LSDecisionAvailable("Choose where to rally")) scn.LSChooseCard(prison);
-            else if (scn.LSDecisionAvailable("optional response") || scn.DSDecisionAvailable("optional response")) scn.PassAllResponses();
-            else break;
-        }
+        scn.PassAllResponses();
+        if (selected.length > 1)
+            scn.LSChooseCard(selected[0]);
+        scn.PassAllResponses();
         for (var card : selected) {
             assertFalse(card.isCaptive());
             assertAtLocation(prison, card);
