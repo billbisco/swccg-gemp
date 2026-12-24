@@ -51,20 +51,7 @@ public class GuiUtils {
         if (battleState == null || battleState.isReachedDamageSegment())
             return -1;
 
-        String preBattleDestinyPlayerIdToUse = battleState.isPreBattleDestinyTotalPowerSwitched() ? game.getOpponent(playerId) : playerId;
-
-        float totalPower = game.getModifiersQuerying().getTotalPowerAtLocation(game.getGameState(), battleState.getBattleLocation(), preBattleDestinyPlayerIdToUse, true, false);
-
-        // Add total destiny to power only
-        totalPower += battleState.getTotalDestinyToPowerOnly(preBattleDestinyPlayerIdToUse);
-
-        // Add total battle destiny to power
-        totalPower += battleState.getTotalBattleDestiny(game, playerId);
-
-        // Apply any modifiers after destinies are drawn
-        totalPower += game.getModifiersQuerying().getTotalPowerDuringBattle(game.getGameState(), playerId, battleState.getBattleLocation());
-
-        return Math.max(0, totalPower);
+        return battleState.getPowerOfSide(game, playerId);
     }
 
     /**

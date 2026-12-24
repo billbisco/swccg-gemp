@@ -161,17 +161,19 @@ class SeatsTable {
                 && feedback.getAwaitingDecision(player) != null && feedback.getAwaitingDecision(player).getText().startsWith("Choose " + phase.getHumanReadable() + " action"), 3000));
     }
 
-    /** Puts a site with Force icons of both sides from somebody's Reserve Deck on table. */
+    /** Puts a site with Force icons of both sides on table: from somebody's Reserve Deck, or from a hand if none is left there. */
     PhysicalCard site() {
-        for (String player : plan.getPlayers()) {
-            for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
-                if (!Filters.exterior_site.accepts(game, card) || card.getBlueprint().getIconCount(Icon.DARK_FORCE) == 0
-                        || card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) == 0
-                        || state().getTopLocations().stream().anyMatch(location -> location.getTitle().equals(card.getTitle())))
-                    continue;
-                if (putOnTable(card))
-                    return card;
-            }
+        List<PhysicalCard> cards = new ArrayList<>();
+        for (String player : plan.getPlayers())
+            cards.addAll(state().getReserveDeck(player));
+        for (String player : plan.getPlayers())
+            cards.addAll(state().getHand(player));
+        for (PhysicalCard card : cards) {
+            if (Filters.exterior_site.accepts(game, card) && card.getBlueprint().getIconCount(Icon.DARK_FORCE) > 0
+                    && card.getBlueprint().getIconCount(Icon.LIGHT_FORCE) > 0
+                    && state().getTopLocations().stream().noneMatch(location -> location.getTitle().equals(card.getTitle()))
+                    && putOnTable(card))
+                return card;
         }
         throw new IllegalStateException("No such site in the decks");
     }

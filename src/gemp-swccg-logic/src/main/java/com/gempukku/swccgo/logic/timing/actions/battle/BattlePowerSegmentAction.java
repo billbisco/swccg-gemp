@@ -50,22 +50,28 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                         // Player that initiated battle draws destiny first
                         String playerId = battleState.getPlayerInitiatedBattle();
                         String opponent = game.getOpponent(playerId);
+                        // Everybody of a side, in the order in which they are asked
+                        List<String> players = battleState.getAskingOrder(playerId), opponents = battleState.getAskingOrder(opponent);
 
                         // Draw destinies to power only (gated: battle may end mid-power-segment)
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToPowerOnlyEffect(_action, playerId)));
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToPowerOnlyEffect(_action, opponent)));
+                        for (String each : players)
+                            appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToPowerOnlyEffect(_action, each)));
+                        for (String each : opponents)
+                            appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToPowerOnlyEffect(_action, each)));
 
                         // Draw battle destinies (gated like weapons-segment canContinue checks)
                         appendEffect(new ContinuePowerSegmentEffect(_action, new TriggeringResultEffect(_action, new BeforeBattleDestinyDrawsResult(playerId))));
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new CheckToDrawBattleDestinyEffect(_action, playerId)));
+                        appendBattleDestinyDraws(players);
                         appendEffect(new ContinuePowerSegmentEffect(_action, new TriggeringResultEffect(_action, new BattleDestinyDrawsCompleteForPlayerResult(playerId))));
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new CheckToDrawBattleDestinyEffect(_action, opponent)));
+                        appendBattleDestinyDraws(opponents);
                         appendEffect(new ContinuePowerSegmentEffect(_action, new TriggeringResultEffect(_action, new BattleDestinyDrawsCompleteForPlayerResult(opponent))));
                         appendEffect(new ContinuePowerSegmentEffect(_action, new TriggeringResultEffect(_action, new BattleDestinyDrawsCompleteForBothPlayersResult(playerId))));
 
                         // Draw destinies to attrition only
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToAttritionOnlyEffect(_action, playerId)));
-                        appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToAttritionOnlyEffect(_action, opponent)));
+                        for (String each : players)
+                            appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToAttritionOnlyEffect(_action, each)));
+                        for (String each : opponents)
+                            appendEffect(new ContinuePowerSegmentEffect(_action, new DrawDestinyToAttritionOnlyEffect(_action, each)));
 
                         // Calculate initial attrition
                         appendEffect(new ContinuePowerSegmentEffect(_action, new CalculateInitialAttritionEffect(_action)));
@@ -74,6 +80,16 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
         );
     }
 
+
+    /** Each player of a side draws what their own cards add, the first who wants to also the one for the side's ability. */
+    private void appendBattleDestinyDraws(List<String> players) {
+        for (String each : players)
+            appendEffect(new ContinuePowerSegmentEffect(this, new CheckToDrawBattleDestinyEffect(this, each, false)));
+        if (players.size() > 1) {
+            for (String each : players)
+                appendEffect(new ContinuePowerSegmentEffect(this, new CheckToDrawBattleDestinyEffect(this, each, true)));
+        }
+    }
 
     /**
      * Runs a queued power-segment step only if the battle can still continue
@@ -155,7 +171,7 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
             final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
             // Determine how many destinies to power only player must draw
-            final int numDraws = modifiersQuerying.getNumDestinyDrawsToTotalPowerOnly(gameState, _playerId, false, false);
+            final int numDraws = modifiersQuerying.getNumDestinyToTotalPowerAddedBy(gameState, _playerId);
             if (numDraws > 0) {
                 if (gameState.getReserveDeckSize(_playerId) > 0) {
                     subAction.appendEffect(
@@ -192,20 +208,36 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
      */
     private class CheckToDrawBattleDestinyEffect extends AbstractSubActionEffect {
         private String _playerId;
+        private boolean _ifUnableToOtherwise;
 
         /**
          * Creates a private effect that allows the specified player to draw battle destiny.
          * @param action the action performing this effect
          * @param playerId the player
+         * @param ifUnableToOtherwise for a side of several players: only if nobody of it can draw for another reason
          */
-        private CheckToDrawBattleDestinyEffect(Action action, String playerId) {
+        private CheckToDrawBattleDestinyEffect(Action action, String playerId, boolean ifUnableToOtherwise) {
             super(action);
             _playerId = playerId;
+            _ifUnableToOtherwise = ifUnableToOtherwise;
         }
 
         @Override
         public boolean isPlayableInFull(SwccgGame game) {
             return true;
+        }
+
+        private int getNumDraws(GameState gameState, BattleState battleState, ModifiersQuerying modifiersQuerying) {
+            if (battleState.getSides() == null || battleState.getSides().alliesOf(_playerId).isEmpty())
+                return modifiersQuerying.getNumBattleDestinyDraws(gameState, _playerId, false, false);
+            if (_ifUnableToOtherwise)
+                return modifiersQuerying.isSideUnableToDrawBattleDestiny(gameState, _playerId) && battleState.getNumBattleDestinyDrawn(_playerId) == 0
+                        ? modifiersQuerying.getNumBattleDestinyDrawsIfUnableToOtherwise(gameState, _playerId) : 0;
+            return modifiersQuerying.getNumBattleDestinyAddedBy(gameState, _playerId) + (isForAbility(gameState, battleState, modifiersQuerying) ? 1 : 0);
+        }
+
+        private boolean isForAbility(GameState gameState, BattleState battleState, ModifiersQuerying modifiersQuerying) {
+            return !_ifUnableToOtherwise && !battleState.isDrawnForAbility(_playerId) && modifiersQuerying.isEnoughAbilityForBattleDestiny(gameState, _playerId);
         }
 
         @Override
@@ -219,7 +251,7 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
             final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
             // Determine how many battle destinies player can draw
-            final int numDraws = modifiersQuerying.getNumBattleDestinyDraws(gameState, _playerId, false, false);
+            final int numDraws = getNumDraws(gameState, battleState, modifiersQuerying);
             final int numDrawsWithLimit = modifiersQuerying.getNumBattleDestinyDraws(gameState, _playerId, true, false);
             if (numDraws > 0 && numDrawsWithLimit > 0) {
                 if (gameState.getReserveDeckSize(_playerId) > 0) {
@@ -236,6 +268,8 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                                 @Override
                                 protected void validDecisionMade(int index, String result) {
                                     if ("Yes".equals(result)) {
+                                        if (isForAbility(gameState, battleState, modifiersQuerying))
+                                            battleState.drawsForAbility(_playerId);
                                         subAction.appendEffect(
                                                 new DrawDestinyEffect(_action, _playerId, numDraws, DestinyType.BATTLE_DESTINY) {
                                                     @Override
@@ -300,7 +334,7 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
             final ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
             // Determine how many destinies to attrition only player must draw
-            int numDraws = modifiersQuerying.getNumDestinyDrawsToAttritionOnly(gameState, _playerId, false, false);
+            int numDraws = modifiersQuerying.getNumDestinyToAttritionAddedBy(gameState, _playerId);
             if (numDraws > 0 && battleState.getNumUncanceledBattleDestinyDrawn(_playerId) == 0) { //unless total battle destiny exists, numDraws for attrition destinies is an unmodifiable 0
                 numDraws = 0;
                 gameState.sendMessage("Number of attrition destiny draws for " + _playerId + " reduced to 0 due to not having a total battle destiny.");
