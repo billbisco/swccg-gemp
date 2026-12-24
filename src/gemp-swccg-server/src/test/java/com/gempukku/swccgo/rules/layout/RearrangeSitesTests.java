@@ -60,6 +60,10 @@ public class RearrangeSitesTests {
                     put("escort", "1_166"); // Colonel Wullf Yularen
                     put("droid", "1_163"); // LIN-V8K (Mining Droid)
                     put("bolt", "1_205"); // Restraining Bolt
+                    put("spy", "1_177"); // Garindan
+                    put("rifle", "1_312"); // Blaster Rifle
+                    put("comlink", "1_201"); // Comlink
+                    put("shuttle", "1_303"); // landed starship
                     put("hallway", "14_112"); // Naboo: Theed Palace Hallway (Dark)
                     put("generator", "13_076"); // Naboo: Theed Palace Generator (Dark)
                     put("generator-core", "13_077"); // Naboo: Theed Palace Generator Core (Dark)
@@ -1196,5 +1200,54 @@ public class RearrangeSitesTests {
         assertTrue(scn.gameState().getBetweenSiteCardsCrossed(b, c).isEmpty());
         assertEquals(2, scn.game().getModifiersQuerying().getDistanceBetweenSites(scn.gameState(), a, c).intValue());
         assertIndexesMatchVisualRow(scn);
+    }
+
+    @Test
+    public void RearrangeSitesEverythingAtTheSitesRidesAlong() {
+        //test1: weapons, devices, a landed starship with its pilot, an undercover spy and a missing character keep their site
+        //test2: nobody counts as having moved
+        var scn = GetScenario();
+
+        var corridor = scn.GetDSCard("corridor");
+        var warRoom = scn.GetDSCard("war-room");
+        var conference = scn.GetDSCard("conference");
+        var trooper = scn.GetDSFiller(1);
+        var pilot = scn.GetDSFiller(2);
+        var missing = scn.GetDSFiller(3);
+        var spy = scn.GetDSCard("spy");
+        var rifle = scn.GetDSCard("rifle");
+        var comlink = scn.GetDSCard("comlink");
+        var shuttle = scn.GetDSCard("shuttle");
+        var rebel = scn.GetLSFiller(1);
+
+        scn.StartGame();
+        putLocation(scn, corridor);
+        putLocation(scn, warRoom);
+        putLocation(scn, conference);
+        putAtSite(scn, corridor, trooper, rebel);
+        scn.AttachCardsTo(trooper, rifle, comlink);
+        putAtSite(scn, warRoom, shuttle, missing);
+        scn.BoardAsPassenger(shuttle, pilot);
+        scn.MakeCardGoMissing(missing);
+        putAtSite(scn, conference, spy);
+        scn.MakeCardGoUndercover(spy);
+
+        List<PhysicalCard> newOrder = reversed(interiorTops(scn, Title.Death_Star));
+        assertTrue(RearrangeSites.rearrangeInteriorSites(scn.game(), Title.Death_Star, newOrder));
+
+        assertEquals(newOrder, interiorTops(scn, Title.Death_Star));
+        assertIndexesMatchRow(scn);
+        assertTrue(scn.CardsAtLocation(corridor, trooper, rebel)); //test1
+        assertTrue(scn.IsAttachedTo(trooper, rifle));
+        assertTrue(scn.IsAttachedTo(trooper, comlink));
+        assertTrue(scn.CardsAtLocation(warRoom, shuttle));
+        assertTrue(scn.IsAboardAsPassenger(shuttle, pilot));
+        assertTrue(missing.isMissing());
+        assertEquals(warRoom, missing.getAtLocation());
+        assertTrue(spy.isUndercover());
+        assertEquals(conference, spy.getAtLocation());
+        for (var card : new PhysicalCardImpl[]{trooper, shuttle, spy, rebel}) {
+            assertTrue(Filters.hasNotPerformedRegularMove.accepts(scn.game(), card)); //test2
+        }
     }
 }
