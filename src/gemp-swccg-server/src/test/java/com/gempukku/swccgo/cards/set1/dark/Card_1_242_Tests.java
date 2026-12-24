@@ -28,7 +28,6 @@ public class Card_1_242_Tests {
                     put("jawa2", "1_12"); // Jawa
                     put("jawa3", "1_12"); // Jawa
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("cantina", "1_128"); // Tatooine: Cantina
                 }},
                 new HashMap<>() {{
                     put("card", "1_242"); // Dead Jawa

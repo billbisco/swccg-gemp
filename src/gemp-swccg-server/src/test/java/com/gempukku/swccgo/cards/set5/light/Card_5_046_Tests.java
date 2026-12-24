@@ -75,6 +75,7 @@ public class Card_5_046_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("card"));
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
         scn.SkipToDamageSegment(false);
         assertTrue(scn.LSWonBattle());
         scn.DSPayRemainingBattleDamageFromReserveDeck();
@@ -167,7 +168,7 @@ public class Card_5_046_Tests {
         scn.MoveLocationToTable(scn.GetLSCard("cantina"));
         scn.MoveCardsToLSSideOfTable(scn.GetLSCard("vane"));
         WinBattle(scn, scn.GetLSCard("cantina"), "obi", "motti");
-        assertTrue(scn.AwaitingDSBattlePhaseActions());
-        assertInHand(scn.GetLSCard("card"));
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("card"), "adjacent site"));
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("card"), "Weather Vane"));
     }
 }

@@ -107,7 +107,7 @@ public class Card_5_162_Tests {
         assertEquals(attrition - 1, scn.GetUnpaidDSAttrition());
         assertEquals(yourPower, scn.GetDSTotalPower());
         assertEquals(opponentsAttrition, scn.GetUnpaidLSAttrition());
-        assertEquals(force - 0, scn.GetDSForcePileCount());
+        assertEquals(force, scn.GetDSForcePileCount());
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
     }
 
@@ -148,7 +148,6 @@ public class Card_5_162_Tests {
         scn.SkipToEndOfPowerSegment(true);
         assertFalse(MayBePlayed(scn));
     }
-
 
     /** Your opponent plays the Interrupt and you respond by canceling it. */
     private void CancelPlayed(VirtualTableScenario scn, String name, PhysicalCardImpl... targets) {

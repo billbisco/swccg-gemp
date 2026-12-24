@@ -153,7 +153,6 @@ public class Card_3_041_Tests {
         assertFalse(MayBePlayed(scn));
     }
 
-
     /** Your opponent plays the Interrupt and you respond by canceling it. */
     private void CancelPlayed(VirtualTableScenario scn, String name, PhysicalCardImpl... targets) {
         var interrupt = scn.GetDSCard(name);

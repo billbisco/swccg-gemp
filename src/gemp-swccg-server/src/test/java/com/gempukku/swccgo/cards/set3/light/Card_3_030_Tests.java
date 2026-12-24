@@ -33,7 +33,6 @@ public class Card_3_030_Tests {
                 }},
                 new HashMap<>() {{
                     put("soldier", "1_194"); // Stormtrooper
-                    put("vader", "1_168"); // Darth Vader
                     put("hoth", "3_143"); // Hoth
                     put("perimeter", "3_144"); // Hoth: Defensive Perimeter (3rd Marker)
                     put("storm", "3_104"); // Ice Storm

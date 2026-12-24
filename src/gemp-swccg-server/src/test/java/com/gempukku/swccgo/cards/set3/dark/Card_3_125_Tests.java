@@ -31,7 +31,6 @@ public class Card_3_125_Tests {
                     put("roar", "2_58"); // Wookiee Roar
                     put("back", "1_83"); // Han's Back
                     put("debt", "6_70"); // Life Debt
-                    put("falcon", "1_143"); // Millennium Falcon
                 }},
                 new HashMap<>() {{
                     put("card", "3_125"); // Furry Fury
@@ -107,7 +106,7 @@ public class Card_3_125_Tests {
         assertEquals(attrition - 2, scn.GetUnpaidDSAttrition());
         assertEquals(yourPower, scn.GetDSTotalPower());
         assertEquals(opponentsAttrition, scn.GetUnpaidLSAttrition());
-        assertEquals(force - 0, scn.GetDSForcePileCount());
+        assertEquals(force, scn.GetDSForcePileCount());
         assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("card"));
     }
 
@@ -134,7 +133,6 @@ public class Card_3_125_Tests {
         assertFalse(MayBePlayed(scn));
         assertFalse(MayBePlayed(GetAttritionCalculated("luke", "chewie")));
     }
-
 
     /** Your opponent plays the Interrupt and you respond by canceling it. */
     private void CancelPlayed(VirtualTableScenario scn, String name, PhysicalCardImpl... targets) {
