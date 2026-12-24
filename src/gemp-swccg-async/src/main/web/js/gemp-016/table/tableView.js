@@ -335,7 +335,7 @@ class TableView {
         const unit = (card, scale) => ({ratio: TableView.ratio(card) * (card.faceDown ? 2 : 1), tops: (card.attached || []).length, notes: (card.notes || []).length, scale: scale || 1});
         return {name: this.systemName(group), places: group.places.map((p) => {
             if (this.fought(p))
-                return {far: [], near: [], site: {ratio: 2, tops: 0, scale: .1}, least: 62};
+                return {far: [], near: [], site: {ratio: 2, tops: 0, scale: .1}, least: 74};
             if (this.foldsPlace(p, crowd)) {
                 const chips = this.presence({places: [p]}).length;
                 return {far: [], near: [], site: unit(p.cards[p.cards.length - 1], TableView.BARE), above: (p.cards.length - 1) * 14 + Math.ceil(chips / 2) * 19 + 6, least: chips > 1 ? 88 : 46};

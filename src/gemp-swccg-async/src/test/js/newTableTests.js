@@ -63,6 +63,10 @@ assert.strictEqual(mine.power, '', 'a total the original hides is not shown');
 assert.strictEqual(model.locations[0].fight, 'Battle');
 assert.strictEqual(model.players[1].piles.lost.count, '3');
 
+all.find((e) => e.card.cardId === '8').card.count = '';
+const counted = {tag: 'playerZones', attributes: [{name: 'LOST_PILE', value: '4'}], getAttribute: () => 'me'};
+assert.strictEqual(TableModel.read(Object.assign({}, two, {lastGameStats: {getElementsByTagName: () => [counted]}})).players[1].piles.lost.count, '4', 'a new top card without its number yet: the last statistics count');
+
 // The fight: mine is the last side, cards that do not take part are apart, and numbers go with their side
 let fight = model.fight;
 assert.deepStrictEqual([fight.kind, fight.index, fight.sides.map((s) => s.player.id)].flat(2), ['Battle', 0, 'you', 'me']);

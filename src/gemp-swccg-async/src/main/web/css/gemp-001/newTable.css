@@ -97,7 +97,7 @@
 .nt-t-character { --nt-type: #a9b4bd; } .nt-t-vehicle { --nt-type: #2f86e0; } .nt-t-weapon { --nt-type: #23a55c; } .nt-t-effect { --nt-type: #e8283f; } .nt-t-shield { --nt-type: #14b4cf; } .nt-t-objective { --nt-type: #8d6be0; }
 .nt-show-owner .nt-middle .nt-card { border-bottom: 4px solid var(--nt-seat, transparent); } .nt-seats-many .nt-player .nt-card, .nt-side .nt-card { border-bottom: 0 !important; } /* the frame around them says whose they are */
 .nt-site { position: relative; align-self: center; } .nt-site .nt-unit { margin: 0 auto; } .nt-system .nt-site .nt-unit, .nt-bare .nt-site .nt-unit { width: calc(var(--nt-w) * .8); } .nt-opening .nt-place .nt-site .nt-unit { width: var(--nt-w); }
-.nt-away .nt-site { width: 62px; padding: 8px 0; border: 2px dashed #ff8d84; text-align: center; font: bold 12px/14px Arial, sans-serif; color: #ff8d84; }
+.nt-away .nt-site { width: 74px; padding: 8px 0; border: 2px dashed #ff8d84; text-align: center; font: bold 12px/14px Arial, sans-serif; color: #ff8d84; }
 .nt-icons { display: none; position: absolute; z-index: 2; bottom: 5px; gap: 2px; padding: 2px; background: rgba(13, 16, 19, .85); pointer-events: none; }
 .nt-show-icons .nt-icons { display: flex; } .nt-icons i { width: 3px; height: 9px; } .nt-dark { left: 0; } .nt-light { right: 0; } .nt-dark i { background: #ff5b50; } .nt-light i { background: #58b4f5; }
 .nt-can { outline: 3px solid #5fd068; outline-offset: 0; } .nt-picked { outline: 4px solid #fff; outline-offset: 0; } .nt-quiet { cursor: pointer; }
