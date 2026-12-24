@@ -198,7 +198,8 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
 
     /**
      * Which question the server waits for from this player, and whether the player is still in the game. A page with an open
-     * question does not poll, so this tells it when the question ended without its answer. It takes no events.
+     * question does not poll, so this tells it when the question ended without its answer. It takes no events and never waits
+     * for the engine: while a game is busy the answer says so, and the page asks again later.
      */
     private void getQuestionStatus(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {
         Player resourceOwner = resolveGameParticipant(request, getQueryParameterSafely(new QueryStringDecoder(request.uri()), "participantId"), gameId);
@@ -207,20 +208,17 @@ public class GameRequestHandler extends SwccgoServerRequestHandler implements Ur
             throw new HttpProcessingException(404);
 
         Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-        Element status = doc.createElement("status");
-        doc.appendChild(status);
-        // Waits for the engine when it is busy, so not on this thread (#136)
-        GameEngineExecutor.execute(() -> {
-            try {
-                Integer question = gameMediator.getOpenQuestion(resourceOwner.getName());
-                status.setAttribute("question", question == null ? "" : question.toString());
-                status.setAttribute("in", String.valueOf(gameMediator.isPlayerStillIn(resourceOwner.getName())));
-                responseWriter.writeXmlResponse(doc);
-            } catch (RuntimeException e) {
-                LOG.error("Error reading a game's open question", e);
-                responseWriter.writeError(500);
-            }
-        });
+        Element element = doc.createElement("status");
+        doc.appendChild(element);
+        SwccgGameMediator.QuestionStatus status = gameMediator.getQuestionStatus(resourceOwner.getName());
+        if (status == null) {
+            element.setAttribute("busy", "true");
+        } else {
+            element.setAttribute("question", status.question() == null ? "" : status.question().toString());
+            element.setAttribute("in", String.valueOf(status.in()));
+            element.setAttribute("again", String.valueOf(status.mayEndWithoutThem()));
+        }
+        responseWriter.writeXmlResponse(doc);
     }
 
     private void concede(HttpRequest request, String gameId, ResponseWriter responseWriter) throws Exception {

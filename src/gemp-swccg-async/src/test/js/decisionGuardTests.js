@@ -68,7 +68,7 @@ function decision(id, type) {
 {
     const {ui, anim, sent} = setup();
     let polls = 0, asked = 0, answer = null;
-    const status = (question, still) => ({documentElement: {tagName: 'status', getAttribute: k => k === 'question' ? question : still}});
+    const status = (question, still) => ({documentElement: {tagName: 'status', getAttribute: k => ({question, in: still, again: 'true'})[k]}});
     Object.assign(ui, {allPlayerIds: ['a', 'b', 'c'], cleanupDecision() {}, stopDecisionCountdown() {}, updateGameState() { polls++; }});
     ui.communication.getQuestionStatus = done => { asked++; done(answer); };
     ctx.$ = () => ({queue(fn) { fn(() => {}); return this; }, html() {}, remove() {}, hide() {}});
@@ -85,14 +85,24 @@ function decision(id, type) {
     assert.deepStrictEqual([asked, polls], [2, 1]);
     ui.decisionFunction('12', '1');                         // a late answer goes nowhere
     assert.deepStrictEqual(sent, []);
-    // two players: only when the own clock has run out
+    // two players: the same, until the server says nothing can end it; a busy game and no answer change nothing
     ui.allPlayerIds = ['a', 'b'];
+    ui.outOfGame = false;
     anim.processDecision(decision(13, 'INTEGER'), false);
     ui.ownDecisionPending = true;
+    for (const nothing of [null, {documentElement: {tagName: 'status', getAttribute: k => k === 'busy' ? 'true' : null}}, {documentElement: {tagName: 'html', getAttribute: () => ''}}]) {
+        answer = nothing;
+        ui.checkQuestion();
+        assert.deepStrictEqual([polls, ui.pendingDecisionId], [1, '13']);
+    }
+    answer = status('', 'false');
     ui.checkQuestion();
-    assert.equal(asked, 2);
-    ui.ownClockRanOut = true;
+    assert.deepStrictEqual([asked, polls, ui.outOfGame], [6, 2, false]);
+    anim.processDecision(decision(14, 'INTEGER'), false);
+    ui.ownDecisionPending = true;
+    answer = {documentElement: {tagName: 'status', getAttribute: k => ({question: '14', in: 'true', again: 'false'})[k]}};
     ui.checkQuestion();
-    assert.deepStrictEqual([asked, polls], [3, 2]);
+    ui.checkQuestion();
+    assert.deepStrictEqual([asked, polls, ui.pendingDecisionId], [7, 2, '14'], 'against a bot it asks once');
 }
 console.log('decision guard passed');

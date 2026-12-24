@@ -98,23 +98,26 @@ public class GuestGameAccessTests {
     public void ThePageAsksWhetherItsQuestionIsStillOpen() throws Exception {
         //test9: the open question of the player's own seat, and nothing (out of the game) once it is gone
         SwccgGameMediator mediator = mediator("g1");
-        when(mediator.getOpenQuestion("Light Side")).thenReturn(7);
-        when(mediator.isPlayerStillIn("Light Side")).thenReturn(true);
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(new SwccgGameMediator.QuestionStatus(7, true, false));
         Element open = question();
         assertEquals("7", open.getAttribute("question"));
         assertEquals("true", open.getAttribute("in"));
-        when(mediator.getOpenQuestion("Light Side")).thenReturn(null);
-        when(mediator.isPlayerStillIn("Light Side")).thenReturn(false);
+        assertEquals("false", open.getAttribute("again"));
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(new SwccgGameMediator.QuestionStatus(null, false, true));
         Element gone = question();
         assertEquals("", gone.getAttribute("question"));
         assertEquals("false", gone.getAttribute("in"));
+        assertEquals("true", gone.getAttribute("again"));
+        //test10: a busy game says nothing about the question
+        when(mediator.getQuestionStatus("Light Side")).thenReturn(null);
+        Element busy = question();
+        assertEquals("true", busy.getAttribute("busy"));
+        assertFalse(busy.hasAttribute("question"));
     }
 
     private Element question() throws Exception {
         RecordingResponseWriter rw = new RecordingResponseWriter();
         gameHandler.handleRequest("/g1/question", Requests.get("/gemp-swccg-server/game/g1/question?participantId=whoever", guestCookie), f.context, rw, "1.2.3.4");
-        for (int i = 0; i < 500 && rw.xml == null; i++)
-            Thread.sleep(10); // answered on the engine's threads
         return rw.xml.getDocumentElement();
     }
 

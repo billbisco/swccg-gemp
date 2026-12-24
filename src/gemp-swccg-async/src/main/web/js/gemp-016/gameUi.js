@@ -135,7 +135,7 @@ var GempSwccgGameUI = Class.extend({
     lastClockValues: {},
     ownDecisionPending: false,
     outOfGame: false, // conceded or out of time, while others play on
-    ownClockRanOut: false,
+    questionCheckNotNeeded: false,
     gameEnded: false,
     // Play now game (game.html?playNow=1); guestMode when the player has no account (&guest=1)
     playNowMode: false,
@@ -1534,20 +1534,23 @@ var GempSwccgGameUI = Class.extend({
     },
 
     /**
-     * Every 10 seconds while a question is open: does the server still wait for it? Only where it can end without this
-     * player: with more than two seats, and when this player's own clock has run out.
+     * Every 10 seconds while a question is open: does the server still wait for it? An opponent can concede or run out of
+     * time meanwhile. Alone against a bot nothing can end it, and the first answer says not to ask again.
      */
     checkQuestion: function () {
         var that = this;
         var question = this.pendingDecisionId;
-        if (!this.ownDecisionPending || question == null || (this.allPlayerIds.length <= 2 && !this.ownClockRanOut))
+        if (!this.ownDecisionPending || question == null || this.questionCheckNotNeeded)
             return;
         this.communication.getQuestionStatus(function (xml) {
             var status = xml == null ? null : xml.documentElement;
-            if (status == null || status.tagName != "status" || that.pendingDecisionId !== question)
+            // Anything but a clear answer about the question that is still on the page changes nothing
+            if (status == null || status.tagName != "status" || status.getAttribute("question") == null || that.pendingDecisionId !== question)
                 return;
+            if (status.getAttribute("again") == "false")
+                that.questionCheckNotNeeded = true;
             if (status.getAttribute("question") != String(question))
-                that.leaveQuestion(status.getAttribute("in") == "false");
+                that.leaveQuestion(status.getAttribute("in") == "false" && that.allPlayerIds.length > 2);
         });
     },
 
@@ -2803,7 +2806,6 @@ var GempSwccgGameUI = Class.extend({
             }
 
             this.ownDecisionPending = hasDecision;
-            this.ownClockRanOut = false;
             if (!this.replayMode)
                 this.startTimerTick();
 
@@ -4306,7 +4308,6 @@ var GempSwccgGameUI = Class.extend({
                     if (ownClock != null)
                         ownClock.text(that.parseTime(that.totalTime));
                     that.markExpiredTimers();
-                    that.ownClockRanOut = true;
                     that.stopTimerTick();
                     return;
                 }
