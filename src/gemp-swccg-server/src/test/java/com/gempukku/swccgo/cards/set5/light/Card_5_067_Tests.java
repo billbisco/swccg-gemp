@@ -187,8 +187,6 @@ public class Card_5_067_Tests {
         assertTrue(scn.LSCardPlayAvailable(rescue));
         scn.LSPlayCard(rescue);
         scn.PassAllResponses();
-        scn.LSChooseCard(xwing);
-        scn.PassAllResponses();
 
         assertAtLocation(clouds, xwing);
         assertInZone(Zone.LOST_PILE, rescue);
@@ -221,8 +219,6 @@ public class Card_5_067_Tests {
         scn.DSInitiateBattle(clouds);
         assertTrue(scn.LSCardPlayAvailable(rescue));
         scn.LSPlayCard(rescue);
-        scn.PassAllResponses();
-        scn.LSChooseCard(freighter);
         scn.PassAllResponses();
 
         assertAtLocation(clouds, freighter);
@@ -339,10 +335,6 @@ public class Card_5_067_Tests {
         scn.LSChooseCard(xwing2);
         scn.PassAllResponses();
 
-        scn.LSExpectDecision("click \'Done\' to stop");
-        scn.LSPass();
-        scn.PassAllResponses();
-
         assertAtLocation(clouds, xwing);
         assertAtLocation(clouds, xwing2);
         assertInZone(Zone.LOST_PILE, rescue);
@@ -379,10 +371,6 @@ public class Card_5_067_Tests {
         assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("click 'done' to stop"));
         assertTrue(scn.LSHasCardChoiceAvailable(cloudCar2));
         scn.LSChooseCard(cloudCar2);
-        scn.PassAllResponses();
-
-        scn.LSExpectDecision("click \'Done\' to stop");
-        scn.LSPass();
         scn.PassAllResponses();
 
         assertAtLocation(clouds, cloudCar);
@@ -489,10 +477,6 @@ public class Card_5_067_Tests {
         }
         scn.PassAllResponses();
 
-        scn.LSExpectDecision("click \'Done\' to stop");
-        scn.LSPass();
-        scn.PassAllResponses();
-
         assertAtLocation(clouds, red1);
         assertTrue(scn.IsAboardAsPilot(red1, luke));
         assertAtLocation(clouds, cloudCar2);
@@ -530,9 +514,6 @@ public class Card_5_067_Tests {
         assertEquals(1, scn.GetLSForcePileCount());
         assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(patrol));
         assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(raider));
-        scn.LSExpectDecision("click \'Done\' to stop");
-        scn.LSPass();
-        scn.PassAllResponses();
 
         assertAtLocation(clouds, xwing);
         assertInHand(patrol);
@@ -586,8 +567,6 @@ public class Card_5_067_Tests {
         assertTrue(scn.LSCardPlayAvailable(rescue));
         scn.LSPlayCard(rescue);
         scn.PassAllResponses();
-        scn.LSChooseCard(xwing);
-        scn.PassAllResponses();
 
         assertAtLocation(clouds, xwing);
         assertInZone(Zone.LOST_PILE, rescue);
@@ -608,8 +587,9 @@ public class Card_5_067_Tests {
         scn.MoveLocationToTable(bigOne);
         scn.MoveCardsToLSHand(rescue, xwing2);
 
-        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.SkipToDSTurn(Phase.DEPLOY);
         scn.MoveCardsToLocation(bigOne, tie, xwing);
+        scn.SkipToPhase(Phase.BATTLE);
         scn.LSActivateForceCheat(5);
         scn.DSInitiateBattle(bigOne);
         assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(rescue));

@@ -116,8 +116,6 @@ public class Card_5_158_Tests {
         assertTrue(scn.DSCardPlayAvailable(sentry));
         scn.DSPlayCard(sentry);
         scn.PassAllResponses();
-        scn.DSChooseCard(tie);
-        scn.PassAllResponses();
 
         assertAtLocation(system, tie);
         assertInZone(Zone.LOST_PILE, sentry);
@@ -184,15 +182,10 @@ public class Card_5_158_Tests {
         assertTrue(scn.DSCardPlayAvailable(sentry));
         scn.DSPlayCard(sentry);
         scn.PassAllResponses();
-        scn.DSChooseCard(tie);
-        scn.PassAllResponses();
 
         assertEquals(1, scn.GetDSForcePileCount());
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(ds612));
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(ds613));
-        scn.DSExpectDecision("click \'Done\' to stop");
-        scn.DSPass();
-        scn.PassAllResponses();
 
         assertAtLocation(system, tie);
         assertInHand(ds612);
@@ -225,15 +218,10 @@ public class Card_5_158_Tests {
         assertTrue(scn.DSCardPlayAvailable(sentry));
         scn.DSPlayCard(sentry);
         scn.PassAllResponses();
-        scn.DSChooseCard(tie);
-        scn.PassAllResponses();
 
         assertEquals(1, scn.GetDSForcePileCount());
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(black2));
         assertFalse(scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(ds612));
-        scn.DSExpectDecision("click \'Done\' to stop");
-        scn.DSPass();
-        scn.PassAllResponses();
 
         assertAtLocation(system, tie);
         assertInHand(black2);
@@ -303,8 +291,6 @@ public class Card_5_158_Tests {
         assertTrue(scn.DSCardPlayAvailable(sentry));
         scn.DSPlayCard(sentry);
         scn.PassAllResponses();
-        scn.DSChooseCard(tie);
-        scn.PassAllResponses();
 
         assertAtLocation(clouds, tie);
         assertInZone(Zone.LOST_PILE, sentry);
@@ -332,8 +318,6 @@ public class Card_5_158_Tests {
         scn.LSForceDrainAt(bigOne);
         assertTrue(scn.DSCardPlayAvailable(sentry));
         scn.DSPlayCard(sentry);
-        scn.PassAllResponses();
-        scn.DSChooseCard(tie);
         scn.PassAllResponses();
 
         assertAtLocation(bigOne, tie);

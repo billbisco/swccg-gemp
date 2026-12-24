@@ -160,13 +160,21 @@ public class Card_5_052_Tests {
 		scn.DSInitiateBattle(chamber);
 		assertTrue(scn.IsParticipatingInBattle(han));
 		assertFalse(scn.IsParticipatingInBattle(luke));
+	}
+
+	@Test
+	public void ImpressiveMostImpressiveHidesCharacterOnlyForRemainderOfTurn() {
+		var scn = GetScenario();
+		var luke = scn.GetLSCard("luke");
+		var chamber = scn.GetDSCard("chamber");
+
+		AttemptCarbonFreezing(scn);
+		scn.PrepareLSDestiny(4);
+		scn.LSPlayCard(scn.GetLSCard("impressive"));
 		scn.PassAllResponses();
-		scn.PassWeaponsSegmentActions();
-		scn.SkipToDamageSegment(false);
-		scn.LSPayRemainingBattleDamageFromReserveDeck();
+		scn.LSChooseRally();
 		scn.PassAllResponses();
 
-		//test3: he may battle again on the next turn
 		scn.SkipToLSTurn(Phase.BATTLE);
 		scn.LSInitiateBattle(chamber);
 		assertTrue(scn.IsParticipatingInBattle(luke));
