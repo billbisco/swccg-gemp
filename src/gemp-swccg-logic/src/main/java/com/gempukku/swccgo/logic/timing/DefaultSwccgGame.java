@@ -81,6 +81,9 @@ public class DefaultSwccgGame implements SwccgGame {
 
     private boolean _testEnv = false;
 
+    private transient boolean _holdsGameStats;
+    private transient boolean _gameStatsDue;
+
     /**
      * Creates a game.
      * @param format the format of the game
@@ -492,6 +495,27 @@ public class DefaultSwccgGame implements SwccgGame {
     @Override
     public GameState getGameState() {
         return _gameState;
+    }
+
+    @Override
+    public void holdGameStats(boolean hold) {
+        _holdsGameStats = hold;
+        if (!hold && _gameStatsDue) {
+            _gameStatsDue = false;
+            _turnProcedure.refreshGameStats();
+        }
+    }
+
+    @Override
+    public void dropHeldGameStats() {
+        _holdsGameStats = _gameStatsDue = false;
+    }
+
+    @Override
+    public boolean isHoldingGameStats() {
+        if (_holdsGameStats)
+            _gameStatsDue = true;
+        return _holdsGameStats;
     }
 
     @Override

@@ -171,4 +171,33 @@ public class BotTurnsTests {
         mediator.destroy();
         AiRegistry.unregisterGame("turns-5");
     }
+
+    @Test
+    public void gamesWithoutPeopleTakeTurns() {
+        //test6: only one game with nobody but bots is played at a time; the next goes on when it is over
+        boolean[] over = new boolean[2];
+        java.util.function.BooleanSupplier one = () -> over[0], other = () -> over[1];
+        assertTrue(com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(one));
+        assertFalse(com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(other));
+        assertTrue("the first keeps its place", com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(one));
+        over[0] = true;
+        assertTrue(com.gempukku.swccgo.ai.seats.BotThreads.mayPlayAlone(other));
+        over[1] = true;
+        SwccgGameMediator first = table("turns-6", new BeginnerAi(), new BeginnerAi()), second = table("turns-7", new BeginnerAi(), new BeginnerAi());
+        first.playBotsOnTheirThreads();
+        second.playBotsOnTheirThreads();
+        first.startGame();
+        second.startGame();
+        long until = System.nanoTime() + 120_000_000_000L;
+        boolean both = false;
+        while (!second.isFinished() && System.nanoTime() < until) {
+            int secondAt = second.readSabaccTable(() -> second.getGameState().getPlayersLatestTurnNumber(DARK));
+            both |= !first.isFinished() && secondAt > 0;
+        }
+        assertTrue(first.isFinished());
+        assertTrue(second.isFinished());
+        assertFalse("the second waited", both);
+        AiRegistry.unregisterGame("turns-6");
+        AiRegistry.unregisterGame("turns-7");
+    }
 }

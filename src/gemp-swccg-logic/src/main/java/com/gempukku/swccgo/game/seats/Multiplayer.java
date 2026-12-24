@@ -10,7 +10,7 @@ public final class Multiplayer {
     /** What a player is told when they ask for more than two seats on a server that has them switched off. */
     public static final String OFF_MESSAGE = "Games for more than two players are not open on this server yet.";
 
-    private static final int DEFAULT_MAX_SEATS = 8;
+    private static final int DEFAULT_MAX_SEATS = 24;
 
     private static volatile Boolean _enabled;
     private static volatile Integer _maxSeats;
@@ -28,9 +28,9 @@ public final class Multiplayer {
     }
 
     /**
-     * How many seats all running games for more than two players may have together ({@code multiplayer.maxSeats}): 8 is one
-     * game for 8 or two for 4. They need far more memory than a game for two, the more seats the more, and a server that
-     * runs out of memory stops every game on it.
+     * How many seats all games for more than two players in memory may have together ({@code multiplayer.maxSeats}): 24
+     * is three games for 8 or six for 4. A finished game counts until it is removed. Measured costs are in
+     * docs/multiplayer-bots.md; a server that runs out of memory stops every game on it.
      */
     public static int getMaxSeats() {
         Integer most = _maxSeats;

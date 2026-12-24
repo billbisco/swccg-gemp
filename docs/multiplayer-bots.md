@@ -81,7 +81,7 @@ Bots have no delay built in; they answer in well under a millisecond and take tu
 | ffa4: average of three rounds, played ten times as fast and scaled up | about 225 s | about 85 s |
 | ffa8: average of three rounds, played ten times as fast and scaled up | about 385 s | about 105 s |
 
-- What is left is people thinking, and in ffa8 about 7 s a round of engine work on the test machine. More than half of that is the status bar (`GameStats` for every seat after every answer). It could wait until a person is asked something.
+- The numbers of the status bar (`GameStats`, for every seat) took more than half of the engine's time. While bots answer in a row nobody can look at the game, so they are now worked out once at the end of the run, before the lock is given back (`SwccgGame.holdGameStats`). `HeldGameStatsTests` plays the same games both ways and compares the numbers at every question to a player: they are equal. Three rounds of ffa8 with people ten times as fast went from 54 to 37 s; nearly all of the rest is people.
 - A pause now tells the others that a player had something to choose. With two seats nothing changed: the page still hides that by waiting.
 - `stopAtEveryPhase()` switches the passing off for the look checks.
 - A bot no longer uses a card's search again in the same game when it found nothing. **This also changes what bots do in games for two**: 39 of 50 test games went differently. Without this one rule all 50 were the same as before.
@@ -98,6 +98,6 @@ With at most 20 kept states for a revert (24 December 2026), one core of the tes
 | ffa8, 40 cards | 6 | 10,400 to 18,100 | 2.8 s, at most 3.5 | 12 to 13 MB |
 | ffa8 | 10 | 20,300 to 31,600 | 4.1 s, at most 6.2 | 16 to 18 MB |
 
-- **Recommended: `multiplayer.maxSeats` of 32** (four games for eight, or eight for four) instead of 8. That is at most about 90 MB, and with people at the tables about a quarter of one core. 64 would still fit in memory (about 175 MB) and take about half a core here; go there after the "Pace of game" lines show how fast the real server is.
-- A game with only bots keeps a bot thread busy without a pause. Allow one at a time.
+- `multiplayer.maxSeats` is 24: three games for eight or six for four, about 55 to 65 MB. A finished game counts until it is removed (5 minutes). Up to 64 would fit in memory; look at the "Pace of game" lines of the real server before going higher.
+- A game with nobody but bots left never waits for anyone. Only one is played at a time, the others wait and say so (`BotThreads.mayPlayAlone`).
 - One ffa6 game took 27 s a round (seed 101). Most likely several copies of Kiffex are in play (read from samples of the running code, not checked in the game): its condition asks who occupies the system, which asks for the modifiers of every ship there, which asks the other Kiffex cards. See `OccupiesWithCondition`.
