@@ -99,7 +99,7 @@ public class Card15_294 extends Card14_110 {
         TargetingReason targetingReason = TargetingReason.TO_BE_HIT;
 
         // Check condition(s)
-        if (GameConditions.isOncePerBattle(game, self, self.getCardId(), gameTextActionId)
+        if (GameConditions.isOncePerBattle(game, self, playerId, self.getCardId(), gameTextActionId)
                 && GameConditions.canTarget(game, self, targetingReason, filter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId, CardSubtype.USED);

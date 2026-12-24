@@ -7,6 +7,7 @@ import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -42,6 +43,7 @@ public class Card601_073 extends AbstractNormalEffect {
         super(Side.DARK, 3, PlayCardZoneOption.ATTACHED, Title.A_Siths_Plans, Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setLore("The Imperial fleet keeps a tight grip on the systems under its control. Abuses and excesses by local citizens are not tolerated.");
         setGameText("Deploy on a site. Sunsdown is canceled. While you have 8 or fewer cards in hand, non-unique characters (except clones), vehicles, starships, weapons, and devices are immune to Grimtaash. Once per turn, may use 2 Force to deploy a non-war room battleground planet location (except a sector) not on table from Reserve Deck; reshuffle. [Immune to Alter.]");
+        addKeywords(Keyword.DEPLOYS_ON_SITE);
         addIcons(Icon.LEGACY_BLOCK_5, Icon.SPECIAL_EDITION);
         addImmuneToCardTitle(Title.Alter);
         setAsLegacy(true);
@@ -99,7 +101,7 @@ public class Card601_073 extends AbstractNormalEffect {
 
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__A_SITHS_PLANS__DEPLOY_LOCATION;
 
-        if (GameConditions.isOncePerTurn(game, self, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 2)) {
 
