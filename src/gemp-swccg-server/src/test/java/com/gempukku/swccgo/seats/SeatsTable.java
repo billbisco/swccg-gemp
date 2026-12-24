@@ -161,8 +161,8 @@ class SeatsTable {
                 && feedback.getAwaitingDecision(player) != null && feedback.getAwaitingDecision(player).getText().startsWith("Choose " + phase.getHumanReadable() + " action"), 3000));
     }
 
-    // Endor sites, which no stock deck holds, for tables where the sites of the decks are used up
-    private static final String[] SPARE_SITES = {"8_72", "8_158", "8_161", "8_73", "8_75", "8_77"};
+    // Sites that no stock deck holds, for tables where the sites of the decks are used up
+    private static final String[] SPARE_SITES = {"8_72", "8_158", "8_161", "8_73", "8_75", "8_77", "6_86", "7_132", "7_129", "7_130", "7_294", "12_85"};
 
     /** Puts a site with Force icons of both sides on table: from somebody's Reserve Deck or hand, or else one that is in no deck. */
     PhysicalCard site() {
