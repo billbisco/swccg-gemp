@@ -698,13 +698,13 @@ public class SwccgGameMediator {
         if (!currentModifiers.isEmpty()) {
             for (Modifier curModifier : currentModifiers) {
                 PhysicalCard curSource = curModifier.getSource(gameState);
-                String curText = curModifier.getText(gameState, modifiersQuerying, card);
+                String curText = curModifier.getTextWithNames(gameState, modifiersQuerying, card);
                 if (curText != null) {
 
                     boolean foundMatch = false;
                     for (Modifier prevModifier : prevModifiers) {
                         PhysicalCard prevSource = prevModifier.getSource(gameState);
-                        String prevText = prevModifier.getText(gameState, modifiersQuerying, card);
+                        String prevText = prevModifier.getTextWithNames(gameState, modifiersQuerying, card);
                         if (Objects.equal(prevSource, curSource) && Objects.equal(prevText, curText)
                                 && prevModifier.getModifierType() != ModifierType.EQUALIZE_FORCE_ICONS) {
                             foundMatch = true;
@@ -977,7 +977,7 @@ public class SwccgGameMediator {
 
                     // Show if card gametext is canceled
                     if (card.isGameTextCanceled()
-                            || (card.isLocationGameTextCanceledForPlayer(darkPlayer) && card.isLocationGameTextCanceledForPlayer(lightPlayer))) {
+                            || gameState.getSeatedPlayers().stream().allMatch(card::isLocationGameTextCanceledForPlayer)) {
                         modifiersQuerying.getCardsMarkingGameTextCanceled(gameState, card, modifierCollector);
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, darkPlayer, modifierCollector);
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, lightPlayer, modifierCollector);
@@ -985,6 +985,20 @@ public class SwccgGameMediator {
                         sb.append("Game text canceled: Yes");
                         sb.append(produceModifierText(modifierCollector, card));
                         sb.append("</div>");
+                    } else if (gameState.isNamedByPlayer()) {
+                        List<String> canceledFor = new ArrayList<>();
+                        for (String seated : gameState.getSeatedPlayers()) {
+                            if (card.isLocationGameTextCanceledForPlayer(seated)) {
+                                modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, seated, modifierCollector);
+                                canceledFor.add(seated);
+                            }
+                        }
+                        if (!canceledFor.isEmpty()) {
+                            sb.append("<div>");
+                            sb.append("Game text canceled: for ").append(String.join(", ", canceledFor));
+                            sb.append(produceModifierText(modifierCollector, card));
+                            sb.append("</div>");
+                        }
                     } else if (card.isLocationGameTextCanceledForPlayer(darkPlayer)) {
                         modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, darkPlayer, modifierCollector);
                         sb.append("<div>");
@@ -1107,7 +1121,7 @@ public class SwccgGameMediator {
                     if (card.getRaceDestinyForPlayer() != null) {
                         float raceDestiny = modifiersQuerying.getRaceDestiny(gameState, card, modifierCollector);
                         PhysicalCard stackedOn = card.getStackedOn();
-                        String forPlayerText = (stackedOn != null && !Filters.Podracer.accepts(gameState, modifiersQuerying, stackedOn)) ? (" for " + gameState.getSide(card.getRaceDestinyForPlayer()).getHumanReadable()) : "";
+                        String forPlayerText = (stackedOn != null && !Filters.Podracer.accepts(gameState, modifiersQuerying, stackedOn)) ? (" for " + (gameState.isNamedByPlayer() ? card.getRaceDestinyForPlayer() : gameState.getSide(card.getRaceDestinyForPlayer()).getHumanReadable())) : "";
                         sb.append("<div>");
                         sb.append("Race destiny").append(forPlayerText).append(": ").append(GuiUtils.formatAsString(raceDestiny));
                         sb.append(produceModifierText(modifierCollector, card));

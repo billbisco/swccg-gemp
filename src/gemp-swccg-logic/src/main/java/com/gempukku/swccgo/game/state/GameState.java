@@ -29,6 +29,8 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 // This class contains the state information for a
 // game of Gemp-Swccg.
@@ -1110,6 +1112,26 @@ public class GameState implements Snapshotable<GameState> {
     /** How the game log names this player in a fight: by the side, or by name where the side does not tell who it is. */
     public String getSideOrPlayer(String playerId) {
         return isNamedByPlayer() ? playerId : getSide(playerId) == Side.DARK ? "Dark side" : "Light side";
+    }
+
+    private static final Pattern SIDE = Pattern.compile("^(Each )?(?:Dark|Light|dark|light) [Ss]ide|(?<=against |not modify |not cancel )\\s*(?:dark|light) side");
+    // After these the text goes on with what the player does; anything else belongs to the player
+    private static final Pattern NOT_OWNED = Pattern.compile("^(?:'s| (?:may|must|ignores|initiates|requires|loses|draws|retrieves)\\b|:| ?[+=-]).*", Pattern.DOTALL);
+
+    /**
+     * What the card details say about a lasting effect on one player ("Dark side total power +2"), with the player's name
+     * where the side does not tell who it is: "Bill's total power +2", "Bill: Add 1 battle destiny".
+     */
+    public String nameSide(String playerId, String text) {
+        if (text == null || playerId == null || !isNamedByPlayer())
+            return text;
+        Matcher side = SIDE.matcher(text);
+        if (!side.find())
+            return text;
+        String before = text.substring(0, side.start()), after = text.substring(side.end());
+        if (side.group(1) != null)
+            return "For " + playerId + ": each" + after;
+        return before + (before.isEmpty() || before.endsWith(" ") ? "" : " ") + playerId + (NOT_OWNED.matcher(after).matches() ? "" : "'s") + after;
     }
 
     public void sendMessage(String message) {
