@@ -29,21 +29,26 @@ const TableLayout = {
         return {w: across * w + 3 * (across - 1), h: h - 3};
     },
 
-    // The players on one side of a location: next to each other while there is room, then below.
+    /** The players on one side of a location: next to each other while there is room, then below. lines says how many in each. */
     half: function (groups, most, w, seats) {
         const sizes = groups.map((g) => {
             const size = TableLayout.group(g, most, w);
             return seats ? {w: Math.max(size.w, 34) + 6, h: size.h + TableLayout.CHIP + 4} : size;
         }).filter((s) => s.h > 0);
-        const room = TableLayout.halfWidth(most, w);
+        const room = TableLayout.halfWidth(most, w), lines = [];
         let wide = 0, high = 0, x = 0, line = 0;
         sizes.forEach((s) => {
-            if (x > 0 && x + s.w > room) { high += line + 4; x = 0; line = 0; }
+            if (!lines.length || x + 4 + s.w > room) {
+                high += line + (lines.length ? 4 : 0);
+                x = line = 0;
+                lines.push(0);
+            }
+            lines[lines.length - 1]++;
             x += (x > 0 ? 4 : 0) + s.w;
             line = Math.max(line, s.h);
             wide = Math.max(wide, x);
         });
-        return {w: wide, h: sizes.length ? high + line : 0};
+        return {w: wide, h: high + line, lines: lines};
     },
 
     halfWidth: (most, w) => (most + 1) * (w + 10),

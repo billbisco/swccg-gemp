@@ -97,7 +97,38 @@ complete(TableModel.read(Object.assign({}, two, {battleLocationIndex: null})));
 const box = (words, buttons) => ({alertText: {text: () => words}, alertButtons: {children: () => ({length: buttons})}});
 assert.deepStrictEqual([box('', 0), box(' ', 0), box('Choose', 0), box('', 1), {}].map((ui) => TableModel.asked(ui)), [false, false, true, true, false]);
 
-//SEATS
+// More than two players: numbers come from the server's last statistics, by player
+const xml = (tag, attributes) => ({tag, attributes: Object.keys(attributes).map((name) => ({name, value: String(attributes[name])})), getAttribute: (n) => attributes[n]});
+const event = (...children) => ({getElementsByTagName: (tag) => children.filter((c) => c.tag === tag)});
+const names = ['ann', 'me', 'cat', 'dan', 'eve', 'fay', 'gus', 'hal'];
+const seated = (n, teams, more) => Object.assign({
+    allPlayerIds: names.slice(0, n), playerTeams: teams || null, bottomPlayerId: 'me', bottomPlayerIndex: 1, currentPlayerId: 'cat', locationDivs: [div('')],
+    darkPowerAtLocationDivs: [div('99')], lightPowerAtLocationDivs: [div('99')],
+    lastGameStats: event(...names.slice(0, n).map((name, i) => xml('playerZones', Object.assign({name, HAND: i, RESERVE_DECK: 30 + i, LOST_PILE: 2, OUT_OF_PLAY: 0, SABACC_HAND: 0, forceGeneration: 5 + i, raceTotal: -1, politicsTotal: i === 2 ? 4 : -1, outOfGame: i === 3}, i === 1 || i === 2 ? {battlePower: 7 + i, battleNumBattleDestiny: i, battleDamageRemaining: 0} : {}))),
+        ...names.slice(0, n).map((name, i) => xml('powerAtLocations', {name, locationIndex0: i === 0 ? -1 : 10 + i})))
+}, more);
+[3, 4, 8].forEach((n) => {
+    all = [make('L', 'LOCATIONS', 'me', {locationIndex: 0})];
+    names.slice(0, n).forEach((name, i) => all.push(make('at' + i, 'AT_LOCATION', name, {locationIndex: 0, inBattle: i === 1 || i === 2}), make('side' + i, 'SIDE_OF_TABLE', name), make('pile' + i, 'TOP_OF_RESERVE_DECK', name, {count: 'wrong'}), make('lost' + i, 'TOP_OF_LOST_PILE', name)));
+    const game = TableModel.read(seated(n));
+    complete(game, n + ' players: every card exactly once');
+    assert.deepStrictEqual(plain(game.players.map((p) => p.number)), names.slice(0, n).map((x, i) => i + 1), 'seat order and seat numbers');
+    assert.deepStrictEqual(plain(game.locations[0].groups.map((g) => g.player.id)), ['me'].concat(names.slice(0, n).filter((x) => x !== 'me')), 'my group first');
+    assert.deepStrictEqual(plain(game.locations[0].groups.map((g) => g.cards.map((c) => c.id))), [['at1']].concat(names.slice(0, n).map((x, i) => ['at' + i]).filter((x, i) => i !== 1)), 'each player has a group');
+    assert.strictEqual(game.locations[0].groups[0].power, '11');
+    assert.strictEqual(game.locations[0].groups[1].power, '', '-1 is no total');
+    assert.deepStrictEqual(plain(game.players[2]).piles.reserve.count, '32', 'a pile counts its own player');
+    assert.deepStrictEqual([game.players[2].generation, game.players[2].handSize, game.players[2].politics, game.players[1].politics], ['7', '2', '4', '']);
+    assert.deepStrictEqual(plain(game.players.filter((p) => p.near).map((p) => p.id)), ['me'], 'without teams everybody plays alone');
+    assert.strictEqual(game.players.length > 3 && game.players[3].gone, n > 3, 'a player who is out is marked');
+    const battle = TableModel.read(seated(n, null, {battleLocationIndex: 0})).fight;
+    assert.deepStrictEqual(plain(battle.sides.map((s) => [s.player.id, s.total, s.draws, s.damage, s.cards.length])), [['cat', '9', '2', '', 1], ['me', '8', '1', '', 1]], 'the battle is between the two who fight');
+    assert.deepStrictEqual(plain(battle.rest.map((s) => s.player.id)).sort(), names.slice(0, n).filter((x) => x !== 'me' && x !== 'cat').sort(), 'the others are apart');
+});
+const pair = TableModel.read(seated(4, '0,1,0,1'));
+assert.deepStrictEqual(plain(pair.locations[0].groups.map((g) => [g.player.id, g.near])), [['me', true], ['dan', true], ['ann', false], ['cat', false]], 'me, my team, then the opponents');
+assert.deepStrictEqual(plain(TableModel.read(seated(3, '0,1')).players.map((p) => p.team)), ['0', '1', '2'], 'teams that do not fit the players are ignored');
+assert.strictEqual(TableModel.read(seated(3, null, {lastGameStats: null})).players[0].handSize, '0', 'before the first statistics');
 
 // Layout: plain numbers in, rows and a size out
 const TableLayout = load(['tableLayout'])('TableLayout');
@@ -131,6 +162,9 @@ asked[0].success({'1_2': {title: 'Vader'}});
 assert.deepStrictEqual([facts.pending('1_2'), facts.get('1_2').title, facts.pending('1_3'), facts.get('1_3')], [false, 'Vader', false, null]);
 
 // View: names that come from outside are escaped, systems keep the server's order, sizes do not wait for facts
+// Several players on one side of a location: side by side while there is room, then below
+const two2 = [[unit(), unit()], [unit(), unit()]], widest = TableLayout.half(two2, 2, 60, true);
+assert.deepStrictEqual(plain([widest.lines, TableLayout.half(two2, 4, 60, true).lines, TableLayout.half([], 2, 60, true).lines]), [[1, 1], [2], []]);
 const TableView = load(['tableLayout', 'tableModel', 'displaySettings', 'tableView'], {$: () => ({appendTo() { return this; }, delegate() {}, click() {}, 0: {addEventListener() {}}})})('TableView');
 assert.strictEqual(TableView.esc('<b>"x"'), '&lt;b&gt;&quot;x&quot;');
 assert.deepStrictEqual([...TableView.systems([{system: 'B'}, {system: 'A'}, {system: 'B'}])].map((g) => g.name + g.places.length), ['B2', 'A1']);
@@ -139,4 +173,16 @@ const size = (card, known) => { const f = TableView.frame(card, known); return (
     .forEach(([card, known]) => assert.strictEqual(size(card, null), size(card, known), card.zone + ' has the same shape before and after its facts'));
 assert.deepStrictEqual([[90, 34, 150], [40, 34, 150], [150, 34, 150], [34, 34, 150]].map(([guess, least, most]) => [35, 77, 150, 999, 20].map((right) => TableView.search(guess, least, most, (w) => w <= right)).join()),
     Array(4).fill('35,77,150,150,34'), 'the largest size is found from any first guess');
+
+// Strips and colors: a seat keeps its color and number for everybody, mine is the whole strip, names are escaped
+const player = (id, index, mine, near) => ({id, index, number: index + 1, name: '<' + id + '>', mine, near: mine || near === true, side: [], piles: {}, race: '', politics: '', clock: '', outOfPlay: '0'});
+const drawn = (players, phone) => { const view = Object.create(TableView.prototype); Object.assign(view, {model: {players}, settings: {phone}, facts: {get: () => null, pending: () => false}, ui: {}}); return view; };
+let view = drawn([player('a', 0, false), player('b', 1, true)], false), seats = view.seats(view.model);
+assert.ok(/nt-lv-full nt-s1/.test(seats.far) && /nt-lv-full nt-s0/.test(seats.near) && !/'nt-num /.test(seats.far), 'two players: my color first, no numbers');
+assert.ok(seats.far.includes('&lt;a&gt;') && !seats.far.includes('<a>'));
+view = drawn(names.map((n, i) => player(n, i, i === 1)), false); seats = view.seats(view.model);
+assert.strictEqual(seats.far.split('nt-lv-small').length, 8, 'seven opponents: short strips');
+assert.ok(/nt-lv-full nt-s1/.test(seats.near) && /<i class='nt-num nt-s1'>2</.test(seats.near));
+view = drawn([0, 1, 2, 3].map((i) => player(names[i], i, i === 1, i === 3)), true); seats = view.seats(view.model);
+assert.ok(seats.near.indexOf('nt-s3') < seats.near.indexOf('nt-lv-full') && seats.near.indexOf('nt-s3') >= 0, 'my team above me, mine at the bottom');
 console.log('new table passed');

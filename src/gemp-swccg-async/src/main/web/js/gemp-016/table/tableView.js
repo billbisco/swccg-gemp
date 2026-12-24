@@ -153,7 +153,7 @@ class TableView {
         const small = level !== "full", open = small && this.seatOpen === player.id;
         const chosen = (c) => c.state === "can" || c.state === "picked";
         const pick = cards.some((c) => chosen(c) || (c.attached || []).some(chosen));
-        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>";
+        const name = this.badge(player) + "<b>" + TableView.esc(player.name) + "</b>" + (small && player.turn ? "<em>Turn</em>" : "");
         const words = [player.gone ? "Out of the game" : "", player.turn ? "Taking a turn" : "", this.many() && player.near && !player.mine ? "Your team" : "", player.clock].filter(Boolean).join(", ");
         const html = "<div class='nt-seat nt-lv-" + level + " nt-s" + this.color(player) + (player.turn ? " nt-turn" : "") + (open ? " nt-open" : "") + (pick ? " nt-pick" : "") + (player.gone ? " nt-gone" : "") + "'>"
             + (small ? "<button type='button' class='nt-who' data-seat='" + player.index + "' aria-expanded='" + open + "'>" : "<div class='nt-who'>") + "<div class='nt-name'>" + name + "</div><span>" + TableView.esc(words) + "</span>" + (small ? "</button>" : "</div>")
@@ -407,7 +407,7 @@ class TableView {
             return;
         const plan = this.plan = TableLayout.plan(measured, space, options, this.plan);
         this.planFor = planFor;
-        this.arrange(blocks, plan, items);
+        this.arrange(blocks, plan, items, measured);
         const root = this.root[0];
         this.width = TableView.search(plan.w, TableLayout.NARROWEST, TableLayout.WIDEST, (w) => {
             root.style.setProperty("--nt-w", w + "px");
@@ -415,10 +415,25 @@ class TableView {
         });
     }
 
-    arrange(blocks, plan, items) {
+    /** Moves the drawn systems, locations and players' groups into the lines the plan gives them. */
+    arrange(blocks, plan, items, measured) {
         const parts = Array.from($(".nt-block, .nt-quiet-systems", blocks)).filter((e) => e.parentNode.className !== "nt-quiet-systems");
         this.root[0].setAttribute("data-most", Math.max(2, plan.most));
-        const lines = (block, count) => {
+        // More than two players: a side with several players gets lines of its own
+        const seatLines = (place, sizes) => ["far", "near"].forEach((side) => {
+            const half = place.querySelector(".nt-half-" + side), groups = half ? Array.from(half.children) : [];
+            if (groups.length < 2)
+                return;
+            TableLayout.half(sizes[side], plan.most, plan.w, true).lines.forEach((count) => {
+                const line = document.createElement("div");
+                line.className = "nt-line";
+                groups.splice(0, count).forEach((g) => line.appendChild(g));
+                half.appendChild(line);
+            });
+        });
+        const lines = (block, count, sizes) => {
+            if (this.many())
+                Array.from(block.querySelectorAll(".nt-place")).forEach((place, i) => seatLines(place, sizes.places[i]));
             const places = Array.from(block.querySelectorAll(".nt-place")), across = TableLayout.across(count, plan.per);
             Array.from(block.querySelectorAll(".nt-places")).forEach((e) => e.remove());
             for (let i = 0; i < places.length; i += across) {
@@ -429,8 +444,8 @@ class TableView {
             }
         };
         parts.forEach((part, i) => items[i].quiet
-            ? (part.style.setProperty("--nt-quiet", plan.quiet), Array.from(part.children).forEach((b, k) => lines(b, items[i].groups[k].places.length)))
-            : lines(part, items[i].groups[0].places.length));
+            ? (part.style.setProperty("--nt-quiet", plan.quiet), Array.from(part.children).forEach((b, k) => lines(b, items[i].groups[k].places.length, measured[i].blocks[k])))
+            : lines(part, items[i].groups[0].places.length, measured[i].blocks[0]));
         blocks.textContent = "";
         plan.rows.forEach((row) => {
             const line = document.createElement("div");
@@ -481,6 +496,18 @@ class TableView {
         let held = null, wasHeld = false;
         this.root.delegate("[data-card]", "mouseenter", function (e) { if (!that.touching) that.read($(this).attr("data-card"), e.pageX); });
         this.root.delegate("[data-card]", "mouseleave", function () { if (!that.touching) that.closeReader(); });
+        // Pointing at a short strip opens it; a click (or a tap) keeps it open
+        let pointed = null;
+        this.root.delegate(".nt-slot", "mouseenter", function () {
+            const seat = $(this).children(".nt-seat");
+            clearTimeout(pointed);
+            if (!that.touching) pointed = setTimeout(() => seat.addClass("nt-open"), 250);
+        });
+        this.root.delegate(".nt-slot", "mouseleave", function () {
+            clearTimeout(pointed);
+            const seat = $(this).children(".nt-seat");
+            if (seat.children("[data-seat]").attr("aria-expanded") !== "true") seat.removeClass("nt-open");
+        });
         this.root.delegate("[data-card]", "keydown", function (e) {
             if (e.which === 13 || e.which === 32) {
                 const box = this.getBoundingClientRect();
