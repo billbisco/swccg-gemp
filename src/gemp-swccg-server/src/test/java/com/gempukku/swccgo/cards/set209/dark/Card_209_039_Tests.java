@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.gempukku.swccgo.cards.DeckSearchChoices.mayChoose;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -112,10 +113,9 @@ public class Card_209_039_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         assertEquals(5, scn.GetPower(scn.GetDSCard("kylo")));
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
-        for (int i = 0; i < 100 && scn.IsActiveBattle(); i++) {
-            if (scn.DSDecisionAvailable("Choose Force to lose or a card from battle") || scn.DSDecisionAvailable("Choose a card from battle to forfeit")) scn.DSChooseCard(scn.GetDSCard("card"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 100 && !DSMayChoose(scn, "card"); i++) Step(scn);
+        scn.DSChooseCard(scn.GetDSCard("card"));
+        for (int i = 0; i < 100 && scn.IsActiveBattle(); i++) Step(scn);
         assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("card")));
         assertEquals(5 + 3, scn.GetPower(scn.GetDSCard("kylo"))); //test1
         assertEquals(2, scn.GetPower(scn.GetDSCard("fo")));
@@ -142,6 +142,10 @@ public class Card_209_039_Tests {
         var scn = GetScenario();
         scn.StartGame();
         return scn;
+    }
+
+    private boolean DSMayChoose(VirtualTableScenario scn, String card) {
+        return mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card));
     }
 
     private float Immunity(VirtualTableScenario scn, PhysicalCardImpl card) {

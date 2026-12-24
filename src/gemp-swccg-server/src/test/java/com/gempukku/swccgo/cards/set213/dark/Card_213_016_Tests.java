@@ -21,7 +21,6 @@ public class Card_213_016_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("watch", "10_26"); // Watch Your Step (its back limits Force generation)
-                    put("luke", "1_19"); // Luke Skywalker
                 }},
                 new HashMap<>() {{
                     put("card", "213_16");

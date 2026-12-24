@@ -12,6 +12,7 @@ import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_222_011_Tests {
@@ -106,14 +107,16 @@ public class Card_222_011_Tests {
         assertEquals(3, scn.GetPassengerCapacity(scn.GetDSCard("card")));
         scn.MoveCardsToDSHand(scn.GetDSCard("ds2"), scn.GetDSCard("ds3"));
         DSReady(scn, 8);
-        for (String pilot : List.of("ds2", "ds3")) {
-            scn.DSDeployCard(scn.GetDSCard(pilot));
-            scn.DSChooseCard(scn.GetDSCard("card"));
-            assertEquals(pilot.equals("ds2"), scn.DSDecisionAvailable("capacity slot"));
-            if (scn.DSDecisionAvailable("capacity slot")) scn.DSChoose("Pilot");
-            Settle(scn);
-            scn.LSPass();
-        }
+        scn.DSDeployCard(scn.GetDSCard("ds2"));
+        scn.DSChooseCard(scn.GetDSCard("card"));
+        scn.DSExpectDecision("capacity slot");
+        scn.DSChoose("Pilot");
+        Settle(scn);
+        scn.LSPass();
+        scn.DSDeployCard(scn.GetDSCard("ds3"));
+        scn.DSChooseCard(scn.GetDSCard("card"));
+        assertFalse(scn.DSDecisionAvailable("capacity slot"));
+        Settle(scn);
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("ds2"))); //test1
         assertTrue(scn.IsAboardAsPassenger(scn.GetDSCard("card"), scn.GetDSCard("ds3"))); //test2
     }

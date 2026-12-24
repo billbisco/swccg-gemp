@@ -22,8 +22,6 @@ public class Card_217_023_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19"); // Luke Skywalker
-                    put("ben", "1_21"); // Obi-Wan Kenobi
-                    put("trooper", "1_28"); // Rebel Trooper
                 }},
                 new HashMap<>() {{
                     put("card", "217_23");

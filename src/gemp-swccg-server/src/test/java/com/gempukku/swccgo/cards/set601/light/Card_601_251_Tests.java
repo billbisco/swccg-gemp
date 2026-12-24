@@ -30,7 +30,6 @@ public class Card_601_251_Tests {
                     put("tatooine", "1_127"); // Tatooine
                 }},
                 new HashMap<>() {{
-                    put("storm", "1_194"); // Stormtrooper
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,

@@ -121,10 +121,9 @@ public class Card_601_207_Tests {
         scn.LSInitiateBattle(scn.GetLSCard("tatooine"));
         PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("card"), "react"); //test1
         scn.DSUseCardAction(scn.GetDSCard("card"), "react");
-        for (int i = 0; i < 20 && scn.GetDSCard("card").getZone() != Zone.AT_LOCATION; i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("tatooine"))) scn.DSChooseCard(scn.GetLSCard("tatooine"));
-            else Step(scn);
-        }
+        for (int i = 0; i < 20 && !mayChoose(scn, VirtualTableScenario.DS, scn.GetLSCard("tatooine")); i++) Step(scn);
+        scn.DSChooseCard(scn.GetLSCard("tatooine"));
+        for (int i = 0; i < 20 && scn.GetDSCard("card").getZone() != Zone.AT_LOCATION; i++) Step(scn);
         assertAtLocation(scn.GetLSCard("tatooine"), scn.GetDSCard("card")); //test2
         assertEquals(force - 4, scn.GetDSForcePileCount());
         for (int i = 0; i < 20 && !scn.DecisionAvailable(scn.GetDecidingPlayer(), "weapons segment action"); i++) Step(scn);
