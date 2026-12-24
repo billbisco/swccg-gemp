@@ -27,7 +27,7 @@ public class SeatsGameTests {
             assertEquals(8, table.state().getHand(player).size());
         for (int turn = 0; turn < 7; turn++) {
             String player = table.state().getCurrentPlayerId();
-            turns.add(player + " " + table.state().getPlayersLatestTurnNumber(player) + " round " + table.state().getTableSeats().getRound());
+            turns.add(player + " " + table.state().getPlayersLatestTurnNumber(player) + " round " + table.state().getSeatsInPlay().getRound());
             table.playUntil(() -> !table.state().getCurrentPlayerId().equals(player), 500);
         }
         assertEquals(Arrays.asList("p1 1 round 1", "p2 1 round 1", "p3 1 round 1", "p1 2 round 2", "p2 2 round 2", "p3 2 round 2", "p1 3 round 3"), turns);

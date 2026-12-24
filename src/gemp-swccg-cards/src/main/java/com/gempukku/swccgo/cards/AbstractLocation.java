@@ -31,7 +31,7 @@ import com.gempukku.swccgo.game.ReactActionOption;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.layout.LocationPlacement;
 import com.gempukku.swccgo.game.seats.OpponentChoice;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.InitiateAttackCreatureAction;
@@ -1094,12 +1094,12 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     /** With more than two players several players can be on one side of the location: its game text is for each of them. */
     private static <T> List<T> forEveryReader(SwccgGame game, Supplier<List<T>> gameText, BiFunction<String, Supplier<List<T>>, List<T>> againstOpponents) {
-        TableSeats seats = game.getGameState().getTableSeats();
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         return seats == null ? gameText.get() : seats.forEveryReader(player -> againstOpponents.apply(player, gameText));
     }
 
     private static boolean readsGameText(SwccgGame game, String playerId) {
-        TableSeats seats = game.getGameState().getTableSeats();
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         return seats == null || seats.readsLocationText(playerId);
     }
 

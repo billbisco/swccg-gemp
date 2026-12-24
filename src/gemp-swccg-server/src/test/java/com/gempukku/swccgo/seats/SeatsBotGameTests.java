@@ -38,6 +38,11 @@ public class SeatsBotGameTests {
         play(SeatPlan.Mode.FREE_FOR_ALL_8, D, L, D, L, D, L, D, L);
     }
 
+    private static long usedMegabytes() {
+        System.gc();
+        return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() >> 20;
+    }
+
     private static void play(SeatPlan.Mode mode, Side... sides) {
         int games = Integer.getInteger("seats.games", 1);
         int maxDecisions = Integer.getInteger("seats.maxDecisions", 6000);
@@ -50,11 +55,11 @@ public class SeatsBotGameTests {
                 table.game.startGame();
                 table.playUntil(() -> false, maxDecisions);
                 System.out.println("[seats] " + mode.getId() + " " + pack + " seed " + i + ": "
-                        + (table.game.isFinished() ? "won by " + table.game.getWinners() : "not finished") + ", round " + table.state().getTableSeats().getRound()
-                        + ", " + table.decisions + " decisions, " + (ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - start) / 1000000 + " ms CPU, out: " + table.state().getTableSeats().getLostBecause()
+                        + (table.game.isFinished() ? "won by " + table.game.getWinners() : "not finished") + ", round " + table.state().getSeatsInPlay().getRound()
+                        + ", " + table.decisions + " decisions, " + (ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - start) / 1000000 + " ms CPU, " + usedMegabytes() + " MB after the game, out: " + table.state().getSeatsInPlay().getLostBecause()
                         + ", trouble: " + table.trouble.size());
                 assertEquals(Collections.emptyList(), table.trouble);
-                assertTrue(table.state().getTableSeats().getRound() >= 2);
+                assertTrue(table.state().getSeatsInPlay().getRound() >= 2);
                 if (table.game.isFinished())
                     assertEquals(mode.isTeams() ? 2 : 1, table.game.getWinners().size());
             }

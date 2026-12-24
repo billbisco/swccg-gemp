@@ -12,7 +12,7 @@ import com.gempukku.swccgo.game.state.actions.GameTextActionState;
 import com.gempukku.swccgo.game.state.actions.PlayCardState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.PlayerOrder;
 import com.gempukku.swccgo.logic.actions.GameTextAction;
 import com.gempukku.swccgo.logic.actions.PlayCardAction;
@@ -78,7 +78,7 @@ public class GameState implements Snapshotable<GameState> {
     private String _currentPlayerId;
     private Map<String, PlayerState> _playerStates = new HashMap<String, PlayerState>();
     // Only in a game with more than two seats, otherwise null
-    private TableSeats _tableSeats;
+    private SeatsInPlay _seatsInPlay;
     private Phase _currentPhase = Phase.PLAY_STARTING_CARDS;
 
     private Map<String, AwaitingDecision> _playerDecisions = new HashMap<String, AwaitingDecision>();
@@ -405,7 +405,7 @@ public class GameState implements Snapshotable<GameState> {
         snapshot._currentPlayerId = _currentPlayerId;
         for (Map.Entry<String, PlayerState> state : _playerStates.entrySet())
             snapshot._playerStates.put(state.getKey(), snapshotData.getDataForSnapshot(state.getValue()));
-        snapshot._tableSeats = snapshotData.getDataForSnapshot(_tableSeats);
+        snapshot._seatsInPlay = snapshotData.getDataForSnapshot(_seatsInPlay);
         snapshot._currentPhase = _currentPhase;
         snapshot._playerDecisions.putAll(_playerDecisions);
         snapshot._attackState = snapshotData.getDataForSnapshot(_attackState);
@@ -794,8 +794,8 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void setFirstPlayer(String playerId) {
-        if (_tableSeats != null) {
-            _currentPlayerId = _tableSeats.getPlayerOrder().getPlayerBefore(playerId);
+        if (_seatsInPlay != null) {
+            _currentPlayerId = _seatsInPlay.getPlayerOrder().getPlayerBefore(playerId);
             return;
         }
         _currentPlayerId = getOpponent(playerId);
@@ -807,12 +807,12 @@ public class GameState implements Snapshotable<GameState> {
      * @param plan who sits where
      */
     public void setSeatPlan(SeatPlan plan) {
-        _tableSeats = new TableSeats(plan);
+        _seatsInPlay = new SeatsInPlay(plan);
     }
 
     /** The seats of a game with more than two players, or null in a game for two players. */
-    public TableSeats getTableSeats() {
-        return _tableSeats;
+    public SeatsInPlay getSeatsInPlay() {
+        return _seatsInPlay;
     }
 
     /** A player who is out leaves: all their cards that are not on table go to their Lost Pile. Locations stay on table. */
@@ -829,8 +829,8 @@ public class GameState implements Snapshotable<GameState> {
             for (PhysicalCard card : cards)
                 addCardToTopOfZone(card, Zone.LOST_PILE, playerId);
         }
-        _tableSeats.left(playerId);
-        _playerOrder = _tableSeats.getPlayerOrder();
+        _seatsInPlay.left(playerId);
+        _playerOrder = _seatsInPlay.getPlayerOrder();
         // Lasting effects against the player who left go; what is left is built for the opponents who are still here
         for (PhysicalCard card : new ArrayList<PhysicalCard>(_inPlay)) {
             if (card.isAffectingGame())
@@ -840,8 +840,8 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     private void tellSeats(GameStateListener listener) {
-        if (_tableSeats != null)
-            listener.setSeats(_tableSeats.getPlan());
+        if (_seatsInPlay != null)
+            listener.setSeats(_seatsInPlay.getPlan());
         else
             listener.setPlayerOrder(getSeatedPlayers());
     }
@@ -855,19 +855,24 @@ public class GameState implements Snapshotable<GameState> {
      * order. Empty before the game starts.
      */
     public List<String> getSeatedPlayers() {
-        if (_tableSeats != null)
-            return _tableSeats.getPlan().getPlayers();
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getPlan().getPlayers();
         return _darkSidePlayer == null ? Collections.<String>emptyList() : Arrays.asList(_darkSidePlayer, _lightSidePlayer);
     }
 
     /** The player whose turn comes after this player's. */
     public String getNextPlayer(String playerId) {
-        return _tableSeats != null ? _tableSeats.getPlayerOrder().getPlayerAfter(playerId) : getOpponent(playerId);
+        return _seatsInPlay != null ? _seatsInPlay.getPlayerOrder().getPlayerAfter(playerId) : getOpponent(playerId);
     }
 
     /** Every player still in the game in turn order, starting with this one. */
     public List<String> getPlayersFrom(String playerId) {
         return _playerOrder.getPlayOrder(playerId, false).getPlayers();
+    }
+
+    /** With more than two players: whether this player lost and the others go on. */
+    public boolean isOut(String playerId) {
+        return _seatsInPlay != null && !_seatsInPlay.isIn(playerId);
     }
 
     /** Everyone else in the game, partners too, in turn order: with this player, "each player". */
@@ -879,17 +884,17 @@ public class GameState implements Snapshotable<GameState> {
 
     /** Every opponent still in the game, the next in turn order first. */
     public List<String> getOpponents(String playerId) {
-        return _tableSeats != null ? _tableSeats.getOpponents(playerId) : Collections.singletonList(getOpponent(playerId));
+        return _seatsInPlay != null ? _seatsInPlay.getOpponents(playerId) : Collections.singletonList(getOpponent(playerId));
     }
 
     /** Whether the two players are opponents, whoever they are facing now. */
     public boolean areOpponents(String playerId, String otherPlayerId) {
-        return _tableSeats != null ? _tableSeats.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
+        return _seatsInPlay != null ? _seatsInPlay.areOpponents(playerId, otherPlayerId) : !playerId.equals(otherPlayerId);
     }
 
     public String getPlayer(Side side) {
-        if (_tableSeats != null)
-            return _tableSeats.getPlayer(this, side);
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getPlayer(this, side);
         return side == Side.DARK ? _darkSidePlayer : _lightSidePlayer;
     }
 
@@ -906,30 +911,30 @@ public class GameState implements Snapshotable<GameState> {
      * (docs/multiplayer.md); {@link #getOpponents} lists them all.
      */
     public String getOpponent(String playerId) {
-        if (_tableSeats != null)
-            return _tableSeats.getOpponent(this, playerId);
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getOpponent(this, playerId);
         return playerId.equals(_darkSidePlayer) ? _lightSidePlayer : _darkSidePlayer;
     }
 
     /** Who gets a card that changes sides: the opponent who makes it change, else the one its owner is facing. */
     public String getNewOwner(String oldOwner, String performingPlayer) {
-        return _tableSeats != null && areOpponents(oldOwner, performingPlayer) ? performingPlayer : getOpponent(oldOwner);
+        return _seatsInPlay != null && areOpponents(oldOwner, performingPlayer) ? performingPlayer : getOpponent(oldOwner);
     }
 
     /** The opponent this action of the player is about: the card's player, when that is an opponent. */
     public String getOpponentWithCard(String playerId, PhysicalCard card) {
-        return _tableSeats != null && areOpponents(playerId, card.getOwner()) ? card.getOwner() : getOpponent(playerId);
+        return _seatsInPlay != null && areOpponents(playerId, card.getOwner()) ? card.getOwner() : getOpponent(playerId);
     }
 
     /** Who responds first to something this player did: the other side of it, else the next opponent in turn order. */
     public String getFirstToRespond(String playerId) {
-        return _tableSeats != null ? _tableSeats.getFirstToRespond(this, playerId) : getOpponent(playerId);
+        return _seatsInPlay != null ? _seatsInPlay.getFirstToRespond(this, playerId) : getOpponent(playerId);
     }
 
     /** The player's side: the seat's in a game for two players, the player's own deck's in a bigger game. */
     public Side getSide(String playerId) {
-        if (_tableSeats != null)
-            return _tableSeats.getSide(playerId);
+        if (_seatsInPlay != null)
+            return _seatsInPlay.getSide(playerId);
         return playerId != null && playerId.equals(_darkSidePlayer) ? Side.DARK : Side.LIGHT;
     }
 
@@ -4203,8 +4208,8 @@ public class GameState implements Snapshotable<GameState> {
     }
 
     public void startPlayerTurn(String playerId) {
-        if (_tableSeats != null)
-            _tableSeats.turnPasses(_currentPlayerId, playerId);
+        if (_seatsInPlay != null)
+            _seatsInPlay.turnPasses(_currentPlayerId, playerId);
         _currentPlayerId = playerId;
         incrementAndGetCurrentTurnNumber();
 

@@ -92,8 +92,8 @@ public class SeatsPageEventsTests {
         GameCommunicationChannel channel = new GameCommunicationChannel("p1", 0);
         table.game.addGameStateListener("p1", channel);
         table.game.startGame();
-        table.playUntil(() -> !table.state().getTableSeats().getLostBecause().isEmpty() && table.state().getTableSeats().getPlayersIn().size() == 2
-                && !table.state().getTableSeats().isLeaving("p1") && !table.state().getTableSeats().isLeaving("p2") && !table.state().getTableSeats().isLeaving("p3"), 6000);
+        table.playUntil(() -> !table.state().getSeatsInPlay().getLostBecause().isEmpty() && table.state().getSeatsInPlay().getPlayersIn().size() == 2
+                && !table.state().getSeatsInPlay().isLeaving("p1") && !table.state().getSeatsInPlay().isLeaving("p2") && !table.state().getSeatsInPlay().isLeaving("p3"), 6000);
         int battles = 0;
         List<Element> all = serialize(channel.consumeGameEvents());
         for (Element event : all) {

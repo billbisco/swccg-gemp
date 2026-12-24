@@ -3,7 +3,7 @@ package com.gempukku.swccgo.logic.timing;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BattleState;
 import com.gempukku.swccgo.game.state.DuelState;
 import com.gempukku.swccgo.game.state.GameState;
@@ -38,7 +38,7 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
     /** Every seat in turn order, or nothing in a game for two players. */
     static Map<String, SeatStats> ofEverySeat(SwccgGame game) {
         GameState gameState = game.getGameState();
-        TableSeats seats = gameState.getTableSeats();
+        SeatsInPlay seats = gameState.getSeatsInPlay();
         if (seats == null)
             return Collections.emptyMap();
 
