@@ -20,9 +20,8 @@ import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.ApplyOwnDeploymentModifiersAtAnyLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.IgnoresLocationDeploymentRestrictionsInGameTextModifier;
+import com.gempukku.swccgo.logic.modifiers.IgnoresOwnPowerMinusOneInGameTextModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-import com.gempukku.swccgo.logic.modifiers.ModifyGameTextModifier;
-import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -35,7 +34,12 @@ import java.util.List;
  */
 public class Card1230_085 extends AbstractNormalEffect {
     public Card1230_085() {
-        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Commando_Training, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1230_085(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, Title.Commando_Training, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Han's Rebel strike team on the forest moon of Endor was highly trained in the use of blasters and explosives.");
         setGameText("Deploy on table. Ben Kenobi is deploy +1. Your C-3PO, Lando, and Rebels (except [Death Star II] Jedi) ignore location deployment restrictions (and 'power -1') in their game text and apply their Endor deployment modifiers at any location. Once per game, may deploy a [Virtual Block 4] Effect from Reserve Deck; reshuffle. (Immune to Alter.)");
@@ -51,9 +55,19 @@ public class Card1230_085 extends AbstractNormalEffect {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new DeployCostModifier(self, Filters.title("Ben Kenobi"), 1));
         modifiers.add(new IgnoresLocationDeploymentRestrictionsInGameTextModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi));
-        modifiers.add(new ModifyGameTextModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi, ModifyGameTextType.LEGACY__COMMANDO_TRAINING_V__IGNORES_POWER_MINUS_ONE));
-        modifiers.add(new ApplyOwnDeploymentModifiersAtAnyLocationModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi));
+        modifiers.add(new IgnoresOwnPowerMinusOneInGameTextModifier(self, yourC3POLandoAndRebelsExceptDs2Jedi));
+        // only Endor deployment modifiers, not such as "deploys -2 on Tatooine"
+        modifiers.add(new ApplyOwnDeploymentModifiersAtAnyLocationModifier(self,
+                Filters.and(yourC3POLandoAndRebelsExceptDs2Jedi, Filters.gameTextContains("Endor"))));
         return modifiers;
+    }
+
+    protected String effectIcon() {
+        return "Virtual Block 4";
+    }
+
+    protected Filter effectToDeploy() {
+        return Filters.icon(Icon.LEGACY_BLOCK_4);
     }
 
     @Override
@@ -64,12 +78,12 @@ public class Card1230_085 extends AbstractNormalEffect {
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
-            action.setText("Deploy a Virtual Block 4 Effect");
-            action.setActionMsg("Deploy a [Virtual Block 4] Effect from Reserve Deck");
+            action.setText("Deploy a " + effectIcon() + " Effect");
+            action.setActionMsg("Deploy a [" + effectIcon() + "] Effect from Reserve Deck");
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Effect, Icon.LEGACY_BLOCK_4), true));
+                    new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.Effect, effectToDeploy()), true));
             return Collections.singletonList(action);
         }
         return null;
