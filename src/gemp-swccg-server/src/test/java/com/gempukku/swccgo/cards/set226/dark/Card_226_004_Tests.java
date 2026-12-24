@@ -164,7 +164,7 @@ public class Card_226_004_Tests {
             var scn = Undercover(light, true);
             var spy = light ? scn.GetLSCard("leia") : scn.GetDSCard("own");
             scn.DSUseCardAction(scn.GetDSCard("garindan"), "Undercover");
-            if (scn.DSDecisionAvailable("Choose Undercover spy")) scn.DSChooseCard(spy);
+            scn.DSChooseCard(spy);
             scn.PassAllResponses();
             assertInZone(Zone.LOST_PILE, spy);
             assertInZone(Zone.USED_PILE, scn.GetDSCard("garindan"));

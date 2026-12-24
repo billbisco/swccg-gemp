@@ -124,11 +124,9 @@ public class Card_200_137_Tests {
         DSReady(scn, 8);
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(scn.GetDSCard("stinger"));
-        for (int i = 0; i < 12 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("Choose where") || scn.DSDecisionAvailable("Choose location")) scn.DSChooseCard(scn.GetDSCard("dantooine"));
-            else if (scn.DSDecisionAvailable("Choose")) scn.DSChooseCard(scn.GetDSCard("guri"));
-            else Step(scn);
-        }
+        scn.DSChooseCard(scn.GetDSCard("guri"));
+        scn.DSChooseCard(scn.GetDSCard("dantooine"));
+        scn.PassAllResponses();
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("stinger"), scn.GetDSCard("guri")));
         assertEquals(2 + 1, force - scn.GetDSForcePileCount());
     }
@@ -203,24 +201,5 @@ public class Card_200_137_Tests {
         scn.DSChooseCard(target);
         scn.PassAllResponses();
         return force - scn.GetDSForcePileCount();
-    }
-
-    private void Step(VirtualTableScenario scn) {
-        String decider = scn.GetDecidingPlayer();
-        String prompt = scn.GetAwaitingDecision(decider).getText();
-        boolean dark = decider.equals(VirtualTableScenario.DS);
-        if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
-        else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
-        else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
-        else if (prompt.contains("Required responses")) scn.PlayerDecided(decider, "0");
-        else if (prompt.startsWith("Choose Force to lose or a card from battle") && dark) scn.DSPayBattleDamageFromReserveDeck();
-        else if (prompt.startsWith("Choose Force to lose or a card from battle")) scn.LSPayBattleDamageFromReserveDeck();
-        else if (prompt.startsWith("Choose Force to lose") && dark) scn.DSPayForceLossFromReserveDeck();
-        else if (prompt.startsWith("Choose Force to lose")) scn.LSPayForceLossFromReserveDeck();
-        else if (prompt.startsWith("Choose a card from battle to forfeit") && !prompt.contains("if desired"))
-            scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
-        else if (prompt.startsWith("Choose card to put on Lost Pile")) scn.PlayerDecided(decider, scn.GetADParamAsList(decider, "cardId").getFirst());
-        else if (scn.GetAwaitingDecisionParams(decider).containsKey("results")) scn.PlayerDecided(decider, "0");
-        else scn.PlayerPass(decider);
     }
 }

@@ -156,7 +156,7 @@ public class Card_203_008_Tests {
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("charge"), scn.GetLSCard("stew"));
         scn.LSUseCardAction(scn.GetLSCard("derlin"), "Explosive Charge");
         scn.PassAllResponses();
-        if (scn.LSDecisionAvailable("Choose")) scn.LSChooseCard(scn.GetLSCard("charge"));
+        scn.LSChooseCard(scn.GetLSCard("charge"));
         scn.PassAllResponses();
         assertInHand(scn.GetLSCard("charge"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("stew"));

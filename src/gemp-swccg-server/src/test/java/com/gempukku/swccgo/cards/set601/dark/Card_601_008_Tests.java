@@ -117,10 +117,7 @@ public class Card_601_008_Tests {
         int force = scn.GetDSForcePileCount();
         scn.DSDeployCard(scn.GetDSCard("ig88"));
         scn.DSChooseCard(scn.GetDSCard(ship));
-        for (int i = 0; i < 10 && !scn.AwaitingLSDeployPhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("pilot")) scn.DSDecided("0");
-            else Step(scn);
-        }
+        for (int i = 0; i < 10 && !scn.AwaitingLSDeployPhaseActions(); i++) Step(scn);
         assertTrue(scn.IsAboard(scn.GetDSCard(ship), scn.GetDSCard("ig88")));
         return force - scn.GetDSForcePileCount();
     }
