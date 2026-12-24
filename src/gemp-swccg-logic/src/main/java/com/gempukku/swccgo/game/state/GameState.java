@@ -813,7 +813,7 @@ public class GameState implements Snapshotable<GameState> {
 
     /** The player chose which opponent to face from now on. */
     public void chooseOpponent(String playerId, String opponent) {
-        _tableSeats.choose(playerId, opponent);
+        _tableSeats.faced(playerId, opponent);
         opponentsChanged();
     }
 
@@ -913,6 +913,16 @@ public class GameState implements Snapshotable<GameState> {
         if (_tableSeats != null)
             return _tableSeats.getOpponent(this, playerId);
         return playerId.equals(_darkSidePlayer) ? _lightSidePlayer : _darkSidePlayer;
+    }
+
+    /** Who gets a card that changes sides: the opponent who makes it change, else the one its owner is facing. */
+    public String getNewOwner(String oldOwner, String performingPlayer) {
+        return _tableSeats != null && areOpponents(oldOwner, performingPlayer) ? performingPlayer : getOpponent(oldOwner);
+    }
+
+    /** Who responds first to something this player did: the other side of it, else the next opponent in turn order. */
+    public String getFirstToRespond(String playerId) {
+        return _tableSeats != null ? _tableSeats.getFirstToRespond(this, playerId) : getOpponent(playerId);
     }
 
     /** The player's side: the seat's in a game for two players, the player's own deck's in a bigger game. */
@@ -2813,16 +2823,20 @@ public class GameState implements Snapshotable<GameState> {
         return cardsToPlaceInLostPile;
     }
 
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+        return crossOverCharacterOnTable(character, getOpponent(character.getOwner()));
+    }
+
     /**
      * Crosses over a character on table.
      * @param character the character
+     * @param newOwner the player who has it from now on
      * @return cards to place in Lost Pile
      */
-    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character) {
+    public Collection<PhysicalCard> crossOverCharacterOnTable(PhysicalCard character, String newOwner) {
         List<PhysicalCard> cardsToPlaceInLostPile = new ArrayList<PhysicalCard>();
 
         String oldOwner = character.getOwner();
-        String newOwner = getOpponent(oldOwner);
         character.setOwner(newOwner);
         character.setZoneOwner(newOwner);
         character.setCrossedOver(true);
@@ -4982,7 +4996,7 @@ public class GameState implements Snapshotable<GameState> {
     // Sabacc state info
     //
     public void beginSabacc(PhysicalCard sabaccInterrupt, PhysicalCard sabaccPlayer1, PhysicalCard sabaccPlayer2) {
-        _sabaccState = new SabaccState(sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
+        _sabaccState = new SabaccState(getDarkPlayer(), getLightPlayer(), sabaccInterrupt, sabaccPlayer1, sabaccPlayer2);
 
         // Tell user interface to show sabacc area
         for (GameStateListener listener : getAllGameStateListeners())

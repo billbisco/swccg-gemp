@@ -29,15 +29,18 @@ import java.util.function.Supplier;
  * <li>while the actions of a player are gathered for one opponent ({@link #facing}): that opponent;</li>
  * <li>in a battle, attack, duel, lightsaber combat or Force drain: the player on the other side of it;</li>
  * <li>while an action is being played: the opponent chosen for it, and for everyone else the player playing it;</li>
- * <li>otherwise the player whose turn it is; and for that player the opponent they last chose, else the next one.</li>
+ * <li>otherwise the player whose turn it is, when that is an opponent; else, on the player's own or a partner's turn and
+ * for a player who is out, the living opponent they last faced, else the next living opponent in turn order.</li>
  * </ol>
+ * The answer is never null and never a partner. In 1 to 3 it goes both ways: the opponent of a player's opponent is that
+ * player.
  */
 public final class TableSeats implements Snapshotable<TableSeats> {
     private SeatPlan _plan;
     private final Set<String> _out = new LinkedHashSet<>();
     private final Set<String> _leaving = new LinkedHashSet<>();
     private final Map<String, String> _lostBecause = new LinkedHashMap<>();
-    private final Map<String, String> _lastChosen = new HashMap<>();
+    private final Map<String, String> _lastFaced = new HashMap<>();
     private final Set<Integer> _drainedThisRound = new HashSet<>();
     private int _round;
 
@@ -66,7 +69,7 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         snapshot._out.addAll(_out);
         snapshot._leaving.addAll(_leaving);
         snapshot._lostBecause.putAll(_lostBecause);
-        snapshot._lastChosen.putAll(_lastChosen);
+        snapshot._lastFaced.putAll(_lastFaced);
         snapshot._drainedThisRound.addAll(_drainedThisRound);
         snapshot._round = _round;
     }
@@ -171,9 +174,10 @@ public final class TableSeats implements Snapshotable<TableSeats> {
         return _plan.getSeat(playerId).getDeckSide();
     }
 
-    /** The player chose whom to face; it holds for them until they choose again. */
-    public void choose(String playerId, String opponent) {
-        _lastChosen.put(playerId, opponent);
+    /** These two faced each other. It holds for both until they face someone else. */
+    public void faced(String playerId, String opponent) {
+        _lastFaced.put(playerId, opponent);
+        _lastFaced.put(opponent, playerId);
     }
 
     /**
@@ -275,6 +279,8 @@ public final class TableSeats implements Snapshotable<TableSeats> {
             return fight(gameState.getLightsaberCombatState().getDarkPlayer(), gameState.getLightsaberCombatState().getLightPlayer());
         if (gameState.getDuelState() != null)
             return fight(gameState.getDuelState().getDarkPlayer(), gameState.getDuelState().getLightPlayer());
+        if (gameState.getSabaccState() != null)
+            return fight(gameState.getSabaccState().getDarkPlayer(), gameState.getSabaccState().getLightPlayer());
         if (gameState.getForceDrainState() != null)
             return pair(gameState.getForceDrainState().getPlayerId(), gameState.getForceDrainState().getOpponent());
         if (gameState.getBattleState() != null)
@@ -294,14 +300,25 @@ public final class TableSeats implements Snapshotable<TableSeats> {
 
     private String standing(GameState gameState, String playerId) {
         String current = gameState.getCurrentPlayerId();
-        if (current != null && !current.equals(playerId)) {
-            if (areOpponents(playerId, current))
-                return current;
-            return standing(gameState, current);
+        if (current != null && areOpponents(playerId, current) && isIn(current))
+            return current;
+        String lastFaced = _lastFaced.get(playerId);
+        if (lastFaced != null && isIn(lastFaced))
+            return lastFaced;
+        List<String> opponents = getOpponents(playerId);
+        return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
+    }
+
+    /** See GameState.getFirstToRespond. */
+    public String getFirstToRespond(GameState gameState, String playerId) {
+        Pair fight = fight(gameState);
+        if (fight != null && fight.other(playerId) != null)
+            return fight.other(playerId);
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0; i--) {
+            if (playerId.equals(actions.get(i).getPerformingPlayer()) && actions.get(i).getChosenOpponent() != null)
+                return actions.get(i).getChosenOpponent();
         }
-        String chosen = _lastChosen.get(playerId);
-        if (chosen != null && isIn(chosen))
-            return chosen;
         List<String> opponents = getOpponents(playerId);
         return opponents.isEmpty() ? _plan.getOpponents(playerId).get(0) : opponents.get(0);
     }

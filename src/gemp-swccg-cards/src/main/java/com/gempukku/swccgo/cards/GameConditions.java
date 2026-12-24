@@ -1040,7 +1040,7 @@ public class GameConditions {
      * @return true if condition is satisfied, otherwise false
      */
     public static boolean isOnceDuringOpponentsPhase(SwccgGame game, PhysicalCard self, String playerId, int gameTextSourceCardId, GameTextActionId gameTextActionId, Phase phase) {
-        return isPhaseForPlayer(game, phase, game.getOpponent(playerId != null ? playerId : self.getOwner()))
+        return isDuringOpponentsPhase(game, playerId != null ? playerId : self.getOwner(), phase)
                 && game.getModifiersQuerying().getUntilEndOfPhaseLimitCounter(self, playerId, gameTextSourceCardId, gameTextActionId, phase).getUsedLimit() < 1;
     }
 
@@ -1472,12 +1472,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, PhysicalCard card) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner()));
+        return game.getGameState().areOpponents(card.getOwner(), game.getGameState().getCurrentPlayerId());
     }
 
     // Checks that it is currently the specified player's turn.
     public static boolean isOpponentsTurn(SwccgGame game, String playerId) {
-        return game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId));
+        return game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId());
     }
 
     // Checks that it is currently the specified phase.
@@ -1549,12 +1549,12 @@ public class GameConditions {
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, PhysicalCard card, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(card.getOwner())));
+        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().areOpponents(card.getOwner(), game.getGameState().getCurrentPlayerId()));
     }
 
     // Checks that it is currently the specified specified phase of the specified player's turn.
     public static boolean isDuringOpponentsPhase(SwccgGame game, String playerId, Phase phase) {
-        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().getCurrentPlayerId().equals(game.getOpponent(playerId)));
+        return (game.getGameState().getCurrentPhase() == phase && game.getGameState().areOpponents(playerId, game.getGameState().getCurrentPlayerId()));
     }
 
     /**
