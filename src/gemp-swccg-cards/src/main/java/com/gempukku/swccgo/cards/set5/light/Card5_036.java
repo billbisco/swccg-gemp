@@ -184,7 +184,7 @@ public class Card5_036 extends AbstractUsedOrLostInterrupt {
                 modifiers.add(new MayNotUseWeaponsModifier(self, Filters.in(chosenCaptives)));
                 modifiers.add(new MayNotUseDevicesModifier(self, Filters.in(chosenCaptives)));
                 // Hit captives may always be forfeited. Non-hit captives may not be forfeited
-                // unless mandatory (non-ignorable) attrition remains and they are the only remaining way to satisfy it (#951).
+                // unless mandatory (non-ignorable) attrition remains and there is no other card to forfeit.
                 Condition otherForfeitableExists = new InBattleCondition(self, Filters.and(Filters.your(playerId),
                         Filters.mayBeForfeited, Filters.not(Filters.in(chosenCaptives))));
                 Condition noMandatoryAttritionRemaining = new Condition() {
