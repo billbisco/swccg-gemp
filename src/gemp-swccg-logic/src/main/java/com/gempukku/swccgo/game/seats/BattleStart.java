@@ -129,11 +129,12 @@ public final class BattleStart {
     /** Whether the player has a character, starship or vehicle there that could be in a battle this attacker starts. */
     private static boolean couldBattle(SwccgGame game, String attacker, String playerId, PhysicalCard location) {
         SeatsInPlay seats = game.getGameState().getSeatsInPlay();
-        // A partner does not face the attacker
-        String facing = seats.areOpponents(attacker, playerId) ? playerId : seats.getOpponent(game.getGameState(), attacker);
-        return seats.facing(attacker, facing, () ->
+        // A partner does not face the attacker: could they be in a battle of their own there?
+        String initiator = seats.areOpponents(attacker, playerId) ? attacker : playerId;
+        String against = initiator.equals(attacker) ? playerId : seats.getOpponent(game.getGameState(), playerId);
+        return seats.facing(initiator, against, () ->
                 Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.or(Filters.character, Filters.starship, Filters.vehicle),
-                        Filters.canParticipateInBattleAt(location, attacker))));
+                        Filters.canParticipateInBattleAt(location, initiator))));
     }
 
     /** "p2", "p2 and p3", "p2, p3 and p4" */

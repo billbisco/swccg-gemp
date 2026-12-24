@@ -2926,7 +2926,7 @@ var GempSwccgHallUI = Class.extend({
         "Everybody shares the locations. You control one if you have presence there and no opponent has.",
         "Force drain: you choose which opponent loses the Force. A team can drain the same player only once a round from one location.",
         "Battle: you choose whom to battle. A team defends together; your own teammates stay out of your attack.",
-        "Without teams, others at that location may join either side or stay out.",
+        "Without teams, others at that location may join either side or stay out. The original attacker and defenders are asked first, players who joined after them.",
         "A side adds up its power, and pays attrition and battle damage together.",
         "When your card says \"opponent\", you pick one. A lasting effect counts for all your opponents.",
         "Unique cards: each player may have their own.",
