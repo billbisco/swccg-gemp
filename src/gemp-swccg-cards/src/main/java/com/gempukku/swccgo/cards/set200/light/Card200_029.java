@@ -41,6 +41,7 @@ import java.util.List;
 public class Card200_029 extends AbstractDefensiveShield {
     public Card200_029() {
         super(Side.LIGHT, PlayCardZoneOption.YOUR_SIDE_OF_TABLE, "The Republic No Longer Functions", ExpansionSet.SET_0, Rarity.V);
+        setLore("The first step in removing a political opponent is to bring their reputation into question.");
         setGameText("Plays on table. While you have 14 or fewer cards in hand, opponent may not remove cards from your hand. Once per turn (even at start of turn), may suspend a [Coruscant] Political Effect for remainder of turn. If Monnok just played, may place a card from hand in Used Pile.");
         addIcons(Icon.EPISODE_I, Icon.VIRTUAL_DEFENSIVE_SHIELD);
     }

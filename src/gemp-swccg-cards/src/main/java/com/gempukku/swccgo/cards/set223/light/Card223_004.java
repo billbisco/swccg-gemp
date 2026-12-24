@@ -55,7 +55,7 @@ public class Card223_004 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new ArrayList<>();
-        modifiers.add(new IgnoresDeploymentRestrictionsFromCardModifier(self, self, null, self.getOwner(), Filters.and(Icon.SKYWALKER, Filters.Epic_Event)));
+        modifiers.add(new IgnoresDeploymentRestrictionsFromCardModifier(self, self, null, self.getOwner(), Filters.and(Filters.your(self), Icon.SKYWALKER, Filters.Epic_Event)));
         return modifiers;
     }
 
@@ -71,13 +71,14 @@ public class Card223_004 extends AbstractAlien {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         if (TriggerConditions.isDestinyJustDrawnTargetingAbilityManeuverOrDefenseValue(game, effectResult, Filters.and(Filters.your(playerId), Filters.character))
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
-                && GameConditions.canSpot(game, self, Filters.and(Icon.SKYWALKER, Filters.Epic_Event))) {
+                && GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Icon.SKYWALKER, Filters.Epic_Event))) {
 
             DestinyDrawnResult destinyDrawnResult = (DestinyDrawnResult) effectResult;
             DestinyType destinyType = destinyDrawnResult.getDestinyType();
 
             if (destinyType != DestinyType.WEAPON_DESTINY) {
                 OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setText("Subtract 1 from destiny");
                 action.appendUsage(
                         new OncePerTurnEffect(action)
                 );

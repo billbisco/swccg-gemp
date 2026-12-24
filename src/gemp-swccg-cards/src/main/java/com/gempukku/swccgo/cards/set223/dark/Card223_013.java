@@ -16,7 +16,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
-import com.gempukku.swccgo.logic.effects.choose.DeployCardFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayNotCancelBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.modifiers.PowerModifier;
@@ -35,7 +35,7 @@ import java.util.List;
 public class Card223_013 extends AbstractAlien {
     public Card223_013() {
         super(Side.DARK, 3, 3, 3, 2, 5, "Gor Koresh", Uniqueness.UNIQUE, ExpansionSet.SET_23, Rarity.V);
-        setLore("Abyssin gambler and information broker");
+        setLore("Abyssin gambler and information broker.");
         setGameText("Your mercenaries are power +1 here. Opponent may not cancel your battle destiny draws where you have a gangster or non-[Maintenance] bounty hunter. When deployed, may deploy a mercenary here from Reserve Deck; reshuffle.");
         addKeywords(Keyword.GAMBLER, Keyword.INFORMATION_BROKER);
         setSpecies(Species.ABYSSIN);
@@ -65,10 +65,10 @@ public class Card223_013 extends AbstractAlien {
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true, false)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
-            action.setText("Deploy a mercenary ");
+            action.setText("Deploy a mercenary from Reserve Deck");
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.characteristic(Keyword.MERCENARY), Filters.here(self), true));
+                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.characteristic(Keyword.MERCENARY), Filters.here(self), true));
             return Collections.singletonList(action);
         }
         return null;
