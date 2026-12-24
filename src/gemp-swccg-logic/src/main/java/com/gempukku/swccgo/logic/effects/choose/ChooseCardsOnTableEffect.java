@@ -33,6 +33,7 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
     private String _choiceText;
     private boolean cardSelectionFailed;
     private boolean _chosenAhead;
+    private Collection<PhysicalCard> _rememberedChoice;
 
     /**
      * Creates an effect that causes the player to choose cards from the specified collection of cards on the table.
@@ -248,6 +249,11 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
     }
 
     @Override
+    public void rememberChoice(Collection<PhysicalCard> cards) {
+        _rememberedChoice = cards;
+    }
+
+    @Override
     protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
         // If player is not set, set to current player to make choices
         if (_playerId == null) {
@@ -257,6 +263,11 @@ public abstract class ChooseCardsOnTableEffect extends AbstractStandardEffect im
         int[] acceptsCount = {0};
         Collection<PhysicalCard> selectableCards = findCards(game, acceptsCount);
         int acceptsCountSoFar = acceptsCount[0];
+
+        if (_rememberedChoice != null && selectableCards.containsAll(_rememberedChoice)) {
+            cardsSelected(_rememberedChoice);
+            return new FullEffectResult(true);
+        }
 
         // Make sure at least the minimum number of cards can be found
         if (acceptsCountSoFar < _minimum) {

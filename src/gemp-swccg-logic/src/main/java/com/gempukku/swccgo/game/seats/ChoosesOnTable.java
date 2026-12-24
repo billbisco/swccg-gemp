@@ -27,4 +27,7 @@ public interface ChoosesOnTable {
 
     /** Goes on with these cards as if they had just been chosen; with too few the step fails, as when a player cancels. */
     void chooseAhead(SwccgGame game, Collection<PhysicalCard> cards);
+
+    /** The player has chosen these cards already: when the action gets to this step it takes them, if they can still be chosen. */
+    void rememberChoice(Collection<PhysicalCard> cards);
 }
