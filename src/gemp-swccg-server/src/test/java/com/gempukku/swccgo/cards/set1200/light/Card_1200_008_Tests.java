@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -23,10 +24,15 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1200_008_Tests {
+    /** The printing under test (the Tatooine printing overrides both). */
+    protected String shieldId() { return "1200_8"; }
+
+    protected List<Icon> printedIcons() { return List.of(Icon.DEFENSIVE_SHIELD, Icon.EPISODE_I, Icon.LEGACY_BLOCK_D); }
+
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("dont", "1200_8");
+                    put("dont", shieldId());
                     put("immediate", "9_44");
                     put("luke", "1_19");
                 }},
@@ -63,11 +69,7 @@ public class Card_1200_008_Tests {
             add(CardType.DEFENSIVE_SHIELD);
         }});
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
-        scn.BlueprintIconCheck(card, new ArrayList<>() {{
-            add(Icon.EPISODE_I);
-            add(Icon.DEFENSIVE_SHIELD);
-            add(Icon.LEGACY_BLOCK_D);
-        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>(printedIcons()));
         assertEquals(ExpansionSet.VIRTUAL_SHIELDS, card.getExpansionSet());
         assertEquals(Rarity.V, card.getRarity());
     }
@@ -166,7 +168,7 @@ public class Card_1200_008_Tests {
     public void DontDoThatAgainVSuspendsMobilizationPointsUnlessOpponentOccupiesABattlegroundSystem() {
         var scn = new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("dont", "1200_8");
+                    put("dont", shieldId());
                     put("corellia", "2_61");
                 }},
                 new HashMap<>() {{
