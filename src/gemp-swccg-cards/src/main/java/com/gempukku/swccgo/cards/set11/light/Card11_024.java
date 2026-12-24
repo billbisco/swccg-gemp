@@ -77,7 +77,9 @@ public class Card11_024 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && GameConditions.isOnceDuringOpponentsPhase(game, self, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, false)
+                : GameConditions.isOnceDuringOpponentsPhase(game, self, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)
                 && !GameConditions.cardHasWhileInPlayDataSet(self)) {
 
@@ -122,7 +124,9 @@ public class Card11_024 extends AbstractEpicEventDeployable {
 
         // Check condition(s)
         if (GameConditions.isDuringPodraceInitiatedByCard(game, self)
-                && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)
+                && (game.getGameState().getSeatsInPlay() != null
+                ? GameConditions.isOnceDuringPodraceControlPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, false)
+                : GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL))
                 && GameConditions.canDrawRaceDestiny(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
@@ -161,7 +165,8 @@ public class Card11_024 extends AbstractEpicEventDeployable {
                 action.setSingletonTrigger(true);
                 action.setText("Finish Podrace");
                 action.setActionMsg(null);
-                boolean retrieveForceIntoHand = GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (modifiersQuerying.getPlayerLastInPodrace(gameState, winner).equals(playerId));
+                boolean retrieveForceIntoHand = gameState.getSeatsInPlay() != null ? GameConditions.isPodraceForceTakenIntoHand(game, self, winner)
+                        : GameConditions.hasGameTextModification(game, self, ModifyGameTextType.BOONTA_EVE_PODRACE__RETRIEVE_FORCE_INTO_HAND) && (modifiersQuerying.getPlayerLastInPodrace(gameState, winner).equals(playerId));
                 action.appendEffect(
                         new FinishPodraceEffect(action, 6, 6, retrieveForceIntoHand));
                 return Collections.singletonList(action);

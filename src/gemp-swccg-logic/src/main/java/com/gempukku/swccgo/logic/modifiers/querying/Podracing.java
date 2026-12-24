@@ -184,6 +184,8 @@ public interface Podracing extends BaseQuery {
     default String getPlayerLeadingPodrace(GameState gameState) {
         String leader = null;
         for (String player : gameState.getSeatedPlayers()) {
+            if (gameState.isOut(player))
+                continue;
             float raceTotal = getHighestRaceTotal(gameState, player);
             if (gameState.getOpponents(player).stream().allMatch(opponent -> raceTotal > getHighestRaceTotal(gameState, opponent))
                     && (leader == null || raceTotal > getHighestRaceTotal(gameState, leader)))
@@ -204,6 +206,21 @@ public interface Podracing extends BaseQuery {
             if (last == null || getHighestRaceTotal(gameState, opponent) < getHighestRaceTotal(gameState, last))
                 last = opponent;
         }
+        return last;
+    }
+
+    /**
+     * Gets the opponents of the winner who came last: more than one if they have the same lowest race total.
+     * @param gameState the game state
+     * @param winner the winner of the Podrace
+     * @return the players, the next in turn order first
+     */
+    default List<String> getPlayersLastInPodrace(GameState gameState, String winner) {
+        List<String> last = new ArrayList<>(gameState.getOpponents(winner));
+        if (last.isEmpty())
+            return last;
+        float lowest = getHighestRaceTotal(gameState, getPlayerLastInPodrace(gameState, winner));
+        last.removeIf(player -> getHighestRaceTotal(gameState, player) > lowest);
         return last;
     }
 

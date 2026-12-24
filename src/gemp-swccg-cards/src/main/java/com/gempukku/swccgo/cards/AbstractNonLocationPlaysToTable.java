@@ -347,7 +347,7 @@ public abstract class AbstractNonLocationPlaysToTable extends AbstractSwccgCardB
             throw new UnsupportedOperationException(GameUtils.getFullName(this) + " does not have playCardZoneOption set");
 
         PlayCardOptionId playCardOptionId = _playCardZoneOption.isAsInsertCard() ? PlayCardOptionId.PLAY_AS_INSERT_CARD : PlayCardOptionId.PLAY_CARD_OPTION_1;
-        PlayCardOption playCardOption = new PlayCardOption(playCardOptionId, _playCardZoneOption, null);
+        PlayCardOption playCardOption = new PlayCardOption(playCardOptionId, _playCardZoneOption, null).ofCard(getTitle());
         if (playCardOption.isValidOption(playerId, game.getGameState())) {
             playCardOptions.add(playCardOption);
         }
