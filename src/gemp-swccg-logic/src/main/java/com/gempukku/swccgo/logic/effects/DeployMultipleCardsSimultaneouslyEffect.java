@@ -252,10 +252,10 @@ public class DeployMultipleCardsSimultaneouslyEffect extends AbstractSubActionEf
                                     protected void doPlayEffect(final SwccgGame game) {
                                         // Increment count of times card title was deployed (per game)
                                         for (String title : _cardToPlay1.getTitles()) {
-                                            modifiersQuerying.getUntilEndOfGameLimitCounter(title, GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
+                                            modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(_cardToPlay1, title), GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
                                         }
                                         for (String title : _cardToPlay2.getTitles()) {
-                                            modifiersQuerying.getUntilEndOfGameLimitCounter(title, GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
+                                            modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(_cardToPlay2, title), GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
                                         }
 
                                         // If the cards being played are being played as a 'react'

@@ -870,6 +870,31 @@ public class GameState implements Snapshotable<GameState> {
         return _playerOrder.getPlayOrder(playerId, false).getPlayers();
     }
 
+    /** Everyone still in the game with this side; with two players the one in that seat. */
+    public List<String> getPlayersOnSide(Side side) {
+        if (_seatsInPlay == null)
+            return Collections.singletonList(getPlayer(side));
+        List<String> players = _seatsInPlay.getPlayersIn();
+        players.removeIf(player -> getSide(player) != side);
+        return players;
+    }
+
+    /**
+     * Who pays when a card says "Dark Side loses" or "Light Side loses" because a location is blown away: the location's
+     * owner when that is their side, else the player of that side who is involved.
+     */
+    public String getPlayerWhoLoses(Side side, PhysicalCard blownAway) {
+        return _seatsInPlay != null && getPlayersOnSide(side).contains(blownAway.getOwner()) ? blownAway.getOwner() : getPlayer(side);
+    }
+
+    /**
+     * A location's text is for every player on that side of it. What it does no matter whose text it is happens once: for
+     * the first of them.
+     */
+    public boolean isFirstOnTheirSide(String playerId) {
+        return _seatsInPlay == null || getPlayersOnSide(getSide(playerId)).indexOf(playerId) == 0;
+    }
+
     /** With more than two players: whether this player lost and the others go on. */
     public boolean isOut(String playerId) {
         return _seatsInPlay != null && !_seatsInPlay.isIn(playerId);

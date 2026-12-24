@@ -209,7 +209,7 @@ public class DeploySingleCardEffect extends AbstractSubActionEffect implements P
                                     protected void doPlayEffect(final SwccgGame game) {
                                         // Increment count of times card title was deployed (per game)
                                         for (String title : _cardToPlay.getTitles()) {
-                                            modifiersQuerying.getUntilEndOfGameLimitCounter(title, GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
+                                            modifiersQuerying.getUntilEndOfGameLimitCounter(modifiersQuerying.getLimitTitle(_cardToPlay, title), GameTextActionId.DEPLOY_CARD_ACTION).incrementToLimit(Integer.MAX_VALUE, 1);
                                         }
 
                                         // If the card being played is being played as a 'react', or the card is a card type that can be canceled

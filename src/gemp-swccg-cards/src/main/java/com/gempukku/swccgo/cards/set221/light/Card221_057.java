@@ -57,7 +57,6 @@ public class Card221_057 extends AbstractUsedInterrupt {
                 || GameConditions.canSpot(game, self, Filters.raceDestiny)) {
 
             GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
-            final String opponent = game.getOpponent(playerId);
             final PlayInterruptAction action = new PlayInterruptAction(game, self, gameTextActionId);
 
             action.setImmuneTo(Title.Sense);
@@ -68,10 +67,10 @@ public class Card221_057 extends AbstractUsedInterrupt {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
-                            action.appendEffect(
-                                    getEitherWayYouWinPlayoutDecisionEffect(game, self, action, playerId));
-                            action.appendEffect(
-                                    getEitherWayYouWinPlayoutDecisionEffect(game, self, action, opponent));
+                            for (String player : game.getGameState().getPlayersFrom(playerId)) {
+                                action.appendEffect(
+                                        getEitherWayYouWinPlayoutDecisionEffect(game, self, action, player));
+                            }
                         }
                     }
             );

@@ -174,7 +174,7 @@ public class Card5_030 extends AbstractNormalEffect {
                 }
             }
             // Check condition(s)
-            if (playerId.equals(game.getDarkPlayer())
+            if (game.getSide(playerId) == Side.DARK
                     && GameConditions.hasStackedCards(game, self, Filters.and(Filters.opponents(playerId), Filters.character))) {
                 final PhysicalCard attachedCharacter = game.getGameState().getStackedCards(self).get(0);
                 Filter starshipOrVehicleFilter = Filters.and(Filters.your(playerId), Filters.or(Filters.starship, Filters.vehicle),

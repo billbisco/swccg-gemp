@@ -45,7 +45,7 @@ class CheckForceDrainLimitEffect extends AbstractUsageLimitEffect {
     public FullEffectResult playEffectReturningResult(SwccgGame game) {
         int incrementedBy = 1;
         for (String title : _card.getTitles()) {
-            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(title, _gameTextActionId).incrementToLimit(_limit, 1));
+            incrementedBy = Math.min(incrementedBy, game.getModifiersQuerying().getUntilEndOfForceDrainLimitCounter(game.getModifiersQuerying().getLimitTitle(_card, title), _gameTextActionId).incrementToLimit(_limit, 1));
         }
         return new FullEffectResult(incrementedBy > 0);
     }

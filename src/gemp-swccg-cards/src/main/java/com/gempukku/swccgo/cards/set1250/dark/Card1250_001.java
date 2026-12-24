@@ -67,7 +67,7 @@ public class Card1250_001 extends Card1114_029 {
 
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        return List.of(discount(self, game.getDarkPlayer()), discount(self, game.getLightPlayer()));
+        return game.getGameState().getSeatedPlayers().stream().map(each -> discount(self, each)).toList();
     }
 
     @Override

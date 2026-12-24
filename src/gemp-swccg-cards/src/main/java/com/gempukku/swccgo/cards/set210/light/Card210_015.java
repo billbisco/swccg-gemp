@@ -45,12 +45,13 @@ public class Card210_015 extends AbstractSite {
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextDarkSideRequiredAfterTriggers(String playerOnDarkSideOfLocation, SwccgGame game, EffectResult effectResult, PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)) {
+        if (TriggerConditions.isBlownAwayCalculateForceLossStep(game, effectResult, self)
+                && game.getGameState().isFirstOnTheirSide(playerOnDarkSideOfLocation)) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.skipInitialMessageAndAnimation();
             // Perform result(s)
             action.appendEffect(
-                    new AddToBlownAwayForceLossEffect(action, game.getLightPlayer(), 8));
+                    new AddToBlownAwayForceLossEffect(action, game.getGameState().getPlayerWhoLoses(Side.LIGHT, self), 8));
             return Collections.singletonList(action);
         }
         return null;
