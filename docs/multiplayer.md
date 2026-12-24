@@ -58,6 +58,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force. At Tatooine: Bluffs who played it and their teammates use the Dark side, everybody else the Light side, whatever their decks |
 | Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
+| Table option for unique cards (`SeatsInPlay.getUniqueCards()`) | `PER_PLAYER` (as above), `PER_TEAM`, `ONE_FOR_ALL` or `UNLIMITED`. See [Unique cards: the table option](#unique-cards-the-table-option) |
 | Out of play (decided by Bill, 24 December 2026) | A unique character, starship or vehicle out of play, by title or persona, stops only its owner from playing it again. With the table option "True out of play" (`trueOutOfPlay`, off) anybody's stops everybody. Cards of that name on table stay in both cases. A card text such as "if Luke is out of play" looks at everybody's cards (a default). `getCardsOutOfPlayFor(player)` is the rule, `getAllOutOfPlayCards()` what a text sees |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
@@ -88,6 +89,29 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Grabbers | Take from every opponent and stack all copies, also when the card says "opponent just played". A partner's card is never stacked and costs no extra Force. "All Interrupts of that title are unique" and "other copies are destiny -3" still count for everyone |
 | Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards (also two cards of one persona) and Objectives, but not locations and Defensive Shields |
 | Sides | 2 against 2: Dark against Light by default. Free-for-all: any mix |
+
+## Unique cards: the table option
+Only with more than two players. `CardTraits.getCardsCountedForUniqueness(player)` is the one place that says whose cards on table count; deploying from hand, "deploy ... from Reserve Deck", replacing a character and permanent weapons all ask it. Bill named the options; the details are defaults.
+
+| Question | Per player (default) | Per team | One for all | No limit |
+|---|---|---|---|---|
+| Which cards on table stop a unique card | The player's own, and those an opponent has stolen | The same, and those of partners | Everybody's, both sides of the Force: a Dark Lando stops a Light Lando | None, not even the player's own |
+| Same title, same persona, a permanent weapon, a card aboard | All count | the same | the same | None |
+| Two or three dots | Two or three for each player | for each team | on the whole table | None |
+| Combo cards | Each title is counted by its own dots | the same | the same | None |
+| Uniqueness changed by game text | The uniqueness the card has now is the one that counts | the same | the same | None |
+| Played this turn (cards that deploy) | Counted for the player | for the team | for everybody | Not counted |
+
+The same in every mode:
+- **Locations**: unchanged, one of a unique location for the whole table, and converting works as always. Diamonds ("one per system") are unchanged too.
+- **Interrupts**: a unique Interrupt is played once a turn by each player. "Once per game" and "once per turn" texts are counted for each player and title, so two copies of one player share them.
+- **Objectives and Defensive Shields**: one of a title for each player.
+- **Starting cards**: until the first turn begins, unique cards count per player, also with one for each team or one for all. So everybody can start with the same Objective, Effects and characters. All of these stay; after that nobody (nobody in the team) may deploy another while one is on table.
+- **Crossing over and stealing**: a card that comes to another player without being deployed stays, and so does the copy that is there. Only the old rule remains that one player with two cards of one persona loses one of them; with no limit that rule is off.
+- **Replacing a character with another version** works only on the player's own character, never on somebody else's copy. With no limit and two copies on table the choice is not offered; the new card can simply be deployed.
+- **Effects and side cards** (Visage Of The Emperor) are unique cards like any other: one for all means one on the table after the start.
+- **Out of play** has its own option (`trueOutOfPlay`), also with no limit: Luke out of play stops his owner from playing another.
+- **Two copies do not add up**: the rule that modifiers of cards with the same title count once unless they say "cumulatively" stays, so with no limit two Lukes add 1 to Force generation, not 2. What each copy does to itself (its power, its immunity) counts for each.
 
 ## What the game page reads with more than two seats
 Everything is added to what is sent today; with two seats nothing changes. The original page has places for two players, so a bigger game opens in the new table (`table/tableModel.js` is the one reader).

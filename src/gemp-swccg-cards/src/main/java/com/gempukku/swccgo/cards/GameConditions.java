@@ -3332,6 +3332,7 @@ public class GameConditions {
         if (!personas.isEmpty() || !titles.isEmpty()) {
 
             Collection<PhysicalCard> outOfPlay = modifiersQuerying.getCardsOutOfPlayFor(gameState, playerId);
+            Filter countedWithSeats = gameState.getSeatsInPlay() == null ? null : modifiersQuerying.getCardsCountedForUniqueness(gameState, playerId);
 
             for (Persona persona : personas) {
                 // Check if persona is out of play (only if it's a character, vehicle, or starship)
@@ -3342,6 +3343,11 @@ public class GameConditions {
                     continue;
 
                 // Check if persona is in play (and cannot be converted by player)
+                if (countedWithSeats != null) {
+                    if (Filters.canSpotForUniquenessChecking(game, Filters.and(countedWithSeats, persona)))
+                        continue;
+                    return true;
+                }
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.your(playerId), persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
@@ -3362,6 +3368,7 @@ public class GameConditions {
 
                 // Find cards in play with same title (and cannot be converted by player)
                 Collection<PhysicalCard> cardsInPlay = Filters.filterForUniquenessChecking(game, Filters.and(Filters.title(title),
+                        countedWithSeats == null ? Filters.any : Filters.or(Filters.location, countedWithSeats),
                         Filters.not(Filters.or(Filters.non_unique, Filters.perSystemUniqueness, Filters.collapsed, Filters.canBeConvertedByDeployment(playerId)))));
                 if (!cardsInPlay.isEmpty()) {
                     Uniqueness uniqueness = modifiersQuerying.getUniqueness(gameState, cardsInPlay.iterator().next());

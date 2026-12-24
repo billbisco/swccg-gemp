@@ -8,6 +8,7 @@ import com.gempukku.swccgo.game.AbstractActionProxy;
 import com.gempukku.swccgo.game.ActionsEnvironment;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredRuleTriggerAction;
 import com.gempukku.swccgo.logic.actions.TriggerAction;
@@ -43,7 +44,9 @@ public class LoseExtraCopyIfMultipleVersionsOfPersonaRule implements Rule {
                     @Override
                     public List<TriggerAction> getRequiredAfterTriggers(final SwccgGame game, EffectResult effectResult) {
                         // Check condition(s)
-                        if (TriggerConditions.isTableChanged(game, effectResult)) {
+                        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+                        boolean unlimited = seats != null && seats.getUniqueCards() == SeatsInPlay.UniqueCards.UNLIMITED;
+                        if (!unlimited && TriggerConditions.isTableChanged(game, effectResult)) {
 
                             List<TriggerAction> triggerActions = new LinkedList<TriggerAction>();
 

@@ -2288,8 +2288,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         // Check that character does not have a permanent weapon that is already on table
         SwccgBuiltInCardBlueprint permanentWeapon = self.getBlueprint().getPermanentWeapon(self);
         if (permanentWeapon != null) {
-            if (Filters.canSpot(game, self, SpotOverride.INCLUDE_ALL,
-                    Filters.or(Filters.samePersonaAs(permanentWeapon), Filters.hasPermanentWeapon(Filters.samePersonaAs(permanentWeapon))))) {
+            if (isWeaponPersonaOnTable(game, self, permanentWeapon)) {
                 return null;
             }
             // TODO: should add checking for isUniquenessOnTableLimitReached here?
@@ -2316,6 +2315,13 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         return new PersonaReplaceCharacterAction(self, characterToReplace);
     }
 
+    private static boolean isWeaponPersonaOnTable(SwccgGame game, PhysicalCard self, SwccgBuiltInCardBlueprint permanentWeapon) {
+        Filter counted = game.getGameState().getSeatsInPlay() == null ? Filters.any
+                : game.getModifiersQuerying().getCardsCountedForUniqueness(game.getGameState(), self.getOwner());
+        return Filters.canSpot(game, self, SpotOverride.INCLUDE_ALL, Filters.and(counted,
+                Filters.or(Filters.samePersonaAs(permanentWeapon), Filters.hasPermanentWeapon(Filters.samePersonaAs(permanentWeapon)))));
+    }
+
     /**
      * Gets the convert by replacing character action if by the specified player can convert with the character.
      * @param playerId the player
@@ -2340,7 +2346,8 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
             return null;
         }
         // Check that the player doesn't already have this persona on table
-        if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.samePersonaAs(self), Filters.in(game.getModifiersQuerying().getCardsForPersonaChecking(self.getOwner()))))) {
+        if (Filters.canSpotForUniquenessChecking(game, Filters.and(gameState.getSeatsInPlay() == null ? Filters.any : Filters.not(Filters.in(characterInPlay)),
+                Filters.samePersonaAs(self), Filters.in(game.getModifiersQuerying().getCardsForPersonaChecking(self.getOwner()))))) {
             return null;
         }
         // Check that the player doesn't already have this persona out of play (only if it's a character, vehicle, or starship)
@@ -2352,7 +2359,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         // Check that character does not have a permanent weapon that is already on table
         SwccgBuiltInCardBlueprint permanentWeapon = self.getBlueprint().getPermanentWeapon(self);
         if (permanentWeapon != null) {
-            if (Filters.canSpot(game, self, SpotOverride.INCLUDE_ALL, Filters.or(Filters.samePersonaAs(permanentWeapon), Filters.hasPermanentWeapon(Filters.samePersonaAs(permanentWeapon))))) {
+            if (isWeaponPersonaOnTable(game, self, permanentWeapon)) {
                 return null;
             }
         }
