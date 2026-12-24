@@ -64,7 +64,7 @@ public class Card11_078 extends AbstractNormalEffect {
             // Perform result(s)
             action.appendEffect(
                     new StackCardFromHandEffect(action, playerId, self));
-            Collections.singletonList(action);
+            return Collections.singletonList(action);
         }
         return null;
     }

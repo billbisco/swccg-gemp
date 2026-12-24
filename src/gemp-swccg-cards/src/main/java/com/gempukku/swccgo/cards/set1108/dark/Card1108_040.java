@@ -16,7 +16,6 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
-import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.LoseForceEffect;
@@ -25,7 +24,6 @@ import com.gempukku.swccgo.logic.modifiers.MayNotBeCoveredByHothEnergyShieldModi
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -54,20 +52,21 @@ public class Card1108_040 extends AbstractAlien {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)) {
-            PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
-            if (site != null) {
-                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-                action.setText("Suspend Hoth Energy Shield Rules here");
-                action.appendEffect(
-                        new AddUntilEndOfTurnModifierEffect(action,
-                                new MayNotBeCoveredByHothEnergyShieldModifier(self, site),
-                                "Suspends 'Hoth Energy Shield Rules' at " + GameUtils.getCardLink(site) + " for remainder of turn"));
-                return Collections.singletonList(action);
-            }
+        List<RequiredGameTextTriggerAction> actions = new LinkedList<RequiredGameTextTriggerAction>();
+        if (!TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.site)) {
+            return actions;
         }
-        return null;
-    }
+        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
+        if (TriggerConditions.justDeployedToLocation(game, effectResult, self, Filters.shielded_location)) {
+            PhysicalCard site = game.getModifiersQuerying().getLocationThatCardIsAt(game.getGameState(), self);
+            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Suspend Hoth Energy Shield Rules here");
+            action.appendEffect(
+                    new AddUntilEndOfTurnModifierEffect(action,
+                            new MayNotBeCoveredByHothEnergyShieldModifier(self, site),
+                            "Suspends 'Hoth Energy Shield Rules' at " + GameUtils.getCardLink(site) + " for remainder of turn"));
+            actions.add(action);
+        }
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
@@ -78,15 +77,16 @@ public class Card1108_040 extends AbstractAlien {
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)) {
             int num = Filters.countActive(game, self, Filters.and(Filters.character, Filters.Light_Side, Filters.present(self)));
             if (num > 0) {
-                final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setPerformingPlayer(self.getOwner());
                 action.setText("Opponent loses " + num + " Force");
                 action.appendUsage(
                         new OncePerGameEffect(action));
                 action.appendEffect(
-                        new LoseForceEffect(action, opponent, num));
-                return Collections.singletonList(action);
+                        new LoseForceEffect(action, game.getOpponent(self.getOwner()), num));
+                actions.add(action);
             }
         }
-        return null;
+        return actions;
     }
 }

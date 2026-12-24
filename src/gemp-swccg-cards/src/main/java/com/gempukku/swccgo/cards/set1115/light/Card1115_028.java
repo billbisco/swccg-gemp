@@ -1,7 +1,6 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
-import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
-import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.set1240.light.Card1240_097;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Phase;
@@ -45,7 +44,7 @@ import java.util.List;
  * Subtype: Used
  * Title: Skull (V)
  */
-public class Card1115_028 extends AbstractUsedInterrupt {
+public class Card1115_028 extends Card1240_097 {
     public Card1115_028() {
         super(Side.LIGHT, 4, "Skull", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_15, Rarity.V);
         setVirtualSuffix(true);
