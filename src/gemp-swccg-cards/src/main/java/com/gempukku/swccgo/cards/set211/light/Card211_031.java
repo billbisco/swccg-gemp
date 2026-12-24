@@ -60,7 +60,7 @@ public class Card211_031 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.BELDONS_EYE__CANCEL_BATTLE;
 
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.Bespin_system)
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.Bespin_system)
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Executor, Filters.at(Filters.Bespin_system)))) {
 
