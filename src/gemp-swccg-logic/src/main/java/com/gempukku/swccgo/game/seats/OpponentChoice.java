@@ -13,6 +13,7 @@ import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -49,10 +50,13 @@ public final class OpponentChoice {
      * The lasting effects of a card against every opponent. Copies made by the same line of the card share a mark, so that
      * an effect that does not depend on the opponent counts once (ModifiersLogic).
      */
-    public static List<Modifier> modifiers(SwccgGame game, String playerId, Supplier<List<Modifier>> card) {
+    public static List<Modifier> modifiers(SwccgGame game, String playerId, PhysicalCard source, Supplier<List<Modifier>> card) {
         SeatsInPlay seats = game.getGameState().getSeatsInPlay();
         if (seats == null)
             return card.get();
+        String host = getOwnerOfHost(seats, playerId, source);
+        if (host != null)
+            return seats.facing(playerId, host, card);
         String facing = game.getGameState().getOpponent(playerId);
         Answer<Modifier> first = ask(seats, playerId, facing, card);
         if (!first.askedForOpponent())
@@ -106,6 +110,20 @@ public final class OpponentChoice {
         return responses;
     }
 
+    /** What an 'insert' card does when it is revealed: "opponent" is the player in whose deck it was. */
+    public static Action insertCardRevealed(SwccgGame game, PhysicalCard card, Supplier<Action> reveal) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        String deckOwner = card.getZoneOwner();
+        if (seats == null || !seats.areOpponents(card.getOwner(), deckOwner))
+            return reveal.get();
+        Action action = seats.facing(card.getOwner(), deckOwner, reveal);
+        if (action != null) {
+            action.setActionsByOpponent(card.getOwner(), Collections.<String, Action>emptyMap());
+            action.setChosenOpponent(deckOwner);
+        }
+        return action;
+    }
+
     public static String causedBy(Effect effect) {
         return effect.getAction() == null ? null : effect.getAction().getPerformingPlayer();
     }
@@ -131,6 +149,17 @@ public final class OpponentChoice {
         boolean location = card.getBlueprint().getCardCategory() == CardCategory.LOCATION;
         if (!location && seats.areOpponents(playerId, card.getOwner()))
             return seats.facing(playerId, card.getOwner(), gather);
+        String host = getOwnerOfHost(seats, playerId, card);
+        if (host != null) {
+            List<A> actions = seats.facing(playerId, host, gather);
+            if (actions != null) {
+                for (A action : actions) {
+                    if (isAgainstOneOpponent(action, card))
+                        action.setActionsByOpponent(playerId, Collections.singletonMap(host, action));
+                }
+            }
+            return actions;
+        }
 
         boolean opponentCausedIt = seats.areOpponents(playerId, causedBy);
         String facing = opponentCausedIt ? causedBy : gameState.getOpponent(playerId);
@@ -163,32 +192,75 @@ public final class OpponentChoice {
             offered.computeIfAbsent(numbered(seen, action.getClass().getName() + "|" + withoutName(action, opponent)), key -> new LinkedHashMap<>()).put(opponent, action);
     }
 
+    private static String withoutNames(Action action, Collection<String> opponents) {
+        String text = action.getText() == null ? "" : action.getText();
+        for (String opponent : opponents)
+            text = text.replace(opponent, "opponent");
+        return text;
+    }
+
     /** Many cards put the opponent's name in the text of the action: "Make Lando lose 3 Force". */
     private static String withoutName(Action action, String opponent) {
         return action.getText() == null ? "" : action.getText().replace(opponent, "opponent");
     }
 
-    /** Asks the player which opponent the action is against, when that is a choice, and goes on with it. */
+    /**
+     * Finds out which opponent the action is against and goes on with it. The target tells if there is one
+     * ({@link OpponentByTarget}); otherwise the player is asked, when that is a choice.
+     */
     public static void choose(SwccgGame game, Action picked, final Consumer<Action> goOn) {
-        final Map<String, Action> byOpponent = picked.getActionsByOpponent();
+        final Map<String, Action> byOpponent = new LinkedHashMap<>(picked.getActionsByOpponent());
         if (byOpponent.isEmpty()) {
             goOn.accept(picked);
             return;
         }
         final GameState gameState = game.getGameState();
         final String playerId = picked.getOpponentChooser();
-        final String[] opponents = byOpponent.keySet().toArray(new String[0]);
-        if (opponents.length == 1) {
-            goOn(gameState, playerId, opponents[0], byOpponent, goOn);
-            return;
+        for (Action action : byOpponent.values())
+            action.setAllowAbort(picked.isAllowAbort());
+        Consumer<String> against = opponent -> goOn(gameState, playerId, opponent, byOpponent, goOn);
+        new OpponentByTarget(game, playerId, byOpponent, against, () -> {
+            final String[] opponents = byOpponent.keySet().toArray(new String[0]);
+            game.getUserFeedback().sendAwaitingDecision(playerId,
+                    new MultipleChoiceAwaitingDecision("Choose an opponent: " + withoutNames(picked, picked.getActionsByOpponent().keySet()), opponents) {
+                        @Override
+                        protected void validDecisionMade(int index, String result) {
+                            against.accept(opponents[index]);
+                        }
+                    });
+        }).nextStep();
+    }
+
+    /**
+     * When an opponent is chosen for the action and only opponents' cards can be selected, the cards of that opponent;
+     * otherwise all these cards.
+     */
+    public static Collection<PhysicalCard> ofChosenOpponent(SwccgGame game, Action action, Collection<PhysicalCard> cards) {
+        SeatsInPlay seats = game.getGameState().getSeatsInPlay();
+        if (seats == null || action == null || action.getChosenOpponent() == null || cards.isEmpty())
+            return cards;
+        List<PhysicalCard> ofOpponent = new ArrayList<>();
+        for (PhysicalCard card : cards) {
+            if (!isOpponentsCard(seats, action.getPerformingPlayer() != null ? action.getPerformingPlayer() : action.getOpponentChooser(), card))
+                return cards;
+            if (card.getOwner().equals(action.getChosenOpponent()))
+                ofOpponent.add(card);
         }
-        game.getUserFeedback().sendAwaitingDecision(playerId,
-                new MultipleChoiceAwaitingDecision("Choose an opponent: " + withoutName(picked, opponents[0]), opponents) {
-                    @Override
-                    protected void validDecisionMade(int index, String result) {
-                        goOn(gameState, playerId, opponents[index], byOpponent, goOn);
-                    }
-                });
+        return ofOpponent.isEmpty() ? cards : ofOpponent;
+    }
+
+    /** A card on an opponent's card is against the owner of that card. Null if it is on nothing, or on the player's own. */
+    private static String getOwnerOfHost(SeatsInPlay seats, String playerId, PhysicalCard card) {
+        for (PhysicalCard host = card.getAttachedTo(); host != null; host = host.getAttachedTo()) {
+            if (isOpponentsCard(seats, playerId, host))
+                return host.getOwner();
+        }
+        return null;
+    }
+
+    /** Whether the card belongs to an opponent. Locations are for everyone: who brought one says nothing. */
+    static boolean isOpponentsCard(SeatsInPlay seats, String playerId, PhysicalCard card) {
+        return card.getBlueprint().getCardCategory() != CardCategory.LOCATION && seats.areOpponents(playerId, card.getOwner());
     }
 
     private static void goOn(GameState gameState, String playerId, String opponent, Map<String, Action> byOpponent, Consumer<Action> goOn) {

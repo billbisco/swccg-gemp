@@ -24,6 +24,17 @@ public class ChoosePlayerBySideEffect extends AbstractChoosePlayerEffect {
 
     @Override
     protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
+        if (game.getGameState().getSeatsInPlay() != null) {
+            String[] players = game.getGameState().getPlayersFrom(_playerToMakeChoice).toArray(new String[0]);
+            game.getUserFeedback().sendAwaitingDecision(_playerToMakeChoice,
+                    new MultipleChoiceAwaitingDecision(getChoiceText(), players) {
+                        @Override
+                        protected void validDecisionMade(int index, String playerChosen) {
+                            setPlayerChosen(game, playerChosen);
+                        }
+                    });
+            return new FullEffectResult(true);
+        }
         game.getUserFeedback().sendAwaitingDecision(_playerToMakeChoice,
                 new MultipleChoiceAwaitingDecision(getChoiceText(), new String[]{"Dark side", "Light side"}) {
                     @Override

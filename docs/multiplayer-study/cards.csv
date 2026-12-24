@@ -882,7 +882,7 @@ id,title,sets,pattern,needs_work,central_change,card_check,status,status_note,te
 12_6,Graxol Kelvyyn,Decipher,TURN,no,,,,,yes,TURN,no,,Alien,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_006.java
 12_7,Gungan Warrior,Decipher,MOD_COND,yes,1 lasting,,,,no,MOD_COND,yes,,Alien,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_007.java
 12_8,Horox Ryyder,Decipher,MOD_BATTLE,yes,1 lasting,,,,no,MOD_BATTLE,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_008.java
-12_9,Jawa,Decipher,TRIG_EVENT,yes,1 trigger,text says each player,open,"the 1 Force comes from the opponent faced, not from every player: the shared code for paying from two Force Piles knows one opponent",no,TRIG_EVENT,yes,,Alien,text names all players,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_009.java
+12_9,Jawa,Decipher,TRIG_EVENT,yes,1 trigger,text says each player,done,"every player pays 1 Force, and all must be able to (SeatsCardTests for 12_108)",no,TRIG_EVENT,yes,,Alien,text names all players,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_009.java
 12_10,Ki-Adi-Mundi,Decipher,TRIG_EVENT,yes,1 trigger,,,,no,TRIG_EVENT MESSAGE,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_010.java
 12_11,Liana Merian,Decipher,TRIG_EVENT,yes,1 trigger,,,,yes,TRIG_EVENT TURN,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_011.java
 12_12,Lieutenant Williams,Decipher,MOD_BATTLE,yes,1 lasting,,,,no,MOD_BATTLE MOD_COND,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/light/Card12_012.java
@@ -929,7 +929,7 @@ id,title,sets,pattern,needs_work,central_change,card_check,status,status_note,te
 12_105,Edcel Bar Gane,Decipher,MOD_BATTLE,yes,1 lasting,,,,no,MOD_BATTLE,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_105.java
 12_106,Gardulla The Hutt,Decipher,TOP_CHOOSE,yes,1 offer or check,,,,no,TOP_CHOOSE MESSAGE,yes,,Alien,opponent fixed before the choice,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_106.java
 12_107,Grotto Werribee,Decipher,FILTER_ONLY,no,,,,,yes,FILTER_ONLY,no,,Alien,opponents filter,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_107.java
-12_108,Jawa,Decipher,TRIG_EVENT,yes,1 trigger,text says each player,open,"the 1 Force comes from the opponent faced, not from every player: the shared code for paying from two Force Piles knows one opponent",no,TRIG_EVENT,yes,,Alien,text names all players,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_108.java
+12_108,Jawa,Decipher,TRIG_EVENT,yes,1 trigger,text says each player,done,"every player pays 1 Force, and all must be able to (SeatsCardTests for 12_108)",no,TRIG_EVENT,yes,,Alien,text names all players,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_108.java
 12_112,Nute Gunray,Decipher,FILTER_ONLY,no,,,,,yes,FILTER_ONLY,no,,Republic,opponents filter,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_112.java
 12_113,Orn Free Taa,Decipher,TURN,no,,,,,yes,TURN,yes,,Republic,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_113.java
 12_114,P-59,Decipher,TEXT_ONLY,no,,,,,no,TEXT_ONLY,no,,Droid,,gemp-swccg-cards/src/main/java/com/gempukku/swccgo/cards/set12/dark/Card12_114.java

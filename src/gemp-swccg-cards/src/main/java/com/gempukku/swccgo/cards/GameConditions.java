@@ -5775,10 +5775,12 @@ public class GameConditions {
         }
 
         if (useBothForcePiles) {
+            final float cost = deployCostForOpponent;
+            boolean othersCanPay = gameState.getOtherPlayers(self.getOwner()).stream().allMatch(player -> cost <= forceAvailableToUse(game, player));
             int maxOpponentsForceToUse = modifiersQuerying.getOpponentsForceAvailableToUse(gameState, self.getOwner());
 
             if (maxOpponentsForceToUse > 1) {
-                if (deployCostForOpponent > forceAvailableToUse(game, game.getOpponent(self.getOwner())))
+                if (!othersCanPay)
                     return false;
 
                 if ((maxOpponentsForceToUse + deployCostForPlayer) > forceAvailableToUse(game, self.getOwner()))
@@ -5787,7 +5789,7 @@ public class GameConditions {
                 return true;
             }
             return (deployCostForPlayer <= forceAvailableToUse(game, self.getOwner()))
-                    && (deployCostForOpponent <= forceAvailableToUse(game, game.getOpponent(self.getOwner())));
+                    && othersCanPay;
         }
         return (deployCostForPlayer <= forceAvailableToUse(game, self.getOwner()));
     }

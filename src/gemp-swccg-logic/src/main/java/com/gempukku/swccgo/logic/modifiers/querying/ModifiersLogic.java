@@ -820,7 +820,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     }
 
     public void addCardSpecificAlwaysOnModifiers(SwccgGame game, PhysicalCard card) {
-        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
+        List<Modifier> modifiers = OpponentChoice.modifiers(game, card.getOwner(), card, () -> card.getBlueprint().getAlwaysOnModifiers(game, card));
         if (modifiers != null)
             _alwaysOnModifiersMap.put(card.getPermanentCardId(), modifiers);
     }

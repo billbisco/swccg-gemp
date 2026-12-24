@@ -403,7 +403,7 @@ public interface MovementCosts extends BaseQuery, MovementRestrictions, Modifier
             if (gameState.getCurrentPlayerId().equals(card.getOwner())
                     && gameState.getCurrentPhase() == Phase.MOVE
                     && !hasPerformedRegularMoveThisTurn(card)
-                    && !Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(gameState.getLightPlayer()), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)))) {
+                    && gameState.getPlayersOnSide(Side.LIGHT).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 return 0;
             }
         }

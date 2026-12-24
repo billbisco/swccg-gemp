@@ -216,6 +216,18 @@ public abstract class AbstractAction implements Action {
      *
      * @return true if from game text, otherwise false
      */
+    /** The next step in which a player chooses, if nothing else comes before it. */
+    public final TargetingEffect getNextTargeting() {
+        return _preTargetingCosts.isEmpty() ? _targetingCosts.peek() : null;
+    }
+
+    /** Takes that step out of the action: it is carried out ahead. */
+    public final void takeNextTargeting() {
+        TargetingEffect targeting = _targetingCosts.remove();
+        targeting.setAction(this);
+        _processedTargetingCosts.add(targeting);
+    }
+
     @Override
     public boolean isFromGameText() {
         return false;
