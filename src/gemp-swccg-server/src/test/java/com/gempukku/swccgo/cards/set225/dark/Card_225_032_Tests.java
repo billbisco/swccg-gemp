@@ -38,10 +38,7 @@ public class Card_225_032_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.DSDecisionAvailable("On which side"))
-                    scn.DSChoose("Left");
-                else
-                    scn.PassResponses();
+                scn.PassResponses();
             }
         }
     };
@@ -181,8 +178,7 @@ public class Card_225_032_Tests {
         assertFalse(DSMayChoose(scn, scn.GetDSCard("cantina")));
         assertFalse(DSMayChoose(scn, scn.GetDSCard("trooper1")));
         scn.DSChooseCard(cavern);
-        if (scn.DSDecisionAvailable("On which side"))
-            scn.DSChoose("Left");
+        scn.DSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, cavern);
         scn.LSPass();
@@ -403,12 +399,9 @@ public class Card_225_032_Tests {
         scn.LSStartBattleAndSkipToWeaponsSegment(location);
         scn.PrepareLSDestiny(5);
         scn.SkipToPowerSegment();
-        if (scn.LSDecisionAvailable("battle destiny?")) {
-            scn.LSChooseYes();
-            scn.PassAllResponses();
-        }
-        if (scn.DSDecisionAvailable("battle destiny?"))
-            scn.DSChooseNo();
+        scn.LSChooseYes();
+        scn.PassAllResponses();
+        scn.DSChooseNo();
         for (int i = 0; i < 8 && !scn.AwaitingDSBattleDamagePayment(); ++i)
             scn.PassResponses();
         scn.DSChooseCard(kylo);

@@ -37,12 +37,8 @@ public class Card_221_066_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.LSDecisionAvailable("On which side"))
-                    scn.LSChoose("Left");
-                else
-                    scn.PassResponses();
-            }
+            for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i)
+                scn.LSChoose("Left");
         }
     };
 
@@ -133,16 +129,11 @@ public class Card_221_066_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(cantina);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        scn.LSChooseNo();
-        for (int i = 0; i < 20 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("destiny"))); ++i) {
-            if (scn.DSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"))
-                scn.DSChooseCard(scn.GetDSCard("guard"));
-            else if (scn.AwaitingDSForceLossPayment())
-                scn.DSPayForceLossFromReserveDeck();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
+        scn.PassAllResponsesUntil("Choose Force to lose");
+        scn.DSPayRemainingForceLossFromReserveDeck();
+        for (int i = 0; i < 20 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(scn.GetLSCard("destiny"))); ++i)
+            scn.PlayerPass(scn.GetDecidingPlayer());
     }
 
     @Test
@@ -210,15 +201,7 @@ public class Card_221_066_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(cantina);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        for (int i = 0; i < 20 && !scn.LSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"); ++i) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
         scn.LSChooseCard(scn.GetLSCard("luke"));
         for (int i = 0; i < 6 && scn.DSDecisionAvailable("optional"); ++i)
             scn.DSPass();

@@ -92,8 +92,7 @@ public class Card_216_028_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("fett"));
         scn.LSPlayCard(combo, actionText);
-        if (scn.LSAnyDecisionsAvailable())
-            scn.LSChooseCard(effect);
+        scn.LSChooseCard(effect);
         for (int i = 0; i < 6 && scn.DSDecisionAvailable("optional"); ++i) {
             assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("sense")));
             scn.PassResponses("optional");
@@ -132,8 +131,7 @@ public class Card_216_028_Tests {
         scn.MoveCardsToDSHand(effect);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(effect);
-        if (scn.DSAnyDecisionsAvailable())
-            scn.DSChooseCard(scn.GetDSCard("tatooine"));
+        scn.DSChooseCard(scn.GetDSCard("tatooine"));
         scn.LSPlayCard(combo);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, effect);
@@ -151,8 +149,7 @@ public class Card_216_028_Tests {
         scn.MoveCardsToDSHand(lightning);
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayUsedInterrupt(lightning);
-        if (scn.DSAnyDecisionsAvailable())
-            scn.DSChooseCard(target);
+        scn.DSChooseCard(target);
         scn.LSExpectDecision("Force Lightning");
         return scn.LSCardPlayAvailable(scn.GetLSCard("combo"));
     }
@@ -193,8 +190,7 @@ public class Card_216_028_Tests {
         for (int i = 0; i < 4 && !(scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scout)); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.DSUseCardAction(scout);
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(eisley))
-            scn.DSChooseCard(eisley);
+        scn.DSChooseCard(eisley);
         for (int i = 0; i < 4 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(combo)); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSPlayCard(combo, "Cancel 'react'");
@@ -258,8 +254,7 @@ public class Card_216_028_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("wedge"), droid);
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSPlayCard(combo, "Make spy or combat vehicle lost");
-        if (scn.LSAnyDecisionsAvailable())
-            scn.LSChooseCard(droid);
+        scn.LSChooseCard(droid);
         scn.DSExpectDecision("Playing");
         assertFalse(scn.DSCardPlayAvailable(switchOff));
         scn.PassAllResponses();

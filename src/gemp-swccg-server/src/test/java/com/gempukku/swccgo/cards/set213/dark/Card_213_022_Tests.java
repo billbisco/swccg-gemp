@@ -156,8 +156,7 @@ public class Card_213_022_Tests {
         assertTrue(DSMayChoose(scn, qira));
         assertFalse(DSMayChoose(scn, scn.GetDSFiller(1)));
         scn.DSChooseCard(qira);
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(site))
-            scn.DSChooseCard(site);
+        scn.DSChooseCard(site);
         scn.PassAllResponses();
         assertAtLocation(site, qira); //test2
         assertEquals(force - 3, scn.GetDSForcePileCount()); //test2
@@ -177,15 +176,7 @@ public class Card_213_022_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(site);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        for (int i = 0; i < 20 && !scn.DSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"); ++i) {
-            if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseNo();
-            else if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("closely"));
         scn.DSChooseCard(maul);
         scn.PassAllResponses();

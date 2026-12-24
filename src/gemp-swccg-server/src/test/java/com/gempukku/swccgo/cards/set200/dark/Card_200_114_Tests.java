@@ -78,8 +78,7 @@ public class Card_200_114_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.DSAnyDecisionsAvailable())
-            scn.DSPass();
+        scn.DSPass();
         return scn.LSCardPlayAvailable(scn.GetLSCard("levitation"));
     }
 

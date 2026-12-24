@@ -144,8 +144,7 @@ public class Card_218_020_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(lateral);
         scn.DSChooseCard(scn.GetLSCard("hoth"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(xwing))
-            scn.DSChooseCard(xwing);
+        scn.DSChooseCard(xwing);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, lateral);
     }
@@ -159,8 +158,7 @@ public class Card_218_020_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(lateral);
         scn.DSChooseCard(scn.GetLSCard("yavin"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSCard("xwing2")))
-            scn.DSChooseCard(scn.GetLSCard("xwing2"));
+        scn.DSChooseCard(scn.GetLSCard("xwing2"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("yavin"), lateral));
     }
@@ -175,8 +173,7 @@ public class Card_218_020_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(overwhelmed);
         scn.DSChooseCard(scn.GetLSCard("yavin"));
-        if (scn.DSDecisionAvailable("Target all starships"))
-            scn.DSChooseCard(scn.GetLSCard("transport"));
+        scn.DSChooseCard(scn.GetLSCard("transport"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, overwhelmed);
         assertAtLocation(scn.GetLSCard("yavin"), scn.GetLSCard("transport"));

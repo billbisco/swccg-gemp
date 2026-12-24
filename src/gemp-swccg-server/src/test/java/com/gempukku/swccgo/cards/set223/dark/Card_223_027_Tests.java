@@ -113,8 +113,7 @@ public class Card_223_027_Tests {
         fett.setDisarmed(true);
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSPlayCard(scn.GetDSCard("fool"), "Cancel Disarmed");
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(fett))
-            scn.DSChooseCard(fett);
+        scn.DSChooseCard(fett);
         scn.PassAllResponses();
         assertFalse(fett.isDisarmed());
         assertInZone(Zone.LOST_PILE, disarmed, scn.GetDSCard("fool"));
@@ -132,8 +131,7 @@ public class Card_223_027_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSStartBattleAndSkipToWeaponsSegment(site);
         scn.LSPlayCard(presence);
-        if (scn.LSDecisionAvailable("Choose a Jedi"))
-            scn.LSChooseCard(scn.GetLSCard("ben"));
+        scn.LSChooseCard(scn.GetLSCard("ben"));
         scn.PassForceUseResponses();
         scn.DSPlayCard(scn.GetDSCard("fool"), "Cancel");
         scn.PassAllResponses();

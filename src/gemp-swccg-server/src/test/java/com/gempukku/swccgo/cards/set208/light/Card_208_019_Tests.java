@@ -151,8 +151,6 @@ public class Card_208_019_Tests {
         assertTrue(MayCancelBattle(scn, "serper"));
         scn.LSPlayCard(scn.GetLSCard("feeling"));
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("serper")))
-            scn.LSChooseCard(scn.GetLSCard("serper"));
         for (int i = 0; i < 8 && scn.IsActiveBattle(); ++i)
             scn.PassResponses("optional");
         assertFalse(scn.IsActiveBattle());
@@ -177,14 +175,8 @@ public class Card_208_019_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.PrepareDSDestiny(7);
         scn.DSPlayCard(yalnal);
-        for (int i = 0; i < 3 && scn.DSAnyDecisionsAvailable(); ++i) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetLSCard("serper")))
-                scn.DSChooseCard(scn.GetLSCard("serper"));
-            else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("garindan")))
-                scn.DSChooseCard(scn.GetDSCard("garindan"));
-            else
-                scn.DSPass();
-        }
+        scn.DSChooseCard(scn.GetDSCard("garindan"));
+        scn.DSChooseCard(scn.GetLSCard("serper"));
         scn.LSPlayCard(scn.GetLSCard("feeling"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, yalnal);

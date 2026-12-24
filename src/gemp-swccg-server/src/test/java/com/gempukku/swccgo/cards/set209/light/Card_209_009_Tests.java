@@ -133,8 +133,7 @@ public class Card_209_009_Tests {
         scn.SkipToPhase(Phase.MOVE);
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(xwing, landing ? "Land" : "Take off");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(landing ? ruins : yavin))
-            scn.LSChooseCard(landing ? ruins : yavin);
+        scn.LSChooseCard(landing ? ruins : yavin);
         scn.PassAllResponses();
         assertAtLocation(landing ? ruins : yavin, xwing);
         return force - scn.GetLSForcePileCount();
@@ -173,8 +172,7 @@ public class Card_209_009_Tests {
         scn.SkipToPhase(Phase.MOVE);
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(wedge, "Shuttle");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(transport))
-            scn.LSChooseCard(transport);
+        scn.LSChooseCard(transport);
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(transport, wedge));
         return force - scn.GetLSForcePileCount();

@@ -40,12 +40,8 @@ public class Card_222_014_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.DSDecisionAvailable("On which side"))
-                    scn.DSChoose("Left");
-                else
-                    scn.PassResponses();
-            }
+            for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i)
+                scn.DSChoose("Left");
         }
     };
 
@@ -122,8 +118,7 @@ public class Card_222_014_Tests {
         scn.PrepareDSDestiny(7);
         scn.PassControlActions();
         scn.DSUseCardAction(scn.GetDSCard("target"));
-        if (scn.DSDecisionAvailable("Choose AT-AT Cannon"))
-            scn.DSChooseCard(scn.GetDSCard("cannon"));
+        scn.DSChooseCard(scn.GetDSCard("cannon"));
         scn.PassAllResponses();
         if (scn.AwaitingLSForceLossPayment())
             scn.LSPayRemainingForceLossFromReserveDeck();
@@ -263,8 +258,7 @@ public class Card_222_014_Tests {
         scn.MoveCardsToLSHand(sensors);
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(sensors);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetDSCard("marker4")))
-            scn.LSChooseCard(scn.GetDSCard("marker4"));
+        scn.LSChooseCard(scn.GetDSCard("marker4"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, sensors);
     }
@@ -305,8 +299,6 @@ public class Card_222_014_Tests {
         assertTrue(DSMayChoose(scn, scn.GetDSCard("perimeter")));
         assertFalse(DSMayChoose(scn, scn.GetDSCard("cantina")));
         scn.DSChooseCard(hoth);
-        if (scn.DSDecisionAvailable("side"))
-            scn.DSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, hoth);
         scn.LSPass();
@@ -460,8 +452,7 @@ public class Card_222_014_Tests {
         assertTrue(scn.DSCardActionAvailable(objective, "Peek"));
         scn.DSUseCardAction(objective, "Retrieve");
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(bottom))
-            scn.DSChooseCard(bottom);
+        scn.DSChooseCard(bottom);
         scn.PassAllResponses();
         assertInHand(bottom); //test1
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("veers")); //test1
@@ -489,8 +480,7 @@ public class Card_222_014_Tests {
         assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("dodonna"), scn.GetLSFiller(1)));
         scn.DSChooseCard(scn.GetLSCard("dodonna"));
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetLSFiller(1)))
-            scn.DSChooseCard(scn.GetLSFiller(1));
+        scn.DSChooseCard(scn.GetLSFiller(1));
         scn.PassAllResponses();
         assertEquals(scn.GetLSFiller(1), scn.GetTopOfLSReserveDeck());
     }

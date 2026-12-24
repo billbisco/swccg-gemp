@@ -38,14 +38,7 @@ public class Card_601_149_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                    if (scn.DSDecisionAvailable("Choose Xizor or Shada to deploy"))
-                        scn.DSChooseCard(scn.GetDSCard(shada ? "shada" : "xizor"));
-                    else if (scn.DSDecisionAvailable("On which side"))
-                        scn.DSChoose("Left");
-                    else
-                        scn.PassResponses();
-                }
+                scn.DSChooseCard(scn.GetDSCard(shada ? "shada" : "xizor"));
             }
         };
     }
@@ -126,10 +119,6 @@ public class Card_601_149_Tests {
         assertTrue(xizor.IsAttachedTo(xizor.GetDSCard("agents"), bargain)); //test2
     }
 
-    private boolean HasKeyword(VirtualTableScenario scn, PhysicalCardImpl card, Keyword keyword) {
-        return scn.game().getModifiersQuerying().hasKeyword(scn.gameState(), card, keyword);
-    }
-
     @Test
     public void NoBargainMakesAlienFemalesMistrylAndBlackSunAgents() {
         var scn = GetScenario();
@@ -139,11 +128,11 @@ public class Card_601_149_Tests {
         var aurra = scn.GetDSCard("aurra");
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), sisters, fett, aurra, mirax);
-        assertTrue(HasKeyword(scn, sisters, Keyword.MISTRYL));
-        assertTrue(HasKeyword(scn, sisters, Keyword.BLACK_SUN_AGENT));
-        assertTrue(HasKeyword(scn, mirax, Keyword.MISTRYL));
-        assertFalse(HasKeyword(scn, fett, Keyword.MISTRYL));
-        assertFalse(HasKeyword(scn, aurra, Keyword.MISTRYL));
+        assertTrue(scn.HasKeyword(sisters, Keyword.MISTRYL));
+        assertTrue(scn.HasKeyword(sisters, Keyword.BLACK_SUN_AGENT));
+        assertTrue(scn.HasKeyword(mirax, Keyword.MISTRYL));
+        assertFalse(scn.HasKeyword(fett, Keyword.MISTRYL));
+        assertFalse(scn.HasKeyword(aurra, Keyword.MISTRYL));
     }
 
     @Test
@@ -235,6 +224,9 @@ public class Card_601_149_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.EnsureDSForcePile(2);
         scn.EnsureLSForcePile(2);
+        scn.DSUseCardAction(scn.GetDSCard("agents"), "lose 1 Force");
+        scn.PassAllResponses();
+        scn.LSPayRemainingForceLossFromReserveDeck();
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();

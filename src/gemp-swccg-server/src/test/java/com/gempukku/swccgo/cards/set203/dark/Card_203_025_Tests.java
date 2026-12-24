@@ -26,7 +26,6 @@ public class Card_203_025_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("xwing", "1_146"); // X-wing
                     put("falcon", "1_143"); // Millennium Falcon
                     put("leader", "1_29"); // Red Leader
                     put("wedge", "9_31"); // Wedge Antilles, Red Squadron Leader
@@ -131,8 +130,6 @@ public class Card_203_025_Tests {
         assertTrue(DSMayChoose(scn, destroyer)); //test1
         assertFalse(DSMayChoose(scn, scn.GetDSCard("tie"))); //test1
         scn.DSChooseCard(destroyer);
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(endor))
-            scn.DSChooseCard(endor);
         scn.PassAllResponses();
         assertAtLocation(endor, destroyer);
         assertEquals(force - 8, scn.GetDSForcePileCount()); //test2
@@ -154,7 +151,7 @@ public class Card_203_025_Tests {
         scn.BoardAsPilot(scn.GetLSCard("falcon"), scn.GetLSCard("leader"), scn.GetLSCard("wedge"));
         scn.BoardAsPilot(scn.GetDSCard(starship), scn.GetDSCard("nemet"));
         if (imperialAboard)
-            scn.BoardAsPassenger(scn.GetDSCard(starship), scn.GetDSCard("aboard"));
+            scn.BoardAsPilot(scn.GetDSCard(starship), scn.GetDSCard("aboard"));
         scn.MoveCardsToDSHand(scn.GetDSCard("alien"));
         if (imperialInHand)
             scn.MoveCardsToDSHand(scn.GetDSCard("hand"));
@@ -165,14 +162,12 @@ public class Card_203_025_Tests {
         scn.PassAllResponses();
         scn.PrepareLSDestiny(3);
         scn.SkipToPowerSegment();
-        for (int i = 0; i < 30 && !IsDestinyJustDrawn(scn); ++i) {
-            if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseYes();
-            else if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.PassAllResponsesUntil("battle destiny?");
+        scn.DSChooseNo();
+        scn.PassAllResponsesUntil("battle destiny?");
+        scn.LSChooseYes();
+        for (int i = 0; i < 12 && !IsDestinyJustDrawn(scn); ++i)
+            scn.PlayerPass(scn.GetDecidingPlayer());
         assertTrue(IsDestinyJustDrawn(scn));
         return scn;
     }
@@ -188,8 +183,7 @@ public class Card_203_025_Tests {
             assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("alien")));
             scn.DSChooseCard(scn.GetDSCard(imperial));
             for (int i = 0; i < 30 && !scn.IsReachedDamageSegment(); ++i) {
-                if (scn.DSAnyDecisionsAvailable())
-                    assertFalse(scn.DSCardActionAvailable(nemet));
+                assertFalse(IsDestinyJustDrawn(scn) && scn.DSCardActionAvailable(nemet));
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
             assertEquals(5, scn.GetLSTotalDestiny());

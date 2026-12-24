@@ -35,15 +35,7 @@ public class Card_208_026_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            for (int i = 0; i < 20 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.LSDecisionAvailable("Restore Freedom")) {
-                    scn.LSChooseCard(scn.GetLSCard("restore"));
-                } else if (scn.LSDecisionAvailable("On which side")) {
-                    scn.LSChoose("Left");
-                } else {
-                    scn.PassResponses();
-                }
-            }
+            scn.LSChooseCard(scn.GetLSCard("restore"));
         }
     };
 

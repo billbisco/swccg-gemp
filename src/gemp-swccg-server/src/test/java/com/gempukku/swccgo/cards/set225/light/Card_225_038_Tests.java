@@ -161,8 +161,7 @@ public class Card_225_038_Tests {
         scn.PassAllResponsesUntil("Choose Force to lose");
         scn.LSPayForceLossFromReserveDeck();
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(blaster))
-            scn.LSChooseCard(blaster);
+        scn.LSChooseCard(blaster);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(han, blaster));
         assertEquals(lost, scn.GetLSLostPileCount());
@@ -191,15 +190,7 @@ public class Card_225_038_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        for (int i = 0; i < 20 && !scn.LSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"); ++i) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
         scn.MoveCardsToBottomOfLSReserveDeck(lando, scn.GetLSCard("oldLando"));
         scn.LSChooseCard(han);
         for (int i = 0; i < 8 && !(scn.LSDecisionAvailable("optional") && scn.LSCardActionAvailable(han)); ++i)

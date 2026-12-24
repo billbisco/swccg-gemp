@@ -41,10 +41,7 @@ public class Card_225_057_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 12 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.LSDecisionAvailable("On which side"))
-                    scn.LSChoose("Left");
-                else
-                    scn.PassResponses();
+                scn.PassResponses();
             }
         }
     };
@@ -135,16 +132,9 @@ public class Card_225_057_Tests {
         assertTrue(MayDeployTestWithApprentice(scn, "luke"));
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("test2"))); // needs a completed Jedi Test #1
         scn.LSPlayCard(test);
-        for (int i = 0; i < 5 && scn.LSAnyDecisionsAvailable() && !scn.AwaitingLSDeployPhaseActions(); ++i) {
-            if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("hut")))
-                scn.LSChooseCard(scn.GetLSCard("hut"));
-            else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("yoda")))
-                scn.LSChooseCard(scn.GetLSCard("yoda"));
-            else if (scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")))
-                scn.LSChooseCard(scn.GetLSCard("luke"));
-            else
-                break;
-        }
+        scn.LSChooseCard(scn.GetLSCard("hut"));
+        scn.LSChooseCard(scn.GetLSCard("yoda"));
+        scn.LSChooseCard(scn.GetLSCard("luke"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("hut"), test));
     }

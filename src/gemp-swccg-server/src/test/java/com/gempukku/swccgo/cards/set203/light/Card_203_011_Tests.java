@@ -31,7 +31,6 @@ public class Card_203_011_Tests {
                     put("tatooine", "1_127"); // Tatooine
                     put("hoth", "3_55"); // Hoth
                     put("ywing", "1_147"); // Y-wing
-                    put("xwing", "1_146"); // X-wing
                     put("bolt", "1_38"); // Restraining Bolt
                     put("wedge", "15_16"); // Wedge
                 }},
@@ -88,31 +87,18 @@ public class Card_203_011_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(location);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        for (int i = 0; i < 20 && !scn.LSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"); ++i) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
         scn.LSChooseCard(ywing);
         scn.LSChooseYes();
-        for (int i = 0; i < 20 && ywing.getZone() != Zone.LOST_PILE && ywing.getZone() != Zone.TOP_OF_LOST_PILE; ++i) {
-            if (scn.LSDecisionAvailable("Choose card to put on Lost Pile"))
-                scn.LSChooseCard(ywing);
-            else if (scn.DSDecisionAvailable("Required responses"))
-                scn.DSChooseAction("Relocate to Dune Sea");
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
-        scn.PassAllResponses();
-        assertInZone(Zone.LOST_PILE, ywing);
     }
 
     @Test
     public void R2D2AndC3PORelocateToDuneSeaWhenAboutToLeaveTableFromTatooineWithTapes() {
         var scn = GetScenario();
         LoseStarship(scn, "tatooine", scn.GetLSCard("droids"));
+        scn.DSChooseAction("Relocate to Dune Sea"); // the droids first, then the tapes
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("ywing"));
         assertAtLocation(scn.GetLSCard("dune"), scn.GetLSCard("droids"));
     }
 
@@ -120,6 +106,8 @@ public class Card_203_011_Tests {
     public void R2D2AndC3PORelocateToDuneSeaWhenTapesAreAlreadyThere() {
         var scn = GetScenario();
         LoseStarship(scn, "tatooine", scn.GetLSCard("dune"));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("ywing"));
         assertAtLocation(scn.GetLSCard("dune"), scn.GetLSCard("droids"));
     }
 
@@ -127,6 +115,9 @@ public class Card_203_011_Tests {
     public void R2D2AndC3PODoNotRelocateWithoutTapes() {
         var scn = GetScenario();
         LoseStarship(scn, "tatooine", null);
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("ywing"));
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("ywing"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("droids"));
     }
 
@@ -134,6 +125,9 @@ public class Card_203_011_Tests {
     public void R2D2AndC3PODoNotRelocateFromAnotherSystem() {
         var scn = GetScenario();
         LoseStarship(scn, "hoth", scn.GetLSCard("droids"));
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("ywing"));
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("ywing"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("droids"));
     }
 

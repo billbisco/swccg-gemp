@@ -34,10 +34,7 @@ public class Card_211_031_Tests {
         @Override
         public void Setup(VirtualTableScenario scn) {
             for (int i = 0; i < 10 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.LSDecisionAvailable("On which side"))
-                    scn.LSChoose("Left");
-                else
-                    scn.PassResponses();
+                scn.PassResponses();
             }
         }
     };
@@ -130,8 +127,7 @@ public class Card_211_031_Tests {
         assertFalse(LSMayChoose(scn, scn.GetLSCard("karrde"))); //test1
         assertFalse(LSMayChoose(scn, scn.GetLSCard("wildKarrde"))); //test1
         scn.LSChooseCard(outrider);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(dash))
-            scn.LSChooseCard(dash);
+        scn.LSChooseCard(dash);
         scn.PassAllResponses();
         assertInHand(outrider, dash); //test2
         assertEquals(1, DeployCost(scn, outrider), scn.epsilon); //test3
@@ -175,8 +171,7 @@ public class Card_211_031_Tests {
         scn.SkipToPhase(Phase.CONTROL);
         scn.LSUseCardAction(scn.GetLSCard("eye"));
         scn.LSChooseCard(outrider);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(dash))
-            scn.LSChooseCard(dash);
+        scn.LSChooseCard(dash);
         scn.PassAllResponses();
         assertInHand(outrider, dash);
         assertEquals(1, DeployCost(scn, outrider), scn.epsilon);
@@ -211,7 +206,7 @@ public class Card_211_031_Tests {
         else
             scn.DSUseCardAction(bespin, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.DSAnyDecisionsAvailable())
+        for (int i = 0; i < 3 && !scn.LSAnyDecisionsAvailable(); ++i)
             scn.DSPass();
         scn.LSExpectDecision("Optional responses");
         return scn.LSCardActionAvailable(scn.GetLSCard("eye"));

@@ -90,8 +90,7 @@ public class Card_205_005_Tests {
         scn.MoveCardsToLSHand(scn.GetLSCard("alderaan"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.LSPlayCard(scn.GetLSCard("alderaan"));
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("strongFemale")))
-            scn.LSChooseCard(scn.GetLSCard("strongFemale"));
+        scn.LSChooseCard(scn.GetLSCard("strongFemale"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("strongFemale"), scn.GetLSCard("alderaan")));
     }
@@ -176,11 +175,9 @@ public class Card_205_005_Tests {
         var leader = scn.GetDSCard("leader");
         assertFalse(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), leader));
         scn.LSUseCardAction(alderaan, "Cancel a leader's game text");
-        if (scn.LSDecisionAvailable("Choose leader")) {
-            assertTrue(scn.LSHasCardChoiceAvailable(leader)); //test1
-            assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetDSCard("emperor"), scn.GetDSCard("fett"), scn.GetLSCard("leia"))); //test1
-            scn.LSChooseCard(leader);
-        }
+        assertTrue(scn.LSHasCardChoiceAvailable(leader)); //test1
+        assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetDSCard("emperor"), scn.GetDSCard("fett"), scn.GetLSCard("leia"))); //test1
+        scn.LSChooseCard(leader);
         scn.PassAllResponses();
         assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), leader));
         assertFalse(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), scn.GetDSCard("emperor"))); //test1

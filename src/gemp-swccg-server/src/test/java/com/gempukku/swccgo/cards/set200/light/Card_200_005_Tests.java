@@ -157,23 +157,16 @@ public class Card_200_005_Tests {
         scn.PassAllResponses();
         scn.PrepareLSDestiny(3);
         scn.SkipToPowerSegment();
-        boolean drawn = false;
-        for (int i = 0; i < 40 && scn.IsActiveBattle() && !scn.IsReachedDamageSegment(); ++i) {
-            if (scn.LSDecisionAvailable("battle destiny?")) {
-                scn.LSChooseYes();
-            } else if (scn.DSDecisionAvailable("battle destiny?")) {
-                scn.DSChooseNo();
-            } else {
-                if (scn.DSDecisionAvailable("Just drew")) {
-                    drawn = true;
-                    assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("nemet")));
-                    scn.DSUseCardAction(scn.GetDSCard("maul"), "Subtract 1 from destiny draw"); // has no effect
-                } else {
-                    scn.PlayerPass(scn.GetDecidingPlayer());
-                }
-            }
-        }
-        assertTrue(drawn);
+        scn.PassAllResponsesUntil("battle destiny?");
+        scn.DSChooseNo();
+        scn.PassAllResponsesUntil("battle destiny?");
+        scn.LSChooseYes();
+        for (int i = 0; i < 12 && !scn.DSDecisionAvailable("Just drew"); ++i)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("nemet")));
+        scn.DSUseCardAction(scn.GetDSCard("maul"), "Subtract 1 from destiny draw"); // has no effect
+        for (int i = 0; i < 12 && scn.GetLSTotalDestiny() == 0; ++i)
+            scn.PlayerPass(scn.GetDecidingPlayer());
         assertEquals(3, scn.GetLSTotalDestiny());
     }
 }

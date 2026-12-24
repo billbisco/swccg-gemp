@@ -27,7 +27,6 @@ public class Card_219_031_Tests {
                     put("council", "12_76"); // Coruscant: Jedi Council Chamber
                     put("anakin", "216_21"); // Anakin Skywalker, Jedi Knight, [Episode I]
                     put("ben", "15_9"); // Old Ben Kenobi, a Jedi without [Episode I]
-                    put("mace", "12_13"); // Mace Windu
                     put("wedge", "15_16"); // Wedge
                 }},
                 new HashMap<>() {{
@@ -108,14 +107,9 @@ public class Card_219_031_Tests {
 
     /** Answers the choices for a move by location text; only an [Episode I] Jedi and battleground sites may be chosen. */
     private void ChooseMove(VirtualTableScenario scn, PhysicalCardImpl from, PhysicalCardImpl jedi, PhysicalCardImpl to) {
-        for (int i = 0; i < 3 && scn.LSDecisionAvailable("Choose card"); ++i) {
+        for (var choice : new PhysicalCardImpl[] {from, to, jedi}) {
             assertTrue(scn.LSHasCardChoicesNotAvailable(scn.GetLSCard("ben"), scn.GetLSCard("wedge"), scn.GetDSCard("bunker")));
-            if (scn.LSDecisionAvailable("move from"))
-                scn.LSChooseCard(from);
-            else if (scn.LSHasCardChoiceAvailable(jedi))
-                scn.LSChooseCard(jedi);
-            else
-                scn.LSChooseCard(to);
+            scn.LSChooseCard(choice);
         }
     }
 

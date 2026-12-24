@@ -39,8 +39,6 @@ public class Card_601_005_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("wedge", "15_16"); // Wedge
-                    put("solo", "15_14"); // Solo
-                    put("ben", "15_9"); // Old Ben Kenobi
                 }},
                 new HashMap<>() {{
                     put("den", "601_5"); // Den Of Thieves & Special Delivery
@@ -87,6 +85,10 @@ public class Card_601_005_Tests {
             scn.gameState().flipCard(scn.game(), scn.GetDSCard("operation"), true);
     }
 
+    private boolean MayEnslave(VirtualTableScenario scn) {
+        return scn.DSDecisionAvailable("optional") && scn.DSCardActionAvailable(scn.GetDSCard("den"), "'Enslave' character");
+    }
+
     /** Dark Side battles Wedge at the Marketplace with these characters; Wedge is forfeited. May he be 'enslaved'? */
     private boolean MayEnslaveForfeited(VirtualTableScenario scn, String... characters) {
         var site = scn.GetDSStartingLocation();
@@ -98,16 +100,10 @@ public class Card_601_005_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         scn.PassAllResponses();
-        scn.SkipToPowerSegment();
-        for (int i = 0; i < 20 && !scn.LSDecisionAvailable("Choose Force to lose or a card from battle to forfeit"); ++i) {
-            if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.SkipToDamageSegment(false);
         scn.LSChooseCard(scn.GetLSCard("wedge"));
         for (int i = 0; i < 10 && scn.IsActiveBattle() && !scn.LSDecisionAvailable("Choose Force to lose"); ++i) {
-            if (scn.DSDecisionAvailable("optional") && scn.DSCardActionAvailable(scn.GetDSCard("den"), "'Enslave' character"))
+            if (MayEnslave(scn))
                 return true;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
@@ -131,8 +127,7 @@ public class Card_601_005_Tests {
         scn.SkipToDSTurn(Phase.CONTROL);
         int force = scn.GetDSForcePileCount();
         scn.DSUseCardAction(den, "Activate up to 3 Force");
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(wedge))
-            scn.DSChooseCard(wedge);
+        scn.DSChooseCard(wedge);
         scn.PassAllResponsesUntil("Choose amount of Force to activate");
         assertEquals("3", scn.DSGetFirstADParam("max"));
         scn.DSDecided(2);

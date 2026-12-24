@@ -40,14 +40,8 @@ public class Card_226_028_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            for (int i = 0; i < 10 && !scn.AwaitingDSActivatePhaseActions(); ++i) {
-                if (scn.LSDecisionAvailable("On which side"))
-                    scn.LSChoose("Left");
-                else if (scn.LSDecisionAvailable("Choose cards to stack"))
-                    scn.LSChooseCards(scn.GetLSCard("kelleran"), scn.GetLSCard("quinlan"), scn.GetLSCard("obiExile"));
-                else if (scn.LSAnyDecisionsAvailable())
-                    scn.LSPass();
-            }
+            for (int i = 0; i < 10 && !scn.AwaitingDSActivatePhaseActions(); ++i)
+                scn.LSChoose("Left");
         }
     };
 
@@ -67,7 +61,6 @@ public class Card_226_028_Tests {
                     put("anakin", "15_2"); // Anakin Skywalker, ability 4
                     put("luke", "1_19"); // Luke Skywalker
                     put("nabrun", "1_97"); // Nabrun Leids
-                    put("resilience", "11_29"); // A Jedi's Resilience
                     put("lukesSaber", "9_90"); // Luke's Lightsaber
                 }},
                 new HashMap<>() {{

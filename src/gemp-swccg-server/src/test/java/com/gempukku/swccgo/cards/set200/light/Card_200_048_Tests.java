@@ -87,8 +87,7 @@ public class Card_200_048_Tests {
         scn.PrepareDSDestiny(0);
         scn.LSPlayCard(played, "Take");
         scn.DSPlayCard(sense);
-        if (scn.DSAnyDecisionsAvailable())
-            scn.DSChooseCard(scn.GetDSCard("other"));
+        scn.DSChooseCard(scn.GetDSCard("other"));
         scn.LSPlayCard(alter);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, sense);
@@ -106,10 +105,8 @@ public class Card_200_048_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.PrepareLSDestiny(destiny);
         scn.LSPlayCard(alter);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(effect))
-            scn.LSChooseCard(effect);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard(character)))
-            scn.LSChooseCard(scn.GetLSCard(character));
+        scn.LSChooseCard(effect);
+        scn.LSChooseCard(scn.GetLSCard(character));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, alter);
     }
@@ -201,8 +198,7 @@ public class Card_200_048_Tests {
         scn.PassForceUseResponses();
         scn.PrepareLSDestiny(5);
         scn.LSPlayCard(alter);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("strong")))
-            scn.LSChooseCard(scn.GetLSCard("strong"));
+        scn.LSChooseCard(scn.GetLSCard("strong"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, effect, alter);
     }

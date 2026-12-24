@@ -40,7 +40,6 @@ public class Card_205_013_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("solo", "15_14"); // Solo
-                    put("chewie", "15_3"); // Chewbacca
                 }},
                 new HashMap<>() {{
                     put("hondo", "205_13"); // Hondo Ohnaka

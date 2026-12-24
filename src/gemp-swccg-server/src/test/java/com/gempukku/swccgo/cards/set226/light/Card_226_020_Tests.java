@@ -197,8 +197,7 @@ public class Card_226_020_Tests {
 
     private void React(VirtualTableScenario scn, String action, PhysicalCardImpl starship) {
         scn.LSUseCardAction(scn.GetLSCard("launching"), action);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(starship))
-            scn.LSChooseCard(starship);
+        scn.LSChooseCard(starship);
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("endor"), starship);
         assertTrue(scn.IsParticipatingInBattle(starship));
@@ -240,8 +239,7 @@ public class Card_226_020_Tests {
         for (int i = 0; i < 4 && !scn.LSDecisionAvailable("Force drain initiated"); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSUseCardAction(launching, "Move Home One as 'react'"); //test1
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(homeOne))
-            scn.LSChooseCard(homeOne);
+        scn.LSChooseCard(homeOne);
         scn.PassAllResponses();
         assertAtLocation(endor, homeOne);
         scn.MoveCardsToLocation(sullust, homeOne);

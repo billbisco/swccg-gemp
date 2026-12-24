@@ -39,14 +39,8 @@ public class Card_208_057_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                for (int i = 0; i < 12 && !scn.LSDecisionAvailable("Choose Resistance Agent"); ++i) {
-                    if (scn.DSDecisionAvailable("On which side"))
-                        scn.DSChoose("Left");
-                    else if (scn.DSAnyDecisionsAvailable())
-                        scn.DSPass();
-                    else
-                        scn.LSPass();
-                }
+                for (int i = 0; i < 12 && !scn.LSDecisionAvailable("Choose Resistance Agent"); ++i)
+                    scn.DSChoose("Left");
                 if (agent == null)
                     scn.LSPass();
                 else
@@ -74,7 +68,6 @@ public class Card_208_057_Tests {
                     put("hux", "204_41"); // General Hux
                     put("trooper1", "204_40"); // First Order Stormtrooper
                     put("trooper2", "204_40"); // First Order Stormtrooper
-                    put("vader", "15_165"); // Lord Vader, Lord Of The Sith
                     put("fett", "15_157"); // Boba Fett
                     put("stun", "1_268"); // Set For Stun
                     put("sense", "1_267"); // Sense
@@ -143,12 +136,8 @@ public class Card_208_057_Tests {
 
             @Override
             public void Setup(VirtualTableScenario scn) {
-                for (int i = 0; i < 12 && !scn.LSDecisionAvailable("Choose Resistance Agent"); ++i) {
-                    if (scn.DSDecisionAvailable("On which side"))
-                        scn.DSChoose("Left");
-                    else
-                        scn.PassResponses();
-                }
+                for (int i = 0; i < 12 && !scn.LSDecisionAvailable("Choose Resistance Agent"); ++i)
+                    scn.DSChoose("Left");
                 for (String name : new String[] {"finn", "rey", "knight", "obiwan", "villager", "bb8"})
                     shown.add(LSMayChoose(scn, scn.GetLSCard(name)));
                 scn.LSChooseCard(scn.GetLSCard("finn"));
@@ -159,8 +148,8 @@ public class Card_208_057_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("objective"), scn.GetDSCard("finish")); //test1
         assertInZone(Zone.LOCATIONS, scn.GetDSCard("village"), scn.GetDSCard("market")); //test1
         assertEquals(Arrays.asList(true, true, false, false, false, false), shown); //test2
-        assertTrue(scn.game().getModifiersQuerying().hasKeyword(scn.gameState(), scn.GetLSCard("finn"), Keyword.RESISTANCE_AGENT));
-        assertFalse(scn.game().getModifiersQuerying().hasKeyword(scn.gameState(), scn.GetLSCard("knight"), Keyword.RESISTANCE_AGENT));
+        assertTrue(scn.HasKeyword(scn.GetLSCard("finn"), Keyword.RESISTANCE_AGENT));
+        assertFalse(scn.HasKeyword(scn.GetLSCard("knight"), Keyword.RESISTANCE_AGENT));
         assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("finn"));
     }
 
@@ -170,7 +159,7 @@ public class Card_208_057_Tests {
         var knight = scn.GetLSCard("knight");
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), knight);
-        assertTrue(scn.game().getModifiersQuerying().hasKeyword(scn.gameState(), knight, Keyword.RESISTANCE_AGENT));
+        assertTrue(scn.HasKeyword(knight, Keyword.RESISTANCE_AGENT));
         assertEquals(0, scn.game().getModifiersQuerying().getImmunityToAttritionLessThan(scn.gameState(), knight), scn.epsilon);
     }
 
@@ -275,10 +264,8 @@ public class Card_208_057_Tests {
         scn.DSInitiateBattle(market);
         scn.PassAllResponses();
         scn.SkipToPowerSegment();
-        if (scn.DSDecisionAvailable("battle destiny?")) {
-            scn.DSChooseNo();
-            scn.PassAllResponses();
-        }
+        scn.DSChooseNo();
+        scn.PassAllResponses();
         scn.LSExpectDecision("battle destiny?");
         scn.LSChooseYes();
     }
@@ -348,8 +335,7 @@ public class Card_208_057_Tests {
         assertTrue(scn.GetDSCard("objective").isFlipped());
         int lost = scn.GetLSLostPileCount();
         scn.LSPlayCard(preparation);
-        if (scn.LSAnyDecisionsAvailable())
-            scn.LSChooseCard(scn.GetLSCard("clear"));
+        scn.LSChooseCard(scn.GetLSCard("clear"));
         scn.PassAllResponses();
         assertInZone(Zone.OUT_OF_PLAY, scn.GetLSCard("clear"));
         return scn.GetLSLostPileCount() - lost;

@@ -100,8 +100,6 @@ public class Card_218_015_Tests {
         EnterDeployPhase(scn);
         scn.LSUseCardAction(scn.GetLSCard("pilotEffect"), "Deploy Polis Massa");
         scn.LSChooseCard(polis);
-        if (scn.LSDecisionAvailable("side"))
-            scn.LSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, polis);
     }
@@ -126,8 +124,6 @@ public class Card_218_015_Tests {
         assertFalse(LSMayChoose(scn, scn.GetLSCard("xwing"))); //test1
         scn.LSChooseCard(red5);
         scn.LSChooseCards(red5, luke);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
-            scn.LSChooseCard(scn.GetLSCard("tatooine"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("tatooine"), red5); //test2
         assertTrue(scn.IsAboardAsPilot(red5, luke)); //test2
@@ -160,11 +156,7 @@ public class Card_218_015_Tests {
         scn.LSExpectDecision("Do you want to search Reserve Deck as well?");
         scn.LSChooseNo();
         for (var card : new PhysicalCardImpl[] {red5, luke}) {
-            if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(card))
-                scn.LSChooseCard(card);
         }
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("tatooine")))
-            scn.LSChooseCard(scn.GetLSCard("tatooine"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("tatooine"), red5);
         assertTrue(scn.IsAboardAsPilot(red5, luke));

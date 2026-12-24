@@ -136,10 +136,8 @@ public class Card_219_032_Tests {
         var dexter = scn.GetLSCard("dexter");
         assertFalse(scn.LSCardActionAvailable(dexter, "Take Obi-Wan"));
         scn.LSUseCardAction(dexter, "Take a Jedi into hand");
-        if (scn.LSDecisionAvailable("Target a Jedi")) {
-            assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("wedge")));
-            scn.LSChooseCard(scn.GetLSCard("mace"));
-        }
+        assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("wedge")));
+        scn.LSChooseCard(scn.GetLSCard("mace"));
         scn.PassAllResponses();
         assertInHand(scn.GetLSCard("mace"));
         assertAtLocation(scn.GetDSStartingLocation(), dexter, scn.GetLSCard("wedge"));
@@ -157,8 +155,7 @@ public class Card_219_032_Tests {
         assertFalse(LSMayChoose(scn, scn.GetLSCard("luke"))); //test1
         scn.LSChooseCard(scn.GetLSCard("ben"));
         for (int i = 0; i < 12 && !scn.AwaitingDSDeployPhaseActions(); ++i) {
-            if (scn.LSAnyDecisionsAvailable())
-                assertFalse(scn.LSCardActionAvailable(dexter)); //test2
+            assertFalse(scn.LSDecisionAvailable("optional") && scn.LSCardActionAvailable(dexter)); //test2
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertInHand(scn.GetLSCard("ben"));

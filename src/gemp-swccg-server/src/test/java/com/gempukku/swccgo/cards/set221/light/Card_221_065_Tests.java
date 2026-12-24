@@ -118,7 +118,11 @@ public class Card_221_065_Tests {
         return scn;
     }
 
-    /** Light Side battles these opponents at the starting site without battle destiny, up to the end of the battle or an optional choice of Dark Side about the Effect. */
+    private boolean MayRelocate(VirtualTableScenario scn) {
+        return scn.DSDecisionAvailable("optional") && scn.DSCardActionAvailable(scn.GetLSCard("grievous"), "Relocate to a battleground");
+    }
+
+    /** Light Side battles these opponents at the starting site without battle destiny, up to the responses to the battle being won. */
     private void Battle(VirtualTableScenario scn, String light, String dark) {
         var site = scn.GetLSStartingLocation();
         scn.MoveCardsToLocation(site, scn.GetLSCard(light), scn.GetDSCard(dark));
@@ -126,26 +130,15 @@ public class Card_221_065_Tests {
         scn.EnsureLSForcePile(3);
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(site);
-        for (int i = 0; i < 60 && !scn.AwaitingDSBattlePhaseActions(); ++i) {
-            if (scn.LSDecisionAvailable("battle destiny?"))
-                scn.LSChooseNo();
-            else if (scn.DSDecisionAvailable("battle destiny?"))
-                scn.DSChooseNo();
-            else if (scn.AwaitingDSBattleDamagePayment())
-                scn.DSPayBattleDamageFromReserveDeck();
-            else if (scn.AwaitingLSBattleDamagePayment())
-                scn.LSPayBattleDamageFromReserveDeck();
-            else if (scn.DSDecisionAvailable("optional") && scn.DSCardActionAvailable(scn.GetLSCard("grievous")))
-                return;
-            else
-                scn.PlayerPass(scn.GetDecidingPlayer());
-        }
+        scn.PassAllResponses();
+        scn.SkipToDamageSegment(false);
     }
 
     @Test
     public void GrievousWillRunAndHideRelocatesToYourObjectiveWhenYouWinBattleAnywhere() {
         var scn = GetPreparedScenario();
         Battle(scn, "anakin", "fett");
+        scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetLSCard("objective"), scn.GetLSCard("grievous")));
     }
 
@@ -169,7 +162,7 @@ public class Card_221_065_Tests {
     public void GrievousWillRunAndHideStaysWhenOpponentDeclines() {
         var scn = GetPreparedScenario();
         Battle(scn, "wedge", "vader");
-        assertTrue(scn.DSCardActionAvailable(scn.GetLSCard("grievous"), "Relocate to a battleground"));
+        assertTrue(MayRelocate(scn));
         scn.DSPass();
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSStartingLocation(), scn.GetLSCard("grievous")));

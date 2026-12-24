@@ -35,7 +35,6 @@ public class Card_218_032_Tests {
                     put("fett", "15_157"); // Boba Fett
                     put("hunter", "5_91"); // Boba Fett, a warrior
                     put("rifle", "1_312"); // Blaster Rifle
-                    put("rifle2", "1_312"); // Blaster Rifle
                     put("vader", "15_165"); // Lord Vader, Lord Of The Sith
                     put("ig88", "4_101"); // IG-88
                 }},

@@ -94,8 +94,7 @@ public class Card_200_016_Tests {
         scn.MoveCardsToLocation(tower, scn.GetLSCard("wedge"));
         scn.SkipToLSTurn(Phase.CONTROL);
         scn.LSUseCardAction(tower, "Release a captive");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("mythrol")))
-            scn.LSChooseCard(scn.GetLSCard("mythrol"));
+        scn.LSChooseCard(scn.GetLSCard("mythrol"));
         scn.PassAllResponses();
         if (scn.LSReleaseDecisionAvailable())
             scn.LSChooseRally();
@@ -205,8 +204,7 @@ public class Card_200_016_Tests {
         scn.EnsureDSForcePile(3);
         scn.DSUseCardAction(site, "Initiate battle");
         scn.PassForceUseResponses();
-        if (scn.LSDecisionAvailable("BATTLE_INITIATED"))
-            scn.LSPass();
+        scn.LSPass();
         scn.DSPlayCard(scn.GetDSCard("leader"));
         scn.PassAllResponses();
     }
@@ -260,10 +258,7 @@ public class Card_200_016_Tests {
         for (int i = 0; i < 8 && !scn.AwaitingDSDeployPhaseActions() && !scn.AwaitingLSDeployPhaseActions(); ++i) {
             if (LSMayPlaceMythrolOutOfPlay(scn))
                 return true;
-            if (scn.LSAnyDecisionsAvailable())
-                scn.LSPass();
-            else
-                scn.DSPass();
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         assertAtLocation(site, card);
         return false;
@@ -322,10 +317,7 @@ public class Card_200_016_Tests {
         scn.LSDeployCard(din);
         scn.LSChooseCard(scn.GetDSCard("tower"));
         for (int i = 0; i < 8 && !LSMayPlaceMythrolOutOfPlay(scn); ++i) {
-            if (scn.LSAnyDecisionsAvailable())
-                scn.LSPass();
-            else
-                scn.DSPass();
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
         int force = scn.GetLSForcePileCount();
         scn.LSUseCardAction(scn.GetLSCard("mythrol"), "Place The Mythrol out of play");

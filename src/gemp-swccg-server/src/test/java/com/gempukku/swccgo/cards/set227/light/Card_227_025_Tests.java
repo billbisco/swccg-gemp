@@ -153,8 +153,7 @@ public class Card_227_025_Tests {
         //test2: the lightsaber fires twice, not three times
         var saber = scn.GetLSCard("saber");
         scn.LSUseCardAction(scn.GetLSCard("greatest"), "Fire a weapon twice");
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(saber))
-            scn.LSChooseCard(saber);
+        scn.LSChooseCard(saber);
         scn.PassAllResponses();
         assertInZone(Zone.OUT_OF_PLAY, scn.GetLSCard("greatest")); //test1
         scn.DSPass();

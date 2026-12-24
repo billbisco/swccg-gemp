@@ -29,7 +29,6 @@ public class Card_222_004_Tests {
                     put("wedge", "15_16"); // Wedge
                     put("ben", "15_9"); // Old Ben Kenobi
                     put("trooper", "1_28"); // Rebel Trooper
-                    put("luke", "15_18"); // Young Skywalker
                 }},
                 new HashMap<>() {{
                     put("krrsantan", "222_4"); // Black Krrsantan

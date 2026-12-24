@@ -153,8 +153,6 @@ public class Card_210_017_Tests {
         assertTrue(LSMayChoose(scn, saber)); //test1
         assertFalse(LSMayChoose(scn, scn.GetLSCard("oldSaber"))); //test1
         scn.LSChooseCard(saber);
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(obiwan))
-            scn.LSChooseCard(obiwan);
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(obiwan, saber));
         scn.DSPass();
@@ -175,8 +173,6 @@ public class Card_210_017_Tests {
         assertTrue(LSMayChoose(scn, scn.GetLSCard("club")));
         assertFalse(LSMayChoose(scn, scn.GetLSCard("hoth")));
         scn.LSChooseCard(scn.GetLSCard("malastare"));
-        if (scn.LSDecisionAvailable("side"))
-            scn.LSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, scn.GetLSCard("malastare"));
         scn.DSPass();

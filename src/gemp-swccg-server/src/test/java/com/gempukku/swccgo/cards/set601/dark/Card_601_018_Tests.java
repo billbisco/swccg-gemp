@@ -115,8 +115,7 @@ public class Card_601_018_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(scn.GetDSCard("deficiency"), "Retrieve Protocol Failure into hand");
         scn.PassAllResponses();
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(failure))
-            scn.DSChooseCard(failure);
+        scn.DSChooseCard(failure);
         scn.PassAllResponses();
         assertInHand(failure);
         assertInZone(Zone.LOST_PILE, scn.GetDSCard("fett"));
@@ -139,12 +138,27 @@ public class Card_601_018_Tests {
         for (int i = 0; i < 12 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(card)); ++i)
             scn.PlayerPass(scn.GetDecidingPlayer());
         scn.LSPlayCard(card);
-        if (scn.LSDecisionAvailable("Choose a Jedi"))
+        if (interrupt.equals("presence"))
             scn.LSChooseCard(scn.GetLSCard("ben"));
         scn.PassForceUseResponses();
         scn.DSPlayCard(scn.GetDSCard("deficiency"));
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, card);
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("deficiency"));
+    }
+
+    @Test
+    public void LightsaberDeficiencyCancelsCorellianRetort() {
+        var scn = GetScenario();
+        var retort = scn.GetLSCard("retort");
+        scn.StartGame();
+        scn.MoveCardsToLSHand(retort);
+        scn.MoveCardsToDSHand(scn.GetDSCard("deficiency"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(retort);
+        scn.DSPlayCard(scn.GetDSCard("deficiency"));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, retort);
         assertInZone(Zone.USED_PILE, scn.GetDSCard("deficiency"));
     }
 
@@ -156,6 +170,10 @@ public class Card_601_018_Tests {
     @Test
     public void LightsaberDeficiencyCancelsGiftOfTheMentor() {
         CancelInBattle("mentor");
+    }
+
+    private boolean MayPreventFiring(VirtualTableScenario scn) {
+        return scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("deficiency"), "Prevent");
     }
 
     /** Luke swings his lightsaber at Vader, or fires a blaster; up to the responses to the weapon having been fired. */
@@ -174,7 +192,7 @@ public class Card_601_018_Tests {
         scn.LSUseCardAction(card);
         scn.LSChooseCard(scn.GetDSCard("fett"));
         for (int i = 0; i < 40 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional"); ++i) {
-            if (scn.DSAnyDecisionsAvailable() && scn.DSCardPlayAvailable(scn.GetDSCard("deficiency"), "Prevent"))
+            if (MayPreventFiring(scn))
                 return true;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }

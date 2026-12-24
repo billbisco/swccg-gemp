@@ -97,10 +97,8 @@ public class Card_601_261_Tests {
         scn.MoveCardsToDSHand(rumors);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSPlayCard(rumors);
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("bunker"))) {
-            assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("door")));
-            scn.DSChooseCard(scn.GetDSCard("bunker"));
-        }
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("door")));
+        scn.DSChooseCard(scn.GetDSCard("bunker"));
         scn.PassAllResponses();
         assertTrue(scn.IsAttachedTo(scn.GetDSCard("bunker"), rumors));
     }
@@ -165,10 +163,6 @@ public class Card_601_261_Tests {
         assertFalse(DSMayChoose(scn, scn.GetDSCard("grond"))); //test1
         assertFalse(DSMayChoose(scn, scn.GetDSCard("guard"))); //test1
         scn.DSChooseCard(scn.GetDSCard("igar"));
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("bunker")))
-            assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("door"))); //test2
-        if (scn.DSAnyDecisionsAvailable() && scn.DSHasCardChoiceAvailable(scn.GetDSCard("bunker")))
-            scn.DSChooseCard(scn.GetDSCard("bunker"));
         scn.PassAllResponses();
         assertAtLocation(scn.GetDSCard("bunker"), scn.GetDSCard("igar")); //test2
         scn.LSPass();
@@ -182,12 +176,8 @@ public class Card_601_261_Tests {
         var great = scn.GetDSCard("great");
         scn.DSUseCardAction(scn.GetDSCard("rumors"), "Deploy card from Reserve Deck");
         scn.DSChooseCard(great);
-        for (int i = 0; i < 3 && scn.DSAnyDecisionsAvailable() && !scn.DSDecisionAvailable("optional") && great.getZone() != Zone.LOCATIONS; ++i) {
-            if (scn.DSDecisionAvailable("side"))
-                scn.DSChoose("Left");
-            else
-                scn.DSChooseAnyCard();
-        }
+        for (int i = 0; i < 3 && scn.DSAnyDecisionsAvailable() && !scn.DSDecisionAvailable("optional") && great.getZone() != Zone.LOCATIONS; ++i)
+            scn.DSChoose("Left");
         scn.PassAllResponses();
         assertInZone(Zone.LOCATIONS, great);
     }
