@@ -3581,8 +3581,7 @@ public class GameState implements Snapshotable<GameState> {
         // the card is not a location.
         for (PhysicalCard physicalCard : _inPlay) {
             boolean offered = areOpponents(playerId, physicalCard.getOwner())
-                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner())
-                    || isPartnersCardForEverybody(playerId, physicalCard);
+                    || teammatesToo && physicalCard.getBlueprint().isForEveryPlayer() && arePartners(playerId, physicalCard.getOwner());
             if (offered && physicalCard.getBlueprint().getCardCategory() != CardCategory.LOCATION
                     && physicalCard.getZone().isInPlay())
                 if (physicalCardVisitor.visitPhysicalCard(physicalCard))
