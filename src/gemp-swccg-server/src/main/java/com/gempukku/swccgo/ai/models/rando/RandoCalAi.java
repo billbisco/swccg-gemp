@@ -72,7 +72,8 @@ public class RandoCalAi extends HeuristicAiBase {
 
     // Personality system (will be set via setter after construction)
     private AstrogatorPersonality personality;
-    private HolidayOverlay holidayOverlay;
+    /** Shared by all games, so not part of a saved one; only the greeting at the start needs it. */
+    private transient HolidayOverlay holidayOverlay;
 
     // Game context (rebuilt each decision)
     private RandoContext context;

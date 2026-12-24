@@ -7,6 +7,7 @@ import com.gempukku.swccgo.common.TargetingType;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.decisions.CardsSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
@@ -387,6 +388,9 @@ public abstract class TargetCardsAtSameLocationEffect extends AbstractTargetCard
             initialMatchingCards = new LinkedList<PhysicalCard>(initialMatchingCards);
             initialMatchingCards.addAll(Filters.filter(Filters.filterStacked(game, _matchPartialModelType, _targetFiltersMap), game, Filters.canBeTargetedByWeaponAsIfPresent));
         }
+        Collection<PhysicalCard> ofChosenOpponent = OpponentChoice.ofChosenOpponent(game, _action, initialMatchingCards);
+        if (ofChosenOpponent.size() >= _minimum)
+            initialMatchingCards = ofChosenOpponent;
 
         final Map<PhysicalCard, List<PhysicalCard>> locationToCardsMap = new HashMap<PhysicalCard, List<PhysicalCard>>();
         for (PhysicalCard curMatchingCard : initialMatchingCards) {

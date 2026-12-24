@@ -126,6 +126,52 @@ public class SeatsPageEventsTests {
         assertFalse(((Element) stats.getElementsByTagName("playerZones").item(0)).hasAttribute("forceGeneration"));
     }
 
+    @Test
+    public void CardsSayWhatHappenedToThem() throws Exception {
+        //test: a missing character is "Missing", not "Suspended"; a hit and disarmed one says both; nothing about others
+        SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", D, L, D);
+        GameCommunicationChannel channel = new GameCommunicationChannel("p2", 0);
+        table.game.addGameStateListener("p2", channel);
+        table.game.startGame();
+        table.playTo("p1", Phase.DEPLOY);
+        PhysicalCard site = table.site(), missing = table.characterAt("p1", site), hit = table.characterAt("p2", site), well = table.characterAt("p3", site);
+        table.state().makeGoMissing(table.game, missing);
+        hit.setHit(true);
+        hit.setDisarmed(true);
+        hit.setUndercover(true);
+        GameStats stats = new GameStats();
+        assertTrue(stats.updateGameStats(table.game));
+        channel.sendGameStats(stats);
+        List<String> states = java.util.Arrays.asList(last(serialize(channel.consumeGameEvents()), "GS").getAttribute("cardStates").split(" "));
+        assertTrue(states.toString(), states.contains(missing.getCardId() + ":Missing"));
+        assertTrue("at most two words", states.contains(hit.getCardId() + ":Hit,Undercover"));
+        assertFalse(states.stream().anyMatch(state -> state.startsWith(well.getCardId() + ":")));
+        hit.setHit(false);
+        stats.updateGameStats(table.game);
+        assertEquals("a state that ends is gone", "Undercover,Disarmed", stats.getCardStates().get(hit.getCardId()));
+    }
+
+    @Test
+    public void TheLogNamesPlayersInsteadOfSides() {
+        //test: "opponent" becomes the one chosen for the action; links to cards keep their words
+        SeatsTable table = SeatsTable.withStockDecks(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", D, L, D);
+        table.game.startGame();
+        table.playTo("p1", Phase.DEPLOY);
+        assertEquals("p3", table.state().getSideOrPlayer("p3"));
+        assertEquals("nobody acts: nobody is named", "p1 makes opponent lose 1 Force", table.state().getSeatsInPlay().nameOpponent(table.state(), "p1 makes opponent lose 1 Force"));
+        com.gempukku.swccgo.logic.actions.SystemQueueAction action = new com.gempukku.swccgo.logic.actions.SystemQueueAction() {
+            @Override
+            public String getPerformingPlayer() {
+                return "p1";
+            }
+        };
+        action.setChosenOpponent("p3");
+        table.game.getActionsEnvironment().addActionToStack(action);
+        String link = "<div class='cardHint' value='1_1'>Our opponent</div>";
+        assertEquals("p1 makes p3 lose 1 Force from p3's hand using " + link, table.state().getSeatsInPlay().nameOpponent(table.state(), "p1 makes opponent lose 1 Force from opponent's hand using " + link));
+        assertEquals("somebody else's sentence", "p2 makes opponent lose 1 Force", table.state().getSeatsInPlay().nameOpponent(table.state(), "p2 makes opponent lose 1 Force"));
+    }
+
     /** What this receiver gets while the game starts, or when joining a game that has started. */
     private static List<Element> events(SeatsTable table, String receiver, boolean starts) throws Exception {
         GameCommunicationChannel channel = new GameCommunicationChannel(receiver, 0);

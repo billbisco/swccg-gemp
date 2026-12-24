@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The seats of a game with more than two players (docs/multiplayer.md): who is still in, which round it is, and which
@@ -293,6 +295,35 @@ public final class SeatsInPlay implements Snapshotable<SeatsInPlay> {
                 return performer;
         }
         return standing(gameState, playerId);
+    }
+
+    private static final Pattern OPPONENT = Pattern.compile("<div.*?</div>|\\b[Oo]pponent\\b");
+
+    /**
+     * Cards say "make opponent lose 1 Force"; the game log says which one, where that is certain: the one chosen for the
+     * action that goes on, or the last one left. Not in a fight: some of what is played there works against every
+     * opponent. Links to cards keep their words.
+     */
+    public String nameOpponent(GameState gameState, String message) {
+        if (message == null || !message.contains("pponent"))
+            return message;
+        String performer = null, opponent = null;
+        List<Action> actions = gameState.getGame().getActionsEnvironment().getActionsInProgress();
+        for (int i = actions.size() - 1; i >= 0 && opponent == null; i--) {
+            if (performer == null)
+                performer = getPerformer(actions.get(i));
+            if (performer != null && performer.equals(getPerformer(actions.get(i))))
+                opponent = actions.get(i).getChosenOpponent();
+        }
+        // Somebody else's sentence: their opponent is not the one of the action
+        if (performer == null || getPlayersIn().stream().anyMatch(player -> message.startsWith(player + " ")) && !message.startsWith(performer + " "))
+            return message;
+        if (opponent == null && getOpponents(performer).size() == 1)
+            opponent = getOpponents(performer).get(0);
+        if (opponent == null)
+            return message;
+        String name = opponent;
+        return OPPONENT.matcher(message).replaceAll(found -> Matcher.quoteReplacement(found.group().startsWith("<") ? found.group() : name));
     }
 
     /** The two sides of what is going on now: the player in this seat, with a player of each side when there is one. */

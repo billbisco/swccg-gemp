@@ -233,34 +233,57 @@ public class SwccgoServer extends AbstractServer {
                     maxPlayerTimeSeconds, !isPrivate, decisionTimeoutSeconds, isPrivate);
             swccgGameMediator.setTournamentName(tournamentName);
 
-            Set<String> allowedUsers = new HashSet<String>(seatPlan.getPlayers());
-            if (isPrivate)
-                _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
-            else
-                _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, true, swccgFormat.isPlaytesting());
-
-            swccgGameMediator.addGameResultListener(
-                    new GameResultListener() {
-                        @Override
-                        public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
-                            _finishedGamesTime.put(gameId, new Date());
-                        }
-
-                        @Override
-                        public void gameFinishedForSeats(SeatPlan plan, List<String> winners, String winReason, Map<String, String> losersWithReasons) {
-                            _finishedGamesTime.put(gameId, new Date());
-                        }
-
-                        @Override
-                        public void gameCancelled() {
-                            _finishedGamesTime.put(gameId, new Date());
-                        }
-                    });
+            putSeatsGameOnServer(swccgGameMediator, seatPlan, isPrivate);
             swccgGameMediator.sendMessageToPlayers("You're starting a game of " + swccgFormat.getName() + ": " + seatPlan.getMode().getLabel());
             swccgGameMediator.sendMessageToPlayers("Players in the game, in turn order: " + String.join(", ", seatPlan.getPlayers()));
-            swccgGameMediator.sendMessageToPlayers("Games for more than two players are not saved, recorded or ranked.");
-            _runningGames.put(gameId, swccgGameMediator);
+            swccgGameMediator.sendMessageToPlayers("Games for more than two players are not recorded or ranked.");
             return swccgGameMediator;
+        } finally {
+            _lock.writeLock().unlock();
+        }
+    }
+
+    /** The chat room, the time of the end and the place in the server's list. Call with the lock held. */
+    private void putSeatsGameOnServer(SwccgGameMediator mediator, SeatPlan seatPlan, boolean isPrivate) {
+        final String gameId = mediator.getGameId();
+        Set<String> allowedUsers = new HashSet<String>(seatPlan.getPlayers());
+        if (isPrivate)
+            _chatServer.createPrivateChatRoom(getChatRoomName(gameId), false, allowedUsers, 30);
+        else
+            _chatServer.createChatRoom(getChatRoomName(gameId), false, 90, allowedUsers, true, mediator.getFormat().isPlaytesting());
+
+        mediator.addGameResultListener(
+                new GameResultListener() {
+                    @Override
+                    public void gameFinished(String winnerPlayerId, String winReason, Map<String, String> loserPlayerIdsWithReasons, String winnerSide, String loserSide) {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+
+                    @Override
+                    public void gameFinishedForSeats(SeatPlan plan, List<String> winners, String winReason, Map<String, String> losersWithReasons) {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+
+                    @Override
+                    public void gameCancelled() {
+                        _finishedGamesTime.put(gameId, new Date());
+                    }
+                });
+        _runningGames.put(gameId, mediator);
+    }
+
+    /** Puts a saved game for more than two players back on the server under its old id, as {@link #createGameForSeats} made it. */
+    public SwccgGameMediator resumeGameForSeats(String gameId, SeatPlan seatPlan, String tournamentName, SwccgGameParticipant[] participants, SaveRoot root,
+                                                boolean isPrivate, int decisionTimeoutSeconds, int maxPlayerTimeSeconds) {
+        _lock.writeLock().lock();
+        try {
+            if (_runningGames.containsKey(gameId))
+                throw new IllegalStateException("Game " + gameId + " is already running");
+            SwccgGameMediator mediator = new SwccgGameMediator(gameId, null, participants, root, maxPlayerTimeSeconds,
+                    !isPrivate, true, true, true, decisionTimeoutSeconds, isPrivate);
+            mediator.setTournamentName(tournamentName);
+            putSeatsGameOnServer(mediator, seatPlan, isPrivate);
+            return mediator;
         } finally {
             _lock.writeLock().unlock();
         }

@@ -146,6 +146,18 @@ public final class GameSaveCodec {
         kryo.setInstantiatorStrategy(new DefaultInstantiatorStrategy(new StdInstantiatorStrategy()));
         kryo.setDefaultSerializer(new SerializerFactory.FieldSerializerFactory(config));
 
+        // some bots keep their logger in a field
+        kryo.addDefaultSerializer(org.apache.logging.log4j.Logger.class, new Serializer<org.apache.logging.log4j.Logger>() {
+            @Override
+            public void write(Kryo k, Output out, org.apache.logging.log4j.Logger logger) {
+                out.writeString(logger.getName());
+            }
+
+            @Override
+            public org.apache.logging.log4j.Logger read(Kryo k, Input in, Class<? extends org.apache.logging.log4j.Logger> type) {
+                return org.apache.logging.log4j.LogManager.getLogger(in.readString());
+            }
+        });
         kryo.addDefaultSerializer(SwccgCardBlueprintLibrary.class, new Serializer<SwccgCardBlueprintLibrary>() {
             @Override
             public void write(Kryo k, Output out, SwccgCardBlueprintLibrary lib) {

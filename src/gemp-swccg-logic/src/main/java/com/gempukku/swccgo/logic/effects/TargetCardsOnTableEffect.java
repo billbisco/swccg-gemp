@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.game.seats.OpponentChoice;
+import com.gempukku.swccgo.game.seats.ChoosesOnTable;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.common.InactiveReason;
 import com.gempukku.swccgo.common.TargetingReason;
@@ -16,7 +18,7 @@ import java.util.*;
 /**
  * An abstract effect to target cards on the table.
  */
-public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect {
+public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect implements ChoosesOnTable {
     private final PhysicalCard _source;
     private String _playerId;
     private String _choiceText;
@@ -27,6 +29,7 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
     private Map<InactiveReason, Boolean> _spotOverrides = new HashMap<InactiveReason, Boolean>();
     private Map<TargetingReason, Filterable> _targetFiltersMap = new HashMap<TargetingReason, Filterable>();
     private boolean cardSelectionFailed;
+    private boolean _chosenAhead;
 
     /**
      * Creates an effect to target cards accepted by the specified filter.
@@ -363,13 +366,8 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
         return targetingReasons;
     }
 
-    @Override
-    protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
-        // If player is not set, set to current player to make choices
-        if (_playerId == null) {
-            _playerId = game.getGameState().getCurrentPlayerId();
-        }
-
+    /** The cards to choose from; the count is how often the filters accept them. */
+    private Collection<PhysicalCard> findCards(SwccgGame game, int[] acceptsCountTotal) {
         Collection<PhysicalCard> matchingCards = Filters.filterActive(game, _source, _matchPartialModelType, _spotOverrides, _targetFiltersMap);
         if (isIncludeStackedCardsTargetedByWeaponsAsIfPresent()) {
             matchingCards = new LinkedList<PhysicalCard>(matchingCards);
@@ -386,7 +384,78 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
                 acceptsCountSoFar += acceptsCount;
             }
         }
-        matchingCards = validCards;
+        Collection<PhysicalCard> ofChosenOpponent = OpponentChoice.ofChosenOpponent(game, _action, validCards);
+        if (ofChosenOpponent != validCards) {
+            int count = Filters.count(ofChosenOpponent, game, _source, true, _targetFiltersMap);
+            if (count >= _minimum) {
+                acceptsCountTotal[0] = count;
+                return ofChosenOpponent;
+            }
+        }
+        acceptsCountTotal[0] = acceptsCountSoFar;
+        return validCards;
+    }
+
+    /** Lets the action know the targeted cards (and reasons), so that info can be seen by responses to that action. */
+    private void target(SwccgGame game, Collection<PhysicalCard> cards) {
+        Map<PhysicalCard, Set<TargetingReason>> targetMap = new HashMap<PhysicalCard, Set<TargetingReason>>();
+        for (PhysicalCard card : cards) {
+            targetMap.put(card, getTargetingReasons(game, card));
+        }
+        int targetGroupId = _action.addPrimaryTargetCards(_choiceText, _minimum, _maximum, _maximumAcceptsCount, _matchPartialModelType, false, TargetingType.TARGET_CARDS, targetMap, _spotOverrides, _targetFiltersMap);
+        cardsTargeted(targetGroupId, cards);
+    }
+
+    @Override
+    public String getChooser() {
+        return _playerId;
+    }
+
+    @Override
+    public String getChoiceText() {
+        return _choiceText;
+    }
+
+    @Override
+    public int getMinimum() {
+        return _minimum;
+    }
+
+    @Override
+    public int getMaximum() {
+        return _maximum;
+    }
+
+    @Override
+    public boolean choosesTheOnlyCard() {
+        return getUseShortcut();
+    }
+
+    @Override
+    public Collection<PhysicalCard> getSelectableCards(SwccgGame game) {
+        int[] acceptsCount = {0};
+        Collection<PhysicalCard> cards = findCards(game, acceptsCount);
+        return acceptsCount[0] < _minimum ? Collections.<PhysicalCard>emptyList() : cards;
+    }
+
+    @Override
+    public void chooseAhead(SwccgGame game, Collection<PhysicalCard> cards) {
+        _chosenAhead = true;
+        cardSelectionFailed = Filters.count(cards, game, _source, true, _targetFiltersMap) < _minimum;
+        if (!cardSelectionFailed)
+            target(game, cards);
+    }
+
+    @Override
+    protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
+        // If player is not set, set to current player to make choices
+        if (_playerId == null) {
+            _playerId = game.getGameState().getCurrentPlayerId();
+        }
+
+        int[] acceptsCount = {0};
+        Collection<PhysicalCard> matchingCards = findCards(game, acceptsCount);
+        int acceptsCountSoFar = acceptsCount[0];
 
         // Make sure at least the minimum number of cards can be found
         if (acceptsCountSoFar < _minimum) {
@@ -401,14 +470,7 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
             cardsTargeted(-1, Collections.<PhysicalCard>emptySet());
         }
         else if (matchingCards.size() == minimum && (getUseShortcut() || !_action.isAllowAbort())) {
-
-            // Let the action know the targeted cards (and reasons), so that info can be seen by responses to that action
-            Map<PhysicalCard, Set<TargetingReason>> targetMap = new HashMap<PhysicalCard, Set<TargetingReason>>();
-            for (PhysicalCard matchingCard : matchingCards) {
-                targetMap.put(matchingCard, getTargetingReasons(game, matchingCard));
-            }
-            int targetGroupId = _action.addPrimaryTargetCards(_choiceText, _minimum, _maximum, _maximumAcceptsCount, _matchPartialModelType, false, TargetingType.TARGET_CARDS, targetMap, _spotOverrides, _targetFiltersMap);
-            cardsTargeted(targetGroupId, matchingCards);
+            target(game, matchingCards);
         }
         else {
             game.getUserFeedback().sendAwaitingDecision(_playerId,
@@ -422,13 +484,7 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
                                 return;
                             }
 
-                            // Let the action know the targeted cards (and reasons), so that info can be seen by responses to that action
-                            Map<PhysicalCard, Set<TargetingReason>> targetMap = new HashMap<PhysicalCard, Set<TargetingReason>>();
-                            for (PhysicalCard selectedCard : selectedCards) {
-                                targetMap.put(selectedCard, getTargetingReasons(game, selectedCard));
-                            }
-                            int targetGroupId = _action.addPrimaryTargetCards(_choiceText, _minimum, _maximum, _maximumAcceptsCount, _matchPartialModelType, false, TargetingType.TARGET_CARDS, targetMap, _spotOverrides, _targetFiltersMap);
-                            cardsTargeted(targetGroupId, selectedCards);
+                            target(game, selectedCards);
                         }
                     });
         }
@@ -438,7 +494,7 @@ public abstract class TargetCardsOnTableEffect extends AbstractTargetCardsEffect
 
     @Override
     public boolean wasCarriedOut() {
-        return super.wasCarriedOut() && !cardSelectionFailed;
+        return (_chosenAhead || super.wasCarriedOut()) && !cardSelectionFailed;
     }
 
     /**
