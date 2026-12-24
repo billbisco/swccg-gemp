@@ -34,7 +34,7 @@ public class CancelDestinyEffect extends AbstractSuccessfulEffect {
 
                 gameState.sendMessage(_action.getPerformingPlayer() + " cancels " + drawDestinyEffect.getPlayerDrawingDestiny() + "'s "
                         + drawDestinyEffect.getDestinyType().getHumanReadable() + " draw of " + GameUtils.getCardLink(drawDestinyEffect.getDrawnDestinyCard()));
-                drawDestinyEffect.cancelDestiny(false);
+                drawDestinyEffect.cancelDestiny(_action.getPerformingPlayer(), false);
                 // Just-drawn battle destinies never enter the recorded draw list; still count
                 // them toward draw-number checks. Attrition gates use uncanceled remaining draws.
                 if (drawDestinyEffect.getDestinyType() == DestinyType.BATTLE_DESTINY) {

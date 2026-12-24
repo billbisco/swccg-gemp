@@ -42,7 +42,10 @@ public class Card1111_012 extends AbstractNormalEffect {
         final String opponent = game.getOpponent(playerId);
         GameTextActionId gameTextActionId = GameTextActionId.OVS__DESPERATE_HOUR__DUMP_STARTING_HAND;
 
+        // Starting hands were just drawn: the start of the first turn of the game
         if (TriggerConditions.isStartOfEachTurn(game, effectResult)
+                && game.getGameState().getPlayersLatestTurnNumber(game.getDarkPlayer()) + game.getGameState().getPlayersLatestTurnNumber(game.getLightPlayer()) == 1
+                && GameConditions.numCardsInHand(game, opponent) == 8
                 && GameConditions.isOncePerGame(game, self, gameTextActionId)
                 && !GameConditions.canSpot(game, self, Filters.Massassi_Throne_Room)
                 && !GameConditions.canSpot(game, self, Filters.and(Filters.your(self), Filters.Objective))

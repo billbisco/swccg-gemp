@@ -52,6 +52,7 @@ public class Card_1116_024_Tests {
         var scn = GetScenario();
         var card = scn.GetLSCard("blue").getBlueprint();
         assertEquals("Blue Squadron 5", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
         assertEquals(Side.LIGHT, card.getSide());
         assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
         assertEquals(2, card.getDestiny(), scn.epsilon);

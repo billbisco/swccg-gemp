@@ -4,9 +4,12 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
+import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -14,18 +17,23 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_5_153_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("crew", "1_104");
+                    put("vehicle", "3_69");
                 }},
                 new HashMap<>() {{
                     put("shocking", "5_153");
+                    put("scomp", "1_287");
                 }},
-                10,
-                10,
+                40, 40,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -54,5 +62,51 @@ public class Card_5_153_Tests {
         scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
         assertEquals(ExpansionSet.CLOUD_CITY, card.getExpansionSet());
         assertEquals(Rarity.C, card.getRarity());
+    }
+
+    @Test
+    public void ShockingRevelationDisablesScompLinksAtALocationForTheTurn() {
+        var scn = GetScenario();
+        var shocking = scn.GetDSCard("shocking");
+        var scomp = scn.GetDSCard("scomp");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scomp);
+        scn.MoveCardsToDSHand(shocking);
+        scn.SkipToPhase(Phase.CONTROL);
+        assertTrue(Filters.has_Scomp_link.accepts(scn.game(), scomp));
+        scn.DSPlayCard(shocking, "Disable scomp links");
+        scn.DSChooseCard(scomp);
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, shocking);
+        assertFalse(Filters.has_Scomp_link.accepts(scn.game(), scomp));
+        scn.SkipToLSTurn();
+        assertTrue(Filters.has_Scomp_link.accepts(scn.game(), scomp));
+    }
+
+    @Test
+    public void ShockingRevelationMakesOpponentLoseFourForceAndTheCardThatScansYourHand() {
+        var scn = GetScenario();
+        var shocking = scn.GetDSCard("shocking");
+        var crew = scn.GetLSCard("crew");
+        var vehicle = scn.GetLSCard("vehicle");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vehicle);
+        scn.MoveCardsToDSHand(shocking);
+        scn.MoveCardsToLSHand(crew);
+        scn.LSActivateForceCheat(3);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        int lost = scn.GetLSLostPileCount();
+        scn.LSPlayCard(crew);
+        scn.PassForceUseResponses();
+        scn.PassCardPlayResponses();
+        scn.DSPlayCard(shocking, "Make opponent lose Force and card");
+        scn.PassAllResponses();
+        scn.LSDismissRevealedCards();
+        scn.PassAllResponses();
+        scn.LSPayRemainingForceLossFromReserveDeck();
+        assertEquals(lost + 5, scn.GetLSLostPileCount());
+        assertInZone(Zone.LOST_PILE, crew);
     }
 }

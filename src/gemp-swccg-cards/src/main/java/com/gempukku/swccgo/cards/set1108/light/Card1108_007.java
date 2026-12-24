@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1108.light;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.conditions.AtLeastNumberOfAlienSpeciesOnTableCondition;
+import com.gempukku.swccgo.cards.conditions.GameTextModificationCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -12,13 +13,16 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
+import com.gempukku.swccgo.logic.conditions.NotCondition;
 import com.gempukku.swccgo.logic.modifiers.DeployCostModifier;
 import com.gempukku.swccgo.logic.modifiers.EachBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionModifier;
 import com.gempukku.swccgo.logic.modifiers.MayNotTargetToBeCapturedModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.ModifyGameTextType;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -45,17 +49,24 @@ public class Card1108_007 extends AbstractNormalEffect {
         final PhysicalCard rep = game.getGameState().getRep(playerId);
         Filter repFilter = Filters.none;
         if (rep != null) {
-            repFilter = Filters.sameTitle(rep);
+            repFilter = Filters.and(Filters.your(self), Filters.sameTitle(rep));
         }
 
         Condition fiveDifferentSpeciesCondition = new AtLeastNumberOfAlienSpeciesOnTableCondition(game, self, 5);
 
+        Condition treat2As1 = new GameTextModificationCondition(self, ModifyGameTextType.LEGACY__ELLORRS_MADAK_V__TREAT_2_AS_1);
+        Condition two = new AndCondition(fiveDifferentSpeciesCondition, new NotCondition(treat2As1));
+        Condition one = new AndCondition(fiveDifferentSpeciesCondition, treat2As1);
+
         modifiers.add(new DeployCostModifier(self, Filters.and(Filters.your(self), Filters.uniqueness(Uniqueness.RESTRICTED_3), Filters.alien), -1));
         modifiers.add(new ImmuneToAttritionModifier(self, repFilter));
         modifiers.add(new MayNotTargetToBeCapturedModifier(self, repFilter));
-        modifiers.add(new ForceDrainModifier(self, Filters.any, fiveDifferentSpeciesCondition, 2, playerId));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, fiveDifferentSpeciesCondition, 2, playerId, true));
-        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, fiveDifferentSpeciesCondition, -2, opponent, true));
+        modifiers.add(new ForceDrainModifier(self, Filters.any, two, 2, playerId));
+        modifiers.add(new ForceDrainModifier(self, Filters.any, one, 1, playerId));
+        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, two, 2, playerId, true));
+        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, one, 1, playerId, true));
+        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, two, -2, opponent, true));
+        modifiers.add(new EachBattleDestinyModifier(self, Filters.any, one, -1, opponent, true));
 
         return modifiers;
     }

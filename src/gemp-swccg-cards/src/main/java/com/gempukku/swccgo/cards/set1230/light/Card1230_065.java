@@ -2,7 +2,7 @@ package com.gempukku.swccgo.cards.set1230.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.conditions.PresentWithCondition;
+import com.gempukku.swccgo.cards.conditions.WithCondition;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -52,7 +52,7 @@ public class Card1230_065 extends AbstractAlien {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsBattleDestinyModifier(self, new PresentWithCondition(self, Filters.Kalit), 1));
+        modifiers.add(new AddsBattleDestinyModifier(self, new WithCondition(self, Filters.Kalit), 1));
         modifiers.add(new DestinyModifier(self, Filters.and(Filters.your(self), Filters.or(Filters.Jawa, Filters.sandcrawler)), 2));
         return modifiers;
     }

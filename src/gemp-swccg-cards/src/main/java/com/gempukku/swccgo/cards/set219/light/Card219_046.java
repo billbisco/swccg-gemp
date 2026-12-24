@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set219.light;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.MoveAsReactEffect;
+import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Rarity;
@@ -47,6 +48,7 @@ public class Card219_046 extends AbstractUsedInterrupt {
                     "OR If a battle was just initiated where you have three Jawas, choose: " +
                     "Use a magnetic suction tube. " +
                     "OR Each of your Jawas and sandcrawlers there are power and forfeit +1 and immune to attrition for remainder of turn.");
+        addIcon(Icon.VIRTUAL_SET_19);
     }
 
     @Override

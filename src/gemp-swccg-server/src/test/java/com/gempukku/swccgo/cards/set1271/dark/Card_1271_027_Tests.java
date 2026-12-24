@@ -340,4 +340,70 @@ public class Card_1271_027_Tests {
         scn.DSActivateForceCheat(3);
         assertFalse(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
     }
+
+    private PhysicalCardImpl agent;
+
+    /** An ISB agent, escorting Leia or with Ysanne Isard, during the Dark Side's move phase with Force to spare. */
+    private VirtualTableScenario MovePhase(boolean isard, boolean escorting) {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("bay"));
+        var office = officeOnTable(scn);
+        scn.AttachCardsTo(office, scn.GetDSCard("isb"));
+        agent = isbAgentOnTable(scn);
+        scn.MoveCardsToLocation(office, agent);
+        if (isard) scn.MoveCardsToLocation(office, scn.GetDSCard("isard"));
+        if (escorting) scn.CaptureCardWith(agent, scn.GetLSCard("leia"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("storm2"));
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.DSActivateForceCheat(3);
+        return scn;
+    }
+
+    @Test
+    public void InTheHandsOfTheISBEscortRelocatedToDockingBayMayNotRelocateAgainThisTurn() {
+        var scn = MovePhase(false, true);
+        var isb = scn.GetDSCard("isb");
+        var bay = scn.GetDSCard("bay");
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(isb, "Relocate escort and captive to related docking bay");
+        scn.DSChooseCard(agent);
+        scn.DSChooseCard(bay);
+        scn.PassAllResponses();
+        assertAtLocation(bay, agent);
+        assertEquals(force - 1, scn.GetDSForcePileCount());
+        assertTrue(scn.game().getModifiersQuerying().hasPerformedRegularMoveThisTurn(agent));
+
+        // Back at the office with the same regular move already made.
+        scn.MoveCardsToLocation((PhysicalCardImpl) isb.getAttachedTo(), agent);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSActionAvailable("Relocate escort and captive to related docking bay"));
+    }
+
+    @Test
+    public void InTheHandsOfTheISBAgentRelocatedToDockingBayMayNotAlsoRelocateWithIsard() {
+        var scn = MovePhase(true, true);
+        var isb = scn.GetDSCard("isb");
+        var bay = scn.GetDSCard("bay");
+        assertTrue(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
+        scn.DSUseCardAction(isb, "Relocate escort and captive to related docking bay");
+        scn.DSChooseCard(agent);
+        scn.DSChooseCard(bay);
+        scn.PassAllResponses();
+        scn.MoveCardsToLocation((PhysicalCardImpl) isb.getAttachedTo(), agent);
+        scn.LSPass();
+        assertTrue(scn.AwaitingDSMovePhaseActions());
+        assertFalse(scn.DSActionAvailable("Relocate ISB agent to a site you control"));
+    }
+
+    @Test
+    public void InTheHandsOfTheISBAgentMayNotRelocateToTheSiteHeIsAt() {
+        var scn = MovePhase(true, false);
+        var isb = scn.GetDSCard("isb");
+        scn.DSUseCardAction(isb, "Relocate ISB agent to a site you control");
+        scn.DSChooseCard(agent);
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
+        assertFalse(scn.DSHasCardChoiceAvailable((PhysicalCardImpl) isb.getAttachedTo()));
+    }
 }

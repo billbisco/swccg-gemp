@@ -35,7 +35,7 @@ public class Card208_056 extends AbstractSite {
         setLocationLightSideGameText("For remainder of game, may not be separated from Watto's Junkyard.");
         addIcon(Icon.DARK_FORCE, 2);
         addIcon(Icon.LIGHT_FORCE, 1);
-        addIcons(Icon.TATOOINE, Icon.EPISODE_I, Icon.EXTERIOR_SITE, Icon.PLANET);
+        addIcons(Icon.TATOOINE, Icon.EPISODE_I, Icon.EXTERIOR_SITE, Icon.PLANET, Icon.VIRTUAL_SET_8);
     }
 
     @Override

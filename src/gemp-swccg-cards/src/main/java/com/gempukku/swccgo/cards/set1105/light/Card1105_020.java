@@ -13,6 +13,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
+import com.gempukku.swccgo.filters.LegacyCreatureFilters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -91,7 +92,7 @@ public class Card1105_020 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextTopLevelActions(final String playerId, final SwccgGame game, final PhysicalCard self) {
         List<PlayInterruptAction> actions = new LinkedList<>();
 
-        Filter creatureFilter = Filters.and(Filters.opponents(playerId), Filters.creature, Filters.canBeTargetedBy(self));
+        Filter creatureFilter = Filters.and(Filters.opponents(playerId), LegacyCreatureFilters.ferocious, Filters.canBeTargetedBy(self));
         if (GameConditions.canTarget(game, self, creatureFilter)) {
             Collection<PhysicalCard> possibleTargets = new LinkedList<>();
             for (PhysicalCard creature : Filters.filterAllOnTable(game, creatureFilter)) {
@@ -103,7 +104,7 @@ public class Card1105_020 extends AbstractUsedInterrupt {
             if (!possibleTargets.isEmpty()) {
                 final PlayInterruptAction action = new PlayInterruptAction(game, self);
                 action.setText("Relocate opponent's ferocious creature");
-                action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target an opponent's creature to relocate", Filters.in(possibleTargets)) {
+                action.appendTargeting(new TargetCardOnTableEffect(action, playerId, "Target an opponent's ferocious creature to relocate", Filters.in(possibleTargets)) {
                     @Override
                     protected void cardTargeted(final int targetGroupId1, PhysicalCard targetedCreature) {
                         Filter habitat = targetedCreature.getBlueprint().getHabitatFilter(game, targetedCreature);

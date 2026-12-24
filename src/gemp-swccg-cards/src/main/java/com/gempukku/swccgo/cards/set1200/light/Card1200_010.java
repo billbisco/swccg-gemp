@@ -42,7 +42,7 @@ public class Card1200_010 extends AbstractDefensiveShield {
         modifiers.add(new MayNotPlayModifier(self, Filters.It_Can_Wait));
         modifiers.add(new ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
-                new HalfPrintedDeployCostRoundedUpEvaluator()));
+                new HalfPrintedDeployCostRoundedUpEvaluator()).alsoWhenFreeByOwnGameText());
         modifiers.add(new ExtraForceCostToDeployCardToLocationModifier(self,
                 Filters.and(Filters.opponents(self), Filters.hasAbilityOrHasPermanentPilotWithAbility),
                 new OneIfDeploysForZeroForceEvaluator()));

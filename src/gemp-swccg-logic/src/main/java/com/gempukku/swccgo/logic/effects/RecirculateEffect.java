@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.logic.effects;
 
+import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
-import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.logic.timing.AbstractStandardEffect;
 import com.gempukku.swccgo.logic.timing.AchievementListener;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -10,10 +10,29 @@ import com.gempukku.swccgo.logic.timing.results.RecirculateResult;
 
 public class RecirculateEffect extends AbstractStandardEffect {
     private String _player;
+    private boolean _respondable;
 
     public RecirculateEffect(Action action, String player) {
         super(action);
         _player = player;
+    }
+
+    /**
+     * Sets whether players get to respond before the re-circulation ("if you are about to re-circulate ...").
+     * @param respondable true if players may respond, otherwise false
+     */
+    public void setRespondable(boolean respondable) {
+        _respondable = respondable;
+    }
+
+    @Override
+    public Type getType() {
+        return _respondable ? Type.RESPONDABLE_EFFECT : null;
+    }
+
+    @Override
+    public String getText(SwccgGame game) {
+        return "About to re-circulate";
     }
 
     @Override

@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -30,11 +31,13 @@ public class Card_1103_027_Tests {
                     put("falcon", "1_143");
                     put("luke", "1_19");
                     put("leia", "1_17");
+                    put("taa", "12_8");
                 }},
                 new HashMap<>() {{
                     put("shortage", "1103_27");
                     put("chimaera", "9_154");
                     put("vader", "1_168");
+                    put("fett", "13_59");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -160,5 +163,47 @@ public class Card_1103_027_Tests {
 
     private boolean dsHasCardActions(VirtualTableScenario scn) {
         return scn.DSGetDecision() != null && scn.DSGetADParam("cardId") != null;
+    }
+
+    @Test
+    public void AstromechShortageCancelsMaintenanceCharactersButNoOthersUntilEndOfTurn() {
+        var scn = GetScenario();
+        var shortage = scn.GetDSCard("shortage");
+        var fett = scn.GetDSCard("fett");
+        var luke = scn.GetLSCard("luke");
+        var taa = scn.GetLSCard("taa");
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(shortage);
+        scn.MoveCardsToLocation(site, luke, fett, taa);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureDSForcePile(4);
+        int force = scn.GetDSForcePileCount();
+        scn.DSUseCardAction(shortage, "Cancel character game text");
+        assertFalse(scn.DSHasCardChoiceAvailable(luke));
+        assertTrue(scn.DSHasCardChoiceAvailable(taa));
+        assertTrue(scn.DSHasCardChoiceAvailable(fett));
+        scn.DSChooseCard(taa);
+        scn.PassAllResponses();
+        assertEquals(force - 2, scn.GetDSForcePileCount());
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertTrue(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), taa));
+        assertFalse(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), fett));
+        scn.MoveCardsToTopOfDSLostPile(fett);
+        while (scn.GetCurrentPhase() != Phase.ACTIVATE)
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        assertFalse(scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), taa));
+    }
+
+    @Test
+    public void AstromechShortageDoesNotTargetCharactersThatAreNeitherMaintenanceNorSenator() {
+        var scn = GetScenario();
+        var shortage = scn.GetDSCard("shortage");
+        scn.StartGame();
+        scn.MoveCardsToDSSideOfTable(shortage);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(4);
+        assertFalse(scn.DSCardActionAvailable(shortage, "Cancel character game text"));
     }
 }

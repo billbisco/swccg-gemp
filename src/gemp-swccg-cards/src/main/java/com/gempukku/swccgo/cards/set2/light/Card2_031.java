@@ -86,7 +86,7 @@ public class Card2_031 extends AbstractNormalEffect {
 
             PhysicalCard topCard = game.getGameState().getTopOfCardPile(playerId, Zone.FORCE_PILE);
 
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
+            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Stack top card of Force Pile");
             // Perform result(s)
             action.appendEffect(

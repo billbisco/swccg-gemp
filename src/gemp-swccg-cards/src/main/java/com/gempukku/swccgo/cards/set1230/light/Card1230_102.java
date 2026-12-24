@@ -36,7 +36,12 @@ import java.util.List;
  */
 public class Card1230_102 extends AbstractUsedOrLostInterrupt {
     public Card1230_102() {
-        super(Side.LIGHT, 4, Title.Diversionary_Tactics, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_102(ExpansionSet expansionSet) {
+        super(Side.LIGHT, 4, Title.Diversionary_Tactics, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Rebel pilots understand that what they lack in numbers, they must make up for in strategy. They often use diversions to remove dangerous opponents from a conflict.");
         setGameText("USED: Target one piloted starship at a system. That starship is hyperspeed -1 for remainder of turn. LOST: If you have two unique (•) piloted Rebel (or [Republic]) starfighters in battle at a system, draw destiny. If destiny < 4, exclude one starship from that battle.");

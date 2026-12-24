@@ -19,7 +19,7 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.conditions.AndCondition;
-import com.gempukku.swccgo.logic.effects.choose.TakeCardsIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.effects.choose.TakeCardAndOrCardIntoHandFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.EachWeaponDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToAttritionLessThanModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
@@ -69,8 +69,8 @@ public class Card1230_077 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new TakeCardsIntoHandFromReserveDeckEffect(action, playerId, 1, 2,
-                            Filters.or(Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout"))), true));
+                    new TakeCardAndOrCardIntoHandFromReserveDeckEffect(action, playerId,
+                            Filters.rifle, Filters.and(Filters.Interrupt, Filters.gameTextContains("scout")), true));
             return Collections.singletonList(action);
         }
         return null;

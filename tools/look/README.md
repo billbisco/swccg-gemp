@@ -3,15 +3,17 @@
 A look check is a prepared board in the real game page, for seeing whether a card *looks* right.
 Test server only: `GEMP_WATCH_SCENARIOS=true`, and never on a Play host.
 
-- The page: `/gemp-swccg/lookchecks.html` (sign in first; there is also a "Look checks" button in the hall).
+- The page: `/gemp-swccg/lookchecks.html` (there is also a "Look checks" button in the hall). No sign-in is needed:
+  a visitor plays as a guest, with the guest cookie of Play now, and can reach only the look check they opened.
 - The boards: `LookChecks.java` in `gemp-swccg-server`. A look check names its cards, says where they lie, and lists the
   steps with the moves that carry them out.
 - The tests: `LookChecksTests.java` plays the same moves on the same board. Add a test for every new look check.
 - The answers: `replays/lookchecks/results.jsonl` under `application.root`; admins see them all at the foot of the page.
+  A visitor's answer is kept under "guest".
 
 ## Pictures without a person
 
-`LOOK_USER=... LOOK_PASSWORD=... python3 tools/look/shots.py OUT besieged captive-fury:other`
+`python3 tools/look/shots.py OUT besieged captive-fury:other` (as a guest, or signed in with `LOOK_USER=... LOOK_PASSWORD=...`)
 
 plays each step in a browser and saves a picture after each, then one more after a reload. If the last two differ,
 the page was told the wrong thing: that is how the sites of Retract The Bridge were found to leave their characters behind.

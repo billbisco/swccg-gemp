@@ -2,11 +2,12 @@ package com.gempukku.swccgo.cards.set1109.dark;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.PlayCardOptionId;
 import com.gempukku.swccgo.common.PlayCardZoneOption;
 import com.gempukku.swccgo.common.Rarity;
@@ -57,7 +58,7 @@ public class Card1109_034 extends AbstractNormalEffect {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ESTABLISH_SECRET_BASE_V__DEPLOY_CARD;
 
         // Check condition(s)
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
@@ -65,7 +66,7 @@ public class Card1109_034 extends AbstractNormalEffect {
             action.setActionMsg("Deploy Aratech Corporation or an Effect with 'Endor' in lore or game text");
             // Update usage limit(s)
             action.appendUsage(
-                    new OncePerTurnEffect(action));
+                    new OncePerPhaseEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new DeployCardFromReserveDeckEffect(action, Filters.or(Filters.title("Aratech Corporation"), Filters.and(Filters.Effect, Filters.or(Filters.loreContains("Endor"), Filters.loreContains("Endors"), Filters.gameTextContains("Endor"), Filters.gameTextContains("Endors")))), true));

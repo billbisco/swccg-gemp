@@ -30,6 +30,7 @@ class CancelCardsOnTableSimultaneouslyEffect extends AbstractSubActionEffect imp
     private CancelCardsOnTableSimultaneouslyEffect _that;
 
     private Map<PhysicalCard, PhysicalCard> _wasAttachedWhenCanceled = new HashMap<PhysicalCard, PhysicalCard>();
+    private Set<PhysicalCard> _toUsedPileWhenCanceled = new HashSet<PhysicalCard>();
     private Map<PhysicalCard, PhysicalCard> _wasAttachedToWhenLostOrForfeited = new HashMap<PhysicalCard, PhysicalCard>();
     private Map<PhysicalCard, PhysicalCard> _locationLostOrForfeitedFrom = new HashMap<PhysicalCard, PhysicalCard>();
     private Map<PhysicalCard, Collection<PhysicalCard>> _wasPresentWithWhenLostOrForfeited = new HashMap<PhysicalCard, Collection<PhysicalCard>>();
@@ -112,7 +113,7 @@ class CancelCardsOnTableSimultaneouslyEffect extends AbstractSubActionEffect imp
                     protected void doPlayEffect(SwccgGame game) {
                         List<PhysicalCard> cardsToCheck = new ArrayList<PhysicalCard>(_attachedCardsToLeaveTable);
                         _attachedCardsToLeaveTable.clear();
-                        _attachedCardsToLeaveTable.addAll(Filters.filter(cardsToCheck, game, Filters.not(Filters.in(_preventedCards))));
+                        _attachedCardsToLeaveTable.addAll(Filters.filter(cardsToCheck, game, Filters.and(Filters.or(Filters.onTable, Filters.stacked), Filters.not(Filters.in(_preventedCards)))));
                         if (_attachedCardsGoToZone == Zone.LOST_PILE) {
                             _toPlaceInLostPile.addAll(_attachedCardsToLeaveTable);
                         }
@@ -151,6 +152,11 @@ class CancelCardsOnTableSimultaneouslyEffect extends AbstractSubActionEffect imp
                                 PhysicalCard attachedTo = cardCanceled.getAttachedTo();
                                 if (attachedTo != null) {
                                     _wasAttachedWhenCanceled.put(cardCanceled, attachedTo);
+                                }
+
+                                // Checked while the card is still on table, since it may depend on what the card is attached to
+                                if (modifiersQuerying.isPlacedInUsedPileWhenCanceled(gameState, cardCanceled, _action.getPerformingPlayer(), _action.getActionSource())) {
+                                    _toUsedPileWhenCanceled.add(cardCanceled);
                                 }
                             }
 
@@ -232,7 +238,7 @@ class CancelCardsOnTableSimultaneouslyEffect extends AbstractSubActionEffect imp
                                 if (PlaceOnBottomOfForcePileWhenCanceledModifier.isPlacedOnBottomOfForcePileWhenCanceled(gameState, modifiersQuerying, canceledCard)) {
                                     _toPlaceOnBottomOfForcePile.add(canceledCard);
                                 }
-                                else if (modifiersQuerying.isPlacedInUsedPileWhenCanceled(gameState, canceledCard, _action.getPerformingPlayer(), _action.getActionSource())) {
+                                else if (_toUsedPileWhenCanceled.contains(canceledCard)) {
                                     if (_action.getActionSource() != null) {
                                         gameState.activatedCard(null, _action.getActionSource());
                                     }

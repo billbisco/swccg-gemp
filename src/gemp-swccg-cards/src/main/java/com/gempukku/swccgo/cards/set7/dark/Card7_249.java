@@ -40,7 +40,7 @@ public class Card7_249 extends AbstractLostInterrupt {
     public Card7_249() {
         super(Side.DARK, 2, "Counter Surprise Assault", Uniqueness.UNRESTRICTED, ExpansionSet.SPECIAL_EDITION, Rarity.R);
         setLore("'He certainly has courage.' 'What good will it do us if he gets himself killed?'");
-        setGameText("Cancel Surprise Assault. OR Use 4 Force to cancel opponent's Force drain at a mobile site. Deploy (for free) from Reserve Deck any number of non-unique troopers to that site. (Light Side characters, vehicles and starships here may 'escape' to Used Pile).");
+        setGameText("Cancel Surprise Assault. OR Use 4 Force to cancel opponent's Force drain at a mobile site. Deploy (for free) from Reserve Deck any number of non-unique troopers to that site (Light Side characters, vehicles and starships here may 'escape' to Used Pile).");
         addIcons(Icon.SPECIAL_EDITION);
     }
 

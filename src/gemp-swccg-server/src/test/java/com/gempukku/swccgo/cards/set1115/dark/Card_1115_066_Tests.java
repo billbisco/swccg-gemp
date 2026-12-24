@@ -35,7 +35,7 @@ public class Card_1115_066_Tests {
         var scn = scenario();
         var bp = scn.GetDSCard("mandalorian").getBlueprint();
         assertEquals("The Mandalorian", bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
+        assertFalse(bp.hasVirtualSuffix());
         assertEquals(Side.DARK, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(2, bp.getDestiny(), scn.epsilon);

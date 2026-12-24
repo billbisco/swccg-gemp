@@ -45,7 +45,7 @@ public class Card1117_015 extends AbstractCharacterWeapon {
     public Card1117_015() {
         super(Side.DARK, 1, "Galen's Lightsaber", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("When Vader dueled Luke at Cloud City, he fought a son trained by his former master and a weapon constructed by his former self.");
+        setLore("");
         setGameText("Deploy on Galen. While Galen defending a battle, his and Black Leader's immunity to attrition is +2. May target a character or creature for free. Draw two destiny. If total destiny > defense value, target hit, power -3, and may not be used to satisfy attrition.");
         addKeywords(Keyword.LIGHTSABER);
         addIcons(Icon.CLOUD_CITY);

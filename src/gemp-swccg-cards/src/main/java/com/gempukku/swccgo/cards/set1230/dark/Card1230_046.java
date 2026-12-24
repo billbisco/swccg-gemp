@@ -15,6 +15,8 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
+import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RelocateBetweenLocationsEffect;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
 import com.gempukku.swccgo.logic.effects.TargetCardOnTableEffect;
@@ -60,7 +62,18 @@ public class Card1230_046 extends AbstractUsedInterrupt {
                                 @Override
                                 protected void cardTargeted(final int targetGroupId, PhysicalCard targetedCard) {
                                     action.addAnimationGroup(targetedCard);
-                                    if (GameConditions.canUseForce(game, playerId, 1)) {
+                                    if (GameConditions.canUseForce(game, playerId, 1) && GameConditions.canUseForce(game, opponent, 1)) {
+                                        action.appendCost(
+                                                new PlayoutDecisionEffect(action, playerId,
+                                                        new MultipleChoiceAwaitingDecision("Choose who uses 1 Force", new String[]{"You", "Opponent"}) {
+                                                            @Override
+                                                            protected void validDecisionMade(int index, String result) {
+                                                                action.appendCost(
+                                                                        new UseForceEffect(action, index == 0 ? playerId : opponent, 1));
+                                                            }
+                                                        }));
+                                    }
+                                    else if (GameConditions.canUseForce(game, playerId, 1)) {
                                         action.appendCost(
                                                 new UseForceEffect(action, playerId, 1));
                                     }

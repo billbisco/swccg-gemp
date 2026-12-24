@@ -12,6 +12,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -19,21 +20,29 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1113_010_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("inner", "13_24");
+                    put("obi", "13_33");
+                    put("combat", "1_109");
                     put("scan", "1113_10");
                     put("throne", "1_138");
                     put("warroom", "1_139");
                     put("yavin", "1_135");
                 }},
                 new HashMap<>() {{
+                    put("weaken", "5_139");
+                    put("trooper", "1_194");
+                    put("blaster", "1_317");
                     put("vader", "1_168");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -84,22 +93,67 @@ public class Card_1113_010_Tests {
 
         assertTrue(scn.LSCardPlayAvailable(scan, "Deploy related system from Reserve Deck"));
         scn.LSPlayCard(scan, "Deploy related system from Reserve Deck");
-        for (int i = 0; i < 20; i++) {
-            if (yavin.getZone() == Zone.LOCATIONS
-                    && (scan.getZone() == Zone.USED_PILE || scan.getZone() == Zone.TOP_OF_USED_PILE)) {
-                break;
-            }
-            if (scn.LSHasCardChoiceAvailable(yavin)) {
-                scn.LSChooseCard(yavin);
-                continue;
-            }
-            if (scn.LSDecisionAvailable("which side") || scn.LSDecisionAvailable("On which side")) {
-                scn.LSChoose("Left");
-                continue;
-            }
-            scn.PassAllResponses();
-        }
+        scn.PassAllResponses();
+        scn.LSChooseCard(yavin);
+        scn.PassAllResponses();
         assertEquals(Zone.LOCATIONS, yavin.getZone());
         assertInZone(Zone.USED_PILE, scan);
+    }
+
+    @Test
+    public void PerimeterScanCannotDeployASystemWithOnlyOneRelatedSite() {
+        var scn = GetScenario();
+        var scan = scn.GetLSCard("scan");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetLSCard("throne"));
+        scn.MoveCardsToLSHand(scan);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        assertFalse(scn.LSCardPlayAvailable(scan));
+    }
+
+    @Test
+    public void PerimeterScanPeeksAtAFaceDownCardOnTable() {
+        var scn = GetScenario();
+        var scan = scn.GetLSCard("scan");
+        var combat = scn.GetLSCard("combat");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("inner"));
+        scn.StackCardsFaceDownOn(scn.GetLSCard("inner"), combat);
+        scn.MoveCardsToLSHand(scan);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayCard(scan, "Peek at face-down card");
+        scn.LSChooseCard(combat);
+        scn.PassAllResponses();
+        assertTrue(scn.LSHasCardChoiceAvailable(combat));
+        scn.LSDismissRevealedCards();
+        scn.PassAllResponses();
+        assertInZone(Zone.STACKED_FACE_DOWN, combat);
+        assertInZone(Zone.TOP_OF_USED_PILE, scan);
+    }
+    @Test
+    public void PerimeterScanResetsAJustReducedPowerToItsPrintedPowerForTheTurn() {
+        var scn = GetScenario();
+        var scan = scn.GetLSCard("scan");
+        var luke = scn.GetLSCard("luke");
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, luke, scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("blaster"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("weaken"));
+        scn.MoveCardsToLSHand(scan);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        int power = scn.GetPower(luke);
+        assertFalse(scn.LSAnyDecisionsAvailable());
+        scn.DSPlayCard(scn.GetDSCard("weaken"), "power");
+        scn.DSChooseCard(scn.GetDSCard("blaster"));
+        scn.DSChooseCard(luke);
+        for (int i = 0; i < 20 && !(scn.LSDecisionAvailable("Optional responses") && scn.LSCardPlayAvailable(scan)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.GetPower(luke) < power);
+        scn.LSPlayCard(scan, "Reset power to printed");
+        scn.PassAllResponses();
+        assertEquals(power, scn.GetPower(luke));
     }
 }

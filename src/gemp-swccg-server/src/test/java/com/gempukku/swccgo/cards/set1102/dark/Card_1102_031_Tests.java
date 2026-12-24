@@ -12,12 +12,12 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -39,6 +39,7 @@ public class Card_1102_031_Tests {
                     put("tie", "9_159");
                     put("pilot", "1_180");
                     put("dsTie", "1_304");
+                    put("motti", "1_164");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSSpaceSystem,
@@ -175,13 +176,7 @@ public class Card_1102_031_Tests {
         scn.PassForceUseResponses();
         assertTrue(hasCardActions(scn, true));
         assertTrue(scn.DSCardPlayAvailable(emergency) || scn.DSActionAvailable("Deploy TIE"));
-        if (scn.DSCardPlayAvailable(emergency, "Deploy TIE")) {
-            scn.DSPlayCard(emergency, "Deploy TIE");
-        } else if (scn.DSCardPlayAvailable(emergency)) {
-            scn.DSPlayCard(emergency);
-        } else {
-            scn.DSChooseAction("Deploy TIE");
-        }
+        scn.DSPlayCard(emergency, "Deploy TIE");
         for (int i = 0; i < 24; i++) {
             if (tie.getAtLocation() == tibrin && (pilot.getAttachedTo() == tie || pilot.getAtLocation() == tibrin)) {
                 break;
@@ -300,14 +295,6 @@ public class Card_1102_031_Tests {
             return false;
         }
         var force = dark ? scn.GetTopOfDSForcePile() : scn.GetTopOfLSForcePile();
-        if (force != null && (dark ? scn.DSHasCardChoiceAvailable(force) : scn.LSHasCardChoiceAvailable(force))) {
-            if (dark) {
-                scn.DSChooseCard(force);
-            } else {
-                scn.LSChooseCard(force);
-            }
-            return true;
-        }
         if (text.contains("optional")) {
             scn.PassForceUseResponses();
             return true;
@@ -383,5 +370,47 @@ public class Card_1102_031_Tests {
             }
         }
         return false;
+    }
+
+    @Test
+    public void EmergencyDeploymentAnswersAForceDrainAtASystemWithAPilotOfAbilityBelowThree() {
+        var scn = GetScenario();
+        var emergency = scn.GetDSCard("emergency");
+        var tie = scn.GetDSCard("tie");
+        var pilot = scn.GetDSCard("pilot");
+        var motti = scn.GetDSCard("motti");
+        var tibrin = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(emergency);
+        scn.MoveCardsToLocation(tibrin, scn.GetLSCard("ywing"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureDSForcePile(6);
+        scn.MoveCardsToTopOfDSReserveDeck(tie, pilot, motti);
+        scn.LSForceDrainAt(tibrin);
+        scn.DSPlayCard(emergency, "Deploy TIE");
+        scn.PassAllResponses();
+        assertTrue(isSelectable(scn, true, pilot));
+        assertFalse(isSelectable(scn, true, motti));
+        scn.DSChooseCard(pilot);
+        scn.PassAllResponses();
+        scn.DSChooseCard(tie);
+        scn.PassAllResponses();
+        assertEquals(tibrin, tie.getAtLocation());
+        assertEquals(tie, pilot.getAttachedTo());
+    }
+
+    @Test
+    public void EmergencyDeploymentDoesNotAnswerYourOwnBattle() {
+        var scn = GetScenario();
+        var emergency = scn.GetDSCard("emergency");
+        var tibrin = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToDSHand(emergency);
+        scn.MoveCardsToLocation(tibrin, scn.GetLSCard("ywing"), scn.GetDSCard("dsTie"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.DSUseCardAction(tibrin, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.PassResponses("BATTLE_INITIATED");
+        assertFalse(scn.DSCardPlayAvailable(emergency, "Deploy TIE"));
     }
 }

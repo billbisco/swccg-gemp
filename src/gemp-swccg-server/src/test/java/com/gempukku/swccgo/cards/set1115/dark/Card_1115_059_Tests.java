@@ -53,7 +53,7 @@ public class Card_1115_059_Tests {
         var card = scn.GetDSCard("merc").getBlueprint();
 
         assertEquals("Scout Mercenary", card.getTitle());
-        assertTrue(card.hasVirtualSuffix());
+        assertFalse(card.hasVirtualSuffix());
         assertEquals(Uniqueness.UNRESTRICTED, card.getUniqueness());
         assertEquals(Side.DARK, card.getSide());
         assertEquals(3, card.getDestiny(), scn.epsilon);
@@ -83,9 +83,9 @@ public class Card_1115_059_Tests {
 
         scn.StartGame();
         scn.MoveCardsToLocation(site, bike);
-        int base = scn.GetPower(bike);
         scn.BoardAsPilot(bike, merc);
-        assertEquals(base + 3, scn.GetPower(bike));
+        // printed power 1
+        assertEquals(4, scn.GetPower(bike));
     }
 
     @Test

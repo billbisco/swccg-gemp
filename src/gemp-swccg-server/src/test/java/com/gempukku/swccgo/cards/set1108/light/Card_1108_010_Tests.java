@@ -1,14 +1,6 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
-import com.gempukku.swccgo.common.CardSubtype;
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
@@ -16,8 +8,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1108_010_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -25,14 +17,13 @@ public class Card_1108_010_Tests {
                 new HashMap<>() {{
                     put("howl", "1108_10");
                     put("obiwan", "1_21");
+                    put("luke", "1_19");
                 }},
-                new HashMap<>() {{
-                    put("trooper", "1_194");
-                }},
-                10, 10,
+                new HashMap<>(),
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
-                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.DeclineLSStartingInterrupt,
                 StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields,
                 StartingSetup.NoDSShields,
@@ -61,19 +52,117 @@ public class Card_1108_010_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void KraytDragonHowlActivatesForceIfObiWanOnTable() {
+    private VirtualTableScenario ControlPhase(String character) {
         var scn = GetScenario();
-        var howl = scn.GetLSCard("howl");
-        var obiwan = scn.GetLSCard("obiwan");
-        var site = scn.GetLSStartingLocation();
-
         scn.StartGame();
-        assertTrue(scn.LSDecisionAvailable("Choose starting interrupt"));
-        scn.LSPass();
-        scn.MoveCardsToLocation(site, obiwan);
-        scn.MoveCardsToLSHand(howl);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard(character));
+        scn.MoveCardsToLSHand(scn.GetLSCard("howl"));
         scn.SkipToLSTurn(Phase.CONTROL);
-        assertTrue(scn.LSCardPlayAvailable(howl, "Activate up to 3 Force"));
+        return scn;
+    }
+
+    private void ActivateWithHowl(int amount) {
+        var scn = ControlPhase("obiwan");
+        var howl = scn.GetLSCard("howl");
+        int force = scn.GetLSForcePileCount();
+        scn.LSPlayCard(howl, "Activate");
+        scn.PassAllResponses();
+        assertEquals(3, scn.LSGetChoiceMax());
+        scn.LSDecided(amount);
+        scn.PassAllResponses();
+        assertEquals(force + amount, scn.GetLSForcePileCount());
+        assertInZone(Zone.USED_PILE, howl);
+    }
+
+    @Test
+    public void KraytDragonHowlActivatesThreeForceWithObiWanOnTable() {
+        ActivateWithHowl(3);
+    }
+
+    @Test
+    public void KraytDragonHowlMayActivateFewerThanThree() {
+        ActivateWithHowl(1);
+    }
+
+    @Test
+    public void KraytDragonHowlNeedsObiWanOnTableToActivate() {
+        var scn = ControlPhase("luke");
+        assertTrue(scn.AwaitingLSControlPhaseActions());
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("howl")));
+    }
+
+    static final StartingSetup PlayHowl = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>();
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+            scn.LSExpectDecision("starting interrupt");
+            scn.LSChooseCard(scn.GetLSCard("howl"));
+            scn.PassAllResponses();
+        }
+    };
+
+    static final StartingSetup Outside = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>() {{
+                put("plan", "14_52");
+            }};
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+        }
+    };
+
+    private VirtualTableScenario StartWithHowl(boolean restrictingObjective) {
+        var start = new StartingSetup() {
+            @Override
+            public HashMap<String, String> Cards() {
+                return StartingSetup.DefaultLSGroundLocation.Cards();
+            }
+
+            @Override
+            public void Setup(VirtualTableScenario scn) {
+                if (restrictingObjective)
+                    scn.MoveCardsToLSSideOfTable(scn.GetLSCard("plan"));
+                StartingSetup.DefaultLSGroundLocation.Setup(scn);
+            }
+        };
+        var scn = new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("howl", "1108_10");
+                    put("obiwan", "1_21");
+                    put("saber", "1_157");
+                }},
+                new HashMap<>(),
+                20, 20,
+                start,
+                StartingSetup.DefaultDSGroundLocation,
+                PlayHowl,
+                StartingSetup.NoDSStartingInterrupts,
+                Outside,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+        scn.StartGame(false);
+        return scn;
+    }
+
+    @Test
+    public void KraytDragonHowlStartsObiWanWithHisMatchingWeaponAndThreeCardHand() {
+        var scn = StartWithHowl(false);
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("obiwan"));
+        assertTrue(scn.IsAttachedTo(scn.GetLSCard("obiwan"), scn.GetLSCard("saber")));
+        assertInHand(scn.GetLSCard("howl"));
+        assertEquals(4, scn.GetLSHandCount());
+    }
+
+    @Test
+    public void KraytDragonHowlIgnoresObjectiveDeploymentRestrictions() {
+        var scn = StartWithHowl(true);
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetLSCard("obiwan"));
     }
 }

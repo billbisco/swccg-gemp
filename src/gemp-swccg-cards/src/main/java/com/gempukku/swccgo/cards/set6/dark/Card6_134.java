@@ -39,7 +39,7 @@ public class Card6_134 extends AbstractAlien {
     public Card6_134() {
         super(Side.DARK, 2, 4, 3, 1, 1, "Whiphid", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Whipids originate from Toola in the Kaelta system, a planet extremely distant from its sun. Accustomed to hunting for prey in the near dark and the bitter cold.");
-        setGameText("Power +2 on Hoth. Forfeit +2 under nighttime conditions. When at a site, if opponent cancels Sunsdown at the related system, causes Effect to go to Used Pile, and you may retrieve 2 Force.");
+        setGameText("Power +2 on Hoth. Forfeit +2 under 'nighttime conditions.' When at a site, if opponent cancels Sunsdown on the related system, causes Effect to go to Used Pile and may retrieve 2 Force.");
         addIcons(Icon.JABBAS_PALACE, Icon.WARRIOR);
         setSpecies(Species.WHIPHID);
     }

@@ -1,43 +1,46 @@
 package com.gempukku.swccgo.cards.set1116.light;
 
-import com.gempukku.swccgo.common.CardType;
-import com.gempukku.swccgo.common.ExpansionSet;
-import com.gempukku.swccgo.common.Icon;
-import com.gempukku.swccgo.common.Keyword;
-import com.gempukku.swccgo.common.Persona;
-import com.gempukku.swccgo.common.Phase;
-import com.gempukku.swccgo.common.Rarity;
-import com.gempukku.swccgo.common.Side;
-import com.gempukku.swccgo.common.Species;
-import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.*;
+import static org.junit.Assert.*;
 
 public class Card_1116_013_Tests {
-    private VirtualTableScenario GetScenario() {
+    protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("chewie", "1116_13");
-                    put("roar", "1116_14");
                     put("wookiee", "7_50");
-                    put("falcon", "1_143");
-                    put("forest", "7_121");
-                    put("trooper", "1_28");
-                    put("tatooine", "1_127");
+                    put("leia", "1_17");
+                    put("ship", "1_140");
+                    put("vehicle", "102_4");
+                    put("kashyyyk", "1116_15");
+                    put("forest", "1116_16");
+                    put("grrr", "1116_14");
+                    put("memorial", "7_3");
+                    put("h1", "1_28");
+                    put("h2", "1_28");
+                    put("h3", "1_28");
+                    put("h4", "1_28");
+                    put("h5", "1_28");
+                    put("h6", "1_28");
+                    put("h7", "1_28");
+                    put("h8", "1_28");
                 }},
                 new HashMap<>() {{
-                    put("vader", "1_168");
-                    put("saber", "1_324");
-                    put("kashSystem", "2_146");
+                    put("snoova", "10_48");
+                    put("trooper", "1_194");
+                    put("rifle", "1_312");
                 }},
-                30, 30,
+                30,
+                30,
                 StartingSetup.DefaultLSGroundLocation,
                 StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts,
@@ -49,92 +52,122 @@ public class Card_1116_013_Tests {
     }
 
     @Test
-    public void ChewbaccaOfKashyyykVStatsAndIconsMatchPrintedCard() {
+    public void ChewbaccaOfKashyyykStatsIconsAndKeywordsAreCorrect() {
         var scn = GetScenario();
-        var bp = scn.GetLSCard("chewie").getBlueprint();
-        assertEquals("Chewbacca Of Kashyyyk", bp.getTitle());
-        assertTrue(bp.hasVirtualSuffix());
-        assertEquals(Side.LIGHT, bp.getSide());
-        assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
-        assertEquals(1, bp.getDestiny(), scn.epsilon);
-        assertEquals(7, bp.getPower(), scn.epsilon);
-        assertEquals(2, bp.getAbility(), scn.epsilon);
-        assertEquals(4, bp.getArmor(), scn.epsilon);
-        assertEquals(6, bp.getDeployCost(), scn.epsilon);
-        assertEquals(7, bp.getForfeit(), scn.epsilon);
-        assertEquals(Species.WOOKIEE, bp.getSpecies());
-        assertTrue(bp.hasPersona(Persona.CHEWIE));
-        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
-        assertEquals(Rarity.V, bp.getRarity());
-        scn.BlueprintCardTypeCheck(bp, new ArrayList<>() {{
+        var card = scn.GetLSCard("chewie").getBlueprint();
+        assertEquals("Chewbacca Of Kashyyyk", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(1, card.getDestiny(), scn.epsilon);
+        assertEquals(6, card.getDeployCost(), scn.epsilon);
+        assertEquals(7, card.getPower(), scn.epsilon);
+        assertEquals(2, card.getAbility(), scn.epsilon);
+        assertEquals(4, card.getArmor(), scn.epsilon);
+        assertEquals(7, card.getForfeit(), scn.epsilon);
+        assertEquals(Species.WOOKIEE, card.getSpecies());
+        assertEquals("Wookiee scout. Volunteered for Han's Endor strike team. Keeps his distance, but doesn't look like he's keeping his distance. Always thinks with his stomach.", card.getLore());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
             add(CardType.REBEL);
         }});
-        scn.BlueprintIconCheck(bp, new ArrayList<>() {{
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
             add(Icon.REBEL);
+            add(Icon.ENDOR);
             add(Icon.PILOT);
             add(Icon.WARRIOR);
             add(Icon.EPISODE_I);
-            add(Icon.ENDOR);
         }});
-        scn.BlueprintKeywordCheck(bp, new ArrayList<Keyword>() {{
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
             add(Keyword.SCOUT);
         }});
+        scn.BlueprintPersonaCheck(card, new ArrayList<>() {{
+            add(Persona.CHEWIE);
+        }});
+        assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
     }
 
-    @Test
-    public void ChewbaccaOfKashyyykVAddsTwoToPowerOfAnythingHePilots() {
-        var scn = GetScenario();
-        var ship = scn.GetLSCard("falcon");
-        scn.StartGame();
-        scn.MoveLocationToTable(scn.GetLSCard("tatooine"));
-        scn.MoveCardsToLocation(scn.GetLSCard("tatooine"), ship);
-        scn.BoardAsPilot(ship, scn.GetLSCard("chewie"));
-        assertEquals(3 + 2, scn.GetPower(ship));
-    }
-
-    private int deployCost(boolean toKashyyyk) {
+    private void DeployForCost(boolean toKashyyyk, int cost) {
         var scn = GetScenario();
         var chewie = scn.GetLSCard("chewie");
         var forest = scn.GetLSCard("forest");
         scn.StartGame();
-        scn.MoveLocationToTable(scn.GetDSCard("kashSystem"));
-        scn.MoveLocationToTable(forest, scn.gameState().getLocationPlacement(scn.game(), forest, "Kashyyyk", null).getFirst());
-        scn.MoveCardsToLSHand(chewie);
-        scn.LSActivateForceCheat(8);
+        scn.MoveLocationToTable(forest);
+        scn.MoveCardsToHand(chewie);
+        scn.LSActivateForceCheat(10);
         scn.SkipToLSTurn(Phase.DEPLOY);
-        int before = scn.GetLSForcePileCount();
-        scn.LSDeployCardAndPassResponses(chewie, toKashyyyk ? forest : scn.GetLSStartingLocation());
-        return before - scn.GetLSForcePileCount();
+        int force = scn.GetLSForcePileCount();
+        var site = toKashyyyk ? forest : scn.GetLSStartingLocation();
+        scn.LSDeployCard(chewie);
+        scn.LSChooseCard(site);
+        scn.PassAllResponses();
+        assertAtLocation(site, chewie);
+        assertEquals(force - cost, scn.GetLSForcePileCount());
     }
 
     @Test
-    public void ChewbaccaOfKashyyykVDeploysForTwoLessToKashyyykOnly() {
-        assertEquals(4, deployCost(true));
-        assertEquals(6, deployCost(false));
+    public void ChewbaccaOfKashyyykDeploysForFourToKashyyyk() {
+        DeployForCost(true, 4);
     }
 
     @Test
-    public void ChewbaccaOfKashyyykVStackedOnGrrrghrrrghMakesWookieesPowerAndForfeitPlusOne() {
+    public void ChewbaccaOfKashyyykDeploysForSixElsewhere() {
+        DeployForCost(false, 6);
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsTwoToPowerOfWhatHePilots() {
+        var scn = GetScenario();
+        var kashyyyk = scn.GetLSCard("kashyyyk");
+        var ship = scn.GetLSCard("ship");
+        var vehicle = scn.GetLSCard("vehicle");
+        var chewie = scn.GetLSCard("chewie");
+        scn.StartGame();
+        scn.MoveLocationToTable(kashyyyk);
+        scn.MoveCardsToLocation(kashyyyk, ship);
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), vehicle);
+        scn.BoardAsPassenger(ship, chewie);
+        assertEquals(5, scn.GetPower(ship));
+        scn.MoveCardsToLSHand(chewie);
+        scn.BoardAsPilot(vehicle, chewie);
+        assertEquals(4, scn.GetPower(vehicle));
+    }
+
+    private void CheckStack(String host, int bonus) {
         var scn = GetScenario();
         var wookiee = scn.GetLSCard("wookiee");
-        var trooper = scn.GetLSCard("trooper");
+        var snoova = scn.GetDSCard("snoova");
+        var leia = scn.GetLSCard("leia");
         scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("roar"));
-        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), wookiee, trooper);
-        int power = scn.GetPower(wookiee);
-        int forfeit = scn.GetForfeit(wookiee);
-
-        scn.StackCardsOn(scn.GetLSCard("roar"), scn.GetLSCard("chewie"));
-        assertEquals(power + 1, scn.GetPower(wookiee));
-        assertEquals(forfeit + 1, scn.GetForfeit(wookiee));
-        assertEquals(1, scn.GetPower(trooper));
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard(host));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), wookiee, snoova, leia);
+        int power = scn.GetPower(wookiee), forfeit = scn.GetForfeit(wookiee);
+        int dsPower = scn.GetPower(snoova), dsForfeit = scn.GetForfeit(snoova);
+        scn.StackCardsOn(scn.GetLSCard(host), scn.GetLSCard("chewie"));
+        assertEquals(power + bonus, scn.GetPower(wookiee));
+        assertEquals(forfeit + bonus, scn.GetForfeit(wookiee));
+        assertEquals(dsPower + bonus, scn.GetPower(snoova));
+        assertEquals(dsForfeit + bonus, scn.GetForfeit(snoova));
+        assertEquals(3, scn.GetPower(leia));
+        assertEquals(6, scn.GetForfeit(leia));
     }
 
     @Test
-    public void ChewbaccaOfKashyyykVInPlayDoesNotAddToOtherWookiees() {
+    public void ChewbaccaOfKashyyykStackedOnGrrrghrrrghBoostsAllWookiees() {
+        CheckStack("grrr", 1);
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykStackedElsewhereDoesNotBoostWookiees() {
+        CheckStack("memorial", 0);
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykInPlayDoesNotBoostWookiees() {
         var scn = GetScenario();
         var wookiee = scn.GetLSCard("wookiee");
         scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("grrr"));
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), wookiee);
         int power = scn.GetPower(wookiee);
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("chewie"));
@@ -142,49 +175,83 @@ public class Card_1116_013_Tests {
         assertEquals(7, scn.GetPower(scn.GetLSCard("chewie")));
     }
 
-    @Test
-    public void ChewbaccaOfKashyyykVPowerIsDoubledWhileHit() {
+    private void FireAtChewie(int destiny, boolean hit) {
         var scn = GetScenario();
         var chewie = scn.GetLSCard("chewie");
+        var rifle = scn.GetDSCard("rifle");
         var site = scn.GetLSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToLocation(site, chewie, scn.GetDSCard("vader"));
-        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
-        scn.DSActivateForceCheat(3);
-        scn.SkipToPhase(Phase.BATTLE);
-        scn.DSInitiateBattle(site);
-        scn.PassAllResponses();
+        scn.MoveCardsToLocation(site, chewie, scn.GetDSCard("trooper"));
+        scn.AttachCardsTo(scn.GetDSCard("trooper"), rifle);
+        scn.DSActivateForceCheat(4);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
         assertEquals(7, scn.GetPower(chewie));
-        scn.PrepareDSDestiny(5);
-        scn.PrepareDSDestiny(5);
-        scn.DSUseCardAction(scn.GetDSCard("saber"), "Fire");
+        scn.PrepareDSDestiny(destiny);
+        scn.DSUseCardAction(rifle, "Fire");
         scn.DSChooseCard(chewie);
+        scn.PassWeaponFireWithDestinyDraw();
         scn.PassAllResponses();
-        assertTrue(chewie.isHit());
-        assertEquals(14, scn.GetPower(chewie));
-    }
-
-    /** Dark Side battles the given Light Side character while Chewie is at another site. */
-    private int destiniesToPower(int cardsInHand, String character) {
-        var scn = GetScenario();
-        var site = scn.GetLSStartingLocation();
-        scn.StartGame();
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("chewie"));
-        scn.MoveCardsToLocation(site, scn.GetLSCard(character), scn.GetDSCard("vader"));
-        for (int i = 1; i <= cardsInHand; i++) {
-            scn.MoveCardsToLSHand(scn.GetLSFiller(i));
-        }
-        scn.DSActivateForceCheat(3);
-        scn.SkipToPhase(Phase.BATTLE);
-        assertEquals(cardsInHand, scn.GetLSHandCount());
-        scn.DSInitiateBattle(site);
-        return scn.game().getModifiersQuerying().getNumDestinyDrawsToTotalPowerOnly(scn.gameState(), scn.LS, false, false);
+        assertEquals(hit, chewie.isHit());
+        assertEquals(hit ? 14 : 7, scn.GetPower(chewie));
     }
 
     @Test
-    public void ChewbaccaOfKashyyykVAddsDestinyToPowerInBattleInvolvingYourWookieeWithEightCardsInHand() {
-        assertEquals(1, destiniesToPower(8, "wookiee"));
-        assertEquals(0, destiniesToPower(7, "wookiee"));
-        assertEquals(0, destiniesToPower(8, "trooper"));
+    public void ChewbaccaOfKashyyykPowerIsDoubledWhileHit() {
+        FireAtChewie(4, true);
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykPowerIsNotDoubledByAMiss() {
+        FireAtChewie(3, false);
+    }
+
+    private VirtualTableScenario BattleWithHand(int cardsInHand, String yours, String theirs, boolean chewieElsewhere) {
+        var scn = GetScenario();
+        var site = scn.GetLSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, scn.GetLSCard(yours), scn.GetDSCard(theirs));
+        if (chewieElsewhere)
+            scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("chewie"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        while (scn.GetLSHandCount() > 0)
+            scn.MoveCardsToBottomOfLSReserveDeck((PhysicalCardImpl) scn.GetLSHand().getFirst());
+        for (int i = 1; i <= cardsInHand; i++)
+            scn.MoveCardsToLSHand(scn.GetLSCard("h" + i));
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareLSDestiny(3);
+        scn.SkipToPowerSegment();
+        scn.PassDestinyDrawResponses();
+        return scn;
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsOneDestinyToTotalPowerWithEightCardsInHand() {
+        var scn = BattleWithHand(8, "chewie", "trooper", false);
+        assertEquals(10, scn.GetLSTotalPower());
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsNoDestinyWithSevenCardsInHand() {
+        var scn = BattleWithHand(7, "chewie", "trooper", false);
+        assertEquals(7, scn.GetLSTotalPower());
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsDestinyToBattleOfYourOtherWookieeElsewhere() {
+        var scn = BattleWithHand(8, "wookiee", "trooper", true);
+        // Wookiee 4, +1 with an Imperial, destiny 3
+        assertEquals(8, scn.GetLSTotalPower());
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsNoDestinyToBattleWithoutAWookiee() {
+        var scn = BattleWithHand(8, "leia", "trooper", true);
+        assertEquals(3, scn.GetLSTotalPower());
+    }
+
+    @Test
+    public void ChewbaccaOfKashyyykAddsNoDestinyToBattleWithOnlyOpponentsWookiee() {
+        var scn = BattleWithHand(8, "leia", "snoova", true);
+        assertEquals(3, scn.GetLSTotalPower());
     }
 }

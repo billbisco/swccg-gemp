@@ -24,8 +24,9 @@ import com.gempukku.swccgo.logic.effects.AttachCardFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
 import com.gempukku.swccgo.logic.effects.RetrieveForceEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardAndAttachFromTableEffect;
-import com.gempukku.swccgo.logic.modifiers.PowerModifier;
+import com.gempukku.swccgo.logic.effects.choose.StealCardToLocationEffect;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.modifiers.PowerModifier;
 import com.gempukku.swccgo.logic.timing.EffectResult;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
 
@@ -101,8 +102,10 @@ public class Card1102_044 extends AbstractUtinniEffect {
             action.appendEffect(
                     new AttachCardFromTableEffect(action, self, target));
             if (host != null && !host.equals(target)) {
-                action.appendEffect(
-                        new StealCardAndAttachFromTableEffect(action, host, target));
+                // a stolen droid is not carried, it joins its new owner's side of the location
+                action.appendEffect(Filters.droid.accepts(game, host)
+                        ? new StealCardToLocationEffect(action, host)
+                        : new StealCardAndAttachFromTableEffect(action, host, target));
             }
             action.appendEffect(
                     new PlayoutDecisionEffect(action, playerId,

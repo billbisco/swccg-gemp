@@ -22,6 +22,7 @@ public class LoreHeroicRule implements Rule {
             "2_14",
             "201_6",
             "201_6^",
+            "1103_16",
             "1210_109" // printings whose lore says Heroic (R7)
     )));
 

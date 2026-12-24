@@ -37,7 +37,7 @@ public class Card5_074 extends AbstractUsedInterrupt {
     public Card5_074() {
         super(Side.LIGHT, 4, "We'll Find Han", Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.R);
         setLore("'I promise.' 'Auuuuuug!'");
-        setGameText("Deploy Han to same site as Chewie or your Lando (regardless of deployment restrictions). OR If Chewie and your Lando are in a battle together, subtract 3 from all attrition against you (cannot not fall below zero). OR Cancel I Had No Choice.");
+        setGameText("Deploy Han to same site as Chewie or your Lando (regardless of location deployment restrictions). OR If Chewie and your Lando are in a battle together, subtract 3 from attrition against you (cannot fall below zero). OR Cancel I Had No Choice.");
         addIcons(Icon.CLOUD_CITY);
     }
 

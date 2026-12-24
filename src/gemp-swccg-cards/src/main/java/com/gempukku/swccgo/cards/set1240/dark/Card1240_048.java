@@ -39,11 +39,16 @@ import java.util.List;
  */
 public class Card1240_048 extends AbstractUsedInterrupt {
     public Card1240_048() {
-        super(Side.DARK, 3, Title.Those_Rebels_Wont_Escape_Us, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_4);
+    }
+
+    /** For the other printings of this card. */
+    protected Card1240_048(ExpansionSet expansionSet) {
+        super(Side.DARK, 3, Title.Those_Rebels_Wont_Escape_Us, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("'I don't know how we're gonna get out of this one.'");
         setGameText("Use 1 Force to take Stinger or Virago into hand from Reserve Deck; reshuffle. OR Cancel Darklighter Spin. OR If opponent just initiated a battle at same system or sector as Stinger or Virago, opponent may not target those starfighters with weapons for remainder of turn.");
-        addIcons(Icon.DAGOBAH, Icon.LEGACY_BLOCK_4);
+        addIcons(Icon.DAGOBAH);
     }
 
     @Override

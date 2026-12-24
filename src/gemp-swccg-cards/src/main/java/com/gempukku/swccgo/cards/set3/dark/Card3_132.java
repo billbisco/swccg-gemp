@@ -54,7 +54,7 @@ public class Card3_132 extends AbstractUsedInterrupt {
 
         // Check condition(s)
         if (GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 2)) {
-            final int numProbeDroids = Filters.countActive(game, self, yourProbeDroid);
+            final int numProbeDroids = Filters.countActive(game, self, Filters.probe_droid);
             if (numProbeDroids > 0) {
                 boolean canSearchLostPile = GameConditions.canSearchLostPile(game, playerId, self, gameTextActionId);
                 boolean canSearchOpponentsLostPile = GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId);

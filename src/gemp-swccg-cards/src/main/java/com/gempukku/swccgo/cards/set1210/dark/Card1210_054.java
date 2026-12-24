@@ -40,7 +40,12 @@ import java.util.List;
  */
 public class Card1210_054 extends AbstractNormalEffect {
     public Card1210_054() {
-        super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_1, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_1);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1210_054(ExpansionSet expansionSet) {
+        super(Side.DARK, 5, PlayCardZoneOption.ATTACHED, Title.Undercover, Uniqueness.UNRESTRICTED, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("The Empire maintains a network of spies attempting to infiltrate the Rebel Alliance or misinform their operatives.");
         setGameText("Deploy on your spy at a site. Spy is now Undercover. During your control phase, may take one Informant into hand from Reserve Deck; reshuffle. At same and related sites, opponent's [Permanent Weapon] weapon destiny draws are -1 (-2 if targeting this character). (Immune to Alter.)");

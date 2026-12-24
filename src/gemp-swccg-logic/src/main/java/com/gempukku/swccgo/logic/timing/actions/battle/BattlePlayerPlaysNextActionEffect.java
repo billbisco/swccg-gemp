@@ -5,7 +5,6 @@ import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.CardActionSelectionDecision;
 import com.gempukku.swccgo.logic.decisions.DecisionResultInvalidException;
-import com.gempukku.swccgo.logic.modifiers.ModifierFlag;
 import com.gempukku.swccgo.logic.timing.AbstractSuccessfulEffect;
 import com.gempukku.swccgo.logic.timing.Action;
 import com.gempukku.swccgo.logic.timing.PassthruEffect;
@@ -31,7 +30,7 @@ class BattlePlayerPlaysNextActionEffect extends AbstractSuccessfulEffect {
 
         final String playerId = battleWeaponsSegmentAction.getPlayOrder().getNextPlayer();
         // If this is the first weapons segment action, check if the same player performs the second weapons segment action
-        if (battleWeaponsSegmentAction.isFirstAction() && game.getModifiersQuerying().hasFlagActive(game.getGameState(), ModifierFlag.TAKES_FIRST_TWO_BATTLE_WEAPONS_SEGMENT_ACTIONS, playerId)) {
+        if (battleWeaponsSegmentAction.isFirstAction() && game.getGameState().getBattleState().isTakingFirstTwoWeaponsSegmentActions(playerId)) {
             battleWeaponsSegmentAction.getPlayOrder().askSamePlayerAgain();
         }
 

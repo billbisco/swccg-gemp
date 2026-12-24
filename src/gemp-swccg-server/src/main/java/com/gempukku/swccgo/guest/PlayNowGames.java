@@ -83,7 +83,16 @@ public class PlayNowGames {
         }
     }
 
+    /** A guest's seat in a look check (Test server only). */
+    private record LookSeat(String guestId, String seatId) {
+    }
+
     private final Map<String, Entry> _games = new ConcurrentHashMap<>();
+    /**
+     * Kept apart from the Play now games: a look check is never listed, resumed, adopted by an account, recorded or
+     * counted as one. Only the look checks add to it, and they don't exist on Play.
+     */
+    private final Map<String, LookSeat> _lookSeats = new ConcurrentHashMap<>();
 
     public void add(Entry entry) {
         _games.put(entry.getGameId(), entry);
@@ -95,6 +104,20 @@ public class PlayNowGames {
 
     public void remove(String gameId) {
         _games.remove(gameId);
+    }
+
+    public void addLookSeat(String gameId, String guestId, String seatId) {
+        _lookSeats.put(gameId, new LookSeat(guestId, seatId));
+    }
+
+    public void removeLookSeat(String gameId) {
+        _lookSeats.remove(gameId);
+    }
+
+    /** The seat this guest has in this look check, or null. */
+    public String lookSeatFor(String gameId, String guestId) {
+        LookSeat seat = gameId == null ? null : _lookSeats.get(gameId);
+        return seat != null && seat.guestId().equals(guestId) ? seat.seatId() : null;
     }
 
     public Collection<Entry> all() {

@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1230.dark;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -37,7 +39,12 @@ import java.util.List;
  */
 public class Card1230_004 extends AbstractImperial {
     public Card1230_004() {
-        super(Side.DARK, 1, 3, 3, 3, 6, Title.Igar, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_3, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_3);
+    }
+
+    /** For the Original Virtual printing, which prints the same text. */
+    protected Card1230_004(ExpansionSet expansionSet) {
+        super(Side.DARK, 1, 3, 3, 3, 6, Title.Igar, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLore("Leader. Served with General Veers' Blizzard unit at Battle of Hoth. Assigned by Vader to coordinate surface defense of Endor's moon. Kuat native.");
         setGameText("Adds 2 to power of anything he pilots, 3 to power of any combat vehicle. Once per turn, if piloting a combat vehicle, may use 1 Force to cancel a 'react' from a related site to this site or cancel an opponent's just drawn battle destiny at same site (except their first this battle).");
@@ -48,8 +55,7 @@ public class Card1230_004 extends AbstractImperial {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 1, Filters.combat_vehicle));
+        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, new CardMatchesEvaluator(2, 3, Filters.combat_vehicle)));
         return modifiers;
     }
 
@@ -100,7 +106,7 @@ public class Card1230_004 extends AbstractImperial {
                 && GameConditions.isDuringBattleAt(game, Filters.here(self))
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canCancelDestiny(game, playerId)
-                && game.getGameState().getBattleState().getNumBattleDestinyDrawn(opponent) > 1) {
+                && game.getGameState().getBattleState().getNumBattleDestinyDrawn(opponent) + ((DestinyDrawnResult) effectResult).getNumDestinyDrawnSoFar() > 1) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Cancel battle destiny");

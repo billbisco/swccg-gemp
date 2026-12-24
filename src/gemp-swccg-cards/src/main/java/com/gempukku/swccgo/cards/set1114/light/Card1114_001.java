@@ -17,12 +17,15 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.TriggerConditions;
+import com.gempukku.swccgo.logic.actions.OptionalGameTextTriggerAction;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.AddsBattleDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.DestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -68,7 +71,39 @@ public class Card1114_001 extends AbstractRebel {
             action.appendUsage(
                     new OncePerGameEffect(action));
             action.appendEffect(
-                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.capital_starship, Filters.system, false, true, true));
+                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.capital_starship, Filters.system, true));
+            return Collections.singletonList(action);
+        }
+        return null;
+    }
+
+    @Override
+    protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
+        String opponent = game.getOpponent(playerId);
+        GameTextActionId gameTextActionId = GameTextActionId.LEGACY__ACKBAR_V__DEPLOY_CAPITAL;
+
+        PhysicalCard location = null;
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.system)) {
+            location = game.getGameState().getBattleLocation();
+        }
+        else if (TriggerConditions.forceDrainInitiatedBy(game, effectResult, opponent, Filters.system)) {
+            location = game.getGameState().getForceDrainLocation();
+        }
+
+        // Check condition(s)
+        if (location != null
+                && GameConditions.isOncePerGame(game, self, gameTextActionId)
+                && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId, true)) {
+
+            final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setText("Deploy capital starship as 'react' from Reserve Deck");
+            action.setActionMsg("Deploy a capital starship as a 'react' from Reserve Deck");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerGameEffect(action));
+            // Perform result(s)
+            action.appendEffect(
+                    new DeployCardToLocationFromReserveDeckEffect(action, Filters.capital_starship, Filters.sameLocationId(location), false, true, true));
             return Collections.singletonList(action);
         }
         return null;
