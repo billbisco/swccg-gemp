@@ -66,7 +66,7 @@ public final class BattleSides implements Snapshotable<BattleSides> {
 
     /**
      * Draws the order in which the players of each side are asked; called once, when everybody has joined. People come
-     * before bots.
+     * before bots, whose names say that they are bots ({@link Player#isBot}).
      */
     public void drawOrder(Random random) {
         // A side of one draws nothing, so that such battles use the same random numbers as before

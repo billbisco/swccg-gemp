@@ -1,5 +1,8 @@
 package com.gempukku.swccgo.game.state;
 
+import com.gempukku.swccgo.logic.PlayOrder;
+import com.gempukku.swccgo.game.seats.SideTurns;
+import com.gempukku.swccgo.game.seats.BattleSides;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.communication.GameStateListener;
 import com.gempukku.swccgo.filters.Filter;
@@ -1001,6 +1004,20 @@ public class GameState implements Snapshotable<GameState> {
     /** Who responds first to something this player did: the other side of it, else the next opponent in turn order. */
     public String getFirstToRespond(String playerId) {
         return _seatsInPlay != null ? _seatsInPlay.getFirstToRespond(this, playerId) : getOpponent(playerId);
+    }
+
+    /**
+     * In which order the players may respond to something. In a battle with sides (docs/multiplayer-battles.md): the other
+     * side first, then the player's own side, then the rest of the table.
+     * @param playerId who did it; null when nobody did, then the player whose turn it is comes first
+     * @param playerFirst a card gives the player who did it the first response
+     */
+    public PlayOrder getResponseOrder(String playerId, boolean playerFirst) {
+        BattleSides sides = _battleState == null || playerId == null ? null : _battleState.getSides();
+        if (sides != null && sides.isIn(playerId))
+            return new PlayOrder(SideTurns.responseOrder(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(), playerId, playerFirst,
+                    _playerOrder.getAllPlayers()), true);
+        return _playerOrder.getPlayOrder(playerId == null ? _currentPlayerId : playerFirst ? playerId : getFirstToRespond(playerId), true);
     }
 
     /** The player's side: the seat's in a game for two players, the player's own deck's in a bigger game. */
