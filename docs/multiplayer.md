@@ -40,6 +40,8 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 - A player who is out leaves once the action in progress is finished; the engine answers for them until then. Their cards on table are lost by the usual rules (captives are released), their other cards go to their Lost Pile, their locations stay, and their turn ends.
 
 ## Rules used until Bill decides (the suggested defaults on #18 and #25)
+**Decided by Bill (24 December 2026):** with several opponents, a player first chooses whom a Force drain is against, and the same for cards that affect "opponent" (Fear, for example: the player chosen then picks 2 Force from hand or 1 from Reserve Deck). Everything else in the table is still a suggested default.
+
 | Question | Used now |
 |---|---|
 | Turn order | Seat order; teams alternate. A round is one turn for every player still in the game. The first seat begins, whatever cards say about "Light Side goes first" |
@@ -60,6 +62,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | "At the start or end of opponent's turn, opponent..." | The player whose turn it is |
 | Blown away Death Star or Rebel base | Its owner loses the Force |
 | Out of the game | A player with no Life Force is out and their cards leave the table |
+| Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
 | Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |
@@ -92,7 +95,29 @@ The dark and light attributes and the two PowerAtLocations elements must still b
 
 The numbers are computed once per refresh in `SeatStats`, tests are `SeatsPageEventsTests`, and `SeatsReplayDump` (test scope) plays a game with bots and writes what a player or a watcher receives as a replay file for the page. `FightsReplayDump` does the same for an attack, a duel, a lightsaber combat and a hand of sabacc.
 
-A question whose every answer is a player's name ("Choose an opponent") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
+A question whose every answer is a player's name ("Force drain at Hoth: whom?") can also be answered by tapping that player's strip or cards; it needs nothing beyond the names as `results`.
+
+### Battles with several players (proposed by the page, 24 December 2026)
+Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
+
+| Event | Added | Meaning |
+|---|---|---|
+| `GS` | two children `<battleSide side="attackers" players="p1,p4" .../>` and `side="defenders"` | The sides, players in the order they are asked. Missing: the page shows two players as before |
+| the same | `joined="p4"` | Who of `players` came in by choosing to help |
+| the same | `power`, `numBattleDestiny`, `numDestinyToPower`, `numDestinyToAttrition` | Totals of the side |
+| the same | `go="true"` | This side's go in the weapons segment; missing on both outside of it |
+| the same | `turn="p4"`, `acted="p1"`, `passed=""` | Who is asked now, and who of the side has acted or passed in this go (somebody asked again is taken out of `passed`) |
+| `GS`, `<playerZones name>` of everybody in the battle | `battlePower`, `battleDamageRemaining`, `battleAttritionRemaining`, `immuneToRemainingAttrition` | As today, but the player's own part and own share |
+| `SB`, `ATB`, `RFB` | nothing | The cards that take part, for all players; somebody who joins comes with `ATB` |
+
+Both questions are ordinary `MULTIPLE_CHOICE` decisions, so the ordinary dialog, bots and saved games need nothing new. The added parameters let the page show them better:
+
+| Question | `results` | Added parameters |
+|---|---|---|
+| "Battle at X: whom?" | One for every allowed choice: `p2`, `p3`, `p2 and p3`; last `Cancel` | `choose` = `battle`; `locationIndex`; `players`, one for each result: `p2`, `p3`, `p2,p3`, and empty for Cancel. Players who only come together (a team) are together in every result |
+| "Y attacks Z at X: join?" | `Stay out`, `Help Y`, `Help Z` (only what is allowed) | `choose` = `join`; `asButtons` = `true`; `locationIndex`; `attackers` and `defenders`, the sides so far (`p1`, `p2,p3`); `side`, one for each result: empty, `attackers`, `defenders` |
+
+The expected sums of power on the page come from `powerAtLocations`, so they are what everybody has there now, before battle destiny and effects that count in battle only.
 
 ## Switched on where
 `Multiplayer.enabled()`: on where test accounts are on (the Test server), or with `multiplayer.enabled=true`. Off on Play: the hall shows no new options and refuses a multiplayer setup.
