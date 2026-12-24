@@ -55,13 +55,14 @@ public class Card1109_042 extends AbstractImperial {
                 && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.isAtLocation(game, self, Filters.battleground_site)
                 && GameConditions.canCancelForceDrain(game, self)
-                && GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)) {
+                && GameConditions.canTakeCardsIntoHandFromLostPile(game, playerId, self, gameTextActionId)
+                && Filters.canSpot(game.getGameState().getLostPile(playerId), game, Filters.weapon)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take weapon into hand to cancel Force drain");
             action.appendUsage(
                     new OncePerTurnEffect(action));
-            action.appendEffect(
+            action.appendCost(
                     new TakeCardIntoHandFromLostPileEffect(action, playerId, Filters.weapon, true));
             action.appendEffect(
                     new CancelForceDrainEffect(action));

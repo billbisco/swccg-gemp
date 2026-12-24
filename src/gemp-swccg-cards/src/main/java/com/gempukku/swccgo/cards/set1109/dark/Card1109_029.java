@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1109.dark;
 
+import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.cards.AbstractImperial;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
@@ -24,6 +25,7 @@ import com.gempukku.swccgo.logic.modifiers.AddsPowerToPilotedBySelfModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Effect;
 import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.results.DestinyDrawnResult;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -48,8 +50,7 @@ public class Card1109_029 extends AbstractImperial {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
-        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 1, Filters.combat_vehicle));
+        modifiers.add(new AddsPowerToPilotedBySelfModifier(self, new CardMatchesEvaluator(2, 3, Filters.combat_vehicle)));
         return modifiers;
     }
 
@@ -100,7 +101,8 @@ public class Card1109_029 extends AbstractImperial {
                 && GameConditions.isDuringBattleAt(game, Filters.here(self))
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canCancelDestiny(game, playerId)
-                && game.getGameState().getBattleState().getNumBattleDestinyDrawn(opponent) > 1) {
+                && game.getGameState().getBattleState().getNumBattleDestinyDrawn(opponent)
+                        + ((DestinyDrawnResult) effectResult).getNumDestinyDrawnSoFar() > 1) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, playerId, gameTextSourceCardId, gameTextActionId);
             action.setText("Cancel battle destiny");
