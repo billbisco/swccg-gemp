@@ -69,7 +69,8 @@ public class BattleDamageSegmentAction extends SystemQueueAction {
         );
         BattleSides sides = game.getGameState().getBattleState().getSides();
         if (sides != null) {
-            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder());
+            _payments = new SidePayments(sides.getAttackersInAskingOrder(), sides.getDefendersInAskingOrder(),
+                    game.getGameState().getSeatsInPlay().getPaymentOrder());
             appendEffect(new AskNextPayerEffect(this));
             return;
         }
