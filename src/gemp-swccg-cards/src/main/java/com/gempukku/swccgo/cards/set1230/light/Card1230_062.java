@@ -55,7 +55,6 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
 
         if (GameConditions.isDuringBattleAt(game, Filters.system)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
-                && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTarget(game, self, yourStarship)
                 && GameConditions.canTarget(game, self, opponentsStarship)) {
 

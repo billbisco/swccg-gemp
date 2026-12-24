@@ -48,7 +48,7 @@ public class Card1230_090 extends AbstractUtinniEffect {
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.at(Filters.battleground_site));
+        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.presentAt(Filters.battleground_site));
     }
 
     @Override

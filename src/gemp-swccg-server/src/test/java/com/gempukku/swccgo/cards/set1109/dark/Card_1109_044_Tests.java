@@ -12,12 +12,13 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -27,9 +28,13 @@ public class Card_1109_044_Tests {
         return new VirtualTableScenario(
                 new HashMap<>() {{
                     put("luke", "1_19");
+                    put("obiwan", "1_21");
                 }},
                 new HashMap<>() {{
                     put("outflank", "1109_44");
+                    put("vader", "1_168");
+                    put("trooper", "1_194");
+                    put("dagobah", "1_290");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -70,5 +75,121 @@ public class Card_1109_044_Tests {
         scn.SkipToDSTurn();
         assertEquals(Zone.HAND, card.getZone());
         assertEquals(6, scn.GetDestiny(card), scn.epsilon);
+    }
+
+    private static final String RELOCATE = "Relocate character or vehicle to battle";
+
+    /** Luke and Obi-Wan battle a Stormtrooper at Marketplace; Vader is at the named Dark or Light site. */
+    private VirtualTableScenario battleInitiated(boolean byOpponent, boolean related, int yourForce, int theirForce) {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("dagobah"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("obiwan"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(related ? scn.GetDSCard("dagobah") : scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("outflank"));
+        if (byOpponent) {
+            scn.SkipToLSTurn(Phase.CONTROL);
+        } else {
+            scn.SkipToDSTurn(Phase.CONTROL);
+        }
+        scn.EnsureDSForcePile(yourForce);
+        scn.DrainDSForcePileTo(yourForce);
+        scn.EnsureLSForcePile(theirForce);
+        scn.DrainLSForcePileTo(theirForce);
+        scn.SkipToPhase(Phase.BATTLE);
+        if (byOpponent) {
+            scn.LSUseCardAction(site, "Initiate battle");
+            scn.PassForceUseResponses();
+            scn.LSPass();
+        } else {
+            scn.DSUseCardAction(site, "Initiate battle");
+            scn.PassForceUseResponses();
+        }
+        return scn;
+    }
+
+    /** Passes responses until you may play the card; false if that never comes. */
+    private boolean mayPlay(VirtualTableScenario scn) {
+        for (int i = 0; i < 30 && scn.GetCurrentDecision().getText().toLowerCase().contains("response"); i++) {
+            if (scn.DSDecisionAvailable("response") && scn.DSCardPlayAvailable(scn.GetDSCard("outflank"))) {
+                return true;
+            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    private void playOutflank(VirtualTableScenario scn) {
+        scn.DSPlayCard(scn.GetDSCard("outflank"), RELOCATE);
+        scn.DSChooseCard(scn.GetDSCard("vader"));
+    }
+
+    @Test
+    public void OutflankYouMayUseOneForceToRelocateYourCharacterToTheBattle() {
+        var scn = battleInitiated(true, true, 1, 2);
+        playOutflank(scn);
+        scn.DSChoose("You");
+        scn.PassAllResponses();
+        assertTrue(scn.IsParticipatingInBattle(scn.GetDSCard("vader")));
+        assertEquals(0, scn.GetDSForcePileCount());
+        assertEquals(1, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void OutflankYouMayMakeOpponentUseOneForceInstead() {
+        var scn = battleInitiated(true, true, 1, 2);
+        playOutflank(scn);
+        scn.DSChoose("Opponent");
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"));
+        assertEquals(1, scn.GetDSForcePileCount());
+        assertEquals(0, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void OutflankOpponentUsesTheForceWhenYouHaveNone() {
+        var scn = battleInitiated(true, true, 0, 2);
+        playOutflank(scn);
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("vader"));
+        assertEquals(0, scn.GetLSForcePileCount());
+    }
+
+    @Test
+    public void OutflankCannotBePlayedWhenNeitherPlayerCanUseForce() {
+        var scn = battleInitiated(true, true, 0, 1);
+        assertFalse(mayPlay(scn));
+    }
+
+    @Test
+    public void OutflankCannotRelocateFromAnUnrelatedLocation() {
+        var scn = battleInitiated(true, false, 1, 2);
+        assertFalse(mayPlay(scn));
+    }
+
+    @Test
+    public void OutflankCannotBePlayedWhenYouInitiatedTheBattle() {
+        var scn = battleInitiated(false, true, 2, 1);
+        assertFalse(mayPlay(scn));
+    }
+
+    @Test
+    public void OutflankNeedsOpponentToHaveMorePower() {
+        var scn = GetScenario();
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("dagobah"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("luke"), scn.GetDSCard("vader"));
+        scn.MoveCardsToLocation(scn.GetDSCard("dagobah"), scn.GetDSCard("trooper"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("outflank"));
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.EnsureLSForcePile(2);
+        scn.EnsureDSForcePile(1);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.LSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.LSPass();
+        assertFalse(mayPlay(scn));
     }
 }

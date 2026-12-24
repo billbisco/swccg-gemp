@@ -831,6 +831,15 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             }
         }
 
+        // Extra cost that also applies when the card deploys for free by its own game text
+        if (forFreeOwnGameText) {
+            for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.EXTRA_FORCE_COST_TO_DEPLOY_FOR_FREE_EXCEPT_BY_OWN_GAME_TEXT, cardToDeploy)) {
+                if (((ExtraForceCostToDeployCardForFreeExceptByOwnGametextModifier) modifier).isAlsoWhenFreeByOwnGameText()) {
+                    result += modifier.getValue(gameState, query(), cardToDeploy);
+                }
+            }
+        }
+
         result = Math.max(0, result);
         return result;
     }

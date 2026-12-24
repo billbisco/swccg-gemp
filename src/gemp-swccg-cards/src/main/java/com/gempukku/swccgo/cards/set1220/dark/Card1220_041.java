@@ -50,7 +50,8 @@ public class Card1220_041 extends AbstractNormalEffect {
 
     private List<TopLevelGameTextAction> deploySiteAction(final String playerId, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.LEGACY__LOCATION_LOCATION_LOCATION_V__DEPLOY_SITE;
-        Filter siteFilter = Filters.and(Filters.battleground_site, Filters.planet_site, Filters.not(Filters.war_room));
+        Filter siteFilter = Filters.and(Filters.battleground_site, Filters.planet_site, Filters.not(Filters.war_room),
+                Filters.not(Filters.sameTitleAs(self, Filters.location)));
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && GameConditions.canUseForce(game, playerId, 2)
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {

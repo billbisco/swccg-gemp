@@ -120,6 +120,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
     private Map<String, Integer> _forceGenerationActivatedThisTurnMap = new HashMap<String, Integer>();
     private Map<String, Integer> _forceActivatedThisTurnMap = new HashMap<String, Integer>();
     private Map<Phase, Map<String, Integer>> _forceActivatedPerPhaseMap = new HashMap<Phase, Map<String, Integer>>();
+    private Map<String, Integer> _reserveDeckSearchesThisTurnMap = new HashMap<String, Integer>();
     private Set<PhysicalCard> _forceDrainStartedSet = new HashSet<PhysicalCard>();
     private Map<PhysicalCard, Float> _forceDrainCompletedMap = new HashMap<PhysicalCard, Float>();
     private Set<Integer> _regularMoveSet = new HashSet<Integer>();
@@ -331,6 +332,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         }
         snapshot._forceGenerationActivatedThisTurnMap.putAll(_forceGenerationActivatedThisTurnMap);
         snapshot._forceActivatedThisTurnMap.putAll(_forceActivatedThisTurnMap);
+        snapshot._reserveDeckSearchesThisTurnMap.putAll(_reserveDeckSearchesThisTurnMap);
         for (Phase phase : _forceActivatedPerPhaseMap.keySet()) {
             Map<String, Integer> snapshotMap = new HashMap<String, Integer>(_forceActivatedPerPhaseMap.get(phase));
             snapshot._forceActivatedPerPhaseMap.put(phase, snapshotMap);
@@ -1210,6 +1212,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
         _forceActivatedThisTurnMap.clear();
         _forceGenerationActivatedThisTurnMap.clear();
         _forceDrainStartedSet.clear();
+        _reserveDeckSearchesThisTurnMap.clear();
         _forceDrainCompletedMap.clear();
         _forceDrainParticipationMap.clear();
         _attemptedJediTestThisTurnMap.clear();
@@ -1793,6 +1796,15 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
             playedCardsToLocationMap.put(location.getCardId(), playedCardsToLocation);
         }
         return playedCardsToLocation;
+    }
+
+    /**
+     * Records that the player searched own Reserve Deck to take a card into hand or deploy a card.
+     * @param playerId the player
+     * @return the number of such searches by the player this turn, including this one
+     */
+    public int reserveDeckSearched(String playerId) {
+        return _reserveDeckSearchesThisTurnMap.merge(playerId, 1, Integer::sum);
     }
 
     /**

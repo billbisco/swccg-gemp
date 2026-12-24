@@ -128,8 +128,9 @@ public class RelocateBetweenLocationsEffect extends AbstractSubActionEffect {
                                 gameState.moveCardToLocation(movedCard, _toLocation, movedCard.getOwner().equals(game.getDarkPlayer()));
                             }
                             else if (movedCard.isCaptive()) {
+                                PhysicalCard escort = movedCard.getEscort();
                                 gameState.moveCardToLocation(movedCard, _toLocation, true);
-                                game.getActionsEnvironment().emitEffectResult(new ReleaseCaptiveResult(_playerId, movedCard, ReleaseOption.RALLY));
+                                game.getActionsEnvironment().emitEffectResult(new ReleaseCaptiveResult(_playerId, movedCard, ReleaseOption.RALLY, escort));
                             }
                             else {
                                 gameState.moveCardToLocation(movedCard, _toLocation);

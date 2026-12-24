@@ -41,14 +41,14 @@ public class Card1111_008 extends AbstractUtinniEffect {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Lets_Keep_A_Little_Optimism_Here, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_11, Rarity.V);
         setVirtualSuffix(true);
         setLore("The heroes of the Rebellion know that where there is life, there is hope.");
-        setGameText("Deploy on your non-droid character present at a battleground site; character may not be carried from here or move. Target a Dark Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.");
+        setGameText("Deploy on your non-droid character present at a battleground site; character may not leave here or move. Target a Dark Jedi at a site. You lose no more than 1 Force to Force drains at target's location. This Utinni Effect canceled when reached by target.");
         addKeywords(Keyword.DEPLOYS_ON_CHARACTERS);
         addIcons(Icon.DEATH_STAR_II);
     }
 
     @Override
     protected Filter getGameTextValidDeployTargetFilter(SwccgGame game, PhysicalCard self, PlayCardOptionId playCardOptionId, boolean asReact) {
-        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.at(Filters.battleground_site));
+        return Filters.and(Filters.your(self), Filters.character, Filters.not(Filters.droid), Filters.presentAt(Filters.battleground_site));
     }
 
     @Override
