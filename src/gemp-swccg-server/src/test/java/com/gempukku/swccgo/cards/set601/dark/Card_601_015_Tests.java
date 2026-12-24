@@ -6,6 +6,7 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -28,6 +29,44 @@ public class Card_601_015_Tests {
                 30, 30, StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
                 StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
                 StartingSetup.NoLSShields, StartingSetup.NoDSShields, VirtualTableScenario.Open);
+    }
+
+    @Test
+    public void KashyyykSlavingCampHeadquartersStatsAreCorrect() {
+        /**
+         * Title: Kashyyyk: Slaving Camp Headquarters
+         * Side: Dark
+         * Type: Location
+         * Subtype: SITE
+         * Uniqueness: UNIQUE
+         * Destiny: 0
+         * Icons: Dark Force, Dark Force, Endor, Exterior Site, Interior Site, Planet, Scomp Link, Legacy Block 7
+         * Set: Virtual Block 7
+         */
+        var scn = GetScenario();
+        var card = scn.GetDSCard("camp").getBlueprint();
+
+        assertEquals("Kashyyyk: Slaving Camp Headquarters", card.getTitle());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(CardSubtype.SITE, card.getCardSubtype());
+        assertEquals(0, card.getDestiny(), scn.epsilon);
+        assertEquals(ExpansionSet.LEGACY, card.getExpansionSet());
+        assertEquals(Rarity.V, card.getRarity());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.LOCATION);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DARK_FORCE);
+            add(Icon.DARK_FORCE);
+            add(Icon.ENDOR);
+            add(Icon.EXTERIOR_SITE);
+            add(Icon.INTERIOR_SITE);
+            add(Icon.PLANET);
+            add(Icon.SCOMP_LINK);
+            add(Icon.LEGACY_BLOCK_7);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 
     private VirtualTableScenario Start() {
