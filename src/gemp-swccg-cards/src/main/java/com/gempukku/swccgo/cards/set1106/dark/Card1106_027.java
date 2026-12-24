@@ -11,5 +11,6 @@ import com.gempukku.swccgo.common.ExpansionSet;
 public class Card1106_027 extends Card1220_024 {
     public Card1106_027() {
         super(ExpansionSet.VIRTUAL_ORIGINAL_SET_6);
+        setLore("'Ben. . . Ben, please! Ben. . . Leia! Hear me. Leia!'");
     }
 }
