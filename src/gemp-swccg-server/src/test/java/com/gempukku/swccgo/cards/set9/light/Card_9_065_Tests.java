@@ -88,6 +88,8 @@ public class Card_9_065_Tests {
         scn.LSUseCardAction(squadron, "Replace cards");
         scn.LSChooseCard(yavin);
         scn.LSChooseCards(bwing1, bwing2, bwing3);
+        scn.LSChooseCard(bwing1);
+        scn.LSChooseCard(bwing2);
         scn.PassAllResponses();
         assertAtLocation(yavin, squadron); //test1
         assertTrue(scn.GetLSUsedPile().containsAll(java.util.List.of(bwing1, bwing2, bwing3))); //test2
