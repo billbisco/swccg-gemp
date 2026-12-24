@@ -120,9 +120,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(scn.GetDSCard("frustration"));
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 	}
 
 	/**
@@ -132,9 +131,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(scn.GetDSCard("frustration"));
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(scn.GetLSCard("trooper"));
 		scn.PassAllResponses();
 	}
@@ -317,9 +315,8 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.CONTROL);
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -455,9 +452,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration));
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(kfc);
 		scn.PassAllResponses();
 
@@ -554,9 +550,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
@@ -594,9 +589,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -637,9 +631,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
@@ -666,7 +659,7 @@ public class Card_4_142_Tests {
 
 	@Test
 	public void FrustrationCannotTargetLocationWithNoPrintedDeployCost() {
-		// #178: a location has no deploy cost, so Frustration cannot target it.
+		// A location has no deploy cost, so Frustration cannot target it.
 		var scn = GetScenario();
 		var frustration = scn.GetDSCard("frustration");
 		var mosEisley = scn.GetLSCard("mosEisley");
@@ -726,9 +719,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(kfc);
 		scn.PassAllResponses();
 
@@ -846,9 +838,8 @@ public class Card_4_142_Tests {
 		assertFalse(scn.LSCardPlayAvailable(ihabfat));
 
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 		scn.DSChooseCard(trooper);
 		scn.PassAllResponses();
 
@@ -915,9 +906,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceAvailable(chewieBowcaster));
 	}
@@ -1253,9 +1243,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration) || scn.DSCardActionAvailable(frustration));
 		scn.DSPlayCard(frustration);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(quads));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
@@ -1500,15 +1489,7 @@ public class Card_4_142_Tests {
 		scn.SkipToLSTurn(Phase.DEPLOY);
 		assertTrue(scn.LSDeployAvailable(tk422));
 		scn.LSDeployCard(tk422);
-		if (scn.LSHasCardChoiceAvailable(mosEisley)) {
-			scn.LSChooseCard(mosEisley);
-		}
-		else if (scn.LSDecisionAvailable("Choose where to deploy") || scn.LSDecisionAvailable("Choose location where to deploy")) {
-			scn.LSChooseCard(mosEisley);
-		}
-		else {
-			fail("Expected Mos Eisley as TK-422 deploy site");
-		}
+		scn.LSChooseCard(mosEisley);
 		scn.PassAllResponses();
 
 		assertEquals(Zone.HAND, tk422b.getZone());
@@ -1545,15 +1526,7 @@ public class Card_4_142_Tests {
 		scn.SkipToPhase(Phase.DEPLOY);
 		assertTrue(scn.DSDeployAvailable(dsPistol));
 		scn.DSDeployCard(dsPistol);
-		if (scn.DSHasCardChoiceAvailable(stormtrooper)) {
-			scn.DSChooseCard(stormtrooper);
-		}
-		else if (scn.DSDecisionAvailable("Choose where to deploy") || scn.DSDecisionAvailable("Choose target")) {
-			scn.DSChooseCard(stormtrooper);
-		}
-		else {
-			fail("Expected Stormtrooper as DS pistol deploy target");
-		}
+		scn.DSChooseCard(stormtrooper);
 		scn.PassAllResponses();
 
 		AdvanceThroughEndOfDSNextTurn(scn);
@@ -1627,9 +1600,8 @@ public class Card_4_142_Tests {
 		assertTrue(scn.DSCardPlayAvailable(frustration2));
 		scn.DSPlayCard(frustration2);
 		scn.PassAllResponses();
-		if (scn.DSAnyDecisionsAvailable() && scn.DSGetDecision().getText().toLowerCase().contains("hand")) {
-			scn.DSDismissRevealedCards();
-		}
+		scn.DSExpectDecision("hand");
+		scn.DSDismissRevealedCards();
 
 		assertTrue(scn.DSHasCardChoiceNotAvailable(pilot));
 		assertTrue(scn.DSHasCardChoiceAvailable(trooper));
