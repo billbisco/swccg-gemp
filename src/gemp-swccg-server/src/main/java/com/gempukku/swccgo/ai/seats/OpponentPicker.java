@@ -28,6 +28,12 @@ public interface OpponentPicker {
     /** Whether a battle against this opponent here is worth starting. */
     boolean isBeatable(String player, String opponent, PhysicalCard location, TableFacts table);
 
+    /**
+     * Whether a card is well placed here when any of the opponents may battle there: seen for all of them, not for one.
+     * @param added the power the card brings along
+     */
+    boolean isSafe(String player, List<String> opponents, PhysicalCard location, float added, TableFacts table);
+
     /** The few facts about the table a choice is made on. */
     interface TableFacts {
         /** The power a player has at the location, or on the whole table when it is null. */

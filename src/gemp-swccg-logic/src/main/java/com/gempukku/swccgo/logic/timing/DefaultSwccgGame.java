@@ -809,6 +809,11 @@ public class DefaultSwccgGame implements SwccgGame {
             _snapshots.add(GameSnapshot.createGameSnapshot(getNextSnapshotId(), description, _gameState, _modifiersLogic, _actionsEnvironment, _turnProcedure));
     }
 
+    /** After a load from a save: there is nothing earlier to revert to. */
+    public void forgetSnapshots() {
+        _snapshots.clear();
+    }
+
     /**
      * Prunes older snapshots.
      */

@@ -940,7 +940,7 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
     @Override
     public final List<Modifier> getWhileInPlayModifiers(SwccgGame game, PhysicalCard self) {
         return forEveryReader(game, () -> getWhileInPlayModifiersOfReader(game, self),
-                (player, gameText) -> OpponentChoice.modifiers(game, player, gameText));
+                (player, gameText) -> OpponentChoice.modifiers(game, player, self, gameText));
     }
 
     private List<Modifier> getWhileInPlayModifiersOfReader(SwccgGame game, PhysicalCard self) {

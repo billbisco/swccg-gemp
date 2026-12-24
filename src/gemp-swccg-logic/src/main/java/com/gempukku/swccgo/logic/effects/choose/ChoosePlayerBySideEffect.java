@@ -30,7 +30,7 @@ public class ChoosePlayerBySideEffect extends AbstractChoosePlayerEffect {
     protected FullEffectResult playEffectReturningResult(final SwccgGame game) {
         GameState gameState = game.getGameState();
         // Where "Dark side" and "Light side" do not tell who is meant, the players themselves are the answers
-        List<String> players = gameState.getSeatsInPlay() != null ? gameState.getSeatsInPlay().getPlayersIn() : Arrays.asList(game.getDarkPlayer(), game.getLightPlayer());
+        List<String> players = gameState.getSeatsInPlay() != null ? gameState.getPlayersFrom(_playerToMakeChoice) : Arrays.asList(game.getDarkPlayer(), game.getLightPlayer());
         String[] answers = gameState.isNamedByPlayer() ? players.toArray(new String[0]) : new String[]{"Dark side", "Light side"};
         game.getUserFeedback().sendAwaitingDecision(_playerToMakeChoice,
                 new MultipleChoiceAwaitingDecision(getChoiceText(), answers) {

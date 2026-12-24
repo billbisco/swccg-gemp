@@ -1,0 +1,365 @@
+package com.gempukku.swccgo.hall;
+
+import com.gempukku.swccgo.ai.AiRegistry;
+import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.Player;
+import com.gempukku.swccgo.game.SwccgGameMediator;
+import com.gempukku.swccgo.game.save.DecisionLog;
+import com.gempukku.swccgo.game.save.GameSave;
+import com.gempukku.swccgo.game.save.GameSaveCodec;
+import com.gempukku.swccgo.game.save.GameSaveHeader;
+import com.gempukku.swccgo.game.save.GameStateHash;
+import com.gempukku.swccgo.game.save.InMemoryGameSaveDAO;
+import com.gempukku.swccgo.game.save.SaveBuild;
+import com.gempukku.swccgo.common.Phase;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.Assert.*;
+
+/** Games for more than two players go on after a restart of the server (docs/multiplayer.md, swccg-guild/work#25). */
+public class SeatsSaveTests extends SeatsHallGame {
+    private static final GameSaveCodec CODEC = new GameSaveCodec(VirtualTableScenario._cardLibrary, VirtualTableScenario._formatLibrary, SaveBuild.current());
+
+    /** What the database keeps. Without snapshots every resume replays the move log, as after an update of the server. */
+    private static class Database extends InMemoryGameSaveDAO {
+        boolean snapshots = true;
+        int withSnapshot;
+
+        @Override
+        public synchronized void save(String gameId, String owner, GameSave save) {
+            if (save.getSnapshot() != null)
+                withSnapshot++;
+            super.save(gameId, owner, snapshots ? save : new GameSave(save.getHeader(), save.getLog(), null, 0, null));
+        }
+
+        @Override
+        public synchronized GameSave load(String gameId) { return super.load(gameId); }
+        @Override
+        public synchronized void delete(String gameId) { super.delete(gameId); }
+        @Override
+        public synchronized List<String> getGameIds(String owner) { return super.getGameIds(owner); }
+
+        List<String> ids() { return getGameIds(SeatSaves.OWNER); }
+        GameSaveHeader header() { return loadHeader(ids().get(0)); }
+    }
+
+    private final Database _database = new Database();
+
+    @Before
+    public void saveGames() {
+        _server.hallServer.enableSeatSaves(_database, CODEC, Clock.systemUTC(), Duration.ofDays(15));
+    }
+
+    private static String position(SwccgGameMediator game) {
+        return game.readSabaccTable(() -> GameStateHash.of(game.getSwccgGame()));
+    }
+
+    /** A new server process: nothing but the database is left. The game comes back and everyone opens their page again. */
+    private void newServer() throws Exception {
+        AiRegistry.unregisterGame(_gameId);
+        openServer();
+        for (Person person : _people.values())
+            _server.member(person.player.getId(), person.player.getName());
+        saveGames();
+        _server.hallServer.resumeSeatGames();
+        _game = _server.swccgoServer.getGameById(_gameId);
+    }
+
+    private void everyoneIsBack() throws Exception {
+        assertNotNull("the game is back", _game);
+        for (Person person : _people.values())
+            person.openThePage();
+    }
+
+    /** Plays a while, stops the server, starts another one, and checks that the game is the same; then to the end. */
+    private void restartInTheMiddle(boolean snapshot, String mode, String... seats) throws Exception {
+        _database.snapshots = snapshot;
+        start(mode, seats);
+        int players = _game.getGameState().getSeatedPlayers().size();
+        assertTrue(playUntil(() -> turns() >= players + 1));
+        Map<String, String> before = row();
+        // hold the game still while its position is noted; the stop saves it exactly there
+        _game.getWriteLock().lock();
+        String position;
+        SwccgGameMediator old = _game;
+        _game.readSabaccTable(() -> CODEC.write(_game.getSaveRoot())); // fails with the class that can't be saved, if there is one
+        try {
+            position = position(_game);
+            _server.hallServer.saveSeatGames();
+        } finally {
+            _game.getWriteLock().unlock();
+        }
+        assertTrue("taken off the old server", old.isDestroyed());
+        assertNull(_server.swccgoServer.getGameById(_gameId));
+        long started = System.currentTimeMillis();
+        // bots go on at once in the new server, so look at what was saved instead of the running game
+        GameSave saved = _database.load(_gameId);
+        assertEquals("the save ends where the game stopped", position, saved.getLog().getEntries().get(saved.getLog().size() - 1).hash());
+        newServer();
+        long took = System.currentTimeMillis() - started;
+        assertNotNull(_game);
+        //the same table in the hall, with its people and bots
+        Map<String, String> after = row();
+        for (String key : List.of("status", "players", "seats", "options", "tournament", "format"))
+            assertEquals(key, before.get(key), after.get(key));
+        assertEquals("PLAYING", after.get("status"));
+        assertNotNull(_server.swccgoServer.getGameChatRoom(_gameId));
+        for (String player : _game.getGameState().getSeatedPlayers()) {
+            assertEquals(player, player.startsWith("~"), AiRegistry.isAi(_gameId, player));
+            if (!player.startsWith("~"))
+                assertTrue(_server.hallServer.isAtTable(player));
+        }
+        everyoneIsBack();
+        int turns = turns();
+        System.out.println("[seat saves] " + mode + " " + String.join(" ", seats) + (snapshot ? " by snapshot" : " by log") + ": back in " + took
+                + " ms at turn " + turns + ", " + saved.getLog().size() + " entries, log " + saved.getLog().toBytes().length + " bytes, snapshot "
+                + (saved.getSnapshot() == null ? "none" : saved.getSnapshot().length + " bytes"));
+        assertEquals(snapshot, saved.getSnapshot() != null);
+        assertTrue("snapshots can be taken", _database.withSnapshot > 0);
+        playToTheEnd(mode + " after a restart");
+        assertTrue("a finished game leaves no save", _database.ids().isEmpty());
+    }
+
+    @Test
+    public void TwoAgainstTwoBySnapshot() throws Exception {
+        //test1: 2 people, 2 bots, one of them RANDO, whose memory is in the snapshot
+        restartInTheMiddle(true, "2v2", "Bill:dark", "Leia:light", "RANDO:dark", "BEGINNER:light");
+    }
+
+    @Test
+    public void TwoAgainstTwoByLog() throws Exception {
+        //test1: the same after an update of the server: every answer is replayed, the bots' too, and the passes the server gave
+        restartInTheMiddle(false, "2v2", "Bill:dark", "Leia:light", "RANDO:dark", "BEGINNER:light");
+        //the log had passes for people without a choice; otherwise this proves nothing about them
+    }
+
+    @Test
+    public void ThreeAloneBySnapshot() throws Exception {
+        restartInTheMiddle(true, "ffa3", "Bill:dark", "ADVANCED:light", "BEGINNER:dark");
+    }
+
+    @Test
+    public void ThreeAloneByLog() throws Exception {
+        restartInTheMiddle(false, "ffa3", "Bill:dark", "ADVANCED:light", "BEGINNER:dark");
+    }
+
+    private static final String[] EIGHT = {"Bill:dark", "Leia:light", "BEGINNER:dark", "BEGINNER:light", "ADVANCED:dark", "RANDO:light", "BEGINNER:dark", "ADVANCED:light"};
+
+    @Test
+    public void EightAloneBySnapshot() throws Exception {
+        restartInTheMiddle(true, "ffa8", EIGHT);
+    }
+
+    @Test
+    public void EightAloneByLog() throws Exception {
+        restartInTheMiddle(false, "ffa8", EIGHT);
+    }
+
+    private void stopServer() {
+        _server.hallServer.saveSeatGames();
+    }
+
+    @Test
+    public void ACrashLosesNoMoreThanATurn() throws Exception {
+        //test1: the server dies without saving; the game goes on from the start of the turn, twice in a row, both ways
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        assertTrue(playUntil(() -> turns() >= 5));
+        int turns = turns();
+        SwccgGameMediator dead = _game;
+        // a snapshot was taken at the start of a turn, without anyone asking for it
+        assertTrue("saved while playing: " + _database.saves, _database.saves >= 4 && _database.withSnapshot > 0);
+        dead.getWriteLock().lock();
+        try {
+            dead.destroy(); // it never does anything again
+        } finally {
+            dead.getWriteLock().unlock();
+        }
+        System.out.println("[seat saves] crash at turn " + turns + ", saved turn " + _database.header().turn + ", " + _database.load(_gameId).getLog().size() + " entries");
+        newServer();
+        everyoneIsBack();
+        assertTrue(turns + " " + turns(), turns() >= turns - 1);
+        int resumedAt = turns();
+        assertTrue(playUntil(() -> turns() >= resumedAt + 2));
+        _database.snapshots = false;
+        stopServer();
+        newServer();
+        everyoneIsBack();
+        assertTrue("the log of a game that was loaded from a snapshot still replays", turns() >= resumedAt + 1);
+        playToTheEnd("ffa3 after a crash and a restart");
+    }
+
+    /** One restart with someone out. */
+    private void outStaysOut(boolean snapshot) throws Exception {
+        _database.snapshots = snapshot;
+        start("ffa4", "Bill:dark", "Leia:light", "Han:dark", "BEGINNER:light");
+        assertTrue(playUntil(() -> turns() >= 3));
+        concede("Leia");
+        assertTrue(playUntil(() -> turns() >= 6));
+        stopServer();
+        assertEquals(List.of("Leia"), _database.header().out);
+        newServer();
+        everyoneIsBack();
+        assertFalse(_game.isPlayerStillIn("Leia"));
+        assertTrue(_game.isPlayerStillIn("Han"));
+        assertTrue(_game.getGameStatus(), _game.getGameStatus().contains("out"));
+        assertNull(_game.getAwaitingDecision("Leia"));
+        playToTheEnd("ffa4 with one out, after a restart");
+        assertNotEquals("Leia", _game.getWinnerNames());
+    }
+
+    @Test
+    public void WhoIsOutStaysOutBySnapshot() throws Exception {
+        outStaysOut(true);
+    }
+
+    @Test
+    public void WhoIsOutStaysOutByLog() throws Exception {
+        outStaysOut(false);
+    }
+
+    @Test
+    public void AGameOfOnlyBotsIsNotResumed() throws Exception {
+        //test1: the only person conceded: the bots do not play on after a restart, and the save is gone
+        start("ffa3", "Bill:dark", "BEGINNER:light", "BEGINNER:dark");
+        assertTrue(playUntil(() -> turns() >= 2));
+        concede("Bill");
+        stopServer();
+        assertEquals(1, _database.ids().size());
+        newServer();
+        assertNull(_game);
+        assertTrue(_database.ids().isEmpty());
+        assertNull(row());
+    }
+
+    @Test
+    public void AutoPassSettingsAreReplayed() throws Exception {
+        //test1: what a player wants to be passed for changes what they are asked; the log knows when it changed
+        _database.snapshots = false;
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        _game.setPlayerAutoPassSettings("Bill", Set.of(Phase.ACTIVATE, Phase.DRAW));
+        assertTrue(playUntil(() -> turns() >= 3));
+        _game.setPlayerAutoPassSettings("Bill", Set.of());
+        _game.setPlayerAutoPassSettings("Leia", Set.of(Phase.MOVE));
+        assertTrue(playUntil(() -> turns() >= 6));
+        stopServer();
+        List<DecisionLog.Entry> entries = _database.load(_gameId).getLog().getEntries();
+        assertEquals(3, entries.stream().filter(e -> DecisionLog.Mark.in(e.player()) == DecisionLog.Mark.AUTO).count());
+        assertTrue("the server passed for people", entries.stream().anyMatch(e -> DecisionLog.Mark.in(e.player()) == DecisionLog.Mark.PASS));
+        newServer();
+        everyoneIsBack();
+        assertTrue(turns() >= 6);
+    }
+
+    @Test
+    public void TheClocksGoOn() throws Exception {
+        //test1: used time is kept, the time while the server was down and the first minutes after are free
+        for (boolean snapshot : new boolean[]{true, false}) {
+            _people.clear();
+            openTheHall();
+            saveGames();
+            _database.snapshots = snapshot;
+            start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+            assertTrue(playUntil(() -> turns() >= 2));
+            var clocks = SwccgGameMediator.class.getDeclaredField("_playerClocks");
+            clocks.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> used = (Map<String, Integer>) clocks.get(_game);
+            used.put("Leia", 1234);
+            stopServer();
+            newServer();
+            everyoneIsBack();
+            assertEquals(Integer.valueOf(1234), new HashMap<>((Map<?, ?>) clocks.get(_game)).get("Leia"));
+            //someone who is asked something and is not back yet is not put out before the free minutes are over
+            Person leia = _people.remove("Leia");
+            assertTrue(waitsFor("Leia"));
+            var asked = SwccgGameMediator.class.getDeclaredField("_decisionQuerySentTimes");
+            asked.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<String, Long> times = (Map<String, Long>) asked.get(_game);
+            times.put("Leia", System.currentTimeMillis() - 3_600_000);
+            _game.cleanup();
+            assertTrue(_game.isPlayerStillIn("Leia"));
+            var until = SwccgGameMediator.class.getDeclaredField("_clocksStandUntil");
+            until.setAccessible(true);
+            until.set(_game, System.currentTimeMillis() - 3_600_000);
+            _game.cleanup();
+            assertFalse(_game.isPlayerStillIn("Leia"));
+            _people.put("Leia", leia);
+            concede("Bill");
+            assertTrue(playUntil(_game::isFinished) || _game.isFinished());
+            for (String id : new ArrayList<>(_database.ids()))
+                _database.delete(id);
+        }
+    }
+
+    @Test
+    public void AGameThatCannotGoOnEndsPolitely() throws Exception {
+        //test1: a card works differently now, so the replay goes another way: the hall says so, the save and the table are gone
+        start("ffa3", "Bill:dark", "Leia:light", "BEGINNER:dark");
+        assertTrue(playUntil(() -> turns() >= 3));
+        stopServer();
+        GameSave good = _database.load(_gameId);
+        DecisionLog other = new DecisionLog();
+        for (DecisionLog.Entry e : good.getLog().getEntries())
+            other.add(e.player(), e.answer(), "0000000000000000");
+        _database.save(_gameId, SeatSaves.OWNER, new GameSave(good.getHeader(), other, null, 0, null));
+        newServer();
+        assertNull(_game);
+        assertTrue(_database.ids().isEmpty());
+        assertNull(row());
+        assertFalse(AiRegistry.isAi(_gameId, "~OzzelBot"));
+        var room = _server.chatServer.getChatRoom(com.gempukku.swccgo.chat.ChatServer.GAME_HALL_ROOM_NAME);
+        var heard = room.joinUser("Leia", true, false);
+        assertTrue(heard.stream().anyMatch(m -> m.getMessage().contains("The game of Bill, Leia can't be continued")));
+    }
+
+    @Test
+    public void ResumedGamesNeedRoomToo() throws Exception {
+        //test1: 4 games for 8 are saved, 3 fit; the fourth waits in the database and comes when there is room
+        start("ffa8", EIGHT);
+        stopServer();
+        GameSave save = _database.load(_gameId);
+        for (int i = 1; i <= 3; i++) {
+            GameSaveHeader header = GameSaveHeader.fromJson(save.getHeader().toJson());
+            header.gameId = "copy" + i;
+            header.tableId = "table" + i;
+            _database.save(header.gameId, SeatSaves.OWNER, new GameSave(header, save.getLog(), save.getSnapshot(), save.getSnapshotLogSize(), save.getSnapshotFingerprint()));
+        }
+        openServer();
+        saveGames();
+        _server.hallServer.resumeSeatGames();
+        List<SwccgGameMediator> back = new ArrayList<>();
+        for (String id : List.of(_gameId, "copy1", "copy2", "copy3"))
+            if (_server.swccgoServer.getGameById(id) != null)
+                back.add(_server.swccgoServer.getGameById(id));
+        assertEquals(3, back.size());
+        assertEquals(4, _database.ids().size());
+        _server.swccgoServer.removeGame(back.get(0).getGameId());
+        _server.hallServer.cleanup();
+        _database.delete(back.get(0).getGameId());
+        _server.hallServer.resumeSeatGames();
+        assertEquals(3, _server.hallServer.getTablesCount());
+        stopServer();
+    }
+
+    @Test
+    public void AGameForTwoWritesNothingNew() {
+        //test1: the header of a two-player save has none of the new fields, and the log none of the marks
+        var header = PlayNowSaves.header("g", "Bill", com.gempukku.swccgo.guest.PlayNowSide.DARK, com.gempukku.swccgo.guest.PlayNowBot.OZZEL, 5);
+        var json = com.google.gson.JsonParser.parseString(header.toJson()).getAsJsonObject();
+        assertEquals(Set.of("version", "gameId", "formatCode", "seed", "startingCredits", "seats", "buildCommit", "createdAt", "updatedAt", "turn"), json.keySet());
+        assertEquals(Set.of("playerId", "displayName", "deckName", "cards", "cardsOutsideDeck", "deckHash"), json.getAsJsonArray("seats").get(0).getAsJsonObject().keySet());
+        assertNull(GameSaveHeader.fromJson(header.toJson()).toSeatPlan());
+        assertNull(DecisionLog.Mark.in("Bill"));
+        assertNull(DecisionLog.Mark.in("~OzzelBot"));
+    }
+}
