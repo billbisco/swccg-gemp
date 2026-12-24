@@ -47,7 +47,7 @@ public class Card1_242 extends AbstractLostInterrupt {
         Collection<PhysicalCard> locations = Filters.filterTopLocationsOnTable(game,
                 Filters.sameLocationAs(self, Filters.and(Filters.opponents(self), Filters.Jawa, Filters.canBeTargetedBy(self, targetingReason))));
         for (PhysicalCard location : locations) {
-            if (GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.stormtrooper, Filters.present(location)))) {
+            if (GameConditions.canSpot(game, self, 2, Filters.and(Filters.stormtrooper, Filters.present(location)))) {
                 validLocations.add(location);
             }
         }
