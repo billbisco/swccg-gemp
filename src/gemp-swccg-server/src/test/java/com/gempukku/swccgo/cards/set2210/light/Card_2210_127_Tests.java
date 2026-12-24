@@ -225,7 +225,7 @@ public class Card_2210_127_Tests {
             scn.SkipToLSTurn(Phase.DEPLOY);
             scn.EnsureLSForcePile(4);
             assertEquals(!otherOnTable, scn.LSCardPlayAvailable(version));
-            assertEquals("current (Master List) has the same condition", !otherOnTable, scn.LSCardPlayAvailable(current));
+            assertEquals(!otherOnTable, scn.LSCardPlayAvailable(current));
         }
     }
 

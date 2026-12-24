@@ -208,7 +208,7 @@ public class Card_2250_044_Tests {
         s.LSStartBattleAndSkipToWeaponsSegment(site);
         s.PrepareLSDestiny(7); s.PrepareDSDestiny(7);
         s.SkipToDamageSegment(true);
-        assertEquals("Vader's real battle destiny still generates attrition", 8, s.GetUnpaidLSAttrition());
+        assertEquals(8, s.GetUnpaidLSAttrition());
         for (int i = 0; i < 35 && s.gameState().getBattleState() != null; i++) {
             String prompt = s.GetCurrentDecision().getText();
             if (s.DSDecisionAvailable("card from battle to forfeit")) s.DSChooseCard(s.GetDSCard("vader"));

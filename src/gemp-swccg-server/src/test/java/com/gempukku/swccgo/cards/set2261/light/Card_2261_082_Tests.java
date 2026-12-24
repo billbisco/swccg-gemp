@@ -91,7 +91,7 @@ public class Card_2261_082_Tests {
         assertTrue(idx < 0 || !Boolean.parseBoolean(scn.LSGetADParamAsList("selectable").get(idx)));
         scn.LSChooseCard(reserve);
         scn.PassAllResponses();
-        assertTrue("hand=" + hand.getZone() + " reserve=" + reserve.getZone(), scn.IsCardActive(hand));
+        assertTrue(scn.IsCardActive(hand));
         assertTrue(scn.IsCardActive(reserve));
         assertEquals(Zone.RESERVE_DECK, wrong.getZone());
         assertFalse(scn.gameState().isCardRevealedFromPile(wrong));
@@ -164,7 +164,7 @@ public class Card_2261_082_Tests {
         scn.PassAllResponses();
         // A vehicle 'hit' outside of battle is lost right away, so 'hit' shows as having left the site.
         boolean hit = vehicle.isHit() || vehicle.getZone() != Zone.AT_LOCATION;
-        assertEquals("the 'hit' goes through the normal about-to-be-hit window", hit, aboutToBeHitWindow);
+        assertEquals(hit, aboutToBeHitWindow);
         return hit;
     }
 

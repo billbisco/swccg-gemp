@@ -210,7 +210,7 @@ public class Card_2261_105_Tests {
         int force = scn.GetLSForcePileCount();
         assertFalse(dsSenseOffered(scn));
         scn.PassAllResponses();
-        assertEquals("free when reduced by a [Permanent Weapon] weapon", force, scn.GetLSForcePileCount());
+        assertEquals(force, scn.GetLSForcePileCount());
         assertEquals(leia.getBlueprint().getForfeit(), scn.GetForfeit(leia), scn.epsilon);
         assertTrue(scn.GetLSUsedPile().contains(scn.GetLSCard("combo")));
     }

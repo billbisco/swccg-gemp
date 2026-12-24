@@ -1,12 +1,18 @@
 package com.gempukku.swccgo.cards.set2282.light;
 
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.cards.Vb89VersionAsserts.assertSameCard;
@@ -174,6 +180,36 @@ public class Card_2282_1014_Tests {
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSStartingLocation(), ladyLuck);
         assertTrue(scn.IsAboardAsPilot(ladyLuck, lando));
+    }
+
+    @Test
+    public void LandoCalrissianUnlikelyHeroStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetGameplayScenario();
+        var card = scn.GetLSCard("lando").getBlueprint();
+
+        assertEquals("Lando Calrissian, Unlikely Hero", card.getTitle());
+        assertFalse(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(3, card.getDestiny(), scn.epsilon);
+        assertEquals(3, card.getDeployCost(), scn.epsilon);
+        assertEquals(3, card.getPower(), scn.epsilon);
+        assertEquals(3, card.getAbility(), scn.epsilon);
+        assertEquals(5, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.ALIEN);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>() {{
+            add(Keyword.SCOUNDREL);
+            add(Keyword.GAMBLER);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.ALIEN);
+            add(Icon.PILOT);
+            add(Icon.WARRIOR);
+            add(Icon.CLOUD_CITY);
+            add(Icon.LEGACY_BLOCK_8);
+        }});
     }
 
 }

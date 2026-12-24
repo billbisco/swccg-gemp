@@ -1,6 +1,12 @@
 package com.gempukku.swccgo.cards.set2261.dark;
 
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,11 +14,13 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 import static com.gempukku.swccgo.cards.LegacyVersionAssertions.assertLegacyVersion;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -98,6 +106,44 @@ public class Card_2261_1046_Tests {
                 "Lose 1 Force to take Black Leader into hand from Reserve Deck (or retrieve); reshuffle. OR During battle where you have no Dark Jedi or droids and only two participating cards with ability (a male and a female), add one destiny to total power (and attrition against you = 0).");
     }
 
+    private VirtualTableScenario GetPrintedScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                }},
+                new HashMap<>() {{
+                    put("thing", "2261_1046");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
 
+    @Test
+    public void OneBeautifulThingStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetPrintedScenario();
+        var card = scn.GetDSCard("thing").getBlueprint();
+
+        assertEquals("One Beautiful Thing", card.getTitle());
+        assertFalse(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.USED, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.INTERRUPT);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.INTERRUPT);
+            add(Icon.DAGOBAH);
+            add(Icon.LEGACY_BLOCK_6);
+        }});
+    }
 
 }

@@ -1,6 +1,12 @@
 package com.gempukku.swccgo.cards.set2261.light;
 
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -8,6 +14,7 @@ import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -155,6 +162,29 @@ public class Card_2261_090_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
 
         assertFalse(scn.LSCardPlayAvailable(guns));
+    }
+
+    @Test
+    public void AscensionGunsStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetPalaceScenario();
+        var card = scn.GetLSCard("guns").getBlueprint();
+
+        assertEquals("Ascension Guns", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.LIGHT, card.getSide());
+        assertEquals(5, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.USED_OR_LOST, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.INTERRUPT);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.INTERRUPT);
+            add(Icon.EPISODE_I);
+            add(Icon.THEED_PALACE);
+            add(Icon.LEGACY_BLOCK_6);
+        }});
     }
 
 }

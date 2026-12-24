@@ -124,7 +124,7 @@ public class Card_2281_036_Tests {
                 }
             }
         }
-        assertTrue("Expected a total weapon destiny log, got: " + String.join("\n", scn.gameState().getLastMessages()), last != null);
+        assertTrue(last != null);
         assertEquals(2, last.intValue());
     }
 
@@ -146,9 +146,7 @@ public class Card_2281_036_Tests {
         scn.PrepareLSDestiny(4);
         finishIngenuityDrawBackToControl(scn);
 
-        assertTrue("expected drain, ls=" + scn.LSGetDecision() + " ds=" + scn.DSGetDecision()
-                        + " actions=" + scn.GetLSAvailableActions(),
-                scn.LSForceDrainAvailable(site));
+        assertTrue(scn.LSForceDrainAvailable(site));
         scn.LSForceDrainAt(site);
         scn.PassForceDrainStartResponses();
         assertEquals(2, scn.GetForceDrainTotal());
@@ -175,15 +173,10 @@ public class Card_2281_036_Tests {
         scn.LSUseCardAction(ingenuity, "Draw destiny");
         scn.PrepareLSDestiny(5);
         finishIngenuityDrawBackToControl(scn);
-        assertTrue("expected related-site drain, ls=" + scn.LSGetDecision() + " ds=" + scn.DSGetDecision()
-                        + " actions=" + scn.GetLSAvailableActions(),
-                scn.LSForceDrainAvailable(quarters));
+        assertTrue(scn.LSForceDrainAvailable(quarters));
         scn.LSForceDrainAt(quarters);
         scn.PassForceDrainStartResponses();
-        assertEquals("related drain is Dark icons + Ingenuity (Guest Quarters has 1 Dark Force), siteSystem="
-                        + site.getPartOfSystem() + " quartersSystem=" + quarters.getPartOfSystem()
-                        + " related=" + com.gempukku.swccgo.filters.Filters.sameOrRelatedLocation(lando).accepts(scn.game(), quarters),
-                2, scn.GetForceDrainTotal());
+        assertEquals(2, scn.GetForceDrainTotal());
     }
 
     @Test

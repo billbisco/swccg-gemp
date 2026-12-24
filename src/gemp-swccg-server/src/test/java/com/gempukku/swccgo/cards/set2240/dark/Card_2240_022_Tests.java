@@ -126,9 +126,7 @@ public class Card_2240_022_Tests {
         scn.LSPass();
         scn.PassAllResponses();
         scn.LSPass();
-        assertTrue("expected deploy actions after playing Crush, ds=" + scn.DSGetDecision()
-                        + " ls=" + scn.LSGetDecision() + " zone=" + crush.getZone(),
-                scn.AwaitingDSDeployPhaseActions());
+        assertTrue(scn.AwaitingDSDeployPhaseActions());
         assertTrue(scn.DSCardActionAvailable(crush, "Place an Imperial Council Member"));
         scn.DSUseCardAction(crush, "Place an Imperial Council Member");
         assertTrue(scn.DSHasCardChoiceAvailable(evax));

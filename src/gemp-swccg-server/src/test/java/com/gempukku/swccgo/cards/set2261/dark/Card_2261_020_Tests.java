@@ -1,6 +1,11 @@
 package com.gempukku.swccgo.cards.set2261.dark;
 
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -11,6 +16,7 @@ import com.gempukku.swccgo.logic.modifiers.ModifierType;
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -85,8 +91,49 @@ public class Card_2261_020_Tests {
             assertEquals(false, mayNotPlay(scn, "copy"));
             // an Interrupt that may not be 'grabbed' cannot be stacked here
             scn.ApplyAdHocModifier(new MayNotBeGrabbedModifier(gesture, Filters.sameCardId(scn.GetLSCard("copy"))));
-            assertEquals("original=" + original, original, mayNotPlay(scn, "copy"));
+            assertEquals(original, mayNotPlay(scn, "copy"));
             assertEquals(false, mayNotPlay(scn, "grabbable"));
         }
     }
+
+    private VirtualTableScenario GetPrintedScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                }},
+                new HashMap<>() {{
+                    put("gesture", "2261_20");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void AUselessGestureStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetPrintedScenario();
+        var card = scn.GetDSCard("gesture").getBlueprint();
+
+        assertEquals("A Useless Gesture", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(0, card.getDestiny(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.DEFENSIVE_SHIELD);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.DEFENSIVE_SHIELD);
+            add(Icon.GRABBER);
+            add(Icon.REFLECTIONS_III);
+            add(Icon.LEGACY_BLOCK_D);
+        }});
+    }
+
 }

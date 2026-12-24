@@ -158,7 +158,7 @@ public class Card_2261_034_Tests {
         var ship = scn.GetDSCard("destroyer");
         var shipPower = scn.GetPower(ship);
         scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetDSStartingLocation());
-        assertEquals("Vessel power itself is not modified", shipPower, scn.GetPower(ship), scn.epsilon);
+        assertEquals(shipPower, scn.GetPower(ship), scn.epsilon);
         scn.SkipToEndOfPowerSegment(false);
         return scn.GetDSTotalPower();
     }
@@ -211,7 +211,7 @@ public class Card_2261_034_Tests {
         scn.DSChooseCard(trooper);
         scn.PassAllResponses();
         assertTrue(inLost(trooper));
-        assertEquals("Stormtrooper forfeit 2 reduces battle damage", damage - 2, scn.GetUnpaidDSBattleDamage());
+        assertEquals(damage - 2, scn.GetUnpaidDSBattleDamage());
     }
 
     @Test(timeout = 10000)

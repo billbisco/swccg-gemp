@@ -1,7 +1,13 @@
 package com.gempukku.swccgo.cards.set2240.dark;
 
 import com.gempukku.swccgo.cards.LegacyVersionAsserts;
+import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -13,6 +19,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -113,7 +120,7 @@ public class Card_2240_031_Tests {
                 return cards;
             }
             @Override public void Setup(VirtualTableScenario scn) {
-                // #1514: a bigger pool than the Starting Effect takes is legal; the player picks up to its number
+                // a bigger pool than the Starting Effect takes is legal; the player picks up to its number
                 var d = scn.DSGetDecision();
                 if (d != null && d.getText().contains("to stack under")) {
                     int max = Integer.parseInt(scn.DSGetADParamAsList("max").getFirst());
@@ -158,10 +165,51 @@ public class Card_2240_031_Tests {
     @Test
     public void KnowledgeAndDefenseOriginalKnowledgeAndDefenseDeploysWithUpToTwelveCardsFromOutsideTheDeck() {
         //test1: 12 Defensive Shields outside the deck all go under the original
-        //test2: with 13 (more than the original takes; legal since #1514) the player chooses 12
+        //test2: with 13 (more than the original takes; legal ) the player chooses 12
         //test3: the current card takes all 13
         assertEquals(12, stackedUnder("2240_31", 12)); //test1
         assertEquals(12, stackedUnder("2240_31", 13)); //test2
         assertEquals(13, stackedUnder("1240_31", 13)); //test3
     }
+
+    private VirtualTableScenario GetPrintedScenario() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                }},
+                new HashMap<>() {{
+                    put("knowledge", "2240_31");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void KnowledgeAndDefenseStatsIconsAndKeywordsAreCorrect() {
+        var scn = GetPrintedScenario();
+        var card = scn.GetDSCard("knowledge").getBlueprint();
+
+        assertEquals("Knowledge And Defense", card.getTitle());
+        assertTrue(card.hasVirtualSuffix());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(Side.DARK, card.getSide());
+        assertEquals(4, card.getDestiny(), scn.epsilon);
+        assertEquals(CardSubtype.STARTING, card.getCardSubtype());
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.EFFECT);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<Keyword>());
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.EFFECT);
+            add(Icon.DAGOBAH);
+            add(Icon.LEGACY_BLOCK_4);
+        }});
+    }
+
 }
