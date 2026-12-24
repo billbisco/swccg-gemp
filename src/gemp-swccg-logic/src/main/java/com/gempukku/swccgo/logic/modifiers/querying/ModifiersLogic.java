@@ -1853,8 +1853,6 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      */
     public void forceDrainAttempted(PhysicalCard location) {
         _forceDrainStartedSet.add(location);
-        if (_swccgGame.getGameState().getSeatsInPlay() != null)
-            _swccgGame.getGameState().getSeatsInPlay().forceDrained(location);
     }
 
     /**

@@ -2911,6 +2911,9 @@ var GempSwccgHallUI = Class.extend({
         this.gameOptionsForm.refresh(option, this.playMode === "ai" ? "BOT" : "CASUAL", league, option.attr("data-options"));
     },
 
+    /** Options that only games with teams have, with their names on the form. */
+    TEAM_OPTIONS: {teamNoDuplicates: "No duplicates in a team", teamForceDrains: "Force drains by a team"},
+
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
         var rows = this.gameOptionsForm.rows;
@@ -2919,10 +2922,11 @@ var GempSwccgHallUI = Class.extend({
             return;
         rows.players.row.find(".play-form-label").text("Players");
         this.playersRows.append(rows.players.row).append(this.playersHint);
-        if (rows.teamNoDuplicates != null) {
-            rows.teamNoDuplicates.row.find(".play-form-label").text("No duplicates in a team");
-            this.playersRows.append(rows.teamNoDuplicates.row);
-        }
+        for (var id in this.TEAM_OPTIONS)
+            if (rows[id] != null) {
+                rows[id].row.find(".play-form-label").text(this.TEAM_OPTIONS[id]);
+                this.playersRows.append(rows[id].row);
+            }
     },
 
     /** Whether the Play form is set to more than two players. */
@@ -2939,12 +2943,12 @@ var GempSwccgHallUI = Class.extend({
         if (!form.rows.players.input.prop("disabled"))
             this.playCasualChoice.find(".play-subtitle").text("A game with other players: 1 against 1, or up to 8 players and bots.");
         var more = this.isMoreThanTwo();
-        var teams = form.rows.teamNoDuplicates;
-        if (teams != null) {
-            var show = form.value("players") === "2v2";
-            teams.row.toggle(show);
-            teams.input.prop("disabled", !show);
-        }
+        var show = /^[2-9]v/.test(form.value("players")); // 2v2, 3v3, 2v2v2
+        for (var id in this.TEAM_OPTIONS)
+            if (form.rows[id] != null) {
+                form.rows[id].row.toggle(show);
+                form.rows[id].input.prop("disabled", !show);
+            }
         this.playersHint.text(!more ? "" : this.playMode === "ai"
             ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
             : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);

@@ -81,9 +81,10 @@ public final class GameSetup {
                 values.put(option.getId(), normalized);
             }
         }
-        if (values.containsKey(GameOptions.TEAM_NO_DUPLICATES)
-                && !SeatPlan.Mode.TWO_ON_TWO.getId().equals(values.get(GameOptions.PLAYERS)))
-            throw new IllegalArgumentException("\"No duplicates in a team\" is only for 2 against 2");
+        SeatPlan.Mode seats = SeatPlan.Mode.of(values.get(GameOptions.PLAYERS));
+        for (String onlyForTeams : new String[]{GameOptions.TEAM_NO_DUPLICATES, GameOptions.TEAM_FORCE_DRAINS})
+            if (values.containsKey(onlyForTeams) && (seats == null || !seats.isTeams()))
+                throw new IllegalArgumentException("\"" + GameOptions.get(onlyForTeams).getLabel() + "\" is only for games with teams");
         return new GameSetup(format.getBaseCode(), MODE_1V1, values);
     }
 

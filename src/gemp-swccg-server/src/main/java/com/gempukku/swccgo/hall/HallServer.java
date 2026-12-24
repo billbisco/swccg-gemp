@@ -2888,6 +2888,9 @@ public class HallServer extends AbstractServer {
         // #145: "Shields: no play limit"
         gameState.setShieldsNoPlayLimit(gameSetup != null
                 && "true".equals(gameSetup.get(GameOptions.SHIELDS_NO_PLAY_LIMIT, optionFormat)));
+        if (gameState.getSeatsInPlay() != null)
+            gameState.getSeatsInPlay().setTeamDrainsAgain(gameSetup != null
+                    && "noLimit".equals(gameSetup.get(GameOptions.TEAM_FORCE_DRAINS, optionFormat)));
         gameState.setOperativeRuleEnabled(gameSetup == null
                 || !"false".equals(gameSetup.get(GameOptions.OPERATIVE_RULE, optionFormat)));
     }

@@ -4,11 +4,11 @@ Tickets: [#18](https://github.com/swccg-guild/work/issues/18) (2 against 2), [#2
 Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two players must stay exactly as it is.
 
 ## The one shared idea: a seat plan
-`SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
+`SeatPlan` (logic module) lists the seats in turn order: player, team, deck side. The hall fills it, the engine plays it, the game page draws it. Its mode id (`1v1`, `2v2`, `3v3`, `4v4`, `2v2v2`, `ffa3` to `ffa8`) is the value of the setup option `players` (kind MODE).
 
 ## Hall
 - A table for two is untouched: `AwaitingTable.getSeats()` is null and it takes the old path. A bigger table keeps its people and bots in `TableSeats`.
-- 2 against 2: seats 1 and 3 take Dark decks, 2 and 4 Light, unless "Deck: same side allowed" is on; then the side is only the usual one.
+- Two teams: odd seats take Dark decks, even seats Light, unless "Deck: same side allowed" is on; then the side is only the usual one. With three teams (`2v2v2`) every seat takes any deck.
 - The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
 - "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
@@ -49,7 +49,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Starting cards | Effects, Objectives and locations, Interrupts, each in turn order. A unique starting location is used once: the earlier seat has it, the other player chooses again. The setup options for more or other starting cards are not used |
 | Locations | Shared by all. Every player uses the Force icons and game text of their own deck's side, also when several players have the same side |
 | Force drain amount | The icons of the side opposite the draining player's deck, whoever loses the Force |
-| Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there, once a round for the two of them. With an opponent there nobody controls |
+| Control | You have presence and no opponent has. Partners do not block each other: both control the location, and either may Force drain there. With an opponent there nobody controls |
 | Unique cards | One for each player, on table and played in a turn (personas too). Partners may each have the same unique character at the same site, and both count. Only while one partner is in a battle there is the other's copy left out, like all cards of players who are not in the battle |
 | "Once per game", "once per turn" limits on a title | Counted for each owner of such a card, so everyone has their own Defensive Shields |
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
@@ -65,7 +65,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Cards on the side of a player who is out | A card somebody deployed on that player's side of the table (Goo Nee Tay, Bad Feeling Have I, Order To Engage, the Seekers) goes to its owner's Lost Pile, as when the card it is on leaves the table. The same for a partner's card. The owner is not asked for another side |
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
-| Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |
+| Force drain | The player picks which opponent loses the Force, never a partner. From one location a team drains the same player at most once a round (a drain that is canceled counts); a partner may drain another opponent there. The table option "Force drains by a team: no limit" lifts this. An Undercover spy of any opponent stops every partner. `SeatsInPlay.canBeForceDrained` |
 | A card says "opponent" | The card targeted decides: its owner is the opponent, and further targets are that player's cards. The player is asked to pick an opponent only when no card decides it (a hand, a Reserve Deck, Force loss). A lasting effect applies to every opponent |
 | A card on an opponent's card | "Opponent" is the owner of that card, also for its lasting effects |
 | "Insert" cards, cards played to opponent's side | The player picks whose Reserve Deck or side; "opponent" is that player when the card is revealed |

@@ -65,7 +65,7 @@ public class SeatsRulesTests {
     }
 
     @Test
-    public void OnlyThePickedOpponentLosesForceToADrainAndTheLocationIsDoneForTheRound() throws Exception {
+    public void OnlyThePickedOpponentLosesForceToADrain() throws Exception {
         //test2
         SeatsTable table = threePlayers();
         table.playTo("p1", Phase.ACTIVATE);
@@ -78,9 +78,12 @@ public class SeatsRulesTests {
         assertTrue(table.playUntil(() -> !table.state().isDuringForceDrain(), 100));
         assertEquals(second, table.state().getPlayerLifeForce("p2"));
         assertEquals(third - site.getBlueprint().getIconCount(com.gempukku.swccgo.common.Icon.LIGHT_FORCE), table.state().getPlayerLifeForce("p3"));
-        assertTrue(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
+        //the page's log says who was drained
+        assertTrue(table.messages().toString(), table.messages().stream().anyMatch(m -> m.startsWith("p1 initiates Force drain") && m.endsWith(" against p3")));
+        assertTrue(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p3"));
+        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p2"));
         assertTrue(table.playUntil(() -> table.state().getSeatsInPlay().getRound() == 2, 1000));
-        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site));
+        assertFalse(table.state().getSeatsInPlay().isForceDrainedThisRound(site, "p1", "p3"));
     }
 
     @Test

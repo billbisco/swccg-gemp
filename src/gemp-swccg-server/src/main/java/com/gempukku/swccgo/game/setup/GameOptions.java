@@ -23,8 +23,10 @@ import java.util.Map;
 public final class GameOptions {
     /** How many seats a table has and how they are teamed: a {@link SeatPlan.Mode} id (docs/multiplayer.md). */
     public static final String PLAYERS = "players";
-    /** In 2 against 2: teammates may not share a unique card or an Objective. */
+    /** With teams: teammates may not share a unique card or an Objective. */
     public static final String TEAM_NO_DUPLICATES = "teamNoDuplicates";
+    /** With teams: whether each partner may Force drain the same player from the same location in a round. */
+    public static final String TEAM_FORCE_DRAINS = "teamForceDrains";
     public static final String DECK_SIZE = "deckSize";
     public static final String STARTING_CREDITS = "startingCredits";
     public static final String TIMER = "timer";
@@ -57,11 +59,19 @@ public final class GameOptions {
             players.choice(mode.getId(), mode.getLabel(), "Players: " + mode.getLabel().replace(" players", ""));
         register(players.build());
         register(GameOption.builder(TEAM_NO_DUPLICATES, Kind.MODE, Type.BOOLEAN, "Players: no duplicates in a team")
-                .help("In 2 against 2, teammates' decks may not share a unique card or an Objective.")
+                .help("With teams: teammates' decks may not share a unique card or an Objective.")
                 .scopes(Scope.CASUAL, Scope.BOT)
                 .availableWhen(f -> Multiplayer.enabled())
                 .defaultValue(f -> "false")
                 .shortLabel(v -> "true".equals(v) ? "Players: no duplicates in a team" : "Players: duplicates allowed in a team")
+                .build());
+        register(GameOption.builder(TEAM_FORCE_DRAINS, Kind.MODE, Type.CHOICE, "Players: Force drains by a team")
+                .help("With teams: how often a team may Force drain the same player from one location in a round, the turns of everybody at the table.")
+                .scopes(Scope.CASUAL, Scope.BOT)
+                .availableWhen(f -> Multiplayer.enabled())
+                .defaultValue(f -> "once")
+                .choice("once", "One player once per location and round", "Force drains: one player once per location and round")
+                .choice("noLimit", "No limit: each partner may", "Force drains: no team limit")
                 .build());
         register(GameOption.builder(DECK_SIZE, Kind.DECK_RULES, Type.INTEGER, "Deck: size")
                 .help("Every deck in this game must have exactly this many cards. Empty uses the format's own size.")

@@ -59,12 +59,12 @@ public final class TableSeats {
     private final Map<String, String> _removed = new LinkedHashMap<>();
 
     /**
-     * @param anySide      in 2 against 2, whether a seat takes a deck of either side ("Deck: same side allowed")
+     * @param anySide      with two teams, whether a seat takes a deck of either side ("Deck: same side allowed")
      * @param noDuplicates whether teammates may not share a unique card or an Objective
      */
     public TableSeats(SeatPlan.Mode mode, boolean anySide, boolean noDuplicates, SwccgCardBlueprintLibrary library) {
         _mode = mode;
-        _anySide = anySide || !mode.isTeams();
+        _anySide = anySide || mode.getTeams() != 2;
         _noDuplicates = noDuplicates && mode.isTeams();
         _library = library;
         _seats = new Seat[mode.getSeats()];
@@ -81,9 +81,9 @@ public final class TableSeats {
 
     public boolean isHost(String playerId) { return _host != null && _host.equals(playerId); }
 
-    /** The usual deck side of a seat in 2 against 2 (seats 1 and 3 Dark, 2 and 4 Light); null when every player is alone. */
+    /** The usual deck side of a seat with two teams (odd seats Dark, even seats Light); null when every player is alone or with three teams. */
     public Side getUsualSide(int index) {
-        return !_mode.isTeams() ? null : _mode.teamOf(index) == 0 ? Side.DARK : Side.LIGHT;
+        return _mode.getTeams() != 2 ? null : _mode.teamOf(index) == 0 ? Side.DARK : Side.LIGHT;
     }
 
     /** The only deck side a seat takes, or null when it takes both. */

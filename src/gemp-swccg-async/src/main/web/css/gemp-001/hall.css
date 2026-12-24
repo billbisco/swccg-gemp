@@ -2421,6 +2421,7 @@ td.gemp-table-empty {
 .table-seat--open { border-style: dashed; background: none; }
 .table-seat--team1 { border-left: 5px solid #d9534f; }
 .table-seat--team2 { border-left: 5px solid #5aa2e0; }
+.table-seat--team3 { border-left: 5px solid #63b863; }
 .table-seat--yours { outline: 2px solid #d4af37; }
 .table-seat-number { flex: 0 0 105px; color: #cfcfcf; }
 .table-seat-who { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
