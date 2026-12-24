@@ -279,11 +279,13 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                     game.getUserFeedback().sendAwaitingDecision(_playerId,
                             new MultipleChoiceAwaitingDecision(text, new String[]{"Yes", "No"}) {
                                 {
-                                    if (battleState.getSides() != null && !battleState.getSides().alliesOf(_playerId).isEmpty()) {
-                                        setParam("choose", "destiny");
+                                    if (battleState.getSides() != null) {
                                         List<String> order = battleState.getAskingOrder(_playerId);
                                         battleState.setAsked(_playerId, Collections.<String>emptySet(), isForAbility(gameState, battleState, modifiersQuerying)
                                                 ? order.subList(0, Math.max(0, order.indexOf(_playerId))) : Collections.<String>emptySet());
+                                    }
+                                    if (battleState.getSides() != null && !battleState.getSides().alliesOf(_playerId).isEmpty()) {
+                                        setParam("choose", "destiny");
                                         setParam("passTo", String.join(",", getPassTo(gameState, battleState, modifiersQuerying)));
                                     }
                                 }

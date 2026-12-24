@@ -104,8 +104,8 @@ A question whose every answer is a player's name ("Force drain at Hoth: whom?") 
 ### Whom the table waits for
 `<ge type="WF" allParticipantIds="p4,p5" seconds="3,0"/>`, only with more than two players, to everybody at the table and to who only watches: who has had an open question for more than half a second, and for how many seconds. Empty: nobody. New ones are told once a second, an answered one is taken back at once. It never says what is asked, and it is not in saved games or recordings. The new table shows "Choosing" with the question clock at the player and "Waiting for p4" where one's own question would stand; with two players it works that out by itself.
 
-### Battles with several players (proposed by the page, 24 December 2026)
-Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. The page is built against these names with made-up events.
+### Battles with several players
+Rules: [multiplayer-battles.md](multiplayer-battles.md). Everything is sent only in a game with more than two seats, and only while such a battle or question is open. Sent by `BattleSideStats`; `BattleSidesReplayDump` writes real battles for the page.
 
 | Event | Added | Meaning |
 |---|---|---|

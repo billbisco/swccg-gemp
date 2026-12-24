@@ -72,7 +72,7 @@ public class MixedTableMediatorTests {
         final Player player;
         final List<String> waitsFor = new ArrayList<>();
         int channel, question = -1;
-        Map<String, String[]> parameters;
+        com.gempukku.swccgo.logic.decisions.AwaitingDecision decision;
 
         Page(SwccgGameMediator game, int id, String name) throws Exception {
             player = new Player(id, name, "x", "", null, null, null, null);
@@ -91,7 +91,7 @@ public class MixedTableMediatorTests {
         public void visitGameEvent(GameEvent event) {
             if (event.getType() == GameEvent.Type.D) {
                 question = event.getAwaitingDecision().getAwaitingDecisionId();
-                parameters = event.getAwaitingDecision().getDecisionParameters();
+                decision = event.getAwaitingDecision();
             }
             if (event.getType() == GameEvent.Type.WF) {
                 assertEquals(event.getAllParticipantIds().size(), event.getSeconds().size());
@@ -131,8 +131,7 @@ public class MixedTableMediatorTests {
         //test3: the answer takes the name back, unless the same player is asked again at once
         Page first = pages.get(asked.first());
         int before = first.question;
-        String[] cards = first.parameters.get("cardId");
-        game.playerAnswered(first.player, first.channel, before, cards != null && first.parameters.containsKey("min") && !"0".equals(first.parameters.get("min")[0]) ? cards[0] : "");
+        game.playerAnswered(first.player, first.channel, before, com.gempukku.swccgo.game.seats.ForcedAnswers.answers(first.decision).get(0));
         late.look(game);
         first.look(game);
         List<String> last = List.of(late.waitsFor.get(late.waitsFor.size() - 1).split(","));
