@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -54,7 +55,7 @@ public class ResetTotalBattleDestinyModifier extends AbstractModifier {
     @Override
     public String getText(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard self) {
         final float value = _evaluator.evaluateExpression(gameState, modifiersQuerying, self);
-        if (gameState.getDarkPlayer().equals(_playerId))
+        if (gameState.getSide(_playerId) == Side.DARK)
             return "Dark side total battle destiny =" + GuiUtils.formatAsString(value);
         else
             return "Light side total battle destiny =" + GuiUtils.formatAsString(value);

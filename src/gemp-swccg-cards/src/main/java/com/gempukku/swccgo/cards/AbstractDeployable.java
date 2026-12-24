@@ -1170,7 +1170,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      */
     @Override
     public Action getMoveAtStartOfAttackRunAction(String playerId, SwccgGame game, PhysicalCard self) {
-        if (self.getOwner().equals(game.getLightPlayer())) {
+        if (game.getSide(self.getOwner()) == Side.LIGHT) {
             if (!checkRegularMoveRequirements(playerId, game, self, false)) {
                 return null;
             }
@@ -1927,7 +1927,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkDeliverCaptiveToPrisonRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (!playerId.equals(game.getDarkPlayer()) || !self.getOwner().equals(game.getDarkPlayer())
+        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -1954,7 +1954,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkTakeImprisonedCaptiveIntoCustodyRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (!playerId.equals(game.getDarkPlayer()) || !self.getOwner().equals(game.getDarkPlayer())
+        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -1981,7 +1981,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkLeaveFrozenCaptiveUnattendedRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (!playerId.equals(game.getDarkPlayer()) || !self.getOwner().equals(game.getDarkPlayer())
+        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -2008,7 +2008,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
      * @return true or false
      */
     private boolean checkTakeUnattendedFrozenCaptiveIntoCustodyRequirements(String playerId, SwccgGame game, PhysicalCard self) {
-        if (!playerId.equals(game.getDarkPlayer()) || !self.getOwner().equals(game.getDarkPlayer())
+        if (game.getSide(playerId) != Side.DARK || game.getSide(self.getOwner()) != Side.DARK
                 || self.getBlueprint().getCardCategory() != CardCategory.CHARACTER) {
             return false;
         }
@@ -2480,7 +2480,7 @@ public abstract class AbstractDeployable extends AbstractNonLocationPlaysToTable
         // Dark side starfighter at Death Star II sector moving toward Death Star II system
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.MOVE, self.getOwner())) {
             String playerId = self.getOwner();
-            if (game.getDarkPlayer().equals(playerId)
+            if (game.getSide(playerId) == Side.DARK
                     && Filters.and(Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)).accepts(game, self)
                     && !game.getModifiersQuerying().hasPerformedRegularMoveThisTurn(self)
                     && !Filters.canSpot(game, null, Filters.and(Filters.owner(game.getLightPlayer()), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector)))) {

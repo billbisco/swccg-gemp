@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.modifiers;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.state.GameState;
@@ -73,7 +74,7 @@ public class DestinyDrawForActionSourceModifier extends AbstractModifier {
         String sideText;
         if (_playerId==null)
             sideText = "Each";
-        else if (gameState.getDarkPlayer().equals(_playerId))
+        else if (gameState.getSide(_playerId) == Side.DARK)
             sideText = "Each dark side";
         else
             sideText = "Each light side";

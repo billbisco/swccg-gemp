@@ -50,6 +50,11 @@ public class InitiateBattleAction extends AbstractTopLevelRuleAction {
     }
 
     @Override
+    public boolean isAlwaysAgainstOneOpponent() {
+        return true;
+    }
+
+    @Override
     public String getText() {
         if (_free)
             return "Initiate battle for free";

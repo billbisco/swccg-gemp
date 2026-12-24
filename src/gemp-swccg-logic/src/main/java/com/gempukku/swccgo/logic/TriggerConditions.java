@@ -2034,7 +2034,7 @@ public class TriggerConditions {
         if (effectResult.getType() == EffectResult.Type.VERIFY_CARD_PILE) {
             VerifiedCardPileResult result = (VerifiedCardPileResult) effectResult;
             return playerId.equals(result.getPerformingPlayerId())
-                    && result.getZoneOwner().equals(game.getOpponent(playerId))
+                    && game.getGameState().areOpponents(playerId, result.getZoneOwner())
                     && result.getCardPile() == Zone.RESERVE_DECK;
         }
         return false;
@@ -2651,10 +2651,11 @@ public class TriggerConditions {
      * @return true or false
      */
     public static boolean isAboutToRemoveJustLostCardFromLostPile(SwccgGame game, EffectResult effectResult, Filterable cardFilter) {
-        String lightPlayer = game.getLightPlayer();
-        String darkPlayer = game.getDarkPlayer();
-        return isAboutToRemoveJustLostCardFromLostPile(game, effectResult, lightPlayer, cardFilter) ||
-                isAboutToRemoveJustLostCardFromLostPile(game, effectResult, darkPlayer, cardFilter);
+        for (String player : game.getGameState().getSeatedPlayers()) {
+            if (isAboutToRemoveJustLostCardFromLostPile(game, effectResult, player, cardFilter))
+                return true;
+        }
+        return false;
     }
 
     /**

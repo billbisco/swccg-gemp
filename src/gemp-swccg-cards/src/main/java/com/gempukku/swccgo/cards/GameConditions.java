@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.cards.conditions.AllAbilityAtLocationProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityInBattleProvidedByCondition;
 import com.gempukku.swccgo.cards.conditions.AllAbilityOnTableProvidedByCondition;
@@ -3324,7 +3325,7 @@ public class GameConditions {
                     continue;
                 if (Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.opponents(playerId), Filters.stolen, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
-                if (game.getLightPlayer().equals(playerId)
+                if (game.getSide(playerId) == Side.LIGHT
                         && Filters.canSpotForUniquenessChecking(game, Filters.and(Filters.captive, persona, Filters.not(Filters.canBeConvertedByDeployment(playerId)))))
                     continue;
 
@@ -4721,6 +4722,7 @@ public class GameConditions {
                 || gameState.getCurrentPhase() != Phase.CONTROL
                 || !Filters.controlsForForceDrain(playerId).accepts(gameState, modifiersQuerying, location)
                 || modifiersQuerying.isForceDrainAttemptedThisTurn(location)
+                || (gameState.getTableSeats() != null && gameState.getTableSeats().isForceDrainedThisRound(location))
                 || Filters.canSpot(game, null, Filters.and(Filters.owner(playerId), Filters.at(location), Filters.cannotParticipateInForceDrain)))
             return false;
 
@@ -4805,7 +4807,7 @@ public class GameConditions {
         return self.getZone() == Zone.LOCATIONS
                 && !game.getModifiersQuerying().isBluffCardStackedThisTurn()
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
-                && player.equals(game.getDarkPlayer())
+                && game.getSide(player) == Side.DARK
                 && isDuringYourTurn(game, player)
                 && hasHand(game, player);
     }
@@ -4822,7 +4824,7 @@ public class GameConditions {
     // Checks if player can flip a 'bluff card' at location.
     public static boolean canFlipBluffCardAtLocation(String player, SwccgGame game, PhysicalCard self) {
         return self.getZone() == Zone.LOCATIONS
-                && player.equals(game.getLightPlayer())
+                && game.getSide(player) == Side.LIGHT
                 && self.getBlueprint().isSpecialRuleInEffectHere(SpecialRule.BLUFF_RULES, self)
                 && isPhaseForPlayer(game, Phase.DEPLOY, game.getDarkPlayer())
                 && Filters.canSpot(game.getGameState().getStackedCards(self), game, Filters.bluffCard)
@@ -5722,7 +5724,7 @@ public class GameConditions {
      */
     public static boolean canReleaseUnattendedFrozenCaptiveAtLocation(SwccgGame game, String player, PhysicalCard self) {
         // Check that player controls the location and there is an unattended frozen captive at the location
-        if (player.equals(game.getLightPlayer())
+        if (game.getSide(player) == Side.LIGHT
                 && controls(game, player, self)
                 && Filters.canSpot(game, null, SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.unattendedFrozenCaptive, Filters.at(self))))
             return true;

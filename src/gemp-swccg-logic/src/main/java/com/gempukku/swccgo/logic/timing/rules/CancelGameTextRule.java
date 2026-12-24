@@ -72,39 +72,21 @@ public class CancelGameTextRule implements Rule {
 
                                 // For locations, check if game text on sides of locations need to be canceled
                                 if (card.getBlueprint().getCardCategory() == CardCategory.LOCATION) {
-                                    String dsPlayer = game.getDarkPlayer();
-                                    String lsPlayer = game.getLightPlayer();
-
-                                    // Check if DS game text needs to be canceled or restored
-                                    Collection<PhysicalCard> cardsCancelingGameTextForDS = modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, dsPlayer);
-                                    if (cardsCancelingGameTextForDS.isEmpty()) {
-                                        if (card.isLocationGameTextCanceledForPlayer(dsPlayer)) {
-                                            // Restore DS game text
-                                            triggerActions.add(getRestoreGameTextForPlayerAction(gameState, card, dsPlayer));
-                                        }
-                                    }
-                                    else {
-                                        if (!card.isLocationGameTextCanceledForPlayer(dsPlayer)) {
-                                            // Cancel DS game text
-                                            for (PhysicalCard sourceCard : cardsCancelingGameTextForDS) {
-                                                triggerActions.add(getCancelGameTextForPlayerAction(gameState, sourceCard, card, dsPlayer));
+                                    for (String player : gameState.getSeatedPlayers()) {
+                                        // Check if this player's game text needs to be canceled or restored
+                                        Collection<PhysicalCard> cardsCancelingGameTextForPlayer = modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, player);
+                                        if (cardsCancelingGameTextForPlayer.isEmpty()) {
+                                            if (card.isLocationGameTextCanceledForPlayer(player)) {
+                                                // Restore game text
+                                                triggerActions.add(getRestoreGameTextForPlayerAction(gameState, card, player));
                                             }
                                         }
-                                    }
-
-                                    // Check if LS game text needs to be canceled or restored
-                                    Collection<PhysicalCard> cardsCancelingGameTextForLS = modifiersQuerying.getCardsMarkingGameTextCanceledForPlayer(gameState, card, lsPlayer);
-                                    if (cardsCancelingGameTextForLS.isEmpty()) {
-                                        if (card.isLocationGameTextCanceledForPlayer(lsPlayer)) {
-                                            // Restore LS game text
-                                            triggerActions.add(getRestoreGameTextForPlayerAction(gameState, card, lsPlayer));
-                                        }
-                                    }
-                                    else {
-                                        if (!card.isLocationGameTextCanceledForPlayer(lsPlayer)) {
-                                            // Cancel LS game text
-                                            for (PhysicalCard sourceCard : cardsCancelingGameTextForLS) {
-                                                triggerActions.add(getCancelGameTextForPlayerAction(gameState, sourceCard, card, lsPlayer));
+                                        else {
+                                            if (!card.isLocationGameTextCanceledForPlayer(player)) {
+                                                // Cancel game text
+                                                for (PhysicalCard sourceCard : cardsCancelingGameTextForPlayer) {
+                                                    triggerActions.add(getCancelGameTextForPlayerAction(gameState, sourceCard, card, player));
+                                                }
                                             }
                                         }
                                     }

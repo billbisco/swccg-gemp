@@ -72,7 +72,7 @@ public abstract class AbstractMobileSystem extends AbstractSystem {
     public Action getMoveUsingHyperspeedAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, boolean asReact, boolean asMoveAway, boolean skipPhaseCheck, boolean asAdditionalMove, Filter moveTargetFilter) {
         ModifiersQuerying modifiersQuerying = game.getModifiersQuerying();
 
-        if (playerId.equals(game.getDarkPlayer())
+        if (game.getSide(playerId) == Side.DARK
                 && (skipPhaseCheck || GameConditions.isPhaseForPlayer(game, Phase.MOVE, playerId))
                 && !modifiersQuerying.hasPerformedRegularMoveThisTurn(self)
                 && !modifiersQuerying.mayNotMoveUsingHyperspeed(game.getGameState(), self)

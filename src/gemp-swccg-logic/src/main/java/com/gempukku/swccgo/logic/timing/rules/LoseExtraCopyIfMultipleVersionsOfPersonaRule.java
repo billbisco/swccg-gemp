@@ -47,70 +47,38 @@ public class LoseExtraCopyIfMultipleVersionsOfPersonaRule implements Rule {
 
                             List<TriggerAction> triggerActions = new LinkedList<TriggerAction>();
 
-                            // Check all the cards in play to see if there are overlapping personas in the dark side player's cards
-                            final String darkSidePlayerId = game.getDarkPlayer();
-                            Filter darkFilter = Filters.and(Filters.owner(darkSidePlayerId), Filters.hasPersona);
-                            Collection<PhysicalCard> darkCards = Filters.filterForUniquenessChecking(game, darkFilter);
-                            Collection<PhysicalCard> darkToBeLost = new LinkedList<>();
-                            for(PhysicalCard card: darkCards) {
-                                Set<Persona> personas = game.getModifiersQuerying().getPersonas(game.getGameState(), card);
-                                for(Persona persona:personas) {
-                                    if (Filters.filter(darkCards, game, Filters.persona(persona)).size()>1) {
-                                        darkToBeLost.add(card);
+                            // Check all the cards in play to see if there are overlapping personas in one player's cards
+                            for (final String playerId : game.getGameState().getSeatedPlayers()) {
+                                Filter filter = Filters.and(Filters.owner(playerId), Filters.hasPersona);
+                                Collection<PhysicalCard> cards = Filters.filterForUniquenessChecking(game, filter);
+                                Collection<PhysicalCard> toBeLost = new LinkedList<>();
+                                for(PhysicalCard card: cards) {
+                                    Set<Persona> personas = game.getModifiersQuerying().getPersonas(game.getGameState(), card);
+                                    for(Persona persona:personas) {
+                                        if (Filters.filter(cards, game, Filters.persona(persona)).size()>1) {
+                                            toBeLost.add(card);
+                                        }
                                     }
                                 }
-                            }
-                            if (!darkToBeLost.isEmpty()) {
+                                if (!toBeLost.isEmpty()) {
 
-                                final RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
-                                action.setText(darkSidePlayerId + "'s duplicated persona lost");
-                                action.setMessage(darkSidePlayerId + " must choose a duplicated persona to be lost");
+                                    final RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
+                                    action.setText(playerId + "'s duplicated persona lost");
+                                    action.setMessage(playerId + " must choose a duplicated persona to be lost");
 
-                                action.appendEffect(
-                                        new ChooseCardEffect(action, darkSidePlayerId, "Choose a card with a duplicated persona to be placed in lost pile", darkToBeLost) {
-                                            @Override
-                                            protected void cardSelected(PhysicalCard selectedCard) {
-                                                if (selectedCard.getZone().isInPlay())
-                                                    action.appendEffect(new PlaceCardInLostPileFromTableEffect(action, selectedCard, false, Zone.LOST_PILE, true, true));
-                                                else if (selectedCard.getZone()==Zone.STACKED)
-                                                    action.appendEffect(new PutStackedCardInLostPileEffect(action, darkSidePlayerId, selectedCard, false));
+                                    action.appendEffect(
+                                            new ChooseCardEffect(action, playerId, "Choose a card with a duplicated persona to be placed in lost pile", toBeLost) {
+                                                @Override
+                                                protected void cardSelected(PhysicalCard selectedCard) {
+                                                    if (selectedCard.getZone().isInPlay())
+                                                        action.appendEffect(new PlaceCardInLostPileFromTableEffect(action, selectedCard, false, Zone.LOST_PILE, true, true));
+                                                    else if (selectedCard.getZone()==Zone.STACKED)
+                                                        action.appendEffect(new PutStackedCardInLostPileEffect(action, playerId, selectedCard, false));
+                                                }
                                             }
-                                        }
-                                );
-                                triggerActions.add(action);
-                            }
-
-                            // Check all the cards in play to see if there are overlapping personas in the light side player's cards
-                            final String lightSidePlayerId = game.getLightPlayer();
-                            Filter lightFilter = Filters.and(Filters.owner(lightSidePlayerId), Filters.hasPersona);
-                            Collection<PhysicalCard> lightCards = Filters.filterForUniquenessChecking(game, lightFilter);
-                            Collection<PhysicalCard> lightToBeLost = new LinkedList<>();
-                            for(PhysicalCard card: lightCards) {
-                                Set<Persona> personas = game.getModifiersQuerying().getPersonas(game.getGameState(), card);
-                                for(Persona persona:personas) {
-                                    if (Filters.filter(lightCards, game, Filters.persona(persona)).size()>1) {
-                                        lightToBeLost.add(card);
-                                    }
+                                    );
+                                    triggerActions.add(action);
                                 }
-                            }
-                            if (!lightToBeLost.isEmpty()) {
-
-                                final RequiredRuleTriggerAction action = new RequiredRuleTriggerAction(_that);
-                                action.setText(lightSidePlayerId + "'s duplicated persona lost");
-                                action.setMessage(lightSidePlayerId + " must choose a duplicated persona to be lost");
-
-                                action.appendEffect(
-                                        new ChooseCardEffect(action, lightSidePlayerId, "Choose a card with a duplicated persona to be placed in lost pile", lightToBeLost) {
-                                            @Override
-                                            protected void cardSelected(PhysicalCard selectedCard) {
-                                                if (selectedCard.getZone().isInPlay())
-                                                    action.appendEffect(new PlaceCardInLostPileFromTableEffect(action, selectedCard, false, Zone.LOST_PILE, true, true));
-                                                else if (selectedCard.getZone()==Zone.STACKED)
-                                                    action.appendEffect(new PutStackedCardInLostPileEffect(action, lightSidePlayerId, selectedCard, false));
-                                            }
-                                        }
-                                );
-                                triggerActions.add(action);
                             }
 
                             return triggerActions;
