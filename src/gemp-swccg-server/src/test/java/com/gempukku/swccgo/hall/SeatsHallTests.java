@@ -66,6 +66,7 @@ public class SeatsHallTests {
             when(game.getFormat()).thenReturn(format);
             when(game.getPlayersPlaying()).thenAnswer(i -> new ArrayList<>(shuffled));
             when(game.isPlayerPlaying(any())).thenAnswer(i -> plan.getPlayers().contains(i.getArgument(0, String.class)));
+            when(game.isPlayerStillIn(any())).thenAnswer(i -> plan.getPlayers().contains(i.getArgument(0, String.class)));
             return game;
         }
 

@@ -188,10 +188,16 @@ abstract class SeatsHallGame {
     }
 
     protected Map<String, String> row() {
+        return row(_server.member(99, "Onlooker"), new ArrayList<>());
+    }
+
+    /** The table as this player's hall page lists it, and the games the page is told to open. */
+    protected Map<String, String> row(Player player, List<String> gamesToOpen) {
         Map<String, Map<String, String>> rows = new HashMap<>();
         HallChannelVisitor visitor = mock(HallChannelVisitor.class);
         doAnswer(i -> rows.put(i.getArgument(0), i.getArgument(1))).when(visitor).addTable(any(), any());
-        _server.hallServer.signupUserForHall(_server.member(99, "Onlooker"), visitor);
+        doAnswer(i -> gamesToOpen.add(i.getArgument(0))).when(visitor).newPlayerGame(any());
+        _server.hallServer.signupUserForHall(player, visitor);
         assertTrue("one table at most: " + rows.keySet(), rows.size() <= 1);
         return rows.isEmpty() ? null : rows.values().iterator().next();
     }

@@ -12,6 +12,7 @@ import com.esotericsoftware.kryo.serializers.MapSerializer;
 import com.esotericsoftware.kryo.util.DefaultInstantiatorStrategy;
 import com.esotericsoftware.kryo.util.Pool;
 import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
 import com.gempukku.swccgo.game.SwccgFormat;
@@ -201,6 +202,12 @@ public final class GameSaveCodec {
                 return new GameSerializer(k, type, config);
             }
         });
+        kryo.addDefaultSerializer(PhysicalCardImpl.class, new SerializerFactory.BaseSerializerFactory<CardSerializer>() {
+            @Override
+            public CardSerializer newSerializer(Kryo k, Class type) {
+                return new CardSerializer(k, type, config);
+            }
+        });
         kryo.addDefaultSerializer(HashMap.class, new SizedHashMapSerializer());
         kryo.addDefaultSerializer(HashSet.class, new SizedHashSetSerializer());
         return kryo;
@@ -263,6 +270,36 @@ public final class GameSaveCodec {
                 throw new KryoException(e);
             }
             return game;
+        }
+    }
+
+    private static final Field CARD_ID = field(PhysicalCardImpl.class, "_permanentCardId");
+
+    /**
+     * Writes a card's permanent id, which is its hash code, before anything else. What a card holds can lead back to a
+     * map or set with that same card in it; without its id the card would be filed under 0 there and not be found again.
+     */
+    static final class CardSerializer extends FieldSerializer<PhysicalCardImpl> {
+        CardSerializer(Kryo kryo, Class<PhysicalCardImpl> type, FieldSerializerConfig config) {
+            super(kryo, type, config);
+            removeField("_permanentCardId");
+        }
+
+        @Override
+        public void write(Kryo kryo, Output output, PhysicalCardImpl card) {
+            output.writeVarInt(card.getPermanentCardId(), false);
+            super.write(kryo, output, card);
+        }
+
+        @Override
+        protected PhysicalCardImpl create(Kryo kryo, Input input, Class<? extends PhysicalCardImpl> type) {
+            PhysicalCardImpl card = super.create(kryo, input, type);
+            try {
+                CARD_ID.setInt(card, input.readVarInt(false));
+            } catch (IllegalAccessException e) {
+                throw new KryoException(e);
+            }
+            return card;
         }
     }
 
