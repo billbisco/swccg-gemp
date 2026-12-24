@@ -17,6 +17,7 @@ import com.gempukku.swccgo.ai.seats.BotLoopGuard;
 import com.gempukku.swccgo.ai.seats.BotThreads;
 import com.gempukku.swccgo.ai.seats.MultiSeatAi;
 import com.gempukku.swccgo.ai.seats.SafeAnswers;
+import com.gempukku.swccgo.ai.seats.SeatPace;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
 import com.gempukku.swccgo.common.CardType;
@@ -81,6 +82,10 @@ public class SwccgGameMediator {
     private String _lastBot;
     private int _botFailures;
     private boolean _botsScheduled;
+    /** Real time spent on bots and people, only with more than two seats. */
+    private SeatPace _pace;
+    private long _botsScheduledAt;
+    private final Map<String, Long> _askedAt = new HashMap<String, Long>();
     // Any single decision that holds the game's write lock longer than this is logged with
     // enough context (game, player, decision, answer, phase) to find it in the replay.
     private static final long SLOW_ACTION_THRESHOLD_MS = 1000;
@@ -220,6 +225,7 @@ public class SwccgGameMediator {
             _seatOrder.add(participant.getPlayerId());
         _manySeats = participants.length > 2;
         _botLoopGuard = new BotLoopGuard(participants.length);
+        _pace = _manySeats ? new SeatPace() : null;
     }
 
     /** Tests: treat this game as one with more than two seats, whatever it has. */
@@ -343,6 +349,8 @@ public class SwccgGameMediator {
     }
 
     public void destroy() {
+        if (!_destroyed && _pace != null)
+            LOG.info("Pace of game " + _gameId + " with " + _seatOrder.size() + " seats: " + getPace());
         _destroyed = true;
     }
 
@@ -1603,6 +1611,8 @@ public class SwccgGameMediator {
                     if (awaitingDecision != null) {
                         if (awaitingDecision.getAwaitingDecisionId() == decisionId && !_swccgoGame.isFinished()) {
                             long startedAt = System.currentTimeMillis();
+                            long started = System.nanoTime();
+                            Long askedAt = _askedAt.remove(playerName);
                             String decisionText = awaitingDecision.getText();
                             try {
                                 _userFeedback.participantDecided(playerName);
@@ -1613,6 +1623,8 @@ public class SwccgGameMediator {
                                 addTimeSpentOnDecisionToUserClock(playerName);
 
                                 _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+                                if (_pace != null)
+                                    _pace.person(awaitingDecision, askedAt == null ? 0 : started - askedAt, System.nanoTime() - started);
                                 answered(playerName, answer);
                                 startClocksForUsersPendingDecision();
 
@@ -1746,6 +1758,14 @@ public class SwccgGameMediator {
         }
     }
 
+    /** Where the time went so far, in one line; null in a game for two. */
+    public String getPace() {
+        if (_pace == null)
+            return null;
+        com.gempukku.swccgo.game.seats.SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
+        return _pace.summary(seats == null ? 0 : seats.getRound());
+    }
+
     /** Starts the clock of everyone who is asked something now, and lets the bots among them answer. */
     private void startClocksForUsersPendingDecision() {
         startClocks();
@@ -1757,6 +1777,8 @@ public class SwccgGameMediator {
         for (String user : _userFeedback.getUsersPendingDecision()) {
             if (!_decisionQuerySentTimes.containsKey(user))
                 _decisionQuerySentTimes.put(user, currentTime);
+            if (_pace != null)
+                _askedAt.putIfAbsent(user, System.nanoTime());
         }
     }
 
@@ -1779,6 +1801,7 @@ public class SwccgGameMediator {
         if (_manySeats) {
             if (!_botsScheduled && nextBotAsked() != null) {
                 _botsScheduled = true;
+                _botsScheduledAt = System.nanoTime();
                 BotThreads.execute(this::oneBotAnswerOnItsThread);
             }
             return;
@@ -1838,6 +1861,8 @@ public class SwccgGameMediator {
         AwaitingDecision decision = _userFeedback.getAwaitingDecision(playerId);
         SwccgAiController ai = botFor(playerId);
         long startedAt = System.currentTimeMillis();
+        long started = System.nanoTime(), thought = 0;
+        _askedAt.remove(playerId);
         String answer = null;
         try {
             GameState gameState = _swccgoGame.getGameState();
@@ -1869,6 +1894,7 @@ public class SwccgGameMediator {
                         + phase + "), now " + playerId + " on \"" + decision.getText() + "\". They pass until the phase is over.");
             }
 
+            thought = System.nanoTime() - started;
             answer = firstAccepted(playerId, decision, answers);
             if (answer == null) {
                 giveUp(playerId, decision, "no answer to \"" + decision.getText() + "\" was accepted");
@@ -1877,6 +1903,8 @@ public class SwccgGameMediator {
             addTimeSpentOnDecisionToUserClock(playerId);
             sendBotChat(playerId, ai);
             _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+            if (_pace != null)
+                _pace.bot(decision, _botsScheduledAt == 0 ? 0 : started - _botsScheduledAt, thought, System.nanoTime() - started - thought);
             answered(playerId, answer);
             startClocks();
         } finally {
