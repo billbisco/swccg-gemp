@@ -47,7 +47,7 @@ public final class SidePayments implements Snapshotable<SidePayments>, Serializa
         /** Whoever paid most in this battle comes first, so whoever paid least has to pay in the end. Equal: who paid last. */
         MOST_PAID_FIRST;
 
-        public static final Order DEFAULT = LAST_PAYER_FIRST;
+        public static final Order DEFAULT = MOST_PAID_FIRST;
     }
 
     /** Looked at anew for each question, because every payment changes it. */
