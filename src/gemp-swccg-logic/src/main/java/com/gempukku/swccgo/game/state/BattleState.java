@@ -419,8 +419,12 @@ public class BattleState implements Snapshotable<BattleState> {
         // via a react) never enter currentParticipants, so the exclude modifier above never applied.
         // Apply ExcludedFromBattleModifier so getCardState returns INACTIVE for the rest of the battle.
         // Do not mark them inactive before they arrive — react itself must still be legal.
+        // In a Besieged battle the cards at the site that are not in it (e.g. a tractor beam holding the starship) stay active.
         Collection<PhysicalCard> presentButIneligible;
-        if (_isLocalTrouble) {
+        if (_isBesieged) {
+            presentButIneligible = Collections.emptyList();
+        }
+        else if (_isLocalTrouble) {
             presentButIneligible = Filters.filterActive(game, null, Filters.and(
                     Filters.initiallyParticipatesInBattle(_location),
                     Filters.in(_localTroubleParticipants),

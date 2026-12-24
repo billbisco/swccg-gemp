@@ -83,8 +83,7 @@ public class Card_2_056_Tests {
 		var spy = scn.GetLSCard("spy");
 		scn.MoveCardsToLSHand(undercover);
 		scn.SkipToLSTurn(Phase.DEPLOY);
-		assertTrue("Light Undercover (2_40) should be playable on the spy at a site during Light deploy.",
-				scn.LSCardPlayAvailable(undercover));
+		assertTrue(				scn.LSCardPlayAvailable(undercover));
 		scn.LSPlayCard(undercover);
 		scn.LSChooseCard(spy);
 		scn.PassAllResponses();
@@ -100,8 +99,7 @@ public class Card_2_056_Tests {
 		var dsSpy = scn.GetDSCard("dsSpy");
 		scn.MoveCardsToDSHand(dsUndercover);
 		scn.SkipToDSTurn(Phase.DEPLOY);
-		assertTrue("Dark Undercover (2_129) should be playable on Garindan at a site during Dark deploy.",
-				scn.DSCardPlayAvailable(dsUndercover));
+		assertTrue(				scn.DSCardPlayAvailable(dsUndercover));
 		scn.DSPlayCard(dsUndercover);
 		scn.DSChooseCard(dsSpy);
 		scn.PassAllResponses();
@@ -124,7 +122,6 @@ public class Card_2_056_Tests {
 			scn.MoveCardsToLocation(site, extraAtSite);
 		}
 	}
-
 
 	/**
 	 * Deploys Merc Sunlet on your Bothan Spy so the spy is a thief, then plays Undercover (2_40)
@@ -266,12 +263,10 @@ public class Card_2_056_Tests {
 		scn.PrepareLSDestiny(2);
 		assertTrue(scn.LSCardPlayAvailable(sabotage));
 		scn.LSPlayCard(sabotage);
-		if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon")) {
-			scn.LSChooseCard(blaster);
-		}
+		assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon"));
+		scn.LSChooseCard(blaster);
 		scn.PassAllResponses();
 
-		assertTrue(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
 		scn.LSChooseYes();
 		scn.PassAllResponses();
@@ -287,11 +282,9 @@ public class Card_2_056_Tests {
 		scn.SkipToLSTurn(Phase.CONTROL);
 		scn.PrepareLSDestiny(2);
 		scn.LSPlayCard(sabotage);
-		if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon")) {
-			scn.LSChooseCard(blaster2);
-		}
+		assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon"));
+		scn.LSChooseCard(blaster2);
 		scn.PassAllResponses();
-		assertTrue(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
 		scn.LSChooseNo();
 		scn.PassAllResponses();
@@ -369,7 +362,6 @@ public class Card_2_056_Tests {
         assertEquals(2f, Card2_056.getOnTableDeployCost(scn.game(), sabotage, pondaBlaster), scn.epsilon);
 		assertTrue(scn.LSCardPlayAvailable(sabotage));
 
-
 		scn.SkipToLSTurn(Phase.CONTROL);
 		assertTrue(Card2_056.hasNumericOnTableDeployCost(scn.game(), sabotage, pondaBlaster));
 		assertEquals(2f, Card2_056.getOnTableDeployCost(scn.game(), sabotage, pondaBlaster), scn.epsilon);
@@ -440,13 +432,10 @@ public class Card_2_056_Tests {
 		scn.PrepareLSDestiny(2);
 		assertTrue(scn.LSCardPlayAvailable(sabotage));
 		scn.LSPlayCard(sabotage);
-		if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon")) {
-			scn.LSChooseCard(blaster);
-		}
+		assertTrue(scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("weapon"));
+		scn.LSChooseCard(blaster);
 		scn.PassAllResponses();
-		if (scn.LSAnyDecisionsAvailable()) {
-			assertFalse(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
-		}
+		assertFalse(scn.LSAnyDecisionsAvailable());
 		scn.PassCardLeavingTable();
 		assertEquals(scn.DS, blaster.getOwner());
 		assertNotEquals(trooper, blaster.getAttachedTo());
@@ -476,7 +465,6 @@ public class Card_2_056_Tests {
 		scn.LSChooseCard(blizzard2);
 		scn.PassAllResponses();
 
-		assertTrue(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
 		scn.LSChooseYes();
 		scn.PassAllResponses();
@@ -486,7 +474,6 @@ public class Card_2_056_Tests {
 		assertEquals(site, blizzard2.getAtLocation());
 		assertNotEquals(spy, blizzard2.getAttachedTo());
 	}
-
 
 	@Test
 	public void SabotageThiefMayStealOrDestroyEmptyVehicle() {
@@ -509,7 +496,6 @@ public class Card_2_056_Tests {
 		scn.LSPlayCard(sabotage);
 		scn.LSChooseCard(liftTube);
 		scn.PassAllResponses();
-		assertTrue(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
 		scn.LSChooseNo();
 		scn.PassAllResponses();
@@ -545,18 +531,13 @@ public class Card_2_056_Tests {
 			if (scn.DSCardActionAvailable(trooper, "Jump off") || scn.DSActionAvailable("Jump off")) {
 				break;
 			}
-			if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("steal")) {
-				break;
-			}
 			if (scn.GetCurrentDecision() == null || !scn.GetCurrentDecision().getText().toLowerCase().contains("optional response")) {
 				break;
 			}
 			scn.PassResponses("optional");
 		}
 
-		if (scn.LSAnyDecisionsAvailable()) {
-			assertFalse(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
-		}
+		assertFalse(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.DSCardActionAvailable(trooper, "Jump off"));
 		scn.DSUseCardAction(trooper, "Jump off");
 		scn.PassAllResponses();
@@ -596,25 +577,15 @@ public class Card_2_056_Tests {
 			if (scn.DSHasCardChoiceAvailable(blizzard2) || scn.DSHasCardChoiceAvailable(droid)) {
 				break;
 			}
-			if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("steal")) {
-				break;
-			}
 			if (scn.GetCurrentDecision() == null || !scn.GetCurrentDecision().getText().toLowerCase().contains("optional response")) {
 				break;
 			}
 			scn.PassResponses("optional");
 		}
 
-		if (scn.LSAnyDecisionsAvailable()) {
-			assertFalse(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
-		}
+		assertFalse(scn.LSAnyDecisionsAvailable());
 		// Two cards leave together: owner chooses Lost Pile order. Last chosen sits on top.
-		if (scn.DSHasCardChoiceAvailable(droid)) {
-			scn.DSChooseCard(droid);
-		}
-		if (scn.DSHasCardChoiceAvailable(blizzard2)) {
-			scn.DSChooseCard(blizzard2);
-		}
+		scn.DSChooseCard(droid);
 		scn.PassAllResponses();
 		scn.PassCardLeavingTable();
 		assertEquals(Zone.TOP_OF_LOST_PILE, blizzard2.getZone());
@@ -622,7 +593,6 @@ public class Card_2_056_Tests {
 		assertEquals(scn.DS, blizzard2.getOwner());
 		assertEquals(scn.DS, droid.getOwner());
 	}
-
 
 	@Test
 	public void SabotageMayDestroyOwnWeaponButCannotSteal() {
@@ -653,10 +623,7 @@ public class Card_2_056_Tests {
 		scn.LSChooseCard(lsBlaster);
 		scn.PassAllResponses();
 
-		if (scn.LSAnyDecisionsAvailable()) {
-			String decision = scn.LSGetDecision().getText();
-			assertFalse("Steal must not be offered on own LS card: " + decision, decision.toLowerCase().contains("steal"));
-		}
+		assertFalse(scn.LSAnyDecisionsAvailable());
 		scn.PassCardLeavingTable();
 		assertEquals(Zone.TOP_OF_LOST_PILE, lsBlaster.getZone());
 		assertEquals(scn.LS, lsBlaster.getOwner());
@@ -681,7 +648,6 @@ public class Card_2_056_Tests {
 		scn.AttachCardsTo(vader, disruptor);
 		float onVader = Card2_056.getOnTableDeployCost(scn.game(), sabotage, disruptor);
 		assertEquals(1f, onVader, scn.epsilon);
-
 
 		float onTrooper = Card2_056.getOnTableDeployCost(scn.game(), sabotage, disruptor);
 		assertEquals(1f, onTrooper, scn.epsilon);
@@ -724,21 +690,8 @@ public class Card_2_056_Tests {
 		assertTrue(scn.LSHasCardChoiceAvailable(blaster2));
 		scn.LSChooseCard(blaster);
 
-		if (scn.LSAnyDecisionsAvailable() && scn.LSGetDecision().getText().toLowerCase().contains("optional")) {
-			scn.PassResponses("optional");
-		}
-
-		if (!scn.DSCardPlayAvailable(surprise)) {
-			String decision = scn.GetCurrentDecision() == null ? "null" : scn.GetCurrentDecision().getText();
-			assertTrue("Surprise not offered as optional response; decision=" + decision
-					+ " dsActions=" + scn.GetDSAvailableActions()
-					+ " lsDecision=" + (scn.LSAnyDecisionsAvailable() ? scn.LSGetDecision().getText() : "none"),
-					false);
-		}
+		assertTrue(scn.DSCardPlayAvailable(surprise));
 		scn.DSPlayCard(surprise);
-		if (scn.DSHasCardChoiceAvailable(sabotage)) {
-			scn.DSChooseCard(sabotage);
-		}
 		assertTrue(scn.DSHasCardChoiceAvailable(blaster));
 		scn.DSChooseCard(blaster);
 		assertTrue(scn.DSHasCardChoiceAvailable(blaster2));
@@ -774,18 +727,15 @@ public class Card_2_056_Tests {
 		GrantThiefToSpyAndGoUndercover(scn);
 
 		assertEquals(null, maulSaber.getBlueprint().getDeployCost());
-		assertFalse("Maul's Double-Bladed Lightsaber (13_75) has no printed Use X, so it has no numeric on-table deploy cost.",
-				Card2_056.hasNumericOnTableDeployCost(scn.game(), sabotage, maulSaber));
-		assertFalse("May not be stolen should suppress steal later, not targeting.",
-				Card2_056.canStealInsteadOfLose(scn.game(), sabotage, spy, maulSaber));
+		assertFalse(				Card2_056.hasNumericOnTableDeployCost(scn.game(), sabotage, maulSaber));
+		assertFalse(				Card2_056.canStealInsteadOfLose(scn.game(), sabotage, spy, maulSaber));
 
 		scn.SkipToLSTurn(Phase.CONTROL);
 		scn.PrepareLSDestiny(2);
 		assertTrue(scn.LSCardPlayAvailable(sabotage));
 		scn.LSPlayCard(sabotage);
 		assertTrue(scn.LSHasCardChoiceAvailable(blaster));
-		assertFalse("Saber is not a Sabotage target because deploy cost is undefined, not because of May not be stolen.",
-				scn.LSHasCardChoiceAvailable(maulSaber));
+		assertFalse(				scn.LSHasCardChoiceAvailable(maulSaber));
 		assertEquals(Zone.ATTACHED, maulSaber.getZone());
 		assertEquals(maul, maulSaber.getAttachedTo());
 	}
@@ -846,14 +796,12 @@ public class Card_2_056_Tests {
 		assertTrue(scn.LSCardPlayAvailable(sabotage));
 		scn.LSPlayCard(sabotage);
 		// Spy choice comes before EWDV targeting.
-		assertTrue("Should offer Undercover spy choice before destiny", scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSHasCardChoiceAvailable(spy));
 		assertTrue(scn.LSHasCardChoiceAvailable(spy2));
 		scn.LSChooseCard(spy2);
 		assertTrue(scn.LSHasCardChoiceAvailable(blaster));
 		scn.LSChooseCard(blaster);
 		scn.PassAllResponses();
-		assertTrue(scn.LSAnyDecisionsAvailable());
 		assertTrue(scn.LSGetDecision().getText().toLowerCase().contains("steal"));
 		scn.LSChooseYes();
 		scn.PassAllResponses();
