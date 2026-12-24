@@ -12,7 +12,13 @@ function wrap(nodes) {
         click(fn) { nodes.forEach(n => n.click = fn); return this; },
         trigger(event) { nodes.forEach(n => n[event]?.()); return this; }
     };
-    for (const key of ['append', 'button', 'slider', 'css']) result[key] = () => result;
+    for (const key of ['button', 'slider', 'css']) result[key] = () => result;
+    // Rows are added as text: note the fields in them that were not made on their own
+    result.append = content => {
+        if (typeof content === 'string')
+            for (const field of content.matchAll(/<(?:select|input|button)[^>]*id='([^']+)'/g)) fields[field[1]] ||= {value: ''};
+        return result;
+    };
     return result;
 }
 function $(selector) {
@@ -50,5 +56,28 @@ assert.strictEqual(fields.formatSelect.value, 'anything_goes');
 assert(requests.at(-1).includes('format:anything_goes'));
 assert(!requests.at(-1).includes('set:601'));
 assert(!requests.at(-1).includes('name:Superficial'));
+
+// The newer filters: uniqueness, system, characteristic, species, second icon, numbers and exact phrases
+const set = (id, value) => { fields[id].value = value; fields[id].change(); };
+set('uniquenessSelect', 'DIAMOND_1');
+assert(requests.at(-1).split(' ').includes('uniqueness:DIAMOND_1'), requests.at(-1));
+set('systemSelect', 'Yavin_4');
+set('keywordSelect', 'SPY');
+set('speciesSelect', 'WOOKIEE');
+for (const param of ['uniqueness:DIAMOND_1', 'system:Yavin_4', 'keyword:SPY', 'species:WOOKIEE'])
+    assert(requests.at(-1).split(' ').includes(param), requests.at(-1));
+set('secondIconSelect', 'WARRIOR');
+assert(requests.at(-1).split(' ').includes('icon:WARRIOR'), requests.at(-1));
+set('iconSelect', 'PILOT');
+assert(requests.at(-1).split(' ').includes('icon:PILOT,WARRIOR'), requests.at(-1));
+let count = requests.length;
+set('parsecCompareSelect', 'LESS_THAN');
+assert.strictEqual(requests.length, count, 'a comparison without a number does not filter');
+set('parsecValueInput', '3');
+assert(requests.at(-1).includes(' parsecCompare:LESS_THAN parsec:3'), requests.at(-1));
+set('gametextInput', 'cancel "Force drain"  site');
+assert(requests.at(-1).includes(' gametext:cancel gametext:Force_drain gametext:site'), requests.at(-1));
+fields.resetAdvancedFiltersButton.click();
+assert(!/uniqueness|system|keyword|species|icon|parsec|gametext/.test(requests.at(-1)), requests.at(-1));
 console.log('deckbuilder format default and explicit selection requests passed');
 
