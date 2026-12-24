@@ -152,7 +152,7 @@ public class Card210_018 extends AbstractUsedOrLostInterrupt {
             action3.setText("Wave hand: Subtract 2 from destiny");
             // Allow response(s)
             action3.allowResponses(
-                    new RespondablePlayCardEffect(action2) {
+                    new RespondablePlayCardEffect(action3) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
                             // Perform result(s)
