@@ -13132,7 +13132,7 @@
     ],
     "cardSubtype": "USED_OR_STARTING",
     "lore": "Imperial officers are issued coded cylinders which access computer information via Scomp links. Each cylinder is coded to the officer's own security clearance.",
-    "gameText": "USED: Take Executor: Control Station, Homing Beacon, or Kessel into hand from Reserve Deck; reshuffle. STARTING: If Conference Room on table, deploy Ord Mantell, Death Star: War Room, There Is No Try, and two always [Immune to Alter] Effects (except Endor Shield or You Cannot Hide Forever). Place Interrupt in Lost Pile.",
+    "gameText": "USED: Take Executor: Control Station, Homing Beacon, or Kessel into hand from Reserve Deck; reshuffle. STARTING: If Conference Room on table, deploy from Reserve Deck Ord Mantell, Death Star: War Room, There Is No Try, and two always [Immune to Alter] Effects (except Endor Shield or You Cannot Hide Forever). Place this Interrupt in Lost Pile.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -13961,7 +13961,7 @@
         "count": 2
       },
       {
-        "icon": "INTERIOR_SITE",
+        "icon": "EXTERIOR_SITE",
         "count": 1
       },
       {
@@ -14047,9 +14047,9 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Bounty hunters watch from the shadows.",
-    "gameText": "Deploy on table. Once per game, may deploy Bluffs from Reserve Deck; reshuffle. Bluffs gains [Light Side Force] and [Dark Side Force]. Once per battle, may deploy a bluff card (if it is a character or vehicle) as a react. To reveal a bluff card, opponent must first use X Force, where X = 4 - number of bluff cards. Immune to Alter.",
-    "destiny": 3.0,
+    "lore": "On her assignment to kill Sharad Hett, Aurra used her patience and cunning to help track down the Jedi Master.",
+    "gameText": "Deploy on table. Once per game, may deploy Bluffs from Reserve Deck; reshuffle. Bluffs gains [Light Side Force] and [Dark Side Force]. Once per battle, may deploy a bluff card (if it is a character or vehicle) as a 'react.' To reveal a bluff card, opponent must first use X Force, where X = 4 - number of bluff cards. (Immune to Alter.)",
+    "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
@@ -14058,6 +14058,10 @@
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -14423,6 +14427,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "DEPLOYS_ON_CHARACTERS"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -14659,6 +14666,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
+    "lore": "The last remaining Grand Admiral. Found legendary Katana fleet of missing Dreadnaughts. Military genius. Master of unorthodox tactics. Passionate collector of art. Leader.",
     "gameText": "Adds 3 to power of anything he pilots. Your [Independent] starships are lost. Once per turn, if at a system of parsec > 6, may deploy a Dreadnaught here from under your Starting Effect. Once per turn, if opponent's alien at same or related location, may peek at opponent's hand.",
     "deployCost": 4.0,
     "destiny": 1.0,
@@ -14686,6 +14694,9 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "LEADER"
+    ],
     "personas": [
       "THRAWN"
     ],
@@ -14711,7 +14722,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "'You've picked one up... watch it!'",
+    "lore": "'You've picked one up . . . watch it!'",
     "gameText": "For remainder of turn, opponent must first use 1 Force to fire a weapon and opponent's starship weapon destiny draws are -1. OR During opponent's deploy phase, [download] an Imperial of ability < 3 (except an admiral) aboard your starship.",
     "destiny": 5.0,
     "credits": 0,
@@ -15604,7 +15615,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "While this side up, wherever you have a trooper riding a dewback, add one battle destiny. [Virtual Set 2] Local Trouble may be played at exterior Tatooine sites. Once during your control phase, may peek at the top X cards of your Reserve Deck, where X = number of Tatooine locations you occupy; take one into hand and reshuffle. Opponent's characters require +1 Force to move from Tatooine sites using their landspeed. Flip this card if opponent controls more Tatooine sites than you.",
+    "gameText": "While this side up, wherever you have a trooper 'riding' a dewback, add one battle destiny. [Virtual Set 2] Local Trouble may be played at exterior Tatooine sites. Once during your control phase, may peek at the top X cards of your Reserve Deck, where X = number of Tatooine locations you occupy; take one into hand and reshuffle. Opponent's characters require +1 Force to move from Tatooine sites using their landspeed. Flip this card if opponent controls more Tatooine sites than you.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -15833,7 +15844,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "'Zeet tu seet. Jabba no tuzindy honkabee.'",
-    "gameText": "Deploy on your [Reflections II] Objective; 'Xizor' on it (and on Guri) is treated as 'Shada'. Non-[Lightsaber] alien females are Mistryl and Black Sun agents. You may not deploy cards with ability except Mistryl and [Independent] starships. Unique (*) Mistryl (except Kitik) are power +2. (Immune to Alter.)",
+    "gameText": "Deploy on your [Reflections II] Objective; 'Xizor' on it (and on Guri) is treated as 'Shada'. Non-[Permanent Weapon] alien females are Mistryl and Black Sun agents. You may not deploy cards with ability except Mistryl and [Independent] starships. Unique (*) Mistryl (except Kitik) are power +2. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -16088,8 +16099,13 @@
       {
         "icon": "WARRIOR",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ],
+    "species": "DUG",
     "hasVirtualSuffix": true
   },
   {
@@ -16356,7 +16372,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "While Qui-Gon spent years maintaining peace, Maul was sharpening his combat skills. Those years of training came to fruition in one fateful moment.",
-    "gameText": "Deploy on table. Your lightsaber and [Maintenance] cards are lost. 'Vader' on your Interrupts may be treated as 'Maul or Mara Jade.' Wherever you have an Effect with 'skill' in its game text, your Force drains and battle destiny draws are +1. (Immune to Alter.)",
+    "gameText": "Deploy on table. Your [Permanent Weapon] and [Maintenance] cards are lost. 'Vader' on your Interrupts may be treated as 'Maul or Mara Jade.' Wherever you have an Effect with 'skill' in its game text, your Force drains and battle destiny draws are +1. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -16366,6 +16382,10 @@
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -16391,7 +16411,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on Sidious. While at Senate, if a battle was just initiated anywhere, opponent must relocate this card to their participating non-droid character; during battle here, your destiny draws may not be canceled. If that character is about to be captured, lost, or forfeit, relocate this card to Sidious.",
+    "gameText": "Deploy on Sidious. While at Senate, if battle was just initiated anywhere, opponent must relocate this card to their participating non-droid character; during battle here, your destiny draws may not be canceled. If character about to be captured, missing or lost, relocate this card to Sidious; may take any one card into hand from Reserve Deck; reshuffle.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -16403,7 +16423,8 @@
         "icon": "EPISODE_I",
         "count": 1
       }
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_41",
@@ -16589,7 +16610,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on Senate. May raise your converted Senate to the top. Jedi here are politics +4. While your total politics here > 5, at battlegrounds where you have an Imperial, your Force drains and battle destiny draws are +1.",
+    "lore": "The Emperor disbanded the Imperial Senate 'for the duration of the emergency,' seizing absolute power. He planned to extend rule by terrorizing planets into submission.",
+    "gameText": "Deploy on Senate. May raise your converted Senate to the top. Jedi here are politics +4. While your total politics here > 5, at battlegrounds where you have an Imperial, your Force drains and battle destiny draws are +1. Your aliens (except Mara), senators, Maul, and [Independent] starships are lost. (Immune to Alter.)",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -16677,7 +16699,8 @@
     "cardTypes": [
       "DARK_JEDI_MASTER"
     ],
-    "gameText": "Whenever a Jedi is forfeited and you have exactly two Dark Jedi on table, retrieve 2 Force. While at your Senate and you have no senators here, Sidious is politics +4 and his game text may not be canceled. Immune to [Virtual Set 16] objective.",
+    "lore": "Leader. Trade Federation.",
+    "gameText": "Whenever a Jedi is forfeited and you have exactly two Dark Jedi on table, retrieve 2 Force. While at your Senate and you have no senators here, Sidious is politics +4 and his game text may not be canceled. Immune to [Virtual Set 3] Leia and attrition.",
     "deployCost": 6.0,
     "destiny": 1.0,
     "credits": 0,
@@ -16688,7 +16711,15 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "DEATH_STAR_II",
+        "count": 1
+      },
+      {
         "icon": "DARK_JEDI_MASTER",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
         "count": 1
       },
       {
@@ -16696,9 +16727,14 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "LEADER",
+      "TRADE_FEDERATION"
+    ],
     "personas": [
       "SIDIOUS"
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_47",
@@ -16759,10 +16795,15 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on Sidious. If with [Virtual Set 16] Expand The Empire during your control phase: relocate this card to an [Episode I] Jedi at a battleground or Senate (otherwise, retrieve 1 Force). If on a Jedi, add one battle destiny here, Jedi may not use Force, and Jedi is lost at end of turn.",
+    "lore": "Hologram.",
+    "gameText": "Deploy on Sidious. If with [Virtual Set 16] Expand The Empire during your control phase: relocate this card to an [Episode I] Jedi at a battleground or Senate (otherwise, retrieve 1 Force). If on a Jedi, add one battle destiny here, and if that Jedi just lost, relocate this card to Sidious.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
+      {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
       {
         "icon": "EFFECT",
         "count": 1
@@ -16771,7 +16812,11 @@
         "icon": "EPISODE_I",
         "count": 1
       }
-    ]
+    ],
+    "keywords": [
+      "HOLOGRAM"
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_49",
@@ -16793,12 +16838,21 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. Your clones and Coruscant guards are destiny +1 when drawn for weapon or battle destiny. Once per turn, may cancel a Force drain by placing here from hand a clone or Coruscant guard. Characters may deploy aboard your starships for free.",
+    "lore": "The Empire is able to quickly relocate its manpower, deploying its troops as efficiently as possible.",
+    "gameText": "Deploy on table. Your clones and Coruscant guards are destiny +1 when drawn for weapon or battle destiny. Once per turn, may cancel a Force drain by placing here from hand a clone or Coruscant guard. Characters may deploy from here as if from hand.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -16824,15 +16878,25 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on Sidious. If at Senate, at start of your turn may draw 2 cards from Reserve Deck. During your move phase, relocate this Effect to a Rebel or Jedi at a battleground; that character loses all immunity to attrition and is power and forfeit -2.",
+    "lore": "With enough political support, any number of devious plans can be put into motion.",
+    "gameText": "Deploy on Sidious. If at Senate, at start of your turn may draw 2 cards from Reserve Deck. During your move phase, relocate this Effect to a Rebel or Jedi at a battleground; that character loses all immunity to attrition. If this Effect just lost, relocate it to Sidious.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
       {
+        "icon": "CORUSCANT",
+        "count": 1
+      },
+      {
         "icon": "EFFECT",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_51",
@@ -16853,6 +16917,7 @@
     "cardTypes": [
       "DROID"
     ],
+    "lore": "Infantry battle droid who assumed command after his regiment's commander fell to Amidala's blaster. Re-routed Droid Control Ship orders to himself in the heat of battle.",
     "gameText": "Heroic. When deployed, may play a Defensive Shield from under your Starting Effect (as if from hand). During your move phase, may use 1 Force to 'break cover' of an Undercover spy here. 3B3-10's forfeit may not be reduced.",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -16865,12 +16930,25 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "THEED_PALACE",
+        "count": 1
+      },
+      {
         "icon": "DROID",
+        "count": 1
+      },
+      {
+        "icon": "PRESENCE",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
     "keywords": [
-      "HEROIC"
+      "HEROIC",
+      "INFANTRY_BATTLE_DROID"
     ],
     "modelTypes": [
       "BATTLE"
@@ -16986,12 +17064,13 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "May not deploy to Bespin, Dagobah, Endor, or Hoth. While a creature here, your characters present may not move from here. If a creature here is lost, its owner loses 3 Force. If opponent's character here was just eaten, retrieve 3 Force (6 if Padme).",
+    "locationDarkSideGameText": "If opponent's character here was just eaten, retrieve 3 Force (6 if Padme). If you control an adjacent site during your control phase (and a ferocious creature here), opponent loses 1 Force.",
+    "locationLightSideGameText": "May not deploy to Bespin, Dagobah, Endor or Hoth. While a creature here, your characters present may not move from here. If a creature here is lost, its owner loses 3 Force.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
+        "icon": "TATOOINE",
         "count": 1
       },
       {
@@ -17003,7 +17082,15 @@
         "count": 1
       },
       {
+        "icon": "LIGHT_FORCE",
+        "count": 1
+      },
+      {
         "icon": "PLANET",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -17028,19 +17115,17 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "gameText": "Use 1 Force to deploy a pit. OR At end of your deploy phase, target a non-frozen captive at a site; captive is released and relocated to a related pit you do not occupy. OR During an attack, cancel a just drawn weapon destiny.",
+    "lore": "Things went from bad to worse when Luke was attacked by a dianoga, a parasitic predator native to the planet Vodran.",
+    "gameText": "Use 1 Force to deploy a pit from Reserve Deck; reshuffle. OR At end of your deploy phase, target a non-frozen captive at a site; captive is released and relocated to a related pit you do not occupy. OR During an attack, cancel a just drawn weapon destiny.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "SPECIAL_EDITION",
-        "count": 1
-      },
-      {
         "icon": "INTERRUPT",
         "count": 1
       }
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_56",
@@ -17215,14 +17300,14 @@
     ],
     "cardSubtype": "STARFIGHTER",
     "lore": "Part of limited production run of TIE defenders. Testing of the prototype defender indicated the need for a more powerful hyperdrive, which was added for this production model.",
-    "gameText": "May deploy as a 'react'. Permanent pilot provides ability of 2. When deployed (except as a 'react'), may play a Defensive Shield from under your Starting Effect (as if from hand).",
+    "gameText": "Heroic. Permanent pilot provides ability of 2. When deployed, may play a Defensive Shield (and/or deploy a non-cannon weapon on this starship) from under your Starting Effect (as if from hand).",
     "deployCost": 2.0,
     "destiny": 2.0,
     "credits": 0,
-    "power": 3.0,
-    "forfeit": 3.0,
+    "power": 4.0,
+    "forfeit": 4.0,
     "maneuver": 4.0,
-    "hyperspeed": 4.0,
+    "hyperspeed": 3.0,
     "icons": [
       {
         "icon": "DEATH_STAR_II",
@@ -17239,13 +17324,10 @@
       {
         "icon": "PILOT",
         "count": 1
-      },
-      {
-        "icon": "SCOMP_LINK",
-        "count": 1
       }
     ],
     "keywords": [
+      "HEROIC",
       "ONYX_SQUADRON"
     ],
     "modelTypes": [
@@ -17372,20 +17454,26 @@
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_16",
     "rarity": "V",
-    "cardCategory": "EFFECT",
+    "cardCategory": "DEFENSIVE_SHIELD",
     "cardTypes": [
-      "EFFECT"
+      "DEFENSIVE_SHIELD"
     ],
-    "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. While you occupy at least 3 battlegrounds or opponent occupies no battlegrounds, you lose no more than 2 Force from each Force drain or 'insert' card.",
+    "lore": "Oola had to choose between giving in to Jabba's constant advances or resisting him and inciting his wrath.",
+    "gameText": "Plays on table. While you occupy at least 3 battlegrounds or opponent occupies no battlegrounds, you lose no more than 2 Force from each Force drain or 'insert' card.",
+    "deployCost": 0.0,
     "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "EFFECT",
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
         "count": 1
       }
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_64",
@@ -17890,7 +17978,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Coruscant system, Imperial City, and A Sith's Plans.  May deploy If The Trace Was Correct.\nFor remainder of game, you may not deploy [Episode I] Dark Jedi.  Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.\nWhile this side up, may take Galen's Fighter into hand from Reserve Deck; reshuffle.  Galen's immunity to attrition is +2 for each Jedi present.\nFlip this card if Galen or Vader at a battleground site and opponent does not have a unique (•) character of ability > 3 present at a battleground site.",
+    "gameText": "Deploy Coruscant system, Imperial City, and A Sith's Plans. May also deploy If The Trace Was Correct.\nFor remainder of game, you may not deploy [Episode I] Dark Jedi. Whenever a character hit by Galen's Lightsaber or Vader's Lightsaber leaves table, opponent loses 2 Force.\nWhile this side up, may take Galen's Fighter into hand from Reserve Deck; reshuffle. Galen's immunity to attrition is +2 for each Jedi present.\nFlip this card if Galen or Vader at a battleground site and opponent does not have a unique (•) character of ability > 3 present at a battleground site.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -18039,13 +18127,12 @@
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_17",
     "rarity": "V",
-    "cardCategory": "EFFECT",
+    "cardCategory": "EPIC_EVENT",
     "cardTypes": [
-      "EFFECT"
+      "EPIC_EVENT"
     ],
-    "cardSubtype": "NORMAL",
-    "lore": "",
     "gameText": "Deploy on table. During battle, Lightsaber Parry, Tarkin's Orders, and There Is No Conflict gain: \"If Vader or Galen present: USED: Target a vehicle or starship present. Draw destiny. If destiny > 2, target 'thrown' (hit and adds its printed defense value to your total power). LOST: Target opponent's character present and choose (then draw destiny): if destiny > ability, target 'choked' (lost); OR if destiny +1 > ability, target 'drained of life' (hit and opponent loses 2 Force).\"",
+    "deployCost": 0.0,
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -18054,7 +18141,7 @@
         "count": 1
       },
       {
-        "icon": "EFFECT",
+        "icon": "EPIC_EVENT",
         "count": 1
       }
     ],
@@ -38566,6 +38653,10 @@
       },
       {
         "icon": "DEFENSIVE_SHIELD",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],

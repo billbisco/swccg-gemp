@@ -115,7 +115,7 @@ public class ExchangeCardsInHandWithTopCardInCardPileEffect extends AbstractSubA
                                     listener.onCardFact(game, source.getOwner(), "docking-bay", source);
 
                                 actionsEnvironment.emitEffectResult(
-                                        new ExchangedCardsInCardPileResult(subAction));
+                                        new ExchangedCardsInCardPileResult(subAction, _cardsToPlaceInCardPile));
                             }
                         }
                     }

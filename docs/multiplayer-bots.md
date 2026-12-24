@@ -68,3 +68,20 @@ mvn -pl gemp-swccg-server -am test -Dtest=MultiSeatBotBatchTests -Dsurefire.fail
 | `seats.fail` | true | Whether a game that does not finish fails the test |
 
 A mode the engine can't start is skipped, and the output says so. The same seed plays the same game with BEGINNER and ADVANCED; RANDO rolls its own dice. Two runs with equal fingerprints made the same decisions: that is how to check that a change leaves games for two alone.
+
+## What a game costs
+32 whole games with only bots on one core of the test machine (24 December 2026), with the engine keeping at most 20 earlier states for a revert. Without that limit one game for eight held 0.7 to 1.4 GB, and one with 60-card decks ran out of memory.
+
+| Game | Decisions | Processor time | Per decision | Slowest decision | Most decisions in one phase | Memory at the end |
+|---|---|---|---|---|---|---|
+| ffa3, 60 cards | 2,400 to 4,900 | 2 to 6 s | 0.9 to 1.4 ms | 31 ms | 248 | 8 to 9 MB |
+| ffa4 | 2,300 to 11,800 | 2 to 10 s | 0.8 to 1.0 ms | 24 ms | 465 | 7 to 11 MB |
+| 2v2, 60 cards | 4,800 to 6,900 | 3 to 6 s | 0.6 to 1.4 ms | 48 ms | 465 | 9 to 10 MB |
+| ffa6 | 6,700 to 19,400 | 7 to 37 s | 1.0 to 2.2 ms | 42 ms | 818 | 10 to 15 MB |
+| ffa8, 40 cards | 10,400 to 18,100 | 15 to 33 s | 1.5 to 2.2 ms | 51 ms | 694 | 12 to 13 MB |
+| ffa8, 60 cards | 21,000 to 31,700 | 39 to 68 s | 2.0 to 2.4 ms | 75 ms | 1,141 | 16 to 18 MB |
+
+The first game of a run is left out of the time per decision, slowest decision and memory columns: loading the cards is in it.
+
+- Memory is not the limit, the processor is. In a game for eight the bots give about 2,000 to 2,500 answers in a round, 4 to 6 seconds of one core. That is what a person at the table waits for between two of their turns when every other seat is a bot; games at the same time share the bot threads.
+- **Recommended limit: 4 games with more than two seats at a time**, and no more than one of them without a person. Four games for eight with 60-card decks hold about 75 MB; with one bot thread a person then waits up to about 25 seconds a round, with two about 12, on a processor as fast as this one. The hall enforces a stricter one for now: all these games together have at most `multiplayer.maxSeats` (8) seats. Raise it once the engine keeps fewer earlier states. Measure again on the server before raising it.

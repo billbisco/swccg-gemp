@@ -20,6 +20,8 @@ class Card {
     sideways = false;
     onSide = false;
     inBattle = false;
+    // Besieged: this character fights from aboard a captured starship, so it is drawn in the battle and not with the ship
+    battlesFromAboard = false;
     attackingInAttack = false;
     defendingInAttack = false;
     inDuelOrLightsaberCombat = false;
@@ -348,6 +350,12 @@ class Card {
             }
             node.src = thumb;
         }
+    }
+
+    getCardsDrawnWithThis() {
+        return this.attachedCards.filter(function (attached) {
+            return !attached.data("card").battlesFromAboard;
+        });
     }
 
     static getImageUrl(blueprintId) {

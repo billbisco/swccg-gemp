@@ -28,12 +28,22 @@ import java.util.List;
 /** Legacy Block 5 Coruscant: Jedi Council Chamber (V), printing 72. */
 public class Card1250_072 extends AbstractSite {
     public Card1250_072() {
-        super(Side.LIGHT, Title.Jedi_Council_Chamber, Title.Coruscant, Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_5, Rarity.V);
+        this(ExpansionSet.VIRTUAL_BLOCK_5);
+    }
+
+    /** The same card in another set (the Original Virtual printing 1116_29). */
+    protected Card1250_072(ExpansionSet expansionSet) {
+        super(Side.LIGHT, Title.Jedi_Council_Chamber, Title.Coruscant, Uniqueness.UNIQUE, expansionSet, Rarity.V);
         setVirtualSuffix(true);
         setLocationLightSideGameText("May not be deployed if your Senate on table. If you just deployed a Jedi Council Member here, may take any one card into hand from Used Pile; reshuffle.");
         setLocationDarkSideGameText("If your non-battleground site on table with no related locations (or if you do not control a battleground site), [Virtual Block 5] Wipe Them Out, All Of Them is suspended.");
         addIcon(Icon.LIGHT_FORCE, 3);
         addIcons(Icon.CORUSCANT, Icon.EPISODE_I, Icon.INTERIOR_SITE, Icon.PLANET);
+    }
+
+    /** The Wipe Them Out, All Of Them that this printing suspends: [Virtual Block 5]. */
+    protected Filter wipeThemOut() {
+        return Filters.and(Icon.LEGACY_BLOCK_5, Filters.title("Wipe Them Out, All Of Them"));
     }
 
     @Override
@@ -67,6 +77,6 @@ public class Card1250_072 extends AbstractSite {
         Condition suspended = (state, modifiers) -> !GameConditions.controls(game, playerId, Filters.battleground_site)
                 || GameConditions.canSpot(game, self, isolated);
         return List.of(new SuspendsCardModifier(self,
-                Filters.and(Icon.LEGACY_BLOCK_5, Filters.title("Wipe Them Out, All Of Them")), suspended));
+                wipeThemOut(), suspended));
     }
 }

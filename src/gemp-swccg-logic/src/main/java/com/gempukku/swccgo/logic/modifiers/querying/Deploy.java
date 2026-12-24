@@ -237,6 +237,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
             result *= 2;
         }
 
+        final float printedDeployCost = result;
         float totalReduceCostModifiers = 0;
 
         // Check for change in cost
@@ -370,6 +371,12 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
         }
         if (maxToReduceCostBy != Float.MAX_VALUE) {
             result += Math.max(0, totalReduceCostModifiers - maxToReduceCostBy);
+        }
+
+        // Check if the deploy cost may not be reduced below the printed deploy cost
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_HAVE_DEPLOY_COST_REDUCED_BELOW_PRINTED, cardToDeploy)) {
+            result = Math.max(result, printedDeployCost);
+            modifierCollector.addModifier(modifier);
         }
 
         // Check if value was reset to an "unmodifiable value", and use lowest found
@@ -787,7 +794,7 @@ public interface Deploy extends BaseQuery, Attributes, CardTraits, Destiny, Loca
 
             if (!forFreeOwnGameText) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.DEPLOYS_FREE_TO_TARGET, cardToDeploy)) {
-                    if (modifier.isDeployFreeToTarget(gameState, query(), target)) {
+                    if (target != null && modifier.isDeployFreeToTarget(gameState, query(), target)) {
                         if (modifier.getSource(gameState) != null && modifier.getSource(gameState).getCardId() == cardToDeploy.getCardId()) {
                             forFreeOwnGameText = true;
                             break;

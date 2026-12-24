@@ -9,11 +9,14 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 ## Hall
 - A table for two is untouched: `AwaitingTable.getSeats()` is null and it takes the old path. A bigger table keeps its people and bots in `TableSeats`.
 - 2 against 2: seats 1 and 3 take Dark decks, 2 and 4 Light, unless "Deck: same side allowed" is on; then the side is only the usual one.
-- The first person is the host: adds, changes and removes bots, and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
+- The first person is the host: adds, changes and removes bots, takes a person out (who is told, and can't sit down there again), and starts a table with a bot at it. A table with only people starts when it is full. A leaving host hands the table to the next person; with only bots left it closes.
 - A second bot of one skill gets a number: `~OzzelBot 2`. Every bot name starts with `~`.
-- "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards (locations and Defensive Shields too, and each half of a combo card) and Objectives.
+- "No duplicates in a team" is checked as soon as a second deck joins a team: unique cards by title (each half of a combo card) and by persona (two different Darth Vader cards clash), and Objectives. Locations and Defensive Shields may be the same.
 - Invite-only: the names, comma separated, in the table description; the host counts as invited.
-- The start stops at one method, `HallServer.createMultiSeatMediator`: the engine is connected there. Bots, chat, game options, start and the tables list around it are done.
+- The start: `HallServer.startMultiSeatGame` asks `SwccgoServer.createGameForSeats` for a game with the seat plan, then adds bots, chat and game options. If anything fails, nothing of the game stays and the table waits on.
+- During the game: a person who concedes or runs out of time is out and may keep watching; the others play on. Clocks run while more than one person is in. A game that is left to bots is called off when nobody is looking.
+- All such games together have at most `multiplayer.maxSeats` (8) seats, because of the memory they need: one game for 8, or two for 4. The next table stays open and its host is told.
+- At the end the hall lists everyone and the whole winning team. Nothing is recorded: no replay, history, statistics, achievements or saves.
 
 ## Engine
 - A two-player game never enters new code paths: `getOpponent`, turn order, loss and winning behave as before.
@@ -50,7 +53,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Response to something nobody or a partner did | The owner of the card picks the opponent |
 | Cancel, revert, more time | All players still in the game have to agree |
 | Grabbers | Take from every opponent |
-| Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards and Objectives |
+| Duplicates in a team | Allowed or not, a setup choice; "not" covers unique cards (also two cards of one persona) and Objectives, but not locations and Defensive Shields |
 | Sides | 2 against 2: Dark against Light by default. Free-for-all: any mix |
 
 ## What the game page reads with more than two seats

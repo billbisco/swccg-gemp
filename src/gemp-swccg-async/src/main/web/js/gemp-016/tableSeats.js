@@ -40,6 +40,8 @@ var TableSeats = {
 
     /** One sentence: what is missing, and how the game starts. nameText shows a player's name (playerNameText). */
     status: function (table, nameText) {
+        if (table.removedBy)
+            return nameText(table.removedBy) + " removed you from this table. You can join another table or open your own.";
         var open = table.total - table.taken;
         var missing = open === 0 ? "Every seat is filled." : open === 1 ? "1 seat is still open." : open + " seats are still open.";
         if (!TableSeats.hasBot(table))
@@ -60,7 +62,7 @@ var TableSeats = {
                 actions.push({id: "move", label: "Move here"});
             else if (own)
                 actions.push({id: "join", label: "Move here with a " + TableSeats.sideName(seat.needs) + " deck"});
-            else if (mayJoin)
+            else if (mayJoin && !table.removedBy)
                 actions.push({id: "join", label: "Join this seat"});
             if (table.youAreHost)
                 actions.push({id: "bot", label: "Add bot"});
@@ -69,6 +71,8 @@ var TableSeats = {
             actions.push({id: "removeBot", label: "Remove"});
         } else if (own && own.seat === seat.seat) {
             actions.push({id: "join", label: "Change deck"});
+        } else if (seat.state === "person" && table.youAreHost) {
+            actions.push({id: "removePerson", label: "Remove"});
         }
         return actions;
     },
@@ -140,7 +144,16 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
 
     /** The hall's row for a table with seats was added or changed. */
     update: function (tableId, info) {
+        var before = this.known[tableId];
         this.known[tableId] = info;
+        // the host took this player out: say so once, whatever they are looking at
+        if (info.table.removedBy && before && before.table.yourSeat) {
+            if (this.tableId === tableId)
+                this.close();
+            this.hall.closeJoinOverlay();
+            this.hall.showDialog("Removed from the table", $("<span></span>").text(TableSeats.status(info.table, playerNameText)), 200);
+            return;
+        }
         if (this.openWhenKnown === tableId) {
             this.openWhenKnown = null;
             this.open(tableId);
@@ -199,8 +212,11 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         $.each(table.seats, function (i, seat) {
             that.list.append(that.renderSeat(table, seat, info.mayJoin));
         });
-        if (focused)
-            this.list.find("[data-key='" + focused + "']").focus();
+        if (focused) {
+            // the button may be gone (its seat changed): stay in the panel, so Escape and Tab go on working
+            var button = this.list.find("[data-key='" + focused + "']");
+            (button.length ? button : this.panel.find("#table-seats-title")).focus();
+        }
         this.startButton.toggle(!!table.youAreHost && TableSeats.hasBot(table)).button(table.canStart ? "enable" : "disable");
         this.leaveButton.toggle(!!table.yourSeat);
     },
@@ -250,8 +266,8 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
             this.hall.openSeatPopup(action, tableId, seat, this.known[tableId]);
         else if (action === "move")
             comm.joinTable(tableId, "", "false", this.answer(), this.failures(), seat.seat);
-        else if (action === "removeBot")
-            comm.removeSeatBot(tableId, seat.seat, this.answer(), this.failures());
+        else if (action === "removeBot" || action === "removePerson")
+            comm.emptySeat(tableId, seat.seat, action, this.answer(), this.failures());
     },
 
     start: function () {

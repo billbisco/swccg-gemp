@@ -181,7 +181,7 @@ public class ExchangeCardsInHandWithCardInCardPileEffect extends AbstractSubActi
                                                 }
                                                 else {
                                                     actionsEnvironment.emitEffectResult(
-                                                            new ExchangedCardsInCardPileResult(subAction));
+                                                            new ExchangedCardsInCardPileResult(subAction, _cardsToPlaceInCardPile));
                                                 }
                                             }
                                             else if (_reshuffle) {

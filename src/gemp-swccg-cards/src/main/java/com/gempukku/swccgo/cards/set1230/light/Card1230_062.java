@@ -63,8 +63,6 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
             action.setText("Cancel immunity to attrition");
             action.appendUsage(
                     new OncePerBattleEffect(action));
-            action.appendCost(
-                    new LoseForceEffect(action, playerId, 1, true));
             action.appendTargeting(
                     new TargetCardOnTableEffect(action, playerId, "Choose your unique piloted starship", yourStarship) {
                         @Override
@@ -74,6 +72,8 @@ public class Card1230_062 extends AbstractAdmiralsOrder {
                                         @Override
                                         protected void cardTargeted(final int oppGroupId, final PhysicalCard oppCard) {
                                             action.addAnimationGroup(yourCard, oppCard);
+                                            action.appendCost(
+                                                    new LoseForceEffect(action, playerId, 1, true));
                                             action.allowResponses("Cancel immunity to attrition of " + GameUtils.getCardLink(yourCard) + " and " + GameUtils.getCardLink(oppCard),
                                                     new UnrespondableEffect(action) {
                                                         @Override

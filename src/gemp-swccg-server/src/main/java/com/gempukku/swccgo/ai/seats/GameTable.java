@@ -3,8 +3,8 @@ package com.gempukku.swccgo.ai.seats;
 import com.gempukku.swccgo.ai.common.AiBoardAnalyzer;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -16,28 +16,21 @@ class GameTable implements OpponentPicker.TableFacts {
         _game = game;
     }
 
-    /** Everyone in the game, in turn order. */
+    /** Everyone who sat down, in turn order, also players who are out by now. */
     List<String> getPlayers() {
-        return _game.getGameState().getPlayerOrder().getAllPlayers();
+        return _game.getGameState().getSeatedPlayers();
     }
 
-    /** The players on this player's team, without the player. */
+    /** The players on this player's team, without the player; out or not, their cards are not to be harmed. */
     List<String> getTeammates(String player) {
-        return Collections.emptyList();
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+        return seats == null ? Collections.<String>emptyList() : seats.getPlan().getTeammates(player);
     }
 
-    /** Everyone on another team, starting with the next player in turn order after this one. */
+    /** Every opponent still in the game, starting with the next player in turn order after this one. */
     List<String> getOpponents(String player) {
-        List<String> players = getPlayers();
-        List<String> teammates = getTeammates(player);
-        List<String> opponents = new ArrayList<>();
-        int own = players.indexOf(player);
-        for (int step = 1; step < players.size(); step++) {
-            String other = players.get((own + step) % players.size());
-            if (!teammates.contains(other))
-                opponents.add(other);
-        }
-        return opponents;
+        SeatsInPlay seats = _game.getGameState().getSeatsInPlay();
+        return seats == null ? Collections.singletonList(_game.getOpponent(player)) : seats.getOpponents(player);
     }
 
     @Override

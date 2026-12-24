@@ -12,8 +12,9 @@
     <link rel="stylesheet" type="text/css" href="js/jquery/styles/jquery.spinnercontrol.css">
     <link rel="stylesheet" type="text/css" href="css/hack.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/muted-users.css">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css">
-    <link rel="stylesheet" type="text/css" href="css/gemp-001/newTable.css?v=20261224-2">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/autoZoom.css?v=20261224-5">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/newTable.css?v=20261224-5">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/lookCheck.css?v=20261224">
 
     <script type="text/javascript" src="js/jquery/jquery-1.6.2.js"></script>
     <script type="text/javascript" src="js/jquery/jquery-ui-1.8.16.custom.min.js"></script>
@@ -39,8 +40,8 @@
     <script type="text/javascript" src="js/gemp-016/commonUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardFilter.js"></script>
 
-    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261223-piles"></script>
-    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261219-thumbs"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/CardGroup.js?v=20261224-look"></script>
+    <script type="text/javascript" src="js/gemp-016/cards/Card.js?v=20261224-look"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardDisplay.js?v=20261005f"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardInfoDialog.js"></script>
     <script type="text/javascript" src="js/gemp-016/cards/CardImages.js"></script>
@@ -48,24 +49,25 @@
 
     <script type="text/javascript" src="js/gemp-016/gameOptionsForm.js?v=20261103-135"></script>
     <script type="text/javascript" src="js/gemp-016/deckDraftHistory.js?v=20261112-221"></script>
-    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261219-beta"></script>
+    <script type="text/javascript" src="js/gemp-016/hallUi.js?v=20261223-look"></script>
     <script type="text/javascript" src="js/gemp-016/leagueResultsUi.js?v=20261111-nf"></script>
     <script type="text/javascript" src="js/gemp-016/tournamentResultsUi.js?v=20261111-nf"></script>
     <script type="text/javascript" src="js/gemp-016/statsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/playerStatsUi.js"></script>
     <script type="text/javascript" src="js/gemp-016/gameHistoryUi.js?v=20261111-pid"></script>
     <script type="text/javascript" src="js/gemp-016/deckBuildingUi.js?v=20261219-stay"></script>
-    <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js"></script>
+    <script type="text/javascript" src="js/gemp-016/autoZoomHandler.js?v=20261224-5"></script>
     <script type="text/javascript" src="js/gemp-016/playNow.js"></script>
-    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-seats2"></script>
-    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-seats"></script>
+    <script type="text/javascript" src="js/gemp-016/gameUi.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/gameAnimations.js?v=20261224-5"></script>
     <script type="text/javascript" src="js/gemp-016/merchantUi.js"></script>
-    <script type="text/javascript" src="js/gemp-016/table/displaySettings.js?v=20261224-2"></script>
-    <script type="text/javascript" src="js/gemp-016/table/tableModel.js?v=20261224-2"></script>
-    <script type="text/javascript" src="js/gemp-016/table/cardFacts.js?v=20261224-2"></script>
-    <script type="text/javascript" src="js/gemp-016/table/tableLayout.js?v=20261224-2"></script>
-    <script type="text/javascript" src="js/gemp-016/table/tableView.js?v=20261224-2"></script>
-    <script type="text/javascript" src="js/gemp-016/table/gameViews.js?v=20261224-2"></script>
+    <script type="text/javascript" src="js/gemp-016/table/displaySettings.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableModel.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/table/cardFacts.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableLayout.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/table/tableView.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/table/gameViews.js?v=20261224-5"></script>
+    <script type="text/javascript" src="js/gemp-016/lookCheck.js?v=20261224"></script>
 
     <!-- Audio file downloaded from https://material.io/design/sound/sound-resources.html -->
     <audio id="awaitAction" src="audio/awaiting_decision.mp3" type="audio/mpeg" preload="metadata"></audio>
@@ -95,10 +97,13 @@
                 ui.layoutUI(true);
                 window.gameViews = new GameViews(ui, GEMP_SERVER);
 
-                if (replay == null)
+                if (replay == null && getUrlParam("lookcheck") == "1")
+                    new LookCheckPanel(ui).start();
+                else if (replay == null)
                     ui.startGameSession();
                 else
                     ui.startReplaySession(replay);
+
             });
 </script>
 

@@ -3,8 +3,10 @@ package com.gempukku.swccgo.seats;
 import com.gempukku.swccgo.ai.HeadlessReplayWriter;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.game.seats.SeatPlan;
+import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.GameStats;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.management.ManagementFactory;
@@ -42,9 +44,7 @@ public final class SeatsReplayDump {
         table.seatBots();
         List<String> receivers = new ArrayList<>(table.plan.getPlayers());
         receivers.add(WATCHER);
-        Path parts = Files.createTempDirectory("seats-replay");
-        HeadlessReplayWriter writer = new HeadlessReplayWriter(parts);
-        writer.attach(table.game, receivers);
+        HeadlessReplayWriter writer = record(table.game, receivers);
 
         String name = mode.getId() + "-" + pack + "-" + seed;
         long start = System.nanoTime();
@@ -59,10 +59,7 @@ public final class SeatsReplayDump {
         }
         long played = (System.nanoTime() - start) / 1_000_000;
 
-        Map<String, Path> files = writer.finish(null, null, null, null, null).replayFiles;
-        Files.createDirectories(out);
-        for (Map.Entry<String, Path> file : files.entrySet())
-            Files.move(file.getValue(), out.resolve(name + "-" + file.getKey() + ".xml.gz"), StandardCopyOption.REPLACE_EXISTING);
+        save(writer, out, name);
 
         // What one refresh of the status bar costs on the last board
         double each = -1;
@@ -80,5 +77,18 @@ public final class SeatsReplayDump {
             System.out.println("FAILED " + name + " after " + table.decisions + " decisions\n" + failure);
             System.exit(1);
         }
+    }
+
+    /** Records what these receivers get from now on. */
+    static HeadlessReplayWriter record(DefaultSwccgGame game, List<String> receivers) throws IOException {
+        HeadlessReplayWriter writer = new HeadlessReplayWriter(Files.createTempDirectory("seats-replay"));
+        writer.attach(game, receivers);
+        return writer;
+    }
+
+    static void save(HeadlessReplayWriter writer, Path out, String name) throws IOException {
+        Files.createDirectories(out);
+        for (Map.Entry<String, Path> file : writer.finish(null, null, null, null, null).replayFiles.entrySet())
+            Files.move(file.getValue(), out.resolve(name + "-" + file.getKey().replace(' ', '_') + ".xml.gz"), StandardCopyOption.REPLACE_EXISTING);
     }
 }

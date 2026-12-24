@@ -10,7 +10,10 @@ public final class Multiplayer {
     /** What a player is told when they ask for more than two seats on a server that has them switched off. */
     public static final String OFF_MESSAGE = "Games for more than two players are not open on this server yet.";
 
+    private static final int DEFAULT_MAX_SEATS = 8;
+
     private static volatile Boolean _enabled;
+    private static volatile Integer _maxSeats;
 
     private Multiplayer() {
     }
@@ -22,6 +25,21 @@ public final class Multiplayer {
             _enabled = enabled;
         }
         return enabled;
+    }
+
+    /**
+     * How many seats all running games for more than two players may have together ({@code multiplayer.maxSeats}): 8 is one
+     * game for 8 or two for 4. They need far more memory than a game for two, the more seats the more, and a server that
+     * runs out of memory stops every game on it.
+     */
+    public static int getMaxSeats() {
+        Integer most = _maxSeats;
+        if (most == null) {
+            String value = ApplicationConfiguration.getProperty("multiplayer.maxSeats");
+            most = value != null && value.trim().matches("[0-9]{1,3}") ? Integer.valueOf(value.trim()) : DEFAULT_MAX_SEATS;
+            _maxSeats = most;
+        }
+        return most;
     }
 
     private static boolean isTrue(String property) {

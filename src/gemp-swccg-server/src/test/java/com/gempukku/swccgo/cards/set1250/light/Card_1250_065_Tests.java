@@ -25,7 +25,7 @@ public class Card_1250_065_Tests {
             put("ambush", "1250_65"); put("clone1", "1116_8"); put("clone2", "1116_9");
             put("clone3", "200_6"); put("nonClone", "1_28"); put("luke", "1_19");
             put("forest", "8_74"); put("dense", "8_72"); put("door", "8_69"); put("hut", "8_71");
-            put("dock", "12_74"); put("club", "1116_30"); put("council", "1116_29");
+            put("dock", "12_74"); put("club", "1116_30"); put("plant", "1273_40");
             put("older", "1_60"); put("newer", "1_5");
         }}, new HashMap<>() {{
             put("trooper", "1_194"); put("clone", "1116_43");
@@ -211,7 +211,7 @@ public class Card_1250_065_Tests {
 
     @Test
     public void AmbushRetrievalIsFreeAtThreeRelatedCoruscantBattlegrounds() {
-        chooseOlder(retrieval("council", true, false, 0, true), 0);
+        chooseOlder(retrieval("plant", true, false, 0, true), 0);
     }
 
     @Test

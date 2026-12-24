@@ -4595,7 +4595,7 @@ var GempSwccgHallUI = Class.extend({
 
     appendSeatsButtons: function(field, tableId, table, row) {
         var that = this;
-        var mayJoin = table.taken < table.total && (row.getAttribute("isInviteOnly") !== "true" || row.getAttribute("invitedYou") === "true");
+        var mayJoin = !table.removedBy && table.taken < table.total && (row.getAttribute("isInviteOnly") !== "true" || row.getAttribute("invitedYou") === "true");
         $("<button type='button' class='seats-button'></button>").text(!table.yourSeat && mayJoin ? "Choose a seat" : "Seats")
             .button().click(function () { that.seatsPanel.open(tableId); }).appendTo(field);
         if (table.yourSeat)
@@ -5042,6 +5042,11 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
+        var lookChecks = $("<button type='button' class='play-submit-button'>Look checks</button>");
+        lookChecks.button().click(function () {
+            window.open(GEMP_UI_ROOT + "lookchecks.html", "_blank");
+        });
+        this.takeOverButton.after(lookChecks);
 
         // hall.html?scenario=battle-damage-30 opens that game in this tab.
         var asked = getUrlParam("scenario");
@@ -5438,7 +5443,11 @@ var GempSwccgHallUI = Class.extend({
                         }
                     } else if (status == "FINISHED") {
                         if (winner != null) {
-                            lastField.text(playerNameText(winner));
+                            // a team that won is several names
+                            if (tableSeats != null)
+                                lastField.text(this.playerListText(winner));
+                            else
+                                lastField.text(playerNameText(winner));
                             var winnerI = $.inArray(winner, $.map(players, function (p) { return tablePlayerName(p); }));
                             if (winner && typeof PlayerMenu !== "undefined")
                                 PlayerMenu.bind(lastField.wrapInner("<span></span>").children()[0],

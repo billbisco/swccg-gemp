@@ -21,8 +21,6 @@ import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 
 import java.lang.management.ManagementFactory;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -47,7 +45,7 @@ public final class MultiSeatBotRunner {
         public int maxDecisions = 60_000;
         public long maxMillis = 300_000L;
         /** Stop when this many decisions pass in one phase of one turn: the bots go round in circles. */
-        public int maxDecisionsInPhase = 1500;
+        public int maxDecisionsInPhase = 3000;
         /** Measure the memory the game holds (runs the garbage collector, slow). */
         public boolean memory = false;
     }
@@ -73,15 +71,20 @@ public final class MultiSeatBotRunner {
         public String slowest = "";
         public int mostInOnePhase;
         public long heapBytes = -1;
+        /** Earlier states kept for a revert, and the memory held without them. */
+        public int snapshots;
+        public long heapWithoutSnapshots = -1;
         public Throwable error;
         public String lastDecision = "";
+        /** The last decisions with their answers, oldest first. */
+        public final java.util.ArrayDeque<String> latest = new java.util.ArrayDeque<>();
         public final Map<String, Integer> lifeForce = new LinkedHashMap<>();
         /** Fingerprint of every decision asked and every answer given, in order. */
         public String fingerprint = "";
 
         public static String csvHeader() {
             return "mode,seed,skills,stopped,winner,turns,decisions,ms,cpuMs,msPerDecision,slowestMs,slowest,"
-                    + "mostInOnePhase,heapMb,invalid,lifeForce,error,fingerprint";
+                    + "mostInOnePhase,heapMb,snapshots,heapWithoutSnapshotsMb,invalid,lifeForce,error,fingerprint";
         }
 
         public String toCsv() {
@@ -93,6 +96,8 @@ public final class MultiSeatBotRunner {
                     decisions == 0 ? "" : String.format(java.util.Locale.ROOT, "%.2f", (double) millis / decisions),
                     String.valueOf(slowestMillis), quote(slowest), String.valueOf(mostInOnePhase),
                     heapBytes < 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", heapBytes / 1048576d),
+                    String.valueOf(snapshots),
+                    heapWithoutSnapshots < 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", heapWithoutSnapshots / 1048576d),
                     String.valueOf(invalidAnswers), quote(life.toString()), quote(errorLine()), fingerprint);
         }
 
@@ -119,19 +124,6 @@ public final class MultiSeatBotRunner {
     private MultiSeatBotRunner() {
     }
 
-    /** Whether the engine in this build can start a game with this many seats. */
-    public static boolean canPlay(SeatPlan.Mode mode) {
-        return mode == SeatPlan.Mode.ONE_ON_ONE || seatPlanConstructor() != null;
-    }
-
-    private static Constructor<?> seatPlanConstructor() {
-        for (Constructor<?> constructor : DefaultSwccgGame.class.getConstructors())
-            for (Class<?> type : constructor.getParameterTypes())
-                if (type == SeatPlan.class)
-                    return constructor;
-        return null;
-    }
-
     /** The players of a table with these bots, in seat order, named as the hall names them. */
     public static List<String> players(SeatPlan.Mode mode, List<String> skills) {
         List<String> players = new ArrayList<>();
@@ -141,40 +133,11 @@ public final class MultiSeatBotRunner {
     }
 
     public static DefaultSwccgGame newGame(SeatPlan plan, Map<String, SwccgDeck> decks, UserFeedback feedback,
-                                           SwccgFormat format, SwccgCardBlueprintLibrary library) throws Exception {
+                                           SwccgFormat format, SwccgCardBlueprintLibrary library) {
         Map<String, Integer> clocks = new HashMap<>();
         for (String player : plan.getPlayers())
             clocks.put(player, 0);
-        if (plan.getMode() == SeatPlan.Mode.ONE_ON_ONE)
-            return new DefaultSwccgGame(format, decks, feedback, library, clocks, false);
-        // Looked up by name so this harness also compiles, and says so, with an engine that has no seats yet
-        Constructor<?> constructor = seatPlanConstructor();
-        List<Object> arguments = new ArrayList<>();
-        boolean decksGiven = false;
-        for (Class<?> type : constructor.getParameterTypes()) {
-            if (type == SeatPlan.class)
-                arguments.add(plan);
-            else if (type == Map.class) {
-                arguments.add(decksGiven ? clocks : decks);
-                decksGiven = true;
-            } else if (type == boolean.class)
-                arguments.add(false);
-            else if (type.isInstance(feedback))
-                arguments.add(feedback);
-            else if (type.isInstance(library))
-                arguments.add(library);
-            else if (type.isInstance(format))
-                arguments.add(format);
-            else
-                throw new IllegalStateException("Unknown constructor parameter " + type);
-        }
-        try {
-            return (DefaultSwccgGame) constructor.newInstance(arguments.toArray());
-        } catch (InvocationTargetException e) {
-            if (e.getCause() instanceof Exception)
-                throw (Exception) e.getCause();
-            throw e;
-        }
+        return new DefaultSwccgGame(format, plan, decks, feedback, library, clocks, false);
     }
 
     public static SwccgAiController newBot(String skill) {
@@ -234,10 +197,14 @@ public final class MultiSeatBotRunner {
         result.millis = (System.nanoTime() - started) / 1_000_000;
         if (game != null) {
             result.finished = game.isFinished() && !game.isCancelled();
-            result.winner = game.getWinner() == null ? "" : game.getWinner();
+            result.winner = String.join(" and ", game.getWinners());
             describe(result, game, players);
-            if (config.memory)
+            result.snapshots = snapshots(game).size();
+            if (config.memory) {
                 result.heapBytes = usedHeap() - heapBefore;
+                snapshots(game).clear();
+                result.heapWithoutSnapshots = usedHeap() - heapBefore;
+            }
             game.isFinished();   // still in use, so the memory above is this game's
         }
         return result;
@@ -287,6 +254,9 @@ public final class MultiSeatBotRunner {
             bot.getChatMessage();
             digest.update((asked + "|" + decision.getDecisionType() + "|" + decision.getText() + "|" + answer + "\n")
                     .getBytes(StandardCharsets.UTF_8));
+            result.latest.add(result.lastDecision + " -> " + answer + chosenText(decision, answer));
+            if (result.latest.size() > 40)
+                result.latest.remove();
             feedback.participantDecided(asked);
             try {
                 decision.decisionMade(answer);
@@ -312,9 +282,27 @@ public final class MultiSeatBotRunner {
         result.stopped = game.isCancelled() ? "cancelled" : "finished";
     }
 
+    private static String chosenText(AwaitingDecision decision, String answer) {
+        String[] texts = decision.getDecisionParameters().get("actionText");
+        String[] cards = decision.getDecisionParameters().get("cardId");
+        if (texts == null || answer == null || !answer.matches("\\d+") || Integer.parseInt(answer) >= texts.length)
+            return "";
+        int index = Integer.parseInt(answer);
+        return " (" + texts[index] + (cards == null ? "" : ", card " + cards[index]) + ", of " + texts.length + ")";
+    }
+
     private static void describe(Result result, DefaultSwccgGame game, List<String> players) {
         try {
             GameState state = game.getGameState();
+            if (!result.finished)
+                for (com.gempukku.swccgo.logic.timing.Action action : game.getActionsEnvironment().getActionsInProgress())
+                    result.latest.add("in progress: " + action.getClass().getName() + " \"" + action.getText() + "\" by " + action.getPerformingPlayer()
+                            + " card " + (action.getActionSource() == null ? null : action.getActionSource().getTitle())
+                            + " against " + action.getChosenOpponent());
+            if (!result.finished) {
+                result.latest.add("still in: " + (state.getSeatsInPlay() == null ? players : state.getSeatsInPlay().getPlayersIn()));
+                result.latest.addAll(state.getLastMessages());
+            }
             result.phase = String.valueOf(state.getCurrentPhase());
             result.turnOf = state.getCurrentPlayerId();
             for (String player : players) {
@@ -324,6 +312,17 @@ public final class MultiSeatBotRunner {
         } catch (RuntimeException e) {
             if (result.error == null)
                 result.error = e;
+        }
+    }
+
+    /** The game's own list, which it does not hand out. */
+    private static List<?> snapshots(DefaultSwccgGame game) {
+        try {
+            java.lang.reflect.Field field = DefaultSwccgGame.class.getDeclaredField("_snapshots");
+            field.setAccessible(true);
+            return (List<?>) field.get(game);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 

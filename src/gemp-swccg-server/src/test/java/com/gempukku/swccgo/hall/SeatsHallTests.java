@@ -35,7 +35,7 @@ import static org.mockito.Mockito.*;
 
 /** Waiting tables for more than two players (swccg-guild/work#18, #25, #36; docs/multiplayer.md). */
 public class SeatsHallTests {
-    private static final String NOT_READY = "Games for more than two players are not ready yet";
+    private static final String NOT_STARTED = "The game could not be started because of an error. Please report it.";
 
     /** The hall as it is, and the same hall with a stand-in for the engine half. */
     private static class Hall extends PlayNowTestServer {
@@ -319,6 +319,117 @@ public class SeatsHallTests {
     }
 
     @Test
+    public void OnlySoManyBigGamesAtOnce() throws Exception {
+        //test1: with as many big games as the server takes, the next table is told and waits; a game for two still starts
+        Hall hall = new Hall(true);
+        List<Player> hosts = new ArrayList<>();
+        AwaitingTable last = null;
+        int fit = Multiplayer.getMaxSeats() / 3;
+        for (int i = 0; i <= fit; i++) {
+            Player host = hall.member(i + 1, "Host" + (char) ('A' + i));
+            hosts.add(host);
+            AwaitingTable table = last = hall.open(host, "dark", "ffa3");
+            hall.bot(table, host, 2, "BEGINNER", "dark");
+            hall.bot(table, host, 3, "BEGINNER", "dark");
+            if (i < fit)
+                hall.hallServer.startTable(table.getTableId(), host);
+        }
+        Player host = hosts.get(hosts.size() - 1);
+        String id = last.getTableId();
+        assertTrue(message(() -> hall.hallServer.startTable(id, host)).contains("no room"));
+        assertNull(last.getStartedGameId());
+        assertNotNull(hall.hallServer.createNewTable("open", hall.member(50, "Leia"), "dark", false, "", false, null, true, "BEGINNER",
+                "light", false, false, options(null)).getStartedGameId());
+        //test2: when a game ends its place is free
+        when(Hall.game.isFinished()).thenReturn(true);
+        hall.hallServer.startTable(id, host);
+        assertNotNull(last.getStartedGameId());
+        AiRegistry.unregisterGame("game1");
+    }
+
+    @Test
+    public void TheHostTakesAPersonOutForGood() throws Exception {
+        Hall hall = new Hall(true);
+        Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");
+        AwaitingTable table = hall.open(bill, "dark", "ffa4");
+        hall.join(table, leia, "dark", 2);
+        hall.bot(table, bill, 3, "BEGINNER", "dark");
+        //test1: only the host, only a person, and not themselves
+        assertTrue(message(() -> hall.hallServer.removePersonFromSeat(table.getTableId(), leia, 1)).contains("Only the host"));
+        assertTrue(message(() -> hall.hallServer.removePersonFromSeat(table.getTableId(), bill, 1)).contains("Leave the table instead"));
+        assertTrue(message(() -> hall.hallServer.removePersonFromSeat(table.getTableId(), bill, 3)).contains("Nobody sits in seat 3"));
+        hall.hallServer.removePersonFromSeat(table.getTableId(), bill, 2);
+        assertEquals(List.of("Bill", "-", "~OzzelBot", "-"), names(table.getSeats()));
+        //test2: Leia's page is told who did it, nobody else's is, and she can't sit down again; others can
+        assertEquals("Bill", hall.seats(leia).get("removedBy").getAsString());
+        assertFalse(hall.seats(bill).has("removedBy"));
+        assertTrue(message(() -> hall.join(table, leia, "dark", null)).startsWith("Bill removed you from this table."));
+        hall.join(table, han, "dark", 2);
+        //test3: a person can be taken out of a table that is full because of a bot, before the start
+        hall.bot(table, bill, 4, "BEGINNER", "dark");
+        hall.hallServer.removePersonFromSeat(table.getTableId(), bill, 2);
+        assertEquals("One seat is still open.", message(() -> hall.hallServer.startTable(table.getTableId(), bill)));
+    }
+
+    /** Two seats of one team with these decks: the refusal, or null when they may sit together. */
+    private static String together(List<String> first, List<String> second) throws Exception {
+        TableSeats seats = new TableSeats(SeatPlan.Mode.TWO_ON_TWO, false, true, VirtualTableScenario._cardLibrary);
+        seats.seatPerson(0, "Bill", deckOf(first));
+        try {
+            seats.seatPerson(2, "Leia", deckOf(second));
+            return null;
+        } catch (HallException exp) {
+            return exp.getMessage();
+        }
+    }
+
+    private static com.gempukku.swccgo.logic.vo.SwccgDeck deckOf(List<String> cards) {
+        var deck = new com.gempukku.swccgo.logic.vo.SwccgDeck("deck");
+        cards.forEach(deck::addCard);
+        return deck;
+    }
+
+    /** The first Dark card in the library for which this holds. */
+    private static String darkCard(java.util.function.Predicate<com.gempukku.swccgo.game.SwccgCardBlueprint> which) {
+        for (int set = 1; set <= 13; set++)
+            for (int number = 1; number < 400; number++) {
+                String id = set + "_" + number;
+                try {
+                    var card = VirtualTableScenario._cardLibrary.getSwccgoCardBlueprint(id);
+                    if (card != null && card.getSide() == Side.DARK && which.test(card))
+                        return id;
+                } catch (RuntimeException noSuchCard) {
+                    // numbers have gaps
+                }
+            }
+        throw new AssertionError("no such card");
+    }
+
+    @Test
+    public void NoDuplicatesCoversWhatBillNamed() throws Exception {
+        var unique = com.gempukku.swccgo.common.Uniqueness.UNIQUE;
+        //test1: both Darth Vader: the same card, and two different Vader cards
+        String vader = darkCard(c -> c.getTitle().equals("Darth Vader"));
+        String otherVader = darkCard(c -> c.hasPersona(com.gempukku.swccgo.common.Persona.VADER) && !c.getTitle().equals("Darth Vader"));
+        assertNotNull(together(List.of(vader), List.of(vader)));
+        String refusal = together(List.of(vader), List.of(otherVader));
+        assertNotNull(refusal);
+        assertTrue(refusal, refusal.contains("Vader"));
+        //test2: the same Objective, starship, vehicle, weapon, device or Effect
+        for (var category : List.of(com.gempukku.swccgo.common.CardCategory.OBJECTIVE, com.gempukku.swccgo.common.CardCategory.STARSHIP,
+                com.gempukku.swccgo.common.CardCategory.VEHICLE, com.gempukku.swccgo.common.CardCategory.WEAPON,
+                com.gempukku.swccgo.common.CardCategory.DEVICE, com.gempukku.swccgo.common.CardCategory.EFFECT)) {
+            String card = darkCard(c -> c.getCardCategory() == category && (c.getUniqueness() == unique || category == com.gempukku.swccgo.common.CardCategory.OBJECTIVE));
+            assertNotNull(category + " " + card, together(List.of(card), List.of(card)));
+        }
+        //test3: the same unique location, the same Defensive Shield, and a card that is not unique are fine
+        for (String card : List.of(darkCard(c -> c.getCardCategory() == com.gempukku.swccgo.common.CardCategory.LOCATION && c.getUniqueness() == unique),
+                darkCard(c -> c.getCardCategory() == com.gempukku.swccgo.common.CardCategory.DEFENSIVE_SHIELD),
+                darkCard(c -> c.getCardCategory() == com.gempukku.swccgo.common.CardCategory.CHARACTER && c.getUniqueness() != unique)))
+            assertNull(card, together(List.of(card), List.of(card)));
+    }
+
+    @Test
     public void NoDuplicatesInATeamNamesTheCard() throws Exception {
         Hall hall = new Hall(true);
         Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");
@@ -326,9 +437,6 @@ public class SeatsHallTests {
         AwaitingTable table = hall.open(bill, "dark", "2v2", "teamNoDuplicates", "true");
         String refusal = message(() -> hall.join(table, leia, "dark", 3));
         assertTrue(refusal, refusal.matches("No duplicates in a team: .+ is also in the deck of Bill\\. Choose another deck\\."));
-        String card = refusal.substring("No duplicates in a team: ".length(), refusal.indexOf(" is also"));
-        assertTrue(card, GuestDecks.deck(PlayNowSide.DARK).getCards().stream().map(VirtualTableScenario._cardLibrary::getSwccgoCardBlueprint)
-                .anyMatch(c -> c.getTitles().contains(card) && c.getUniqueness() == com.gempukku.swccgo.common.Uniqueness.UNIQUE));
         assertEquals(List.of("Bill", "-", "-", "-"), names(table.getSeats()));
         //test2: a bot's deck is checked too; an opponent's is not, and moving your own deck is no duplicate
         assertTrue(message(() -> hall.bot(table, bill, 3, "BEGINNER", "dark")).contains("No duplicates"));
@@ -369,19 +477,22 @@ public class SeatsHallTests {
     }
 
     @Test
-    public void UntilTheEngineIsConnectedAStartIsRefusedAndNobodyLosesASeat() throws Exception {
-        Hall hall = new Hall(false);
+    public void WhenAGameCannotStartNobodyLosesASeatAndNothingStaysBehind() throws Exception {
+        Hall hall = new Hall(true);
         Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");
         AwaitingTable table = hall.open(bill, "dark", "ffa3");
         hall.join(table, leia, "dark", null);
+        doThrow(new IllegalStateException("broken on purpose")).when(Hall.game).startGame();
         //test1: the last person is told, and the others keep waiting with the seat open again
-        assertEquals(NOT_READY, message(() -> hall.join(table, han, "dark", null)));
+        assertEquals(NOT_STARTED, message(() -> hall.join(table, han, "dark", null)));
         assertEquals(List.of("Bill", "Leia", "-"), names(table.getSeats()));
         //test2: the host's Start is told the same and the table stays
         hall.bot(table, bill, 3, "BEGINNER", "dark");
-        assertEquals(NOT_READY, message(() -> hall.hallServer.startTable(table.getTableId(), bill)));
+        assertEquals(NOT_STARTED, message(() -> hall.hallServer.startTable(table.getTableId(), bill)));
         assertEquals(List.of("Bill", "Leia", "~OzzelBot"), names(table.getSeats()));
         assertEquals("WAITING", hall.row(bill).get("status"));
+        assertFalse(AiRegistry.isAi("game1", "~OzzelBot"));
+        assertEquals(0, hall.hallServer.getTablesCount());
     }
 
     @Test
