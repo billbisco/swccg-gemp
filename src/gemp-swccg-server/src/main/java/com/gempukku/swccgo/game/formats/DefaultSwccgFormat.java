@@ -654,6 +654,7 @@ public class DefaultSwccgFormat implements SwccgFormat, Cloneable {
         addCardsToDefaultCollection(_library, CardCounts.DREAM_CARD_SETS_CARD_COUNTS, 401, _allCardBlueprints);
         addCardsToDefaultCollection(_library, CardCounts.PLAYTESTING_SETS_CARD_COUNTS, 501, _allCardBlueprints);
         LegacyCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
+        com.gempukku.swccgo.collection.ReplacedCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
         com.gempukku.swccgo.collection.TextStateCardPool.appendValidBlueprints(_library, this, _allCardBlueprints);
 
         if (_cardTexts != null)
