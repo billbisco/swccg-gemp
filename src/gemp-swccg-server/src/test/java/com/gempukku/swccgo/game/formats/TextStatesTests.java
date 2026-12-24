@@ -41,7 +41,9 @@ public class TextStatesTests {
      * ai-team-skills RULINGS.md "printed-text readings" 6; SWCCG 2023 Advanced Rulebook Appendix A). The only text
      * states whose uniqueness differs from the bare card. Tests: UniquenessErrataTextStatesTests.
      */
-    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o");
+    public static final Set<String> PRINTED_NON_UNIQUE_BY_ERRATA = Set.of("1_72o", "4_21o", "4_123o", "5_53o", "7_224o",
+            // Reflections Gold original printed without the dots the remastered card has (ReflectionsGoldOriginalsTests)
+            "15_82o");
 
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;
@@ -90,7 +92,7 @@ public class TextStatesTests {
         // Blue Milk has no text states: these ids used to throw NumberFormatException in the loader
         assertNull(library.getSwccgoCardBlueprint("2_46o"));
         assertNull(library.getSwccgoCardBlueprint("2_46d"));
-        assertNull(library.getSwccgoCardBlueprint("15_2o"));
+        assertNull(library.getSwccgoCardBlueprint("15_2d"));
     }
 
     @Test
@@ -99,6 +101,12 @@ public class TextStatesTests {
         assertTrue(ids.toString(), ids.containsAll(List.of("2_45o", "2_45d")));
         for (String id : ids) {
             SwccgCardBlueprint state = library.getSwccgoCardBlueprint(id);
+            if (isAlias(id)) {
+                // An alias line in blueprintMapping.txt: the bare card's own class, listed for its own picture
+                assertEquals(id, TextState.currentIdOf(id), library.getBaseBlueprintId(id));
+                assertEquals(id, library.getSwccgoCardBlueprint(library.getBaseBlueprintId(id)).getClass(), state.getClass());
+                continue;
+            }
             TextState info = state.getTextState();
             assertNotNull(id + " has no setTextState", info);
             assertEquals(id, TextState.currentIdOf(id), info.currentId());
@@ -125,6 +133,10 @@ public class TextStatesTests {
         }
     }
 
+    private static boolean isAlias(String id) {
+        return !library.getBaseBlueprintId(id).equals(id);
+    }
+
     @Test
     public void EveryTextStateClassIsListedForTheCardPool() throws IOException {
         Path cards = Paths.get("..", "gemp-swccg-cards", "src", "main", "java", "com", "gempukku", "swccgo", "cards");
@@ -138,7 +150,9 @@ public class TextStatesTests {
             });
         }
         assertTrue(classIds.toString(), classIds.containsAll(List.of("2_45o", "2_45d")));
-        assertEquals(classIds, new TreeSet<>(TextStateCardPool.listedIds()));
+        Set<String> listedClasses = new TreeSet<>(TextStateCardPool.listedIds());
+        listedClasses.removeIf(TextStatesTests::isAlias);
+        assertEquals(classIds, listedClasses);
     }
 
     @Test

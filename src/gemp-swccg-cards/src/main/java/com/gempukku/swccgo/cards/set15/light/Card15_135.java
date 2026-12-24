@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_135 extends Card6_076 {
     public Card15_135() {
         setLore("");
-        setCredits(1);
+        setCredits(2);
         setGameText("Target an escort alone and its captive. Draw destiny. Escort lost if destiny + captive's power > escort's ability + power. OR During a battle at a site where Leia is an escorted captive, add one battle destiny.");
         setAlternateDestiny(7);
         setAsHorizontal(true);
