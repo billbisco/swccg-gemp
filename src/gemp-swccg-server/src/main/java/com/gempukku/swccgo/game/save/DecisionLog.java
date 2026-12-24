@@ -16,6 +16,44 @@ import java.util.zip.GZIPOutputStream;
  * and decks rebuilds the game; the hashes show where a replay went a different way.
  */
 public final class DecisionLog {
+    /**
+     * In a game for more than two players other things than answers change the game, and are logged as entries whose
+     * player starts with one of these marks (a name never holds "!"). Games for two never have them.
+     */
+    public enum Mark {
+        /** The server passed for a player who had no choice. */
+        PASS("!pass "),
+        /** A player conceded or ran out of time; the answer is the reason. */
+        OUT("!out "),
+        /** The phases in which a player wants to be passed for; the answer names them, separated by commas. */
+        AUTO("!auto "),
+        /** The game was loaded from its snapshot here: there is nothing earlier to revert to. */
+        LOADED("!loaded");
+
+        private final String _text;
+
+        Mark(String text) {
+            _text = text;
+        }
+
+        public String of(String player) {
+            return _text + player;
+        }
+
+        /** The mark of an entry's player, or null for a plain answer. */
+        public static Mark in(String player) {
+            if (player != null && player.startsWith("!"))
+                for (Mark mark : values())
+                    if (player.startsWith(mark._text))
+                        return mark;
+            return null;
+        }
+
+        public String playerIn(String marked) {
+            return marked.substring(_text.length());
+        }
+    }
+
     /** Answers between position hashes. */
     public static final int HASH_EVERY = 10;
 
@@ -37,7 +75,7 @@ public final class DecisionLog {
      * @param positionHash the position hash now; kept every {@link #HASH_EVERY} answers
      */
     public void add(String player, String answer, String positionHash) {
-        boolean keep = (_entries.size() + 1) % HASH_EVERY == 0;
+        boolean keep = isNextHashed();
         _entries.add(new Entry(player, answer, keep ? positionHash : null));
     }
 
@@ -47,6 +85,16 @@ public final class DecisionLog {
             Entry last = _entries.get(_entries.size() - 1);
             _entries.set(_entries.size() - 1, new Entry(last.player(), last.answer(), positionHash));
         }
+    }
+
+    /** Whether the next answer keeps its position hash (which costs time to make). */
+    public boolean isNextHashed() {
+        return (_entries.size() + 1) % HASH_EVERY == 0;
+    }
+
+    /** Notes that the game was loaded from the snapshot taken after this many entries. */
+    void markLoaded(int afterEntries) {
+        _entries.add(afterEntries, new Entry(Mark.LOADED.of(""), "", null));
     }
 
     public int size() {

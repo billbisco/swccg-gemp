@@ -59,8 +59,13 @@ public final class GameResumer {
             }
             if (root != null) {
                 _factory.restoreSetup(root, save.getHeader());
-                replay(root, entries, save.getSnapshotLogSize());
-                return new Resumed(root, Method.SNAPSHOT);
+                try {
+                    replay(root, entries, save.getSnapshotLogSize());
+                    return new Resumed(root, Method.SNAPSHOT);
+                } catch (GameSaveIncompatibleException | RuntimeException e) {
+                    // for example a revert to a point from before the snapshot, which only the whole log can repeat
+                    LOG.warn("Game " + save.getHeader().gameId + " could not go on from its snapshot, replaying the whole move log: " + e);
+                }
             }
         }
         SaveRoot root = _factory.newGame(save.getHeader());
@@ -71,10 +76,12 @@ public final class GameResumer {
     private static void replay(SaveRoot root, List<DecisionLog.Entry> entries, int from) throws GameSaveIncompatibleException {
         for (int i = from; i < entries.size(); i++) {
             DecisionLog.Entry e = entries.get(i);
-            if (root.game().isFinished() || !root.feedback().getUsersPendingDecision().contains(e.player())) {
+            if (root.game().isFinished())
+                throw new GameSaveIncompatibleException(i, "the game is over before " + e.player() + "'s answer");
+            if (DecisionLog.Mark.in(e.player()) == null && !root.feedback().getUsersPendingDecision().contains(e.player())) {
                 throw new GameSaveIncompatibleException(i, e.player() + " has no decision pending");
             }
-            DecisionApplier.apply(root.game(), root.feedback(), e.player(), e.answer());
+            DecisionApplier.replay(root.game(), root.feedback(), e);
             if (e.hash() != null) {
                 String now = GameStateHash.of(root.game());
                 if (!now.equals(e.hash())) {

@@ -32,11 +32,13 @@ public final class GameStateHash {
     public static String of(SwccgGame game) {
         GameState gs = game.getGameState();
         StringBuilder sb = new StringBuilder();
-        List<String> players = List.of(game.getDarkPlayer(), game.getLightPlayer());
+        List<String> players = players(game);
         for (String p : players) {
             sb.append(p).append(':').append(gs.getPlayersLatestTurnNumber(p)).append(';');
         }
         sb.append('|').append(gs.getCurrentPhase()).append('|').append(gs.getCurrentPlayerId()).append('|').append(game.getWinner()).append('\n');
+        if (gs.getSeatsInPlay() != null)
+            sb.append(gs.getSeatsInPlay().getPlayersIn()).append('\n');
         List<PhysicalCard> all = new ArrayList<>(gs.getAllPermanentCards());
         all.sort(Comparator.comparingInt(PhysicalCard::getPermanentCardId));
         for (PhysicalCard c : all) {
@@ -61,6 +63,12 @@ public final class GameStateHash {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** Dark and Light in a game for two (either may be the other's color in a same-side game), else everyone in seat order. */
+    static List<String> players(SwccgGame game) {
+        return game.getGameState().getSeatsInPlay() != null ? game.getGameState().getSeatsInPlay().getPlan().getPlayers()
+                : List.of(game.getDarkPlayer(), game.getLightPlayer());
     }
 
     private static int id(PhysicalCard card) {
