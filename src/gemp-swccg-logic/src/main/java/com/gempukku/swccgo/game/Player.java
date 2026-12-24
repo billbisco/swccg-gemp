@@ -116,7 +116,7 @@ public class Player {
      * Default hall bots that playtesters can sit against in playtesting formats.
      */
     public static boolean isDefaultHallBot(String name) {
-        return AI_BEGINNER_ID.equals(name) || AI_ADVANCED_ID.equals(name) || AI_ELITE_ID.equals(name);
+        return BotIds.skillOf(name) != null;
     }
 
     public boolean isDefaultHallBot() {
