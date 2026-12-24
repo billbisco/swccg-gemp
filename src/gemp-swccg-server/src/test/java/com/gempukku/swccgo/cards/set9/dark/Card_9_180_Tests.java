@@ -33,7 +33,7 @@ public class Card_9_180_Tests {
                     put("battery", "9_180");
                     put("devastator", "1_302");
                     put("tie", "1_304");
-                    put("battleship", "14_116");
+                    put("fighter", "14_116");
                     put("deathstar", "2_143");
                 }},
                 20, 20,
@@ -80,14 +80,14 @@ public class Card_9_180_Tests {
         scn.MoveCardsToDSHand(battery);
         scn.StartGame();
         scn.MoveLocationToTable(scn.GetDSCard("deathstar"));
-        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), devastator, scn.GetDSCard("tie"), scn.GetDSCard("battleship"), scn.GetLSCard("corvette"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), devastator, scn.GetDSCard("tie"), scn.GetDSCard("fighter"), scn.GetLSCard("corvette"));
         scn.DSActivateForceCheat(5);
         scn.SkipToPhase(Phase.DEPLOY);
         assertEquals(8, scn.GetPower(devastator));
         int force = scn.GetDSForcePileCount();
         scn.DSDeployCard(battery);
         assertTrue(scn.DSHasCardChoicesAvailable(devastator, scn.GetDSCard("deathstar")));
-        assertTrue(scn.DSHasCardChoicesNotAvailable(scn.GetDSCard("tie"), scn.GetDSCard("battleship"), scn.GetLSCard("corvette"),
+        assertTrue(scn.DSHasCardChoicesNotAvailable(scn.GetDSCard("tie"), scn.GetDSCard("fighter"), scn.GetLSCard("corvette"),
                 scn.GetDSStartingLocation()));
         scn.DSChooseCard(devastator);
         scn.PassAllResponses();
