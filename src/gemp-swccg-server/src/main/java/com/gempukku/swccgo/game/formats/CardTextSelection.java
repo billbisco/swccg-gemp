@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.game.formats;
 
+import com.gempukku.swccgo.collection.TextStateCardPool;
 import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
@@ -43,11 +44,30 @@ final class CardTextSelection {
                 throw new IllegalArgumentException("Invalid card text selection: " + current + " -> " + selected);
             SwccgCardBlueprint target = library.getSwccgoCardBlueprint(selected);
             if (target == null || (!(forcedFamilies.contains(current) && current.equals(selected))
+                    && !isAliasOf(library, selected, current)
                     && (target.getTextState() == null || !current.equals(target.getTextState().currentId()))))
                 throw new IllegalArgumentException("Card text selection needs a loadable state: " + selected);
             checked.put(current, selected);
         }
         _choices = Collections.unmodifiableMap(checked);
+    }
+
+    /** A text state that is an alias line in blueprintMapping.txt: the current text with its own picture (15_1o). */
+    private static boolean isAliasOf(SwccgCardBlueprintLibrary library, String selected, String current) {
+        return TextState.isTextStateBlueprint(selected) && current.equals(library.getBaseBlueprintId(selected));
+    }
+
+    /**
+     * Selects the text as first published ({@code o}) of every card of {@code set} that has one
+     * (swccgFormats.json {@code originalTextSets}).
+     */
+    static Map<String, String> originalTexts(int set) {
+        Map<String, String> choices = new TreeMap<>();
+        for (String id : TextStateCardPool.listedIds()) {
+            if (id.startsWith(set + "_") && TextState.ORIGINAL.equals(TextState.stateOf(id)))
+                choices.put(TextState.currentIdOf(id), id);
+        }
+        return choices;
     }
 
     /** An explicit table/event choice overrides both bare and imported states of this family. */

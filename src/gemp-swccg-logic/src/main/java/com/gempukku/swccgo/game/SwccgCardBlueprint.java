@@ -90,6 +90,15 @@ public interface SwccgCardBlueprint {
     }
 
     /**
+     * The uniqueness symbol this card prints for one of its title components. A text state may print another symbol than
+     * the bare card whose title it keeps (docs/legacy-versions.md "Text states"); every other card prints the component's.
+     */
+    default Uniqueness getPrintedComponentUniqueness(TitleComponent component) {
+        return getTextState() != null && getTitleComponents().size() == 1 && getUniqueness() != null
+                ? getUniqueness() : component.uniqueness();
+    }
+
+    /**
      * Gets the lore.
      * @return the lore
      */

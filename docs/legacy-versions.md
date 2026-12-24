@@ -187,7 +187,8 @@ printing (errata)".
   `_BACK` after it (`7_100d_BACK`).
 - **Loader:** `SwccgCardBlueprintLibrary` resolves `2_45d` to class `cards/set2/light/Card2_045d.java`
   (`TextState.paddedCardNumber`). A state whose text equals another id may instead be an alias line in
-  `blueprintMapping.txt` (`2_45o,2_45`); an aliased id is not listed in the card pool. An id with a state letter and no
+  `blueprintMapping.txt` (`2_45o,2_45`); list the id in `textStates.txt` to offer it in the card pool with its own
+  picture (as the Reflections Gold originals). An id with a state letter and no
   class or alias is an unknown card (it no longer crashes the loader).
 - `TextState.currentIdOf("2_45d")` → `"2_45"`; `TextState.textStateIdOf("2_45", "o")` → `"2_45o"`.
 
@@ -342,3 +343,25 @@ same card) and `RuledTextStatesGameplayTests.java`.
   matching and the uniqueness rule see one title ("same card title for all game play purposes (e.g. uniqueness rules,
   Grimtaash, etc.)", 2023 Advanced Rulebook): a bare unique copy may not deploy while a printed copy is on table, but
   a printed copy is non-unique (`CardTraits.getComponentUniqueness` returns the printed uniqueness).
+
+### Reflections Gold originals (2 Nov 2026 decision, done 24 Dec 2026)
+
+Set 15's bare ids are the Reflections Gold Remastered text. All 310 original playtest cards (Decipher, December 2001; the
+set was never released) have a `15_No` id with their own scan (`RG-C1-*.jpg` on the wiki, `CardImages.js`), listed in
+`textStates.txt`. Every original's text, stats, credits and uniqueness dots were compared with the bare class.
+
+- **300 play as the bare card:** alias lines in `blueprintMapping.txt` (`15_1o,15_1`). They have no text of their own in
+  the game's card info; the picture is the original's. Differences in punctuation, lore wording, misprints ("Deploy of
+  table", "cannot not fall below zero") and the ability label (Force-Sensitive printed beside ability 3 on `15_5`,
+  `15_8`, `15_16`; the rules use the ability number) do not make a class.
+- **10 have a class:** `15_2o` (power 3), `15_62o` (weapon from Reserve Deck only, not free, no participating character
+  needed), `15_72o` and `15_133o` (Used Interrupt, so their LOST functions go to the Used Pile too), `15_82o` (no
+  uniqueness dots), `15_116o` (destiny 3), `15_136o` (1 credit), `15_150o` (Were You Looking For Me? without a dot),
+  `15_162o` (Display Title "Governer Tarkin") and `15_309o` (landspeed 2, no hyperspeed).
+- A combination printed with other dots than the bare card overrides `getPrintedComponentUniqueness(TitleComponent)`; its
+  title components stay the bare card's.
+- **Format** `reflections_gold_original` "Reflections Gold Original (2001 playtest)": the sets of Premiere - Reflections
+  Gold with `"originalTextSets": [15]`, which selects the `o` state of every set 15 card. A deck saved with bare set 15
+  ids plays the originals; the deck builder offers only the `o` ids there. An aliased text state is legal only where text
+  states are, like any other state.
+- Tests: `cards/set15/ReflectionsGoldOriginalsTests.java`, `game/formats/ReflectionsGoldOriginalFormatTests.java`.

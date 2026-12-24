@@ -100,6 +100,14 @@
     "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
   },
   {
+    "comment": "As Premiere - Reflections Gold, but every Reflections Gold card (set 15) plays the text of the original 2001 playtest card (15_No; docs/legacy-versions.md, Reflections Gold originals). A deck with bare set 15 ids plays their originals.",
+    "name": "Reflections Gold Original (2001 playtest)",
+    "code": "reflections_gold_original",
+    "startingCredits": true,
+    "originalTextSets": [15],
+    "set":[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
+  },
+  {
     "name": "Premiere - Original VS1",
     "code": "premiere_ovs1",
     "set": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1101]

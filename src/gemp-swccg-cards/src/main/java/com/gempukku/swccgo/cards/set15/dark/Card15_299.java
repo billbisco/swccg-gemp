@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_299 extends Card4_151 {
     public Card15_299() {
         setLore("");
-        setCredits(1);
+        setCredits(3);
         setGameText("Use 3 Force. Each player counts cards in hand, then places entire hand and Used Pile onto Reserve Deck; reshuffle. Each player then draws from Reserve Deck the counted number of cards to create a new hand.");
         setAlternateDestiny(3);
         setAsHorizontal(true);

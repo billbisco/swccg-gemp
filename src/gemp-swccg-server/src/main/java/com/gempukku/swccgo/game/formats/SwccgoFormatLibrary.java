@@ -77,9 +77,15 @@ public class SwccgoFormatLibrary {
                     format.setMultipleObjectives(Boolean.TRUE.equals(formatDef.get("multipleObjectives")));
                     format.setTextStates(Boolean.TRUE.equals(formatDef.get("textStates")));
                     JSONObject cardTexts = (JSONObject) formatDef.get("cardTextOverrides");
-                    if (cardTexts != null) {
+                    // Sets played only with their texts as first published: a bare id in a deck plays its o state
+                    JSONArray originalTextSets = (JSONArray) formatDef.get("originalTextSets");
+                    if (cardTexts != null || originalTextSets != null) {
                         Map<String, String> choices = new HashMap<>();
-                        for (Object key : cardTexts.keySet()) {
+                        if (originalTextSets != null) {
+                            for (Object set : originalTextSets)
+                                choices.putAll(CardTextSelection.originalTexts(((Number) set).intValue()));
+                        }
+                        if (cardTexts != null) for (Object key : cardTexts.keySet()) {
                             if (!(key instanceof String) || !(cardTexts.get(key) instanceof String))
                                 throw new IllegalArgumentException("Card text selections must be string ids");
                             choices.put((String) key, (String) cardTexts.get(key));
