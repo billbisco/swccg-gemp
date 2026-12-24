@@ -10258,7 +10258,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
+    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
     "gameText": "Deploy on table. Unless Emperor Palpatine on table, Black Sun agents are defense value +1 and forfeit +2. Once per turn, may take Beedo, Dannik Jerriko, Greedo, Hem Dazon, or Reegesk into hand from Reserve Deck; reshuffle. During your deploy phase, may deploy a docking bay from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -47890,7 +47890,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Dark Lord of the Sith. Servant of Emperor's. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
+    "lore": "Dark Lord of the Sith. Servant of Emperor. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
     "gameText": "Adds 3 to power of anything he pilots. While aboard a starship, it is immune to attrition < 5. During battle at same system (twice if with a Black Squadron pilot), may cumulatively subtract 2 from a just drawn destiny. Immune to attrition < 5.",
     "deployCost": 6.0,
     "destiny": 1.0,
@@ -122081,7 +122081,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Dark Lord of the Sith. Servant of Emperor's. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
+    "lore": "Dark Lord of the Sith. Servant of Emperor. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
     "gameText": "When in battle, adds 1 to each of your battle destiny draws. Adds 3 to power of anything he pilots (or 4 to power and 3 to maneuver if Vader's Custom TIE). Immune to attrition < 5.",
     "deployCost": 6.0,
     "destiny": 1.0,
@@ -124414,7 +124414,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
+    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
     "gameText": "Deploy on your non-warrior character (except droids) to give that character [Warrior] skill. OR Deploy on your warrior. That character is power +1. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
@@ -136915,7 +136915,7 @@
     "cardTypes": [
       "IMPERIAL"
     ],
-    "lore": "Dark Lord of the Sith. Servant of Emperor's. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
+    "lore": "Dark Lord of the Sith. Servant of Emperor. Encased in armor with cybernetic life support. Student of Obi-Wan Kenobi. Was the best starpilot in the galaxy. Cunning warrior.",
     "gameText": "[Pilot] 3. While aboard a starship, it is immune to attrition < 5. During battle at same system (twice if with your Black Squadron pilot), may cumulatively subtract 2 from a just drawn destiny. Immune to attrition < 5.",
     "deployCost": 6.0,
     "destiny": 1.0,
@@ -139979,6 +139979,10 @@
     "icons": [
       {
         "icon": "PREMIUM",
+        "count": 1
+      },
+      {
+        "icon": "JABBAS_PALACE",
         "count": 1
       },
       {
@@ -161619,7 +161623,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "Jedi Council Member. 'More to say have you?'",
+    "lore": "Jedi Council member. 'More to say have you?'",
     "gameText": "Power +3 while defending a battle (or while exactly two Jedi on table). Once per game, during your move phase, may relocate to an [Episode I] battleground site as a regular move (for free). Immune to attrition.",
     "deployCost": 4.0,
     "destiny": 4.0,
@@ -181006,7 +181010,7 @@
       "IMPERIAL"
     ],
     "lore": "Took part in the capture of the Rebel Blockade Runner Tantive IV. Stormtrooper trained on Corulag. Corellia native.",
-    "gameText": "When deployed, power +2 for remainder of turn. During battle with two ISB agents (or troopers), may target a Rebel present; target is immune to attrition and target's game text is canceled.",
+    "gameText": "When deployed, power +2 for remainder of turn. During battle with two of your troopers (or two ISB agents), may target a Rebel present with Tarl; target is immune to attrition and target's game text is canceled.",
     "deployCost": 2.0,
     "destiny": 3.0,
     "credits": 0,
@@ -181597,7 +181601,7 @@
     ],
     "cardSubtype": "STARFIGHTER",
     "lore": "Commissioned by a group of Gand venture capitalists headed by Zuckuss. Manufactured by Byblos Drive Yards. Uses repulsorlift technology developed for combat cloud cars.",
-    "gameText": "May 1 pilot. Permanent pilots are •Zuckuss, who provides ability of 4, and •4-LOM. Players may not add power destinies or draw more than one battle destiny here. Immune to attrition < 5.",
+    "gameText": "May add 1 pilot. Permanent pilots are •Zuckuss, who provides ability of 4, and •4-LOM. Players may not add power destinies or draw more than one battle destiny here. Immune to attrition < 5.",
     "deployCost": 5.0,
     "destiny": 2.0,
     "credits": 0,
@@ -195540,7 +195544,7 @@
     ],
     "cardSubtype": "LOST",
     "lore": "Vader was surprised at how far the 'young apprentice' had come in his training.",
-    "gameText": "If you chose I Have It on your [Skywalker] Epic Event, choose: Take any card into hand from Force Pile; reshuffle. OR Once per game during battle, if Luke present with an opponent's character of equal or lesser ability, use 2 Force to exclude them both from battle.",
+    "gameText": "If you chose I Have It on your [Skywalker] Epic Event, choose: Take a card into hand from Force Pile; reshuffle. OR Once per game, during battle, if Luke present with opponent's character of equal or lesser ability, use 2 Force to exclude them both from battle.",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -200915,7 +200919,7 @@
     "cardTypes": [
       "ALIEN"
     ],
-    "lore": "Chorinian. Cyborg. Former miner.",
+    "lore": "Chorin cyborg mercenary. Former miner.",
     "gameText": "[Pilot] 2. Draws one battle destiny if unable to otherwise. Unless a Jedi here, may cause a character just 'hit' by Valance to be lost. Once per game, may [download] Cyborg Construct on Valance.",
     "deployCost": 5.0,
     "destiny": 2.0,
@@ -200945,6 +200949,7 @@
       }
     ],
     "keywords": [
+      "MERCENARY",
       "MINER"
     ],
     "species": "CHORINIAN"
@@ -217875,7 +217880,7 @@
     ],
     "cardSubtype": "SYSTEM",
     "locationDarkSideGameText": "Invisible Hand is hyperspeed +3 when moving to or from here. Your [Episode I] pilots deploy -1 here.",
-    "locationLightSideGameText": "If Invisible Hand controls this system, Menace Fades is suspended.",
+    "locationLightSideGameText": "While Invisible Hand controls this system, Menace Fades is suspended.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -227896,7 +227901,7 @@
     ],
     "cardSubtype": "NORMAL",
     "lore": "Han's Rebel strike team on the forest moon of Endor was highly trained in the use of blasters and explosives.",
-    "gameText": "If Rebel Strike Team or They Have No Idea We're Coming on table, deploy on table. Your personal Force generation = 2. You initiate battles for free where you have two Rebels. At end of opponent’s turn, if you occupy three battlegrounds, opponent loses 1 Force. [Immune to Alter.]",
+    "gameText": "If Rebel Strike Team or They Have No Idea We're Coming on table, deploy on table. Your personal Force generation = 2. You initiate battles for free where you have two Rebels. At end of opponent's turn, if you occupy three battlegrounds, opponent loses 1 Force. [Immune to Alter.]",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -264145,8 +264150,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
-    "gameText": "Deploy on table.  Unless Emperor Palpatine on table, Black Sun agents are defense value +1 and forfeit +2.  Once per turn, may use 1 Force to deploy one Beedo, Dannik Jerriko, Greedo, Hem Dazon, Reegesk, or a docking bay from Reserve Deck; reshuffle. (Immune to Alter.)",
+    "lore": "Assassins are highly valued by Jabba the Hutt and other gangsters. Ket Maliss, Prince Xizor's 'shadow killer,' has unknown but undoubtedly lethal business in Mos Eisley.",
+    "gameText": "Deploy on table. Unless Emperor Palpatine on table, Black Sun agents are defense value +1 and forfeit +2. Once per turn, may use 1 Force to deploy one Beedo, Dannik Jerriko, Greedo, Hem Dazon, Reegesk, or a docking bay from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 4.0,
     "credits": 0,
     "icons": [
@@ -264181,8 +264186,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "locationDarkSideGameText": "Jabba's Sail Barge may deploy here.  If your Trandoshan present, Force Drain +1 here.",
-    "locationLightSideGameText": "While a Trandoshan present and you have no Wookiees on Kashyyyk, you may not modify or cancel opponent's force drains here.",
+    "locationDarkSideGameText": "Jabba's Sail Barge may deploy here. If your Trandoshan present, Force drain +1 here.",
+    "locationLightSideGameText": "While a Trandoshan present and you have no Wookiees on Kashyyyk, you may not modify or cancel opponent's Force drains here.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
