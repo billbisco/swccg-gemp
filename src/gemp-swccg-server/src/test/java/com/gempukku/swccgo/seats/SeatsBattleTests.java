@@ -338,11 +338,49 @@ public class SeatsBattleTests {
     }
 
     @Test
+    public void LeavingTheDrawForAbilityKeepsTheOwnOnes() throws Exception {
+        //test23: the first has added two; they leave the draw for ability to the next one and still draw their two
+        List<String> order = battleOf(STORMTROOPER, LUKE, OBI_WAN);
+        playsGift(order.get(0));
+        assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(0), "1");
+        assertEquals(order.get(1) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(1), "0");
+        assertEquals(order.get(0) + ": Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
+        assertEquals("", parameter(order.get(0), "passTo")[0]);
+        table.answers(order.get(0), "0");
+        BattleState battle = table.state().getBattleState();
+        assertTrue(table.playUntil(() -> battle.getNumBattleDestinyDrawn("p2") == 3, 80));
+        assertNull(destinyQuestion("p2", "p3"));
+    }
+
+    @Test
+    public void ACardOfAnOutsiderIsAboutThoseWhoFight() throws Exception {
+        //test24: First Strike of p3, "the attacker retrieves 1 Force and the defender loses 1", in a battle of p1 and p2
+        table = SeatsTable.withCards(SeatPlan.Mode.FREE_FOR_ALL_3, "wc96", Map.of("p3", "7_229"), D, L, D);
+        table.game.startGame();
+        table.playTo("p1", Phase.CONTROL);
+        site = table.site();
+        table.characterAt("p1", site);
+        table.characterAt("p2", site);
+        table.state().addCardToZone(table.take("p3", "7_229"), Zone.SIDE_OF_TABLE, "p3");
+        table.giveForce("p1", 5);
+        table.playTo("p1", Phase.BATTLE);
+        int second = table.state().getLostPile("p2").size(), third = table.state().getLostPile("p3").size();
+        table.picks("p1", "Initiate battle");
+        assertTrue(table.pending(), table.playUntil(() -> table.state().getLostPile("p2").size() > second || table.state().getLostPile("p3").size() > third, 60));
+        assertEquals(second + 1, table.state().getLostPile("p2").size());
+        assertEquals(third, table.state().getLostPile("p3").size());
+    }
+
+    @Test
     public void IfUnableToOtherwiseAddsNothingToOtherDraws() throws Exception {
         //test13: Bill's example: Gift Of The Mentor and ability make 3 draws; The Mandalorian & Grogu on that side add nothing
         List<String> order = battleOf(STORMTROOPER, LUKE + "," + OBI_WAN, MANDALORIAN);
         playsGift(order.get(0));
-        assertEquals(order.get(0) + ": Do you want to draw 3 battle destiny?", destinyQuestion("p2", "p3"));
+        assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        table.answers(order.get(0), "0");
+        assertEquals(order.get(0) + ": Do you want to draw 2 battle destiny?", destinyQuestion("p2", "p3"));
         table.answers(order.get(0), "0");
         BattleState battle = table.state().getBattleState();
         assertTrue(table.playUntil(() -> battle.getNumBattleDestinyDrawn("p2") == 3, 80));

@@ -59,7 +59,9 @@ Examples (A attacks; D1, D2 defend): `D1 pass, D2 pass` → A. `D1 pass, D2 acts
 | A card says "opponent" and means a value of the battle (power, destiny, attrition, damage) | The other side |
 | A card says "opponent" and means a person (loses Force, hand, Reserve Deck) | The player chooses one player of the other side |
 | Added draws less than none ("opponent draws one battle destiny less") | Taken from what the side draws, once for the side |
-| The first player says no and has added destiny too | The one question covers both: a "No" gives up their own added draws and leaves the draw for ability to the next player |
+| Added destiny | Asked for apart: first the one draw for ability goes around the side, then each player is asked for all or none of what their own cards add. A player alone on their side gets one question for everything |
+| A card of a player outside the battle speaks of the attacker, the defender or "opponent" of one of them | Those who fight. Its own player's "opponent" is who they choose, as outside a battle |
+| Attrition that one teammate may ignore and another may not | Only who cannot ignore it is asked |
 | "You take no battle damage", half damage, "no more than X" | There is one total, so what protects one player of the side protects the side |
 | Winning and losing | Everybody on the side. "If you win a battle" works for each; Force retrieved for winning: each by their own card |
 | Somebody leaves the battle (moved away, excluded, all lost) or the game | The battle goes on while both sides have somebody. What is due stays due for the others of the side |
