@@ -46,7 +46,7 @@ public class PlayerOrder {
      * @return the play order
      */
     public PlayOrder getPlayOrder(String startingPlayerId, boolean looped) {
-        int start = _turnOrder.indexOf(startingPlayerId);
+        int start = Math.max(0, _turnOrder.indexOf(startingPlayerId));
         List<String> playOrder = new ArrayList<String>();
         for (int step = 0; step < _turnOrder.size(); step++) {
             String player = _turnOrder.get((start + step) % _turnOrder.size());

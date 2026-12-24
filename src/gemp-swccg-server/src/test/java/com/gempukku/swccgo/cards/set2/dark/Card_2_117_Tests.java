@@ -829,5 +829,34 @@ public class Card_2_117_Tests {
         assertFalse("battleNotOccurredAtLocation is cleared by Besieged",
                 Filters.battleNotOccurredAtLocation.accepts(scn.game(), launchBay));
     }
-}
 
+    @Test
+    public void BesiegedCountsThePowerAndAbilityOfTheCharactersAboardOnly() {
+        // They battle as if present together at a site. The other Rebel at the Launch Bay stays out of it.
+        var scn = GetScenario();
+
+        var falcon = scn.GetLSCard("falcon");
+        var han = scn.GetLSCard("han");
+        var luke = scn.GetLSCard("luke");
+        var bystander = scn.GetLSFiller(1);
+        var besieged = scn.GetDSCard("besieged");
+        var vcsd = scn.GetDSCard("vcsd");
+        var launchBay = scn.GetDSCard("launchbay");
+        var tractor = scn.GetDSCard("tractor");
+        var trooper = scn.GetDSFiller(1);
+
+        scn.StartGame();
+        setupLaunchBayCapture(scn, falcon, han, vcsd, launchBay, tractor);
+        scn.BoardAsPassenger(falcon, luke);
+        scn.MoveCardsToLocation(launchBay, trooper, bystander);
+        scn.AttachCardsTo(falcon, besieged);
+
+        scn.SkipToPhase(Phase.BATTLE);
+        initiateBesiegedBattle(scn, besieged, trooper);
+
+        assertEquals(6, scn.GetLSTotalPower());
+        assertEquals(1, scn.GetDSTotalPower());
+        assertEquals(7, scn.game().getModifiersQuerying().getTotalAbilityAtLocation(scn.gameState(), scn.LS, launchBay,
+                false, false, false, null, true, false, null), scn.epsilon);
+    }
+}

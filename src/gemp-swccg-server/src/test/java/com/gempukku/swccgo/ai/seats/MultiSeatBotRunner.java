@@ -45,7 +45,7 @@ public final class MultiSeatBotRunner {
         public int maxDecisions = 60_000;
         public long maxMillis = 300_000L;
         /** Stop when this many decisions pass in one phase of one turn: the bots go round in circles. */
-        public int maxDecisionsInPhase = 1500;
+        public int maxDecisionsInPhase = 3000;
         /** Measure the memory the game holds (runs the garbage collector, slow). */
         public boolean memory = false;
     }
@@ -300,7 +300,7 @@ public final class MultiSeatBotRunner {
                             + " card " + (action.getActionSource() == null ? null : action.getActionSource().getTitle())
                             + " against " + action.getChosenOpponent());
             if (!result.finished) {
-                result.latest.add("still in: " + (state.getTableSeats() == null ? players : state.getTableSeats().getPlayersIn()));
+                result.latest.add("still in: " + (state.getSeatsInPlay() == null ? players : state.getSeatsInPlay().getPlayersIn()));
                 result.latest.addAll(state.getLastMessages());
             }
             result.phase = String.valueOf(state.getCurrentPhase());

@@ -42,7 +42,7 @@ public class Card1114_010 extends AbstractUsedInterrupt {
     public Card1114_010() {
         super(Side.LIGHT, 4, "Put That Down", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_14, Rarity.V);
         setVirtualSuffix(true);
-        setLore("Lord Vader interceded between the trigger happy mercenary and his target.");
+        setLore("Lord Vader interceded between the trigger-happy mercenary and his target.");
         setGameText("If your character or starship is about to be captured or lost during the weapons segment of a battle, it is hit instead and may not be captured or lost until the damage segment. OR If opponent just played an Interrupt during battle, activate 2 Force.");
         addIcons(Icon.CLOUD_CITY);
     }

@@ -1821,8 +1821,8 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
      */
     public void forceDrainAttempted(PhysicalCard location) {
         _forceDrainStartedSet.add(location);
-        if (_swccgGame.getGameState().getTableSeats() != null)
-            _swccgGame.getGameState().getTableSeats().forceDrained(location);
+        if (_swccgGame.getGameState().getSeatsInPlay() != null)
+            _swccgGame.getGameState().getSeatsInPlay().forceDrained(location);
     }
 
     /**
@@ -3061,7 +3061,7 @@ public class ModifiersLogic implements ModifiersEnvironment, ModifiersState, Mod
             String playerInitiatingBattle, Supplier<Boolean> computation) {
         List<String> players = gameState.getSeatedPlayers();
         int side = players.indexOf(player);
-        int battle = !forBattle ? 0 : 1 + (playerInitiatingBattle == null ? 0 : 1 + players.indexOf(playerInitiatingBattle));
+        int battle = !forBattle ? 0 : playerInitiatingBattle == null ? 1 : 3 + players.indexOf(playerInitiatingBattle);
         return _queryCache.query(ModifierQueryCache.presenceKey(side, battle, location), gameState, location, null, computation);
     }
 

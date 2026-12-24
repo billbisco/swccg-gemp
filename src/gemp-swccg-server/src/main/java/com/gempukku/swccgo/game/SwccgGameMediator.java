@@ -37,7 +37,7 @@ import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.state.GameCommunicationChannel;
 import com.gempukku.swccgo.game.state.GameEvent;
 import com.gempukku.swccgo.game.seats.SeatPlan;
-import com.gempukku.swccgo.game.seats.TableSeats;
+import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
@@ -402,8 +402,15 @@ public class SwccgGameMediator {
 
     public void setPlayerAutoPassSettings(String playerId, Set<Phase> phases) {
         if (isPlayerPlaying(playerId)) {
-            _swccgoGame.setPlayerAutoPassSettings(playerId, phases);
+            _swccgoGame.setPlayerAutoPassSettings(playerId, _stopsAtEveryPhase ? Collections.<Phase>emptySet() : phases);
         }
+    }
+
+    private volatile boolean _stopsAtEveryPhase;
+
+    /** Asks the players in every phase, whatever their own auto-pass settings: a look check must not run past the moment to look at. */
+    public void stopAtEveryPhase() {
+        _stopsAtEveryPhase = true;
     }
 
     public void sendMessageToPlayers(String message) {
@@ -439,7 +446,7 @@ public class SwccgGameMediator {
     public boolean isPlayerStillIn(String playerId) {
         if (!isPlayerPlaying(playerId))
             return false;
-        TableSeats seats = _swccgoGame.getGameState().getTableSeats();
+        SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
         return seats == null || seats.isIn(playerId);
     }
 
@@ -1793,7 +1800,7 @@ public class SwccgGameMediator {
             if (bot != null)
                 botAnswers(bot);
             letBotsAnswer();
-        } catch (RuntimeException | StackOverflowError e) {
+        } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
             LOG.error("Error processing a bot's decision in game " + _gameId, e);
             _swccgoGame.abortGame();
         } finally {

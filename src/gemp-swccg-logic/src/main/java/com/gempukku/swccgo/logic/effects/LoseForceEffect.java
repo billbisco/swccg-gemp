@@ -231,6 +231,10 @@ public class LoseForceEffect extends AbstractSubActionEffect {
      * @return true if Force loss is complete, otherwise false
      */
     private boolean checkIfComplete(SwccgGame game) {
+        // Someone who went out has no Force left to lose, and the others go on
+        if (game.getGameState().isOut(_playerToLoseForce))
+            return true;
+
         if (_forceLossComplete)
             return true;
 

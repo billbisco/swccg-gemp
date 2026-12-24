@@ -10849,6 +10849,23 @@ public class Filters {
     }
 
     /**
+     * Filter that accepts creatures that can be attacked by the specified player: at least one of that player's cards
+     * would participate in the attack.
+     *
+     * @param playerId the player to initiate the attack
+     * @return Filter
+     */
+    public static Filter creatureCanBeAttackedByPlayer(final String playerId) {
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                return Filters.creature.accepts(gameState, modifiersQuerying, physicalCard)
+                        && Filters.canSpot(gameState.getGame(), null, Filters.initiallyParticipatesInAttackOnCreature(playerId, physicalCard, true));
+            }
+        };
+    }
+
+    /**
      * Filter that accepts cards that would participate in an attack on a specified creature.
      *
      * @param playerId the player to initiate the attack
@@ -11053,7 +11070,7 @@ public class Filters {
                     if (cardLocation == null || !Filters.sameCardId(location).accepts(gameState, modifiersQuerying, cardLocation))
                         return false;
 
-                    if (gameState.getTableSeats() != null && playerInitiatingBattle != null
+                    if (gameState.getSeatsInPlay() != null && playerInitiatingBattle != null
                             && !physicalCard.getOwner().equals(playerInitiatingBattle)
                             && !physicalCard.getOwner().equals(gameState.getOpponent(playerInitiatingBattle)))
                         return false;

@@ -31,7 +31,7 @@ public class Card1116_027 extends AbstractSystem {
     public Card1116_027() {
         super(Side.LIGHT, Title.Corellia, 1, ExpansionSet.VIRTUAL_ORIGINAL_SET_16, Rarity.V);
         setVirtualSuffix(true);
-        setLocationDarkSideGameText("Each of your starships are hyperspeed +1 when moving from here.");
+        setLocationDarkSideGameText("Your starships are hyperspeed +1 when moving from here.");
         setLocationLightSideGameText("Once per turn, if you occupy with a Corellian, may activate 1 Force.");
         addIcon(Icon.DARK_FORCE, 1);
         addIcon(Icon.LIGHT_FORCE, 1);

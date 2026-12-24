@@ -5042,6 +5042,11 @@ var GempSwccgHallUI = Class.extend({
         });
         this.createTableButton.after(this.takeOverButton);
         this.createTableButton.after(this.watchScenarioButton);
+        var lookChecks = $("<button type='button' class='play-submit-button'>Look checks</button>");
+        lookChecks.button().click(function () {
+            window.open(GEMP_UI_ROOT + "lookchecks.html", "_blank");
+        });
+        this.takeOverButton.after(lookChecks);
 
         // hall.html?scenario=battle-damage-30 opens that game in this tab.
         var asked = getUrlParam("scenario");
@@ -5439,7 +5444,10 @@ var GempSwccgHallUI = Class.extend({
                     } else if (status == "FINISHED") {
                         if (winner != null) {
                             // a team that won is several names
-                            lastField.text(tableSeats != null ? this.playerListText(winner) : playerNameText(winner));
+                            if (tableSeats != null)
+                                lastField.text(this.playerListText(winner));
+                            else
+                                lastField.text(playerNameText(winner));
                             var winnerI = $.inArray(winner, $.map(players, function (p) { return tablePlayerName(p); }));
                             if (winner && typeof PlayerMenu !== "undefined")
                                 PlayerMenu.bind(lastField.wrapInner("<span></span>").children()[0],

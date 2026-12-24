@@ -13332,15 +13332,12 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "gameText": "May not be deployed if an Alderaan site (or sector) on table. Star Cruisers ignore location deployment restrictions in their game text.",
+    "gameText": "Light: May not be deployed if an Alderaan site (or sector) on table. Star Cruisers ignore location deployment restrictions in their game text. Dark: When deployed, you choose: flip Set Your Course For Alderaan immediately or at the end of your next turn.",
+    "locationDarkSideGameText": "When deployed, you choose: flip Set Your Course For Alderaan immediately or at the end of your next turn.",
     "locationLightSideGameText": "May not be deployed if an Alderaan site (or sector) on table. Star Cruisers ignore location deployment restrictions in their game text.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
-      {
-        "icon": "DAGOBAH",
-        "count": 1
-      },
       {
         "icon": "SPECIAL_EDITION",
         "count": 1
@@ -13532,9 +13529,9 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "gameText": "Light: Starships may deploy here. Once per turn, may deploy a starship site from Reserve Deck if its starship card is on table; reshuffle. Dark: Unless you occupy, [Virtual Set 9] Wipe Them Out, All Of Them ignores starship and holosite sites.",
+    "gameText": "Light: Starships may deploy here. Once per turn, may deploy a starship site from Reserve Deck if its starship card on table; reshuffle. Dark: Unless you occupy, [Virtual Set 9] Wipe Them Out, All Of Them ignores starship and holosite sites.",
     "locationDarkSideGameText": "Unless you occupy, [Virtual Set 9] Wipe Them Out, All Of Them ignores starship and holosite sites.",
-    "locationLightSideGameText": "Starships may deploy here. Once per turn, may deploy a starship site from Reserve Deck if its starship card is on table; reshuffle.",
+    "locationLightSideGameText": "Starships may deploy here. Once per turn, may deploy a starship site from Reserve Deck if its starship card on table; reshuffle.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -13552,7 +13549,7 @@
       },
       {
         "icon": "LIGHT_FORCE",
-        "count": 1
+        "count": 2
       },
       {
         "icon": "PLANET",
@@ -13811,8 +13808,8 @@
       "LOCATION"
     ],
     "cardSubtype": "SITE",
-    "gameText": "Light: May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine. Non-Jedi scouts are landspeed +1 when moving from here. Dark: Unless opponent's matching operative is at same or adjacent site, those sites are immune to No Escape.",
-    "locationDarkSideGameText": "Unless opponent's matching operative is at same or adjacent site, those sites are immune to No Escape.",
+    "gameText": "Light: May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine. Non-Jedi scouts are landspeed +1 when moving from here. Dark: Unless opponent's matching operative at same or adjacent site, those sites are immune to No Escape.",
+    "locationDarkSideGameText": "Unless opponent's matching operative at same or adjacent site, those sites are immune to No Escape.",
     "locationLightSideGameText": "May not deploy to Bespin, Coruscant, Hoth, Kessel or Tatooine. Non-Jedi scouts are landspeed +1 when moving from here.",
     "destiny": 0.0,
     "credits": 0,
@@ -13913,7 +13910,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED",
-    "lore": "Lord Vader interceded between the trigger happy mercenary and his target.",
+    "lore": "Lord Vader interceded between the trigger-happy mercenary and his target.",
     "gameText": "If your character or starship is about to be captured or lost during the weapons segment of a battle, it is hit instead and may not be captured or lost until the damage segment. OR If opponent just played an Interrupt during battle, activate 2 Force.",
     "destiny": 4.0,
     "credits": 0,
@@ -14138,7 +14135,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "Jedi Council member.",
+    "lore": "Jedi Council member. 'More to say have you?'",
     "gameText": "Deploys only to battlegrounds. Power +3 in defensive battles. You may not deploy [Episode I] Jedi. While with a Wookiee, adds one battle destiny. Once per game, may lose 2 Force from Force Pile to cancel a non-[Immune to Sense] Interrupt. Immune to attrition.",
     "deployCost": 5.0,
     "destiny": 4.0,
@@ -14159,6 +14156,10 @@
       },
       {
         "icon": "WARRIOR",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -14453,6 +14454,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "CAPITAL",
+    "lore": "Mon Cal MC80 cruiser. Originally a civilian ship. Converted to military use following the liberation of Mon Calamari from the Empire.",
     "gameText": "For each Imperial starship on table, deploys -1 (to a minimum of 3). May add 5 pilots, 6 passengers, 1 vehicle, and 3 starfighters. Permanent pilot provides ability of 2. Has ship-docking capability.",
     "deployCost": 8.0,
     "destiny": 1.0,
@@ -14632,7 +14634,7 @@
     ],
     "cardSubtype": "USED_OR_STARTING",
     "lore": "'Harvest is when I need you the most. It's only one season more. This year we'll make enough on the harvest that I'll be able to hire some more hands.'",
-    "gameText": "USED: Deploy a device from under your Starting Effect. STARTING: If your starting location was a Tatooine location, deploy from Reserve Deck a farm, two devices, and two Effects that are always [Immune to Alter]. Place this Interrupt in Reserve Deck.",
+    "gameText": "USED: Deploy a device from under your Starting Effect. STARTING: If your starting location was a Tatooine location, deploy from Reserve Deck a farm, two devices, and two always [Immune to Alter] Effects. Place this Interrupt in Reserve Deck.",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -14665,7 +14667,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Hidden Base: Deploy a battleground system (with Hidden Landing Site there) and Uncharted Settlements. Choose: Rebel/Rebel starship, Alien/[Independent Starship] starship, Republic/[Republic] starship. {For} remainder of game, you may not deploy cards with ability except vehicles, Jedi Masters, and the pair you chose. Once per turn, may deploy a battleground system from Reserve Deck; reshuffle. {While} this side up, once per turn, may deploy from Reserve Deck a Rebel Cell site and/or a character of ability 2 or 3 to a Rebel Cell site; reshuffle. {Flip} this card if you occupy three Rebel Cell sites (and opponent controls no Rebel Cell sites). Systems Will Slip Through Your Fingers (V): {While} this side up, your Force drains are +1 at each battleground system. Once per turn, may lose 1 Force to cancel a Force drain at an opponent's location. At Rebel Cell sites, sectors, and each battleground system: your characters of ability < 4, [Hoth] artillery weapons, and starships are immune to attrition < 4 (or add 2 to immunity). Koensayr Manufacturing and Incom Corporation instead affect all your non-unique starships (except squadrons and corvettes) and T-47s. {Flip} this card if opponent controls two Rebel Cell sites.",
+    "gameText": "Deploy a planet system (with [Virtual Set 15] Hidden Landing Site there) and Uncharted Settlements. Choose: Rebel/Rebel starship, Alien/[Independent] starship, or Republic/[Republic] starship. {For} remainder of game, you may not deploy cards with ability except vehicles, Jedi Masters, and the pair you chose. Once per turn, may deploy a battleground system from Reserve Deck; reshuffle. {While} this side up, once per turn, may deploy from Reserve Deck a Rebel Cell site or a character (of ability 2 or 3) to a Rebel Cell site; reshuffle. {Flip} this card if you occupy three Rebel Cell sites (and opponent controls no Rebel Cell sites).",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -14699,7 +14701,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Hidden Base: Deploy a battleground system (with Hidden Landing Site there) and Uncharted Settlements. Choose: Rebel/Rebel starship, Alien/[Independent Starship] starship, Republic/[Republic] starship. {For} remainder of game, you may not deploy cards with ability except vehicles, Jedi Masters, and the pair you chose. Once per turn, may deploy a battleground system from Reserve Deck; reshuffle. {While} this side up, once per turn, may deploy from Reserve Deck a Rebel Cell site and/or a character of ability 2 or 3 to a Rebel Cell site; reshuffle. {Flip} this card if you occupy three Rebel Cell sites (and opponent controls no Rebel Cell sites). Systems Will Slip Through Your Fingers (V): {While} this side up, your Force drains are +1 at each battleground system. Once per turn, may lose 1 Force to cancel a Force drain at an opponent's location. At Rebel Cell sites, sectors, and each battleground system: your characters of ability < 4, [Hoth] artillery weapons, and starships are immune to attrition < 4 (or add 2 to immunity). Koensayr Manufacturing and Incom Corporation instead affect all your non-unique starships (except squadrons and corvettes) and T-47s. {Flip} this card if opponent controls two Rebel Cell sites.",
+    "gameText": "{While} this side up, your Force drains are +1 at each battleground system. At Rebel Cell sites, sectors and each battleground system: your characters of ability < 4, [Hoth] artillery weapons, and starships are immune to attrition < 4 (or add 2 to immunity). Koensayr Manufacturing and Incom Corporation instead affect all your non-unique starships (except squadrons and corvettes). Once per turn, if you just won a battle against an Imperial or Imperial starship, may take any one card into hand from Reserve Deck; reshuffle. {Flip} this card if opponent controls two Rebel Cell sites.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -14777,7 +14779,8 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. \"Battleground system\" on your [Virtual Set 15] objective is treated as \"unique battleground site.\" When targeted by weapons, your characters of ability = 3 may use the defense value of your other character present. Once per turn, may deploy No Disintegrations! from Reserve Deck; reshuffle. Immune to Alter.",
+    "lore": "Rebel insurgents and local activists are the first step in breaking the Imperial stranglehold on a world.",
+    "gameText": "Deploy on table. 'Battleground system' on your [Virtual Set 15] objective is treated as 'unique (•) battleground site.' When targeted by weapons, your characters of ability = 3 may use the defense value of your other character present. Once per turn, may deploy No Disintegrations! from Reserve Deck; reshuffle. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -15039,10 +15042,17 @@
       {
         "icon": "EPISODE_I",
         "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
+        "count": 1
       }
     ],
     "keywords": [
       "SHIP_DOCKING_CAPABILITY"
+    ],
+    "modelTypes": [
+      "CORELLIAN_CORVETTE"
     ],
     "hasVirtualSuffix": true
   },
@@ -16311,7 +16321,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Deploy Coruscant system (may not be converted) and Blockade Flagship: Prison with Palpatine imprisoned there. May deploy Security Control. For remainder of game, your Force generation is +1 at Coruscant battlegrounds. Unless you have 13 or more cards in hand, clones are immune to Monnok. While this side up, at Blockade Flagship sites, imprisoned captives may not be transferred. Once per turn, may deploy a battleground site to Coruscant. Flip this card if Palpatine on Coruscant.",
+    "gameText": "Deploy Coruscant system (may not be converted) and Blockade Flagship: Prison with Palpatine imprisoned there. May deploy Security Control. For remainder of game, your Force generation is +1 at Coruscant battlegrounds. Unless you have 13 or more cards in hand, clones are immune to Monnok. While this side up, at Blockade Flagship sites, imprisoned captives may not be transferred. Once per turn, may deploy a battleground site to Coruscant from Reserve Deck; reshuffle. Flip this card if Palpatine on Coruscant.",
     "destiny": 0.0,
     "credits": 0,
     "icons": [
@@ -16349,7 +16359,7 @@
     "cardTypes": [
       "OBJECTIVE"
     ],
-    "gameText": "Immediately take any one card into hand from Reserve Deck; reshuffle. While this side up, whenever a card of ability > 2 is lost, its owner loses 1 Force. While you control two battlegrounds with clones, opponent must have two cards with ability (or two [Presence] droids) to initiate a Force drain. Once per turn, may deploy a clone from Lost Pile. Clones are immune to attrition < 4. Flip this card if Palpatine is about to be captured, lost, missing, or removed from table.",
+    "gameText": "Immediately take any one card into hand from Reserve Deck; reshuffle. While this side up, whenever a card of ability > 2 is lost, its owner loses 1 Force. While you control two battlegrounds with clones, opponent must have two cards with ability (or two [Presence] droids) to initiate a Force drain. Once per turn, may deploy a clone from Lost Pile. Clones are immune to attrition < 4. Flip this card (and if possible, relocate Palpatine to a prison and imprison him there) if Palpatine about to be captured, lost, missing, or removed from table.",
     "destiny": 7.0,
     "credits": 0,
     "icons": [
@@ -16428,9 +16438,10 @@
     "rarity": "V",
     "cardCategory": "CHARACTER",
     "cardTypes": [
-      "ALIEN"
+      "REBEL"
     ],
-    "gameText": "Adds 2 to power of anything he pilots. Deploys -2 to Kashyyyk. While stacked on Grrrghrrrgh!, Wookiees are power and forfeit +1. While hit, Chewie's power is doubled. If you have 8 or more cards in hand, add one destiny to total power in any battle involving your Wookiee.",
+    "lore": "Wookiee scout. Volunteered for Han's Endor strike team. Keeps his distance, but doesn't look like he's keeping his distance. Always thinks with his stomach.",
+    "gameText": "[Pilot] 2. Deploys -2 to Kashyyyk. While stacked on Grrrghrrrgh!, Wookiees are power and forfeit +1. While hit, Chewie's power is doubled. If you have 8 or more cards in hand, add one destiny to total power in any battle involving your Wookiee.",
     "deployCost": 6.0,
     "destiny": 1.0,
     "credits": 0,
@@ -16446,7 +16457,7 @@
         "count": 1
       },
       {
-        "icon": "ALIEN",
+        "icon": "REBEL",
         "count": 1
       },
       {
@@ -16461,6 +16472,9 @@
         "icon": "EPISODE_I",
         "count": 1
       }
+    ],
+    "keywords": [
+      "SCOUT"
     ],
     "personas": [
       "CHEWIE"
@@ -16488,6 +16502,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
+    "lore": "\"It's not wise to upset a Wookiee.\" \"But sir, nobody worries about upsetting a droid.\" \"That's 'cause a droid don't pull people's arms out of their sockets when they lose.\"",
     "gameText": "Deploy on table. If your Wookiee just lost, may stack it here. Wookiees are deploy -1, immune to attrition < X and defense value +X, where X = number of cards here. During any battle, may place a card here out of play to add one destiny to total power. (Immune to Alter.)",
     "destiny": 5.0,
     "credits": 0,
@@ -16498,6 +16513,10 @@
       },
       {
         "icon": "EFFECT",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ]
@@ -16522,6 +16541,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
+    "locationDarkSideGameText": "Total ability of 6 or more required for you to draw battle destiny here.",
     "locationLightSideGameText": "If this was your starting location, once per turn may deploy one Grrrghrrrgh! and/or a site to Kashyyyk from Reserve Deck; reshuffle. May not be converted.",
     "destiny": 0.0,
     "credits": 0,
@@ -16540,6 +16560,10 @@
       },
       {
         "icon": "PLANET",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -16576,7 +16600,7 @@
       },
       {
         "icon": "DARK_FORCE",
-        "count": 1
+        "count": 2
       },
       {
         "icon": "EXTERIOR_SITE",
@@ -16672,6 +16696,7 @@
     "cardTypes": [
       "ALIEN"
     ],
+    "lore": "Wookiees are known to be fierce warriors. Combine high technology with a primitive lifestyle. Escaped Imperial slavery after the Battle of Endor.",
     "gameText": "Deploys -1 to Kashyyyk. May move as a 'react.' During battle, if he fires a bowcaster, adds one destiny to your total power. If about to be lost from table, may place any cards on him in owner's Used Pile and may draw top card from Reserve Deck.",
     "deployCost": 4.0,
     "destiny": 2.0,
@@ -16856,8 +16881,9 @@
     "rarity": "V",
     "cardCategory": "CHARACTER",
     "cardTypes": [
-      "ALIEN"
+      "REPUBLIC"
     ],
+    "lore": "Kashyyyk's senior Wookiee senator. Believes that a thorough taxation plan will assist funding of other worthwhile Republic programs. Despises the corruption around him.",
     "gameText": "Agenda: taxation. Deploys -2 to Coruscant or Kashyyyk. At end of your deploy phase, if with a Wookiee on Kashyyyk and you have 8 or more cards in hand, opponent must lose 1 Force. Your Wookiees on Kashyyyk move for free.",
     "deployCost": 5.0,
     "destiny": 2.0,
@@ -16873,13 +16899,20 @@
         "count": 1
       },
       {
-        "icon": "ALIEN",
+        "icon": "REPUBLIC",
         "count": 1
       },
       {
         "icon": "WARRIOR",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
+    ],
+    "keywords": [
+      "SENATOR"
     ],
     "species": "WOOKIEE",
     "hasVirtualSuffix": true
@@ -16904,6 +16937,7 @@
       "INTERRUPT"
     ],
     "cardSubtype": "USED_OR_LOST",
+    "lore": "Early on in his duel with Vader, Luke took his time in trying to sense his opponent's weaknesses.",
     "gameText": "USED: If a captive on table, activate 3 Force. LOST: Once per game, if a Dark Jedi present with Leia or a Jedi (even as a non-frozen captive), they duel. Both players draw 2 destiny; add ability. Higher total wins. Loser may not participate in battle or move this turn.",
     "destiny": 5.0,
     "credits": 0,
@@ -16938,7 +16972,8 @@
     "cardTypes": [
       "DROID"
     ],
-    "gameText": "May 'fly' (landspeed = 2). Once per game, may target up to two opponent's droids present; owner must place targets in Used Pile or lose 4 Force. While aboard an [Episode I] starship, it is power +3 and immune to attrition < 4.",
+    "lore": "Starship maintenance droid within the Naboo droid pool. Personally responsible for saving Amidala's starship and getting her to Tatooine.",
+    "gameText": "May 'fly' (landspeed = 2). Once per game, may target up to two opponent's droids present; owner must place targets in Used Pile or lose 4 Force. While aboard an [Episode I] starship, it is power +3 and immune to attrition < 4 (or adds 2 to immunity).",
     "deployCost": 3.0,
     "destiny": 6.0,
     "credits": 0,
@@ -16958,6 +16993,10 @@
       },
       {
         "icon": "NAV_COMPUTER",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -16989,6 +17028,7 @@
       "STARSHIP"
     ],
     "cardSubtype": "STARFIGHTER",
+    "lore": "Blue Squadron B-wing. Ordered to lead attack on Executor. Drew enemy fighters away from strike force led by General Calrissian and Commander Antilles.",
     "gameText": "Heroic. Permanent pilot provides ability of 2. When deployed, may play a Defensive Shield (and/or deploy a weapon on this starship) from under your Starting Effect (as if from hand).",
     "deployCost": 2.0,
     "destiny": 2.0,
@@ -17013,6 +17053,10 @@
       {
         "icon": "PILOT",
         "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
+        "count": 1
       }
     ],
     "keywords": [
@@ -17020,7 +17064,7 @@
       "HEROIC"
     ],
     "modelTypes": [
-      "X_WING"
+      "B_WING"
     ]
   },
   {
@@ -17163,7 +17207,7 @@
       "LOCATION"
     ],
     "cardSubtype": "SYSTEM",
-    "locationDarkSideGameText": "Each of your starships are hyperspeed +1 when moving from here.",
+    "locationDarkSideGameText": "Your starships are hyperspeed +1 when moving from here.",
     "locationLightSideGameText": "Once per turn, if you occupy with a Corellian, may activate 1 Force.",
     "destiny": 0.0,
     "credits": 0,
@@ -17253,16 +17297,12 @@
         "count": 1
       },
       {
-        "icon": "DARK_FORCE",
-        "count": 2
-      },
-      {
         "icon": "INTERIOR_SITE",
         "count": 1
       },
       {
         "icon": "LIGHT_FORCE",
-        "count": 1
+        "count": 3
       },
       {
         "icon": "PLANET",
@@ -17496,7 +17536,11 @@
     "expansionSet": "VIRTUAL_ORIGINAL_SET_16",
     "rarity": "V",
     "cardCategory": "CHARACTER",
-    "gameText": "When deployed, you may not initiate battle here this turn. While at opponent's site, adds one [Light] and one [Dark]. May 'swing' lightsabers for free. May never be won in sabacc. Immune to attrition < 5.",
+    "cardTypes": [
+      "ALIEN"
+    ],
+    "lore": "Female.",
+    "gameText": "When deployed, you may not initiate battle here this turn. While at opponent's site, adds one [Light Side Force] and one [Dark Side Force]. May 'swing' lightsabers for free. May never be won in sabacc. Immune to attrition < 5. End of your turn: [Maintain] Use 1 or [Recycle] Lose 1 or [Sacrifice].",
     "deployCost": 5.0,
     "destiny": 3.0,
     "credits": 0,
@@ -17507,10 +17551,30 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "SPECIAL_EDITION",
+        "count": 1
+      },
+      {
+        "icon": "ALIEN",
+        "count": 1
+      },
+      {
         "icon": "WARRIOR",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
+      },
+      {
+        "icon": "MAINTENANCE",
+        "count": 1
       }
-    ]
+    ],
+    "keywords": [
+      "FEMALE"
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_34",
@@ -17531,7 +17595,7 @@
     "cardTypes": [
       "DROID"
     ],
-    "gameText": "'Device' on Harvest may be treated as '[A New Hope] or [Hoth] droid.' While at a farm: your characters present are forfeit +3; may raise this site (if converted) to the top; and, once per move phase, may put hand in Used Pile to place a 'crashed' card out of play to cancel a Force drain at a related site.",
+    "gameText": "'Device' on Harvest may be treated as '[A New Hope] or [Hoth] droid.' While at a farm: your characters present are forfeit +3; may raise this site (if converted) to the top; and, once per move phase, may put hand in Used Pile to place a 'crop' on Reserve Deck.",
     "deployCost": 2.0,
     "destiny": 4.0,
     "credits": 0,
@@ -17542,13 +17606,18 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "HOTH",
+        "count": 1
+      },
+      {
         "icon": "DROID",
         "count": 1
       }
     ],
     "modelTypes": [
       "PROTOCOL"
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_35",
@@ -17696,6 +17765,10 @@
       {
         "icon": "DEFENSIVE_SHIELD",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ]
   },
@@ -17714,20 +17787,26 @@
     ],
     "expansionSet": "VIRTUAL_ORIGINAL_SET_16",
     "rarity": "V",
-    "cardCategory": "EFFECT",
+    "cardCategory": "DEFENSIVE_SHIELD",
     "cardTypes": [
-      "EFFECT"
+      "DEFENSIVE_SHIELD"
     ],
-    "cardSubtype": "NORMAL",
-    "gameText": "Deploy on table. While you occupy at least 3 battlegrounds or opponent occupies no battlegrounds, you lose no more than 2 Force from each Force drain or 'insert' card.",
+    "lore": "'Jabba! This is your last chance. Free us or die.'",
+    "gameText": "Plays on table. While you occupy at least 3 battlegrounds or opponent occupies no battlegrounds, you lose no more than 2 Force from each Force drain or 'insert' card.",
+    "deployCost": 0.0,
     "destiny": 4.0,
     "credits": 0,
     "icons": [
       {
-        "icon": "EFFECT",
+        "icon": "JABBAS_PALACE",
+        "count": 1
+      },
+      {
+        "icon": "DEFENSIVE_SHIELD",
         "count": 1
       }
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_39",
@@ -17755,7 +17834,7 @@
     "credits": 0,
     "icons": [
       {
-        "icon": "ENDOR",
+        "icon": "A_NEW_HOPE",
         "count": 1
       },
       {
@@ -17768,7 +17847,7 @@
       },
       {
         "icon": "LIGHT_FORCE",
-        "count": 1
+        "count": 2
       },
       {
         "icon": "PLANET",
@@ -18006,11 +18085,16 @@
       {
         "icon": "PILOT",
         "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
+        "count": 1
       }
     ],
     "keywords": [
       "CLONE_TROOPER"
-    ]
+    ],
+    "hasVirtualSuffix": true
   },
   {
     "cardId": "1116_9",
@@ -18043,7 +18127,19 @@
     "politics": 0.0,
     "icons": [
       {
+        "icon": "A_NEW_HOPE",
+        "count": 1
+      },
+      {
         "icon": "REPUBLIC",
+        "count": 1
+      },
+      {
+        "icon": "WARRIOR",
+        "count": 1
+      },
+      {
+        "icon": "EPISODE_I",
         "count": 1
       }
     ],
@@ -18219,7 +18315,7 @@
       "EFFECT"
     ],
     "cardSubtype": "NORMAL",
-    "lore": "",
+    "lore": "The peacekeepers of the galaxy are not to be taken lightly.",
     "gameText": "Deploy on Jedi Council Chamber or Yoda's Hut. Once per turn, may use 1 Force to take a card with \"A Jedi's\" in title (except A Jedi's Resilience) into hand from Reserve Deck; reshuffle. [Virtual Set 9] Wipe Them Out, All Of Them and opponent's [Virtual Set 16] Effects here are canceled. (Immune to Alter.)",
     "destiny": 0.0,
     "credits": 0,
@@ -18349,8 +18445,8 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "With only a few Jedi remaining in the galaxy, each confrontation between them has far reaching consequences.",
-    "gameText": "Matching weapon is Elegant Lightsaber, and, if Sai'torr Kal Fas on table, may lose 2 Force to deploy it on her from Reserve Deck; reshuffle. While with Galen or a [Virtual Set 16] Effect, adds one battle destiny. Immune to lightsaber weapons and attrition < 5.",
+    "lore": "With only a few Jedi remaing in the galaxy, each confrontation between them has far reaching consequences. Female.",
+    "gameText": "Matching weapon is Elegant Lightsaber, and, if Sai'torr Kal Fas on table, may lose 2 Force to deploy it on her from Reserve Deck; reshuffle. While with Galen or a [Virtual Set 16] Effect, adds one battle destiny. Immune to [Permanent Weapon] weapons and attrition < 5.",
     "deployCost": 6.0,
     "destiny": 1.0,
     "credits": 0,
@@ -18397,7 +18493,7 @@
     "cardTypes": [
       "JEDI_MASTER"
     ],
-    "lore": "Many of the Alliance's generals and commanders are from Alderaan. Not all of Alderaan's population are active members of the Rebellion, but most support the cause.",
+    "lore": "Female. Jedi Council Member.",
     "gameText": "Never deploys, except to Coruscant. While Yoda here, Force retrieval from your [Virtual Set 17] objective cannot be canceled (except by Secret Plans). Unless Inner Strength on table, your duel destiny and lightsaber combat totals are cumulatively +1.",
     "deployCost": 3.0,
     "destiny": 2.0,
@@ -18421,6 +18517,10 @@
         "count": 1
       }
     ],
+    "keywords": [
+      "FEMALE",
+      "JEDI_COUNCIL_MEMBER"
+    ],
     "hasVirtualSuffix": true
   },
   {
@@ -18442,7 +18542,7 @@
     "cardTypes": [
       "REPUBLIC"
     ],
-    "lore": "",
+    "lore": "A Jedi may choose to intervene in the natural course of events, but must accept responsibility for the consequences.",
     "gameText": "Deploys +3 unless your [Virtual Set 17] objective on table. Whenever this Jedi uses a lightsaber to hit a character, opponent loses 1 Force. Immune to attrition < 4.",
     "deployCost": 5.0,
     "destiny": 1.0,
@@ -35728,7 +35828,7 @@
     "lore": "Luke knew that while the dark side was quicker and more seductive, eventually evil would turn on itself.",
     "gameText": "Plays on table. Scanning Crew is canceled. If an 'insert' card was just inserted or revealed, it is canceled. You lose no Force to Boonta Eve Podrace, and opponent's retrieval from Boonta Eve Podrace may not be canceled. While you occupy three battlegrounds, Watto's Box is suspended.",
     "deployCost": 0.0,
-    "destiny": 0.0,
+    "destiny": 5.0,
     "credits": 0,
     "icons": [
       {

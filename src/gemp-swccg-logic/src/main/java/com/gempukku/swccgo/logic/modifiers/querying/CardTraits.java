@@ -117,7 +117,7 @@ public interface CardTraits extends BaseQuery, Limits, Piloting, Weapons {
                 // #176 (Bill 2026-11-05): in a same-side game uniqueness is per player: the player's own cards, plus
                 // opponent's cards the player has stolen (as for personas above). In a Light vs Dark game the opponent's
                 // cards still count, which is what lets a card convert its opposite-side version.
-                if (gameState.isSameSideGame() || gameState.getTableSeats() != null)
+                if (gameState.isSameSideGame() || gameState.getSeatsInPlay() != null)
                     filterForUniqueness = Filters.and(filterForUniqueness, Filters.or(Filters.your(card), Filters.and(Filters.opponents(card), Filters.stolen)));
                 filterForUniqueness = Filters.or(filterForUniqueness,
                         Filters.and(Filters.your(card), Filters.not(card), Filters.hasPermanentAboard(identity)),

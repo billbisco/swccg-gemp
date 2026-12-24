@@ -319,6 +319,35 @@ public class SeatsHallTests {
     }
 
     @Test
+    public void OnlySoManyBigGamesAtOnce() throws Exception {
+        //test1: with as many big games as the server takes, the next table is told and waits; a game for two still starts
+        Hall hall = new Hall(true);
+        List<Player> hosts = new ArrayList<>();
+        AwaitingTable last = null;
+        int fit = Multiplayer.getMaxSeats() / 3;
+        for (int i = 0; i <= fit; i++) {
+            Player host = hall.member(i + 1, "Host" + (char) ('A' + i));
+            hosts.add(host);
+            AwaitingTable table = last = hall.open(host, "dark", "ffa3");
+            hall.bot(table, host, 2, "BEGINNER", "dark");
+            hall.bot(table, host, 3, "BEGINNER", "dark");
+            if (i < fit)
+                hall.hallServer.startTable(table.getTableId(), host);
+        }
+        Player host = hosts.get(hosts.size() - 1);
+        String id = last.getTableId();
+        assertTrue(message(() -> hall.hallServer.startTable(id, host)).contains("no room"));
+        assertNull(last.getStartedGameId());
+        assertNotNull(hall.hallServer.createNewTable("open", hall.member(50, "Leia"), "dark", false, "", false, null, true, "BEGINNER",
+                "light", false, false, options(null)).getStartedGameId());
+        //test2: when a game ends its place is free
+        when(Hall.game.isFinished()).thenReturn(true);
+        hall.hallServer.startTable(id, host);
+        assertNotNull(last.getStartedGameId());
+        AiRegistry.unregisterGame("game1");
+    }
+
+    @Test
     public void TheHostTakesAPersonOutForGood() throws Exception {
         Hall hall = new Hall(true);
         Player bill = hall.member(1, "Bill"), leia = hall.member(2, "Leia"), han = hall.member(3, "Han");

@@ -16,6 +16,7 @@ import com.gempukku.swccgo.logic.timing.results.ExchangedCardsInCardPileResult;
 import com.gempukku.swccgo.logic.timing.results.RaceDestinyStackedResult;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -107,7 +108,7 @@ public class ExchangeStackedCardWithTopCardOfCardPileEffect extends AbstractSubA
                             }
 
                             actionsEnvironment.emitEffectResult(
-                                    new ExchangedCardsInCardPileResult(subAction));
+                                    new ExchangedCardsInCardPileResult(subAction, Collections.singletonList(stackedCard)));
                         }
                     }
                 });
