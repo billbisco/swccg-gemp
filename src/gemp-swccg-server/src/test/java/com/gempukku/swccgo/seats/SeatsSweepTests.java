@@ -152,7 +152,7 @@ public class SeatsSweepTests {
                 String action = tryAction(table, card, done, results, true);
                 if (action != null)
                     return action;
-                if (decision.getText().startsWith("Choose an opponent") && decision.getText().contains(card.getBlueprint().getTitle())) {
+                if (decision.getText().contains(": whom?") && decision.getText().contains(card.getBlueprint().getTitle())) {
                     results.add("by itself: " + decision.getText().replaceAll("<[^>]*>", "").replace(';', ',') + ";asked by a trigger;");
                     return "by itself";
                 }
@@ -304,7 +304,7 @@ public class SeatsSweepTests {
             while (steps++ < 300 && !table.game.isFinished() && !(response ? isDone(table, card) : isOver(table))) {
                 String player = new ArrayList<>(table.feedback.getUsersPendingDecision()).get(0);
                 AwaitingDecision next = table.feedback.getAwaitingDecision(player);
-                boolean forOpponent = next.getText().startsWith("Choose an opponent") || next.getText().equals("Choose player");
+                boolean forOpponent = next.getText().contains(": whom?") || next.getText().equals("Choose player");
                 if (player.equals("p1") && forOpponent) {
                     question = true;
                     changedBeforeQuestion |= !states(table).get("p2").equals(before.get("p2")) || !states(table).get("p3").equals(before.get("p3"));
@@ -337,7 +337,7 @@ public class SeatsSweepTests {
 
     private static boolean isDone(SeatsTable table, PhysicalCard card) {
         AwaitingDecision next = table.feedback.getAwaitingDecision("p1");
-        return (next == null || !next.getText().startsWith("Choose an opponent"))
+        return (next == null || !next.getText().contains(": whom?"))
                 && table.game.getActionsEnvironment().getActionsInProgress().stream().noneMatch(action -> action.getActionSource() == card);
     }
 
