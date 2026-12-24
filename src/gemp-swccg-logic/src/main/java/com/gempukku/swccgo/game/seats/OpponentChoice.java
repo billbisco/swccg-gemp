@@ -91,6 +91,8 @@ public final class OpponentChoice {
     public static List<Action> topLevelActions(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
         GameState gameState = game.getGameState();
         SeatsInPlay seats = gameState.getSeatsInPlay();
+        if (isForAnotherOpponent(gameState, playerId, card))
+            return Collections.emptyList();
         // In a duel or attack, or against one player in a battle, the opponent is the other one
         if (seats != null && seats.isFighting(gameState, playerId) && (gameState.getBattleState() == null || seats.getOpponentsToChoose(gameState, playerId).size() <= 1))
             return seats.facing(playerId, gameState.getOpponent(playerId), gather);
@@ -152,6 +154,8 @@ public final class OpponentChoice {
         SeatsInPlay seats = gameState.getSeatsInPlay();
         if (seats == null || playerId == null)
             return gather.get();
+        if (isForAnotherOpponent(gameState, playerId, card))
+            return Collections.emptyList();
         boolean location = card.getBlueprint().getCardCategory() == CardCategory.LOCATION;
         if (!location && seats.areOpponents(playerId, card.getOwner()))
             return seats.facing(playerId, card.getOwner(), gather);
@@ -315,6 +319,12 @@ public final class OpponentChoice {
     public static String getOpponentMeant(GameState gameState, PhysicalCard card) {
         SeatsInPlay seats = gameState.getSeatsInPlay();
         return seats == null ? null : getOwnerOfHost(gameState, card.getOwner(), card);
+    }
+
+    /** "Opponent may..." on a card that means one opponent: no other opponent of the card's player may. */
+    private static boolean isForAnotherOpponent(GameState gameState, String playerId, PhysicalCard card) {
+        String meant = getOpponentMeant(gameState, card);
+        return meant != null && !meant.equals(playerId) && gameState.areOpponents(playerId, card.getOwner());
     }
 
     /**

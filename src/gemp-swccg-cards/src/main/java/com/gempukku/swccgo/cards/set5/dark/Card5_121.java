@@ -79,7 +79,7 @@ public class Card5_121 extends AbstractImmediateEffect {
         }
 
         // Check condition(s)
-        if (TriggerConditions.isEndOfOpponentsTurn(game, effectResult, opponent)) {
+        if (TriggerConditions.isEndOfOpponentsTurn(game, effectResult, self)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose 1 Force");
