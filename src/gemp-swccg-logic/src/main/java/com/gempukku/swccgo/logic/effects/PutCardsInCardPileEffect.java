@@ -11,15 +11,17 @@ import com.gempukku.swccgo.logic.timing.Action;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * An effect that has the player's choose the order in which cards are placed in the specified card pile.
  */
 class PutCardsInCardPileEffect extends AbstractSubActionEffect {
-    private Map<String, Collection<PhysicalCard>> _remainingCardsOfPlayer = new HashMap<String, Collection<PhysicalCard>>();
+    private Map<String, Collection<PhysicalCard>> _remainingCardsOfPlayer = new LinkedHashMap<String, Collection<PhysicalCard>>();
     private Zone _cardPile;
     private String _playerToChooseOrder;
     private boolean _toBottomOfPile;
@@ -106,15 +108,18 @@ class PutCardsInCardPileEffect extends AbstractSubActionEffect {
     protected SubAction getSubAction(SwccgGame game) {
 
         SubAction subAction = new SubAction(_action);
-        // The player whose turn it is first, then the others in turn order
-        List<String> players = game.getGameState().getSeatedPlayers();
-        int current = players.indexOf(game.getGameState().getCurrentPlayerId());
-        for (int i = 0; i < players.size(); i++) {
-            String player = players.get((current + i) % players.size());
-            Collection<PhysicalCard> cards = _remainingCardsOfPlayer.get(player);
+        // The player whose turn it is first, then the others in turn order, then owners who no longer have a seat
+        List<String> seats = game.getGameState().getSeatedPlayers();
+        int current = Math.max(0, seats.indexOf(game.getGameState().getCurrentPlayerId()));
+        Set<String> owners = new LinkedHashSet<String>();
+        for (int i = 0; i < seats.size(); i++)
+            owners.add(seats.get((current + i) % seats.size()));
+        owners.addAll(_remainingCardsOfPlayer.keySet());
+        for (String owner : owners) {
+            Collection<PhysicalCard> cards = _remainingCardsOfPlayer.get(owner);
             if (cards != null)
                 subAction.appendEffect(
-                        new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : player, cards));
+                        new ChooseAndPutNextCardInCardPile(subAction, _playerToChooseOrder != null ? _playerToChooseOrder : owner, cards));
         }
 
         return subAction;
