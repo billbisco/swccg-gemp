@@ -2531,10 +2531,8 @@ var GempSwccgGameUI = Class.extend({
     showTableRules: function (sent) {
         if (!sent)
             return;
-        this.tableRules = BigGames.rulesOf(sent);
-        var list = $("<ul></ul>");
-        $.each(this.tableRules, function (i, line) { $("<li></li>").text(line).appendTo(list); });
-        $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(list));
+        this.tableRules = sent;
+        $("#gameOptionsBox").find(".tableRules").remove().end().prepend($("<div class='tableRules'><b>Rules of this table</b></div>").append(BigGames.rulesHtml(sent)));
     },
 
     renderGameRulesButton: function () {

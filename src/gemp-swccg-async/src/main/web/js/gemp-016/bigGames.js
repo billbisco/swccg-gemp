@@ -17,35 +17,58 @@ var BigGames = {
         "These games are not recorded and do not count for statistics."
     ],
 
-    /** The options of a table (GameOptions): what each choice means while playing. */
+    /**
+     * The options of a table (GameOptions) by id: the group they are shown in, the usual choice, and what each choice means
+     * while playing.
+     */
     RULES: {
-        battlePayments: {
+        battlePayments: {group: "Battles", usual: "mostPaid", choices: {
             mostPaid: "Attrition and battle damage: whoever of the side paid most so far in the battle chooses first and may pass.",
             lastPayer: "Attrition and battle damage: whoever of the side paid last chooses first and may pass.",
             fixed: "Attrition and battle damage: a side always chooses in the same order; the first may pass."
-        },
-        teamForceDrains: {
-            once: "Force drains: a team can drain the same player once a round from one location.",
-            noLimit: "Force drains: every teammate may drain the same player from one location."
-        },
-        partnersJoinAttack: {
+        }},
+        partnersJoinAttack: {group: "Battles", usual: "false", choices: {
             "true": "Attacks: teammates with cards there are asked whether they join.",
             "false": "Attacks: teammates of the attacker stay out of the battle."
-        },
-        trueOutOfPlay: {
+        }},
+        teamForceDrains: {group: "Force", usual: "once", choices: {
+            once: "Force drains: a team can drain the same player once a round from one location.",
+            noLimit: "Force drains: every teammate may drain the same player from one location."
+        }},
+        trueOutOfPlay: {group: "Cards", usual: "owner", choices: {
             owner: "Cards out of play: only their owner cannot play them again.",
             everyone: "Cards out of play: nobody can play them again. Copies already on the table stay."
-        }
+        }}
+    },
+    GROUPS: ["Battles", "Force", "Cards"],
+
+    /**
+     * "battlePayments:fixed,trueOutOfPlay:owner" in words: what is not the usual choice, and everything by group. What this
+     * page does not know is left out.
+     */
+    rulesOf: function (sent) {
+        var rules = {changed: [], groups: []}, byGroup = {};
+        (sent || "").split(",").forEach(function (part) {
+            var at = part.indexOf(":"), rule = BigGames.RULES[part.slice(0, at)], value = part.slice(at + 1);
+            if (!rule || !rule.choices[value])
+                return;
+            if (value !== rule.usual)
+                rules.changed.push(rule.choices[value]);
+            (byGroup[rule.group] = byGroup[rule.group] || []).push(rule.choices[value]);
+        });
+        BigGames.GROUPS.forEach(function (group) {
+            if (byGroup[group])
+                rules.groups.push({name: group, lines: byGroup[group]});
+        });
+        return rules;
     },
 
-    /** "battlePayments:mostPaid,trueOutOfPlay:owner" as sentences; what this page does not know is left out. */
-    rulesOf: function (sent) {
-        var lines = [];
-        (sent || "").split(",").forEach(function (rule) {
-            var at = rule.indexOf(":"), choices = BigGames.RULES[rule.slice(0, at)];
-            if (choices && choices[rule.slice(at + 1)])
-                lines.push(choices[rule.slice(at + 1)]);
-        });
-        return lines;
+    /** The same as html: the unusual ones, and all of them behind "Show all rules". */
+    rulesHtml: function (sent) {
+        var rules = BigGames.rulesOf(sent), list = function (lines) { return "<ul>" + lines.map(function (line) { return "<li>" + line + "</li>"; }).join("") + "</ul>"; };
+        if (!rules.groups.length)
+            return "";
+        return (rules.changed.length ? list(rules.changed) : "<p>The usual rules.</p>") + "<details><summary>Show all rules</summary>"
+            + rules.groups.map(function (group) { return "<h4>" + group.name + "</h4>" + list(group.lines); }).join("") + "</details>";
     }
 };
