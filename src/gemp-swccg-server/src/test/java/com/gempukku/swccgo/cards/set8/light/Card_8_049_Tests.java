@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
+import com.gempukku.swccgo.common.LocationPlacementDirection;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
@@ -314,8 +315,9 @@ public class Card_8_049_Tests {
         SetupDefendedBattle(scn, spearman);
         // the farm goes on the other side of Marketplace
         scn.RemoveCardZone(farm);
-        var placements = scn.gameState().getLocationPlacement(scn.game(), farm, null, null);
-        scn.gameState().addLocationToTable(scn.game(), farm, placements.getLast());
+        var placement = scn.gameState().getLocationPlacement(scn.game(), farm, null, null).getFirst();
+        placement.setDirection(LocationPlacementDirection.RIGHT_OF);
+        scn.gameState().addLocationToTable(scn.game(), farm, placement);
         assertTrue(scn.IsAdjacentTo(farm, marketplace));
         assertTrue(scn.IsAdjacentTo(scn.GetDSCard("dockingBay"), marketplace));
         scn.MoveCardsToLocation(farm, tribesman);

@@ -31,7 +31,7 @@ public class Card_8_018_Tests {
                     put("greeve", "8_18");
                     put("a280", "8_84");
                     put("blaster", "1_153");
-                    put("midge", "8_6");
+                    put("janse", "8_6");
                     put("cantina", "1_128");
                 }},
                 new HashMap<>() {{
@@ -142,13 +142,13 @@ public class Card_8_018_Tests {
         var scn = GetScenario();
         var a280 = scn.GetLSCard("a280");
         var tarkin = scn.GetDSCard("tarkin");
-        var midge = scn.GetLSCard("midge");
+        var janse = scn.GetLSCard("janse");
         var cantina = scn.GetLSCard("cantina");
 
         scn.StartGame();
         scn.MoveLocationToTable(cantina);
-        scn.MoveCardsToLocation(cantina, scn.GetLSCard("greeve"), midge, tarkin);
-        scn.AttachCardsTo(midge, a280);
+        scn.MoveCardsToLocation(cantina, scn.GetLSCard("greeve"), janse, tarkin);
+        scn.AttachCardsTo(janse, a280);
         scn.LSActivateForceCheat(6);
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSInitiateBattle(cantina);
@@ -184,13 +184,10 @@ public class Card_8_018_Tests {
         assertFalse(tarkin.isHit());
         assertEquals(forcePile, scn.GetLSForcePileCount());
 
-        // second shot: same target only
+        // second shot: Tarkin is the only legal target, so there is nothing to choose
         assertTrue(scn.LSDecisionAvailable("repeatedly fire"));
         scn.PrepareLSDestiny(0);
         scn.LSChooseYes();
-        assertTrue(scn.LSHasCardChoiceAvailable(tarkin));
-        assertTrue(scn.LSHasCardChoiceNotAvailable(trooper));
-        scn.LSChooseCard(tarkin);
         scn.PassAllResponses();
         assertFalse(tarkin.isHit());
         assertEquals(forcePile - 2, scn.GetLSForcePileCount());
@@ -199,7 +196,6 @@ public class Card_8_018_Tests {
         assertTrue(scn.LSDecisionAvailable("repeatedly fire"));
         scn.PrepareLSDestiny(5);
         scn.LSChooseYes();
-        scn.LSChooseCard(tarkin);
         scn.PassAllResponses();
         assertTrue(tarkin.isHit());
         assertFalse(trooper.isHit());

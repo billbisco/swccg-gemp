@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import com.gempukku.swccgo.game.PhysicalCardImpl;
+import com.gempukku.swccgo.logic.modifiers.querying.Cards;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -166,21 +167,6 @@ public class Card_13_10_Tests {
 		scn.DSChooseCard(obi);
 	}
 
-	private boolean lsHasDecision(VirtualTableScenario scn) {
-		return scn.userFeedback().getAwaitingDecision(scn.LS) != null;
-	}
-
-	private boolean lsChoose2Ready(VirtualTableScenario scn, PhysicalCardImpl first, PhysicalCardImpl second) {
-		if (!lsHasDecision(scn)) {
-			return false;
-		}
-		try {
-			return scn.LSHasCardChoiceAvailable(first) && scn.LSHasCardChoiceAvailable(second);
-		} catch (RuntimeException ignored) {
-			return false;
-		}
-	}
-
 	private boolean actionAvailableSafe(VirtualTableScenario scn, String player, PhysicalCardImpl card, String text) {
 		if (scn.userFeedback().getAwaitingDecision(player) == null) {
 			return false;
@@ -203,29 +189,10 @@ public class Card_13_10_Tests {
 	}
 
 	private void chooseClingingDestinies(VirtualTableScenario scn, PhysicalCardImpl first, PhysicalCardImpl second, String leftoverChoice) {
-		for (int i = 0; i < 30; i++) {
-			if (lsChoose2Ready(scn, first, second)) {
-				break;
-			}
-			var ls = scn.userFeedback().getAwaitingDecision(scn.LS);
-			var ds = scn.userFeedback().getAwaitingDecision(scn.DS);
-			if (ls == null && ds == null) {
-				break;
-			}
-			boolean optional = (ls != null && ls.getText().toLowerCase().contains("optional"))
-					|| (ds != null && ds.getText().toLowerCase().contains("optional"));
-			if (optional) {
-				passOneOptional(scn);
-				continue;
-			}
-			break;
-		}
-		assertTrue("Expected choose 2 destinies after Clinging resolved", lsChoose2Ready(scn, first, second));
+		scn.PassAllResponses();
+		assertTrue(scn.LSDecisionAvailable("Choose 2 destiny"));
 		scn.LSChooseCards(first, second);
-		if (scn.LSDecisionAvailable("Choose destination") || scn.LSDecisionAvailable("Take into hand")
-				|| scn.LSDecisionAvailable("Return to top of Reserve Deck")) {
-			scn.LSChoose(leftoverChoice);
-		}
+		scn.LSChoose(leftoverChoice);
 	}
 
 	private boolean walkUntilUseCombatCard(VirtualTableScenario scn, PhysicalCardImpl inner) {
@@ -321,6 +288,35 @@ public class Card_13_10_Tests {
 		assertTrue(actionAvailableSafe(scn, scn.DS, sycdb, null)
 				|| actionAvailableSafe(scn, scn.DS, sycdb, "Add one destiny")
 				|| leftover.getZone() == Zone.HAND);
+	}
+
+	@Test
+	public void ClingingToTheEdgeChosenDestiniesDecideTheLightsaberCombat() {
+		var scn = GetScenario();
+		prepareCombatants(scn, true, false);
+		var clinging = scn.GetLSCard("clinging");
+		var topA = scn.GetLSDestiny(5);
+		var topB = scn.GetLSDestiny(6);
+		var leftover = scn.GetLSDestiny(2);
+
+		skipToMoveReady(scn);
+		scn.MoveCardsToTopOfLSReserveDeck(leftover, topB, topA);
+		scn.PrepareDSDestiny(1);
+		scn.PrepareDSDestiny(1);
+		int lsReserve = scn.GetLSReserveDeckCount();
+
+		initiateLightsaberCombat(scn);
+		scn.LSPlayCard(clinging);
+		chooseClingingDestinies(scn, topA, topB, "Take into hand");
+		assertInHand(leftover);
+		var combat = scn.gameState().getLightsaberCombatState();
+		scn.PassAllResponses();
+		System.out.println("ZZ" + scn.GetCurrentDecision().getText() + scn.GetDecidingPlayer() + combat.getFinalLightsaberCombatTotal(scn.LS) + "/" + combat.getFinalLightsaberCombatTotal(scn.DS));
+
+		// only the three cards were drawn, and Dark Side lost
+		assertEquals(lsReserve - 3, scn.GetLSReserveDeckCount());
+		assertInZone(Zone.LOST_PILE, clinging);
+		assertTrue(scn.AwaitingDSForceLossPayment());
 	}
 
 	@Test
