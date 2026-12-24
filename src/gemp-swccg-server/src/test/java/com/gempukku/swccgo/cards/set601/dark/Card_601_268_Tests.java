@@ -42,7 +42,7 @@ public class Card_601_268_Tests {
                     put("rebellion2", "9_127"); // Insignificant Rebellion (not [Virtual])
                     put("free1", "200_112"); // Something Special Planned For Them
                     put("free2", "200_108"); // Imperial Decree
-                    put("onsite", "200_107"); // Image Of The Dark Lord (deploys on a site)
+                    put("onlocation", "207_26"); // Security Precautions (V) (deploys on a location)
                     put("vader", "1_168");
                 }},
                 30, 30, StartingSetup.DefaultLSGroundLocation, DS_START,
@@ -104,7 +104,7 @@ public class Card_601_268_Tests {
             assertInZone(Zone.SIDE_OF_TABLE, scn.GetDSCard("rebellion"));
             assertTrue(DSMayChoose(scn, "free1")); //test2
             assertTrue(DSMayChoose(scn, "free2"));
-            assertFalse(scn.DSGetADParamAsList("blueprintId").contains("200_107"));
+            assertFalse(scn.DSGetADParamAsList("blueprintId").contains("207_26"));
             scn.DSChooseCard(scn.GetDSCard("free1"));
             for (int i = 0; i < 25 && !scn.DSDecisionAvailable("Choose card to deploy"); i++) Step(scn);
             if (effects == 2) scn.DSChooseCard(scn.GetDSCard("free2"));

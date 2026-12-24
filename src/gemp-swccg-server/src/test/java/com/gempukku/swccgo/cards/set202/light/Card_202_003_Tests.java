@@ -20,6 +20,7 @@ public class Card_202_003_Tests {
                     put("outrider", "10_17"); // Outrider ([Independent] starfighter)
                     put("xwing", "1_146"); // X-wing
                     put("mirax", "10_12"); // Mirax Terrik
+                    put("booster", "200_60"); // Booster In Pulsar Skate
                     put("han", "1_11");
                     put("tibrin", "6_87"); // Tibrin
                 }},
@@ -144,6 +145,20 @@ public class Card_202_003_Tests {
     public void WedgeAntillesWithMiraxAddsOneToTotalBattleDestiny() {
         assertEquals(4, TotalDestiny("mirax"));
         assertEquals(3, TotalDestiny("han"));
+    }
+
+    @Test
+    public void WedgeAntillesWithBoosterInPulsarSkateAddsOneToTotalBattleDestiny() {
+        for (String ship : new String[]{"booster", "xwing"}) {
+            var scn = Aboard("outrider");
+            scn.MoveCardsToLocation(scn.GetLSCard("tibrin"), scn.GetLSCard(ship), scn.GetDSCard("destroyer"));
+            scn.EnsureDSForcePile(3);
+            scn.DSStartBattleAndSkipToWeaponsSegment(scn.GetLSCard("tibrin"));
+            scn.SkipToPowerSegment();
+            scn.PrepareLSDestiny(3);
+            for (int i = 0; i < 60 && !scn.IsReachedDamageSegment(); i++) Step(scn);
+            assertEquals(ship.equals("booster") ? 4 : 3, scn.GetLSTotalDestiny());
+        }
     }
 
     private void Step(VirtualTableScenario scn) {
