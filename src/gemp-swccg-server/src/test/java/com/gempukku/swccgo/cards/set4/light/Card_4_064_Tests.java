@@ -43,6 +43,7 @@ public class Card_4_064_Tests {
                     put("leia", "1_18");
                     put("han", "1_11");
                     put("chewie", "1_3");
+                    put("utinni", "4_18"); // Asteroids Do Not Concern Me
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
@@ -147,6 +148,22 @@ public class Card_4_064_Tests {
                 assertFalse(c.isInserted());
             }
         }
+    }
+
+    @Test
+    public void ThroughTheForceThingsYouWillSeeLeavesAFaceUpUtinniEffectOnTopOfReserveDeckUnrevealed() {
+        var scn = GetScenario();
+        var utinni = scn.GetLSCard("utinni");
+
+        scn.StartGame();
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.MoveCardsToTopOfOwnReserveDeck(utinni);
+        utinni.setFaceUpInReserveDeck(true);
+
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertEquals(Phase.DEPLOY, scn.GetCurrentPhase());
+        assertEquals(utinni, scn.GetTopOfLSReserveDeck());
+        assertFalse(utinni.isInsertCardRevealed());
     }
 
     @Test
