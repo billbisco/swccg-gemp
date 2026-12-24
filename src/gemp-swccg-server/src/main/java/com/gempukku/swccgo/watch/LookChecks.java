@@ -237,8 +237,8 @@ public final class LookChecks {
                         action(DARK, "Activate Force"),
                         number(DARK, "Force to activate", 2),
                         passUntil(DARK, DARK, Phase.CONTROL))
-                .shouldSee("After step 1: your Reserve Deck shows 3 cards. If the inserted card happens to be on top, it is shown face up.",
-                        "In step 3, as soon as Restricted Access reaches the top of the Reserve Deck, it is revealed and put in your Lost Pile.",
+                .shouldSee("After step 1: the card is gone from your hand. Your Reserve Deck still says 2, because an inserted card is not counted. If the inserted card happens to be on top, it is shown face up.",
+                        "After step 3, once Restricted Access reaches the top of the Reserve Deck, it has been revealed and put in your Lost Pile.",
                         "The Reserve Deck and the Force Pile show the right number of cards afterwards.");
     }
 
@@ -412,7 +412,8 @@ public final class LookChecks {
                         pick(LIGHT, "", "light-start"),
                         pick(LIGHT, "Choose escorted captives", "chewie"))
                 .shouldSee("Before: Chewbacca is attached to Boba Fett as a captive.",
-                        "After: a battle starts with Chewbacca on your side, on his own, and Boba Fett on the other side.",
-                        "Chewbacca's power is counted.");
+                        "After: a battle starts. Chewbacca is a separate card next to Boba Fett, no longer attached to him.",
+                        "Chewbacca is still drawn on the opponent's side of the site. That is how it was made; say so if you find it confusing.",
+                        "Chewbacca's power is counted for you.");
     }
 }
