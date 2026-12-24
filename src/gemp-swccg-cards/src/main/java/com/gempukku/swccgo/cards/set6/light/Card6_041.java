@@ -38,7 +38,7 @@ public class Card6_041 extends AbstractAlien {
     public Card6_041() {
         super(Side.LIGHT, 2, 2, 1, 1, 2, "Snivvian", Uniqueness.UNRESTRICTED, ExpansionSet.JABBAS_PALACE, Rarity.C);
         setLore("Cadomai is the homeworld of the generally artistic Snivvians. Its cold, dark climate makes them excellent scouts.");
-        setGameText("May deploy as a 'react'. Power +2 under 'nighttime conditions'. When at a site, if opponent cancels Nightfall on related system, causes Effect to go to Used Pile and may retrieve 2 Force.");
+        setGameText("May deploy as a 'react.' Power +2 under 'nighttime conditions.' When at a site, if opponent cancels Nightfall on the related system, causes Effect to go to Used Pile and may retrieve 2 Force.");
         addIcons(Icon.JABBAS_PALACE);
         addKeywords(Keyword.SCOUT);
         setSpecies(Species.SNIVVIAN);
@@ -63,7 +63,7 @@ public class Card6_041 extends AbstractAlien {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
-        if (TriggerConditions.justCanceledFromAttachedTo(game, effectResult, playerId, Filters.Nightfall, Filters.relatedSystem(self))
+        if (TriggerConditions.justCanceledFromAttachedTo(game, effectResult, game.getOpponent(playerId), Filters.Nightfall, Filters.relatedSystem(self))
                 && GameConditions.isAtLocation(game, self, Filters.site)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
