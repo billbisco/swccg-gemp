@@ -57,6 +57,8 @@ public class MultiSeatAiTests {
             @Override
             public int getLifeForce(String player) { return _lifeForce.getOrDefault(player, 30); }
             @Override
+            PhysicalCard locationOf(PhysicalCard card) { return card; }
+            @Override
             PhysicalCard findCard(String cardId) { return _cards.get(cardId); }
         });
         _state = state;
@@ -180,5 +182,33 @@ public class MultiSeatAiTests {
         assertEquals(Arrays.asList("", "1,2", "2,3", "3,1"), SafeAnswers.of(decision(AwaitingDecisionType.CARD_SELECTION, "Choose",
                 "cardId", new String[]{"1", "2", "3"}, "min", "2", "max", "2")));
         assertEquals("", SafeAnswers.of(decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "x", "actionText", new String[]{"Deploy"})).get(0));
+    }
+
+    @Test
+    public void looksAtEveryOpponentBeforeItGoesSomewhere() {
+        //test8: a character is not deployed or moved to a place where any opponent, or all together, are too strong
+        PhysicalCard hero = mock(PhysicalCard.class, RETURNS_DEEP_STUBS);
+        when(hero.getBlueprint().hasPowerAttribute()).thenReturn(true);
+        when(hero.getBlueprint().getPower()).thenReturn(4f);
+        _cards.put("5", hero);
+        for (String site : new String[]{"10", "20", "30"})
+            card(site, "me", Zone.LOCATIONS);
+        _power.put("Cal@10", 9f);   // the bot itself may be looking at Ann, who has nothing there
+        _power.put("Ann@20", 6f);
+        _power.put("Ben@20", 6f);
+        _power.put("Ann@30", 6f);
+        MultiSeatAi bot = bot();
+        AwaitingDecision action = decision(AwaitingDecisionType.CARD_ACTION_CHOICE, "Choose Deploy action or Pass",
+                "actionId", new String[]{"0"}, "cardId", new String[]{"5"}, "actionText", new String[]{"Deploy"}, "noPass", "false");
+        bot.decide("me", action, _state);
+        AwaitingDecision where = decision(AwaitingDecisionType.CARD_SELECTION, "Choose where to deploy Hero",
+                "cardId", new String[]{"10", "20", "30"}, "min", "1", "max", "1");
+        _botAnswer = "30";
+        assertEquals("30", bot.decide("me", where, _state));
+        assertArrayEquals(new String[]{"30"}, _botWasAsked.getDecisionParameters().get("cardId"));
+        AwaitingDecision onlyBad = decision(AwaitingDecisionType.CARD_SELECTION, "Choose where to deploy Hero",
+                "cardId", new String[]{"10", "20"}, "min", "1", "max", "1");
+        bot.decide("me", onlyBad, _state);
+        assertSame("nothing better is left, so the bot decides", onlyBad, _botWasAsked);
     }
 }
