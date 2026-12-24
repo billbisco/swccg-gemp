@@ -42,7 +42,7 @@ LookCheckPanel.prototype.show = function (check) {
     bar.append(fold);
 
     var body = $("<div class='lc-body'></div>");
-    body.append($("<h3></h3>").text("Do this"));
+    body.append($("<h3></h3>").text(check.otherSide ? "Your opponent does this. Watch, and press Pass when you are asked." : "Do this"));
     this.steps = $("<ol></ol>");
     for (var i = 0; i < check.steps.length; i++)
         this.steps.append($("<li></li>").text(check.steps[i]));
@@ -101,14 +101,18 @@ LookCheckPanel.prototype.waitInEveryPhase = function () {
 /** Notes the answers given by hand, so the panel knows which step is next. */
 LookCheckPanel.prototype.listen = function () {
     var that = this;
+    var last = null;
     this.usualAnswer = this.ui.decisionFunction;
     this.ui.decisionFunction = function (decisionId, result) {
         if (that.ui.pendingDecisionId == null || String(decisionId) !== String(that.ui.pendingDecisionId))
             return;
-        var go = function () { that.usualAnswer.call(that.ui, decisionId, result); };
+        // Two decisions in a row can have the same id, so every answer makes the panel look again
+        var go = function () {
+            last = null;
+            that.usualAnswer.call(that.ui, decisionId, result);
+        };
         that.ask("POST", "/answering", { answer: String(result) }, go, go);
     };
-    var last = null;
     setInterval(function () {
         var now = that.ui.pendingDecisionId;
         if (now == null || now === last || that.playing)
@@ -120,12 +124,13 @@ LookCheckPanel.prototype.listen = function () {
 
 LookCheckPanel.prototype.setStep = function (step) {
     this.step = step;
+    var other = this.check.otherSide;
     this.steps.children().each(function (i) {
-        $(this).toggleClass("lc-done", i < step).toggleClass("lc-now", i == step);
+        $(this).toggleClass("lc-done", i < step && !other).toggleClass("lc-now", i == step);
     });
     var finished = step >= this.check.steps.length;
-    this.doIt.toggle(!finished);
-    if (finished)
+    this.doIt.toggle(!finished && !this.check.otherSide);
+    if (finished && !this.check.otherSide)
         this.message.text("All steps are done. Does it look right?");
 };
 

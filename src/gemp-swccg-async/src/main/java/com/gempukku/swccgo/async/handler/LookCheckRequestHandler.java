@@ -79,7 +79,7 @@ public class LookCheckRequestHandler extends SwccgoServerRequestHandler implemen
                 if (check == null)
                     throw new HttpProcessingException(404);
                 Map<String, Object> row = describe(check);
-                row.put("side", _games.side(gameId, player.getName()).name());
+                row.put("otherSide", _games.side(gameId, player.getName()) != check.side());
                 row.put("step", _games.currentStep(gameId, player.getName()));
                 write(responseWriter, row);
             }

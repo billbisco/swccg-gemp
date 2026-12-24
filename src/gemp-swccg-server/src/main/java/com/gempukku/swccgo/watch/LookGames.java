@@ -61,7 +61,6 @@ public final class LookGames {
             table.setUp();
             _games.put(gameId, new Seat(check, human, side, table, mediator, System.currentTimeMillis()));
             AiRegistry.register(gameId, COMPUTER, new Computer(table));
-            mediator.resumeGame();
         } catch (RuntimeException ex) {
             _games.remove(gameId);
             _server.removeGame(gameId);
@@ -69,7 +68,25 @@ public final class LookGames {
         } finally {
             mediator.getWriteLock().unlock();
         }
+        playOnceConnected(mediator, human);
         return gameId;
+    }
+
+    /** The computer waits for the page to show the board, so its first move is seen too. */
+    private static void playOnceConnected(SwccgGameMediator mediator, String human) {
+        Thread thread = new Thread(() -> {
+            try {
+                for (int i = 0; i < 240 && !mediator.hasLiveClientConnection(human); i++)
+                    Thread.sleep(250L);
+                Thread.sleep(3000L);
+                if (!mediator.isDestroyed())
+                    mediator.resumeGame();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+        }, "look-check-start");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void closeOld(String human) {
