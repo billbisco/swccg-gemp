@@ -22,6 +22,14 @@ import com.gempukku.swccgo.logic.timing.DefaultSwccgGame;
 import com.gempukku.swccgo.logic.timing.DefaultUserFeedback;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
 
+import com.gempukku.swccgo.game.AbstractActionProxy;
+import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
+import com.gempukku.swccgo.logic.actions.TriggerAction;
+import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.EffectResult;
+import com.gempukku.swccgo.logic.timing.StandardEffect;
+import java.util.function.Function;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -97,6 +105,14 @@ class SeatsTable {
         }
     }
 
+    /** The texts of all decisions that are open now, to tell what a test waits for in vain. */
+    String pending() {
+        StringBuilder text = new StringBuilder();
+        for (String player : feedback.getUsersPendingDecision())
+            text.append(player).append(": ").append(feedback.getAwaitingDecision(player).getText()).append(" ").append(actions(player)).append("; ");
+        return text.toString();
+    }
+
     /** Lets the players answer until the condition holds, the game ends or the limit is reached. */
     boolean playUntil(BooleanSupplier condition, int maxDecisions) {
         int limit = decisions + maxDecisions;
@@ -162,16 +178,27 @@ class SeatsTable {
 
     /** Puts a location of the player on table. */
     PhysicalCard location(String player, String blueprintId) {
-        for (PhysicalCard card : new ArrayList<>(state().getReserveDeck(player))) {
+        List<PhysicalCard> cards = new ArrayList<>(state().getReserveDeck(player));
+        cards.addAll(state().getHand(player));
+        for (PhysicalCard card : cards) {
             if (card.getBlueprintId(true).equals(blueprintId) && putOnTable(card))
                 return card;
         }
         throw new IllegalStateException(player + " cannot place " + blueprintId);
     }
 
-    private boolean putOnTable(PhysicalCard location) {
+    boolean canPlace(String player, String blueprintId) {
+        return state().getReserveDeck(player).stream().anyMatch(card -> card.getBlueprintId(true).equals(blueprintId) && !placements(card).isEmpty());
+    }
+
+    private List<LocationPlacement> placements(PhysicalCard location) {
         List<LocationPlacement> placements = state().getLocationPlacement(game, location, null, null);
-        if (placements == null || placements.isEmpty())
+        return placements == null ? Collections.emptyList() : placements;
+    }
+
+    private boolean putOnTable(PhysicalCard location) {
+        List<LocationPlacement> placements = placements(location);
+        if (placements.isEmpty())
             return false;
         state().removeCardsFromZone(Collections.singleton(location));
         state().addLocationToTable(game, location, placements.get(0));
@@ -188,6 +215,30 @@ class SeatsTable {
             }
         }
         throw new IllegalStateException(player + " has no character left");
+    }
+
+    PhysicalCard at(PhysicalCard location, String player, String blueprintId) {
+        PhysicalCard card = take(player, blueprintId);
+        state().playCardToLocation(card, location, player);
+        return card;
+    }
+
+    /** Lets a card of the player carry out an effect at the next opportunity, without a cost. */
+    void willPerform(String player, PhysicalCard source, Function<Action, StandardEffect> effect) {
+        boolean[] done = {false};
+        game.getActionsEnvironment().addUntilEndOfTurnActionProxy(new AbstractActionProxy() {
+            @Override
+            public List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult) {
+                if (done[0])
+                    return null;
+                done[0] = true;
+                RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(source, source.getCardId());
+                action.setPerformingPlayer(player);
+                action.setText("Test");
+                action.appendEffect(effect.apply(action));
+                return Collections.singletonList(action);
+            }
+        });
     }
 
     /** Finds a card in the player's Reserve Deck or hand and takes it out. */

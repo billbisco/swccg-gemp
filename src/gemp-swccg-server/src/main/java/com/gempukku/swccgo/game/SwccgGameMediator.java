@@ -85,6 +85,7 @@ public class SwccgGameMediator {
     private int _botFailures;
     private boolean _botsScheduled;
     private boolean _waitsForOtherBots;
+    private static final int BOTS_ONLY_ROUNDS = Integer.getInteger("gemp.botsOnlyRounds", 80);
     private final java.util.function.BooleanSupplier _isOver = this::isOver;
     private static final long BOTS_TURN_NANOS = 15_000_000L;
     /** Real time spent on bots and people, only with more than two seats. */
@@ -1902,6 +1903,8 @@ public class SwccgGameMediator {
                 return;
             }
             _waitsForOtherBots = false;
+            if (endsWithoutPeople())
+                return;
             _swccgoGame.holdGameStats(true);
             long until = System.nanoTime() + BOTS_TURN_NANOS;
             do {
@@ -1928,6 +1931,31 @@ public class SwccgGameMediator {
 
     private boolean isOver() {
         return _destroyed || _swccgoGame.isFinished();
+    }
+
+    /**
+     * Bots can get into a game that neither wins. Nobody is left to concede it, so after many rounds the bot with the
+     * least Life Force does, one after the other, until the game is over.
+     * @return true if one did
+     */
+    private boolean endsWithoutPeople() {
+        SeatsInPlay seats = _swccgoGame.getGameState().getSeatsInPlay();
+        if (seats == null || seats.getRound() <= BOTS_ONLY_ROUNDS || hasPersonIn() || _swccgoGame.isFinished())
+            return false;
+        String weakest = null;
+        for (String player : seats.getPlayersIn())
+            if (weakest == null || getLifeForceRemaining(player) < getLifeForceRemaining(weakest))
+                weakest = player;
+        if (weakest == null)
+            return false;
+        _swccgoGame.getGameState().sendMessage(weakest + " gives up: only bots are left after " + BOTS_ONLY_ROUNDS + " rounds");
+        _swccgoGame.playerLost(weakest, GameEndReason.LOSS__CONCEDED);
+        if (!_swccgoGame.isFinished()) {
+            _swccgoGame.carryOutPendingActionsUntilDecisionNeeded();
+            startClocks();
+            letBotsAnswer();
+        }
+        return true;
     }
 
     /** Whether a person is still playing. */

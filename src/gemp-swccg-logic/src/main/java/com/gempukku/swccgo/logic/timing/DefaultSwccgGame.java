@@ -370,7 +370,7 @@ public class DefaultSwccgGame implements SwccgGame {
         _winnerPlayerId = winners.get(0);
         _losers.putAll(seats.getLostBecause());
         _losers.keySet().removeAll(winners);
-        _gameState.sendMessage(String.join(" and ", winners) + (winners.size() == 1 ? " is the winner" : " are the winners") + " due to: " + reason);
+        _gameState.sendMessage(String.join(" and ", winners) + (winners.size() == 1 ? " is the winner" : " are the winners") + " due to: everybody else is out of the game");
 
         for (GameResultListener gameResultListener : _gameResultListeners)
             gameResultListener.gameFinishedForSeats(seats.getPlan(), _winners, reason, Collections.unmodifiableMap(_losers));

@@ -33,8 +33,9 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
   The answer is never null and never a partner. In 1 to 3 the opponent of a player's opponent is that player.
 - **A card is asked once for each opponent** (`OpponentChoice`). When a card asks for its player's opponent while the game gathers its lasting effects, triggers or actions, it is asked again for every other opponent, and the answers are joined: a lasting effect reaches every opponent, but what does not depend on the opponent counts once; the same action against several opponents is offered once and its player picks one. A response is against the player who caused it; if no opponent did, the card's owner picks.
 - Asking once per opponent is kept cheap by `ModifierQueryCache`: an answer that was found without asking who faces whom (`SeatsInPlay.getFacingReads`) is reused for the next opponent. Code that depends on the opponent has to ask `getOpponent` or `getPlayer(side)` for it, so that this is noticed.
+- **The target decides who the opponent is** (`OpponentByTarget`). The action made for each opponent takes the same targeting steps before it starts; the owner of the opponent's card chosen says which one goes on. It works for targeting steps that implement `ChoosesOnTable` and choose one card; for all others the player is asked.
 - `Filters.opponents`, "opponent's turn" and `GameState.areOpponents` know teams. `getOpponents(player)` lists every opponent still in the game, `getOtherPlayers(player)` everyone else, partners too. Card code for "unless opponent..." uses `NoOpponentCondition` or `GameConditions.isTrueForNoOpponent`, for "each player" `getOtherPlayers`.
-- `docs/multiplayer-study/cards.csv` lists every card that names an opponent. The columns `status` and `status_note` say for the cards of part 4 of the study whether they are done, fine as they are or open.
+- `docs/multiplayer-study/cards.csv` lists every card that names an opponent. `opponent_from` says how a card finds its opponent, worked out from the code by a script (not checked card by card): `target` (the card chosen), `host` (the card it is on), `zone` (whose deck or side), `cause` (who did it), `player` (its player is asked), `lasting` (every opponent). The columns `status` and `status_note` say for the cards of part 4 of the study whether they are done, fine as they are or open.
 - `getDarkPlayer()` / `getLightPlayer()` mean the two sides of the current focus. `getSide(player)` is the side of the player's own deck. New code uses seats, not colors.
 - A player who is out leaves once the action in progress is finished; the engine answers for them until then. Their cards on table are lost by the usual rules (captives are released), their other cards go to their Lost Pile, their locations stay, and their turn ends.
 
@@ -52,7 +53,7 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Dark Side, Light Side, "each Dark..." on a card | Every player of that side |
 | Podrace | Everyone may draw one race destiny a round: the owner of Boonta Eve Podrace and each opponent. The winner has more than 24 and more than every opponent. The loser is the winner's opponent with the lowest total (the next in turn order if equal), also one who did not race. All race destinies and Podracers leave |
 | Kalit, Wittin: "6 Force from each player" | Every player pays, so all must have the Force |
-| Jawa (12_9, 12_108): 1 Force from each player's Force Pile | From the owner and the opponent they face, not from everyone |
+| "To deploy, requires Force from each player's Force Pile" (Jawa and others) | Every player pays, so all must have the Force |
 | Brainiac: Dark Side and Light Side hand cards | The cards in the hands of all players of that side |
 | U-3PO | Adds his power for the Light player in the battle. When his cover is broken, the Light player of the battle may steal him; outside a battle, the Light player the engine has in focus |
 | "More than opponent" (you) / "opponent has more" | More than each opponent / any one opponent has more. "Unless opponent occupies more..." fails as soon as one does. An Objective flips back when any one opponent controls more |
@@ -62,7 +63,9 @@ Goal: 3 to 8 seats, any mix of people and bots, added in steps. A game for two p
 | Winning | Last team with a player left |
 | Battle | The initiating player picks one opponent present, never a partner; the battle is between those two. Cards of others there are left out of it and cannot be used or targeted until it ends |
 | Force drain | The player picks which opponent loses the Force, never a partner; a location can be drained once each round |
-| A card says "opponent" | The player picks one opponent when the card is played. A lasting effect applies to every opponent |
+| A card says "opponent" | The card targeted decides: its owner is the opponent, and further targets are that player's cards. The player is asked to pick an opponent only when no card decides it (a hand, a Reserve Deck, Force loss). A lasting effect applies to every opponent |
+| A card on an opponent's card | "Opponent" is the owner of that card, also for its lasting effects |
+| "Insert" cards, cards played to opponent's side | The player picks whose Reserve Deck or side; "opponent" is that player when the card is revealed |
 | "Unless opponent...", "if opponent does not..." | Unless any opponent does, if no opponent does |
 | "Opponent's turn" | The turn of any opponent, so of each one in a round |
 | Response to something nobody or a partner did | The owner of the card picks the opponent |
@@ -83,6 +86,7 @@ Everything is added to what is sent today; with two seats nothing changes. The o
 | the same | `duelOrLightsaberCombatTotal`, `duelOrLightsaberCombatNumDestiny` | Only for the players in it |
 | the same | `outOfGame="true"` | The player has no Life Force left |
 | `GS` | `<powerAtLocations name="..." locationIndex0="5" .../>`, one for every seat | Power at each location, -1 is none |
+| `GS` | `cardStates="12:Hit,Undercover 34:Missing"`, also with two players | One or two words for what happened to a card in play (`CardStates`) |
 
 The dark and light attributes and the two PowerAtLocations elements must still be there. Card events need nothing new: `zoneOwnerId` is the player.
 

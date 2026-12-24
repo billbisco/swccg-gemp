@@ -1,6 +1,7 @@
 package com.gempukku.swccgo.ai.seats;
 
 import com.gempukku.swccgo.ai.SwccgAiController;
+import com.gempukku.swccgo.ai.common.AiCardHelper;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
@@ -67,7 +68,8 @@ public final class MultiSeatAi implements SwccgAiController {
                 if (answer != null)
                     return answer;
             } else if (type == AwaitingDecisionType.CARD_SELECTION) {
-                return _bot.decide(player, spareTeammates(player, decision), gameState);
+                AwaitingDecision spared = spareTeammates(player, decision);
+                return _bot.decide(player, lower(decision.getText()).startsWith("choose where to ") ? avoidStrongOpponents(player, spared) : spared, gameState);
             } else if (type == AwaitingDecisionType.CARD_ACTION_CHOICE) {
                 return chooseAction(player, decision, gameState);
             }
@@ -154,6 +156,29 @@ public final class MultiSeatAi implements SwccgAiController {
         for (int i = 0; i < ids.length; i++) {
             PhysicalCard card = _table.findCard(ids[i]);
             if (card == null || card.getZone() == Zone.LOCATIONS || !teammates.contains(card.getOwner()))
+                kept.add(i);
+        }
+        int least = SafeAnswers.number(decision.getDecisionParameters().get("min"), 0);
+        if (kept.size() == ids.length || kept.size() < Math.max(1, least))
+            return decision;
+        return new Part(decision, kept, ids.length);
+    }
+
+    /**
+     * The same question ("Choose where to deploy", "Choose where to move") without the places where the opponents
+     * together are too strong for the card and what is there already, when other places are left.
+     */
+    private AwaitingDecision avoidStrongOpponents(String player, AwaitingDecision decision) {
+        String[] ids = decision.getDecisionParameters().get("cardId");
+        // Weapons, Effects and the like have no power and may go anywhere
+        float power = _lastActionCard != null && _lastActionCard.getBlueprint().hasPowerAttribute() ? AiCardHelper.getPower(_lastActionCard) : 0;
+        if (ids == null || ids.length < 2 || power <= 0)
+            return decision;
+        List<String> opponents = _table.getOpponents(player);
+        List<Integer> kept = new ArrayList<>();
+        for (int i = 0; i < ids.length; i++) {
+            PhysicalCard location = _table.locationOf(_table.findCard(ids[i]));
+            if (location == null || _choice.isSafe(player, opponents, location, power, _table))
                 kept.add(i);
         }
         int least = SafeAnswers.number(decision.getDecisionParameters().get("min"), 0);

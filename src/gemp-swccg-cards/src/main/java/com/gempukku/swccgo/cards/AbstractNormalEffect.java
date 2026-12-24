@@ -8,6 +8,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.timing.Action;
 
@@ -40,7 +41,7 @@ public abstract class AbstractNormalEffect extends AbstractEffect {
      */
     @Override
     public final Action getInsertCardRevealedAction(SwccgGame game, PhysicalCard self) {
-        return getGameTextInsertCardRevealed(game, self, self.getCardId());
+        return OpponentChoice.insertCardRevealed(game, self, () -> getGameTextInsertCardRevealed(game, self, self.getCardId()));
     }
 
     /**

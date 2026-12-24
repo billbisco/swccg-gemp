@@ -200,4 +200,30 @@ public class BotTurnsTests {
         AiRegistry.unregisterGame("turns-6");
         AiRegistry.unregisterGame("turns-7");
     }
+
+    @Test
+    public void aGameWithoutPeopleEnds() throws Exception {
+        //test7: when nobody but bots is left and the rounds run out, the weakest bots give up until somebody has won
+        java.util.List<String> players = java.util.Arrays.asList(DARK, LIGHT, "~OzzelBot 3");
+        java.util.List<com.gempukku.swccgo.common.Side> sides = java.util.Arrays.asList(com.gempukku.swccgo.common.Side.DARK,
+                com.gempukku.swccgo.common.Side.LIGHT, com.gempukku.swccgo.common.Side.DARK);
+        SwccgGameParticipant[] participants = new SwccgGameParticipant[3];
+        for (int i = 0; i < 3; i++)
+            participants[i] = new SwccgGameParticipant(players.get(i), DeckSerialization.buildDeckFromContents("Deck",
+                    i % 2 == 0 ? HeadlessBotVsBotRunner.OPEN40_BEGINNER_DARK : HeadlessBotVsBotRunner.OPEN40_BEGINNER_LIGHT, _library));
+        SwccgGameMediator mediator = new SwccgGameMediator("turns-8", _formats.getFormat("open"),
+                com.gempukku.swccgo.game.seats.SeatPlan.of(com.gempukku.swccgo.game.seats.SeatPlan.Mode.FREE_FOR_ALL_3, players, sides),
+                participants, _library, 3600, true, 300, false);
+        mediator.setRandomSeed(7);
+        for (String bot : players)   // these only ever pass, so nobody loses anything
+            AiRegistry.register("turns-8", bot, (playerId, decision, state) -> com.gempukku.swccgo.ai.seats.SafeAnswers.of(decision).get(0));
+        mediator.startGame();
+        long until = System.nanoTime() + 200_000_000_000L;
+        while (!mediator.isFinished() && System.nanoTime() < until)
+            Thread.sleep(20);
+        System.out.println("[turns] a game nobody can win ended in round " + mediator.getGameState().getSeatsInPlay().getRound());
+        assertTrue(mediator.isFinished());
+        assertNotNull(mediator.getWinner());
+        AiRegistry.unregisterGame("turns-8");
+    }
 }

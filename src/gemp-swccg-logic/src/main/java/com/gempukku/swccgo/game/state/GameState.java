@@ -1102,7 +1102,19 @@ public class GameState implements Snapshotable<GameState> {
             listener.decisionRequired(playerId, awaitingDecision);
     }
 
+    /** "Dark side" and "Light side" tell the two players apart only when there are two, one of each side. */
+    public boolean isNamedByPlayer() {
+        return _seatsInPlay != null || _sameSideGame;
+    }
+
+    /** How the game log names this player in a fight: by the side, or by name where the side does not tell who it is. */
+    public String getSideOrPlayer(String playerId) {
+        return isNamedByPlayer() ? playerId : getSide(playerId) == Side.DARK ? "Dark side" : "Light side";
+    }
+
     public void sendMessage(String message) {
+        if (_seatsInPlay != null)
+            message = _seatsInPlay.nameOpponent(this, message);
         _lastMessages.add(message);
         if (_lastMessages.size() > LAST_MESSAGE_STORED_COUNT)
             _lastMessages.removeFirst();
