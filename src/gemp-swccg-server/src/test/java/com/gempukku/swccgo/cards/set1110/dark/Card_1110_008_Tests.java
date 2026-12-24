@@ -188,4 +188,63 @@ public class Card_1110_008_Tests {
         assertEquals(7, scn.GetForfeit(scn.GetLSCard("luke")));
         assertFalse(mayPlaceInterrupt(scn));
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("han", "1_11");
+                    put("interrupt", "1_105");
+                    put("interrupt2", "1_109");
+                    put("obi", "1_21");
+                }},
+                new HashMap<>() {{
+                    put("saber", "1110_8");
+                    put("vader", "1_168");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** Vader's lightsaber draws these three destinies against the target. */
+    private VirtualTableScenario Fire(String target, int first, int second, int third) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("luke"), scn.GetLSCard("han"), scn.GetLSCard("obi"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("interrupt"), scn.GetLSCard("interrupt2"), scn.GetLSFiller(1));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DrainDSForcePileTo(1);
+        scn.DSInitiateBattle(site);
+        scn.PassAllResponses();
+        scn.PrepareDSDestiny(third);
+        scn.PrepareDSDestiny(second);
+        scn.PrepareDSDestiny(first);
+        scn.DSUseCardAction(scn.GetDSCard("saber"), "Fire");
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetLSCard("han")));
+        scn.DSChooseCard(scn.GetLSCard(target));
+        scn.PassAllResponsesUntil("Choose 2 destiny");
+        return scn;
+    }
+
+    @Test
+    public void DarthVadersLightsaberHitsAndResetsForfeitWithTwoOfThreeDestinies() {
+        var scn = Fire("luke", 2, 0, 3);
+        ChooseHighestTwo(scn, 2, 3);
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSCard("luke").isHit());
+        assertEquals(0, scn.GetForfeit(scn.GetLSCard("luke")));
+    }
+
+    private void ChooseHighestTwo(VirtualTableScenario scn, int first, int second) {
+        scn.DSChooseCards(scn.GetDSDestiny(first), scn.GetDSDestiny(second));
+    }
 }

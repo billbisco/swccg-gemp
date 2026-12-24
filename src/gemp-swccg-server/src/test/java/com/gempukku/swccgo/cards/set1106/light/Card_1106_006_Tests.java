@@ -230,4 +230,71 @@ public class Card_1106_006_Tests {
         scn.gameState().stackCard(card, on, true, false, false);
         card.setCombatCard(true);
     }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("disorder", "1106_6");
+                    put("barrier", "1_105");
+                    put("palpatine", "12_28");
+                    put("luke", "1_19");
+                    put("maintenance", "13_9");
+                    put("armed", "108_2");
+                    put("trooperL", "1_28");
+                }},
+                new HashMap<>() {{
+                    put("vader", "1_168");
+                    put("trooperD", "1_194");
+                    put("combat", "1_207");
+                    put("senator", "12_116");
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private VirtualTableScenario YourBattle(String initiator) {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        var site = scn.GetLSStartingLocation();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("disorder"));
+        scn.MoveCardsToLocation(site, scn.GetLSCard("trooperL"), scn.GetDSCard("trooperD"));
+        scn.SkipToTurn(initiator, 1);
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("luke"), scn.GetLSCard("maintenance"), scn.GetLSCard("armed"));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.InitiateBattle(initiator, site);
+        return scn;
+    }
+
+    private boolean RetrievalOffered(VirtualTableScenario scn) {
+        for (int i = 0; i < 10 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.LS) && scn.LSCardActionAvailable(scn.GetLSCard("disorder"), "Retrieve topmost character"))
+                return true;
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return false;
+    }
+
+    @Test
+    public void CivilDisorderRetrievalMayBeDeclined() {
+        var scn = YourBattle(VirtualTableScenario.LS);
+        assertTrue(RetrievalOffered(scn));
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("luke"));
+    }
+
+    @Test
+    public void CivilDisorderMakesOpponentsSenatorsDeployPlusTwoToo() {
+        var scn = GetScenarioWithOtherCards();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("disorder"));
+        assertEquals(scn.GetDSCard("senator").getBlueprint().getDeployCost() + 2, scn.GetDeployCost(scn.GetDSCard("senator")), scn.epsilon);
+        assertEquals(scn.GetDSCard("trooperD").getBlueprint().getDeployCost(), scn.GetDeployCost(scn.GetDSCard("trooperD")), scn.epsilon);
+    }
 }

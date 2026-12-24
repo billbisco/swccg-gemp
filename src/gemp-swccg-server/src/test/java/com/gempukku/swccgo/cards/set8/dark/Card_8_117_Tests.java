@@ -83,7 +83,6 @@ public class Card_8_117_Tests {
         assertEquals(Rarity.R, card.getRarity());
     }
 
-
     /** Aratech Corporation is on Carida; two speeder bikes stand at Marketplace, the first with a biker scout aboard. */
     private void SetupSpeederBikes(VirtualTableScenario scn) {
         var marketplace = scn.GetDSStartingLocation();
@@ -308,5 +307,90 @@ public class Card_8_117_Tests {
         scn.MoveCardsToLocation(carida, scn.GetDSCard("ship"));
         scn.SkipToPhase(Phase.BATTLE);
         assertFalse(scn.LSCardPlayAvailable(alter));
+    }
+
+    private VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19"); // Luke Skywalker
+                    put("alter", "1_71"); // Alter
+                    put("obi", "1_21"); // Obi-Wan Kenobi
+                    put("cruiser", "9_79"); // Mon Calamari Star Cruiser
+                }},
+                new HashMap<>() {{
+                    put("aratech", "8_117"); // Aratech Corporation
+                    put("carida", "8_156"); // Carida
+                    put("forest", "8_162"); // Endor: Dense Forest
+                    put("clearing", "8_164"); // Endor: Forest Clearing
+                    put("endor", "8_157"); // Endor
+                    put("bike", "8_169"); // Speeder Bike
+                    put("bike2", "8_169"); // Speeder Bike
+                    put("bike3", "8_169"); // Speeder Bike
+                    put("scout", "8_92"); // Biker Scout Trooper
+                    put("scout2", "8_92"); // Biker Scout Trooper
+                    put("pilot", "1_180"); // Imperial Pilot
+                    put("tie", "1_304"); // TIE Fighter
+                    put("tatooine", "1_289"); // Tatooine
+                }},
+                20, 20,
+                StartingSetup.DefaultLSGroundLocation, StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts, StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields, StartingSetup.NoDSShields,
+                VirtualTableScenario.Open);
+    }
+
+    /** A biker scout on a speeder bike and Luke at the Dense Forest. */
+    private VirtualTableScenario GetEndorScenario() {
+        var scn = GetScenarioWithOtherCards();
+        var forest = scn.GetDSCard("forest");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("carida"));
+        scn.MoveLocationToTable(forest);
+        scn.MoveLocationToTable(scn.GetDSCard("clearing"));
+        scn.AttachCardsTo(scn.GetDSCard("carida"), scn.GetDSCard("aratech"));
+        scn.MoveCardsToLocation(forest, scn.GetDSCard("bike"), scn.GetDSCard("bike2"), scn.GetDSCard("bike3"), scn.GetLSCard("luke"));
+        scn.BoardAsPilot(scn.GetDSCard("bike"), scn.GetDSCard("scout"));
+        scn.BoardAsPilot(scn.GetDSCard("bike2"), scn.GetDSCard("pilot"));
+        return scn;
+    }
+
+    /** Passes until the player may respond to the move; false if the action is over first. */
+    private boolean mayFollow(VirtualTableScenario scn) {
+        boolean offered = false;
+        for (int i = 0; i < 10 && !offered && !scn.AwaitingDSMovePhaseActions(); ++i) {
+            offered = scn.DSAnyDecisionsAvailable() && scn.DSCardActionAvailable(scn.GetDSCard("aratech"), "follow");
+            if (!offered)
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        return offered;
+    }
+
+    @Test
+    public void AratechCorporationBikeMayStayBehind() {
+        var scn = GetEndorScenario();
+        scn.LSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(scn.GetLSCard("luke"), scn.GetDSCard("clearing"));
+        assertTrue(mayFollow(scn));
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("clearing"), scn.GetLSCard("luke"));
+        assertAtLocation(scn.GetDSCard("forest"), scn.GetDSCard("bike"));
+    }
+
+    @Test
+    public void AratechCorporationBikeDoesNotFollowFromAnotherSiteOrYourOwnCard() {
+        var scn = GetEndorScenario();
+        scn.MoveCardsToLocation(scn.GetDSCard("clearing"), scn.GetDSCard("bike"));
+        scn.LSActivateForceCheat(2);
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.LSMoveCard(scn.GetLSCard("luke"), scn.GetDSCard("clearing"));
+        assertFalse(mayFollow(scn));
+
+        var own = GetEndorScenario();
+        own.MoveCardsToLocation(own.GetDSCard("forest"), own.GetDSFiller(1));
+        own.DSActivateForceCheat(2);
+        own.SkipToPhase(Phase.MOVE);
+        own.DSMoveCard(own.GetDSFiller(1), own.GetDSCard("clearing"));
+        assertFalse(own.DSAnyDecisionsAvailable() && own.DSCardActionAvailable(own.GetDSCard("aratech")));
     }
 }

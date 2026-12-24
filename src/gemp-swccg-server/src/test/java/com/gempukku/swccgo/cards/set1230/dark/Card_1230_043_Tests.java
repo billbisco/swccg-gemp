@@ -9,6 +9,7 @@ import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Rarity;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 
@@ -17,6 +18,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -25,13 +27,14 @@ public class Card_1230_043_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("leia", "1_17");
-                    put("chewie", "2_3");
                     put("luke", "1_19");
+                    put("leia", "1_17");
+                    put("audience", "6_81");
+                    put("xwing", "1_147");
                 }},
                 new HashMap<>() {{
-                    put("palace", "6_171");
                     put("none", "1230_43");
+                    put("guard", "1_194");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -65,58 +68,74 @@ public class Card_1230_043_Tests {
         assertEquals(Rarity.V, card.getRarity());
     }
 
-    /** Light Side deploys a character with the Interrupt in Dark Side's hand; true if it may be played on that character. */
-    private boolean mayBePlayed(VirtualTableScenario scn, String character, boolean toPalace, int yourForce) {
-        var palace = scn.GetDSCard("palace");
-        var none = scn.GetDSCard("none");
+    private VirtualTableScenario Deploy(String card, boolean toPalace, int force) {
+        var scn = GetScenario();
         scn.StartGame();
-        scn.MoveLocationToTable(palace);
-        scn.MoveCardsToDSHand(none);
-        scn.MoveCardsToLSHand(scn.GetLSCard(character));
-        scn.SkipToLSTurn(Phase.CONTROL);
-        scn.EnsureLSForcePile(6);
-        scn.EnsureDSForcePile(yourForce);
-        scn.DrainDSForcePileTo(yourForce);
-        scn.SkipToPhase(Phase.DEPLOY);
-        scn.LSDeployCard(scn.GetLSCard(character));
-        scn.LSChooseCard(toPalace ? palace : scn.GetDSStartingLocation());
-        for (int i = 0; i < 20 && !scn.AwaitingDSDeployPhaseActions()
-                && !(scn.DSDecisionAvailable("Optional responses") && scn.DSCardPlayAvailable(none)); i++) {
+        scn.MoveLocationToTable(scn.GetLSCard("audience"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("none"));
+        scn.MoveCardsToLSHand(scn.GetLSCard(card));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSActivateForceCheat(5);
+        scn.EnsureDSForcePile(1);
+        scn.DrainDSForcePileTo(force);
+        scn.LSDeployCard(scn.GetLSCard(card));
+        scn.LSChooseCard(toPalace ? scn.GetLSCard("audience") : scn.GetLSStartingLocation());
+        return scn;
+    }
+
+    private boolean Offered(VirtualTableScenario scn) {
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardPlayAvailable(scn.GetDSCard("none")))
+                return true;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        return scn.DSCardPlayAvailable(none);
+        return false;
+    }
+
+    private VirtualTableScenario Bounced() {
+        var scn = Deploy("luke", true, 1);
+        assertTrue(Offered(scn));
+        scn.DSPlayCard(scn.GetDSCard("none"));
+        scn.PassAllResponses();
+        assertEquals(0, scn.GetDSForcePileCount());
+        assertEquals(scn.GetLSCard("luke"), scn.gameState().getForcePile(scn.LS).getLast());
+        return scn;
     }
 
     @Test
-    public void NoneShallPassPlacesTheCharacterUnderOpponentsForcePileAndTheyMayDrawTwoCards() {
-        var scn = GetScenario();
-        assertTrue(mayBePlayed(scn, "luke", true, 1));
+    public void NoneShallPassPlacesCharacterOnBottomOfForcePileAndOpponentDrawsTwo() {
+        var scn = Bounced();
         int hand = scn.GetLSHandCount();
-        scn.DSPlayCard(scn.GetDSCard("none"));
-        scn.PassAllResponsesUntil("Draw two cards");
-        assertEquals(0, scn.GetDSForcePileCount());
-        assertEquals(scn.GetLSCard("luke"), scn.GetLSForcePile().getLast());
+        int reserve = scn.GetLSReserveDeckCount();
         scn.LSChooseYes();
         scn.PassAllResponses();
         assertEquals(hand + 2, scn.GetLSHandCount());
+        assertEquals(reserve - 2, scn.GetLSReserveDeckCount());
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("none"));
     }
 
     @Test
-    public void NoneShallPassOpponentMayDeclineToDraw() {
-        var scn = GetScenario();
-        assertTrue(mayBePlayed(scn, "chewie", true, 1));
+    public void NoneShallPassLetsOpponentDeclineToDraw() {
+        var scn = Bounced();
         int hand = scn.GetLSHandCount();
-        scn.DSPlayCard(scn.GetDSCard("none"));
-        scn.PassAllResponsesUntil("Draw two cards");
         scn.LSChooseNo();
         scn.PassAllResponses();
         assertEquals(hand, scn.GetLSHandCount());
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("none"));
     }
 
     @Test
-    public void NoneShallPassCannotBePlayedOnLeiaOrAtAnotherSiteOrWithoutForce() {
-        assertFalse(mayBePlayed(GetScenario(), "leia", true, 1));
-        assertFalse(mayBePlayed(GetScenario(), "luke", false, 1));
-        assertFalse(mayBePlayed(GetScenario(), "luke", true, 0));
+    public void NoneShallPassDoesNotAffectLeia() {
+        assertFalse(Offered(Deploy("leia", true, 1)));
+    }
+
+    @Test
+    public void NoneShallPassDoesNotAffectCharacterDeployedElsewhere() {
+        assertFalse(Offered(Deploy("luke", false, 1)));
+    }
+
+    @Test
+    public void NoneShallPassNeedsOneForce() {
+        assertFalse(Offered(Deploy("luke", true, 0)));
     }
 }

@@ -9,9 +9,18 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Title;
+import com.gempukku.swccgo.common.Zone;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_7_296_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -129,7 +138,6 @@ public class Card_7_296_Tests {
         scn.StartGame();
         scn.gameState().flipCard(scn.game(), scn.GetDSCard("testing"), true);
     }
-
 
     @Test
     public void CarbonChamberTestingDeploysItsSitesConsoleAndJabbasPrize() {
@@ -295,5 +303,59 @@ public class Card_7_296_Tests {
         scn.MoveOutOfPlay(prize);
         scn.SkipToPhase(Phase.DEPLOY);
         assertInZone(Zone.OUT_OF_PLAY, testing);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>()
+                {{
+                    put("luke", "1_19");
+                    put("han", "1_11");
+                }},
+                new HashMap<>()
+                {{
+                    put("audience", "6_162");
+                    put("bay94", "1_291");
+                    put("platform", "5_169");
+                    put("deal", "5_115");
+                    put("boba", "5_91");
+                    put("cavern", "6_165");
+                    put("jquille", "6_110");
+                    put("scum", "6_149");
+                    put("cloudCity", "5_165");
+                    put("ship", "1_305");
+                }},
+                10,
+                10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.CarbonChamberObjective,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void CarbonChamberTestingStopsYouFromPlayingDarkDeal() {
+        var scn = GetScenarioWithOtherCards();
+        //test1: with this objective, Dark Deal may not be deployed
+
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("cloudCity"));
+        scn.MoveLocationToTable(scn.GetDSCard("platform"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("deal"));
+        scn.MoveCardsToLocation(scn.GetDSCard("cloudCity"), scn.GetDSCard("ship"));
+        scn.MoveCardsToLocation(scn.GetDSCard("chamber"), scn.GetDSFiller(1));
+        scn.MoveCardsToLocation(scn.GetDSCard("tower"), scn.GetDSFiller(2));
+        scn.MoveCardsToLocation(scn.GetDSCard("platform"), scn.GetDSFiller(3));
+        scn.SkipToPhase(Phase.DEPLOY);
+        assertFalse(scn.DSDeployAvailable(scn.GetDSCard("deal"))); //test1
+
+        // the control: once the objective is on its other side Dark Deal may be deployed
+        scn.gameState().flipCard(scn.game(), scn.GetDSCard("testing"), true);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        assertTrue(scn.DSDeployAvailable(scn.GetDSCard("deal"))); //test1
     }
 }

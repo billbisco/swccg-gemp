@@ -8,9 +8,21 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.CardType;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Rarity;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_1114_020_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -183,5 +195,48 @@ public class Card_1114_020_Tests {
         scn.DSPayBattleDamageFromCardInPlay(tie);
         assertFalse(Offered(scn, scn.DS, scn.GetDSCard("yorr")));
         assertInZone(Zone.LOST_PILE, tie);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luke", "1_19");
+                    put("antilles", "7_83");
+                    put("red9", "7_148");
+                    put("red8", "7_147");
+                    put("wedge", "2_23");
+                    put("laser", "7_162");
+                    put("pivot", "7_98");
+                }},
+                new HashMap<>() {{
+                    put("yorr", "1114_20");
+                    put("black3", "1_300");
+                    put("ship", "1_301");
+                    put("dantooine", "1_282");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void CaptainYorrAddsTwoToPowerOfACapitalStarship() {
+        var scn = GetScenarioWithOtherCards();
+        var yorr = scn.GetDSCard("yorr");
+        var ship = scn.GetDSCard("ship");
+        var dantooine = scn.GetDSCard("dantooine");
+
+        scn.StartGame();
+        scn.MoveLocationToTable(dantooine);
+        scn.MoveCardsToLocation(dantooine, ship);
+        int withoutYorr = scn.GetPower(ship);
+        scn.BoardAsPilot(ship, yorr);
+        assertEquals(withoutYorr + 2, scn.GetPower(ship));
     }
 }

@@ -18,6 +18,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -27,18 +28,23 @@ public class Card_1230_035_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
-                    put("obi", "1_21");
-                    put("chewie", "2_3");
                     put("luke", "1_19");
+                    put("xwing", "1_146");
                 }},
                 new HashMap<>() {{
-                    put("trooper", "1_194");
-                    put("rifle", "1_317");
-                    put("saber", "1_324");
-                    put("vader", "1_168");
-                    put("atst", "8_171");
-                    put("cannon", "8_178");
                     put("losses", "1230_35");
+                    put("vader", "1_168");
+                    put("blaster", "1_317");
+                    put("rifle", "1_312");
+                    put("saber", "1_324");
+                    put("system", "1_289");
+                    put("tie", "1_304");
+                    put("cannon", "2_158");
+                    put("battery", "1_323");
+                    put("bast", "1_165");
+                    put("trooper", "1_194");
+                    put("scout", "8_171");
+                    put("dual", "8_178");
                 }},
                 20, 20,
                 StartingSetup.DefaultLSGroundLocation,
@@ -86,58 +92,121 @@ public class Card_1230_035_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, losses);
     }
 
-    /** A Stormtrooper with a blaster and Vader with his lightsaber lose a battle against Luke and Obi-Wan. */
-    private VirtualTableScenario battleDamageToPay() {
+    private VirtualTableScenario Losing(boolean effectOnTable, String character, String... weapons) {
         var scn = GetScenario();
-        var site = scn.GetDSStartingLocation();
         scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("losses"));
-        scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"), scn.GetDSCard("vader"), scn.GetLSCard("luke"), scn.GetLSCard("obi"), scn.GetLSCard("chewie"));
-        scn.AttachCardsTo(scn.GetDSCard("trooper"), scn.GetDSCard("rifle"));
-        scn.AttachCardsTo(scn.GetDSCard("vader"), scn.GetDSCard("saber"));
-        scn.SkipToLSTurn(Phase.BATTLE);
-        scn.EnsureLSForcePile(1);
-        scn.LSInitiateBattle(site);
-        scn.SkipToDamageSegment(false);
+        var site = scn.GetDSStartingLocation();
+        if (effectOnTable)
+            scn.MoveCardsToDSSideOfTable(scn.GetDSCard("losses"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard(character), scn.GetLSCard("luke"));
+        for (String weapon : weapons)
+            scn.AttachCardsTo(scn.GetDSCard(character), scn.GetDSCard(weapon));
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.PrepareLSDestiny(6);
+        scn.DSInitiateBattle(site);
+        scn.SkipToEndOfPowerSegment(true);
+        scn.PassAllResponses();
         return scn;
     }
 
     @Test
-    public void InconsequentialLossesForfeitsANonLightsaberWeaponForThreeIntoUsedPile() {
-        var scn = battleDamageToPay();
-        int damage = scn.GetUnpaidDSBattleDamage();
-        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("saber")));
-        scn.DSChooseCard(scn.GetDSCard("rifle"));
-        scn.PassAllResponsesUntil("");
-        assertTrue(scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")));
-        assertEquals(damage - 3, scn.GetUnpaidDSBattleDamage());
-        assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("rifle")));
+    public void InconsequentialLossesLetsYouForfeitEachWeaponForThreeIntoUsedPile() {
+        var scn = Losing(true, "trooper", "blaster", "rifle");
+        assertTrue(scn.AwaitingDSAttritionPayment() || scn.AwaitingDSBattleDamagePayment());
+        int attrition = scn.GetUnpaidDSAttrition();
+        assertTrue(attrition > 3);
+        scn.DSChooseCard(scn.GetDSCard("blaster"));
+        scn.PassAllResponses();
+        assertEquals(attrition - 3, scn.GetUnpaidDSAttrition());
+        assertInZone(Zone.USED_PILE, scn.GetDSCard("blaster"));
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("rifle")));
+        assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("trooper"));
+        assertEquals(0, scn.GetDSLostPileCount());
     }
+
     @Test
-    public void InconsequentialLossesDeploysAWeaponForFreeOnAJustDeployedVehicle() {
+    public void InconsequentialLossesIsNeededToForfeitWeapons() {
+        var scn = Losing(false, "trooper", "blaster");
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("blaster")));
+    }
+
+    @Test
+    public void InconsequentialLossesDoesNotLetYouForfeitLightsaber() {
+        var scn = Losing(true, "vader", "saber", "blaster");
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("blaster")));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("saber")));
+    }
+
+    private VirtualTableScenario Deployed(String card) {
         var scn = GetScenario();
-        var losses = scn.GetDSCard("losses");
-        var atst = scn.GetDSCard("atst");
-        var cannon = scn.GetDSCard("cannon");
         scn.StartGame();
-        scn.MoveCardsToDSSideOfTable(losses);
-        scn.MoveCardsToDSHand(atst);
-        scn.MoveCardsToBottomOfDSReserveDeck(cannon, scn.GetDSCard("rifle"));
-        scn.SkipToDSTurn(Phase.CONTROL);
-        scn.EnsureDSForcePile(8);
+        scn.MoveCardsToDSSideOfTable(scn.GetDSCard("losses"));
+        scn.MoveLocationToTable(scn.GetDSCard("system"));
+        scn.MoveCardsToDSHand(scn.GetDSCard(card));
         scn.SkipToPhase(Phase.DEPLOY);
-        scn.DSDeployCard(atst);
-        scn.DSChooseCard(scn.GetDSStartingLocation());
-        for (int i = 0; i < 20 && !(scn.DSDecisionAvailable("Optional responses") && scn.DSCardActionAvailable(losses)); i++) {
+        scn.EnsureDSForcePile(3);
+        scn.DrainDSForcePileTo(3);
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("cannon"), scn.GetDSCard("battery"), scn.GetDSCard("blaster"));
+        scn.DSDeployCard(scn.GetDSCard(card));
+        scn.DSChooseCard(card.equals("tie") ? scn.GetDSCard("system") : scn.GetDSStartingLocation());
+        return scn;
+    }
+
+    private boolean Offered(VirtualTableScenario scn) {
+        for (int i = 0; i < 20 && scn.GetCurrentDecision().getText().toLowerCase().contains("optional response"); i++) {
+            if (scn.GetDecidingPlayer().equals(scn.DS) && scn.DSCardActionAvailable(scn.GetDSCard("losses")))
+                return true;
             scn.PlayerPass(scn.GetDecidingPlayer());
         }
+        return false;
+    }
+
+    @Test
+    public void InconsequentialLossesDeploysWeaponForFreeOnJustDeployedStarship() {
+        var scn = Deployed("tie");
+        assertTrue(Offered(scn));
         int force = scn.GetDSForcePileCount();
-        scn.DSUseCardAction(losses, "Deploy a weapon");
-        scn.PassAllResponsesUntil("Choose card");
-        assertFalse(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("rifle")));
-        scn.DSChooseCard(cannon);
+        scn.DSUseCardAction(scn.GetDSCard("losses"));
         scn.PassAllResponses();
-        assertTrue(scn.IsAttachedTo(atst, cannon));
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("blaster")));
+        assertFalse(DeckSearchChoices.mayChoose(scn, scn.DS, scn.GetDSCard("battery")));
+        scn.DSChooseCard(scn.GetDSCard("cannon"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("tie"), scn.GetDSCard("cannon")));
         assertEquals(force, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void InconsequentialLossesDeploysWeaponForFreeOnJustDeployedVehicle() {
+        var scn = Deployed("scout");
+        assertTrue(Offered(scn));
+        scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("dual"));
+        scn.DSUseCardAction(scn.GetDSCard("losses"));
+        scn.PassAllResponses();
+        scn.DSChooseCard(scn.GetDSCard("dual"));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("scout"), scn.GetDSCard("dual")));
+        assertEquals(0, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void InconsequentialLossesDoesNotDeployWeaponAfterDeployingCharacter() {
+        assertFalse(Offered(Deployed("bast")));
+    }
+
+    @Test
+    public void InconsequentialLossesDeployMayBeDeclinedAndIgnoresOpponentsStarship() {
+        var scn = Deployed("tie");
+        assertTrue(Offered(scn));
+        scn.PassAllResponses();
+        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("cannon"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("xwing"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        scn.LSActivateForceCheat(4);
+        scn.LSDeployCard(scn.GetLSCard("xwing"));
+        scn.LSChooseCard(scn.GetDSCard("system"));
+        assertFalse(Offered(scn));
+        assertAtLocation(scn.GetDSCard("system"), scn.GetLSCard("xwing"));
     }
 }
