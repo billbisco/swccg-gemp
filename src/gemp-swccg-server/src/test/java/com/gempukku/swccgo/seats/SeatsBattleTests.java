@@ -274,6 +274,8 @@ public class SeatsBattleTests {
         //test10: Bill's example: 2 and 2 ability; the first says no, the next is asked the same and draws from their own deck
         List<String> order = battleOf(STORMTROOPER, POPS, JEK);
         assertEquals(order.get(0) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
+        assertEquals("destiny", parameter(order.get(0), "choose")[0]);
+        assertEquals(order.get(1), parameter(order.get(0), "passTo")[0]);
         table.answers(order.get(0), "1");
         assertEquals(order.get(1) + ": Do you want to draw 1 battle destiny?", destinyQuestion("p2", "p3"));
         table.answers(order.get(1), "0");
@@ -386,20 +388,27 @@ public class SeatsBattleTests {
     }
 
     @Test
-    public void EachTimeTheFirstOfTheSideIsAskedAgain() throws Exception {
-        //test17: 5 battle damage; the second loses 1 Force of it, 4 are left for the side and the first is asked again
+    public void WhoeverPaidLastIsAskedFirstTheNextTime() throws Exception {
+        //test17: 5 battle damage; the second loses 1 Force of it, 4 are left for the side; now the second is asked first and may leave it to the first
         List<String> order = battleOf(STORMTROOPER, POPS, JEK);
         strikes(8);
         String first = order.get(0), second = order.get(1);
         BattleState battle = table.state().getBattleState();
         assertEquals(5, battle.getBattleDamageRemaining(table.game, "p2"), 0);
+        assertEquals("pay", parameter(first, "choose")[0]);
+        assertEquals(second, parameter(first, "passTo")[0]);
         table.answers(first, "");
         assertTrue(table.pending(), table.playUntil(() -> isPaying(second), 10));
+        assertEquals("", parameter(second, "passTo")[0]);
         table.answers(second, String.valueOf(table.state().getTopOfReserveDeck(second).getCardId()));
         assertTrue(table.pending(), table.playUntil(() -> isPaying(first) || isPaying(second), 30));
-        assertTrue(table.pending(), isPaying(first));
         assertEquals(4, battle.getBattleDamageRemaining(table.game, first), 0);
         assertEquals(4, battle.getBattleDamageRemaining(table.game, second), 0);
+        assertTrue(table.pending(), isPaying(second));
+        assertEquals(first, parameter(second, "passTo")[0]);
+        table.answers(second, "");
+        assertTrue(table.pending(), table.playUntil(() -> isPaying(first), 10));
+        assertEquals("1", parameter(first, "min")[0]);
     }
 
     @Test
