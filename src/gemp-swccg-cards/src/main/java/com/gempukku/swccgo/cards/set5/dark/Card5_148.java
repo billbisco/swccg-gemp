@@ -34,7 +34,7 @@ public class Card5_148 extends AbstractUsedOrLostInterrupt {
     public Card5_148() {
         super(Side.DARK, 4, Title.Prepare_The_Chamber, Uniqueness.UNIQUE, ExpansionSet.CLOUD_CITY, Rarity.U);
         setLore("Coolant emitted by the TCF32 Carbonite Encasement Apparatus is rumored to have a mildly euphoric effect on Ugnaughts. Individuals on TCF32 duty are regarded with envy.");
-        setGameText("USED: Add 2 to Carbon Freezing destiny. LOST: If one of your Ugnaughts is defending in a battle, add one battle destiny.");
+        setGameText("USED: Add 2 to Carbon-Freezing destiny. LOST: If one of your Ugnaughts is defending in a battle, add one battle destiny.");
         addIcons(Icon.CLOUD_CITY);
     }
 
