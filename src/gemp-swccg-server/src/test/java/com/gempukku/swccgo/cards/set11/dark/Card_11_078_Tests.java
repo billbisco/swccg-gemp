@@ -76,7 +76,6 @@ public class Card_11_078_Tests {
         scn.MoveCardsToDSHand(trooper);
         scn.SkipToPhase(Phase.CONTROL);
         scn.DSUseCardAction(want, "Stack card from hand");
-        scn.DSChooseCard(trooper);
         scn.PassAllResponses();
         assertTrue(scn.IsStackedOn(want, trooper));
         scn.LSPass();
