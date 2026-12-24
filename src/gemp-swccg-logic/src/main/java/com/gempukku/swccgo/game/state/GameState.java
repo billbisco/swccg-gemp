@@ -824,10 +824,16 @@ public class GameState implements Snapshotable<GameState> {
         }
         for (Map<String, List<PhysicalCard>> pile : Arrays.asList(_stacked, _hands, _reserveDecks, _forcePiles, _frozenPiles, _usedPiles, _unresolvedDestinyDraws, _sabaccHands))
             cards.addAll(pile.get(playerId));
+        // "Insert" cards (3,720 To 1) wait in somebody else's Reserve Deck
+        for (Map.Entry<String, List<PhysicalCard>> reserveDeck : _reserveDecks.entrySet())
+            for (PhysicalCard card : reserveDeck.getValue())
+                if (!playerId.equals(reserveDeck.getKey()) && playerId.equals(card.getOwner()))
+                    cards.add(card);
         if (!cards.isEmpty()) {
             removeCardsFromZone(cards);
+            // Cards of others that were stacked here go to their owners' Lost Piles
             for (PhysicalCard card : cards)
-                addCardToTopOfZone(card, Zone.LOST_PILE, playerId);
+                addCardToTopOfZone(card, Zone.LOST_PILE, card.getOwner());
         }
         _seatsInPlay.left(playerId);
         _playerOrder = _seatsInPlay.getPlayerOrder();
