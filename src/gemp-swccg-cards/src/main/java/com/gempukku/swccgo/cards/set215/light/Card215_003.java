@@ -96,6 +96,7 @@ public class Card215_003 extends AbstractDroid {
                 && GameConditions.isWith(game, self, Filters.Rebel)
                 && GameConditions.isAtLocation(game, self, Filters.and(Filters.interior_mobile_site, Filters.battleground))) {
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Make opponent lose 1 force");
             action.setActionMsg("Make opponent lose 1 force");
             // Perform result(s)

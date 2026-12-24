@@ -261,12 +261,7 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
             return false;
 
         PhysicalCard location = battleState.getBattleLocation();
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.NO_BATTLE_DAMAGE, location)) {
-            if (modifier.isForPlayer(playerId)) {
-                return true;
-            }
-        }
-        return false;
+        return !getModifiersForSide(gameState, ModifierType.NO_BATTLE_DAMAGE, location, getSideInBattle(gameState, playerId)).isEmpty();
     }
 
     default float getTotalBattleDamage(GameState gameState, String playerId) {
@@ -279,26 +274,22 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
             return 0;
 
         // Check if all Force loss is divided in half (rounding up or down) first
-        if (hasFlagActive(gameState, ModifierFlag.HALVE_AND_ROUND_UP_FORCE_LOSS, playerId))
+        List<String> side = getSideInBattle(gameState, playerId);
+        if (side.stream().anyMatch(player -> hasFlagActive(gameState, ModifierFlag.HALVE_AND_ROUND_UP_FORCE_LOSS, player)))
             result = (float) Math.ceil((double) result / 2);
-        else if (hasFlagActive(gameState, ModifierFlag.HALVE_AND_ROUND_DOWN_FORCE_LOSS, playerId))
+        else if (side.stream().anyMatch(player -> hasFlagActive(gameState, ModifierFlag.HALVE_AND_ROUND_DOWN_FORCE_LOSS, player)))
             result = (float) Math.floor((double) result / 2);
 
         PhysicalCard location = battleState.getBattleLocation();
 
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.BATTLE_DAMAGE, location)) {
-            if (modifier.isForPlayer(playerId)) {
-                result *= modifier.getMultiplierValue(gameState, query(), location);
-                result += modifier.getValue(gameState, query(), location);
-            }
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.BATTLE_DAMAGE, location, side)) {
+            result *= forSide.modifier().getMultiplierValue(gameState, query(), location);
+            result += forSide.modifier().getValue(gameState, query(), location);
         }
 
         // Last, check if battle damage has a limit
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.BATTLE_DAMAGE_LIMIT, location)) {
-            if (modifier.isForPlayer(playerId)) {
-                result = Math.min(result, modifier.getValue(gameState, query(), location));
-            }
-        }
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.BATTLE_DAMAGE_LIMIT, location, side))
+            result = Math.min(result, forSide.modifier().getValue(gameState, query(), location));
 
         return Math.max(0, result);
     }
@@ -320,20 +311,17 @@ public interface Forfeit extends BaseQuery, Attributes, Destiny, Flags, Keywords
         PhysicalCard location = battleState.getBattleLocation();
 
         Float lowestResetValue = null;
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.UNMODIFIABLE_ATTRITION, location)) {
-            if (modifier.isForPlayer(playerId)) {
-                float modifierAmount = modifier.getValue(gameState, query(), location);
-                lowestResetValue = (lowestResetValue != null) ? Math.min(lowestResetValue, modifierAmount) : modifierAmount;
-            }
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.UNMODIFIABLE_ATTRITION, location, getSideInBattle(gameState, playerId))) {
+            float modifierAmount = forSide.modifier().getValue(gameState, query(), location);
+            lowestResetValue = (lowestResetValue != null) ? Math.min(lowestResetValue, modifierAmount) : modifierAmount;
         }
         if (lowestResetValue != null) {
             return Math.max(0, lowestResetValue);
         }
 
         float result = battleState.getBaseAttrition(playerId);
-        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.ATTRITION, location)) {
-            result += modifier.getAttritionModifier(playerId, gameState, query(), location);
-        }
+        for (SideModifier forSide : getModifiersForSide(gameState, ModifierType.ATTRITION, location, getSideInBattle(gameState, playerId)))
+            result += forSide.modifier().getAttritionModifier(forSide.player(), gameState, query(), location);
 
         result = Math.max(0, result);
         return result;

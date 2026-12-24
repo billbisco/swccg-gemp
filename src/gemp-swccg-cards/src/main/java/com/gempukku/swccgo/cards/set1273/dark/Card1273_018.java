@@ -58,6 +58,7 @@ public class Card1273_018 extends AbstractSite {
         }
         final String playerId = playerOnLightSideOfLocation;
         final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, GameTextActionId.LEGACY__ADMINISTRATORS_OFFICE__PLACE_SPICE_IN_USED_PILE);
+        action.setOpponentMeant(game.getOpponent(playerId));
         action.setText("Place a 'spice' card in owner's Used Pile");
         action.setActionMsg("Lose 1 Force to place a 'spice' card in owner's Used Pile");
         action.appendCost(

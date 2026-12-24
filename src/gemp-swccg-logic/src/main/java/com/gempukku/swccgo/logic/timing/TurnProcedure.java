@@ -224,8 +224,7 @@ public class TurnProcedure implements Snapshotable<TurnProcedure> {
 
                 // Opponent of player that performed the effect gets the first response or current player if system-generated effect.
                 String playerCausingEffect = _effect.getAction().getPerformingPlayer();
-                String playerWithFirstResponse = playerCausingEffect != null ? game.getGameState().getFirstToRespond(playerCausingEffect) : game.getGameState().getCurrentPlayerId();
-                appendEffect(new PlayoutOptionalBeforeResponsesEffect(this, new HashSet<String>(), _game.getGameState().getPlayerOrder().getPlayOrder(playerWithFirstResponse, true), 0, _effect));
+                appendEffect(new PlayoutOptionalBeforeResponsesEffect(this, new HashSet<String>(), _game.getGameState().getResponseOrder(playerCausingEffect, false), 0, _effect));
 
                 appendEffect(new PlayEffect(this, _effect));
             }

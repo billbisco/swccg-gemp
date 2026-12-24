@@ -102,6 +102,7 @@ public class Card211_026_BACK extends AbstractObjective {
             int NUM_FORCE_LOSS = 1;
             if (GameConditions.canSpot(game, self, yourSeparatistCharacterWithInsidiousPrisoner(playerId))) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + NUM_FORCE_LOSS + " Force");
                 // Update usage limit(s)
                 action.appendUsage(
@@ -118,6 +119,7 @@ public class Card211_026_BACK extends AbstractObjective {
                 && GameConditions.hasForcePile(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Search your Force Pile and reveal a card");
             action.setActionMsg("Search your Force Pile and reveal a card");
             // Update usage limit(s)
@@ -176,6 +178,7 @@ public class Card211_026_BACK extends AbstractObjective {
             int NUM_FORCE_LOSS = 1;
             if (GameConditions.canSpot(game, self, yourSeparatistCharacterWithInsidiousPrisoner(playerId))) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
+                action.setOpponentMeant(game.getOpponent(playerId));
                 action.setText("Make opponent lose " + NUM_FORCE_LOSS + " Force");
                 // Update usage limit(s)
                 action.appendUsage(

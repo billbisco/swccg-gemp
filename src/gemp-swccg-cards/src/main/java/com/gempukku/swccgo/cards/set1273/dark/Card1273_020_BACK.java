@@ -98,6 +98,7 @@ public class Card1273_020_BACK extends AbstractObjective {
         if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.hasForcePile(game, playerId)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Search your Force Pile and reveal a card");
             action.setActionMsg("Search your Force Pile and reveal a card");
             action.appendUsage(

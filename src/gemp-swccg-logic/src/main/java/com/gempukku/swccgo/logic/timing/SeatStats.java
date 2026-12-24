@@ -28,7 +28,11 @@ import java.util.Set;
 public record SeatStats(float forceGeneration, float raceTotal, float politicsTotal, float sabaccTotal, boolean outOfGame,
                         Battle battle, Duel duel, Map<Integer, Float> powerAtLocations) {
 
-    public record Battle(float power, int numBattleDestiny, int numDestinyToPower, int numDestinyToAttrition,
+    /**
+     * @param power with several players on a side the player's own part of it; the side's numbers are in {@link BattleSideStats}
+     * @param addedBattleDestiny battle destinies that the player's own cards add to the side's, still to be drawn
+     */
+    public record Battle(float power, int addedBattleDestiny, int numBattleDestiny, int numDestinyToPower, int numDestinyToAttrition,
                          float damageRemaining, float attritionRemaining, boolean immuneToRemainingAttrition) {
     }
 
@@ -45,7 +49,7 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
         Set<String> inBattle = new HashSet<>(), inDuel = new HashSet<>();
         BattleState battle = gameState.getBattleState();
         if (battle != null)
-            Collections.addAll(inBattle, battle.getDarkPlayer(), battle.getLightPlayer());
+            inBattle.addAll(battle.getSides().getPlayers());
         DuelState duel = gameState.getDuelState();
         if (duel != null)
             Collections.addAll(inDuel, duel.getDarkPlayer(), duel.getLightPlayer());
@@ -79,7 +83,19 @@ public record SeatStats(float forceGeneration, float raceTotal, float politicsTo
     }
 
     private static Battle battleOf(SwccgGame game, String player) {
-        return new Battle(GuiUtils.getBattleTotalPower(game, player), GuiUtils.getNumBattleDestinyLeftToDraw(game, player),
+        BattleState battle = game.getGameState().getBattleState();
+        float power = GuiUtils.getBattleTotalPower(game, player);
+        int added = 0;
+        if (BattleSideStats.isWithSeveral(battle)) {
+            if (power >= 0) {
+                power = 0;
+                for (PhysicalCard card : battle.getCardsParticipating(player))
+                    power += game.getModifiersQuerying().getPower(game.getGameState(), card);
+            }
+            if (!battle.isBaseAttritionCalculated())
+                added = Math.max(0, game.getModifiersQuerying().getNumBattleDestinyAddedBy(game.getGameState(), player));
+        }
+        return new Battle(power, added, GuiUtils.getNumBattleDestinyLeftToDraw(game, player),
                 GuiUtils.getNumDestinyToTotalPowerLeftToDraw(game, player), GuiUtils.getNumDestinyToAttritionLeftToDraw(game, player),
                 GuiUtils.getBattleDamageRemaining(game, player), GuiUtils.getBattleAttritionRemaining(game, player), GuiUtils.isImmuneToRemainingAttrition(game, player));
     }

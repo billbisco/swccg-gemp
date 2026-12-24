@@ -95,6 +95,7 @@ public class Card208_025_BACK extends AbstractObjective {
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DRAW)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Retrieve a card");
             // Update usage limit(s)
             action.appendUsage(

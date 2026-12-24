@@ -70,7 +70,15 @@ public class SeatsFaultHuntTests {
                     @Override
                     public void start(DefaultSwccgGame game) {
                         checks[0] = new TableChecks(game);
-                        _page = new GameCommunicationChannel("watcher", 1);
+                        _page = new GameCommunicationChannel("watcher", 1) {
+                            @Override
+                            public void sendMessage(String message) {
+                                super.sendMessage(message);
+                                // Sent while the battle can still be asked about; the events are only read at the next question
+                                if (message.endsWith(" ends"))
+                                    checks[0].atBattleEnd();
+                            }
+                        };
                         game.addGameStateListener("watcher", _page);
                     }
 

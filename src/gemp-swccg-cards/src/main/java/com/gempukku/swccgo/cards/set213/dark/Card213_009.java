@@ -93,6 +93,7 @@ public class Card213_009 extends AbstractAlien {
             }
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw Destiny");
             // Update usage limit(s)
             action.appendUsage(

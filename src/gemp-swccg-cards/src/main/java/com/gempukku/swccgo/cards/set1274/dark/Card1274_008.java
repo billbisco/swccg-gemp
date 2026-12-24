@@ -110,6 +110,7 @@ public class Card1274_008 extends AbstractNormalEffect {
                 && GameConditions.hasForcePile(game, playerId)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.Emperor, Filters.at(Filters.Coruscant_Imperial_Square)))) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
+            action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Draw a card from Force Pile");
             action.appendUsage(
                     new OncePerTurnEffect(action));
