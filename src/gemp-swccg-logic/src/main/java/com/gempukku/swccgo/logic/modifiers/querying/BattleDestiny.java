@@ -149,8 +149,6 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
     private int getNumBattleDestinyDraws(GameState gameState, List<String> players, boolean isGetLimit, boolean isForGui) {
         BattleState battleState = gameState.getBattleState();
         int result = getBattleDestinyDraws(gameState, players).total(); // Number of battle destiny draws for player.
-        // "If unable to otherwise" is for a side of which nobody can draw
-        boolean unableToOtherwise = players.size() == 1 || result == 0;
 
         Collection<PhysicalCard> battleParticipants = new LinkedList<PhysicalCard>();
         for (String player : players)
@@ -184,7 +182,7 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
             for (PhysicalCard battleParticipant : battleParticipants) {
                 for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant)) {
                     int limit = modifier.getMinimumBattleDestinyDrawsModifier(gameState, query());
-                    if (unableToOtherwise && (curMinLimit == null || limit > curMinLimit)) {
+                    if (curMinLimit == null || limit > curMinLimit) {
                         curMinLimit = limit;
                     }
                 }
@@ -223,7 +221,7 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
             }
 
             for (PhysicalCard battleParticipant : battleParticipants) {
-                for (Modifier modifier : unableToOtherwise ? getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant) : Collections.<Modifier>emptyList()) {
+                for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.MIN_BATTLE_DESTINY_DRAWS, battleParticipant)) {
                     result = Math.max(result, modifier.getMinimumBattleDestinyDrawsModifier(gameState, query()));
                 }
             }
@@ -496,9 +494,16 @@ public interface BattleDestiny extends BaseQuery, Flags, LocationControl {
         return false;
     }
 
-    /** Whether nobody on this player's side has a battle destiny to draw, for ability or added by a card. */
-    default boolean isSideUnableToDrawBattleDestiny(GameState gameState, String player) {
-        return getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).total() == 0;
+    /**
+     * "Draws X battle destiny if unable to otherwise": X when this player has the card and the whole side would draw fewer
+     * without it, for ability and added by cards; otherwise 0. As with two players the larger number counts, not both.
+     */
+    default int getNumBattleDestinyDrawsInstead(GameState gameState, String player) {
+        int most = 0;
+        for (String each : getSideInBattle(gameState, player))
+            most = Math.max(most, getNumBattleDestinyDrawsIfUnableToOtherwise(gameState, each));
+        int own = getNumBattleDestinyDrawsIfUnableToOtherwise(gameState, player);
+        return own == most && own > getBattleDestinyDraws(gameState, getSideInBattle(gameState, player)).total() ? own : 0;
     }
 
     /**

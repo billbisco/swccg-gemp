@@ -94,6 +94,7 @@ public class Card1108_006 extends AbstractUsedOrLostInterrupt {
                 && GameConditions.canSpot(game, self, yourDroidAtBattle)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.LOST);
+            action.setAboutSideOfBattle();
             action.setText("Place droid out of play");
             action.appendTargeting(
                     new ChooseCardOnTableEffect(action, playerId, "Choose droid to place out of play", yourDroidAtBattle) {

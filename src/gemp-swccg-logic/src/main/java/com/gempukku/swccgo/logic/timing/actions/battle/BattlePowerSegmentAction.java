@@ -83,11 +83,12 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
 
 
     /**
-     * A player alone on their side is asked once for all draws. Of several the first who wants to draws the one for the
-     * side's ability; then each of them is asked for what their own cards add.
+     * A player alone on their side is asked once for all draws. Of several, who can draw more "if unable to otherwise" than
+     * the side has besides is asked for that; whoever does it draws for all. Else the first who wants to draws the one for
+     * the side's ability, and each of them is asked for what their own cards add.
      */
     private void appendBattleDestinyDraws(List<String> players) {
-        DrawFor[] questions = players.size() == 1 ? new DrawFor[]{DrawFor.EVERYTHING} : new DrawFor[]{DrawFor.ABILITY, DrawFor.OWN_CARDS, DrawFor.UNABLE_TO_OTHERWISE};
+        DrawFor[] questions = players.size() == 1 ? new DrawFor[]{DrawFor.EVERYTHING} : new DrawFor[]{DrawFor.UNABLE_TO_OTHERWISE, DrawFor.ABILITY, DrawFor.OWN_CARDS};
         for (DrawFor question : questions) {
             for (String each : players)
                 appendEffect(new ContinuePowerSegmentEffect(this, new CheckToDrawBattleDestinyEffect(this, each, question)));
@@ -239,14 +240,15 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
             // Whoever lost their last card in the battle draws no more
             if (_drawFor != DrawFor.EVERYTHING && !battleState.getAskingOrder(_playerId).contains(_playerId))
                 return 0;
+            if (_drawFor != DrawFor.EVERYTHING && battleState.isDrawnInstead(_playerId))
+                return 0;
             switch (_drawFor) {
                 case ABILITY:
                     return !battleState.isDrawnForAbility(_playerId) && modifiersQuerying.isEnoughAbilityForBattleDestiny(gameState, _playerId) ? 1 : 0;
                 case OWN_CARDS:
                     return modifiersQuerying.getNumBattleDestinyAddedBy(gameState, _playerId);
                 case UNABLE_TO_OTHERWISE:
-                    return modifiersQuerying.isSideUnableToDrawBattleDestiny(gameState, _playerId) && battleState.getNumBattleDestinyDrawn(_playerId) == 0
-                            ? modifiersQuerying.getNumBattleDestinyDrawsIfUnableToOtherwise(gameState, _playerId) : 0;
+                    return modifiersQuerying.getNumBattleDestinyDrawsInstead(gameState, _playerId);
                 default:
                     return modifiersQuerying.getNumBattleDestinyDraws(gameState, _playerId, false, false);
             }
@@ -306,6 +308,8 @@ public class BattlePowerSegmentAction extends SystemQueueAction {
                                     if ("Yes".equals(result)) {
                                         if (_drawFor == DrawFor.ABILITY)
                                             battleState.drawsForAbility(_playerId);
+                                        if (_drawFor == DrawFor.UNABLE_TO_OTHERWISE)
+                                            battleState.drawsInstead(_playerId);
                                         subAction.appendEffect(
                                                 new DrawDestinyEffect(_action, _playerId, numDraws, DestinyType.BATTLE_DESTINY) {
                                                     @Override

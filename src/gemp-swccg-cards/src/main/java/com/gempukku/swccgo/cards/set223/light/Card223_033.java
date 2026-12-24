@@ -79,7 +79,7 @@ public class Card223_033 extends AbstractDroid {
         // Check condition(s)
         if (GameConditions.isInBattle(game, self)
                 && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
-                && GameConditions.isInBattleWith(game, self, 2, Filters.and(Filters.opponents(self), Filters.icon(Icon.EPISODE_VII), Filters.character))
+                && GameConditions.isInBattleWith(game, self, 2, Filters.and(Filters.your(playerId), Filters.icon(Icon.EPISODE_VII), Filters.character))
                 && GameConditions.canAddDestinyDrawsToAttrition(game, playerId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);

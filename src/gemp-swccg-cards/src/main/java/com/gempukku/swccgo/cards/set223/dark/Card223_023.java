@@ -62,6 +62,7 @@ public class Card223_023 extends AbstractImperial {
             final BattleState battleState = game.getGameState().getBattleState();
             if (battleState.hasAttritionTotal(playerId)) {
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setAboutSideOfBattle();
                 action.setText("Add 2 to your total attrition");
                 // Pay cost(s)
                 action.appendCost(

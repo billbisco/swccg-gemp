@@ -34,6 +34,17 @@ var TableSeats = {
         return false;
     },
 
+    /** The table's options other than the number of players, as one text: "true out of play · Deck: 40 cards". */
+    rules: function (options, label) {
+        var rules = [], parts = (options || "").split(" · ");
+        for (var i = 0; i < parts.length; i++) {
+            var rule = parts[i].replace(/^Players: /, "");
+            if (rule !== "" && rule !== label.replace(" players", ""))
+                rules.push(rule);
+        }
+        return rules.join(" · ");
+    },
+
     own: function (table) {
         return table.yourSeat ? table.seats[table.yourSeat - 1] : null;
     },
@@ -128,12 +139,13 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
         header.append("<h2 id='table-seats-title' class='play-form-heading' tabindex='-1'>Seats</h2>");
         header.append($("<button type='button' class='play-close-button' aria-label='Close'>×</button>").click(function () { that.close(); }));
         this.subtitle = $("<div class='play-subtitle'></div>");
+        this.rules = $("<div class='play-subtitle table-seats-rules'></div>");
         this.status = $("<p class='table-seats-status' role='status'></p>");
         this.list = $("<ol class='table-seats-list'></ol>");
         this.error = $("<div class='join-result' role='alert' style='display:none'></div>");
         this.startButton = $("<button type='button' class='play-submit-button'>Start game</button>").button().click(function () { that.start(); });
         this.leaveButton = $("<button type='button'>Leave table</button>").button().click(function () { that.leave(); });
-        this.panel.append(header, this.subtitle, this.status, this.list, this.error,
+        this.panel.append(header, this.subtitle, this.rules, this.status, this.list, hall.howBigGamesWork(), this.error,
             $("<div class='table-seats-actions'></div>").append(this.startButton, this.leaveButton));
         this.overlay.append(backdrop, this.panel);
         this.overlay.keydown(function (event) {
@@ -206,7 +218,9 @@ var TableSeatsPanel = typeof Class === "undefined" ? null : Class.extend({
     render: function () {
         var that = this, info = this.known[this.tableId], table = info.table;
         var focused = this.list.find(":focus").attr("data-key");
-        this.subtitle.text(info.formatName + " · " + table.label + (table.noDuplicates ? " · no duplicates in a team" : ""));
+        this.subtitle.text(info.formatName + " · " + table.label);
+        var rules = TableSeats.rules(info.options, table.label);
+        this.rules.text("Rules: " + rules).toggle(rules !== "");
         this.status.text(TableSeats.count(table) + " seated. " + TableSeats.status(table, playerNameText));
         this.list.empty();
         $.each(table.seats, function (i, seat) {
