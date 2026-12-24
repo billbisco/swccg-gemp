@@ -99,7 +99,7 @@ public class Card2_044 extends AbstractLostInterrupt {
                         @Override
                         protected void cardSelected(final PhysicalCard starship) {
                             final Collection<PhysicalCard> characters = Filters.filterActive(game, self,
-                                    SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.your(self), Filters.aboardExceptRelatedSites(starship)));
+                                    SpotOverride.INCLUDE_CAPTIVE, Filters.and(Filters.your(self), Filters.character, Filters.aboardExceptRelatedSites(starship)));
                             List<PhysicalCard> validDockingBays = new LinkedList<PhysicalCard>();
                             for (PhysicalCard dockingBay : Filters.filterTopLocationsOnTable(game, Filters.docking_bay)) {
                                 for (PhysicalCard character : characters) {
@@ -141,6 +141,14 @@ public class Card2_044 extends AbstractLostInterrupt {
             actions.add(action);
         }
         return actions;
+    }
+
+    /**
+     * The characters leave the captured starship they are aboard, which may itself be at the docking bay (such as Docking
+     * Bay 327), so moving off a starship and to the same location is allowed.
+     */
+    private static Filter canBeReleasedTo(Filter dockingBay) {
+        return Filters.canBeRelocatedToLocation(dockingBay, false, false, true, 0, false, true);
     }
 
     @Override
