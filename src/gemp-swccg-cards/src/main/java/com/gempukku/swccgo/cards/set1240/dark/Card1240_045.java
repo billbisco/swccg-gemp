@@ -44,7 +44,7 @@ import java.util.List;
  */
 public class Card1240_045 extends AbstractUsedInterrupt {
     public Card1240_045() {
-        super(Side.DARK, 4, "Let's Pass On That", Uniqueness.UNRESTRICTED, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
+        super(Side.DARK, 4, "Let's Pass On That", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_BLOCK_4, Rarity.V);
         setLore("'Uu a'kingsa riika pagh bagla bis kachata weenow con bantha poodoo.'");
         setGameText("During opponent's control phase, your ferocious creature attacks. At end of turn, if that creature is at an unoccupied site and did not move, opponent loses 1 Force and you retrieve 1 Force. OR Use 3 Force to retrieve a creature.");
         addIcons(Icon.JABBAS_PALACE);

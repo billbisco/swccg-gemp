@@ -11,6 +11,7 @@ import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.TargetId;
 import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.DeployAsCaptiveOption;
@@ -90,8 +91,24 @@ public class Card1112_036 extends AbstractDevice {
         return Collections.singletonList(targetingEffect);
     }
 
-    private Filter boundingSites(PhysicalCard self) {
-        return Filters.or(Filters.hasAttached(self), Filters.targetedByCardOnTableAsTargetId(self, TargetId.EFFECT_TARGET_1));
+    /**
+     * The two sites this Laser Gate is deployed between (its "adjacent sites").
+     */
+    private static Filter boundingSites(final PhysicalCard self) {
+        final int permCardId = self.getPermanentCardId();
+        return new Filter() {
+            @Override
+            public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
+                PhysicalCard gate = gameState.findCardByPermanentId(permCardId);
+                if (gate == null || gate.getZone() != Zone.BETWEEN_SITES) {
+                    return false;
+                }
+                PhysicalCard left = gameState.getBetweenSiteLeft(gate);
+                PhysicalCard right = gameState.getBetweenSiteRight(gate);
+                return (left != null && left.getCardId() == physicalCard.getCardId())
+                        || (right != null && right.getCardId() == physicalCard.getCardId());
+            }
+        };
     }
 
     @Override
@@ -106,17 +123,38 @@ public class Card1112_036 extends AbstractDevice {
 
     @Override
     protected List<RequiredGameTextTriggerAction> getGameTextRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        Filter passer = Filters.and(Filters.opponents(self), Filters.character, Filters.not(Filters.aboard(Filters.Lift_Tube)));
-        Filter sites = boundingSites(self);
-        if (TriggerConditions.movingFromLocation(game, effectResult, passer, sites)
-                && TriggerConditions.movingToLocation(game, effectResult, passer, sites)) {
-            String opponent = game.getOpponent(self.getOwner());
-            PhysicalCard moving = ((MovingResult) effectResult).getCardMoving();
-            final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
-            action.setText("Lose 1 Force to pass");
-            action.setActionMsg("Make " + opponent + " lose 1 Force to pass " + GameUtils.getCardLink(self) + " with " + GameUtils.getCardLink(moving));
-            action.appendEffect(new LoseForceEffect(action, opponent, 1));
-            return Collections.singletonList(action);
+        if (self.getZone() == Zone.BETWEEN_SITES
+                && TriggerConditions.moving(game, effectResult, Filters.any)) {
+            MovingResult movingResult = (MovingResult) effectResult;
+            PhysicalCard moving = movingResult.getCardMoving();
+            PhysicalCard fromLocation = movingResult.getMovingFrom() != null ? game.getModifiersQuerying().getLocationHere(game.getGameState(), movingResult.getMovingFrom()) : null;
+            PhysicalCard toLocation = movingResult.getMovingTo() != null ? game.getModifiersQuerying().getLocationHere(game.getGameState(), movingResult.getMovingTo()) : null;
+            if (moving == null || fromLocation == null || toLocation == null
+                    || !Filters.in(game.getGameState().getBetweenSiteCardsCrossed(fromLocation, toLocation)).accepts(game, self)) {
+                return null;
+            }
+
+            // Unless aboard a Lift Tube, each of opponent's characters that passes (moving itself, or aboard any
+            // other moving vehicle or starship) costs opponent 1 Force.
+            Filter opponentsCharacter = Filters.and(Filters.opponents(self), Filters.character);
+            int charactersPassing = 0;
+            if (opponentsCharacter.accepts(game, moving)) {
+                if (!Filters.aboard(Filters.Lift_Tube).accepts(game, moving)) {
+                    charactersPassing = 1;
+                }
+            }
+            else if (!Filters.Lift_Tube.accepts(game, moving)) {
+                charactersPassing = Filters.countActive(game, self, Filters.and(opponentsCharacter, Filters.aboard(moving)));
+            }
+
+            if (charactersPassing > 0) {
+                String opponent = game.getOpponent(self.getOwner());
+                final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
+                action.setText("Lose " + charactersPassing + " Force to pass");
+                action.setActionMsg("Make " + opponent + " lose " + charactersPassing + " Force to pass " + GameUtils.getCardLink(self) + " with " + GameUtils.getCardLink(moving));
+                action.appendEffect(new LoseForceEffect(action, opponent, charactersPassing));
+                return Collections.singletonList(action);
+            }
         }
         return null;
     }

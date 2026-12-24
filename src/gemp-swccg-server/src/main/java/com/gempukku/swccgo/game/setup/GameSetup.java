@@ -1,6 +1,8 @@
 package com.gempukku.swccgo.game.setup;
 
 import com.gempukku.swccgo.game.SwccgFormat;
+import com.gempukku.swccgo.game.seats.Multiplayer;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.game.setup.GameOption.Scope;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -35,8 +37,10 @@ public final class GameSetup {
 
     private GameSetup(String formatCode, String mode, Map<String, String> values, CardPool pool) {
         _formatCode = formatCode;
-        _mode = mode == null || mode.isEmpty() ? MODE_1V1 : mode;
         _values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
+        // The "players" option is the mode; a setup without it keeps the mode it was stored with
+        String players = _values.get(GameOptions.PLAYERS);
+        _mode = players != null ? players : mode == null || mode.isEmpty() ? MODE_1V1 : mode;
         _pool = pool == null ? CardPool.NONE : pool;
     }
 
@@ -62,6 +66,11 @@ public final class GameSetup {
                 GameOption option = GameOptions.get(entry.getKey());
                 if (option == null)
                     throw new IllegalArgumentException("Unknown game option: " + entry.getKey());
+                if (option.getKind() == GameOption.Kind.MODE && !Multiplayer.enabled()) {
+                    if (value.trim().equals(option.getDefault(format)))
+                        continue;
+                    throw new IllegalArgumentException(Multiplayer.OFF_MESSAGE);
+                }
                 if (!option.isAvailable(format))
                     throw new IllegalArgumentException("\"" + option.getLabel() + "\" is not used in " + format.getName());
                 String normalized = option.normalize(value, format);
@@ -72,11 +81,20 @@ public final class GameSetup {
                 values.put(option.getId(), normalized);
             }
         }
+        if (values.containsKey(GameOptions.TEAM_NO_DUPLICATES)
+                && !SeatPlan.Mode.TWO_ON_TWO.getId().equals(values.get(GameOptions.PLAYERS)))
+            throw new IllegalArgumentException("\"No duplicates in a team\" is only for 2 against 2");
         return new GameSetup(format.getBaseCode(), MODE_1V1, values);
     }
 
     public String getFormatCode() { return _formatCode; }
     public String getMode() { return _mode; }
+
+    /** How many seats the table has and how they are teamed. */
+    public SeatPlan.Mode getSeatMode() {
+        SeatPlan.Mode mode = SeatPlan.Mode.of(_mode);
+        return mode != null ? mode : SeatPlan.Mode.ONE_ON_ONE;
+    }
 
     /** The values that differ from the format's defaults, by option id. */
     public Map<String, String> getValues() { return _values; }
@@ -162,6 +180,9 @@ public final class GameSetup {
             if (!option.isAvailable(format))
                 continue;
             String chosen = _values.get(option.getId());
+            // a game for two is described as it always was
+            if (chosen == null && option.getKind() == GameOption.Kind.MODE)
+                continue;
             result.put(option.getLabel(), chosen != null ? option.getValueLabel(chosen) : option.getDefaultLabel(format) + " (default)");
         }
         return result;

@@ -3,6 +3,7 @@ package com.gempukku.swccgo.game.state;
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.game.PhysicalCard;
+import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.decisions.AwaitingDecision;
 import com.gempukku.swccgo.logic.timing.GameStats;
@@ -40,6 +41,7 @@ public class GameEvent {
     private Integer _locationIndex;
     private String _systemName;
     private List<String> _allParticipantIds;
+    private SeatPlan _seatPlan;
     private Integer _index;
     private String _blueprintId;
     private String _testingText;
@@ -181,6 +183,16 @@ public class GameEvent {
 
     public GameEvent allParticipantIds(List<String> allParticipantIds) {
         _allParticipantIds = allParticipantIds;
+        return this;
+    }
+
+    /** Who sits where; only with more than two players. */
+    public SeatPlan getSeatPlan() {
+        return _seatPlan;
+    }
+
+    public GameEvent seatPlan(SeatPlan seatPlan) {
+        _seatPlan = seatPlan;
         return this;
     }
 

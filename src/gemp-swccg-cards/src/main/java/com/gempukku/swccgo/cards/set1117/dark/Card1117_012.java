@@ -38,10 +38,10 @@ public class Card1117_012 extends AbstractImperial {
     public Card1117_012() {
         super(Side.DARK, 3, 3, 3, 3, 5, "Black Leader", Uniqueness.UNIQUE, ExpansionSet.VIRTUAL_ORIGINAL_SET_17, Rarity.V);
         setVirtualSuffix(true);
-        setLore("A shining example of Imperial honor and bravery.");
+        setLore("A shining example of Imperial honor and bravery. Female.");
         setGameText("Adds 3 to power of anything she pilots. Deploys -1 to starships. Naboo Blaster is a matching weapon for Black Leader. While with Galen at a site, adds one battle destiny. During your control phase, may use 2 Force to retrieve a card with 'back' in title. Immune to attrition < 3.");
         addPersona(Persona.JUNO);
-        addIcons(Icon.PILOT, Icon.WARRIOR);
+        addIcons(Icon.CLOUD_CITY, Icon.PILOT, Icon.WARRIOR);
         addKeywords(Keyword.FEMALE, Keyword.BLACK_SQUADRON);
         setMatchingWeaponFilter(Filters.title("Naboo Blaster"));
     }

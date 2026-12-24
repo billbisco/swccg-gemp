@@ -15,11 +15,10 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.choose.TakeCardIntoHandFromReserveDeckEffect;
+import com.gempukku.swccgo.logic.modifiers.DeploysAdjacentToLocationModifier;
 import com.gempukku.swccgo.logic.modifiers.ForceDrainModifier;
+import com.gempukku.swccgo.logic.modifiers.MayNotDeploySitesBetweenSitesModifier;
 import com.gempukku.swccgo.logic.modifiers.Modifier;
-
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -39,24 +38,32 @@ public class Card1117_004 extends AbstractSite {
     }
 
     @Override
-    protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(String playerOnLightSideOfLocation, SwccgGame game, final PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.OVS__JEDI_ARCHIVES__TAKE_SPEAK_WITH_COUNCIL;
-        if (GameConditions.isOncePerGame(game, self, gameTextActionId)
-                && Filters.canSpot(game, self, Filters.Jedi_Council_Chamber)
-                && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerOnLightSideOfLocation, self, gameTextActionId)) {
-            final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, gameTextActionId);
-            action.setText("Take Speak With The Jedi Council into hand");
-            action.appendUsage(new OncePerGameEffect(action));
-            action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerOnLightSideOfLocation, Filters.title("Speak With The Jedi Council"), true));
-            return Collections.singletonList(action);
-        }
-        return null;
+    public List<Modifier> getAlwaysOnModifiers(SwccgGame game, PhysicalCard self) {
+        return List.of(new DeploysAdjacentToLocationModifier(self, self, Filters.Jedi_Council_Chamber, true));
     }
 
     @Override
-    protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation, SwccgGame game, PhysicalCard self) {
-        List<Modifier> modifiers = new LinkedList<Modifier>();
-        modifiers.add(new ForceDrainModifier(self, Filters.here(self), 1, playerOnDarkSideOfLocation));
-        return modifiers;
+    protected List<TopLevelGameTextAction> getGameTextLightSideTopLevelActions(String playerOnLightSideOfLocation,
+            SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
+        GameTextActionId id = GameTextActionId.OVS__JEDI_ARCHIVES__TAKE_SPEAK_WITH_COUNCIL;
+        if (!GameConditions.isOncePerGame(game, self, id)
+                || !GameConditions.canSpot(game, self, Filters.Jedi_Council_Chamber)
+                || !GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerOnLightSideOfLocation, self, id))
+            return null;
+
+        TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerOnLightSideOfLocation, gameTextSourceCardId, id);
+        action.setText("Take Speak With The Jedi Council into hand");
+        action.appendUsage(new OncePerGameEffect(action));
+        action.appendEffect(new TakeCardIntoHandFromReserveDeckEffect(action, playerOnLightSideOfLocation,
+                Filters.and(Filters.title("Speak With The Jedi Council"), Filters.canBeTargetedBy(self)), true));
+        return List.of(action);
+    }
+
+    @Override
+    protected List<Modifier> getGameTextDarkSideWhileActiveModifiers(String playerOnDarkSideOfLocation,
+            SwccgGame game, PhysicalCard self) {
+        return List.of(new DeploysAdjacentToLocationModifier(self, Filters.Jedi_Council_Chamber, self, true),
+                new MayNotDeploySitesBetweenSitesModifier(self, self, Filters.Jedi_Council_Chamber),
+                new ForceDrainModifier(self, Filters.here(self), 1, playerOnDarkSideOfLocation));
     }
 }

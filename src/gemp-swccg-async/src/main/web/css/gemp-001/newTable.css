@@ -2,20 +2,29 @@
 .tableViewSwitch { padding: 4px 0 8px; }
 .tableViewCorner { position: fixed; right: 84px; bottom: 8px; z-index: 1001; padding: 6px 8px; background: #1a1f25; color: #eef1f4; font: 14px Arial, sans-serif; }
 
-#newTable { --nt-w: 80px; --nt-0: #ffc767; --nt-1: #c9bcff; --nt-2: #f7a3cf; --nt-3: #6fd9c4; position: absolute; inset: 0; overflow: hidden; background: #0d1013; color: #eef1f4; font: 14px/1.3 Arial, sans-serif; }
+#newTable { --nt-w: 80px; position: absolute; inset: 0; overflow: hidden; background: #0d1013; color: #eef1f4; font: 14px/1.3 Arial, sans-serif; }
+/* Eight seats, told apart with every kind of color blindness as well (checked by simulation), and always with the seat's number */
+#newTable { --nt-0: #ffc767; --nt-1: #c9bcff; --nt-2: #0f9d80; --nt-3: #ff67b3; --nt-4: #a0f4ff; --nt-5: #a8a62a; --nt-6: #f3f56a; --nt-7: #c65cfa; }
 #newTable * { box-sizing: border-box; }
 #newTable h2, #newTable h3 { margin: 0; font: bold 13px/17px Arial, sans-serif; color: #cdd4db; }
 #newTable button { min-height: 32px; padding: 0 10px; border: 2px solid #68737f; background: #1a1f25; color: #fff; font: bold 13px Arial, sans-serif; cursor: pointer; }
 #newTable button[aria-pressed=true] { border-color: #5fd068; background: #20382a; }
 #newTable button:focus-visible, #newTable [data-card]:focus-visible { outline: 3px solid #58b4f5; outline-offset: 1px; }
 .nt-board { position: absolute; inset: 0; padding: 5px; display: flex; flex-direction: column; gap: 5px; }
+.nt-s0, .nt-o0 { --nt-seat: var(--nt-0); } .nt-s1, .nt-o1 { --nt-seat: var(--nt-1); } .nt-s2, .nt-o2 { --nt-seat: var(--nt-2); } .nt-s3, .nt-o3 { --nt-seat: var(--nt-3); }
+.nt-s4, .nt-o4 { --nt-seat: var(--nt-4); } .nt-s5, .nt-o5 { --nt-seat: var(--nt-5); } .nt-s6, .nt-o6 { --nt-seat: var(--nt-6); } .nt-s7, .nt-o7 { --nt-seat: var(--nt-7); }
+
+/* Players' strips */
 .nt-seats { flex: none; display: flex; gap: 5px; }
 .nt-seat { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 5px 10px; background: #1a1f25; border-left: 5px solid var(--nt-seat); }
-.nt-s0 { --nt-seat: var(--nt-0); } .nt-s1 { --nt-seat: var(--nt-1); } .nt-s2 { --nt-seat: var(--nt-2); } .nt-s3 { --nt-seat: var(--nt-3); }
-.nt-turn { background: #242c35; }
-.nt-who { flex: 0 1 170px; min-width: 70px; }
-.nt-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--nt-seat); }
+.nt-turn { background: #2d3843; }
+.nt-gone { opacity: .5; }
+.nt-who { flex: 0 1 170px; min-width: 70px; } .nt-name { display: flex; align-items: center; gap: 6px; }
+.nt-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--nt-seat); }
+.nt-name em { flex: none; padding: 0 4px; background: #eef1f4; color: #0d1013; font: bold 11px/15px Arial, sans-serif; } .nt-turn { box-shadow: inset 0 2px 0 #eef1f4; }
+.nt-num { flex: none; min-width: 17px; padding: 0 4px; border-radius: 3px; background: var(--nt-seat); color: #0d1013; font: bold 13px/17px Arial, sans-serif; text-align: center; }
 .nt-who span, .nt-stat span, .nt-pile span, .nt-out span { display: block; font-size: 12px; line-height: 14px; color: #b9c1ca; font-weight: normal; }
+.nt-numbers { flex: none; display: flex; gap: 14px; }
 .nt-stat { flex: none; text-align: center; } .nt-stat b { font-size: 22px; line-height: 24px; }
 .nt-piles { flex: none; display: flex; gap: 6px; align-items: flex-end; margin: 0 auto; }
 .nt-pile { width: 46px; text-align: center; } .nt-pile b { display: block; font-size: 15px; line-height: 17px; }
@@ -25,18 +34,50 @@
 .nt-side { flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; align-items: flex-end; justify-content: flex-end; --nt-w: 62px; }
 .nt-side .nt-unit { flex: 0 1 var(--nt-w); min-width: 30px; }
 
-.nt-middle { flex: 1; min-height: 0; overflow: auto; }
-.nt-blocks { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; min-height: 100%; }
-.nt-block { flex: 1 1 auto; display: flex; flex-direction: column; padding: 2px 6px 5px; border: 1px solid #3a434d; background: #191e24; }
-.nt-places { flex: 1; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; column-gap: 8px; row-gap: 3px; justify-content: space-evenly; align-content: center; }
-.nt-place { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; justify-items: center; }
-.nt-quiet-systems { flex: 0 1 auto; display: flex; flex-direction: column; gap: 5px; } .nt-quiet-systems .nt-block { padding-bottom: 3px; }
-.nt-half { display: flex; flex-direction: column; align-items: center; } .nt-half-theirs { justify-content: flex-end; }
-.nt-group { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: flex-end; max-width: calc(2 * var(--nt-w) + 3px); }
-.nt-many { max-width: calc(3 * var(--nt-w) + 6px); }
-.nt-total { display: none; font: bold 15px/17px Arial, sans-serif; } .nt-total-mine { color: var(--nt-0); } .nt-total-theirs { color: var(--nt-1); }
-.nt-show-power .nt-total { display: block; }
+/* Many players: a short strip that opens over the table when pointed at or tapped */
+.nt-slot { position: relative; flex: 1 1 0; min-width: 0; height: 78px; } .nt-mine .nt-slot { flex: 0 1 140px; height: auto; min-height: 78px; }
+.nt-slot .nt-seat { position: absolute; inset: 0; flex-wrap: wrap; align-content: flex-start; gap: 2px 8px; padding: 3px 6px; overflow: hidden; }
+#newTable .nt-slot .nt-who { display: block; flex: 1 1 60px; min-width: 60px; min-height: 0; padding: 0; border: 0; background: none; text-align: left; } .nt-slot .nt-name b { font-size: 14px; } .nt-slot .nt-who span { display: none; }
+.nt-slot .nt-numbers, .nt-slot .nt-piles { gap: 7px; margin: 0; align-items: center; } .nt-slot .nt-pile { width: auto; }
+.nt-slot .nt-stat b, .nt-slot .nt-pile b, .nt-slot .nt-out b { font-size: 15px; line-height: 16px; } .nt-slot .nt-stat span, .nt-slot .nt-pile span, .nt-slot .nt-out span { font-size: 11px; line-height: 12px; }
+#newTable .nt-slot .nt-out { padding: 0 3px; border-width: 1px; }
+.nt-slot .nt-pilecard { display: none; } .nt-slot .nt-pilecard.nt-can, .nt-slot .nt-pilecard.nt-picked, .nt-slot .nt-p-destiny .nt-pilecard { display: block; width: 20px; height: 28px; }
+.nt-slot .nt-side { flex: 1 1 100%; justify-content: flex-start; gap: 3px; --nt-w: 52px; }
+.nt-slot-small .nt-side { --nt-w: 30px; } .nt-slot-small .nt-side .nt-unit { min-width: 16px; } .nt-slot-small .nt-side .nt-card { border-bottom-width: 0 !important; }
+.nt-slot-small .nt-numbers, .nt-slot-small .nt-piles { gap: 6px; } .nt-slot-small .nt-who { flex-basis: 100% !important; }
+.nt-slot-small .nt-seat:not(.nt-open) .nt-more, .nt-slot-small .nt-seat:not(.nt-open) .nt-p-reserve:not(:has(.nt-can)), .nt-slot-small .nt-seat:not(.nt-open) .nt-p-used:not(:has(.nt-can)), .nt-slot-small .nt-seat:not(.nt-open) .nt-out { display: none; }
+.nt-slot .nt-pick { box-shadow: inset 0 0 0 3px #5fd068; }
+.nt-slot .nt-open { right: auto; bottom: auto; width: max-content; min-width: 100%; max-width: min(640px, 96vw); overflow: visible; z-index: 20; padding: 8px 10px; background: #2b333c; box-shadow: 0 8px 26px rgba(0, 0, 0, .75), 0 0 0 2px var(--nt-seat); }
+.nt-slot .nt-open .nt-who span { display: block; } .nt-slot .nt-open .nt-pilecard { display: block; width: 32px; height: 45px; } .nt-slot .nt-open .nt-side { --nt-w: 74px; flex-wrap: wrap; } .nt-slot .nt-open .nt-side .nt-unit { flex: none; }
+.nt-slot:nth-child(n+3):nth-last-child(-n+3) .nt-open, .nt-n2 .nt-slot:last-child .nt-open { left: auto; right: 0; }
+.nt-mine .nt-slot .nt-open, .nt-team .nt-slot .nt-open { top: auto; bottom: 0; }
 
+.nt-mine .nt-slot ~ .nt-seat { gap: 9px; } .nt-mine .nt-slot ~ .nt-seat .nt-pile { width: 40px; } .nt-mine .nt-slot ~ .nt-seat .nt-piles { gap: 3px; }
+
+/* The table: rows of systems, see tableLayout.js */
+.nt-middle { flex: 1; min-height: 0; display: flex; gap: 5px; }
+.nt-table { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
+.nt-blocks { flex: 1 0 auto; display: flex; flex-direction: column; gap: 5px; }
+.nt-row { flex: 1 0 auto; display: flex; gap: 5px; align-items: stretch; }
+.nt-block { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; padding: 2px 6px 5px; border: 1px solid #3a434d; background: #191e24; }
+.nt-block h3 { flex: none; white-space: nowrap; } .nt-loose { flex: none; padding: 2px 6px; border: 1px solid #3a434d; } .nt-loose .nt-group { max-width: none; justify-content: flex-start; }
+/* A crowded table: systems where nothing concerns me are tiles */
+#newTable .nt-fold { display: block; width: 100%; min-height: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: nowrap; } .nt-fold::after { content: " \2013"; color: #8b98a5; }
+.nt-folded { justify-content: flex-start; gap: 2px; padding: 3px 6px; background: #202730; cursor: pointer; } .nt-folded .nt-places { display: none; } .nt-folded .nt-fold::after { content: " +"; } .nt-block.nt-pick { box-shadow: inset 0 0 0 3px #5fd068; }
+.nt-kept { display: none; } #newTable .nt-place-folded .nt-tilechips { min-height: 0; max-width: 92px; flex-wrap: wrap; justify-content: center; gap: 1px 5px; padding: 1px; border: 0; background: #232a32; } .nt-place-folded { justify-content: center; } .nt-place-folded .nt-half { align-self: end; } .nt-place-folded.nt-pick { outline: 3px solid #5fd068; }
+.nt-tilechips { display: flex; flex-wrap: nowrap; gap: 8px; } .nt-tilechip { display: flex; gap: 3px; align-items: center; font: bold 13px/17px Arial, sans-serif; color: var(--nt-seat); }
+.nt-places { flex: 1 0 auto; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 3px; justify-content: space-evenly; align-content: center; }
+.nt-place { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; justify-items: center; }
+.nt-quiet-systems { flex: 1 0 auto; display: grid; grid-template-columns: repeat(var(--nt-quiet, 1), auto); gap: 5px; } .nt-quiet-systems .nt-block { padding-bottom: 3px; }
+.nt-half { display: flex; flex-direction: column; align-items: center; } .nt-half-far { justify-content: flex-end; }
+.nt-group { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: flex-end; --c: var(--c2); max-width: calc(var(--c) * (var(--nt-w) + 3px)); }
+[data-most="3"] .nt-group { --c: var(--c3); } [data-most="4"] .nt-group { --c: var(--c4); } [data-most="5"] .nt-group { --c: var(--c5); } [data-most="6"] .nt-group { --c: var(--c6); }
+.nt-total { display: none; font: bold 15px/17px Arial, sans-serif; text-align: center; color: var(--nt-seat); }
+.nt-show-power .nt-total { display: block; }
+.nt-line { display: flex; gap: 4px; justify-content: center; align-items: flex-end; } .nt-half-near .nt-line { align-items: flex-start; } .nt-seats-many .nt-half { gap: 4px; }
+.nt-player { padding: 1px 2px 2px; background: #232a32; border-top: 2px solid var(--nt-seat); } .nt-chip { display: flex; gap: 5px; justify-content: center; align-items: center; height: 19px; }
+
+/* Cards */
 .nt-unit { position: relative; flex: none; width: var(--nt-w); }
 .nt-unitback { width: calc(var(--nt-w) * .5); }
 .nt-card, .nt-top { position: relative; cursor: pointer; }
@@ -46,28 +87,44 @@
 .nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 7px; margin-bottom: 1px; }
 .nt-top img { position: absolute; width: 107.5%; left: -3.6%; top: calc(var(--nt-w) * -.042); }
 .nt-tophoriz img { width: 105%; left: -2.500%; top: calc(var(--nt-w) * -.030); }
+.nt-topback { height: 4px; min-height: 4px; } /* a face-down stack is a thin edge for each card */
 .nt-sideways .nt-pic { transform: rotate(90deg) scale(.66); } .nt-inverted .nt-pic { transform: rotate(180deg); }
 .nt-v { display: none; position: absolute; z-index: 2; right: 0; top: 0; padding: 0 3px; background: #fff; color: #0d1013; font: bold 11px/14px Arial, sans-serif; pointer-events: none; }
 .nt-show-virtual .nt-v { display: block; } .nt-top .nt-v { font-size: 9px; line-height: 10px; }
 .nt-note { display: block; background: #58b4f5; color: #0d1013; font: bold 11px/13px Arial, sans-serif; text-align: center; }
 .nt-show-type .nt-card[class*=nt-t-]::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 4px; background: var(--nt-type); }
 .nt-t-character { --nt-type: #a9b4bd; } .nt-t-vehicle { --nt-type: #2f86e0; } .nt-t-weapon { --nt-type: #23a55c; } .nt-t-effect { --nt-type: #e8283f; } .nt-t-shield { --nt-type: #14b4cf; } .nt-t-objective { --nt-type: #8d6be0; }
-.nt-o0 { --nt-own: var(--nt-0); } .nt-o1 { --nt-own: var(--nt-1); } .nt-o2 { --nt-own: var(--nt-2); } .nt-o3 { --nt-own: var(--nt-3); }
-.nt-show-owner .nt-half .nt-card, .nt-show-owner .nt-site .nt-card { border-bottom: 4px solid var(--nt-own, transparent); }
-.nt-site { position: relative; align-self: center; } .nt-site .nt-unit { margin: 0 auto; } .nt-system .nt-site .nt-unit { width: calc(var(--nt-w) * .8); }
-.nt-bare .nt-site .nt-unit { width: calc(var(--nt-w) * .72); }
-.nt-site em { display: block; text-align: center; font: bold 12px/15px Arial, sans-serif; color: #ff8d84; }
+.nt-show-owner .nt-middle .nt-card { border-bottom: 4px solid var(--nt-seat, transparent); } .nt-seats-many .nt-player .nt-card, .nt-side .nt-card { border-bottom: 0 !important; } /* the frame around them says whose they are */
+.nt-site { position: relative; align-self: center; } .nt-site .nt-unit { margin: 0 auto; } .nt-system .nt-site .nt-unit, .nt-bare .nt-site .nt-unit { width: calc(var(--nt-w) * .8); } .nt-opening .nt-place .nt-site .nt-unit { width: var(--nt-w); }
+.nt-away .nt-site { width: 62px; padding: 8px 0; border: 2px dashed #ff8d84; text-align: center; font: bold 12px/14px Arial, sans-serif; color: #ff8d84; }
 .nt-icons { display: none; position: absolute; z-index: 2; bottom: 5px; gap: 2px; padding: 2px; background: rgba(13, 16, 19, .85); pointer-events: none; }
 .nt-show-icons .nt-icons { display: flex; } .nt-icons i { width: 3px; height: 9px; } .nt-dark { left: 0; } .nt-light { right: 0; } .nt-dark i { background: #ff5b50; } .nt-light i { background: #58b4f5; }
-.nt-fight { background: #331a1d; box-shadow: 0 0 0 3px #331a1d; } .nt-aside { opacity: .4; }
 .nt-can { outline: 3px solid #5fd068; outline-offset: 0; } .nt-picked { outline: 4px solid #fff; outline-offset: 0; } .nt-quiet { cursor: pointer; }
 .nt-top.nt-can, .nt-top.nt-picked { outline-offset: -3px; }
 
-.nt-battle { flex: none; display: flex; gap: 24px; padding: 5px 10px; background: #331a1d; font-size: 15px; }
+/* A fight: the two sides large, the location between them, the rest of the table beside it */
+.nt-share1 { --share: 34%; --share-phone: 46%; } .nt-share2 { --share: 41%; --share-phone: 50%; } .nt-share3 { --share: 48%; --share-phone: 55%; }
+.nt-fight-panel { flex: 0 0 max(var(--share), 370px); min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 8px; background: #291619; border: 2px solid #a8453f; --nt-w: 90px; }
+#newTable .nt-fight-panel h3 { flex: none; font-size: 15px; line-height: 20px; color: #ffb3ad; } .nt-fight-lightsaber { border-color: #8f6bff; background: #1e1a33; }
+.nt-fbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+.nt-fside { flex: none; display: flex; flex-direction: column; gap: 5px; } .nt-ffar { justify-content: flex-start; } .nt-fnear { justify-content: flex-end; }
+.nt-fhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 3px 8px; background: #14181d; border-left: 5px solid var(--nt-seat, #68737f); }
+.nt-fname { flex: 1 1 110px; min-width: 0; display: flex; align-items: center; gap: 6px; } .nt-fname b { font-size: 16px; color: var(--nt-seat, #eef1f4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nt-fname span { font-size: 13px; color: #cdd4db; }
+.nt-fnumber { text-align: center; } .nt-fnumber b { display: block; font-size: 20px; line-height: 22px; } .nt-fnumber span { display: block; font-size: 12px; line-height: 14px; color: #cdd4db; }
+.nt-fmain b { font-size: 28px; line-height: 28px; } .nt-fbad b { color: #ff8d84; }
+.nt-fcards { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 40px; } .nt-ffar .nt-fcards { align-items: flex-start; } .nt-fnear .nt-fcards { align-items: flex-end; }
+.nt-fgroup { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: flex-end; }
+.nt-fight-panel .nt-handcard { width: calc(var(--nt-w) * .95); height: calc(var(--nt-w) * 1.33); } .nt-fdestiny { flex: none; text-align: center; } .nt-fdestiny span { font-size: 12px; color: #cdd4db; }
+.nt-fsite .nt-site .nt-unit { width: calc(var(--nt-w) * .8); }
+.nt-fsite { flex: none; display: flex; gap: 16px; justify-content: center; align-items: center; }
+.nt-fasides, .nt-frest { flex: none; padding: 3px 6px 5px; border: 1px dashed #7d6163; } .nt-fasides { --nt-w: 52px; } .nt-frest { --nt-w: 44px; display: flex; gap: 6px; align-items: flex-start; } .nt-fasides .nt-card, .nt-frest .nt-card { opacity: .75; }
+.nt-fasides > span, .nt-frest > span { display: block; max-width: 60px; font-size: 12px; line-height: 13px; color: #cdd4db; padding-bottom: 3px; } .nt-fasides > span { max-width: none; } .nt-fasides .nt-group { max-width: 110px; }
+
+/* Hand, tools, question */
 .nt-foot { flex: none; height: 118px; display: flex; gap: 5px; }
 .nt-tools { flex: none; width: 104px; display: flex; flex-direction: column; gap: 4px; } .nt-tools [data-tool=hand] { display: none; }
-.nt-phase { font: bold 12px/15px Arial, sans-serif; color: #cdd4db; }
-.nt-hand { flex: 1; min-width: 0; display: flex; gap: 5px; justify-content: center; overflow-x: auto; align-items: center; padding: 3px; }
+#newTable .nt-tools .nt-last { min-width: 0; padding: 0; border: 0; background: none; text-align: left; font: 12px/15px Arial, sans-serif; color: #cdd4db; } .nt-last b { display: block; } .nt-last span { display: none; }
+.nt-hand { flex: 1; min-width: 0; display: flex; gap: 5px; justify-content: safe center; overflow-x: auto; align-items: center; padding: 3px; }
 .nt-handcard { position: relative; flex: none; height: 108px; width: 77px; cursor: pointer; } .nt-handcard img { width: 100%; height: 100%; display: block; }
 .nt-extra { display: flex; gap: 5px; align-items: center; padding-right: 8px; border-right: 2px solid #5fd068; } .nt-extra > span { width: 60px; font-weight: bold; }
 .nt-asking { flex: none; width: 300px; }
@@ -83,28 +140,40 @@ body.new-table #main > div:not(.nt-animation):not(.nt-question):not(.replay):not
 body.new-table #main > .nt-animation, body.new-table #main > .nt-animation * { visibility: visible !important; }
 body.new-table #main > .nt-question, body.new-table #main > .replay, body.new-table #main > #bottomLeftTabs, body.new-table #main > .contextMenu, body.new-table #main > .watch-play { visibility: visible !important; pointer-events: auto; }
 body.new-table #main > .contextMenu { z-index: 60; }
-body.new-table #main > .nt-question { left: auto !important; right: 5px; top: auto !important; bottom: 5px; width: 300px !important; height: 118px !important; box-sizing: border-box; border: 0 !important; background: #1a1f25; color: #eef1f4; font-size: 15px; padding: 8px 10px; overflow: auto; display: flex !important; flex-direction: column; justify-content: space-between; gap: 6px; }
+body.new-table #main > .nt-question { left: auto !important; right: 5px; top: auto !important; bottom: 5px; width: 300px !important; height: auto !important; min-height: 118px; max-height: 60%; z-index: 22; box-sizing: border-box; border: 0 !important; background: #1a1f25; color: #eef1f4; font: 15px/1.3 Arial, sans-serif; padding: 8px 10px; overflow: hidden; display: flex !important; flex-direction: column; justify-content: space-between; gap: 6px; }
 body.new-table.nt-asked #main > .nt-question { background: #ffc767; color: #1b1405; }
 body.new-table .nt-question > div { position: static !important; height: auto !important; width: auto !important; }
-body.new-table .nt-question .alertButtons { display: flex; flex-wrap: wrap; gap: 6px; } body.new-table .nt-question button { float: none !important; font-size: 15px !important; min-height: 36px; }
+body.new-table .nt-question > div:first-child { flex: 0 1 auto; min-height: 20px; overflow: auto; overflow-wrap: anywhere; }
+body.new-table .nt-question .alertButtons { flex: none; display: flex; flex-wrap: wrap; gap: 6px; } body.new-table .nt-question button { float: none !important; font-size: 15px !important; min-height: 36px; }
 body.new-table #main > #bottomLeftTabs { display: none !important; }
 body.new-table.nt-show-log #main > #bottomLeftTabs { display: block !important; left: auto !important; right: 5px; top: 5px !important; bottom: 128px; width: 300px !important; height: auto !important; z-index: 20; }
-body.new-table.nt-show-log .nt-seats, body.new-table.nt-show-log .nt-middle, body.new-table.nt-show-log .nt-battle { margin-right: 305px; }
+body.new-table.nt-show-log .nt-seats, body.new-table.nt-show-log .nt-middle { margin-right: 305px; }
 body.new-table #bottomLeftTabs .ui-tabs-panel { position: absolute !important; left: 0 !important; right: 0; top: 28px !important; bottom: 0; width: auto !important; height: auto !important; overflow: auto; }
 
 body.new-table #bottomLeftTabs .chatMessages { white-space: normal; overflow-wrap: anywhere; }
 body.new-table #bottomLeftTabs #chatBox > *, body.new-table #bottomLeftTabs .chatMessages { max-width: 100%; box-sizing: border-box; }
 
-/* Phone */
-.nt-phone .nt-board { padding: 3px; gap: 3px; } .nt-phone .nt-seat { flex-wrap: wrap; gap: 2px 7px; padding: 3px 5px; } .nt-phone .nt-who { flex: 1 1 60px; min-width: 60px; } .nt-phone .nt-who b { font-size: 14px; } .nt-phone .nt-who span { display: none; }
+/* Phone: the question keeps the height its words and buttons need (--nt-ask, measured), the table gets the rest */
+.nt-phone .nt-board { padding: 3px; gap: 3px; } .nt-phone .nt-seat { flex-wrap: wrap; gap: 2px 7px; padding: 3px 5px; } .nt-phone .nt-who { flex: 1 1 60px; min-width: 60px; } .nt-phone .nt-name b { font-size: 14px; } .nt-phone .nt-seat:not(.nt-open) .nt-who span { display: none; }
 .nt-phone .nt-stat b, .nt-phone .nt-pile b, .nt-phone .nt-out b { font-size: 15px; line-height: 16px; } .nt-phone .nt-stat span, .nt-phone .nt-pile span, .nt-phone .nt-out span { font-size: 11px; line-height: 12px; }
-.nt-phone .nt-piles { gap: 6px; margin: 0; align-items: center; } .nt-phone .nt-pile { width: auto; } #newTable .nt-out { padding: 0 3px; border-width: 1px; } .nt-phone .nt-pilecard { display: none; } .nt-phone .nt-pilecard.nt-can { display: block; width: 24px; height: 33px; }
+.nt-phone .nt-numbers, .nt-phone .nt-piles { gap: 6px; margin: 0; align-items: center; } .nt-phone .nt-pile { width: auto; } .nt-phone #newTable .nt-out { padding: 0 3px; border-width: 1px; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard { display: none; } .nt-phone .nt-pile { position: relative; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard.nt-can, .nt-phone .nt-seat:not(.nt-open) .nt-pilecard.nt-picked { display: block; position: absolute; inset: -5px -3px; width: auto; height: auto; } .nt-phone .nt-seat:not(.nt-open) .nt-pilecard img { opacity: 0; }
 .nt-phone .nt-side { flex: 1 1 100%; justify-content: flex-start; --nt-w: 50px; }
-.nt-phone .nt-block { padding: 1px 3px 3px; } .nt-phone .nt-places { column-gap: 3px; } .nt-phone .nt-quiet-systems { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; gap: 3px; } .nt-phone .nt-blocks, .nt-phone .nt-seats { gap: 3px; }
-.nt-phone .nt-foot { height: 96px; } .nt-phone .nt-tools { width: 100%; flex-direction: row; align-self: flex-end; } #newTable .nt-tools button { flex: none; } .nt-phone #newTable .nt-tools button { min-height: 44px; } .nt-phone .nt-tools [data-tool=hand] { display: block; } .nt-phone .nt-asking { display: none; }
-.nt-phone .nt-hand { display: none; } .nt-phone.nt-handopen .nt-hand { display: flex; flex-wrap: wrap; position: absolute; z-index: 25; left: 0; right: 0; bottom: 100px; max-height: 60%; overflow: auto; padding: 10px; background: #1a1f25; border-top: 3px solid #ffc767; } .nt-phone .nt-handcard { width: 84px; height: 118px; }
-.nt-phone .nt-menu { left: 0; right: 0; width: auto; bottom: 100px; } .nt-phone #newTable .nt-menu button { min-height: 44px; }
-body.new-table.nt-phone #main > .nt-question { left: 0 !important; right: 0; bottom: 50px; width: 100% !important; height: 48px !important; flex-direction: row; align-items: center; padding: 2px 8px; font-size: 14px; }
-body.new-table.nt-phone.nt-show-log #main > #bottomLeftTabs { left: 0 !important; right: 0; top: auto !important; bottom: 100px; width: 100% !important; height: 45% !important; }
-body.new-table.nt-phone.nt-show-log .nt-seats, body.new-table.nt-phone.nt-show-log .nt-middle, body.new-table.nt-phone.nt-show-log .nt-battle { margin-right: 0; }
+.nt-phone .nt-seats { gap: 3px; flex-wrap: wrap; } .nt-phone .nt-slot { flex: 1 1 22%; height: 50px; min-height: 0; } .nt-phone .nt-n1 .nt-slot, .nt-phone .nt-n2 .nt-slot { height: 34px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) :is(.nt-numbers, .nt-piles) { gap: 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) { gap: 1px 5px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) span { font-size: 10px; }  .nt-phone .nt-n1 .nt-slot-small .nt-who { flex-basis: 60px !important; } .nt-phone .nt-n2 .nt-slot, .nt-phone .nt-n4 .nt-slot { flex-basis: 40%; } .nt-phone .nt-n3 .nt-slot, .nt-phone .nt-n5 .nt-slot, .nt-phone .nt-n6 .nt-slot { flex-basis: 30%; }
+.nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-more, .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-pile:not(.nt-p-hand):not(.nt-p-force):not(.nt-p-destiny):not(:has(.nt-can)), .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-out { display: none; }
+.nt-phone .nt-slot .nt-seat:not(.nt-open) { padding: 2px 4px; } .nt-phone .nt-slot .nt-seat:not(.nt-open) .nt-side > .nt-unit:not(:has(.nt-can, .nt-picked)) { display: none; } .nt-phone .nt-slot .nt-open { position: fixed; left: 3px !important; right: 3px; top: 3px; bottom: auto; width: auto; max-width: none; }
+.nt-phone .nt-team .nt-slot .nt-open { top: auto; bottom: calc(60px + var(--nt-ask, 52px)); }
+.nt-phone .nt-middle { gap: 3px; } .nt-phone .nt-blocks, .nt-phone .nt-row, .nt-phone .nt-quiet-systems { gap: 3px; } .nt-phone .nt-block { padding: 1px 3px 3px; gap: 3px; } .nt-phone .nt-places { column-gap: 7px; }
+.nt-phone .nt-fight-panel { flex: 0 0 auto; height: var(--share-phone); padding: 2px 4px 4px; } .nt-phone.nt-fighting .nt-middle { flex-direction: column; } .nt-phone .nt-fhead { gap: 0 12px; padding: 1px 6px; } .nt-phone .nt-fmain b { font-size: 22px; line-height: 22px; } .nt-phone .nt-fnumber b { font-size: 17px; line-height: 18px; } .nt-phone .nt-fnumber span { font-size: 11px; line-height: 12px; } .nt-phone .nt-fasides .nt-group { max-width: 56px; } .nt-phone .nt-fcards { gap: 6px; }
+.nt-phone .nt-fbody { display: grid; grid-template: auto auto auto auto / auto 1fr; align-content: space-between; gap: 3px 8px; } .nt-phone .nt-fside { display: contents; } .nt-phone .nt-fhead { grid-column: 1 / 3; grid-row: 1; } .nt-phone .nt-fnear .nt-fhead { grid-row: 4; } .nt-phone .nt-fcards { grid-column: 2; grid-row: 2; min-height: auto; } .nt-phone .nt-fnear .nt-fcards { grid-row: 3; } .nt-phone .nt-fsite { grid-column: 1; grid-row: 2 / 4; flex-direction: column; justify-content: safe center; gap: 6px; height: 0; min-height: 100%; overflow: auto; } /* never pushes a side out */ .nt-phone .nt-fsite .nt-site .nt-unit { width: 74px; } .nt-phone .nt-frest { --nt-w: 38px; width: 108px; flex-wrap: wrap; } .nt-phone .nt-frest > span { flex: 1 1 100%; max-width: none; } .nt-phone .nt-frest .nt-group { flex-direction: column; } .nt-phone .nt-fight-sabacc .nt-fcards { grid-column: 1 / 3; }
+.nt-phone .nt-foot { height: calc(48px + var(--nt-ask, 52px)); } .nt-phone .nt-tools { width: 100%; flex-direction: row; align-self: flex-end; align-items: center; } #newTable .nt-tools button { flex: none; } .nt-phone #newTable .nt-tools button { min-height: 44px; } .nt-phone .nt-tools [data-tool=hand] { display: block; } .nt-phone .nt-asking { display: none; }
+.nt-phone .nt-hand { display: none; } .nt-phone.nt-handopen .nt-hand { display: flex; flex-wrap: wrap; position: absolute; z-index: 25; left: 0; right: 0; bottom: calc(52px + var(--nt-ask, 52px)); max-height: 60%; overflow: auto; padding: 10px; background: #1a1f25; border-top: 3px solid #ffc767; } .nt-phone .nt-hand .nt-handcard { width: 84px; height: 118px; }
+.nt-phone .nt-menu { left: 0; right: 0; width: auto; bottom: calc(52px + var(--nt-ask, 52px)); } .nt-phone #newTable .nt-menu button { min-height: 44px; }
+body.new-table.nt-phone #main > .nt-question { left: 0 !important; right: 0; bottom: 50px; width: 100% !important; min-height: 52px; max-height: 50%; flex-flow: row wrap; align-items: center; padding: 4px 8px; font-size: 15px; line-height: 19px; gap: 4px 8px; }
+body.new-table.nt-phone .nt-question > div:first-child { flex: 1 1 150px; } body.new-table.nt-phone .nt-question .alertButtons { flex: 0 1 auto; max-width: 100%; }
+body.new-table.nt-phone:not(.nt-asked) #main > .nt-question { visibility: hidden !important; } body.new-table.nt-phone .nt-question .alertButtons button { flex: 1 1 auto; min-width: 72px; min-height: 44px; margin: 0; } .nt-phone .nt-question .ui-button-text { padding: 4px 8px; } body.new-table.nt-phone .nt-question .alertButtons:empty { display: none; }
+body.new-table.nt-phone.nt-show-log #main > #bottomLeftTabs { left: 0 !important; right: 0; top: auto !important; bottom: calc(52px + var(--nt-ask, 52px)); width: 100% !important; height: 45% !important; }
+body.new-table.nt-phone.nt-show-log .nt-seats, body.new-table.nt-phone.nt-show-log .nt-middle { margin-right: 0; }
 .nt-phone #newTableReader, .nt-phone #newTableReader.nt-left { left: 50%; right: auto; transform: translateX(-50%); } .nt-phone #newTableReader img { width: 300px; height: 420px; } .nt-phone #newTableReader.nt-wide img { width: 370px; height: 264px; }
+body.new-table.nt-phone .ui-dialog { left: 4px !important; width: calc(100vw - 8px) !important; max-width: calc(100vw - 8px); } body.new-table.nt-phone .ui-dialog button:not(.ui-dialog-titlebar-close) { min-height: 44px; margin: 3px 2px; } body.new-table.nt-phone .ui-dialog select { min-height: 44px; max-width: 100%; font-size: 16px; }
+.nt-phone #newTable .nt-tools .nt-last { flex: 1 1 0; height: 44px; overflow: hidden; } .nt-phone .nt-last b { white-space: nowrap; } .nt-phone .nt-last span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 14px; color: #fff; } .nt-phone.nt-replaying .nt-last { margin-right: 68px; }
+.nt-phone .nt-folded { min-height: 40px; }
