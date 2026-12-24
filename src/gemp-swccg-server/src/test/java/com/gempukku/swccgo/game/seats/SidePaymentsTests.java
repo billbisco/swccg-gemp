@@ -147,11 +147,11 @@ public class SidePaymentsTests {
     }
 
     @Test
-    public void WhoPaidLastIsAskedFirstUnlessTheTableSaysOtherwise() {
-        //test8: by default whoever paid is asked first the next time, so with everybody passing the cost goes round the whole side
+    public void WhoPaidLastIsAskedFirst() {
+        //test8: with LAST_PAYER_FIRST and everybody passing the cost goes round the whole side
         List<String> three = Arrays.asList("D1", "D2", "D3");
         start(A, three, 0, 4, 5);
-        _payments = new SidePayments(A, three);
+        _payments = new SidePayments(A, three, Order.LAST_PAYER_FIRST);
         for (String payer : Arrays.asList("D3", "D2", "D1", "D3"))
             passUntil(payer);
         over();
@@ -169,9 +169,9 @@ public class SidePaymentsTests {
 
     @Test
     public void WhoPaidMostIsAskedFirst() {
-        //test12: sizes count, not payments: after paying 8, somebody has the first choice until the other one has paid as much
+        //test12: the default; sizes count, not payments: after paying 8, somebody has the first choice until the other one has paid as much
         start(A, D, 0, 5, 9);
-        _payments = new SidePayments(A, D, Order.MOST_PAID_FIRST);
+        _payments = new SidePayments(A, D);
         passes("D1");
         paysAmount("D2", 8);
         passes("D2");

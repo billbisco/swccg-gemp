@@ -81,10 +81,10 @@ public final class GameOptions {
                 .help("With several players on a side: who chooses first when attrition and battle damage are paid. That player may pass to a teammate; the last one has to pay.")
                 .scopes(Scope.CASUAL, Scope.BOT)
                 .availableWhen(f -> Multiplayer.enabled())
-                .defaultValue(f -> "lastPayer")
+                .defaultValue(f -> "mostPaid")
+                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
                 .choice("lastPayer", "Whoever paid last", "Players: who paid last chooses first")
                 .choice("fixed", "Always the same order", "Players: battles paid in a fixed order")
-                .choice("mostPaid", "Whoever paid most so far", "Players: who paid most chooses first")
                 .build());
         register(GameOption.builder(PARTNERS_JOIN_ATTACK, Kind.MODE, Type.BOOLEAN, "Players: teammates may join an attack")
                 .help("With teams: when you start a battle, teammates with cards there are asked whether to join you.")
