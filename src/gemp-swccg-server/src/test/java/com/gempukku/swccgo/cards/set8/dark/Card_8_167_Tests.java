@@ -34,7 +34,8 @@ public class Card_8_167_Tests {
 
         @Override
         public void Setup(VirtualTableScenario scn) {
-            if (scn.DSDecisionAvailable("On which side")) scn.DSChoose("Left");
+            scn.DSExpectDecision("On which side");
+            scn.DSChoose("Left");
         }
     };
 

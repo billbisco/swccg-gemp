@@ -1,5 +1,9 @@
 package com.gempukku.swccgo.cards.set601.light;
 
+import java.util.ArrayList;
+import com.gempukku.swccgo.common.Uniqueness;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.CardType;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -78,5 +82,30 @@ public class Card_601_142_Tests {
         scn.PassAllResponses();
         assertAtLocation(scn.GetLSCard("tatooine"), scn.GetLSCard("falcon"));
         assertEquals(0, scn.GetHyperspeed(scn.GetLSCard("falcon")));
+    }
+
+    @Test
+    public void MillenniumFalconVStatsAndKeywordsAreCorrect() {
+        var scn = GetScenario();
+        var card = scn.GetLSCard("falcon").getBlueprint();
+
+        assertEquals("Millennium Falcon", card.getTitle());
+        assertEquals(Uniqueness.UNIQUE, card.getUniqueness());
+        assertEquals(2, card.getDestiny(), scn.epsilon);
+        assertEquals(3, card.getDeployCost(), scn.epsilon);
+        assertEquals(3, card.getPower(), scn.epsilon);
+        assertEquals(5, card.getManeuver(), scn.epsilon);
+        assertEquals(6, card.getHyperspeed(), scn.epsilon);
+        assertEquals(7, card.getForfeit(), scn.epsilon);
+        scn.BlueprintCardTypeCheck(card, new ArrayList<>() {{
+            add(CardType.STARSHIP);
+        }});
+        scn.BlueprintIconCheck(card, new ArrayList<>() {{
+            add(Icon.STARSHIP);
+            add(Icon.NAV_COMPUTER);
+            add(Icon.SCOMP_LINK);
+            add(Icon.LEGACY_BLOCK_1);
+        }});
+        scn.BlueprintKeywordCheck(card, new ArrayList<>());
     }
 }
