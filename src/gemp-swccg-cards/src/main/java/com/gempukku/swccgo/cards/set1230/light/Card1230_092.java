@@ -20,7 +20,7 @@ import com.gempukku.swccgo.logic.effects.ActivateForceEffect;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfBattleModifierEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
 import com.gempukku.swccgo.logic.effects.PlayoutDecisionEffect;
-import com.gempukku.swccgo.logic.modifiers.DestinyModifier;
+import com.gempukku.swccgo.logic.modifiers.DestinyWhenDrawnForDestinyModifier;
 import com.gempukku.swccgo.logic.modifiers.ImmuneToTitleModifier;
 
 import java.util.LinkedList;
@@ -54,7 +54,7 @@ public class Card1230_092 extends AbstractNormalEffect {
                     new OncePerTurnEffect(action));
             action.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(action,
-                            new DestinyModifier(self, Filters.your(self), 1),
+                            new DestinyWhenDrawnForDestinyModifier(self, Filters.your(self), 1),
                             "Your destiny draws are +1"));
             action.appendEffect(
                     new AddUntilEndOfBattleModifierEffect(action,

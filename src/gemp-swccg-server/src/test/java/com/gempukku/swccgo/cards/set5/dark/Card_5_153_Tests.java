@@ -21,6 +21,7 @@ import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 
 public class Card_5_153_Tests {
     protected VirtualTableScenario GetScenario() {
@@ -108,5 +109,50 @@ public class Card_5_153_Tests {
         scn.LSPayRemainingForceLossFromReserveDeck();
         assertEquals(lost + 5, scn.GetLSLostPileCount());
         assertInZone(Zone.LOST_PILE, crew);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("access", "1_108");
+                    put("r2", "2_14");
+                    put("site", "1_132");
+                    put("karrde", "10_24");
+                    put("grim", "2_49");
+                }},
+                new HashMap<>() {{
+                    put("shocking", "5_153");
+                    put("q2", "2_99");
+                }},
+                10,
+                10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    @Test
+    public void ShockingRevelationMayNotBePlayedAgainstGrimtaash() {
+        var scn = GetScenarioWithOtherCards();
+
+        var shocking = scn.GetDSCard("shocking");
+        var grim = scn.GetLSCard("grim");
+
+        scn.StartGame();
+        scn.MoveCardsToDSHand(shocking);
+        scn.MoveCardsToLSHand(grim);
+        scn.EnsureLSForcePile(4);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.LSPlayLostInterrupt(grim);
+        scn.DSExpectDecision("Use 4 Force - Optional responses");
+        assertFalse(scn.DSCardPlayAvailable(shocking));
+        // Dark Side gets no chance to play it before the hand is shown
+        scn.PassAllResponsesUntil("Opponent's hand");
+        assertInHand(shocking);
     }
 }

@@ -8,9 +8,18 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.common.ExpansionSet;
+import com.gempukku.swccgo.common.Icon;
+import com.gempukku.swccgo.common.Phase;
+import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.common.Zone;
 
 import static com.gempukku.swccgo.framework.Assertions.*;
 import static org.junit.Assert.*;
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class Card_8_078_Tests {
     private static final StartingSetup LSObjective = new StartingSetup() {
@@ -570,5 +579,84 @@ public class Card_8_078_Tests {
         Flip(scn);
         BlowAwayEndor(scn);
         assertInZone(Zone.OUT_OF_PLAY, objective);
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("team", "8_78");
+                    put("door", "8_69");
+                    put("dense", "8_72");
+                    put("great", "8_74");
+                    put("bunker", "8_70");
+                    put("deactivate", "8_43");
+                    put("scout1", "8_10");
+                    put("scout2", "8_10");
+                    put("scout3", "8_10");
+                    put("scout4", "8_10");
+                    put("scout5", "8_10");
+                    put("scout6", "8_10");
+                    put("junkin", "8_29");
+                    put("page", "8_19");
+                    put("son", "4_1");
+                    put("rebel", "1_28");
+                }},
+                new HashMap<>() {{
+                    put("audience", "6_162");
+                    put("destroyer", "1_302");
+                    put("reserves", "7_242");
+                    put("trooper", "1_194");
+                    put("trooper2", "1_194");
+                    put("trooper3", "1_194");
+                }},
+                60, 60,
+                STRIKE_TEAM,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private static final StartingSetup STRIKE_TEAM = new StartingSetup() {
+        @Override
+        public HashMap<String, String> Cards() {
+            return new HashMap<>() {{
+                put("team", "8_78"); // Objective
+                put("endor", "8_68"); // Endor
+                put("landing", "8_77"); // Endor: Rebel Landing Site
+            }};
+        }
+
+        @Override
+        public void Setup(VirtualTableScenario scn) {
+        }
+    };
+
+    private void attemptToBlowAwayBunker(VirtualTableScenario scn, int eachDestiny) {
+        var bunker = scn.GetLSCard("bunker");
+        var deactivate = scn.GetLSCard("deactivate");
+        scn.MoveLocationToTable(bunker);
+        scn.MoveCardsToLocation(bunker, scn.GetLSCard("rebel"));
+        scn.AttachCardsTo(bunker, deactivate);
+        scn.SkipToLSTurn(Phase.CONTROL);
+        scn.PrepareLSDestiny(eachDestiny);
+        scn.PrepareLSDestiny(eachDestiny);
+        scn.LSUseCardAction(deactivate, "Attempt to 'blow away' Bunker");
+        scn.PassAllResponses();
+    }
+
+    @Test
+    public void RebelStrikeTeamAddsNothingToEpicEventDestinyDraws() {
+        var scn = GetScenarioWithOtherCards();
+        var team = scn.GetLSCard("team");
+        var bunker = scn.GetLSCard("bunker");
+
+        scn.StartGame();
+        attemptToBlowAwayBunker(scn, 5);
+        assertFalse(bunker.isBlownAway());
+        assertFalse(team.isFlipped());
     }
 }

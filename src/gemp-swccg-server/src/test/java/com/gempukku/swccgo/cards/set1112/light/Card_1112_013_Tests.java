@@ -18,6 +18,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInHand;
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
@@ -27,7 +28,9 @@ import static org.junit.Assert.assertTrue;
 
 public class Card_1112_013_Tests {
     private static final String START = "5_79";
+
     private static final String STACK = "Stack a card from hand face up";
+
     private static final String TURN = "Turn cards face down instead of using Force";
 
     protected VirtualTableScenario GetScenario(String startingLocation) {
@@ -322,5 +325,27 @@ public class Card_1112_013_Tests {
         scn.SkipToLSTurn(Phase.CONTROL);
         assertEquals(0, FaceDown(scn));
         assertEquals(2, scn.gameState().getStackedCards(scn.GetLSCard("future")).size());
+    }
+
+    private VirtualTableScenario fixture(String start, String purge) { return fixture(start, purge, false); }
+
+    private VirtualTableScenario fixture(String start, String purge, boolean arrangeZones) {
+        var ls = new HashMap<>(Map.of("future", "1112_13", "battlePlan", "8_35", "doNot", "4_21",
+                "immune", "9_47", "ordinary", "1_66", "luke", "1_19", "site", "3_63",
+                "stackOne", "2_18", "stackTwo", "2_23", "stackThree", "2_27"));
+        ls.putAll(Map.of("jess", "6_21", "beggar", "1_44"));
+        if (arrangeZones) ls.putAll(Map.of("tableMaintenance", "13_9", "handWeapon", "108_3", "forceRevolution", "1_62"));
+        if (purge != null) ls.put("purge", purge);
+        var ds = new HashMap<>(Map.of("darkInsert", "1_208", "darkWeapon", "108_6", "vader", "1_168", "darkMaintenance", "13_59"));
+        return new VirtualTableScenario(ls, ds, 40, 40, StartingSetup.LSStartingLocation(start),
+                StartingSetup.DefaultDSGroundLocation, StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts, StartingSetup.NoLSShields, StartingSetup.NoDSShields, "legacy");
+    }
+
+    @Test
+    public void ItIsTheFutureYouSeeAllowsAReflectionsIIILocation() {
+        var scn = fixture("13_31", null);
+        scn.StartGame();
+        assertTrue(scn.LSHasCardChoiceAvailable(scn.GetLSCard("future")));
     }
 }

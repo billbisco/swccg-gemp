@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
@@ -173,5 +174,49 @@ public class Card_5_048_Tests {
 
         assertTrue(scn.AwaitingLSWeaponsSegmentActions());
         assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("luck")));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("luck", "5_048");
+                    put("han", "1_11");
+                    put("lando", "5_5");
+                    put("rebel", "1_28");
+                    put("luke", "1_19");
+                }},
+                new HashMap<>() {{
+                    put("trooper", "1_194");
+                }},
+                40, 40,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    private void startBattle(VirtualTableScenario scn, boolean darkInitiates, PhysicalCardImpl... defenders) {
+        var site = scn.GetDSStartingLocation();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("luck"));
+        scn.MoveCardsToLocation(site, scn.GetDSCard("trooper"));
+        scn.MoveCardsToLocation(site, defenders);
+        if (darkInitiates) scn.SkipToPhase(Phase.BATTLE); else scn.SkipToLSTurn(Phase.BATTLE);
+        if (darkInitiates) scn.DSInitiateBattle(site); else scn.LSInitiateBattle(site);
+        scn.PassAllResponses();
+        if (darkInitiates) scn.DSPass();
+    }
+
+    @Test
+    public void GamblersLuckCannotBePlayedForSomeoneWhoIsNotAGambler() {
+        var scn = GetScenarioWithOtherCards();
+        var luke = scn.GetLSCard("luke");
+        startBattle(scn, true, luke);
+        assertTrue(scn.IsActiveBattle());
+        assertFalse(scn.LSAnyActionsAvailable());
     }
 }

@@ -382,15 +382,6 @@ public interface Destiny extends BaseQuery {
     }
 
     /**
-     * Determines if battle destiny draws at the current battle may not be reduced.
-     * @param gameState the game state
-     * @return true if battle destinies may not be reduced, otherwise false
-     */
-    default boolean mayNotReduceBattleDestinyDraws(GameState gameState) {
-        return !getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_REDUCE_BATTLE_DESTINY, gameState.getBattleLocation()).isEmpty();
-    }
-
-    /**
      * Determines if the current destiny draw may not be modified by the specified player.
      * @param gameState the game state
      * @param playerId the player

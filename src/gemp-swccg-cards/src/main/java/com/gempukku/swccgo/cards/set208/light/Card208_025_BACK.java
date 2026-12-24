@@ -77,9 +77,9 @@ public class Card208_025_BACK extends AbstractObjective {
                         new PlayoutDecisionEffect(action, playerId,
                                 new IntegerAwaitingDecision("Choose number of cards to peek at", 1, maxValueOfX, maxValueOfX) {
                                     @Override
-                                    public void decisionMade(final int numToDraw) {
+                                    public void decisionMade(final int numToPeekAt) {
                                         action.appendEffect(
-                                                new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, maxValueOfX, 1, 1));
+                                                new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, numToPeekAt, 1, 1));
                                         action.appendEffect(
                                                 new ShuffleReserveDeckEffect(action));
                                     }

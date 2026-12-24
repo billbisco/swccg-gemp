@@ -339,19 +339,8 @@ public abstract class AbstractObjective extends AbstractNonLocationPlaysToTable 
      */
     @Override
     public final List<TriggerAction> getOptionalAfterTriggers(String playerId, SwccgGame game, EffectResult effectResult, PhysicalCard self) {
-        List<TriggerAction> actions = super.getOptionalAfterTriggers(playerId, game, effectResult, self);
-
-        // Trigger actions from game text
-        List<OptionalGameTextTriggerAction> gameTextActions;
-        if (self.isObjectiveDeploymentComplete()) {
-
-            gameTextActions = getGameTextOptionalAfterTriggers(playerId, game, effectResult, self, self.getCardId());
-            if (gameTextActions != null) {
-                actions.addAll(gameTextActions);
-            }
-        }
-
-        return actions;
+        // The trigger actions from game text are already part of these
+        return super.getOptionalAfterTriggers(playerId, game, effectResult, self);
     }
 
     /**

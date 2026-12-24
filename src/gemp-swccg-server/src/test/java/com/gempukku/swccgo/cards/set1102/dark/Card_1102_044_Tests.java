@@ -135,19 +135,6 @@ public class Card_1102_044_Tests {
     }
 
     @Test
-    public void SendADetachmentDownReachedByTargetStealsTheWeaponAndRetrievesThreeForce() {
-        var scn = deployedOn("rifle");
-        var trooper = scn.GetDSCard("stormtrooper");
-        int power = scn.GetPower(trooper);
-        reached(scn, true);
-        assertTrue(scn.IsAttachedTo(trooper, scn.GetDSCard("detachment")));
-        assertTrue(scn.IsAttachedTo(trooper, scn.GetLSCard("rifle")));
-        assertEquals(scn.DS, scn.GetLSCard("rifle").getOwner());
-        assertEquals(power + 2, scn.GetPower(trooper));
-        assertEquals(0, scn.GetDSLostPileCount());
-    }
-
-    @Test
     public void SendADetachmentDownRetrievalMayBeDeclined() {
         var scn = deployedOn("binoculars");
         reached(scn, false);
@@ -174,5 +161,80 @@ public class Card_1102_044_Tests {
         scn.MoveCardsToDSHand(scn.GetDSCard("detachment"));
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertFalse(scn.DSCardPlayAvailable(scn.GetDSCard("detachment")));
+    }
+
+    protected VirtualTableScenario GetScenarioWithOtherCards() {
+        return new VirtualTableScenario(
+                new HashMap<>() {{
+                    put("rifle", "1_152");
+                    put("luke", "1_19");
+                    put("cantina", "1_128");
+                    put("droid", "1_5");
+                }},
+                new HashMap<>() {{
+                    put("detachment", "1102_44");
+                    put("stormtrooper", "1_194");
+                    put("mate", "1_194");
+                }},
+                10, 10,
+                StartingSetup.DefaultLSGroundLocation,
+                StartingSetup.DefaultDSGroundLocation,
+                StartingSetup.NoLSStartingInterrupts,
+                StartingSetup.NoDSStartingInterrupts,
+                StartingSetup.NoLSShields,
+                StartingSetup.NoDSShields,
+                VirtualTableScenario.Open
+        );
+    }
+
+    /** The Effect is on this Light Side card at the Cantina and targets the stormtrooper at Tatooine: Marketplace. */
+    private VirtualTableScenario DeployedOn(String host) {
+        var scn = GetScenarioWithOtherCards();
+        var cantina = scn.GetLSCard("cantina");
+        var luke = scn.GetLSCard("luke");
+        scn.StartGame();
+        scn.MoveLocationToTable(cantina);
+        scn.MoveCardsToLocation(cantina, luke, scn.GetLSCard("droid"), scn.GetDSCard("mate"));
+        scn.AttachCardsTo(luke, scn.GetLSCard("rifle"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("stormtrooper"));
+        scn.MoveCardsToTopOfDSLostPile(scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3), scn.GetDSFiller(4));
+        scn.MoveCardsToDSHand(scn.GetDSCard("detachment"));
+        scn.EnsureDSForcePile(4);
+        scn.SkipToPhase(Phase.DEPLOY);
+        scn.DSPlayCard(scn.GetDSCard("detachment"));
+        assertTrue(scn.DSHasCardChoicesAvailable(scn.GetLSCard("rifle"), scn.GetLSCard("droid")));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(luke));
+        scn.DSChooseCard(scn.GetLSCard(host));
+        // A trooper at the same location may not be targeted
+        assertTrue(scn.DSHasCardChoiceAvailable(scn.GetDSCard("stormtrooper")));
+        assertTrue(scn.DSHasCardChoiceNotAvailable(scn.GetDSCard("mate")));
+        scn.DSChooseCard(scn.GetDSCard("stormtrooper"));
+        scn.PassAllResponses();
+        return scn;
+    }
+
+    private void TargetReaches(VirtualTableScenario scn) {
+        scn.SkipToPhase(Phase.MOVE);
+        scn.DSMoveCard(scn.GetDSCard("stormtrooper"), scn.GetLSCard("cantina"));
+        scn.PassAllResponsesUntil("Retrieve 3 Force?");
+    }
+
+    @Test
+    public void SendADetachmentDownReachedByTargetStealsWeaponAddsTwoPowerAndRetrievesThreeForce() {
+        var scn = DeployedOn("rifle");
+        var trooper = scn.GetDSCard("stormtrooper");
+        var rifle = scn.GetLSCard("rifle");
+        assertEquals(1, scn.GetPower(trooper));
+        assertEquals(scn.GetLSCard("luke"), rifle.getAttachedTo());
+        TargetReaches(scn);
+        int lost = scn.GetDSLostPileCount();
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        assertEquals(lost - 3, scn.GetDSLostPileCount());
+        assertEquals(trooper, scn.GetDSCard("detachment").getAttachedTo());
+        assertEquals(trooper, rifle.getAttachedTo());
+        assertEquals(VirtualTableScenario.DS, rifle.getOwner());
+        assertEquals(3, scn.GetPower(trooper));
+        assertEquals(1, scn.GetPower(scn.GetDSCard("mate")));
     }
 }

@@ -3722,7 +3722,7 @@ public class FireWeaponActionBuilder {
                                         }
 
                                         final Collection<PhysicalCard> cards = Filters.filterActive(game, _weaponOrCardWithPermanentWeapon,
-                                                Filters.and(Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
+                                                Filters.and(Filters.opponents(_playerId), Filters.present(_weaponOrCardWithPermanentWeapon), Filters.canBeTargetedBy(_weaponOrCardWithPermanentWeapon, _permanentWeapon, TargetingReason.TO_BE_LOST)));
                                         if (!cards.isEmpty()) {
                                             action.appendEffect(
                                                     new RefreshPrintedDestinyValuesEffect(action, cards) {
@@ -5938,7 +5938,7 @@ public class FireWeaponActionBuilder {
      * @return the action
      */
     public FireSingleWeaponAction buildFireWeaponByCharacterPresentWithHitAction(final int numDestiny, final int plusOrMinus) {
-        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, 0, Statistic.DEFENSE_VALUE, Filters.none, 0);
+        return buildFireWeaponByCharacterPresentWithHitAction(numDestiny, plusOrMinus, Statistic.DEFENSE_VALUE, Filters.none, 0);
     }
 
     /**
