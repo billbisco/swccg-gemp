@@ -988,6 +988,16 @@ var GameAnimations = Class.extend({
         }
     },
 
+    /** The power numbers are hidden while the battle or attack there shows its own. They may not be sent again when it ends. */
+    showPowerAtLocation:function (locationIndex) {
+        var divs = [this.game.darkPowerAtLocationDivs[locationIndex], this.game.lightPowerAtLocationDivs[locationIndex]];
+        for (var i = 0; i < divs.length; i++) {
+            var power = divs[i] == null ? null : divs[i].data("power");
+            if (power != null && power != -1)
+                divs[i].text(power).css({visibility:"visible"});
+        }
+    },
+
     endBattle:function (animate) {
         var that = this;
         $("#main").queue(
@@ -996,6 +1006,7 @@ var GameAnimations = Class.extend({
                     that.game.battleGroupDiv.remove();
                     that.game.battleGroupDiv = null;
                 }
+                that.showPowerAtLocation(that.game.battleLocationIndex);
                 that.game.battleLocationIndex = null;
 
                 $(".card").each(function () {
@@ -1071,6 +1082,7 @@ var GameAnimations = Class.extend({
             function (next) {
                 that.game.attackGroupDiv.remove();
                 that.game.attackGroupDiv = null;
+                that.showPowerAtLocation(that.game.attackLocationIndex);
                 that.game.attackLocationIndex = null;
                 that.game.playerIdAttacking = null;
                 that.game.playerIdDefending = null;
@@ -1313,6 +1325,7 @@ var GameAnimations = Class.extend({
                     darkPowerAtLocations = darkPowerAtLocationsElem[0];
                     for (var i = 0; i < that.game.darkPowerAtLocationDivs.length; i++) {
                         var darkPowerAtLocation = darkPowerAtLocations.getAttribute("locationIndex" + i);
+                        that.game.darkPowerAtLocationDivs[i].data("power", darkPowerAtLocation);
                         if (darkPowerAtLocation == null || darkPowerAtLocation == -1 || that.game.battleLocationIndex == i || that.game.attackLocationIndex == i) {
                             that.game.darkPowerAtLocationDivs[i].css({visibility:"hidden"});
                         }
@@ -1328,6 +1341,7 @@ var GameAnimations = Class.extend({
                     lightPowerAtLocations = lightPowerAtLocationsElem[0];
                     for (var i = 0; i < that.game.lightPowerAtLocationDivs.length; i++) {
                         var lightPowerAtLocation = lightPowerAtLocations.getAttribute("locationIndex" + i);
+                        that.game.lightPowerAtLocationDivs[i].data("power", lightPowerAtLocation);
                         if (lightPowerAtLocation == null || lightPowerAtLocation == -1 || that.game.battleLocationIndex == i || that.game.attackLocationIndex == i) {
                             that.game.lightPowerAtLocationDivs[i].css({visibility:"hidden"});
                         }
