@@ -75,15 +75,12 @@ public class Card_1116_044_Tests {
         assertInZone(Zone.CONVERTED_LOCATIONS, dark);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(expand);
-        if (scn.DSHasCardChoiceAvailable(light)) {
-            assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
-            scn.DSChooseCard(light);
-        }
+        assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
+        scn.DSChooseCard(light);
         finishDeploy(scn);
         assertSame(light, expand.getAttachedTo());
         assertTrue(scn.DSCardActionAvailable(expand, RAISE));
         scn.DSUseCardAction(expand, RAISE);
-        if (scn.DSHasCardChoiceAvailable(dark)) scn.DSChooseCard(dark);
         finishDeploy(scn);
         assertInZone(Zone.LOCATIONS, dark);
         assertInZone(Zone.CONVERTED_LOCATIONS, light);
@@ -121,7 +118,11 @@ public class Card_1116_044_Tests {
         scn.MoveCardsToLocation(system, scn.GetDSCard("independent"), scn.GetDSCard("imperialShip"));
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(expand);
-        if (scn.DSHasCardChoiceAvailable(senate)) scn.DSChooseCard(senate);
+        scn.DSChooseCard(senate);
+        for (String key : List.of("maul", "alien", "senator")) {
+            scn.PassAllResponsesUntil("to be lost");
+            scn.DSChooseCard(scn.GetDSCard(key));
+        }
         finishDeploy(scn);
         for (String key : List.of("maul", "alien", "senator", "independent")) {
             assertInZone(Zone.LOST_PILE, scn.GetDSCard(key));
@@ -217,20 +218,9 @@ public class Card_1116_044_Tests {
     }
 
     private void finishDeploy(VirtualTableScenario scn) {
-        for (int i = 0; i < 60 && !scn.AwaitingDSDeployPhaseActions(); i++) {
-            boolean selected = false;
-            for (String key : List.of("maul", "alien", "senator", "independent", "senate")) {
-                var card = scn.GetDSCard(key);
-                if (scn.DSHasCardChoiceAvailable(card)) {
-                    scn.DSChooseCard(card);
-                    selected = true;
-                    break;
-                }
-            }
-            if (selected) continue;
-            if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
-            else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail("Unexpected deployment decision: " + scn.GetCurrentDecision().getText());
+        scn.PassAllResponses();
+        if (scn.AwaitingLSDeployPhaseActions()) {
+            scn.LSPass();
         }
         assertTrue(scn.AwaitingDSDeployPhaseActions());
     }

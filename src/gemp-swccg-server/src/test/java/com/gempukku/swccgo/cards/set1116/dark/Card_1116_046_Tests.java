@@ -124,15 +124,11 @@ public class Card_1116_046_Tests {
         for (int i = 0; i < 25 && target.getZone() != Zone.OUT_OF_PLAY; i++) {
             if (scn.AwaitingLSForceLossPayment()) {
                 scn.LSPayRemainingForceLossFromReserveDeck();
-            } else if (scn.LSHasCardChoiceAvailable(target)) {
-                scn.LSChooseCard(target);
+            } else if (scn.GetCurrentDecision() instanceof CardActionSelectionDecision) {
+                assertFalse(scn.AwaitingLSControlPhaseActions());
+                scn.PlayerPass(scn.GetDecidingPlayer());
             } else {
-                var decision = scn.GetCurrentDecision();
-                assertTrue(
-                        decision instanceof CardActionSelectionDecision
-                                && !scn.AwaitingLSControlPhaseActions() && !scn.AwaitingDSControlPhaseActions());
-                if (scn.LSGetDecision() != null) scn.LSPass();
-                else scn.DSPass();
+                scn.LSChooseCard(target);
             }
         }
         assertInZone(Zone.OUT_OF_PLAY, target);
@@ -177,7 +173,6 @@ public class Card_1116_046_Tests {
         scn.DSInitiateBattle(site);
         scn.SkipToDamageSegment(true);
         scn.PassDamageSegmentActions();
-        if (scn.DSDecisionAvailable("Choose a card from battle to forfeit (if desired)")) scn.DSPass();
         assertTrue(scn.LSHasCardChoiceAvailable(enemy));
         scn.LSChooseCard(enemy);
         scn.PassAllResponses();

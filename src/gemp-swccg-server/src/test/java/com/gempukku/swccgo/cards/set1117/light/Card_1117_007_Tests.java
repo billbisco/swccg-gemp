@@ -125,8 +125,8 @@ public class Card_1117_007_Tests {
         s.MoveCardsToTopOfLSReserveDeck(s.GetLSDestiny(1), s.GetLSDestiny(4));
         assertTrue(s.DSCardActionAvailable(objective, "Initiate lightsaber combat"));
         s.DSUseCardAction(objective, "Initiate lightsaber combat");
-        if (s.DSHasCardChoiceAvailable(vader)) s.DSChooseCard(vader);
-        if (s.DSHasCardChoiceAvailable(obi)) s.DSChooseCard(obi);
+        s.DSChooseCard(vader);
+        s.DSChooseCard(obi);
         for (int i = 0; i < 75 && s.GetCurrentDecision().getText().contains("Optional responses"); i++) {
             s.PlayerPass(s.GetDecidingPlayer());
         }
@@ -165,8 +165,8 @@ public class Card_1117_007_Tests {
         s.MoveCardsToHand(circle); s.DSActivateForceCheat(4); s.SkipToPhase(Phase.CONTROL);
         assertTrue(s.DSCardPlayAvailable(circle, "Initiate duel"));
         s.DSPlayCard(circle, "Initiate duel");
-        if (s.DSHasCardChoiceAvailable(obi)) s.DSChooseCard(obi);
-        if (s.DSHasCardChoiceAvailable(vader)) s.DSChooseCard(vader);
+        s.DSChooseCard(obi);
+        s.DSChooseCard(vader);
         s.PassAllResponses();
         return s;
     }

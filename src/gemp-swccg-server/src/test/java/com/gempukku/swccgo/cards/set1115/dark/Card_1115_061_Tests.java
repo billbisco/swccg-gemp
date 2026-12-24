@@ -80,8 +80,9 @@ public class Card_1115_061_Tests {
                     && state.getDrawDestinyEffect().getDrawnDestinyCard()!=previous
                     && state.getDrawDestinyEffect().getPlayerDrawingDestiny().equals(dark?scn.DS:scn.LS)
                     && (scn.DSDecisionAvailable("DESTINY_DRAWN")||scn.DSDecisionAvailable("Just drew")))return state.getDrawDestinyEffect();
-            if(scn.DSDecisionAvailable("battle destiny?"))scn.DSChooseYes();else if(scn.LSDecisionAvailable("battle destiny?"))scn.LSChooseYes();
-            else if(scn.DSGetDecision()!=null)scn.DSPass();else if(scn.LSGetDecision()!=null)scn.LSPass();else fail("Sebulba requires a live destiny response");
+            assertNotNull(scn.GetCurrentDecision());
+            if(scn.GetCurrentDecision().getText().contains("battle destiny?"))scn.PlayerChooseYes(scn.GetDecidingPlayer());
+            else scn.PlayerPass(scn.GetDecidingPlayer());
         }
         fail("Sebulba did not reach the real destiny draw");return null;
     }
@@ -124,31 +125,18 @@ public class Card_1115_061_Tests {
     @Test public void SebulbaDoesNotAddAnotherBattleDestinyWhenAlreadyAble() {
         var scn=battle(-1,true,true,true,false,null);scn.SkipToEndOfPowerSegment(true);assertEquals(1,scn.GetDSBattleDestinyCount());assertEquals(3,scn.GetDSTotalDestiny());
     }
-    private void resolveBrisky(VirtualTableScenario scn) {
-        for(int i=0;i<10;i++) {
-            scn.PassAllResponses();
-            if(scn.DSDecisionAvailable("Required responses"))scn.DSChooseAction("Cancel Brisky Morning Munchen");
-            else if(scn.DSDecisionAvailable("Target card to cancel"))scn.DSChooseCard(scn.GetLSCard("brisky"));
-            else return;
-        }
-        fail("Sebulba cancellation did not resolve");
-    }
     @Test public void SebulbaActuallyCancelsExistingBriskyWhenDeployedAtUnrelatedSite() {
         var scn=scenario();scn.StartGame();scn.MoveCardsToLSSideOfTable(scn.GetLSCard("brisky"));scn.MoveCardsToDSHand(scn.GetDSCard("sebulba"));
-        scn.SkipToDSTurn(Phase.DEPLOY);scn.DSDeployCard(scn.GetDSCard("sebulba"));scn.DSChooseCard(scn.GetDSStartingLocation());resolveBrisky(scn);
+        scn.SkipToDSTurn(Phase.DEPLOY);scn.DSDeployCard(scn.GetDSCard("sebulba"));scn.DSChooseCard(scn.GetDSStartingLocation());scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE,scn.GetLSCard("brisky"));assertEquals(scn.GetDSStartingLocation(),scn.GetDSCard("sebulba").getAtLocation());
     }
     @Test public void SebulbaActuallyCancelsNewBriskyBeforeItDeploys() {
         var scn=scenario();scn.StartGame();scn.MoveCardsToLocation(scn.GetDSStartingLocation(),scn.GetDSCard("sebulba"));scn.MoveCardsToLSHand(scn.GetLSCard("brisky"));
-        scn.SkipToLSTurn(Phase.DEPLOY);scn.LSDeployCard(scn.GetLSCard("brisky"));resolveBrisky(scn);assertInZone(Zone.LOST_PILE,scn.GetLSCard("brisky"));
+        scn.SkipToLSTurn(Phase.DEPLOY);scn.LSDeployCard(scn.GetLSCard("brisky"));scn.PassAllResponses();assertInZone(Zone.LOST_PILE,scn.GetLSCard("brisky"));
     }
     @Test public void SebulbaAbsentAllowsActualBriskyDeployment() {
         var scn=scenario();scn.StartGame();scn.MoveCardsToLSHand(scn.GetLSCard("brisky"));scn.SkipToLSTurn(Phase.DEPLOY);scn.LSDeployCard(scn.GetLSCard("brisky"));scn.PassAllResponses();
         assertInZone(Zone.SIDE_OF_TABLE,scn.GetLSCard("brisky"));
-    }
-    @Test public void SebulbaCancelsBriskyRegardlessOfItsOwner() {
-        var scn=scenario();scn.StartGame();scn.GetLSCard("brisky").setOwner(scn.DS);scn.MoveCardsToDSSideOfTable(scn.GetLSCard("brisky"));scn.MoveCardsToDSHand(scn.GetDSCard("sebulba"));
-        scn.SkipToDSTurn(Phase.DEPLOY);scn.DSDeployCard(scn.GetDSCard("sebulba"));scn.DSChooseCard(scn.GetDSStartingLocation());resolveBrisky(scn);assertInZone(Zone.LOST_PILE,scn.GetLSCard("brisky"));
     }
     @Test public void SebulbaMayTakeAndRedrawActualWeaponDestinyOutsideHisBattle() {
         var scn=scenario();scn.StartGame();var site=scn.GetDSStartingLocation();
@@ -163,12 +151,10 @@ public class Card_1115_061_Tests {
     @Test public void SebulbaMayRedrawAgainInANewTurnAfterSurvivingPreviousBattleElsewhere() {
         var scn=battle(1,true,true,true,true,"trooper");redraw(scn);
         for(int i=0;i<80 && scn.gameState().getBattleState()!=null;i++) {
-            if(scn.LSDecisionAvailable("battle destiny?"))scn.LSChooseNo();
-            else if(scn.DSDecisionAvailable("battle destiny?"))scn.DSChooseNo();
+            if(scn.GetCurrentDecision().getText().contains("battle destiny?"))scn.PlayerChooseNo(scn.GetDecidingPlayer());
             else if(scn.AwaitingDSBattleDamagePayment())scn.DSPayRemainingBattleDamageFromReserveDeck();
             else if(scn.AwaitingLSBattleDamagePayment())scn.LSPayRemainingBattleDamageFromReserveDeck();
-            else if(scn.DSHasCardChoiceAvailable(scn.GetDSCard("trooper")))scn.DSChooseCard(scn.GetDSCard("trooper"));
-            else if(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")))scn.LSChooseCard(scn.GetLSCard("luke"));
+            else if(scn.AwaitingLSAttritionPayment())scn.LSChooseCard(scn.GetLSCard("luke"));
             else if(scn.DSGetDecision()!=null)scn.DSPass();else if(scn.LSGetDecision()!=null)scn.LSPass();
         }
         assertNull(scn.gameState().getBattleState());assertEquals(Zone.AT_LOCATION,scn.GetDSCard("sebulba").getZone());

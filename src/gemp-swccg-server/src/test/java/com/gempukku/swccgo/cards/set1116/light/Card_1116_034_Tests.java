@@ -199,12 +199,7 @@ public class Card_1116_034_Tests {
         assertTrue(scn.LSCardActionAvailable(droid, "Place a 'crop' on Reserve Deck"));
         scn.LSUseCardAction(droid, "Place a 'crop' on Reserve Deck");
         for (int i = 0; i < 6 && crop.getZone() != Zone.TOP_OF_RESERVE_DECK && crop.getZone() != Zone.RESERVE_DECK; i++) {
-            if (scn.LSHasCardChoiceAvailable(crop)) {
-                scn.LSChooseCard(crop);
-            }
-            else {
-                scn.PassAllResponses();
-            }
+            scn.PassAllResponses();
         }
         assertEquals(crop, scn.GetTopOfLSReserveDeck());
         assertEquals(0, scn.GetLSHandCount());

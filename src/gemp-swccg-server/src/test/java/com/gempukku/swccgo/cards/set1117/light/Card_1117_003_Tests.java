@@ -158,7 +158,7 @@ public class Card_1117_003_Tests {
             }
         }
         assertEquals(s.DS, s.GetCurrentPlayer()); assertEquals(Phase.CONTROL, s.GetCurrentPhase());
-        if (s.DSAnyDecisionsAvailable()) s.DSPass();
+        s.DSPass();
         assertTrue(searchOffered(s));
         s.LSUseCardAction(s.GetLSCard("fear"), SEARCH); s.PassAllResponses();
         s.LSChooseCard(s.GetLSCard("fury")); s.PassAllResponses();
@@ -175,10 +175,8 @@ public class Card_1117_003_Tests {
         s.MoveCardsToHand(s.GetDSCard("alter")); s.SkipToDSTurn(Phase.CONTROL); s.PrepareDSDestiny(3);
         assertTrue(s.DSCardPlayAvailable(s.GetDSCard("alter")));
         s.DSPlayCard(s.GetDSCard("alter"), "cancel Effect");
-        if (s.DSDecisionAvailable("Choose Effect")) {
-            assertFalse(s.DSHasCardChoicesAvailable(s.GetLSCard("fear"))); s.DSChooseCard(decoy);
-        }
-        if (s.DSDecisionAvailable("Choose a highest-ability character")) s.DSChooseCard(s.GetDSCard("vader"));
+        assertFalse(s.DSHasCardChoicesAvailable(s.GetLSCard("fear"))); s.DSChooseCard(decoy);
+        s.DSChooseCard(s.GetDSCard("vader"));
         s.PassDestinyDrawResponses(); s.PassAllResponses();
         assertTrue(s.GetLSLostPile().contains(decoy)); assertEquals(chamber, s.GetLSCard("fear").getAttachedTo());
     }

@@ -66,7 +66,7 @@ public class Card_1116_049_Tests {
         assertTrue(scn.DSCardActionAvailable(scn.GetDSCard("reserves"),CANCEL));
         scn.DSUseCardAction(scn.GetDSCard("reserves"),CANCEL);
         for(int i=0;i<12 && card.getZone()!=Zone.STACKED;i++) {
-            if(scn.DSHasCardChoiceAvailable(card))scn.DSChooseCard(card);else scn.PassAllResponses();
+            scn.DSChooseCard(card);
         }
         scn.PassAllResponses();assertEquals(Zone.STACKED,card.getZone());assertEquals(scn.GetDSCard("reserves"),card.getStackedOn());
         assertFalse(drain.canContinue());assertNull(scn.game().getGameState().getForceDrainState());
@@ -95,7 +95,7 @@ public class Card_1116_049_Tests {
     }
     @Test public void StrategicReservesCannotCancelSecondDrainInSameTurn() {
         var scn=drain(true,false);cancel(scn,"guard",false);
-        if(scn.DSDecisionAvailable("control"))scn.DSPass();assertTrue(scn.AwaitingLSControlPhaseActions());
+        scn.DSPass();assertTrue(scn.AwaitingLSControlPhaseActions());
         scn.LSForceDrainAt(scn.GetLSStartingLocation());assertNotNull(scn.DSGetDecision());assertFalse(scn.DSCardActionAvailable(scn.GetDSCard("reserves"),CANCEL));
     }
     @Test public void StrategicReservesCanCancelAgainInANewTurn() {

@@ -74,7 +74,7 @@ public class Card_1116_029_Tests {
         if (s.GetLSForcePileCount() < 7) s.LSActivateForceCheat(7 - s.GetLSForcePileCount());
         if (seedUsed) s.MoveCardsToTopOfLSUsedPile(s.GetLSCard("patience"), s.GetLSCard("sense"));
         s.LSDeployCard(deploying);
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(chamber);
+        s.LSChooseCard(chamber);
         for (int i = 0; i < 12 && !takeOffered(s)
                 && s.GetCurrentDecision().getText().contains("Optional responses"); i++) {
             s.PlayerPass(s.GetDecidingPlayer());
@@ -125,7 +125,7 @@ public class Card_1116_029_Tests {
 
         // Dark takes control of the Marketplace battleground after the Chamber entered play: no longer suspended.
         s.DSDeployCard(trooper);
-        if (s.DSDecisionAvailable("Choose where to deploy")) s.DSChooseCard(marketplace);
+        s.DSChooseCard(marketplace);
         s.PassAllResponses();
         assertEquals(marketplace, trooper.getAtLocation());
         assertFalse(wipeSuspendedByChamber(s)); assertFalse(wipe.isSuspended());

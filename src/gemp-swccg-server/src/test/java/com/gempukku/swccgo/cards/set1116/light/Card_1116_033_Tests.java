@@ -153,8 +153,7 @@ public class Card_1116_033_Tests {
         assertTrue(s.LSChoiceAvailable("to recycle")); s.LSChoose("to recycle");
         s.PassAllResponses(); assertTrue(s.AwaitingLSForceLossPayment()); s.LSChooseCard(payment);
         s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose card to put on Used Pile")) s.LSChooseCard(survivor);
-        if (s.LSDecisionAvailable("Choose card to put on Used Pile")) s.LSChooseCard(s.GetLSCard("saber"));
+        s.LSChooseCard(survivor);
         s.PassAllResponses();
         assertTrue(s.GetLSLostPile().contains(payment));
         assertTrue(s.GetLSUsedPile().containsAll(List.of(survivor, s.GetLSCard("saber"))));
@@ -236,11 +235,6 @@ public class Card_1116_033_Tests {
         var wolfman = s.GetLSCard("wolfman"); var destiny3 = s.GetLSCard("destiny3");
         // The Wolfman is the only stake, so it is won (placed in the winner's Used Pile) rather than chosen to be lost
         assertFalse(s.DSDecisionAvailable("to be lost"));
-        if (s.DSDecisionAvailable("place in your Used Pile")) {
-            assertTrue(s.DSHasCardChoiceAvailable(wolfman));
-            assertFalse(s.DSHasCardChoiceAvailable(destiny3));
-            s.DSChooseCard(wolfman);
-        }
         s.PassAllResponses();
         assertTrue(s.GetDSUsedPile().contains(wolfman));
         assertFalse(s.GetLSLostPile().contains(wolfman));

@@ -73,6 +73,8 @@ public class Card_1115_067_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.DSCardPlayAvailable(trained));
         scn.DSPlayCard(trained);
+        scn.PassAllResponsesUntil("to be lost");
+        scn.DSChooseCard(maintenance);
         finishDeploy(scn);
         assertInZone(Zone.SIDE_OF_TABLE, trained);
         assertInZone(Zone.LOST_PILE, permanent);
@@ -100,14 +102,9 @@ public class Card_1115_067_Tests {
     }
 
     private void finishDeploy(VirtualTableScenario scn) {
-        for (int i = 0; i < 60 && !scn.AwaitingDSDeployPhaseActions(); i++) {
-            if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("maintenance"))) {
-                scn.DSChooseCard(scn.GetDSCard("maintenance"));
-            } else if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("permanent"))) {
-                scn.DSChooseCard(scn.GetDSCard("permanent"));
-            } else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
-            else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail("Unexpected deployment decision: " + scn.GetCurrentDecision().getText());
+        scn.PassAllResponses();
+        if (scn.AwaitingLSDeployPhaseActions()) {
+            scn.LSPass();
         }
         assertTrue(scn.AwaitingDSDeployPhaseActions());
     }

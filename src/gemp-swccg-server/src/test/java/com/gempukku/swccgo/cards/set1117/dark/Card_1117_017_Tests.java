@@ -465,28 +465,13 @@ public class Card_1117_017_Tests {
     private VirtualTableScenario startedObjective(boolean deployTrace) {
         var scn = objectiveGame();
         scn.StartGame();
-        var starting = new String[]{"coruscant", "city", "plans"};
-        for (int i = 0; i < 30 && !scn.AwaitingDSActivatePhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("Choose If The Trace Was Correct")) {
-                if (deployTrace) {
-                    scn.DSChooseCard(scn.GetDSCard("trace"));
-                } else {
-                    scn.DSPass();
-                }
-            } else if (scn.DSDecisionAvailable("On which side")) {
-                scn.DSChoose("Left");
-            } else if (scn.DSDecisionAvailable("Choose where to deploy")) {
-                scn.DSChooseCard(scn.GetDSCard("city"));
-            } else if (scn.DSDecisionAvailable("Choose ")) {
-                for (String name : starting) {
-                    if (scn.DSDecisionAvailable(name.equals("plans") ? "A Sith's Plans" : name.equals("city") ? "Imperial City" : "Coruscant system")) {
-                        scn.DSChooseCard(scn.GetDSCard(name));
-                        break;
-                    }
-                }
-            } else {
-                scn.PlayerPass(scn.GetDecidingPlayer());
-            }
+        // Coruscant and Imperial City are the only choices; A Sith's Plans may deploy on any site.
+        scn.DSChooseCard(scn.GetDSCard("city"));
+        scn.DSExpectDecision("Choose If The Trace Was Correct");
+        if (deployTrace) {
+            scn.DSChooseCard(scn.GetDSCard("trace"));
+        } else {
+            scn.DSPass();
         }
         assertTrue(scn.AwaitingDSActivatePhaseActions());
         return scn;

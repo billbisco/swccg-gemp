@@ -122,8 +122,7 @@ public class Card_1112_034_Tests {
         scn.DSPass();
         scn.PassAllResponses();
         while (scn.DSDecisionAvailable("Verify Reserve Deck") || scn.LSDecisionAvailable("Verify Reserve Deck")) {
-            if (scn.DSDecisionAvailable("Verify Reserve Deck")) scn.DSPass();
-            else scn.LSPass();
+            scn.LSPass();
         }
         scn.PassAllResponses();
         assertInZone(Zone.USED_PILE, cylinder);
@@ -134,29 +133,17 @@ public class Card_1112_034_Tests {
     private void PlayStartingCylinder(VirtualTableScenario scn) {
         assertTrue(scn.DSDecisionAvailable("Choose starting interrupt"));
         scn.DSChooseCard(scn.GetDSCard("cylinder"));
-        // Ord Mantell, War Room and There Is No Try may be auto-chosen when they are the only match.
-        int search = 0;
-        for (int step = 0; step < 45 && !scn.AwaitingDSActivatePhaseActions() && !scn.AwaitingLSActivatePhaseActions(); step++) {
-            if (scn.DSDecisionAvailable("to deploy from Reserve Deck")) {
-                search++;
-                assertFalse(IsSelectable(scn, scn.GetDSCard("rack")));
-                String pick = null;
-                for (var key : List.of("mantell", "war", "try", "plans", "losses")) {
-                    if (IsSelectable(scn, scn.GetDSCard(key))) { pick = key; break; }
-                }
-                assertNotNull("Expected a printed download choice", pick);
-                assertFalse(IsSelectable(scn, scn.GetDSCard("hide")));
-                assertFalse(IsSelectable(scn, scn.GetDSCard("endor")));
-                scn.DSChooseCard(scn.GetDSCard(pick));
-            } else if (scn.DSDecisionAvailable("On which side")) {
-                scn.DSChoose("Left");
-            } else if (scn.GetCurrentDecision().getText().toLowerCase().contains("optional response")) {
-                scn.PassAllResponses();
-            } else {
-                fail("Unexpected native starting decision: " + scn.GetCurrentDecision().getText());
+        // Ord Mantell, War Room and There Is No Try are chosen automatically (the only matches).
+        scn.DSChoose("Left");
+        for (var key : List.of("plans", "losses")) {
+            scn.DSExpectDecision("to deploy from Reserve Deck");
+            assertTrue(IsSelectable(scn, scn.GetDSCard(key)));
+            assertTrue(IsSelectable(scn, scn.GetDSCard("third")));
+            for (var other : List.of("rack", "hide", "endor")) {
+                assertFalse(IsSelectable(scn, scn.GetDSCard(other)));
             }
+            scn.DSChooseCard(scn.GetDSCard(key));
         }
-        assertTrue(search >= 2);
     }
 
     @Test

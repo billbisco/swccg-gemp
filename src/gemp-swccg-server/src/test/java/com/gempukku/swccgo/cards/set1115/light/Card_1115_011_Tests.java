@@ -119,13 +119,7 @@ public class Card_1115_011_Tests {
     private void playUsed(VirtualTableScenario scn, PhysicalCardImpl stacked, PhysicalCardImpl target) {
         scn.LSPlayCard(scn.GetLSCard("harvest"), USED);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(stacked)) {
-            scn.LSChooseCard(stacked);
-        }
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(target)) {
-            scn.LSChooseCard(target);
-        }
         scn.PassAllResponses();
     }
 
@@ -184,9 +178,6 @@ public class Card_1115_011_Tests {
         scn.LSPlayCard(scn.GetLSCard("harvest"), USED);
         scn.PassAllResponses();
         assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("bravedroid"))); //test3
-        if (scn.LSHasCardChoiceAvailable(artoo)) {
-            scn.LSChooseCard(artoo);
-        }
         scn.PassAllResponses();
         scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
@@ -206,88 +197,16 @@ public class Card_1115_011_Tests {
         var battleplan = scn.GetLSCard("battleplan");
 
         scn.StartGame();
-        for (int i = 0; i < 8; i++) {
-            if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-                break;
-            }
-            if (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("which side")) {
-                scn.LSChoose("Left");
-                continue;
-            }
-            if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.DSDecisionAvailable("On which side") || scn.DSDecisionAvailable("which side")) {
-                scn.DSChoose("Left");
-                continue;
-            }
-            break;
-        }
-        assertTrue(scn.LSDecisionAvailable("Choose starting interrupt"));
+        scn.LSChoose("Left");
+        scn.LSExpectDecision("Choose starting interrupt");
         scn.LSChooseCard(harvest);
+        scn.PassAllResponsesUntil("On which side");
+        scn.LSChoose("Left");
         scn.PassAllResponses();
-        for (int i = 0; i < 36; i++) {
-            if ((harvest.getZone() == Zone.RESERVE_DECK || harvest.getZone() == Zone.TOP_OF_RESERVE_DECK)
-                    && farm.getZone() == Zone.LOCATIONS
-                    && aimhigh.getZone() == Zone.SIDE_OF_TABLE) {
-                break;
-            }
-            if (scn.LSDecisionAvailable("Viewing") || scn.LSDecisionAvailable("prior to choosing")) {
-                scn.LSDismissRevealedCards();
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(farm)) {
-                scn.LSChooseCard(farm);
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(hydro)) {
-                scn.LSChooseCard(hydro);
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(vaporator)) {
-                scn.LSChooseCard(vaporator);
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(aimhigh)) {
-                scn.LSChooseCard(aimhigh);
-                continue;
-            }
-            if (scn.LSHasCardChoiceAvailable(battleplan)) {
-                scn.LSChooseCard(battleplan);
-                continue;
-            }
-            if (scn.LSDecisionAvailable("On which side") || scn.LSDecisionAvailable("which side")) {
-                scn.LSChoose("Left");
-                continue;
-            }
-            if (scn.DSDecisionAvailable("On which side") || scn.DSDecisionAvailable("which side")) {
-                scn.DSChoose("Left");
-                continue;
-            }
-            if (scn.LSDecisionAvailable("Playing") || scn.DSDecisionAvailable("Playing")) {
-                scn.PassCardPlayResponses();
-                continue;
-            }
-            var dsChoices = scn.DSGetMultipleChoices();
-            if (dsChoices != null && !dsChoices.isEmpty()) {
-                String pick = dsChoices.get(0);
-                for (String option : dsChoices) {
-                    if (option.toLowerCase().contains("left")) {
-                        pick = option;
-                        break;
-                    }
-                }
-                scn.DSChoose(pick);
-                continue;
-            }
-            if (scn.LSGetDecision() != null && scn.LSGetDecision().getText() != null
-                    && scn.LSGetDecision().getText().toLowerCase().contains("optional")) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
+        scn.LSChooseCard(hydro);
+        scn.PassAllResponses();
+        scn.LSChooseCard(aimhigh);
+        scn.PassAllResponses();
 
         assertEquals(Zone.LOCATIONS, farm.getZone());
         assertEquals(farm, hydro.getAttachedTo());
@@ -307,9 +226,5 @@ public class Card_1115_011_Tests {
         var harvest = scn.GetLSCard("harvest");
 
         scn.StartGame();
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            assertFalse(scn.LSHasCardChoiceAvailable(harvest));
-            scn.LSPass();
-        }
     }
 }

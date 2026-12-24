@@ -50,11 +50,9 @@ public class Card_1116_023_Tests {
     private void target(VirtualTableScenario scn, boolean two) {
         var artoo = scn.GetLSCard("artoo"); assertTrue(scn.LSCardActionAvailable(artoo, "Target up to two opponent's droids"));
         scn.LSUseCardAction(artoo, "Target up to two opponent's droids");
-        if (scn.LSDecisionAvailable("Choose up to two opponent's droids")) {
-            assertFalse(scn.LSHasCardChoicesAvailable(scn.GetLSCard("ownDroid"))); assertFalse(scn.LSHasCardChoicesAvailable(scn.GetDSCard("trooper")));
-            assertEquals(scn.GetLSStartingLocation().equals(scn.GetDSCard("droid2").getAtLocation()) ? 2 : 1, scn.LSGetChoiceMax());
-            if (two) scn.LSChooseCards(scn.GetDSCard("droid1"), scn.GetDSCard("droid2")); else scn.LSChooseCard(scn.GetDSCard("droid1"));
-        }
+        assertFalse(scn.LSHasCardChoicesAvailable(scn.GetLSCard("ownDroid"))); assertFalse(scn.LSHasCardChoicesAvailable(scn.GetDSCard("trooper")));
+        assertEquals(scn.GetLSStartingLocation().equals(scn.GetDSCard("droid2").getAtLocation()) ? 2 : 1, scn.LSGetChoiceMax());
+        if (two) scn.LSChooseCards(scn.GetDSCard("droid1"), scn.GetDSCard("droid2")); else scn.LSChooseCard(scn.GetDSCard("droid1"));
         scn.PassAllResponses(); assertTrue(scn.DSDecisionAvailable("Place targeted droids in Used Pile or lose 4 Force"));
     }
     @Test
@@ -111,7 +109,7 @@ public class Card_1116_023_Tests {
         }
         else {
             scn.DSChooseOption("Place targets in Used Pile"); scn.PassAllResponses();
-            if (scn.DSDecisionAvailable("Choose card to place")) { scn.DSChooseCard(scn.GetDSCard("droid1")); scn.PassAllResponses(); }
+            if (two) { scn.DSChooseCard(scn.GetDSCard("droid1")); scn.PassAllResponses(); }
             assertTrue(scn.GetDSUsedPile().contains(scn.GetDSCard("droid1"))); assertEquals(two, scn.GetDSUsedPile().contains(scn.GetDSCard("droid2")));
             assertEquals(life + (two ? 2 : 1), scn.GetDSLifeForceRemaining());
         }

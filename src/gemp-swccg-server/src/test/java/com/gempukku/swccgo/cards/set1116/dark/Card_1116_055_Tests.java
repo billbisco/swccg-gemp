@@ -22,6 +22,7 @@ import java.util.Map;
 import static com.gempukku.swccgo.framework.Assertions.assertAtLocation;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.fail;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1116_055_Tests {
@@ -82,10 +83,9 @@ public class Card_1116_055_Tests {
         assertTrue(selectable(scn, pit));
         assertFalse(selectable(scn, other));
         scn.DSChooseCard(pit);
-        for (int i = 0; i < 5; i++) {
-            if (scn.DSDecisionAvailable("On which side")) scn.DSChoose("Left");
-            passOptional(scn);
-        }
+        scn.PassAllResponsesUntil("On which side");
+        scn.DSChoose("Left");
+        passOptional(scn);
 
         assertEquals(Zone.LOCATIONS, pit.getZone());
         assertEquals(force - 1, scn.GetDSForcePileCount());
@@ -195,15 +195,10 @@ public class Card_1116_055_Tests {
             if (scn.gameState().getCurrentPhase() != Phase.DEPLOY) {
                 return false;
             }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-            } else if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-            } else {
-                throw new AssertionError("No decision before end of deploy phase");
-            }
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        throw new AssertionError("Did not reach end of deploy phase");
+        fail();
+        return false;
     }
 
     @Test
@@ -227,9 +222,6 @@ public class Card_1116_055_Tests {
         scn.EnsureLSForcePile(2);
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate attack on creature");
-        if (scn.LSHasCardChoiceAvailable(bubo)) {
-            scn.LSChooseCard(bubo);
-        }
         passOptional(scn);
         assertTrue(scn.gameState().isDuringAttack());
         assertEquals(5, scn.game().getModifiersQuerying().getDefenseValue(scn.gameState(), bubo), scn.epsilon);
@@ -278,15 +270,14 @@ public class Card_1116_055_Tests {
             if (dsHasAction(scn, scn.GetDSCard("worse"), CANCEL)) {
                 return true;
             }
-            if (scn.DSDecisionAvailable("optional response")) {
-                scn.DSPass();
-            } else if (scn.LSDecisionAvailable("optional response")) {
-                scn.LSPass();
-            } else {
+            var decision = scn.GetCurrentDecision();
+            if (decision == null || !decision.getText().toLowerCase().contains("optional response")) {
                 return false;
             }
+            scn.PlayerPass(scn.GetDecidingPlayer());
         }
-        throw new AssertionError("Weapon draw did not finish");
+        fail();
+        return false;
     }
 
     /** Passes every pending optional-response window (PassAllResponses stops after 20), then any remaining responses. */

@@ -186,9 +186,6 @@ public class Card_1114_026_Tests {
         scn.DSUseCardAction(thrawn, DEPLOY);
         assertFalse(scn.DSHasCardChoiceAvailable(scn.GetDSCard("capital"))); //test1
         scn.DSChooseCard(dread);
-        if (scn.DSHasCardChoiceAvailable(system)) {
-            scn.DSChooseCard(system);
-        }
         passOptional(scn);
         assertAtLocation(system, dread); //test2
         assertEquals(force - 5, scn.GetDSForcePileCount()); //test2

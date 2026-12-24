@@ -255,9 +255,6 @@ public class Card_1117_020_Tests {
 
         scn.DSUseCardAction(conflict, THROW);
         scn.DSChooseCard(target);
-        if (scn.DSDecisionAvailable("optional response")) {
-            scn.DSPass();
-        }
         assertTrue(scn.LSCardActionAvailable(sense, "Draw destiny to cancel"));
         scn.LSUseCardAction(sense, "Draw destiny to cancel");
         scn.LSChooseCard(scn.GetLSCard("luke"));

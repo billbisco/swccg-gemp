@@ -70,10 +70,8 @@ public class Card_1116_048_Tests {
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), vader);
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(order);
-        if (scn.DSHasCardChoiceAvailable(sidious)) {
-            assertFalse(scn.DSHasCardChoiceAvailable(vader));
-            scn.DSChooseCard(sidious);
-        }
+        assertFalse(scn.DSHasCardChoiceAvailable(vader));
+        scn.DSChooseCard(sidious);
         scn.PassAllResponses();
         assertSame(sidious, order.getAttachedTo());
     }
@@ -189,15 +187,8 @@ public class Card_1116_048_Tests {
             scn.PrepareDSDestiny(5);
             scn.PrepareDSDestiny(6);
             scn.DSPlayCard(sniper);
-            for (int i = 0; i < 90 && !scn.AwaitingDSControlPhaseActions(); i++) {
-                if (scn.DSHasCardChoiceAvailable(saber)) scn.DSChooseCard(saber);
-                else if (scn.DSHasCardChoiceAvailable(quiGon)) scn.DSChooseCard(quiGon);
-                else if (scn.DSHasCardChoiceAvailable(order)) scn.DSChooseCard(order);
-                else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
-                else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-                else fail("Unexpected Sniper or relocation decision: " + scn.GetCurrentDecision().getText());
-            }
-            assertTrue(scn.AwaitingDSControlPhaseActions());
+            scn.DSChooseCard(saber);
+            scn.PassAllResponsesUntil("Control action");
             assertInZone(Zone.LOST_PILE, quiGon);
             if (sidiousOnTable) assertSame(sidious, order.getAttachedTo());
             else assertInZone(Zone.LOST_PILE, order);

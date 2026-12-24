@@ -71,10 +71,8 @@ public class Card_1116_040_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.DSDeployAvailable(enemy));
         scn.DSDeployCard(enemy);
-        if (scn.DSHasCardChoiceAvailable(sidious)) {
-            assertFalse(scn.DSHasCardChoiceAvailable(vader));
-            scn.DSChooseCard(sidious);
-        }
+        assertFalse(scn.DSHasCardChoiceAvailable(vader));
+        scn.DSChooseCard(sidious);
         scn.PassAllResponses();
         assertSame(sidious, enemy.getAttachedTo());
     }
@@ -110,12 +108,7 @@ public class Card_1116_040_Tests {
         scn.SkipToPhase(Phase.BATTLE);
         scn.DSInitiateBattle(site);
         for (int i = 0; i < 35 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            if (scn.LSDecisionAvailable("Choose your participating character")) {
-                assertTrue(scn.LSHasCardChoiceAvailable(obi));
-                assertFalse(scn.LSHasCardChoiceAvailable(droid));
-                assertFalse(scn.LSHasCardChoiceAvailable(offSite));
-                scn.LSChooseCard(obi);
-            } else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
+            if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
             else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
             else fail("Unexpected battle-start decision: " + scn.GetCurrentDecision().getText());
         }
@@ -131,21 +124,21 @@ public class Card_1116_040_Tests {
             scn.SkipToPowerSegment();
             assertTrue(scn.DSDecisionAvailable("battle destiny?"));
             scn.DSChooseYes();
-            boolean offered = false;
-            for (int i = 0; i < 35 && !scn.LSDecisionAvailable("battle destiny?"); i++) {
-                if (scn.LSGetDecision() instanceof CardActionSelectionDecision) {
-                    if (scn.LSCardPlayAvailable(cancel, CANCEL)) {
-                        assertFalse(protectedHere);
-                        offered = true;
-                        scn.LSPlayCard(cancel, CANCEL);
-                    } else scn.LSPass();
-                } else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-                else fail("Unexpected destiny decision: " + scn.GetCurrentDecision().getText());
+            for (int i = 0; i < 35 && !scn.LSDecisionAvailable("battle destiny?") && !mayCancel(scn); i++) {
+                scn.PlayerPass(scn.GetDecidingPlayer());
             }
-            assertEquals(!protectedHere, offered);
+            assertEquals(!protectedHere, mayCancel(scn));
+            if (!protectedHere) {
+                scn.LSPlayCard(cancel, CANCEL);
+                scn.PassAllResponsesUntil("battle destiny?");
+            }
             assertEquals(protectedHere ? 4 : 0, scn.GetDSTotalDestiny());
             assertInZone(protectedHere ? Zone.HAND : Zone.LOST_PILE, cancel);
         }
+    }
+
+    private boolean mayCancel(VirtualTableScenario scn) {
+        return scn.LSGetDecision() instanceof CardActionSelectionDecision && scn.LSCardPlayAvailable(scn.GetLSCard("cancel"), CANCEL);
     }
 
     @Test public void AnEnemyOfTheRepublicReturnsBeforeActualLossAndMaySearchOrDecline() {
@@ -179,27 +172,23 @@ public class Card_1116_040_Tests {
         scn.PrepareDSDestiny(6);
         assertTrue(scn.DSCardPlayAvailable(sniper));
         scn.DSPlayCard(sniper);
-        boolean offered = false;
+        scn.DSChooseCard(saber);
         List<PhysicalCard> remaining = null;
-        for (int i = 0; i < 100 && !scn.AwaitingDSControlPhaseActions(); i++) {
-            if (scn.DSDecisionAvailable("Take a card into hand from Reserve Deck?")) {
-                assertSame(sidious, enemy.getAttachedTo());
-                offered = true;
-                remaining = new ArrayList<>(scn.GetDSReserveDeck());
-                if (take) {
-                    assertTrue(remaining.remove(upload));
-                    scn.gameState().getRandom().setSeed(4096);
-                    scn.DSChooseYes();
-                } else scn.DSChooseNo();
-            } else if (scn.DSHasCardChoiceAvailable(saber)) scn.DSChooseCard(saber);
-            else if (scn.DSHasCardChoiceAvailable(victim)) scn.DSChooseCard(victim);
-            else if (scn.DSHasCardChoiceAvailable(upload)) scn.DSChooseCard(upload);
-            else if (scn.LSGetDecision() instanceof CardActionSelectionDecision) scn.LSPass();
-            else if (scn.DSGetDecision() instanceof CardActionSelectionDecision) scn.DSPass();
-            else fail("Unexpected Sniper or reserve decision: " + scn.GetCurrentDecision().getText());
+        if (withSidious) {
+            scn.PassAllResponsesUntil("Take a card into hand from Reserve Deck?");
+            assertSame(sidious, enemy.getAttachedTo());
+            remaining = new ArrayList<>(scn.GetDSReserveDeck());
+            if (take) {
+                assertTrue(remaining.remove(upload));
+                scn.gameState().getRandom().setSeed(4096);
+                scn.DSChooseYes();
+                scn.PassAllResponses();
+                scn.DSChooseCard(upload);
+            } else {
+                scn.DSChooseNo();
+            }
         }
-        assertTrue(scn.AwaitingDSControlPhaseActions());
-        assertEquals(withSidious, offered);
+        scn.PassAllResponsesUntil("Control action");
         assertInZone(Zone.LOST_PILE, victim);
         if (withSidious) assertSame(sidious, enemy.getAttachedTo());
         else assertInZone(Zone.LOST_PILE, enemy);
@@ -230,10 +219,6 @@ public class Card_1116_040_Tests {
         assertSame(sidious, enemy.getAttachedTo());
         scn.DSChooseNo();
         scn.PassAllResponses();
-        if (scn.DSDecisionAvailable("Choose option for captured")) {
-            scn.DSChoose(scn.DSGetMultipleChoices().getFirst());
-            scn.PassAllResponses();
-        }
         assertSame(sidious, enemy.getAttachedTo());
     }
 

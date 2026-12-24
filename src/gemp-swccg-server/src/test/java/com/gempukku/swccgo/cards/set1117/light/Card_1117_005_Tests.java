@@ -88,10 +88,8 @@ public class Card_1117_005_Tests {
         assertTrue(scn.LSDeployAvailable(saber));
         scn.LSDeployCard(saber);
         scn.PassAllResponses();
-        if (scn.LSAnyDecisionsAvailable() && scn.LSHasCardChoiceAvailable(scn.GetLSCard("obiwan"))) {
-            assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")));
-            scn.LSChooseCard(scn.GetLSCard("obiwan"));
-        }
+        assertFalse(scn.LSHasCardChoiceAvailable(scn.GetLSCard("luke")));
+        scn.LSChooseCard(scn.GetLSCard("obiwan"));
         scn.PassAllResponses();
         assertEquals(scn.GetLSCard("obiwan"), saber.getAttachedTo());
     }

@@ -155,12 +155,8 @@ public class Card_1115_059_Tests {
     }
 
     private void startBattleToWeapons(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl site) {
-        scn.SkipToPhase(Phase.BATTLE);
         scn.EnsureDSForcePile(4);
-        scn.DSInitiateBattle(site);
-        for (int i = 0; i < 6 && !scn.AwaitingDSWeaponsSegmentActions(); i++) {
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass(); else scn.DSPass();
-        }
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
     }
 
     @Test
@@ -186,15 +182,7 @@ public class Card_1115_059_Tests {
         assertTrue(scn.DSChoiceAvailable("Combined"));
         scn.DSChoose("Separately");
         // Only the 1 Force from Scout Mercenary is used; both firings are free.
-        for (int i = 0; i < 40; i++) {
-            if (scn.DSHasCardChoiceAvailable(luke)) {
-                scn.DSChooseCard(luke);
-                continue;
-            }
-            if (scn.AwaitingDSWeaponsSegmentActions() && i > 2) break;
-            if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
-            else if (scn.DSAnyDecisionsAvailable()) scn.DSPass();
-        }
+        fireBothShotsAt(scn, luke, false);
         assertEquals(forceBefore - 1, scn.GetDSForcePileCount());
     }
 
@@ -218,6 +206,15 @@ public class Card_1115_059_Tests {
         assertTrue(scn.DSCardActionAvailable(blaster, "Fire"));
     }
 
+    private void fireBothShotsAt(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl target, boolean combined) {
+        // Combined shots share one target, chosen once.
+        for (int shot = 0; shot < (combined ? 1 : 2); shot++) {
+            scn.PassAllResponsesUntil("Choose target");
+            scn.DSChooseCard(target);
+        }
+        scn.PassAllResponsesUntil("weapons segment");
+    }
+
     /** Fires the Imperial Blaster twice at Luke (defense value 4) with weapon destinies 3 and 2. Returns true if Luke was hit. */
     private boolean firesTwiceAtLuke(String mode) {
         var scn = GetScenario();
@@ -233,15 +230,7 @@ public class Card_1115_059_Tests {
         int reserve = scn.GetDSReserveDeckCount();
         scn.DSUseCardAction(merc, "Fire a DH-17 blaster twice");
         scn.DSChoose(mode);
-        for (int i = 0; i < 40 && !(scn.AwaitingDSWeaponsSegmentActions() || scn.AwaitingLSWeaponsSegmentActions()); i++) {
-            if (scn.DSHasCardChoiceAvailable(luke)) {
-                scn.DSChooseCard(luke);
-            } else if (scn.LSAnyDecisionsAvailable()) {
-                scn.LSPass();
-            } else {
-                scn.DSPass();
-            }
-        }
+        fireBothShotsAt(scn, luke, mode.equals("Combined"));
         assertEquals(reserve - 2, scn.GetDSReserveDeckCount());
         if (scn.AwaitingLSWeaponsSegmentActions()) {
             scn.LSPass();

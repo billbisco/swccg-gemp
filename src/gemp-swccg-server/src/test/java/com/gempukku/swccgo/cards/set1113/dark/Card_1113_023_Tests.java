@@ -214,7 +214,7 @@ public class Card_1113_023_Tests {
 
     /** Walks through the responses after a battle is initiated and checks the 'react' is never offered. */
     private void assertNoReactOfferedDuringBattleStart(VirtualTableScenario scn) {
-        assertTrue("battle started", scn.IsActiveBattle());
+        assertTrue(scn.IsActiveBattle());
         for (int i = 0; i < 8 && scn.IsActiveBattle() && !scn.AwaitingDSWeaponsSegmentActions() && !scn.AwaitingLSWeaponsSegmentActions(); i++) {
             if (scn.DSGetDecision() != null) {
                 assertFalse(scn.DSActionAvailable("Deploy a 'bluff card' as a 'react'"));
@@ -252,10 +252,6 @@ public class Card_1113_023_Tests {
         assertTrue(scn.DSHasCardChoiceAvailable(bluff1));
         scn.DSChooseCard(bluff1);
         scn.PassAllResponses();
-        if (scn.DSHasCardChoiceAvailable(site)) {
-            scn.DSChooseCard(site);
-            scn.PassAllResponses();
-        }
         assertEquals(site, bluff1.getAtLocation());
         assertEquals(force - 2, scn.GetDSForcePileCount());
         // once per battle

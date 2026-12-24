@@ -45,14 +45,8 @@ public class Card_1116_011_Tests {
 
             @Override
             public void Setup(VirtualTableScenario s) {
-                if (s.LSDecisionAvailable("Choose your Objective")) s.LSChooseCard(s.GetLSCard("objective"));
-                if (s.LSDecisionAvailable("Choose Coruscant system")) s.LSChooseCard(s.GetLSCard("coruscant"));
-                if (s.LSDecisionAvailable("Choose Blockade Flagship: Prison")) s.LSChooseCard(s.GetLSCard("prison"));
-                if (s.LSDecisionAvailable("Choose Palpatine to imprison")) s.LSChooseCard(s.GetLSCard("palpatine"));
-                if (s.LSDecisionAvailable("Choose Security Control")) {
-                    if (takeSecurity) s.LSChooseCard(s.GetLSCard("security"));
-                    else s.LSChooseCards();
-                }
+                if (takeSecurity) s.LSChooseCard(s.GetLSCard("security"));
+                else s.LSChooseCards();
             }
         };
     }
@@ -121,8 +115,7 @@ public class Card_1116_011_Tests {
         s.SkipToLSTurn(Phase.DEPLOY); s.MoveCardsToTopOfLSReserveDeck(dock, plains);
         assertTrue(s.LSCardActionAvailable(objective, text));
         s.LSUseCardAction(objective, text); s.PassAllResponses();
-        if (s.LSHasCardChoiceAvailable(dock)) s.LSChooseCard(dock);
-        if (s.LSDecisionAvailable("Choose a location to deploy")) s.LSChooseCard(s.GetLSCard("coruscant"));
+        s.LSChooseCard(dock);
         s.PassAllResponses();
         assertEquals(Zone.LOCATIONS, dock.getZone());
         assertEquals(Title.Coruscant, dock.getBlueprint().getSystemName());
@@ -155,7 +148,7 @@ public class Card_1116_011_Tests {
         s.MoveCardsToTopOfLSReserveDeck(marker, clone);
         s.gameState().markCardsRevealedFromPile(List.of(marker));
         assertTrue(s.LSDeployAvailable(trooper)); s.LSDeployCard(trooper);
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(dock);
+        s.LSChooseCard(dock);
         s.PassAllResponses();
         assertTrue(objective.isFlipped()); assertTrue(s.LSHasCardChoiceAvailable(clone));
         s.LSChooseCard(clone); s.PassAllResponses();
@@ -179,8 +172,8 @@ public class Card_1116_011_Tests {
         assertTrue(s.LSCardActionAvailable(objective, text));
         int force = s.GetLSForcePileCount();
         s.LSUseCardAction(objective, text); s.PassAllResponses();
-        if (s.LSHasCardChoiceAvailable(clone)) s.LSChooseCard(clone);
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(dock);
+        s.LSChooseCard(clone);
+        s.LSChooseCard(dock);
         s.PassAllResponses();
         assertEquals(dock, clone.getAtLocation());
         assertEquals(force - clone.getBlueprint().getDeployCost(), s.GetLSForcePileCount(), s.epsilon);
@@ -257,8 +250,8 @@ public class Card_1116_011_Tests {
         s.MoveCardsToLocation(site, target, s.GetDSCard("emperor"));
         s.MoveCardsToHand(lightning); s.SkipToDSTurn(Phase.CONTROL); s.PrepareDSDestiny(6);
         s.DSPlayCard(lightning, "Make target lost");
-        if (s.DSDecisionAvailable("Choose Emperor")) s.DSChooseCard(s.GetDSCard("emperor"));
-        if (s.DSDecisionAvailable("Choose character")) s.DSChooseCard(target);
+        s.DSChooseCard(s.GetDSCard("emperor"));
+        s.DSChooseCard(target);
         s.PassDestinyDrawResponses();
         for (int i = 0; i < 70 && !s.AwaitingLSForceLossPayment()
                 && s.GetCurrentDecision().getText().contains("Optional responses"); i++) {
@@ -325,7 +318,7 @@ public class Card_1116_011_Tests {
         s.MoveLocationToTable(dock); s.MoveCardsToLocation(s.GetLSStartingLocation(), s.GetLSCard("palpatine"));
         s.MoveCardsToHand(trooper); s.LSActivateForceCheat(8); s.SkipToLSTurn(Phase.DEPLOY);
         assertTrue(s.LSDeployAvailable(trooper)); s.LSDeployCard(trooper);
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(dock);
+        s.LSChooseCard(dock);
         s.PassAllResponses();
         assertEquals(dock, trooper.getAtLocation()); assertFalse(objective.isFlipped());
     }
@@ -338,7 +331,6 @@ public class Card_1116_011_Tests {
         assertFalse(palpatine.isImprisoned());
         if (s.AwaitingDSDeployPhaseActions()) s.DSPass();
         s.LSExecuteAdHocEffect(dock, effect.apply(s, palpatine));
-        if (s.LSDecisionAvailable("Choose prison")) s.LSChooseCard(s.GetLSCard("prison"));
         s.PassAllResponses();
         return s;
     }
