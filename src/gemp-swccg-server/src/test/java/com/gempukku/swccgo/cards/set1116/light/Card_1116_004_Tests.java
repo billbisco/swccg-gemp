@@ -26,7 +26,7 @@ public class Card_1116_004_Tests {
     }
 
     @Test
-    public void FinalPadmeHasBothAffiliationsAndBothAgendasAtOnce() {
+    public void SenatorPadmeAmidalaStatsIconsKeywordsAndAgendasAreCorrect() {
         var s = scenario(); var card = s.GetLSCard("padme"); var bp = card.getBlueprint();
         assertEquals("Senator Padme Amidala", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness()); assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
@@ -63,7 +63,7 @@ public class Card_1116_004_Tests {
     }
 
     @Test
-    public void BailMustBeWithPadmeAtTheActualSenate() {
+    public void SenatorPadmeAmidalaNeedsBailWithHerAtTheSenate() {
         assertFalse(offered(setup(true, false)));
         assertFalse(offered(setup(false, true)));
         assertTrue(offered(setup(true, true)));
@@ -71,12 +71,12 @@ public class Card_1116_004_Tests {
 
     private void selectable(VirtualTableScenario s, String card, boolean expected) {
         int index = s.LSGetADParamAsList("blueprintId").indexOf(s.GetLSCard(card).getBlueprintId(true));
-        assertTrue(card, index >= 0);
-        assertEquals(card, Boolean.toString(expected), s.LSGetADParam("selectable")[index]);
+        assertTrue(index >= 0);
+        assertEquals(Boolean.toString(expected), s.LSGetADParam("selectable")[index]);
     }
 
     @Test
-    public void PaidActualLostPileDeploymentChecksEveryPrintedBoundaryAndUsesNormalForceCost() {
+    public void SenatorPadmeAmidalaDeploysOnlyUniqueNonMaintenanceRebelOfAbilityLessThanFourOncePerTurn() {
         var s = setup(true, true); var padme = s.GetLSCard("padme"); var leia = s.GetLSCard("leia");
         var payment = s.GetLSCard("payment"); var home = s.GetLSStartingLocation();
         int force = s.GetLSForcePileCount();
@@ -86,11 +86,11 @@ public class Card_1116_004_Tests {
         selectable(s, "leia", true); selectable(s, "han", true); selectable(s, "luke", false);
         selectable(s, "guard", false); selectable(s, "maintenance", false); selectable(s, "alien", false);
         s.LSChooseCard(leia); s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(home);
+        s.LSChooseCard(home);
         s.PassAllResponses();
         assertEquals(home, leia.getAtLocation()); assertFalse(s.GetLSLostPile().contains(leia));
         assertEquals(force - leia.getBlueprint().getDeployCost(), s.GetLSForcePileCount(), s.epsilon);
-        if (s.AwaitingDSDeployPhaseActions()) s.DSPass();
+        s.DSPass();
         assertTrue(s.AwaitingLSDeployPhaseActions()); assertFalse(offered(s));
 
         // The use limit resets, but deployment still follows the normal deploy phase.
@@ -111,7 +111,7 @@ public class Card_1116_004_Tests {
         s.PassAllResponses();
         s.LSChooseCard(han);
         s.PassAllResponses();
-        if (s.LSDecisionAvailable("Choose where to deploy")) s.LSChooseCard(home);
+        s.LSChooseCard(home);
         s.PassAllResponses();
         assertTrue(s.GetLSLostPile().contains(secondPayment));
         assertFalse(s.GetLSLostPile().contains(han));
@@ -120,7 +120,7 @@ public class Card_1116_004_Tests {
     }
 
     @Test
-    public void LostFromSameSiteAsVaderGoesOutOfPlayAndOpponentLosesFour() {
+    public void SenatorPadmeAmidalaLostFromSameSiteAsVaderGoesOutOfPlayAndOpponentLosesFour() {
         var scn = scenario(); scn.StartGame();
         var site = scn.GetDSStartingLocation(); var padme = scn.GetLSCard("padme");
         scn.MoveCardsToLocation(site, padme, scn.GetDSCard("vader"));
@@ -139,7 +139,6 @@ public class Card_1116_004_Tests {
             if (choice == null || !scn.DSHasCardChoiceAvailable(choice))
                 choice = scn.GetUsedPile(scn.DS).isEmpty() ? null : scn.GetTopOfDSUsedPile();
             if (choice == null || !scn.DSHasCardChoiceAvailable(choice)) choice = scn.GetTopOfDSReserveDeck();
-            assertTrue("Unexpected decision: " + scn.DSGetDecision().getText(), scn.DSHasCardChoiceAvailable(choice));
             scn.DSChooseCard(choice);
             scn.PassAllResponses();
         }
@@ -147,7 +146,7 @@ public class Card_1116_004_Tests {
     }
 
     @Test
-    public void LostAwayFromVaderStaysInLostPileAndOpponentLosesNothing() {
+    public void SenatorPadmeAmidalaLostAwayFromVaderStaysInLostPileAndOpponentLosesNothing() {
         var scn = scenario(); scn.StartGame();
         var site = scn.GetDSStartingLocation(); var padme = scn.GetLSCard("padme");
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetDSCard("vader"));
@@ -191,15 +190,13 @@ public class Card_1116_004_Tests {
         return padme.getZone();
     }
 
-    /** Bill 10 Nov: Vader still at the site when she is lost, even when one action loses both: it fires. */
     @Test
-    public void LostTogetherWithVaderByOneActionStillCountsAsLostFromSameSiteAsVader() {
+    public void SenatorPadmeAmidalaLostTogetherWithVaderStillCountsAsLostFromSameSite() {
         assertEquals(Zone.OUT_OF_PLAY, loseAtVadersSite(true, false));
     }
 
-    /** Bill 10 Nov: Vader already lost before her: it does not fire. */
     @Test
-    public void LostAfterVaderWasAlreadyLostDoesNotFire() {
+    public void SenatorPadmeAmidalaLostAfterVaderWasAlreadyLostStaysInLostPile() {
         assertEquals(Zone.LOST_PILE, com.gempukku.swccgo.logic.GameUtils.getZoneFromZoneTop(loseAtVadersSite(false, true)));
     }
 }

@@ -23,7 +23,7 @@ public class Card_1116_017_Tests {
     }
 
     @Test
-    public void KashyyykWookieeHavenMetadataMatchesPrintedImage() {
+    public void KashyyykWookieeHavenStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario();
         var bp = scn.GetLSCard("haven").getBlueprint();
         assertEquals("Kashyyyk: Wookiee Haven (Forest)", bp.getTitle());

@@ -28,7 +28,7 @@ public class Card_1116_007_Tests {
     }
 
     @Test
-    public void BlockadeFlagshipPrisonMetadataMatchesPrinted70Image() {
+    public void BlockadeFlagshipPrisonStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario(); var bp = scn.GetLSCard("prison").getBlueprint();
         assertEquals("Blockade Flagship: Prison", bp.getTitle());
         assertFalse(bp.hasVirtualSuffix()); assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());

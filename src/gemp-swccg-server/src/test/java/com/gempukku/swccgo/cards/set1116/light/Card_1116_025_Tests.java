@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 public class Card_1116_025_Tests {
     private VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(new HashMap<>() {{
-            put("infinity", "1116_25");
+            put("freighter", "1116_25");
             put("boshek", "1_4");
             put("pilot", "2_23");
             put("corvette", "1_140");
@@ -30,12 +30,12 @@ public class Card_1116_025_Tests {
     }
 
     @Test
-    public void InfinityPrintedStatsIconsKeywordsAndBlankLoreAreCorrect() {
+    public void BoSheksModifiedLightFreighterStatsIconsAndModelAreCorrect() {
         var scn = GetScenario();
-        var bp = scn.GetLSCard("infinity").getBlueprint();
-        assertEquals("Infinity", bp.getTitle());
+        var bp = scn.GetLSCard("freighter").getBlueprint();
+        assertEquals("BoShek's Modified Light Freighter", bp.getTitle());
         assertFalse(bp.hasVirtualSuffix());
-        assertEquals("", bp.getLore());
+        assertEquals("Modern Corellian design. Length 100 meters. Features engine system similar to that of a Corellian corvette. Dorsal hatch reveals hangar bay.", bp.getLore());
         assertEquals(Side.LIGHT, bp.getSide());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(3, bp.getDestiny(), scn.epsilon);
@@ -57,42 +57,42 @@ public class Card_1116_025_Tests {
     }
 
     @Test
-    public void InfinityDeploysToSystemWithSimultaneousPilotForOrdinaryCombinedCost() {
+    public void BoSheksModifiedLightFreighterDeploysToSystemWithSimultaneousPilotForOrdinaryCombinedCost() {
         var scn = GetScenario();
         scn.StartGame();
         scn.SkipToLSTurn(Phase.CONTROL);
-        scn.MoveCardsToLSHand(scn.GetLSCard("infinity"), scn.GetLSCard("boshek"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("freighter"), scn.GetLSCard("boshek"));
         scn.EnsureLSForcePile(7);
         scn.SkipToPhase(Phase.DEPLOY);
-        scn.LSDeployCard(scn.GetLSCard("infinity"));
+        scn.LSDeployCard(scn.GetLSCard("freighter"));
         assertTrue(scn.LSDecisionAvailable("simultaneously deploy aboard"));
         scn.LSChooseCard(scn.GetLSCard("boshek"));
         scn.LSChooseCard(scn.GetLSStartingLocation());
         scn.PassAllResponses();
-        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("infinity"));
-        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("infinity"), scn.GetLSCard("boshek")));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("freighter"));
+        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("freighter"), scn.GetLSCard("boshek")));
         assertEquals(0, scn.GetLSForcePileCount());
     }
 
     @Test
-    public void InfinityCannotDeployWithOnlyTwoForce() {
+    public void BoSheksModifiedLightFreighterCannotDeployWithOnlyTwoForce() {
         var scn = GetScenario();
         scn.StartGame();
         scn.SkipToLSTurn(Phase.CONTROL);
-        scn.MoveCardsToLSHand(scn.GetLSCard("infinity"), scn.GetLSCard("boshek"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("freighter"), scn.GetLSCard("boshek"));
         scn.EnsureLSForcePile(2);
         while (scn.GetLSForcePileCount() > 2) scn.MoveCardsToTopOfLSUsedPile(scn.GetTopOfLSForcePile());
         scn.SkipToPhase(Phase.DEPLOY);
         assertTrue(scn.AwaitingLSDeployPhaseActions());
         assertEquals(2, scn.GetLSForcePileCount());
-        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("infinity")));
+        assertFalse(scn.LSDeployAvailable(scn.GetLSCard("freighter")));
     }
 
     private VirtualTableScenario Ready(int boShekPlacement) {
         var scn = GetScenario();
         scn.StartGame();
         scn.SkipToLSTurn(Phase.ACTIVATE);
-        var ship = scn.GetLSCard("infinity");
+        var ship = scn.GetLSCard("freighter");
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), ship);
         if (boShekPlacement == 1) scn.BoardAsPilot(ship, scn.GetLSCard("boshek"));
         else {
@@ -110,7 +110,7 @@ public class Card_1116_025_Tests {
     }
 
     private void CheckBonuses(VirtualTableScenario scn, boolean active) {
-        var ship = scn.GetLSCard("infinity");
+        var ship = scn.GetLSCard("freighter");
         assertEquals(active ? 5 : 3, scn.GetManeuver(ship));
         assertEquals(active ? 6 : 4, scn.GetHyperspeed(ship));
         assertEquals(active ? 4 : 0,
@@ -118,66 +118,66 @@ public class Card_1116_025_Tests {
     }
 
     @Test
-    public void InfinityGainsManeuverHyperspeedAndImmunityWhileBoShekPilots() {
+    public void BoSheksModifiedLightFreighterGainsManeuverHyperspeedAndImmunityWhileBoShekPilots() {
         CheckBonuses(Ready(1), true);
     }
 
     @Test
-    public void InfinityDoesNotGainBonusesFromAnotherPilot() {
+    public void BoSheksModifiedLightFreighterDoesNotGainBonusesFromAnotherPilot() {
         CheckBonuses(Ready(0), false);
     }
 
     @Test
-    public void InfinityDoesNotGainBonusesFromBoShekAtAnotherLocation() {
+    public void BoSheksModifiedLightFreighterDoesNotGainBonusesFromBoShekAtAnotherLocation() {
         CheckBonuses(Ready(2), false);
     }
 
     @Test
-    public void InfinityDoesNotGainBonusesFromBoShekPilotingAnotherShipHere() {
+    public void BoSheksModifiedLightFreighterDoesNotGainBonusesFromBoShekPilotingAnotherShipHere() {
         CheckBonuses(Ready(3), false);
     }
 
     @Test
-    public void InfinityLosesAndRegainsBonusesWhenBoShekLeavesAndReturns() {
+    public void BoSheksModifiedLightFreighterLosesAndRegainsBonusesWhenBoShekLeavesAndReturns() {
         var scn = Ready(1);
-        scn.BoardAsPilot(scn.GetLSCard("infinity"), scn.GetLSCard("pilot"));
+        scn.BoardAsPilot(scn.GetLSCard("freighter"), scn.GetLSCard("pilot"));
         scn.MoveCardsToLSHand(scn.GetLSCard("boshek"));
         CheckBonuses(scn, false);
-        scn.BoardAsPilot(scn.GetLSCard("infinity"), scn.GetLSCard("boshek"));
+        scn.BoardAsPilot(scn.GetLSCard("freighter"), scn.GetLSCard("boshek"));
         CheckBonuses(scn, true);
     }
 
     @Test
-    public void InfinityCanMoveSixParsecsWithBoShekForNormalMovementCost() {
+    public void BoSheksModifiedLightFreighterCanMoveSixParsecsWithBoShekForNormalMovementCost() {
         var scn = Ready(1);
         var destination = scn.GetLSCard("kessel");
         scn.MoveLocationToTable(destination);
         scn.EnsureLSForcePile(10);
         scn.SkipToPhase(Phase.MOVE);
         int force = scn.GetLSForcePileCount();
-        assertEquals(6, scn.GetHyperspeed(scn.GetLSCard("infinity")));
-        scn.LSMoveCard(scn.GetLSCard("infinity"), destination);
+        assertEquals(6, scn.GetHyperspeed(scn.GetLSCard("freighter")));
+        scn.LSMoveCard(scn.GetLSCard("freighter"), destination);
         scn.PassAllResponses();
-        assertAtLocation(destination, scn.GetLSCard("infinity"));
+        assertAtLocation(destination, scn.GetLSCard("freighter"));
         assertEquals(force - 1, scn.GetLSForcePileCount());
     }
 
     @Test
-    public void InfinityCannotMoveSixParsecsWithoutBoShek() {
+    public void BoSheksModifiedLightFreighterCannotMoveSixParsecsWithoutBoShek() {
         var scn = Ready(0);
         scn.MoveLocationToTable(scn.GetLSCard("kessel"));
         scn.EnsureLSForcePile(10);
         scn.SkipToPhase(Phase.MOVE);
-        scn.LSUseCardAction(scn.GetLSCard("infinity"), "Move using hyperspeed");
+        scn.LSUseCardAction(scn.GetLSCard("freighter"), "Move using hyperspeed");
         assertTrue(scn.LSHasCardChoiceAvailable(scn.GetDSStartingLocation()));
         assertTrue(scn.LSHasCardChoiceNotAvailable(scn.GetLSCard("kessel")));
     }
 
     @Test
-    public void InfinityMayAddOneToActualBattlegroundSystemForceDrain() {
+    public void BoSheksModifiedLightFreighterMayAddOneToActualBattlegroundSystemForceDrain() {
         var scn = DrainReady(1, false);
         int lost = scn.GetDSLostPileCount();
-        scn.LSUseCardAction(scn.GetLSCard("infinity"), "Add 1 to Force drain");
+        scn.LSUseCardAction(scn.GetLSCard("freighter"), "Add 1 to Force drain");
         scn.PassAllResponses();
         assertEquals(2, scn.GetForceDrainTotal());
         scn.DSPayRemainingForceLossFromReserveDeck();
@@ -186,10 +186,10 @@ public class Card_1116_025_Tests {
     }
 
     @Test
-    public void InfinityMayDeclineItsBattlegroundSystemDrainBonus() {
+    public void BoSheksModifiedLightFreighterMayDeclineItsBattlegroundSystemDrainBonus() {
         var scn = DrainReady(1, false);
         int lost = scn.GetDSLostPileCount();
-        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("infinity"), "Add 1 to Force drain"));
+        assertTrue(scn.LSCardActionAvailable(scn.GetLSCard("freighter"), "Add 1 to Force drain"));
         scn.PassAllResponses();
         assertEquals(1, scn.GetForceDrainTotal());
         scn.DSPayRemainingForceLossFromReserveDeck();
@@ -198,58 +198,58 @@ public class Card_1116_025_Tests {
     }
 
     @Test
-    public void InfinityDoesNotOfferDrainBonusWithBoShekAtAnotherLocation() {
+    public void BoSheksModifiedLightFreighterDoesNotOfferDrainBonusWithBoShekAtAnotherLocation() {
         var scn = DrainReady(2, false);
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("infinity"), "Add 1 to Force drain"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("freighter"), "Add 1 to Force drain"));
         scn.PassAllResponses();
         assertEquals(1, scn.GetForceDrainTotal());
     }
 
     @Test
-    public void InfinityDoesNotOfferDrainBonusAtNonBattlegroundSystem() {
+    public void BoSheksModifiedLightFreighterDoesNotOfferDrainBonusAtNonBattlegroundSystem() {
         var scn = DrainReady(1, true);
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("infinity"), "Add 1 to Force drain"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("freighter"), "Add 1 to Force drain"));
         scn.PassAllResponses();
         assertEquals(3, scn.GetForceDrainTotal());
     }
 
     @Test
-    public void InfinityDoesNotModifyAForceDrainAtAnotherBattlegroundSystem() {
+    public void BoSheksModifiedLightFreighterDoesNotModifyAForceDrainAtAnotherBattlegroundSystem() {
         var scn = Ready(1);
         var system = scn.GetDSStartingLocation();
         scn.MoveCardsToLocation(system, scn.GetLSCard("corvette"));
         scn.SkipToPhase(Phase.CONTROL);
         scn.LSForceDrainAt(system);
         scn.DSPass();
-        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("infinity"), "Add 1 to Force drain"));
+        assertFalse(scn.LSCardActionAvailable(scn.GetLSCard("freighter"), "Add 1 to Force drain"));
         scn.PassAllResponses();
         assertEquals(1, scn.GetForceDrainTotal());
     }
 
     @Test
-    public void InfinitySurvivesThreeAttritionWithBoShekPiloting() {
+    public void BoSheksModifiedLightFreighterSurvivesThreeAttritionWithBoShekPiloting() {
         var scn = BattleReady(3);
         assertEquals(3, scn.GetUnpaidLSAttrition());
         scn.LSPayRemainingBattleDamageFromReserveDeck();
         scn.SkipToPhase(Phase.MOVE);
-        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("infinity"));
-        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("infinity"), scn.GetLSCard("boshek")));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("freighter"));
+        assertTrue(scn.IsAboardAsPilot(scn.GetLSCard("freighter"), scn.GetLSCard("boshek")));
     }
 
     @Test
-    public void InfinityMustStillSatisfyExactlyFourAttritionWithBoShekPiloting() {
+    public void BoSheksModifiedLightFreighterMustStillSatisfyExactlyFourAttritionWithBoShekPiloting() {
         var scn = BattleReady(4);
         scn.LSPayRemainingBattleDamageFromReserveDeck();
         assertEquals(4, scn.GetUnpaidLSAttrition());
         assertEquals("1", scn.GetADParam(scn.LS, "min")[0]);
-        scn.LSPayAttritionFromCardInPlay(scn.GetLSCard("infinity"));
+        scn.LSPayAttritionFromCardInPlay(scn.GetLSCard("freighter"));
         assertTrue(scn.LSDecisionAvailable("still want to forfeit"));
         scn.LSChooseYes();
         scn.PassAllResponses();
         assertTrue(scn.LSDecisionAvailable("Choose card to put on Lost Pile"));
-        scn.LSChooseCard(scn.GetLSCard("infinity"));
+        scn.LSChooseCard(scn.GetLSCard("freighter"));
         scn.PassAllResponses();
-        assertInZone(Zone.LOST_PILE, scn.GetLSCard("infinity"));
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("freighter"));
         assertInZone(Zone.LOST_PILE, scn.GetLSCard("boshek"));
     }
 
@@ -275,7 +275,7 @@ public class Card_1116_025_Tests {
         if (nonBattleground) {
             system = scn.GetDSCard("deathStar");
             scn.MoveLocationToTable(system);
-            scn.MoveCardsToLocation(system, scn.GetLSCard("infinity"));
+            scn.MoveCardsToLocation(system, scn.GetLSCard("freighter"));
         }
         scn.SkipToPhase(Phase.CONTROL);
         scn.LSForceDrainAt(system);

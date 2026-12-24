@@ -24,9 +24,10 @@ public class Card_1116_010_Tests {
     }
 
     @Test
-    public void SupremeChancellorPalpatineMetadataMatchesFinalPrinted53Image() {
+    public void SupremeChancellorPalpatineStatsIconsAndKeywordsAreCorrect() {
         var scn = scenario(); var bp = scn.GetLSCard("palpatine").getBlueprint();
         assertEquals("Supreme Chancellor Palpatine", bp.getTitle()); assertFalse(bp.hasVirtualSuffix());
+        assertEquals("Leader.", bp.getLore());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(0, bp.getDestiny(), scn.epsilon); assertEquals(4, bp.getDeployCost(), scn.epsilon);
         assertEquals(2, bp.getPower(), scn.epsilon); assertEquals(4, bp.getAbility(), scn.epsilon);

@@ -44,7 +44,7 @@ public class Card_1116_019_Tests {
         s.LSActivateForceCheat(5);
         if (darkTurn) {
             s.SkipToDSTurn(Phase.CONTROL);
-            if (s.DSAnyDecisionsAvailable()) s.DSPass();
+            s.DSPass();
         } else {
             s.SkipToLSTurn(Phase.CONTROL);
         }
@@ -60,15 +60,16 @@ public class Card_1116_019_Tests {
         String owner = s.GetCurrentPlayer();
         s.SkipToPhase(Phase.MOVE);
         assertEquals(owner, s.GetCurrentPlayer());
-        if (owner.equals(s.DS) && s.DSAnyDecisionsAvailable()) s.DSPass();
+        if (owner.equals(s.DS)) s.DSPass();
     }
 
     @Test
-    public void WookieeGuideMatchesFinalUsedPrinting() {
+    public void WookieeGuideStatsIconsAndUsedSubtypeAreCorrect() {
         var s = scenario(); var bp = s.GetLSCard("guide").getBlueprint();
         assertEquals("Wookiee Guide", bp.getTitle()); assertTrue(bp.hasVirtualSuffix());
         assertEquals(Uniqueness.UNIQUE, bp.getUniqueness());
         assertEquals(ExpansionSet.VIRTUAL_ORIGINAL_SET_16, bp.getExpansionSet());
+        assertEquals("Chewie felt right at home in the forests of Endor, which closely resemble the environment on his homeworld of Kashyyyk.", bp.getLore());
         assertEquals(CardSubtype.USED, bp.getCardSubtype());
         assertEquals(4, bp.getDestiny(), s.epsilon);
         s.BlueprintCardTypeCheck(bp, new ArrayList<>(List.of(CardType.INTERRUPT)));
@@ -78,7 +79,7 @@ public class Card_1116_019_Tests {
     }
 
     @Test
-    public void StackUsesAnActualFriendlyLostWookieeAndLeavesOtherCardsAlone() {
+    public void WookieeGuideStackUsesAnActualFriendlyLostWookieeAndLeavesOtherCardsAlone() {
         var s = setup(true, false, false);
         var roar = s.GetLSCard("roar"); var guide = s.GetLSCard("guide");
         s.MoveCardsToTopOfLSLostPile(s.GetLSCard("wookiee"), s.GetLSCard("chewie"), s.GetLSCard("other"));
@@ -95,7 +96,7 @@ public class Card_1116_019_Tests {
     }
 
     @Test
-    public void NonWookieeInLostPileCannotProvideStackMode() {
+    public void WookieeGuideNonWookieeInLostPileCannotProvideStackMode() {
         var s = setup(true, false, false);
         s.MoveCardsToTopOfLSLostPile(s.GetLSCard("other"));
         advanceToFreshMoveDecision(s);
@@ -103,7 +104,7 @@ public class Card_1116_019_Tests {
     }
 
     @Test
-    public void NoHostDisablesAllThreeModes() {
+    public void WookieeGuideNoHostDisablesAllThreeModes() {
         var s = setup(false, true, false); var guide = s.GetLSCard("guide");
         s.MoveCardsToTopOfLSLostPile(s.GetLSCard("wookiee"));
         advanceToFreshMoveDecision(s);
@@ -129,20 +130,20 @@ public class Card_1116_019_Tests {
         assertFalse(s.LSHasCardChoicesAvailable(s.GetLSStartingLocation()));
         s.LSChooseCard(s.GetLSCard("forest")); s.PassAllResponses();
         assertEquals(s.GetLSCard("forest"), chosen.getAtLocation());
-        assertEquals("Printed deploy four, reduced by the actual host's global one", force - 3, s.GetLSForcePileCount());
+        assertEquals(force - 3, s.GetLSForcePileCount());
         assertTrue(s.GetStackedCards(roar).contains(other)); assertTrue(s.GetLSUsedPile().contains(guide));
         s.StackCardsOn(roar, chosen);
         assertFalse(query.mayDeployAsIfFromHand(s.gameState(), chosen));
     }
 
     @Test
-    public void DeployChoosesOnlyTheWookieeAtKashyyykAndPaysNormalCost() { checkDeployment(false); }
+    public void WookieeGuideDeployChoosesOnlyTheWookieeAtKashyyykAndPaysNormalCost() { checkDeployment(false); }
 
     @Test
-    public void UsedInterruptMayDirectTheSameLegalDeploymentOnDarkTurn() { checkDeployment(true); }
+    public void WookieeGuideUsedInterruptMayDirectTheSameLegalDeploymentOnDarkTurn() { checkDeployment(true); }
 
     @Test
-    public void NoKashyyykDestinationDisablesDeploymentMode() {
+    public void WookieeGuideNoKashyyykDestinationDisablesDeploymentMode() {
         var s = setup(true, false, false);
         s.StackCardsOn(s.GetLSCard("roar"), s.GetLSCard("wookiee"));
         advanceToFreshMoveDecision(s);
@@ -150,7 +151,7 @@ public class Card_1116_019_Tests {
     }
 
     @Test
-    public void DrawUsesTopXCountingAllStackedCardsAndCannotBeRepeatedWithAnotherCopy() {
+    public void WookieeGuideDrawUsesTopXCountingAllStackedCardsAndCannotBeRepeatedWithAnotherCopy() {
         var s = setup(true, false, false);
         var roar = s.GetLSCard("roar"); var guide = s.GetLSCard("guide");
         s.StackCardsOn(roar, s.GetLSCard("wookiee"), s.GetLSCard("other"));
@@ -164,13 +165,13 @@ public class Card_1116_019_Tests {
         assertEquals(2, s.GetStackedCards(roar).size());
         assertFalse(offered(s, s.GetLSCard("second"), DRAW));
         s.SkipToDSTurn(Phase.CONTROL);
-        if (s.DSAnyDecisionsAvailable()) s.DSPass();
+        s.DSPass();
         assertTrue(s.LSAnyDecisionsAvailable());
         assertFalse(offered(s, s.GetLSCard("second"), DRAW));
     }
 
     @Test
-    public void EmptyStackCannotProvideDrawMode() {
+    public void WookieeGuideEmptyStackCannotProvideDrawMode() {
         var s = setup(true, false, false);
         assertFalse(offered(s, s.GetLSCard("guide"), DRAW));
     }
