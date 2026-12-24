@@ -5,8 +5,12 @@ import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprint;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.state.GameState;
+import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.decisions.MultipleChoiceAwaitingDecision;
+import com.gempukku.swccgo.logic.modifiers.Modifier;
 import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.logic.timing.Effect;
+import com.gempukku.swccgo.logic.timing.EffectResult;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,71 +23,158 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * "A card says opponent: the player picks one opponent when the card is played" (docs/multiplayer.md), at the one place
- * where a player picks an action. The actions of a card that may ask for the opponent are gathered once for each
- * opponent and offered as one; when the player picks it, they are asked which opponent they mean.
+ * Makes cards that name "opponent" work with more than two players without changing them (docs/multiplayer.md): a card
+ * that asks for its player's opponent while the game gathers its lasting effects, triggers or actions is asked once for
+ * each opponent, and the answers are joined. With two players a card is asked once, as always.
  */
 public final class OpponentChoice {
     private OpponentChoice() {
     }
 
+    /** What a card answered, and whether it asked for its player's opponent on the way. */
+    private record Answer<T>(List<T> list, boolean askedForOpponent) {
+    }
+
+    private static <T> Answer<T> ask(TableSeats seats, String playerId, String opponent, Supplier<List<T>> card) {
+        List<T> list = new ArrayList<>();
+        boolean asked = seats.asksForOpponent(playerId, () -> {
+            List<T> answer = seats.facing(playerId, opponent, card);
+            if (answer != null)
+                list.addAll(answer);
+        });
+        return new Answer<>(list, asked);
+    }
+
     /**
-     * Gathers a player's top-level actions from one card.
-     * @param gather gathers the actions against the opponent the player is facing
+     * The lasting effects of a card against every opponent. Copies made by the same line of the card share a mark, so that
+     * an effect that does not depend on the opponent counts once (ModifiersLogic).
      */
-    public static List<Action> gather(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
+    public static List<Modifier> modifiers(SwccgGame game, String playerId, Supplier<List<Modifier>> card) {
+        TableSeats seats = game.getGameState().getTableSeats();
+        if (seats == null)
+            return card.get();
+        String facing = game.getGameState().getOpponent(playerId);
+        Answer<Modifier> first = ask(seats, playerId, facing, card);
+        if (!first.askedForOpponent())
+            return first.list();
+        Map<String, Object> marks = new HashMap<>();
+        List<Modifier> all = new ArrayList<>(mark(first.list(), marks));
+        for (String opponent : seats.getOpponents(playerId)) {
+            if (!opponent.equals(facing))
+                all.addAll(mark(ask(seats, playerId, opponent, card).list(), marks));
+        }
+        return all;
+    }
+
+    private static List<Modifier> mark(List<Modifier> modifiers, Map<String, Object> marks) {
+        Map<String, Integer> seen = new HashMap<>();
+        for (Modifier modifier : modifiers)
+            modifier.setSameLineMark(marks.computeIfAbsent(numbered(seen, modifier.getClass().getName()), line -> new Object()));
+        return modifiers;
+    }
+
+    private static String numbered(Map<String, Integer> seen, String key) {
+        return key + "|" + seen.merge(key, 1, Integer::sum);
+    }
+
+    /** Gathers the top-level actions a player has from one card. */
+    public static List<Action> topLevelActions(SwccgGame game, String playerId, PhysicalCard card, Supplier<List<Action>> gather) {
         GameState gameState = game.getGameState();
         TableSeats seats = gameState.getTableSeats();
-        if (seats == null)
+        // In a battle, duel or attack the opponent of the two in it is the other one
+        if (seats != null && seats.isFighting(gameState, playerId))
+            return seats.facing(playerId, gameState.getOpponent(playerId), gather);
+        // Battles and Force drains start at locations
+        return actions(game, playerId, card, null, card.getBlueprint().getCardCategory() == CardCategory.LOCATION, gather);
+    }
+
+    /**
+     * Gathers the responses a player has from one card.
+     * @param causedBy the player who did what is responded to, or null
+     */
+    public static <A extends Action> List<A> responses(SwccgGame game, String playerId, PhysicalCard card, String causedBy, Supplier<List<A>> gather) {
+        return actions(game, playerId, card, causedBy, false, gather);
+    }
+
+    /** Responses a location's game text gives to the players on one side of it: each of them has their own. */
+    public static <A extends Action> List<A> locationResponses(SwccgGame game, String playerId, PhysicalCard location, String causedBy, Supplier<List<A>> gather) {
+        List<A> responses = responses(game, playerId, location, causedBy, gather);
+        for (A response : responses) {
+            if (response instanceof RequiredGameTextTriggerAction)
+                ((RequiredGameTextTriggerAction) response).setTriggerForPlayer(playerId);
+        }
+        return responses;
+    }
+
+    public static String causedBy(Effect effect) {
+        return effect.getAction() == null ? null : effect.getAction().getPerformingPlayer();
+    }
+
+    public static String causedBy(EffectResult effectResult) {
+        return effectResult.getPerformingPlayerId();
+    }
+
+    private static <A extends Action> List<A> actions(SwccgGame game, String playerId, PhysicalCard card, String causedBy, boolean alwaysAskForEach, Supplier<List<A>> gather) {
+        GameState gameState = game.getGameState();
+        TableSeats seats = gameState.getTableSeats();
+        if (seats == null || playerId == null)
             return gather.get();
-        if (card.getOwner() != null && seats.areOpponents(playerId, card.getOwner()) && card.getBlueprint().getCardCategory() != CardCategory.LOCATION)
+        boolean location = card.getBlueprint().getCardCategory() == CardCategory.LOCATION;
+        if (!location && seats.areOpponents(playerId, card.getOwner()))
             return seats.facing(playerId, card.getOwner(), gather);
 
-        String facing = gameState.getOpponent(playerId);
-        List<String> opponents = seats.getOpponents(playerId);
-        if (!playerId.equals(gameState.getCurrentPlayerId()) || gameState.isDuringBattle() || gameState.isDuringAttack()
-                || opponents.size() < 2 || !mayAskForOpponent(card))
-            return seats.facing(playerId, facing, gather);
+        boolean opponentCausedIt = seats.areOpponents(playerId, causedBy);
+        String facing = opponentCausedIt ? causedBy : gameState.getOpponent(playerId);
+        Answer<A> first = ask(seats, playerId, facing, gather);
+        if (!alwaysAskForEach && !first.askedForOpponent())
+            return first.list();
 
-        if (opponents.remove(facing))
-            opponents.add(0, facing);
         Map<String, Map<String, Action>> offered = new LinkedHashMap<>();
-        for (String opponent : opponents) {
-            List<Action> actions = seats.facing(playerId, opponent, gather);
-            if (actions == null)
-                continue;
-            Map<String, Integer> seen = new HashMap<>();
-            for (Action action : actions) {
-                String same = action.getClass().getName() + "|" + action.getText();
-                same += "|" + seen.merge(same, 1, Integer::sum);
-                offered.computeIfAbsent(same, key -> new LinkedHashMap<>()).put(opponent, action);
-            }
+        offer(offered, facing, first.list());
+        for (String opponent : seats.getOpponents(playerId)) {
+            if (!opponent.equals(facing))
+                offer(offered, opponent, ask(seats, playerId, opponent, gather).list());
         }
-        List<Action> actions = new ArrayList<>();
+        List<A> actions = new ArrayList<>();
         for (Map<String, Action> byOpponent : offered.values()) {
-            Action action = byOpponent.values().iterator().next();
-            if (isAgainstOneOpponent(action, card))
-                action.setActionsByOpponent(byOpponent);
+            @SuppressWarnings("unchecked")
+            A action = (A) byOpponent.values().iterator().next();
+            if (opponentCausedIt && byOpponent.containsKey(causedBy))
+                action.setActionsByOpponent(playerId, Collections.singletonMap(causedBy, action));
+            else if (byOpponent.size() == 1 || isAgainstOneOpponent(action, card))
+                action.setActionsByOpponent(playerId, byOpponent);
             actions.add(action);
         }
         return actions;
     }
 
-    /** Asks the player which opponent the picked action is against, when that is a choice, and goes on with it. */
-    public static void choose(SwccgGame game, final String playerId, Action picked, final Consumer<Action> goOn) {
+    private static void offer(Map<String, Map<String, Action>> offered, String opponent, List<? extends Action> actions) {
+        Map<String, Integer> seen = new HashMap<>();
+        for (Action action : actions)
+            offered.computeIfAbsent(numbered(seen, action.getClass().getName() + "|" + withoutName(action, opponent)), key -> new LinkedHashMap<>()).put(opponent, action);
+    }
+
+    /** Many cards put the opponent's name in the text of the action: "Make Lando lose 3 Force". */
+    private static String withoutName(Action action, String opponent) {
+        return action.getText() == null ? "" : action.getText().replace(opponent, "opponent");
+    }
+
+    /** Asks the player which opponent the action is against, when that is a choice, and goes on with it. */
+    public static void choose(SwccgGame game, Action picked, final Consumer<Action> goOn) {
         final Map<String, Action> byOpponent = picked.getActionsByOpponent();
         if (byOpponent.isEmpty()) {
             goOn.accept(picked);
             return;
         }
         final GameState gameState = game.getGameState();
-        if (byOpponent.size() == 1) {
-            goOn(gameState, playerId, byOpponent.keySet().iterator().next(), byOpponent, goOn);
+        final String playerId = picked.getOpponentChooser();
+        final String[] opponents = byOpponent.keySet().toArray(new String[0]);
+        if (opponents.length == 1) {
+            goOn(gameState, playerId, opponents[0], byOpponent, goOn);
             return;
         }
-        final String[] opponents = byOpponent.keySet().toArray(new String[0]);
         game.getUserFeedback().sendAwaitingDecision(playerId,
-                new MultipleChoiceAwaitingDecision("Choose an opponent: " + picked.getText(), opponents) {
+                new MultipleChoiceAwaitingDecision("Choose an opponent: " + withoutName(picked, opponents[0]), opponents) {
                     @Override
                     protected void validDecisionMade(int index, String result) {
                         goOn(gameState, playerId, opponents[index], byOpponent, goOn);
@@ -93,33 +184,23 @@ public final class OpponentChoice {
 
     private static void goOn(GameState gameState, String playerId, String opponent, Map<String, Action> byOpponent, Consumer<Action> goOn) {
         Action action = byOpponent.get(opponent);
-        action.setActionsByOpponent(Collections.<String, Action>emptyMap());
+        action.setActionsByOpponent(playerId, Collections.<String, Action>emptyMap());
         action.setChosenOpponent(opponent);
-        gameState.chooseOpponent(playerId, opponent);
+        gameState.getTableSeats().faced(playerId, opponent);
         goOn.accept(action);
-    }
-
-    /**
-     * Locations (battles and Force drains start there) and cards whose game text names an opponent. A character, starship
-     * or other card that is only deployed now names its opponent later, while it is in play.
-     */
-    private static boolean mayAskForOpponent(PhysicalCard card) {
-        CardCategory category = card.getBlueprint().getCardCategory();
-        if (category == CardCategory.LOCATION)
-            return card.getZone() != null && card.getZone().isInPlay();
-        return namesOpponent(card.getBlueprint())
-                && (category == CardCategory.INTERRUPT || category == CardCategory.EPIC_EVENT || category == CardCategory.EFFECT
-                || card.getZone() == null || card.getZone().isInPlay());
     }
 
     private static boolean isAgainstOneOpponent(Action action, PhysicalCard card) {
         if (action.isAlwaysAgainstOneOpponent())
             return true;
-        return (action.isFromGameText() || action.getType() == Action.Type.PLAY_CARD) && namesOpponent(card.getBlueprint());
-    }
-
-    private static boolean namesOpponent(SwccgCardBlueprint blueprint) {
-        if (blueprint.getCardCategory() == CardCategory.LOCATION)
+        SwccgCardBlueprint blueprint = card.getBlueprint();
+        CardCategory category = blueprint.getCardCategory();
+        // Deploying a card is not against anyone; what its game text does later is
+        if (action.getType() == Action.Type.PLAY_CARD && category != CardCategory.INTERRUPT && category != CardCategory.EPIC_EVENT && category != CardCategory.EFFECT)
+            return false;
+        if (action.getType() == Action.Type.RULE_TOP_LEVEL || action.getType() == Action.Type.RULE_TRIGGER)
+            return false;
+        if (category == CardCategory.LOCATION)
             return namesOpponent(blueprint.getLocationDarkSideGameText()) || namesOpponent(blueprint.getLocationLightSideGameText());
         return namesOpponent(blueprint.getGameText());
     }

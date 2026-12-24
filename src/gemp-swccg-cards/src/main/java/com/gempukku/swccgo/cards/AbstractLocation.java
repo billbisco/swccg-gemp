@@ -30,6 +30,7 @@ import com.gempukku.swccgo.game.PlayCardOption;
 import com.gempukku.swccgo.game.ReactActionOption;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.game.layout.LocationPlacement;
+import com.gempukku.swccgo.game.seats.OpponentChoice;
 import com.gempukku.swccgo.game.seats.TableSeats;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.logic.TriggerConditions;
@@ -54,6 +55,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -519,7 +521,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getRequiredBeforeTriggers(SwccgGame game, Effect effect, PhysicalCard self) {
-        return forEveryReader(game, () -> getRequiredBeforeTriggersOfReader(game, effect, self));
+        return forEveryReader(game, () -> getRequiredBeforeTriggersOfReader(game, effect, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effect), gameText));
     }
 
     private List<TriggerAction> getRequiredBeforeTriggersOfReader(SwccgGame game, Effect effect, PhysicalCard self) {
@@ -675,7 +678,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getRequiredAfterTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
-        return forEveryReader(game, () -> getRequiredAfterTriggersOfReader(game, effectResult, self));
+        return forEveryReader(game, () -> getRequiredAfterTriggersOfReader(game, effectResult, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
     }
 
     private List<TriggerAction> getRequiredAfterTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
@@ -865,7 +869,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<TriggerAction> getBlownAwayRequiredTriggers(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
-        return forEveryReader(game, () -> getBlownAwayRequiredTriggersOfReader(game, effectResult, self));
+        return forEveryReader(game, () -> getBlownAwayRequiredTriggersOfReader(game, effectResult, self),
+                (player, gameText) -> OpponentChoice.locationResponses(game, player, self, OpponentChoice.causedBy(effectResult), gameText));
     }
 
     private List<TriggerAction> getBlownAwayRequiredTriggersOfReader(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
@@ -934,7 +939,8 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
 
     @Override
     public final List<Modifier> getWhileInPlayModifiers(SwccgGame game, PhysicalCard self) {
-        return forEveryReader(game, () -> getWhileInPlayModifiersOfReader(game, self));
+        return forEveryReader(game, () -> getWhileInPlayModifiersOfReader(game, self),
+                (player, gameText) -> OpponentChoice.modifiers(game, player, gameText));
     }
 
     private List<Modifier> getWhileInPlayModifiersOfReader(SwccgGame game, PhysicalCard self) {
@@ -1087,9 +1093,9 @@ public abstract class AbstractLocation extends AbstractSwccgCardBlueprint {
     }
 
     /** With more than two players several players can be on one side of the location: its game text is for each of them. */
-    private static <T> List<T> forEveryReader(SwccgGame game, Supplier<List<T>> gameText) {
+    private static <T> List<T> forEveryReader(SwccgGame game, Supplier<List<T>> gameText, BiFunction<String, Supplier<List<T>>, List<T>> againstOpponents) {
         TableSeats seats = game.getGameState().getTableSeats();
-        return seats == null ? gameText.get() : seats.forEveryReader(game.getGameState(), gameText);
+        return seats == null ? gameText.get() : seats.forEveryReader(player -> againstOpponents.apply(player, gameText));
     }
 
     private static boolean readsGameText(SwccgGame game, String playerId) {

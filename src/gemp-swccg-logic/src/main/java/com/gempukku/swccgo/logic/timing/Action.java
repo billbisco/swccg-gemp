@@ -93,7 +93,12 @@ public interface Action extends Snapshotable<Action> {
         return Collections.emptyMap();
     }
 
-    default void setActionsByOpponent(Map<String, Action> actionsByOpponent) {
+    default void setActionsByOpponent(String chooser, Map<String, Action> actionsByOpponent) {
+    }
+
+    /** The player who chooses, or chose, the opponent for this action, or null. */
+    default String getOpponentChooser() {
+        return null;
     }
 
     /** Whether the rules make this action one against one opponent, whatever the card says: a battle, a Force drain. */
