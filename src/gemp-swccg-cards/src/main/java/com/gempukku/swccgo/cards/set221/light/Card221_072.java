@@ -41,7 +41,7 @@ public class Card221_072 extends AbstractNormalEffect {
         super(Side.LIGHT, 5, PlayCardZoneOption.ATTACHED, Title.Scanner_Techs, Uniqueness.UNRESTRICTED, ExpansionSet.SET_21, Rarity.V);
         setVirtualSuffix(true);
         setLore("Specialized scanner technicians examine scanner output to identify the presence of life forms. Experienced operators can even identify species and gender.");
-        setGameText("Deploy on a location. At same battleground, opponent may not cancel or reduce your Force drains here. Forfeit values and total battle destiny may not be increased here. You initiate battles here for free. If you just initiated battle here, may draw top card of Reserve Deck.");
+        setGameText("Deploy on a location. At same battleground, opponent may not cancel or reduce your Force drains here. You initiate battles here for free. If you just initiated battle here, may draw top card of Reserve Deck. Total battle destiny and forfeit values may not be increased here.");
         addIcons(Icon.A_NEW_HOPE, Icon.VIRTUAL_SET_21);
         addKeywords(Keyword.DEPLOYS_ON_LOCATION);
     }

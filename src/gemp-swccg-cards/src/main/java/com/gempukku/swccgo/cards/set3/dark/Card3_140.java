@@ -91,7 +91,7 @@ public class Card3_140 extends AbstractUsedInterrupt {
                                                                             gameState.sendMessage("Total: " + GuiUtils.formatAsString(totalToCheck));
                                                                             gameState.sendMessage("Forfeit: " + GuiUtils.formatAsString(forfeit));
 
-                                                                            if (totalToCheck > forfeit) {
+                                                                            if (totalDestiny != null && totalToCheck > forfeit) {
                                                                                 if (totalToCheck > 6) {
                                                                                     Collection<PhysicalCard> characters = Filters.filterActive(game, self, Filters.and(Filters.opponents(self), Filters.character, Filters.atSameSite(finalTarget)));
                                                                                     if (!characters.isEmpty()) {

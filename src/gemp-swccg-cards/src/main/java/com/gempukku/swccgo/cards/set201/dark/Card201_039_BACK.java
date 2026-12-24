@@ -76,7 +76,7 @@ public class Card201_039_BACK extends AbstractObjective {
                                     @Override
                                     public void decisionMade(final int numToDraw) throws DecisionResultInvalidException {
                                         action.appendEffect(
-                                                new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, maxValueOfX, 1, 1));
+                                                new PeekAtTopCardsOfReserveDeckAndChooseCardsToTakeIntoHandEffect(action, playerId, numToDraw, 1, 1));
                                         action.appendEffect(
                                                 new ShuffleReserveDeckEffect(action));
                                     }

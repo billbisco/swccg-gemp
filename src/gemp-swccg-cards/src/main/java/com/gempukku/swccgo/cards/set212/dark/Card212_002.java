@@ -36,7 +36,7 @@ import java.util.List;
 public class Card212_002 extends AbstractImperial {
     public Card212_002() {
         super(Side.DARK, 3, 4, 3, 4, 6, "Moff Gideon", Uniqueness.UNIQUE, ExpansionSet.SET_12, Rarity.V);
-        setLore("ISB. Leader");
+        setLore("ISB leader.");
         setGameText("[Pilot] 2. Rebels here (and at adjacent sites if your E-web blaster here) are power -1. When deployed, may [download] an E-web blaster (or an Imperial stormtrooper) here for -2 Force.");
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.VIRTUAL_SET_12);
         addPersona(Persona.GIDEON);
@@ -48,7 +48,7 @@ public class Card212_002 extends AbstractImperial {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         modifiers.add(new AddsPowerToPilotedBySelfModifier(self, 2));
         modifiers.add(new PowerModifier(self, Filters.and(Filters.Rebel, Filters.atSameLocation(self)), -1));
-        modifiers.add(new PowerModifier(self, Filters.and(Filters.Rebel, Filters.at(Filters.adjacentSite(self))), new HereCondition(self, Filters.title(Title.E_web_Blaster)), -1));
+        modifiers.add(new PowerModifier(self, Filters.and(Filters.Rebel, Filters.at(Filters.adjacentSite(self))), new HereCondition(self, Filters.and(Filters.your(self), Filters.title(Title.E_web_Blaster))), -1));
         return modifiers;
     }
 

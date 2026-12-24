@@ -44,7 +44,7 @@ public class Card601_179 extends AbstractImperial {
         super(Side.DARK, 1, 3, 3, 3, 5, "Admiral Motti", Uniqueness.UNIQUE, ExpansionSet.LEGACY, Rarity.V);
         setVirtualSuffix(true);
         setLore("Senior Navy Commander of Death Star. Believes in technology. Ridiculed the Force. Ambitious leader. Promoted due to support of New Order, not military skills. Hates Vader.");
-        setGameText("[Pilot] 2. Chiraneau may not modify your Force drains. Kuat Drive Yards is immune to Alter. Unless your Senate on table, unique (•) Star Destroyers are power +2 and immunity to attrition +1. Once per game, may [download] non-[Set 0] Kuat Drive Yards.");
+        setGameText("[Pilot] 2. Chiraneau may not modify your Force drains. Kuat Drive Yards is immune to Alter. Unless your Senate on table, unique (•) Star Destroyers are power +2 and immunity to attrition +1. Once per game, may [download] non-[Block 4] Kuat Drive Yards.");
         addPersona(Persona.MOTTI);
         addIcons(Icon.PILOT, Icon.WARRIOR, Icon.LEGACY_BLOCK_1);
         addKeywords(Keyword.LEADER, Keyword.ADMIRAL, Keyword.COMMANDER);
@@ -77,13 +77,13 @@ public class Card601_179 extends AbstractImperial {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Deploy Kuat Drive Yards from Reserve Deck");
-            action.setActionMsg("Deploy non-[Set 0] Kuat Drive Yards from Reserve Deck");
+            action.setActionMsg("Deploy non-[Block 4] Kuat Drive Yards from Reserve Deck");
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerGameEffect(action));
             // Perform result(s)
             action.appendEffect(
-                    new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.not(Icon.VIRTUAL_SET_0), Filters.Kuat_Drive_Yards), true));
+                    new DeployCardFromReserveDeckEffect(action, Filters.and(Filters.not(Icon.LEGACY_BLOCK_4), Filters.Kuat_Drive_Yards), true));
             return Collections.singletonList(action);
         }
         return null;

@@ -52,7 +52,7 @@ public class Card223_005 extends AbstractRebel {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         HasAttachedCondition hasStardustAttached = new HasAttachedCondition(self, Filters.Stardust);
         PresentAtCondition presentAtBattleground = new PresentAtCondition(self, Filters.battleground);
-        modifiers.add(new AddsBattleDestinyModifier(self, new OnTableCondition(self, Filters.and(Filters.spy, Filters.hasAttached(Filters.Stardust))), 1));
+        modifiers.add(new AddsBattleDestinyModifier(self, new OnTableCondition(self, Filters.and(Filters.your(self), Filters.spy, Filters.hasAttached(Filters.Stardust))), 1));
         modifiers.add(new ForceDrainModifier(self, Filters.here(self), new AndCondition(hasStardustAttached, presentAtBattleground), 1, self.getOwner()));
         modifiers.add(new MayNotBeChokedModifier(self, Filters.and(Filters.here(self), Filters.and(Filters.not(Filters.trooper), Filters.Rebel, Filters.spy)), new AndCondition(hasStardustAttached, presentAtBattleground)));
         return modifiers;
