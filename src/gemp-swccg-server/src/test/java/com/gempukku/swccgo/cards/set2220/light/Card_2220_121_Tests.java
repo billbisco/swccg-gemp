@@ -175,7 +175,7 @@ public class Card_2220_121_Tests {
     }
 
     @Test
-    public void VersionHasItsTextAndVersionInfo() {
+    public void EvacuationControlVersionHasItsTextAndVersionInfo() {
         var scn = GetVersionScenario();
         var card = scn.GetLSCard("version").getBlueprint();
         var current = scn.GetLSCard("current").getBlueprint();

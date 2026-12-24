@@ -204,7 +204,7 @@ public class Card_2220_1064_Tests {
     }
 
     @Test
-    public void VersionHasItsTextAndVersionInfo() {
+    public void ReleaseYourAngerVersionHasItsTextAndVersionInfo() {
         var scn = GetVersionScenario();
         var card = scn.GetDSCard("version").getBlueprint();
         var current = scn.GetDSCard("current").getBlueprint();

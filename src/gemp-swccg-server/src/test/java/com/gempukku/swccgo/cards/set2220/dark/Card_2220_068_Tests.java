@@ -173,7 +173,7 @@ public class Card_2220_068_Tests {
     }
 
     @Test
-    public void VersionHasTheOldTextAndVersionInfo() {
+    public void SlipSlidingAwayVersionHasTheOldTextAndVersionInfo() {
         var scn = GetVersionScenario();
         var card = scn.GetDSCard("version").getBlueprint();
         var current = scn.GetDSCard("current").getBlueprint();
@@ -198,7 +198,7 @@ public class Card_2220_068_Tests {
     }
 
     @Test
-    public void RelocatesYourCharacterAtInteriorCloudCitySiteToWeatherVane() {
+    public void SlipSlidingAwayRelocatesYourCharacterAtInteriorCloudCitySiteToWeatherVane() {
         var scn = GetVersionScenario();
         var slip = scn.GetDSCard("version");
         var vane = scn.GetDSCard("vane");

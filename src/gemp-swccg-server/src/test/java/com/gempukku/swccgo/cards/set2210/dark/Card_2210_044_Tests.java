@@ -197,7 +197,7 @@ public class Card_2210_044_Tests {
     }
 
     @Test
-    public void VersionHasItsTextAndVersionInfo() {
+    public void LukeLuuuukeVersionHasItsTextAndVersionInfo() {
         var scn = GetVersionScenario();
         var card = scn.GetDSCard("version").getBlueprint();
         var current = scn.GetDSCard("current").getBlueprint();
