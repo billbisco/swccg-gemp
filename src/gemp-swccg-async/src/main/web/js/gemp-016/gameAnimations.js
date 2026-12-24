@@ -1200,6 +1200,10 @@ var GameAnimations = Class.extend({
         var that = this;
         $("#main").queue(
             function (next) {
+                // This page has places for two players' numbers; the new table reads every seat's from here (swccg-guild/work#25)
+                that.game.lastGameStats = element;
+                if (window.gameViews && that.game.allPlayerIds.length > 2)
+                    window.gameViews.changed();
 
                 var darkForceGeneration = element.getAttribute("darkForceGeneration");
                 var lightForceGeneration = element.getAttribute("lightForceGeneration");
