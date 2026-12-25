@@ -112,9 +112,18 @@ public class DbNoticeDAO implements NoticeDAO {
 
     @Override
     public boolean addThanks(int from, int to, String game, String words, Date now) {
+        return add(THANKS, from, to, game, words, now);
+    }
+
+    @Override
+    public boolean addFixed(int to, long reportId, String words, Date now) {
+        return add(FIXED, 0, to, "report-" + reportId, words, now);
+    }
+
+    private boolean add(String kind, int from, int to, String about, String words, Date now) {
         return with(connection -> {
             try (PreparedStatement statement = prepare(connection, "INSERT IGNORE INTO player_notice (created_at, kind, from_id, to_id, game, words) VALUES (?, ?, ?, ?, ?, ?)",
-                    now.getTime(), THANKS, from, to, game, words)) {
+                    now.getTime(), kind, from, to, about, words)) {
                 return statement.executeUpdate() > 0;
             }
         });

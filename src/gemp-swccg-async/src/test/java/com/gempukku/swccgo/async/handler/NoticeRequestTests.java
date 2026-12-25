@@ -105,4 +105,15 @@ public class NoticeRequestTests {
         when(bots.getReplayIds()).thenReturn(List.of("~OzzelBot$b", "Light Side$g"));
         assertEquals("{\"replay\":\"Light Side$g\"}", ask("/after?gameId=g1", null, guest).body);
     }
+
+    @Test
+    public void AFixedReportIsNamedByTheStartOfItsWords() {
+        when(_stored.addFixed(anyInt(), anyLong(), any(), any())).thenReturn(true);
+        assertTrue(_notices.fixed(12, 7, "Luke Skywalker", " Too\n strong "));
+        verify(_stored).addFixed(eq(12), eq(7L), eq("Luke Skywalker: Too strong"), any());
+        _notices.fixed(12, 8, null, "x".repeat(2000));
+        verify(_stored).addFixed(eq(12), eq(8L), eq("x".repeat(120) + "..."), any());
+        when(_stored.isAvailable()).thenReturn(false);
+        assertFalse(_notices.fixed(12, 9, null, "x"));
+    }
 }

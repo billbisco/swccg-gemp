@@ -148,8 +148,11 @@ public class DbBugReportDAO implements BugReportDAO {
         boolean moment = report.moment() != null && takesFeedback();
         if (moment)
             values.add(report.moment());
+        boolean card = report.cardId() != null && takesFeedback();
+        if (card)
+            values.add(report.cardId());
         return with("INSERT INTO bug_report (created_at, status, reporter_id, game_id, format_name, note, game_log, decks, replays, accounts"
-                + (aboutPlayer ? ", reported_id, reason, games" : "") + (feedback ? ", kind, may_quote" : "") + (moment ? ", moment" : "")
+                + (aboutPlayer ? ", reported_id, reason, games" : "") + (feedback ? ", kind, may_quote" : "") + (moment ? ", moment" : "") + (card ? ", card_id" : "")
                 + ") VALUES (" + String.join(", ", Collections.nCopies(values.size(), "?")) + ")", values, statement -> {
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
@@ -190,7 +193,7 @@ public class DbBugReportDAO implements BugReportDAO {
     private List<Report> reports(String rest, List<?> values) {
         boolean players = takesPlayerReports(), feedback = takesFeedback();
         return with("SELECT r.id, r.created_at, r.status, r.reporter_id, p.name, r.game_id, r.format_name, r.note, r.game_log, r.decks, r.replays, r.accounts"
-                + (players ? ", r.reported_id, about.name, r.reason, r.games" : "") + (feedback ? ", r.kind, r.may_quote, r.moment" : "") + from(players) + rest, values, statement -> {
+                + (players ? ", r.reported_id, about.name, r.reason, r.games" : "") + (feedback ? ", r.kind, r.may_quote, r.moment, r.card_id" : "") + from(players) + rest, values, statement -> {
             List<Report> reports = new ArrayList<>();
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -200,7 +203,7 @@ public class DbBugReportDAO implements BugReportDAO {
                             rs.getString(9), rs.getString(10), split(rs.getString(11), " "), split(rs.getString(12), ",").stream().map(Integer::valueOf).toList(),
                             about ? (Integer) rs.getInt(13) : null, about ? rs.getString(14) : null,
                             about ? split(rs.getString(15), ",") : List.of(), about ? split(rs.getString(16), " ") : List.of(),
-                            feedback && rs.getString("kind") != null ? rs.getString("kind") : BROKEN, feedback && rs.getBoolean("may_quote"), feedback ? rs.getString("moment") : null));
+                            feedback && rs.getString("kind") != null ? rs.getString("kind") : BROKEN, feedback && rs.getBoolean("may_quote"), feedback ? rs.getString("moment") : null, feedback ? rs.getString("card_id") : null));
                 }
             }
             return reports;
@@ -233,6 +236,27 @@ public class DbBugReportDAO implements BugReportDAO {
     public int countOfKind(String kind, boolean open, String sender) {
         List<Object> values = new ArrayList<>();
         return number("SELECT COUNT(*)" + from(false) + kindWhere(kind, open, sender, values), values);
+    }
+
+    @Override
+    public boolean isCardReported(String cardId) {
+        return takesFeedback() && number("SELECT COUNT(*) FROM bug_report WHERE card_id = ? AND status = 'open'", List.of(cardId)) > 0;
+    }
+
+    @Override
+    public List<Report> find(Collection<Long> ids, int reader) {
+        List<Long> found = found(ids, reader);
+        return found.isEmpty() ? List.of() : reports(" WHERE r.id IN (" + found.stream().map(String::valueOf).collect(Collectors.joining(",")) + ")", List.of());
+    }
+
+    @Override
+    public List<Report> all(String kind, int most, int reader) {
+        if (kind == null)
+            return takesPlayerReports() ? reports(" WHERE r.reported_id <> ? ORDER BY r.id DESC LIMIT ?", List.of(reader, most)) : List.of();
+        if (BROKEN.equals(kind))
+            return reports(" WHERE 1 = 1" + (takesPlayerReports() ? " AND r.reported_id IS NULL" : "") + (takesFeedback() ? " AND r.kind IS NULL" : "")
+                    + " ORDER BY r.id DESC LIMIT ?", List.of(most));
+        return takesFeedback() ? reports(" WHERE r.kind = ? ORDER BY r.id DESC LIMIT ?", List.of(kind, most)) : List.of();
     }
 
     private static String named(String table, String part, List<Object> values) {

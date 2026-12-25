@@ -126,11 +126,18 @@ public final class GameTape {
         _asked = null;
     }
 
-    /** @param failure null when nobody knows of an error, only of a problem */
-    public synchronized GameCapture capture(String id, String kind, long time, Throwable failure) {
+    public GameCapture capture(String id, String kind, long time, Throwable failure) {
+        return capture(id, kind, time, failure, null);
+    }
+
+    /**
+     * @param failure null when nobody knows of an error, only of a problem
+     * @param moment  the place in the log that a player's report is about, or null
+     */
+    public synchronized GameCapture capture(String id, String kind, long time, Throwable failure, String moment) {
         GameCapture.Failure error = failure == null ? null : GameCapture.Failure.of(failure);
         if (error != null)
             error = new GameCapture.Failure(error.type(), neutral(error.message()), error.where(), error.line(), error.stack());
-        return new GameCapture(id, kind, time, _header.gameId, _header, List.copyOf(_moves), _trying, _asked, error);
+        return new GameCapture(id, kind, time, _header.gameId, _header, List.copyOf(_moves), _trying, _asked, error, neutral(moment));
     }
 }

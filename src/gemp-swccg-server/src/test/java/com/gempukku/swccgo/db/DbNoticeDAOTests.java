@@ -99,10 +99,18 @@ public class DbNoticeDAOTests {
                 assertEquals(List.of("thanks NtBill deck false", "thanks NtBill sport false"), notices.to(LEIA, 9).stream().map(n -> n.kind() + " " + n.from() + " " + n.words() + " " + n.seen()).toList());
                 notices.setSeen(LEIA);
                 assertEquals(0, notices.countUnseen(LEIA));
+                //test4b: that a report is fixed is told once; it has no sender
+                assertTrue(notices.addFixed(HAN, 7, "Luke: too strong", new Date(20)));
+                assertFalse(notices.addFixed(HAN, 7, "Luke: too strong", new Date(21)));
+                assertTrue(notices.addFixed(LEIA, 7, "Luke: too strong", new Date(22)));
+                assertEquals("fixed null Luke: too strong", notices.to(HAN, 1).stream().map(n -> n.kind() + " " + n.from() + " " + n.words()).findFirst().orElseThrow());
+                assertEquals(2, notices.countUnseen(HAN));
+                notices.addFixed(BILL, 8, "the hall", new Date(23));
+                run(source, "DELETE FROM player_notice WHERE kind = 'fixed' AND to_id <> " + BILL);
                 //test5: a merged account takes its thanks along; what the two said to each other goes
                 assertNull(players.mergePlayer(BILL, MAIN));
                 assertEquals(List.of("NtMain", "NtMain"), notices.to(LEIA, 9).stream().map(NoticeDAO.Notice::from).toList());
-                assertEquals(List.of("NtLeia"), notices.to(MAIN, 9).stream().map(NoticeDAO.Notice::from).toList());
+                assertEquals(List.of("fixed the hall", "thanks learn"), notices.to(MAIN, 9).stream().map(n -> n.kind() + " " + n.words()).toList());
                 assertEquals(List.of(), notices.to(BILL, 9));
                 //test6: a closed account's thanks go, sent and got
                 assertNull(players.erasePlayer(MAIN, "NtClosed"));

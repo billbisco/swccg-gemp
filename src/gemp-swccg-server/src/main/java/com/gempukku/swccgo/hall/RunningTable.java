@@ -5,6 +5,9 @@ import com.gempukku.swccgo.game.SwccgGameMediator;
 import com.gempukku.swccgo.game.seats.SeatPlan;
 import com.gempukku.swccgo.league.LeagueSeriesData;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class RunningTable {
     private SwccgGameMediator _swccgGameMediator;
     private String _formatName;
@@ -15,6 +18,9 @@ public class RunningTable {
     private SeatPlan _seatPlan;
     private AwaitingTable _startedFrom;
     private String _againTableId;
+    private AwaitingTable _rematchTable;
+    private final Map<String, Long> _wantRematch = new HashMap<>();
+    private String _rematchGameId;
     private final long _startedAt = System.currentTimeMillis();
 
     public RunningTable(SwccgGameMediator swccgGameMediator, String formatName, String tournamentName, String tableDesc, League league, LeagueSeriesData leagueSerie) {
@@ -75,6 +81,28 @@ public class RunningTable {
 
     public void setAgainTableId(String tableId) {
         _againTableId = tableId;
+    }
+
+    /** The table for two this game was started from, when its two people may play it again (HallServer.rematch); else null. */
+    public AwaitingTable getRematchTable() {
+        return _rematchTable;
+    }
+
+    public void setRematchTable(AwaitingTable rematchTable) {
+        _rematchTable = rematchTable;
+    }
+
+    /** Who asks for a rematch, and when they last did. */
+    Map<String, Long> getWantRematch() {
+        return _wantRematch;
+    }
+
+    String getRematchGameId() {
+        return _rematchGameId;
+    }
+
+    void setRematchGameId(String gameId) {
+        _rematchGameId = gameId;
     }
 
     public long getStartedAt() {

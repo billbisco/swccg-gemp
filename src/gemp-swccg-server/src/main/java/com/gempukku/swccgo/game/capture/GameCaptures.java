@@ -55,13 +55,18 @@ public final class GameCaptures {
     }
 
     /** @param id the id to keep it under (kind-something), or null for a new one */
-    public synchronized String keep(GameTape tape, String id, String kind, Throwable failure) {
+    public String keep(GameTape tape, String id, String kind, Throwable failure) {
+        return keep(tape, id, kind, failure, null);
+    }
+
+    /** @param moment the place in the log that a report is about (BugReports.moment), or null */
+    public synchronized String keep(GameTape tape, String id, String kind, Throwable failure, String moment) {
         if (tape == null)
             return null;
         try {
             long time = _clock.getAsLong();
             _lastTime = Math.max(time, _lastTime + 1);
-            GameCapture capture = tape.capture(id != null ? id : kind + "-" + _lastTime, kind, time, failure);
+            GameCapture capture = tape.capture(id != null ? id : kind + "-" + _lastTime, kind, time, failure, moment);
             return store(capture) ? capture.id() : null;
         } catch (IOException | RuntimeException exp) {
             LOG.error("A game was not captured", exp);

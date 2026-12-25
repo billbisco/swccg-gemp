@@ -108,7 +108,7 @@ public class DbBugReportDAOTests {
         assertFalse(reports.takesFeedback());
         assertEquals(0, reports.countOfKind("like", true, null));
         String moment = "{\"after\":2,\"line\":\"Leia hits\",\"turn\":\"Start of Leia's turn #1\"}";
-        BugReportDAO.Report about = new BugReportDAO.Report(0, new Date(1), true, BILL, null, "bug-test-3", null, "off", null, null, List.of(), List.of(BILL, LEIA), moment);
+        BugReportDAO.Report about = new BugReportDAO.Report(0, new Date(1), true, BILL, null, "bug-test-3", null, "off", null, null, List.of(), List.of(BILL, LEIA), moment, "7_12");
         long old = reports.add(about);
         for (int i = 0; i < 2; i++)
             for (String one : script("update_add_feedback.sql").split(";"))
@@ -117,9 +117,9 @@ public class DbBugReportDAOTests {
         assertTrue(reports.takesFeedback());
         //test15: each kind for itself
         int broken = reports.countOfKind("broken", true, null), likes = reports.countOfKind("like", true, null);
-        long like = reports.add(BugReportDAO.Report.feedback(new Date(2), "like", BILL, "nice", true));
-        long idea = reports.add(BugReportDAO.Report.feedback(new Date(3), "idea", null, "music", false));
-        long outside = reports.add(BugReportDAO.Report.feedback(new Date(4), "broken", BILL, "the hall", false));
+        long like = reports.add(BugReportDAO.Report.feedback(new Date(2), "like", BILL, "nice", true, null));
+        long idea = reports.add(BugReportDAO.Report.feedback(new Date(3), "idea", null, "music", false, null));
+        long outside = reports.add(BugReportDAO.Report.feedback(new Date(4), "broken", BILL, "the hall", false, null));
         long inGame = reports.add(about);
         assertEquals(broken + 2, reports.countOfKind("broken", true, null));
         assertEquals(likes + 1, reports.countOfKind("like", true, null));
@@ -135,7 +135,21 @@ public class DbBugReportDAOTests {
         latest = reports.ofKind("broken", true, null, 0, 1);
         assertNull(latest.get(0).moment());
         assertEquals("off", latest.get(0).note());
-        //test17: done and deleted like the others
+        //test17: a card is known while a report about it is open; reports by their numbers, and all of a kind
+        assertTrue(reports.isCardReported("7_12"));
+        assertFalse(reports.isCardReported("7_1"));
+        assertEquals("7_12", reports.find(List.of(inGame, 0L), NOBODY).get(0).cardId());
+        assertNull(reports.find(List.of(outside), NOBODY).get(0).cardId());
+        assertEquals(1, reports.setOpen(List.of(inGame), false, NOBODY));
+        assertFalse(reports.isCardReported("7_12"));
+        assertEquals(List.of(inGame, outside, old), reports.all("broken", 3, NOBODY).stream().map(BugReportDAO.Report::id).toList());
+        assertEquals(like, reports.all("like", 1, NOBODY).get(0).id());
+        long about2 = reports.add(BugReportDAO.Report.player(new Date(5), BILL, LEIA, "abuse", "rude", List.of()));
+        assertEquals(about2, reports.all(null, 1, NOBODY).get(0).id());
+        assertFalse(reports.all(null, 9, LEIA).stream().anyMatch(r -> r.id() == about2));
+        assertEquals(List.of(), reports.find(List.of(about2), LEIA));
+        assertEquals(List.of(about2), reports.delete(List.of(about2), NOBODY));
+        //test18: done and deleted like the others
         assertEquals(1, reports.setOpen(List.of(idea), false, NOBODY));
         assertEquals(idea, reports.ofKind("idea", false, null, 0, 1).get(0).id());
         assertEquals(5, reports.delete(List.of(old, like, idea, outside, inGame), NOBODY).size());

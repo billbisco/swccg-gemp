@@ -56,11 +56,94 @@ var Feedback = {
     addPlayerButton: function (ui) {
         $("#reportThisPlayer").parent().remove();
         var others = this.others(ui);
+        this.addFlag(ui);
         if (ui.replayMode || ui.guestMode || others.length === 0)
             return;
         var line = $("<div class='br-line'></div>").appendTo("#gameOptionsBox");
         $("<button type='button' id='reportThisPlayer'></button>").text(others.length === 1 ? "Report this player" : "Report a player")
             .appendTo(line).button().click(function () { Feedback.openPlayer(null, others); });
+    },
+
+    // ---- moments of a game (BugReports.moment on the server, ReplayControls.placeOf in a replay)
+
+    /** Whether a line of the log starts a turn. */
+    TURN: /^Start of (.+)'s turn #(\d+)$/,
+
+    line: function (index) {
+        return ReplayControls.lineText(this.lines[index]);
+    },
+
+    /** A line of the log, told by the start of its turn; null when there is no such line. */
+    momentOf: function (index) {
+        if (index < 0 || !this.lines[index])
+            return null;
+        var start = index;
+        while (start > 0 && !this.TURN.test(this.line(start)))
+            start--;
+        return {turn: this.TURN.test(this.line(start)) ? this.line(start) : "", after: index - start, line: this.line(index)};
+    },
+
+    /** "Turn 3, Leia: Leia deploys Luke" */
+    momentName: function (moment) {
+        var turn = this.TURN.exec(moment.turn), line = moment.line.length > 70 ? moment.line.substring(0, 70) + "..." : moment.line;
+        return (turn ? "Turn " + turn[2] + ", " + playerNameText(turn[1]) + (moment.after ? ": " : "") : "") + (turn && !moment.after ? "" : line);
+    },
+
+    /** "Flag this moment": one tap while the game goes on. The panel at its end asks about it. They live as long as this tab. */
+    MOST_FLAGS: 20,
+
+    flagKey: function () {
+        return "gempFlags " + getUrlParam("gameId");
+    },
+
+    flags: function () {
+        try {
+            return JSON.parse(window.sessionStorage.getItem(this.flagKey())) || [];
+        } catch (e) {
+            return [];
+        }
+    },
+
+    keepFlags: function (flags) {
+        try {
+            window.sessionStorage.setItem(this.flagKey(), JSON.stringify(flags));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    },
+
+    flag: function () {
+        var moment = this.momentOf(this.lines.length - 1), flags = this.flags(), said = "Flagged";
+        var same = function (one) { return JSON.stringify(one) === JSON.stringify(moment); };
+        if (moment === null)
+            said = "Nothing has happened yet";
+        else if (flags.length >= this.MOST_FLAGS)
+            said = "That is enough for one game";
+        else if ($.grep(flags, same).length === 0 && !this.keepFlags(flags.concat(moment)))
+            said = "This browser can't keep it";
+        $("#flagSaid").remove();
+        var note = $("<div id='flagSaid' role='status'></div>").text(said + (said === "Flagged" ? ". You will be asked about it after the game." : ".")).appendTo("body");
+        setTimeout(function () { note.remove(); }, 2500);
+    },
+
+    /** On the original table; the new one has the button among its own (tableView.js). */
+    addFlag: function (ui) {
+        $("#flagMoment").remove();
+        if (!ui.replayMode && !ui.spectatorMode && !ui.lookCheckMode)
+            $("<button type='button' id='flagMoment' title='Flag this moment: something looks wrong' aria-label='Flag this moment'>&#9873;</button>").appendTo("#chatBox")
+                .click(function () { Feedback.flag(); });
+    },
+
+    // ---- a card
+
+    /** The line under a card's details. where: as for open(). */
+    cardButton: function (where, id, title) {
+        return $("<p class='card-detail-report'></p>").append($("<button type='button'></button>").text("Something wrong with this card?").click(function () {
+            where.card = {id: id, title: title};
+            Feedback.open(where, "card");
+            return false;
+        }));
     },
 
     /** Every line of the game's log. The line that names the winner brings the panel, once what came before it is shown. */
@@ -73,6 +156,7 @@ var Feedback = {
         if (ui.gameIsOver || ui.spectatorMode || ui.lookCheckMode || !/ (is the winner|are the winners) due to: /.test(message || ""))
             return;
         ui.gameIsOver = true;
+        $("#flagMoment").remove();
         $("#main").queue(function (next) {
             Feedback.open({ui: ui, result: message}, "over");
             next();

@@ -1868,6 +1868,9 @@ var GempSwccgGameUI = Class.extend({
                 else
                     that.getCardModifiersFunction(card.cardId, callback);
             },
+            feedback: function () {
+                return {ui: that};
+            },
             keepClear: function () {
                 return that.decisionElements();
             }

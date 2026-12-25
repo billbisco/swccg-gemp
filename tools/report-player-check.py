@@ -21,7 +21,7 @@ GROUPS = [{"playerId": 13, "player": "Leia <i>O</i>", "ids": [40, 38, 35] + list
           {"playerId": 15, "player": "Vader", "ids": [37], "all": True, "reasons": {"cheating": 1}, "senders": {"Luke": 1}, "reports": [report(37, "Luke", ["cheating"], "Knew my hand")]}]
 KINDS = {"like": 1, "idea": 3, "broken": 1, "players": 2}
 LIKED = {"id": 5, "time": hall.NOW, "open": True, "kind": "like", "mayQuote": True, "reporter": None, "reporterId": None, "gameId": "", "note": WORDS, "replays": [], "running": False, "decksHidden": False}
-PROBLEM = {"id": 7, "time": hall.NOW, "open": True, "reporter": "Luke", "reporterId": 12, "gameId": "g1", "format": "Open", "note": "A card is wrong", "log": "a line", "moment": {"turn": "Start of Luke's turn #2", "after": 3, "line": "Leia hits"}, "replays": ["12$abc", "14$def"], "running": False, "decksHidden": False, "decks": [{"player": "Luke", "replays": "12"}, {"player": "Leia", "replays": "14"}]}
+PROBLEM = {"id": 7, "time": hall.NOW, "open": True, "reporter": "Luke", "reporterId": 12, "gameId": "g1", "format": "Open", "note": "A card is wrong", "log": "a line", "cardId": "1_19", "card": "Luke <i>S</i>", "moment": {"turn": "Start of Luke's turn #2", "after": 3, "line": "Leia hits"}, "replays": ["12$abc", "14$def"], "running": False, "decksHidden": False, "decks": [{"player": "Luke", "replays": "12"}, {"player": "Leia", "replays": "14"}]}
 EVENTS = "<ge type='P' participantId='%s' allParticipantIds='%s' sides='Dark,Light'/>"
 
 
@@ -42,7 +42,11 @@ class Server(hall.Server):
         if path == "/bugReports/blocked":
             return "application/json", json.dumps({"blocked": self.blocked})
         if path == "/bugReports/change":
-            return "application/json", json.dumps({"changed": len(form["ids"].split(","))})
+            return "application/json", json.dumps({"changed": len(form["ids"].split(",")), "told": 1})
+        if path == "/metrics":
+            row = {**{name: [4, 1, 3] for name in ("hall", "start", "started", "finished", "left")}, **{name: 0 for name in ("cancelled", "resumed", "turn3", "turn5", "turn10", "frontpage", "signups", "wiki", "site")}}
+            return "application/json", json.dumps({"available": True, "days": [{**row, "from": "2026-12-25", "ran": [3, 1]}, {**row, "from": "2026-12-24", "ran": [0, 0]}], "weeks": [{**row, "from": "2026-12-21", "ran": [12, 3]}],
+                                                   "ranByBot": {"yoda": [9, 1], "none": [3, 2]}, "ranByFormat": {"Open <b>": [12, 3]}})
         if path.startswith("/bugReports"):
             return "application/json", '{"saved":true}'
         if path.startswith("/game/g1") and method == "GET":
@@ -115,7 +119,15 @@ def in_admin(browser, width, height):
     links = broken.locator("a").evaluate_all("(all) => all.map((a) => decodeURIComponent(a.getAttribute('href')))")
     hall.check(f"{width}: a problem opens both replays at its moment", [l.split("&moment=")[0] for l in links] == ["game.html?replayId=12$abc", "game.html?replayId=14$def"]
                and all(json.loads(l.split("&moment=")[1]) == PROBLEM["moment"] for l in links) and "Start of Luke's turn #2, then: Leia hits" in broken.inner_text(), links)
+    hall.check(f"{width}: and the card, as text", "Card: Luke <i>S</i> (1_19)" in broken.inner_text())
     hall.picture(page, f"admin-broken-{width}")
+    page.get_by_role("button", name="Fixed, tell the sender").click()
+    page.wait_for_timeout(400)
+    sent = server.sent("/bugReports/change")[-1]
+    hall.check(f"{width}: fixed: done, and the sender is told", sent == {"ids": "7", "action": "fixed"} and "1 report marked as fixed. One player is told in the hall." in page.locator("#bug-reports-message").inner_text(), (sent, page.locator("#bug-reports-message").inner_text()))
+    server.asked.clear()
+    link = page.locator("#bug-reports-export").get_attribute("href")
+    hall.check(f"{width}: a spreadsheet of this kind", link.endswith("/bugReports/export?kind=broken"), link)
     page.locator("#bug-reports-like").click()
     page.wait_for_timeout(300)
     liked = page.locator(".bug-report-card").first.inner_text()
@@ -175,6 +187,13 @@ def in_admin(browser, width, height):
     server.blocked = []
     press("Allow again")
     hall.check(f"{width}: and allowed again", server.sent("/bugReports/block")[-1] == {"sender": "12", "blocked": "false"} and "Everybody can send feedback" in page.locator("#bug-reports-message").inner_text(), server.sent("/bugReports/block"))
+    page.evaluate("() => $('#bugReportsAdmin').parent().empty().load('includes/admin/statistics.html')")
+    page.wait_for_timeout(800)
+    page.locator("#statistics-weeks").click()
+    ran = page.locator("#statistics-table").inner_text()
+    hall.check(f"{width}: Statistics: how games ran, by week, opponent and format, as text", all(w in ran for w in ("12 of 15 fine (80%)", "YodaBot", "9 of 10 fine (90%)", "People only", "Open <b>")), ran)
+    page.locator("#statistics-table h2").nth(1).scroll_into_view_if_needed()
+    hall.picture(page, f"statistics-{width}")
     hall.check(f"{width}: no script errors in Admin", not page.errors, page.errors)
     hall.close(page)
 

@@ -3,7 +3,7 @@
 	versions, each with its wiki page. Pressing a version shows that version. Works in any page with a CardInfoDialog;
 	the page says how to load the details and, if cards can be added there, how to add one:
 
-	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card)
+	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card), feedback()
 
 	In a game (the inspector) the page also gives:
 
@@ -94,6 +94,7 @@ class CardDetailsPanel {
 				$("<h3>").text(details.title).appendTo(text);
 				this.drawVersion(text, details);
 				this.drawText(text, details, /_BACK/.test(card.bareBlueprint));
+				this.drawReport(text, details);
 				dialog.resize();
 			}, () => waiting.remove());
 		if (this.page.hasState(card))
@@ -169,7 +170,14 @@ class CardDetailsPanel {
 		this.drawAdd(panel, card, details);
 		this.drawVersions(panel, details);
 		this.drawFormats(panel, details);
+		this.drawReport(panel, details);
 		return panel;
+	}
+
+	/** page.feedback: where the Feedback form opens (feedbackButton.js); without it there is no button. */
+	drawReport(panel, details) {
+		if (this.page.feedback && window.Feedback)
+			panel.append(Feedback.cardButton(this.page.feedback(), details.id, details.title));
 	}
 
 	drawVersion(panel, details) {

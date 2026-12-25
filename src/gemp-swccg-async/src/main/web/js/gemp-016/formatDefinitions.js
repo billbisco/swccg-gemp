@@ -294,7 +294,8 @@ class FormatDefinitionsPage {
         if (!this.panel)
             this.panel = new CardDetailsPanel(new CardInfoDialog(window.innerWidth, window.innerHeight), {
                 load: (id, callback, failed) => this.comm.getCardDetails(id, null, callback, PickerSettings.errors(failed)),
-                canAdd: () => false
+                canAdd: () => false,
+                feedback: () => ({signedIn: true})
             });
         this.panel.show(card);
     }

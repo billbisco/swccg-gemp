@@ -70,6 +70,17 @@ public class AwaitingTable {
 
     public CollectionType getCollection() { return _collectionType; }
 
+    /** A table for two with the same settings, people and decks. */
+    AwaitingTable rematch() {
+        AwaitingTable table = new AwaitingTable(_swccgFormat, _collectionType, null, null, _tableDesc, _isPrivate, _isInviteOnly, _gameTimer);
+        table._startingCredits = _startingCredits;
+        table._gameSetup = _gameSetup;
+        table.setWatchers(_watchers);
+        for (SwccgGameParticipant player : _players.values())
+            table.addPlayer(player);
+        return table;
+    }
+
     /** A table with the same settings and bots, and nobody in the people's seats. With several people it is for them only. */
     AwaitingTable again(String tableId, com.gempukku.swccgo.game.SwccgCardBlueprintLibrary library, boolean anySide) throws HallException {
         List<String> people = _seats.getPeople();

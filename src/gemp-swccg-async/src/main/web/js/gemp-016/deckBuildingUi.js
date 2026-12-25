@@ -410,6 +410,9 @@ var GempSwccgDeckBuildingUI = Class.extend({
             },
             add:function (card) {
                 that.addShownCard(card);
+            },
+            feedback:function () {
+                return {signedIn: true};
             }
         });
         CardAccess.install($("body"), function (cardElem) {

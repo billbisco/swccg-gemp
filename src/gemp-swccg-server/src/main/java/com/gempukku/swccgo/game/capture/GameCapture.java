@@ -23,9 +23,14 @@ import java.util.TreeMap;
  * @param last   the answer that was being carried out, or null
  * @param asked  the text of the question that {@code last} answers, or null
  * @param error  what went wrong, or null
+ * @param moment the line of the log that a player's report is about, as JSON {turn, after, line}, or null
  */
 public record GameCapture(String id, String kind, long time, String gameId, GameSaveHeader header, List<Move> moves,
-                          Move last, String asked, Failure error) {
+                          Move last, String asked, Failure error, String moment) {
+    public GameCapture(String id, String kind, long time, String gameId, GameSaveHeader header, List<Move> moves, Move last, String asked, Failure error) {
+        this(id, kind, time, gameId, header, moves, last, asked, error, null);
+    }
+
     /**
      * One answer.
      * @param player   who gave it, as {@link DecisionLog.Entry} has it
@@ -113,6 +118,8 @@ public record GameCapture(String id, String kind, long time, String gameId, Game
             failure.put("stack", error.stack());
             json.put("error", failure);
         }
+        if (moment != null)
+            json.put("moment", JSON.parseObject(moment));
         json.put("asked", asked);
         json.put("last", last == null ? null : texts(last));
         json.put("header", JSON.parseObject(header.toJson()));
@@ -134,7 +141,8 @@ public record GameCapture(String id, String kind, long time, String gameId, Game
         return new GameCapture(json.getString("id"), json.getString("kind"), json.getLongValue("time"), json.getString("gameId"),
                 GameSaveHeader.fromJson(json.getJSONObject("header").toJSONString()), moves, move(json.getJSONArray("last")), json.getString("asked"),
                 failure == null ? null : new Failure(failure.getString("type"), failure.getString("message"), failure.getString("where"),
-                        failure.getIntValue("line"), failure.getJSONArray("stack").stream().map(String::valueOf).toList()));
+                        failure.getIntValue("line"), failure.getJSONArray("stack").stream().map(String::valueOf).toList()),
+                json.getString("moment"));
     }
 
     private static List<String> texts(Move move) {

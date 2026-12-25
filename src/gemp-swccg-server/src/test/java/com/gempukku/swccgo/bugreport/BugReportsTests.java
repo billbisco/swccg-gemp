@@ -249,7 +249,7 @@ public class BugReportsTests {
     }
 
     private BugReports.Answer feedback(String kind, Integer account, String guest, String address) {
-        return _reports.feedback(kind, account, guest, address, "words", true);
+        return _reports.feedback(kind, account, guest, address, "words", true, null);
     }
 
     @Test
@@ -257,7 +257,7 @@ public class BugReportsTests {
         for (String kind : List.of("like", "idea", "broken"))
             assertEquals(BugReports.Answer.SAVED, feedback(kind, 12, null, "1.2.3.4"));
         assertEquals(BugReports.Answer.EMPTY, feedback("praise", 12, null, null));
-        assertEquals(BugReports.Answer.EMPTY, _reports.feedback("like", 12, null, null, " \n", true));
+        assertEquals(BugReports.Answer.EMPTY, _reports.feedback("like", 12, null, null, " \n", true, null));
         assertEquals(List.of("like true", "idea false", "broken false"), _stored.reports.stream().map(r -> r.kind() + " " + r.mayQuote()).toList());
         assertFalse(_stored.reports.toString().contains("1.2.3.4"));
         //test2: without the new columns only what is broken can be told; a stopped account tells nothing
@@ -295,5 +295,17 @@ public class BugReportsTests {
             assertNull(BugReports.moment("a", after, "x"));
         assertNull(BugReports.moment("a", "1", " "));
         assertNull(BugReports.moment("a", "1", null));
+    }
+
+    @Test
+    public void AReportAboutACardKeepsItsPlainNumber() {
+        assertEquals("7_12", BugReports.cardId("7_12^*"));
+        assertEquals("223_1", BugReports.cardId("223_1_BACK"));
+        for (String wrong : new String[]{null, "", "-1_2", "Luke", "1_2 or 1", "1_", "123456_1"})
+            assertNull(BugReports.cardId(wrong));
+        _reports.feedback("broken", 12, null, null, "Too strong", false, "7_12*");
+        _reports.feedback("idea", 12, null, null, "A new one", false, "7_13");
+        assertTrue(_stored.isCardReported("7_12"));
+        assertFalse("only something broken is about a card", _stored.isCardReported("7_13"));
     }
 }
