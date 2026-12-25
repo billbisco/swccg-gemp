@@ -15,6 +15,8 @@ import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.PlayInterruptAction;
 import com.gempukku.swccgo.logic.effects.RespondablePlayCardEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromHandEffect;
+import com.gempukku.swccgo.logic.effects.choose.ChooseCardFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromHandEffect;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToTargetFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.timing.Action;
@@ -45,7 +47,7 @@ public class Card5_032 extends AbstractLostInterrupt {
         final Filter targetFilter = Filters.and(Filters.your(self), Filters.character, Filters.or(Filters.participatingInDuel, Filters.participatingInBattle));
 
         Collection<PhysicalCard> matchingWeapons = new LinkedList<>();
-        Collection<PhysicalCard> list = Filters.filterActive(game, self, targetFilter);
+        final Collection<PhysicalCard> list = Filters.filterActive(game, self, targetFilter);
         for(PhysicalCard character : list){
             matchingWeapons.addAll(Filters.filter(game.getGameState().getReserveDeck(playerId), game, Filters.matchingWeaponForCharacter(character)));
             matchingWeapons.addAll(Filters.filter(game.getGameState().getHand(playerId), game, Filters.matchingWeaponForCharacter(character)));
@@ -69,7 +71,13 @@ public class Card5_032 extends AbstractLostInterrupt {
                             protected void performActionResults(Action targetingAction) {
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new DeployCardToTargetFromHandEffect(action, playerId, weaponFilter, targetFilter, true));
+                                        new ChooseCardFromHandEffect(action, playerId, Filters.and(weaponFilter, Filters.deployableToTarget(self, targetFilter, true, 0))) {
+                                            @Override
+                                            protected void cardSelected(SwccgGame game, PhysicalCard weapon) {
+                                                action.appendEffect(
+                                                        new DeployCardToTargetFromHandEffect(action, weapon, matchingCharactersFor(game, list, weapon), true, false));
+                                            }
+                                        });
                             }
                         }
                 );
@@ -89,7 +97,13 @@ public class Card5_032 extends AbstractLostInterrupt {
                             protected void performActionResults(Action targetingAction) {
                                 // Perform result(s)
                                 action.appendEffect(
-                                        new DeployCardToTargetFromReserveDeckEffect(action, weaponFilter, targetFilter, true, true));
+                                        new ChooseCardFromReserveDeckEffect(action, playerId, weaponFilter) {
+                                            @Override
+                                            protected void cardSelected(SwccgGame game, PhysicalCard weapon) {
+                                                action.appendEffect(
+                                                        new DeployCardToTargetFromReserveDeckEffect(action, weapon, matchingCharactersFor(game, list, weapon), true, false, true));
+                                            }
+                                        });
                             }
                         }
                 );
@@ -97,5 +111,15 @@ public class Card5_032 extends AbstractLostInterrupt {
             }
         }
         return actions;
+    }
+
+    /** The participating characters that the weapon is a matching weapon for. */
+    private Filter matchingCharactersFor(SwccgGame game, Collection<PhysicalCard> characters, PhysicalCard weapon) {
+        Collection<PhysicalCard> matchingCharacters = new LinkedList<>();
+        for (PhysicalCard character : characters) {
+            if (Filters.matchingWeaponForCharacter(character).accepts(game, weapon))
+                matchingCharacters.add(character);
+        }
+        return Filters.in(matchingCharacters);
     }
 }

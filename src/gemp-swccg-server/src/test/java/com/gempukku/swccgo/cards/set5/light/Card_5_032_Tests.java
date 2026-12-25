@@ -160,4 +160,36 @@ public class Card_5_032_Tests {
         PassResponsesUntil(scn, () -> scn.AwaitingDSWeaponsSegmentActions() || scn.LSAnyDecisionsAvailable() && scn.LSCardPlayAvailable(scn.GetLSCard("card")));
         assertTrue(scn.AwaitingDSWeaponsSegmentActions());
     }
+
+    /** Han and Luke are both in the battle, and both could carry Han's Heavy Blaster Pistol. */
+    private void DeployPistolWithHanAndLukeInBattle(String from) {
+        var scn = GetScenario();
+        var han = scn.GetLSCard("han");
+        var luke = scn.GetLSCard("luke");
+        var pistol = scn.GetLSCard("pistol");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), han, luke, scn.GetDSCard("vader"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("card"));
+        if (from.equals("from hand"))
+            scn.MoveCardsToLSHand(pistol);
+        else
+            scn.MoveCardsToTopOfLSReserveDeck(pistol);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSUseCardAction(scn.GetDSStartingLocation(), "Initiate battle");
+        scn.PassForceUseResponses();
+        PassResponsesUntil(scn, () -> scn.LSDecisionAvailable("Battle just initiated"));
+        scn.LSPlayCard(scn.GetLSCard("card"), from);
+        if (from.equals("from Reserve Deck")) {
+            scn.PassAllResponsesUntil("Choose");
+            scn.LSChooseCard(pistol);
+        }
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(han, pistol));
+    }
+
+    @Test
+    public void ArmedAndDangerousDeploysMatchingWeaponOnlyOnTheCharacterItMatches() {
+        DeployPistolWithHanAndLukeInBattle("from hand");
+        DeployPistolWithHanAndLukeInBattle("from Reserve Deck");
+    }
 }
