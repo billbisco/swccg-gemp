@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Title: Luke? Luuuuke! (V)
- * Text state: o1 (Original Virtual Set 11 slip (2003-2-4); docs/legacy-versions.md "Text states")
+ * Text state: o1 (Original Virtual Set 11 gallery card (replaced 25 June 2007; earliest copy 22 November 2007); docs/legacy-versions.md "Text states")
  * <p>
  * Targets opponent's character with the highest printed power at a site, and opponent may not initiate Force drains there. Droids may carry it.
  */
@@ -29,8 +29,8 @@ public class Card1111_027o1 extends Card1111_027 {
         super();
         setGameText("Deploy on your character present at a battleground site; character may not leave here. Target opponent's character with the highest printed power at a site. Opponent may not initiate Force drains at target's location. Utinni Effect canceled when reached by target.");
         setTextState(new TextState("1111_27", "PC-E1",
-                "Original Virtual Set 11 slip (2003-2-4)",
-                LocalDate.of(2003, 2, 4), LocalDate.of(2006, 12, 4)));
+                "Original Virtual Set 11 gallery card (replaced 25 June 2007; earliest copy 22 November 2007)",
+                LocalDate.of(2007, 6, 25), LocalDate.of(2007, 6, 25)));
     }
 
     @Override

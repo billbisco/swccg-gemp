@@ -25,6 +25,7 @@ import com.gempukku.swccgo.game.state.ForceRetrievalState;
 import com.gempukku.swccgo.game.state.GameState;
 import com.gempukku.swccgo.game.state.UsingTractorBeamState;
 import com.gempukku.swccgo.game.state.WeaponFiringState;
+import com.gempukku.swccgo.logic.effects.CancelDestinyAndCauseRedrawEffect;
 import com.gempukku.swccgo.logic.effects.DrawFerocityDestinyEffect;
 import com.gempukku.swccgo.logic.effects.LookAtCardsInOpponentsHandEffect;
 import com.gempukku.swccgo.logic.effects.MovingAsReactEffect;
@@ -632,6 +633,20 @@ public class TriggerConditions {
             }
         }
         return false;
+    }
+
+    /**
+     * Determines if an attempt to cancel and redraw a destiny is being performed, by any card. A card played for that reason
+     * is found while it is played, see {@link #isPlayingCardForReason}, so its effect is left out here.
+     * @param game the game
+     * @param effect the effect
+     * @return true or false
+     */
+    public static boolean isAttemptingToCancelAndRedrawDestiny(SwccgGame game, Effect effect) {
+        return effect instanceof CancelDestinyAndCauseRedrawEffect
+                && !effect.isCanceled()
+                && (effect.getAction().isFromGameText()
+                || effect.getAction().getGameTextActionId() != GameTextActionId.ANY_CARD__CANCEL_AND_REDRAW_A_DESTINY);
     }
 
     /**
