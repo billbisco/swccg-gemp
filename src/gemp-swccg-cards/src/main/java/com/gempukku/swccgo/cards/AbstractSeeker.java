@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards;
 
+import com.gempukku.swccgo.logic.timing.Action;
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Keyword;
@@ -249,5 +251,33 @@ public abstract class AbstractSeeker extends AbstractAutomatedWeapon {
         action.appendTargeting(
                 getMakeCharacterLostEffect(action, playerId, self, filter));
         return Collections.singletonList(action);
+    }
+
+    /**
+     * Whether the Seeker moves during its owner's control phase, as printed in 1995, instead of like an undercover spy
+     * (docs/legacy-versions.md "Text states").
+     */
+    protected boolean movesDuringYourControlPhase() {
+        return false;
+    }
+
+    @Override
+    public Action getMoveUsingLandspeedAction(String playerId, SwccgGame game, PhysicalCard self, boolean forFree, float changeInCost, boolean asReact, boolean asMoveAway, boolean skipPhaseCheck, boolean asAdditionalMove, Integer landspeedOverride, Filter moveTargetFilter) {
+        if (movesDuringYourControlPhase() && !asReact && !asMoveAway && !skipPhaseCheck) {
+            if (!GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())) {
+                return null;
+            }
+            skipPhaseCheck = true;
+        }
+        return super.getMoveUsingLandspeedAction(playerId, game, self, forFree, changeInCost, asReact, asMoveAway, skipPhaseCheck, asAdditionalMove, landspeedOverride, moveTargetFilter);
+    }
+
+    @Override
+    protected boolean checkUnlimitedMoveRequirements(String playerId, SwccgGame game, PhysicalCard self, boolean skipMovePhaseCheck) {
+        if (movesDuringYourControlPhase() && !skipMovePhaseCheck) {
+            return GameConditions.isPhaseForPlayer(game, Phase.CONTROL, self.getOwner())
+                    && super.checkUnlimitedMoveRequirements(playerId, game, self, true);
+        }
+        return super.checkUnlimitedMoveRequirements(playerId, game, self, skipMovePhaseCheck);
     }
 }

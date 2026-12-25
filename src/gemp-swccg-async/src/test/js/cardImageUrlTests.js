@@ -639,7 +639,7 @@ assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_1069_BACK'), 'https:
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_2069'), 'https://swccg.com/cards/legacy/VirtualBlock9-Light/large/republicatwar.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_2069_BACK'), 'https://swccg.com/cards/legacy/VirtualBlock9-Light/large/aggressivenegotiations.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_1136'), 'https://swccg.com/cards/legacy/VirtualBlock1-Light/large/rycarryjerd.gif');
-assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2136'), 'https://wiki.swccg.com/images/3/39/VL-history-1210-136-front-master.png');
+assert.strictEqual(defaults.CardUnderTest.getImageUrl('2210_2136'), 'https://swccg.com/wiki/images/3/31/VB1-137-Rycar_Ryjerd-original-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_1023'), 'https://wiki.swccg.com/images/3/3c/VB8-03-Found_Someone_You_Have_Higher_Ground-PC-E2-cardmaker.png');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2282_2023'), 'https://swccg.com/cards/legacy/VirtualBlock8-Light/large/foundsomeoneyouhave&higherground.gif');
 assert.strictEqual(defaults.CardUnderTest.getImageUrl('2291_1009'), 'https://wiki.swccg.com/images/9/97/VL-history-1291-9-front-master.png');
