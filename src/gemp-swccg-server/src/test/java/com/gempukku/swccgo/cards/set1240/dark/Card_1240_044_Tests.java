@@ -227,9 +227,6 @@ public class Card_1240_044_Tests {
         scn.EnsureLSForcePile(2);
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSUseCardAction(site, "Initiate attack on creature");
-        if (scn.LSHasCardChoiceAvailable(bubo)) {
-            scn.LSChooseCard(bubo);
-        }
         passOptional(scn);
         assertTrue(scn.gameState().isDuringAttack());
         assertEquals(5, scn.game().getModifiersQuerying().getDefenseValue(scn.gameState(), bubo), scn.epsilon);

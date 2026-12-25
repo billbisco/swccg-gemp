@@ -84,14 +84,13 @@ public class Card_1261_016_Tests {
             scn.MoveCardsToTopOfDSReserveDeck(trooper);
             scn.DSPlayCard(tactical, "Take troopers into hand");
             scn.PassAllResponses();
-            if (scn.DSDecisionAvailable("Choose Force to lose"))
-                scn.DSChooseCard(scn.GetTopOfDSForcePile());
+            scn.DSExpectDecision("Choose Force to lose");
+            scn.DSChooseCard(scn.GetTopOfDSForcePile());
             scn.PassAllResponses();
-            if (scn.DSHasCardChoiceAvailable(trooper))
-                scn.DSChooseCard(trooper);
+            scn.DSChooseCard(trooper);
             scn.PassAllResponses();
-            if (scn.DSDecisionAvailable("Choose card to take into hand"))
-                scn.DSChooseCards();
+            scn.DSExpectDecision("Choose card to take into hand");
+            scn.DSChooseCards();
             scn.PassAllResponses();
             assertTrue(scn.GetDSHand().contains(trooper));
             String state = "active=" + active + "; Tactical Support=" + tactical.getZone()
@@ -116,16 +115,16 @@ public class Card_1261_016_Tests {
         float jungleBase = drain(scn, jungle);
 
         scn.MoveCardsToLocation(site, cecius);
-        assertEquals("unique Imperial only", base, drain(scn, site), scn.epsilon);
+        assertEquals(base, drain(scn, site), scn.epsilon);
 
         scn.MoveCardsToLocation(site, trooper);
-        assertEquals("unique and non-unique Imperial present", base + 1, drain(scn, site), scn.epsilon);
+        assertEquals(base + 1, drain(scn, site), scn.epsilon);
 
         // Another unique Imperial (Vader) with the non-unique Imperial still qualifies, without Cecius there
         scn.MoveCardsToLocation(scn.GetLSStartingLocation(), cecius);
-        assertEquals("Cecius elsewhere, no unique Imperial here", base, drain(scn, site), scn.epsilon);
+        assertEquals(base, drain(scn, site), scn.epsilon);
         scn.MoveCardsToLocation(site, vader);
-        assertEquals("Vader is the unique Imperial", base + 1, drain(scn, site), scn.epsilon);
+        assertEquals(base + 1, drain(scn, site), scn.epsilon);
 
         // Not a battleground: Cecius's modifier does not reach it (the only bonus there is the Jungle's own
         // "if you control, Force drain +1 here")
@@ -133,7 +132,7 @@ public class Card_1261_016_Tests {
         scn.MoveCardsToLocation(jungle, vader, trooper2);
         assertTrue(ceciusModifiesDrainAt(scn, cecius, site));
         assertFalse(ceciusModifiesDrainAt(scn, cecius, jungle));
-        assertEquals("non-battleground site", jungleBase + 1, drain(scn, jungle), scn.epsilon);
+        assertEquals(jungleBase + 1, drain(scn, jungle), scn.epsilon);
     }
 
     @Test
@@ -186,7 +185,7 @@ public class Card_1261_016_Tests {
             Modifier other = new ForceDrainModifier(vader, site, otherAmount, scn.DS);
             other.setOnlyIfNoOtherBonus(true);
             scn.game().getModifiersEnvironment().addUntilEndOfTurnModifier(other);
-            assertEquals("other conditional bonus +" + otherAmount, base + otherAmount, drain(scn, site), scn.epsilon);
+            assertEquals(base + otherAmount, drain(scn, site), scn.epsilon);
 
             // An ordinary bonus turns off both conditional bonuses
             scn.game().getModifiersEnvironment().addUntilEndOfTurnModifier(

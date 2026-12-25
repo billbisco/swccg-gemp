@@ -97,8 +97,7 @@ public class Card1210_134 extends AbstractNormalEffect {
             return Collections.singletonList(action);
         }
 
-        if (TriggerConditions.isAboutToBeLost(game, effectResult, leia)
-                || TriggerConditions.isAboutToBeLost(game, effectResult, self)) {
+        if (TriggerConditions.isAboutToBeLost(game, effectResult, leia)) {
             final AboutToLeaveTableResult result = (AboutToLeaveTableResult) effectResult;
             final PhysicalCard cardToBeLost = result.getCardAboutToLeaveTable();
             final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -109,6 +108,9 @@ public class Card1210_134 extends AbstractNormalEffect {
                         @Override
                         protected void doPlayEffect(SwccgGame game) {
                             result.getPreventableCardEffect().preventEffectOnCard(cardToBeLost);
+                            result.getPreventableCardEffect().preventEffectOnCard(self);
+                            action.appendEffect(
+                                    new PlaceCardInUsedPileFromTableEffect(action, self, false, Zone.USED_PILE));
                             action.appendEffect(
                                     new PlaceCardInUsedPileFromTableEffect(action, cardToBeLost, false, Zone.USED_PILE));
                         }

@@ -447,6 +447,26 @@ div.deckstats-card-count-light-and-dark-set span#deckstats-dark-content  {
 #deckNumbers summary { cursor: pointer; font-size: 13px; }
 #deckNumbers label { display: block; padding: 2px 0; font-size: 13px; }
 
+/* The Maybe pile, the notes, the earlier versions and the comparison (deckExtras.js) */
+#maybe-pile { box-sizing: border-box; border-left: 1px solid #777; cursor: pointer; }
+#maybeLabel { z-index: 10; color: #ffcc66; font: bold 12px/16px sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#manageDecks > .deckChosen { color: #1a1a1a; background: #ffcc66; }
+#manageDecks > .deckChosen .ui-icon { filter: invert(1); }
+.deckRow button.deckUse { width: auto; padding: 0 7px; font-size: 12px; }
+#deckExtras { font: 14px/1.4 Arial, Helvetica, sans-serif; }
+#deckExtras h3 { margin: 12px 0 6px; font-size: 15px; color: #ffcc66; overflow-wrap: anywhere; }
+#deckExtras .deckButtons button { min-height: 32px; padding: 2px 12px; }
+#deckExtrasTabs { margin-bottom: 10px; }
+#deckNotes { box-sizing: border-box; width: 100%; height: 380px; max-height: calc(100vh - 230px); padding: 8px; resize: vertical; color: #fff; background: #111; border: 1px solid #888; font: 15px/1.45 Arial, Helvetica, sans-serif; }
+.deckVersion { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #555; }
+.deckVersion button { flex: none; min-height: 32px; padding: 2px 12px; color: #fff; background: #333 linear-gradient(#555, #222); border: 1px solid #888; border-radius: 3px; cursor: pointer; font: inherit; }
+.deckVersion button:hover { border-color: #d4af37; }
+.deckVersion button:focus-visible, #deckNotes:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+.deckCompare { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 20px; align-items: start; }
+.deckCompare .deckName { cursor: default; }
+.deckCompare small { flex: none; color: #ccc; }
+.deckCompareWith { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
 /* On a phone: one thing at a time, chosen at the bottom */
 body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckPhone #deckDiv, .deckPhone #collectionDiv, .deckPhone #deckNumbers { position: fixed; left: 0; right: 0; top: 0; bottom: 54px; min-width: 0; background: #000; }
@@ -464,7 +484,8 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckPhone #deckList { font-size: 16px; padding-right: 6px; }
 .deckPhone .deckRow { min-height: 42px; }
 .deckPhone .deckRow button { width: 42px; height: 38px; font-size: 20px; }
-.deckPhone .deckButtons button { min-height: 42px; font-size: 16px; }
+.deckPhone .deckButtons button, .deckPhone .deckVersion button { min-height: 42px; font-size: 16px; }
+.deckPhone .deckRow button.deckUse { width: auto; font-size: 14px; }
 .deckPhone .deckNote, .deckPhone #deckNumbers label, .deckPhone #deckNumbers summary { font-size: 15px; }
 .deckPhone #deckNumbers label { padding: 8px 0; }
 .deckPhone .page-hall-links { display: none; }
@@ -490,3 +511,14 @@ body.deckPhone { margin: 0; background: #000; overflow: hidden; }
 .deckPhone .deckItem { padding: 6px 0; border-bottom: 1px solid #555; }
 .deckPhone .deckItem .ui-button { width: 42px; height: 40px; margin: 0 6px 4px 0; }
 .deckPhone .deckItem .ui-button .ui-icon { margin: 0 auto; }
+
+/* a phone: 40px for a finger, and 16px in a field, or the phone zooms in on it */
+.deckPhone #collectionSelect, .deckPhone #deckLayout { height: 40px; font-size: 16px; }
+.deckPhone #filterTable :is(select, input) { height: 40px; font-size: 16px; }
+.deckPhone #filterTable :is(.sp-button, details > summary) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
+.deckPhone #filterTable details > summary { padding: 10px 0; font-size: 14px; }
+.deckPhone .deckRow button, .deckPhone .ui-dialog .ui-dialog-titlebar-close { height: 40px; min-width: 40px; }
+.deckPhone .ui-dialog .ui-dialog-titlebar { min-height: 40px; }
+.deckPhone .ui-dialog .ui-dialog-titlebar-close { margin-top: -20px; }
+.deckPhone .deckSearch { min-height: 40px; }
+.deckPhone .ui-slider-handle::after { content: ""; position: absolute; inset: -11px; }

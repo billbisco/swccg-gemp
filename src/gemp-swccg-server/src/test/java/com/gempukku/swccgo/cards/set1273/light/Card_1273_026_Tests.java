@@ -132,14 +132,11 @@ public class Card_1273_026_Tests {
             else if (scn.LSHasCardChoiceAvailable(blaster)) {
                 scn.LSChooseCard(blaster);
             }
-            else if (scn.LSHasCardChoiceAvailable(luke)) {
-                scn.LSChooseCard(luke);
-            }
             else {
                 scn.PlayerPass(scn.GetDecidingPlayer());
             }
         }
-        assertTrue("decision=" + (scn.GetCurrentDecision() == null ? null : scn.GetCurrentDecision().getText()), scn.IsAttachedTo(luke, blaster));
+        assertTrue(scn.IsAttachedTo(luke, blaster));
     }
 
     @Test
@@ -169,12 +166,6 @@ public class Card_1273_026_Tests {
             }
             else if (scn.LSHasCardChoiceAvailable(blaster)) {
                 scn.LSChooseCard(blaster);
-            }
-            else if (scn.LSHasCardChoiceAvailable(blaster2)) {
-                scn.LSChooseCard(blaster2);
-            }
-            else if (scn.LSHasCardChoiceAvailable(luke)) {
-                scn.LSChooseCard(luke);
             }
             else {
                 scn.PlayerPass(scn.GetDecidingPlayer());

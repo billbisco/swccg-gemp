@@ -5,6 +5,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.gempukku.swccgo.async.HttpProcessingException;
 import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Side;
+import com.gempukku.swccgo.db.DeckExtrasDAO;
+import com.gempukku.swccgo.db.DeckSerialization;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.DeckFormatIndex;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
@@ -44,6 +46,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     private SwccgoServer _swccgoServer;
     private HallServer _hallServer;
     private final WikiDeckFetcher _wikiDecks;
+    /** Versions, Maybe piles and notes; {@code null} where the server has no place for them. */
+    private final DeckExtrasDAO _extras;
+    static final int MAYBE_CARDS = 100;
+    /** A save with this many characters of any script still fits into one request. */
+    static final int NOTES_LENGTH = 2000;
 
     private String selectedTextSummary(SwccgFormat format, SwccgDeck deck) {
         SwccgDeck resolved = format.resolveDeck(deck);
@@ -71,6 +78,7 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         _formatLibrary = extractObject(context, SwccgoFormatLibrary.class);
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _hallServer = (HallServer) context.get(HallServer.class);
+        _extras = (DeckExtrasDAO) context.get(DeckExtrasDAO.class);
     }
 
     /*
@@ -110,6 +118,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
          */
         } else if (uri.equals("") && request.method() == HttpMethod.POST) {
             saveDeck(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/versions?deckName=X
+         * GET /gemp-swccg-server/deck/version?deckName=X&id=5
+         * what my deck was before each of the last saves: the list, and one of them as an XML format deck list.
+         */
+        } else if (uri.equals("/versions") && request.method() == HttpMethod.GET) {
+            listVersions(request, responseWriter);
+        } else if (uri.equals("/version") && request.method() == HttpMethod.GET) {
+            getVersion(request, responseWriter);
         /*
          * GET /gemp-swccg-server/deck/html
          * returns an HTML format deck list.
@@ -358,6 +375,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             String deckName = getFormParameterSafely(postDecoder, "deckName");
             Player resourceOwner = getResourceOwnerSafely(request, participantId);
 
+            if (_extras != null)
+                _extras.forget(resourceOwner, deckName);
             _deckDao.deleteDeckForPlayer(resourceOwner, deckName);
 
             responseWriter.writeXmlResponse(null);
@@ -438,7 +457,9 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             // is applied in game, when the player picks the shields to stack under it.
             swccgDeck.setSourceCollection(collectionType);
             swccgDeck.setFormatIndex("|");
+            keepVersion(resourceOwner, deckName, swccgDeck);
             _deckDao.saveDeckForPlayer(resourceOwner, deckName, swccgDeck);
+            boolean extrasStored = storeExtras(resourceOwner, deckName, getFormParameterSafely(postDecoder, "maybe"), getFormParameterSafely(postDecoder, "notes"));
 
             DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
@@ -446,6 +467,8 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             Document doc = documentBuilder.newDocument();
             Element deckElem = doc.createElement("ok");
             deckElem.setAttribute("revision", DeckSaveGuard.revisionOf(_deckDao.getDeckForPlayer(resourceOwner, deckName)));
+            if (!extrasStored)
+                deckElem.setAttribute("extras", "false");
             doc.appendChild(deckElem);
 
             responseWriter.writeXmlResponse(doc);
@@ -540,6 +563,9 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         } else {
 
             Document serializedDeck = serializeDeck(deck);
+            // Only the deck builder asks for these; a download and the join screen's editor get the deck alone
+            if ("true".equals(getQueryParameterSafely(queryDecoder, "extras")))
+                appendExtras(serializedDeck, resourceOwner, deckName);
             /*
              * "pretty" output is used by deck downloads in the deck builder.
              * /gemp-swccg-server/deck?deckName=X&cacheBreaker=968804&pretty=true
@@ -866,8 +892,15 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         deckElem.setAttribute("revision", DeckSaveGuard.revisionOf(deck));
         doc.appendChild(deckElem);
 
-        for (CardItem cardItem : _sortAndFilterCards.process("sort:cardCategory,name", createCardItems(deck.getCards()), _library, _formatLibrary, null)) {
-            Element card = doc.createElement("card");
+        appendCards(doc, "card", deck.getCards());
+        appendCards(doc, "cardOutsideDeck", deck.getCardsOutsideDeck());
+
+        return doc;
+    }
+
+    private void appendCards(Document doc, String tag, List<String> blueprintIds) {
+        for (CardItem cardItem : _sortAndFilterCards.process("sort:cardCategory,name", createCardItems(blueprintIds), _library, _formatLibrary, null)) {
+            Element card = doc.createElement(tag);
             card.setAttribute("blueprintId", cardItem.getBlueprintId());
             SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(cardItem.getBlueprintId());
             if (blueprint != null) {
@@ -886,32 +919,92 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
                 // Add horizontal attribute
                 card.setAttribute("horizontal", String.valueOf(blueprint.isHorizontal()));
             }
-            deckElem.appendChild(card);
+            doc.getDocumentElement().appendChild(card);
         }
-        for (CardItem cardItem : _sortAndFilterCards.process("sort:cardCategory,name", createCardItems(deck.getCardsOutsideDeck()), _library, _formatLibrary, null)) {
-            Element cardOutsideDeck = doc.createElement("cardOutsideDeck");
-            cardOutsideDeck.setAttribute("blueprintId", cardItem.getBlueprintId());
-            SwccgCardBlueprint blueprint = _library.getSwccgoCardBlueprint(cardItem.getBlueprintId());
-            if (blueprint != null) {
-                if (blueprint.getTitle() != null) {
-                    cardOutsideDeck.setAttribute("title", GameUtils.getDisplayTitle(blueprint));
-                }
-                if (blueprint.getTestingText() != null) {
-                    cardOutsideDeck.setAttribute("testingText", GameUtils.convertTestingText(blueprint.getTestingText()));
-                }
-                SwccgCardBlueprint backSideBlueprint = _library.getSwccgoCardBlueprintBack(cardItem.getBlueprintId());
-                if (backSideBlueprint != null) {
-                    if (backSideBlueprint.getTestingText() != null) {
-                        cardOutsideDeck.setAttribute("backSideTestingText", GameUtils.convertTestingText(backSideBlueprint.getTestingText()));
-                    }
-                }
-                // Add horizontal attribute
-                cardOutsideDeck.setAttribute("horizontal", String.valueOf(blueprint.isHorizontal()));
-            }
-            deckElem.appendChild(cardOutsideDeck);
-        }
+    }
 
-        return doc;
+    /** The version before this save is a convenience: when it can't be kept, the deck is saved all the same. */
+    private void keepVersion(Player owner, String deckName, SwccgDeck deck) {
+        if (_extras == null)
+            return;
+        try {
+            _extras.keepVersion(owner, deckName, DeckSerialization.buildContentsFromDeck(deck));
+        } catch (RuntimeException exp) {
+            LOG.error("Unable to keep the version of a deck before a save", exp);
+        }
+    }
+
+    /** False when the deck builder sent a Maybe pile or notes that could not be stored; the deck itself is saved by then. */
+    private boolean storeExtras(Player owner, String deckName, String maybe, String notes) {
+        if (maybe == null && notes == null)
+            return true;
+        try {
+            return _extras != null && _extras.store(owner, deckName, maybe == null ? null : knownCards(maybe), notes == null ? null : cleanNotes(notes));
+        } catch (RuntimeException exp) {
+            LOG.error("Unable to store the Maybe pile and notes of a deck", exp);
+            return false;
+        }
+    }
+
+    private String knownCards(String ids) {
+        SwccgDeck pile = _swccgoServer.createDeckWithValidate("maybe", Arrays.stream(ids.split("[,|]"))
+                .filter(id -> id.matches("\\d{1,5}_\\d{1,5}[A-Za-z]{0,4}[*^~]*")).collect(java.util.stream.Collectors.joining(",")));
+        return pile == null ? "" : String.join(",", pile.getCards().subList(0, Math.min(MAYBE_CARDS, pile.getCards().size())));
+    }
+
+    /** Line ends as one character, no other control characters and no halves of a character (the answer is XML), and not too long. */
+    static String cleanNotes(String notes) {
+        String clean = notes.replace("\r\n", "\n").replace('\r', '\n').replaceAll("[\\p{Cc}&&[^\n\t]]|[\\x{FFFE}\\x{FFFF}]", "").stripTrailing();
+        if (clean.length() > NOTES_LENGTH)
+            clean = clean.substring(0, NOTES_LENGTH);
+        return clean.replaceAll("\\p{Cs}", "");
+    }
+
+    private void appendExtras(Document doc, Player owner, String deckName) {
+        if (_extras == null)
+            return;
+        DeckExtrasDAO.Extras extras = _extras.get(owner, deckName);
+        if (!extras.maybe().isEmpty())
+            appendCards(doc, "maybeCard", _swccgoServer.createDeckWithValidate("maybe", extras.maybe()).getCards());
+        if (!extras.notes().isEmpty()) {
+            Element notes = doc.createElement("notes");
+            notes.setTextContent(extras.notes());
+            doc.getDocumentElement().appendChild(notes);
+        }
+    }
+
+    private void listVersions(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        Player owner = getResourceOwnerSafely(request, getQueryParameterSafely(query, "participantId"));
+        String deckName = getQueryParameterSafely(query, "deckName");
+        JSONArray versions = new JSONArray();
+        boolean available = _extras != null && _extras.isAvailable();
+        if (available && deckName != null)
+            for (DeckExtrasDAO.Version version : _extras.versions(owner, deckName)) {
+                JSONObject json = new JSONObject(true);
+                json.put("id", version.id());
+                json.put("saved", version.saved());
+                json.put("replaced", version.replaced());
+                json.put("contents", DeckSerialization.buildContentsFromDeck(_swccgoServer.createDeckWithValidate(deckName, version.contents())));
+                versions.add(json);
+            }
+        JSONObject answer = new JSONObject(true);
+        answer.put("available", available);
+        answer.put("versions", versions);
+        responseWriter.writeJsonResponse(answer.toString());
+    }
+
+    private void getVersion(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        Player owner = getResourceOwnerSafely(request, getQueryParameterSafely(query, "participantId"));
+        String deckName = getQueryParameterSafely(query, "deckName"), id = getQueryParameterSafely(query, "id");
+        if (_extras != null && deckName != null)
+            for (DeckExtrasDAO.Version version : _extras.versions(owner, deckName))
+                if (String.valueOf(version.id()).equals(id)) {
+                    responseWriter.writeXmlResponse(serializeDeck(_swccgoServer.createDeckWithValidate(deckName, version.contents())));
+                    return;
+                }
+        throw new HttpProcessingException(404);
     }
 
     private List<CardItem> createCardItems(List<String> blueprintIds) {

@@ -56,6 +56,8 @@ def players(browser, width, height):
     page = hall.open_page(browser, server, "hall.html", width, height)
     hall.check(f"{width}: nothing pops up without an announcement", seen(page) == 0 and not [a for a in server.asked if a[1] == "/announcement"])
     server.due = NEWS
+    if page.locator("#hall-chat-toggle:visible").count():
+        page.locator("#hall-chat-toggle").click()    # a phone's chat is behind a button
     page.locator(".chatTalk").focus()
     refresh(page, server)
     page.keyboard.type("jawa ")

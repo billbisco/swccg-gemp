@@ -7,8 +7,9 @@ let answers = [], asked = [], told = [], timers = 0, outsideCards = 0, removed =
 const listeners = {};
 const chain = () => new Proxy(function () {}, {get: (t, k) => k === 'length' ? outsideCards : k === 'remove' ? () => { removed++; } : () => chain(), apply: () => chain()});
 const context = {
-    Class: {extend: value => value}, $: () => chain(), GEMP_SERVER: '', setTimeout: () => { timers++; },
+    Class: {extend: value => value}, $: Object.assign(() => chain(), {extend: Object.assign}), GEMP_SERVER: '', setTimeout: () => { timers++; },
     confirm: text => { asked.push(text); return answers.shift(); }, alert: text => told.push(text),
+    DeckDraftHistory: {contentsOf: () => '1_1|'},
     window: {addEventListener: (name, fn) => { listeners[name] = fn; }}
 };
 vm.createContext(context);
@@ -16,7 +17,9 @@ vm.runInContext(fs.readFileSync(process.argv[2], 'utf8') + '\nthis.UI = GempSwcc
 const reset = (...next) => { answers = next; asked = []; told = []; timers = 0; removed = 0; };
 const make = extra => Object.assign(Object.create(context.UI), {
     checkDirtyInterval: 1, collectionType: 'default', getDeckContents: () => '1_1|', forgetWikiDeck() {},
-    deckModified(value) { this._unsavedChanges = value; }
+    deckModified(value) { this._unsavedChanges = value; }, snapshotDeck: () => ({}), hideWikiDeckNotice() {},
+    history: {markSaved() {}, isDirty: () => false},
+    extras: {now: () => ({maybe: '', notes: ''}), toSend: (name, all) => ({all}), saved: () => true, notesChanged: () => false, renamed() {}}
 }, extra);
 
 // Unsaved changes: ask; nothing to lose: don't
@@ -32,6 +35,7 @@ ui = make({deckName: 'Mine', _unsavedChanges: true, comm: server});
 reset(false); ui.saveDeckAs('Taken', false);
 assert.deepStrictEqual(saves, [true]); assert.strictEqual(ui.deckName, 'Mine'); assert.strictEqual(ui._unsavedChanges, true);
 saves = []; reset(true); ui.saveDeckAs('Taken', false);
+assert.deepStrictEqual(told, ['Deck was saved']);
 assert.deepStrictEqual(saves, [true, false]); assert.strictEqual(ui.deckName, 'Taken'); assert.strictEqual(ui._unsavedChanges, false);
 saves = []; reset(); make({comm: server, getDeckContents: () => null}).saveDeckAs('Empty', false);
 assert.strictEqual(saves.length, 0);
@@ -40,6 +44,11 @@ assert.strictEqual(saves.length, 0);
 let answer; ui = make({deckName: 'Mine', _unsavedChanges: true, history: {}, comm: {saveDeck: (name, contents, ok) => { answer = ok; }}});
 reset(); ui.saveDeckAs('Late', true); ui.history = {}; ui.deckName = 'Another'; answer();
 assert.strictEqual(ui.deckName, 'Another'); assert.strictEqual(ui._unsavedChanges, true);
+
+// The Maybe pile and notes could not be stored: the player is told, and they stay unsaved
+ui = make({deckName: 'Mine', comm: {saveDeck: (name, contents, ok) => ok()}});
+ui.extras = Object.assign({}, ui.extras, {saved: () => false, notesChanged: () => true});
+reset(); ui.saveDeck(false); assert(told[0].includes('not its Maybe pile and notes'), told[0]); assert.strictEqual(ui._unsavedChanges, true);
 
 // A rename that the server refuses leaves the name as it was; unsaved changes stay unsaved
 ui = make({deckName: 'Mine', _unsavedChanges: true, comm: {renameDeck: (from, to, ok, errors) => errors['409']()}});

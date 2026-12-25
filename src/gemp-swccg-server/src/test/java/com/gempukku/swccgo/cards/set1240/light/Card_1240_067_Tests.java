@@ -151,7 +151,7 @@ public class Card_1240_067_Tests {
         assertTrue(SelectableInReserve(scn, boushh));
         assertFalse(SelectableInReserve(scn, scn.GetLSCard("ax")));
         scn.LSChooseCard(boushh);
-        if (scn.LSHasCardChoiceAvailable(docking)) scn.LSChooseCard(docking);
+        scn.LSChooseCard(docking);
         scn.PassAllResponses();
         assertAtLocation(docking, boushh);
         assertTrue(boushh.isUndercover());
@@ -173,7 +173,6 @@ public class Card_1240_067_Tests {
         assertFalse(SelectableInReserve(scn, scn.GetLSCard("boushh")));
         assertFalse(SelectableInReserve(scn, scn.GetLSCard("lando")));
         scn.LSChooseCard(ax);
-        if (scn.LSHasCardChoiceAvailable(chewie)) scn.LSChooseCard(chewie);
         scn.PassAllResponses();
         assertInZone(Zone.ATTACHED, ax);
         assertEquals(chewie, ax.getAttachedTo());
@@ -203,7 +202,6 @@ public class Card_1240_067_Tests {
         scn.MoveCardsToLocation(docking, trooper, other);
         scn.LSUseCardAction(chewie, AX);
         scn.LSChooseCard(ax);
-        if (scn.LSHasCardChoiceAvailable(chewie)) scn.LSChooseCard(chewie);
         scn.PassAllResponses();
         assertEquals(chewie, ax.getAttachedTo());
         scn.SkipToPhase(Phase.BATTLE);
@@ -300,8 +298,8 @@ public class Card_1240_067_Tests {
         scn.MoveCardsToDSHand(insult);
         scn.SkipToDSTurn(Phase.CONTROL);
         scn.DSPlayCard(insult, "Insult");
-        if (scn.DSHasCardChoiceAvailable(droid)) scn.DSChooseCard(droid);
-        if (scn.DSHasCardChoiceAvailable(leia)) scn.DSChooseCard(leia);
+        scn.DSChooseCard(droid);
+        scn.DSChooseCard(leia);
         scn.PassAllResponses();
         assertEquals(!together, scn.game().getModifiersQuerying().isGameTextCanceled(scn.gameState(), leia));
         assertInZone(Zone.USED_PILE, insult);
@@ -319,7 +317,8 @@ public class Card_1240_067_Tests {
         scn.EnsureForcePile(player, force);
         scn.DrainForcePileTo(player, force);
         if (light) scn.LSPass(); else scn.DSPass();
-        if (scn.DecisionAvailable(player, "You have not activated Force")) scn.ChooseOption(player, "Yes");
+        assertTrue(scn.DecisionAvailable(player, "You have not activated Force"));
+        scn.ChooseOption(player, "Yes");
         scn.PassActivateActions();
     }
 }

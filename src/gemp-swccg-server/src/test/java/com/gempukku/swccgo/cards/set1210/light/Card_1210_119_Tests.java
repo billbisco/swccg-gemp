@@ -11,7 +11,6 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
-import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -19,6 +18,7 @@ import java.util.HashMap;
 
 import static com.gempukku.swccgo.framework.Assertions.assertInZone;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1210_119_Tests {
@@ -81,193 +81,60 @@ public class Card_1210_119_Tests {
         assertInZone(Zone.SIDE_OF_TABLE, tremor);
     }
 
+    /** Dark Side fails a search of its Reserve Deck with Twi'lek Advisor and Light Side verifies that Reserve Deck. */
+    private VirtualTableScenario LSVerifiedDSReserveDeck() {
+        var scn = GetScenario();
+        var signal = scn.GetDSCard("signal");
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("tremor"));
+        scn.MoveCardsToTopOfLSLostPile(scn.GetLSFiller(1), scn.GetLSFiller(2));
+        scn.MoveCardsToDSHand(signal);
+        scn.SkipToPhase(Phase.CONTROL);
+        scn.EnsureDSForcePile(3);
+        assertTrue(scn.DSCardPlayAvailable(signal));
+        scn.DSPlayCard(signal);
+        scn.PassAllResponses();
+        assertTrue(scn.DSDecisionAvailable("Verify Reserve Deck"));
+        scn.DSPass();
+        assertTrue(scn.LSDecisionAvailable("Verify Reserve Deck"));
+        scn.LSPass();
+        scn.DSPass();
+        assertTrue(scn.LSDecisionAvailable("Just verified"));
+        return scn;
+    }
+
     @Test
     public void ATremorInTheForceRetrievesOneForceAfterVerifyingOpponentsReserveDeck() {
-        var scn = GetScenario();
+        var scn = LSVerifiedDSReserveDeck();
         var tremor = scn.GetLSCard("tremor");
-        var lost = scn.GetLSFiller(1);
+        var lost = scn.GetTopOfLSLostPile();
+        assertTrue(scn.LSCardActionAvailable(tremor, "Retrieve 1 Force"));
+        scn.LSUseCardAction(tremor, "Retrieve 1 Force");
+        scn.PassResponses("FORCE_RETRIEVAL_INITIATED");
+        scn.PassResponses("FORCE_RETRIEVAL_ABOUT_TO_RETRIEVE");
+        scn.PassResponses("RETRIEVED_FORCE");
+        scn.PassResponses("FORCE_RETRIEVAL_COMPLETED");
 
-        scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(tremor);
-        scn.MoveCardsToTopOfLSLostPile(lost);
-        int lostBefore = scn.GetLSLostPileCount();
-        int usedBefore = scn.GetLSUsedPileCount();
-
-        dsFailsOwnReserveSearchSoLsVerifies(scn);
-        chooseLsOptionalAction(scn, "Retrieve 1 Force");
-        scn.PassAllResponses();
-
-        assertEquals(lostBefore - 1, scn.GetLSLostPileCount());
-        assertEquals(usedBefore + 1, scn.GetLSUsedPileCount());
-        assertInZone(Zone.USED_PILE, lost);
+        assertEquals(1, scn.GetLSLostPileCount());
+        assertTrue(scn.GetLSUsedPile().contains(lost));
+        //test1: "or": after the retrieval the other choice is not offered in the same window
+        scn.DSPass();
+        assertTrue(scn.LSDecisionAvailable("VERIFY_CARD_PILE"));
+        assertFalse(scn.LSCardActionAvailable(tremor));
     }
 
     @Test
     public void ATremorInTheForcePlacesAPodracerGameTextCardOutOfPlayFromOpponentsReserveDeck() {
-        var scn = GetScenario();
+        var scn = LSVerifiedDSReserveDeck();
         var tremor = scn.GetLSCard("tremor");
         var podracer = scn.GetDSCard("podracer");
-
-        scn.StartGame();
-        scn.MoveCardsToLSSideOfTable(tremor);
-
-        dsFailsOwnReserveSearchSoLsVerifies(scn);
         scn.MoveCardsToTopOfDSReserveDeck(podracer);
-        chooseLsOptionalAction(scn, "Place podracer card out of play");
-        for (int i = 0; i < 10; i++) {
-            if (podracer.getZone() == Zone.OUT_OF_PLAY) {
-                break;
-            }
-            if (scn.LSGetDecision() != null && scn.LSHasCardChoiceAvailable(podracer)) {
-                scn.LSChooseCard(podracer);
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
+        assertTrue(scn.LSCardActionAvailable(tremor, "Place podracer card out of play"));
+        scn.LSUseCardAction(tremor, "Place podracer card out of play");
+        assertTrue(scn.LSHasCardChoiceAvailable(podracer));
+        scn.LSChooseCard(podracer);
         scn.PassAllResponses();
-
         assertEquals(Zone.OUT_OF_PLAY, podracer.getZone());
-    }
-
-    private void dsFailsOwnReserveSearchSoLsVerifies(VirtualTableScenario scn) {
-        var signal = scn.GetDSCard("signal");
-        scn.MoveCardsToDSHand(signal);
-        passStartingInterrupts(scn);
-        scn.SkipToLSTurn();
-        scn.SkipToDSTurn(Phase.CONTROL);
-        if (scn.LSGetDecision() != null && !lsHasCardActions(scn)) {
-            scn.LSPass();
-        }
-        scn.EnsureDSForcePile(3);
-        assertTrue(scn.DSPlayUsedInterruptAvailable(signal) || scn.DSCardPlayAvailable(signal));
-        if (scn.DSPlayUsedInterruptAvailable(signal)) {
-            scn.DSPlayUsedInterrupt(signal);
-        } else {
-            scn.DSPlayCard(signal);
-        }
-        scn.PassCardAndForceUseResponses();
-        for (int i = 0; i < 24; i++) {
-            if (lsHasTremorOptional(scn)) {
-                break;
-            }
-            if (scn.DSDecisionAvailable("Verify")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSDecisionAvailable("Verify")) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null && !lsHasTremorOptional(scn)
-                    && (scn.LSDecisionAvailable("Playing") || scn.LSDecisionAvailable("USE_FORCE")
-                    || scn.LSDecisionAvailable("Just looked"))) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
-    }
-
-    private void chooseLsOptionalAction(VirtualTableScenario scn, String text) {
-        PhysicalCardImpl tremor = scn.GetLSCard("tremor");
-        for (int i = 0; i < 20; i++) {
-            if (lsHasCardActions(scn)) {
-                try {
-                    if (scn.LSCardActionAvailable(tremor, text)) {
-                        scn.LSUseCardAction(tremor, text);
-                        return;
-                    }
-                    var actions = scn.LSGetADParamAsList("actionText");
-                    if (actions != null) {
-                        for (String a : actions) {
-                            if (a != null && a.toLowerCase().contains(text.toLowerCase())) {
-                                scn.LSChooseAction(text);
-                                return;
-                            }
-                        }
-                    }
-                } catch (IllegalStateException ignored) {
-                    // Pile chooser is not a card-action window.
-                }
-            }
-            if (decisionText(scn, true).toLowerCase().contains(text.toLowerCase())) {
-                if (scn.LSChoiceAvailable("Yes")) {
-                    scn.LSChooseYes();
-                    return;
-                }
-                scn.LSChooseAction(text);
-                return;
-            }
-            if (scn.DSDecisionAvailable("Verify")) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSDecisionAvailable("Verify")) {
-                scn.LSPass();
-                continue;
-            }
-            if (scn.DSGetDecision() != null) {
-                scn.DSPass();
-                continue;
-            }
-            if (scn.LSGetDecision() != null && !lsHasTremorOptional(scn)) {
-                scn.LSPass();
-                continue;
-            }
-            break;
-        }
-        assertTrue(lsHasTremorOptional(scn) || lsHasCardActions(scn));
-        if (lsHasCardActions(scn) && scn.LSCardActionAvailable(tremor, text)) {
-            scn.LSUseCardAction(tremor, text);
-        } else if (scn.LSChoiceAvailable("Yes")) {
-            scn.LSChooseYes();
-        } else {
-            scn.LSChooseAction(text);
-        }
-    }
-
-    private boolean lsHasTremorOptional(VirtualTableScenario scn) {
-        if (lsHasCardActions(scn)) {
-            PhysicalCardImpl tremor = scn.GetLSCard("tremor");
-            try {
-                return scn.LSCardActionAvailable(tremor, "Retrieve")
-                        || scn.LSCardActionAvailable(tremor, "Place podracer")
-                        || scn.LSCardActionAvailable(tremor, "podracer");
-            } catch (IllegalStateException ignored) {
-                return false;
-            }
-        }
-        String text = decisionText(scn, true).toLowerCase();
-        return text.contains("retrieve") || text.contains("podracer") || text.contains("tremor");
-    }
-
-    private String decisionText(VirtualTableScenario scn, boolean light) {
-        var decision = light ? scn.LSGetDecision() : scn.DSGetDecision();
-        return decision != null && decision.getText() != null ? decision.getText() : "";
-    }
-
-    private boolean lsHasCardActions(VirtualTableScenario scn) {
-        return scn.LSGetDecision() != null && scn.LSGetADParam("cardId") != null;
-    }
-
-    private void passStartingInterrupts(VirtualTableScenario scn) {
-        if (scn.DSDecisionAvailable("Choose starting interrupt")) {
-            scn.DSPass();
-        }
-        if (scn.LSDecisionAvailable("Choose starting interrupt")) {
-            scn.LSPass();
-        }
+        assertEquals(2, scn.GetLSLostPileCount());
     }
 }

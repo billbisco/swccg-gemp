@@ -38,6 +38,15 @@ assert.strictEqual(back.outside[0].blueprintId, "200_16");
 assert.strictEqual(R.read(raw, now + 1000, "/play/deckBuild.html?joinFix=1&deckName=Luke"), null);
 assert.strictEqual(R.read(raw, now + 1000, "/play/hall.html"), null);
 
+//test3b: the Maybe pile and the notes come too, and are enough to be worth storing; a stash from before has none
+var beside = R.read(JSON.stringify(R.payload(Object.assign(snap([], []), {maybe: [card("1_9")]}), {deckName: null, path: path, notes: "vs Hunt Down"}, now)), now, path);
+assert.strictEqual(beside.maybe[0].blueprintId, "1_9");
+assert.strictEqual(beside.notes, "vs Hunt Down");
+var before = JSON.parse(raw);
+delete before.maybe;
+delete before.notes;
+assert.deepStrictEqual([R.read(JSON.stringify(before), now, path).maybe, R.read(JSON.stringify(before), now, path).notes], [[], ""]);
+
 //test4: older than 45 minutes, or from the future, is not applied
 assert.strictEqual(R.read(raw, now + R.MAX_AGE_MS + 1, path), null);
 assert.ok(R.read(raw, now + R.MAX_AGE_MS, path) != null);

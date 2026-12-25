@@ -2100,7 +2100,7 @@ button.table-create-button,
     max-width: 100%;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .play-flow.play-flow-league .play-flow-panel {
         width: calc(100vw - 16px);
     }
@@ -2442,7 +2442,7 @@ td.gemp-table-empty {
 .table-access-note { margin: 0; }
 .table-access-chip { margin-top: 3px; font-size: 12px; color: #ffd76a; overflow-wrap: anywhere; }
 .table-invite-more .play-form-label { flex-basis: 100%; }
-@media (max-width: 700px) { .table-invite-more button, .table-invite-more input, .ui-dialog:has(> .table-invite-more) .ui-dialog-buttonpane button { min-height: 44px; font-size: 16px; } }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) { .table-invite-more button, .table-invite-more input, .ui-dialog:has(> .table-invite-more) .ui-dialog-buttonpane button { min-height: 44px; font-size: 16px; } }
 .seat-bot-rows { display: flex; flex-direction: column; gap: 12px; }
 .seats-count { font-weight: bold; }
 .seats-button { margin: 0 4px 4px 0; }
@@ -2462,7 +2462,7 @@ td.gemp-table-empty {
 /* stays in sight under a long list of seats */
 .table-seats-actions { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: -18px; margin: 6px -16px -18px; padding: 10px 16px 14px; background: #161616; }
 .table-seats-actions .play-submit-button.ui-button:not(.ui-state-disabled) { background: #7a4a1c; border-color: #d4af37; color: #fff; font-weight: bold; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     /* the option chips and the bar fit a phone, so Play and a table's players can be reached */
     .hall-primary-actions { flex-wrap: nowrap; min-width: 0; }
     .hall-primary-actions .hall-play-button { flex: 1 1 0; width: auto; min-width: 0; padding-left: 4px; padding-right: 4px; }
@@ -2498,7 +2498,7 @@ td.gemp-table-empty {
     /* the Play forms: fingers, and text of 16px so that a phone does not zoom in on a field */
     .play-flow select, .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]) { font-size: 16px; min-height: 40px; }
     .play-flow input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }
-    .play-flow label:has(> input[type=checkbox]) { min-height: 36px; display: flex; align-items: center; gap: 6px; }
+    .play-flow label:has(> input[type=checkbox]) { min-height: 40px; display: flex; align-items: center; gap: 6px; }
     .play-flow .play-back-button, .play-flow .play-close-button, .play-flow .player-picker-toggle { min-height: 40px; min-width: 40px; }
     .players-help summary { padding: 11px 0; }
     .play-flow .play-options-body button, .play-flow .invitee-add { min-height: 40px; font-size: 13px; }
@@ -2531,16 +2531,16 @@ td.gemp-table-empty {
     min-width: 11em;
 }
 
-/* My Account and Help on a phone: the menu is a row of buttons above the page, and each game in My Game History is a card */
-@media (max-width: 700px) {
-    :is(#accountMain, #helpMain).hall-tab.flex-horiz { display: block; }
-    :is(#accountMain, #helpMain) > .sub-tabs { position: static; margin: 4px 0; }
-    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav { float: none; max-width: none; display: flex; flex-wrap: wrap; gap: 4px; }
-    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::before,
-    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::after { content: none; }
-    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li { float: none; flex: 1 1 auto; width: auto; margin: 0; border-right-width: 1px !important; }
-    :is(#accountMain, #helpMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; padding: 11px 8px; text-align: center; }
-    :is(#accountMain, #helpMain).hall-tab > .ui-tabs-panel { float: none; min-width: 0; height: auto; max-height: none; overflow: visible; padding-left: 4px; padding-right: 4px; }
+/* My Account, Help, Events and Server Info on a phone: the menu is a row of buttons above the page, and each game in My Game History is a card */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).hall-tab.flex-horiz { display: block; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain) > .sub-tabs { position: static; margin: 4px 0; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav { float: none; max-width: none; display: flex; flex-wrap: wrap; gap: 4px; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::before,
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav::after { content: none; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li { float: none; flex: 1 1 auto; width: auto; margin: 0; border-right-width: 1px !important; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).ui-tabs-vertical > .sub-tabs > ol.ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; padding: 11px 8px; text-align: center; }
+    :is(#accountMain, #helpMain, #eventsMain, #infoMain).hall-tab > .ui-tabs-panel { float: none; min-width: 0; height: auto; max-height: none; overflow: visible; padding-left: 4px; padding-right: 4px; }
     #helpMain .article { width: auto; margin: 1em 4px 3em; }
 
     .game-history-article { padding: 0 2px 1em; overflow-x: clip; }
@@ -2576,7 +2576,7 @@ td.gemp-table-empty {
 .hall-finished-more { margin: 4px 2px 8px; }
 .hall-row-hidden { display: none !important; }
 .hall-mine { display: inline-block; margin-right: 6px; padding: 1px 6px; font-size: 11px; font-weight: bold; color: #1a1a1a; background: #ffcc66; border-radius: 8px; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .hall-filter-toggle { display: block; width: 100%; min-height: 40px; }
     .hall-filter-fields { display: none; grid-template-columns: 1fr 1fr; margin-top: 8px; }
     .hall-filter-open .hall-filter-fields { display: grid; }
@@ -2629,7 +2629,7 @@ td.gemp-table-empty {
 .podrace-setup .podrace-start.ui-button:hover { background: #ffc46b; }
 .podrace-setup .play-form-result:empty { display: none; }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .play-flow.play-flow-podrace .play-options-workspace { width: calc(100vw - 16px); }
     .podrace-racers { grid-template-columns: 1fr; gap: 8px; }
     .podrace-racer .podrace-option-body { flex-direction: row; }
@@ -2639,7 +2639,7 @@ td.gemp-table-empty {
     #create-table-popup .podrace-actions { bottom: -18px; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     .passing-row { grid-template-columns: minmax(0, 1fr); }
     .passing-row select { justify-self: stretch; min-height: 44px; font-size: 16px; }
     #passing-cards .mute-remove { min-height: 40px; }

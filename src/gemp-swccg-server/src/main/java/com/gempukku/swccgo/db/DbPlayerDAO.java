@@ -697,6 +697,7 @@ public class DbPlayerDAO implements PlayerDAO {
                         }
                     }
                 }
+                DbDeckExtrasDAO.erase(conn, playerId);
                 // Decks: keep the ones used in a League or Tournament game (locked league decks, tournament
                 // entries, or the deck name of a competitive game in the history); delete the rest.
                 exec(conn, "DELETE FROM deck WHERE player_id=? AND name NOT IN ("

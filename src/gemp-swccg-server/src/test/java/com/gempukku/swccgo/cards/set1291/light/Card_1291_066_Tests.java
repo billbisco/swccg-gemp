@@ -161,22 +161,18 @@ public class Card_1291_066_Tests {
      */
     private void ChooseDuelists(VirtualTableScenario scn) {
         var site = scn.GetDSStartingLocation();
-        if (scn.LSDecisionAvailable("Choose Anakin or Obi-Wan")) {
-            for (var c : scn.GetCardsAtLocation(site)) {
-                var card = (com.gempukku.swccgo.game.PhysicalCardImpl) c;
-                if (scn.LSHasCardChoiceAvailable(card)) {
-                    scn.LSChooseCard(card);
-                    break;
-                }
-            }
+        scn.LSExpectDecision("Choose Anakin or Obi-Wan");
+        for (var c : scn.GetCardsAtLocation(site)) {
+            var card = (com.gempukku.swccgo.game.PhysicalCardImpl) c;
+            scn.LSChooseCard(card);
+            break;
         }
-        if (scn.LSDecisionAvailable("Choose 'acolyte'")) {
-            for (var c : scn.GetCardsAtLocation(site)) {
-                var card = (com.gempukku.swccgo.game.PhysicalCardImpl) c;
-                if (scn.LSHasCardChoiceAvailable(card)) {
-                    scn.LSChooseCard(card);
-                    break;
-                }
+        scn.LSExpectDecision("Choose 'acolyte'");
+        for (var c : scn.GetCardsAtLocation(site)) {
+            var card = (com.gempukku.swccgo.game.PhysicalCardImpl) c;
+            if (scn.LSHasCardChoiceAvailable(card)) {
+                scn.LSChooseCard(card);
+                break;
             }
         }
     }

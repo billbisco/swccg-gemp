@@ -59,6 +59,39 @@ COLLATE = utf8_bin;
 
 
 -- -----------------------------------------------------
+-- Table `gemp-swccg`.`deck_version`
+-- The versions of a deck before each save (update_add_deck_extras.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_version` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT ,
+  `deck_id` INT(11) NOT NULL ,
+  `saved_at` BIGINT NULL ,
+  `replaced_at` BIGINT NOT NULL ,
+  `contents` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  PRIMARY KEY (`id`) ,
+  INDEX `idx_deck_version_deck` (`deck_id`, `id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
+-- Table `gemp-swccg`.`deck_extra`
+-- A deck's Maybe pile and notes, never part of the deck (update_add_deck_extras.sql).
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_extra` (
+  `deck_id` INT(11) NOT NULL ,
+  `maybe` TEXT CHARACTER SET 'utf8' COLLATE 'utf8_bin' NOT NULL ,
+  `notes` TEXT CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_bin' NOT NULL ,
+  PRIMARY KEY (`deck_id`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8
+COLLATE=utf8_bin;
+
+
+-- -----------------------------------------------------
 -- Table `gemp-swccg`.`game_history`
 -- -----------------------------------------------------
 CREATE  TABLE IF NOT EXISTS `gemp-swccg`.`game_history` (

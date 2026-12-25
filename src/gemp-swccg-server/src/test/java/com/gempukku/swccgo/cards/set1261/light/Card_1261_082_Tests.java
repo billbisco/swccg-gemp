@@ -70,16 +70,15 @@ public class Card_1261_082_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(reserve, wrong);
         scn.gameState().markCardsRevealedFromPile(List.of(wrong));
         scn.LSUseCardAction(flaps, DEPLOY);
-        if (scn.LSDecisionAvailable("Choose card from hand")) scn.LSChooseCard(hand);
+        scn.LSExpectDecision("Choose card from hand");
+        scn.LSChooseCard(hand);
         scn.PassAllResponses();
-        if (scn.LSHasCardChoiceAvailable(reserve)) {
-            int idx = scn.LSGetBPChoices().indexOf(wrong.getBlueprintId(true));
-            assertTrue(idx < 0 || !Boolean.parseBoolean(scn.LSGetADParamAsList("selectable").get(idx)));
-            scn.LSChooseCard(reserve);
-        }
-        if (scn.LSHasCardChoiceAvailable(site)) scn.LSChooseCard(site);
+        assertTrue(scn.LSHasCardChoiceAvailable(reserve));
+        int idx = scn.LSGetBPChoices().indexOf(wrong.getBlueprintId(true));
+        assertTrue(idx < 0 || !Boolean.parseBoolean(scn.LSGetADParamAsList("selectable").get(idx)));
+        scn.LSChooseCard(reserve);
         scn.PassAllResponses();
-        assertTrue("hand=" + hand.getZone() + " reserve=" + reserve.getZone(), scn.IsCardActive(hand));
+        assertTrue(scn.IsCardActive(hand));
         assertTrue(scn.IsCardActive(reserve));
         assertEquals(Zone.RESERVE_DECK, wrong.getZone());
         assertFalse(scn.gameState().isCardRevealedFromPile(wrong));
@@ -152,7 +151,7 @@ public class Card_1261_082_Tests {
         scn.PassAllResponses();
         // A vehicle 'hit' outside of battle is lost right away, so 'hit' shows as having left the site.
         boolean hit = vehicle.isHit() || vehicle.getZone() != Zone.AT_LOCATION;
-        assertEquals("the 'hit' goes through the normal about-to-be-hit window", hit, aboutToBeHitWindow);
+        assertEquals(hit, aboutToBeHitWindow);
         return hit;
     }
 
@@ -229,7 +228,7 @@ public class Card_1261_082_Tests {
         scn.LSActivateForceCheat(10); scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfLSReserveDeck(top);
         scn.LSPlayCard(scn.GetLSCard("onTarget"), "Target starship");
-        if (scn.LSHasCardChoiceAvailable(opponent)) scn.LSChooseCard(opponent);
+        scn.LSChooseCard(opponent);
         scn.PassForceUseResponses();
         takeFlapsDraw(scn);
     }
@@ -246,8 +245,6 @@ public class Card_1261_082_Tests {
         scn.MoveCardsToTopOfLSReserveDeck(top);
         scn.LSPlayCard(scn.GetLSCard("rapidFire"), "Deploy weapon from hand");
         scn.PassResponses("PLAYING_CARD_ACTION");
-        if (scn.LSHasCardChoiceAvailable(cannon)) scn.LSChooseCard(cannon);
-        if (scn.LSHasCardChoiceAvailable(ship)) scn.LSChooseCard(ship);
         takeFlapsDraw(scn);
     }
 
@@ -275,7 +272,7 @@ public class Card_1261_082_Tests {
         scn.LSStartBattleAndSkipToWeaponsSegment(location);
         scn.MoveCardsToTopOfLSReserveDeck(scn.GetLSCard("top"));
         scn.LSUseCardAction(gun, "Fire");
-        if (scn.LSHasCardChoiceAvailable(opponent)) scn.LSChooseCard(opponent);
+        scn.LSChooseCard(opponent);
         scn.PassForceUseResponses();
         String mode = starship ? "Add 2 to weapon destiny" : "Add 1 to weapon destiny";
         var trace = new ArrayList<String>();
@@ -314,8 +311,8 @@ public class Card_1261_082_Tests {
         scn.MoveCardsToLSHand(alter); scn.SkipToLSTurn(Phase.CONTROL);
         scn.MoveCardsToTopOfLSReserveDeck(top);
         scn.LSPlayCard(alter, "Draw destiny to cancel Effect");
-        if (scn.LSHasCardChoiceAvailable(effect)) scn.LSChooseCard(effect);
-        if (scn.LSHasCardChoiceAvailable(luke)) scn.LSChooseCard(luke);
+        scn.LSChooseCard(effect);
+        scn.LSChooseCard(luke);
         boolean sawDraw = false;
         for (int i = 0; i < 22 && scn.GetCurrentDecision() != null; i++) {
             sawDraw |= scn.GetLSAvailableActions().stream().anyMatch(x -> x.contains(DRAW));

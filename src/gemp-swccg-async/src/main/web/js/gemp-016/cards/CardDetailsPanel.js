@@ -4,6 +4,7 @@
 	the page says how to load the details and, if cards can be added there, how to add one:
 
 	load(blueprintId, callback, failed), canAdd(), addLabel(), add(card), feedback()
+	other(card)  one more button, or null: {text, said, run}; run() answers false when it can't be pressed again
 
 	In a game (the inspector) the page also gives:
 
@@ -168,6 +169,7 @@ class CardDetailsPanel {
 		this.drawVersion(panel, details);
 		this.drawText(panel, details);
 		this.drawAdd(panel, card, details);
+		this.drawOther(panel, card);
 		this.drawVersions(panel, details);
 		this.drawFormats(panel, details);
 		this.drawReport(panel, details);
@@ -230,6 +232,20 @@ class CardDetailsPanel {
 			this.page.add(card);
 			added++;
 			said.text(added === 1 ? "Added." : "Added " + added + ".");
+			return false;
+		});
+	}
+
+	drawOther(panel, card) {
+		const other = this.page.other ? this.page.other(card) : null;
+		if (!other)
+			return;
+		const row = $("<div>", { "class": "card-detail-add" }).appendTo(panel);
+		const button = $("<button>", { type: "button" }).text(other.text).appendTo(row);
+		const said = $("<span>", { role: "status" }).appendTo(row);
+		button.click(() => {
+			button.prop("disabled", !other.run());
+			said.text(other.said);
 			return false;
 		});
 	}

@@ -3,6 +3,7 @@
 
 <head>
     <title>Gemp-Swccg - Main Hall</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="stylesheet" type="text/css" href="js/jquery/jquery-ui-1.13.2.custom/jquery-ui.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/jquery-ui-1.13-compat.css">
@@ -22,6 +23,7 @@
     <link rel="stylesheet" type="text/css" href="css/gemp-001/hotkeys.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/announcement.css">
     <link rel="stylesheet" type="text/css" href="css/gemp-001/bugReport.css">
+    <link rel="stylesheet" type="text/css" href="css/gemp-001/hallPhone.css">
 
     <!-- The hall runs on jQuery 3.6 + Migrate 1.4.1 + jQuery UI 1.13 (as the LOTR hall does); the other pages stay on
          jQuery 1.6.2 + jQuery UI 1.8, so JS shared with them must work on both. -->
@@ -109,6 +111,7 @@
 
     <!-- The hall's tab framework and page bootstrap (LOTR src/Hall/GameHall.js) -->
     <script type="text/javascript" src="js/gemp-016/gameHall.js"></script>
+    <script type="text/javascript" src="js/gemp-016/hallPhone.js"></script>
 
 </head>
 
@@ -153,6 +156,9 @@
                     <form id="signout-form" method="post" action="/play/gemp-swccg-server/oidc/logout" style="display:inline;margin:0">
                         <button id="signout-button" type="submit" class="toolbar-button" title="Sign out of Play, the forum and the wiki on this device"><span>Sign out</span></button>
                     </form>
+
+                    <!-- on a phone the links above are behind this one (hallPhone.js) -->
+                    <button type="button" id="hall-more-toggle" class="hall-phone-only" aria-expanded="false" aria-controls="infoButtons">Account, sign out, more</button>
                 </div>
                 <div class="flex-horiz" id="messageArea">
                     <div id="motd" class="motd"></div>
@@ -264,6 +270,8 @@
                 <span class="bigger-icon icon-play" aria-hidden="true"></span>
                 <span class="hall-play-button-label"><b>Play</b></span>
             </button>
+
+            <button type="button" id="hall-chat-toggle" class="hall-phone-only" aria-expanded="false" aria-controls="chat">Chat<span id="hall-chat-new"></span></button>
         </div>
 
         <div class="server-time hall-server-time flex-static">
