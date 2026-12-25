@@ -2961,6 +2961,15 @@ var GempSwccgHallUI = Class.extend({
             $("<ul></ul>").append($.map(BigGames.HOW, function (line) { return $("<li></li>").text(line)[0]; })));
     },
 
+    /** Classic or new table for this player's big games, in this browser; the game page has the same choice (gameViews.js). */
+    bigGameTableChoice:function() {
+        var select = $("<select><option value='new'>New</option><option value='original'>Classic</option></select>")
+            .val(BigGames.savedTable(true))
+            .change(function () { BigGames.saveTable(true, $(this).val()); });
+        return $("<div class='big-table-choice'></div>").append($("<label>How your screen shows the game: </label>").append(select),
+            "<div class='play-subtitle'>Only for you. You can change it during the game.</div>");
+    },
+
     /** Moves the "players" rows of the game options up under Format. Does nothing where the server doesn't offer them. */
     placePlayersRows:function() {
         var rows = this.gameOptionsForm.rows;
@@ -2970,7 +2979,8 @@ var GempSwccgHallUI = Class.extend({
         rows.players.row.find(".play-form-label").text("Players");
         this.playersHelp = this.howBigGamesWork();
         this.playersRules = $("<details class='players-help'><summary>Rules for big games (optional)</summary></details>");
-        this.playersRows.append(rows.players.row, this.playersHint, this.playersHelp, this.playersRules);
+        this.tableChoice = this.bigGameTableChoice();
+        this.playersRows.append(rows.players.row, this.playersHint, this.tableChoice, this.playersHelp, this.playersRules);
         this.playersRuleGroups = {};
         for (var id in BigGames.OPTIONS)
             if (rows[id] != null) {
@@ -3023,7 +3033,7 @@ var GempSwccgHallUI = Class.extend({
         if (this.playersRules != null)
             this.playersRules.children("summary").text("Rules for big games (" + (changed ? changed + " changed" : "optional") + ")");
         if (this.playersHelp != null)
-            this.playersHelp.add(this.playersRules).toggle(more);
+            this.playersHelp.add(this.playersRules).add(this.tableChoice).toggle(more);
         this.playersHint.text(!more ? "" : this.playMode === "ai"
             ? "You and this bot take a seat first. After you create the table, add more bots or let other players join."
             : "You take a seat first. After you create the table, others choose a seat and you can add bots.").toggle(more);

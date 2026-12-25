@@ -385,6 +385,18 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** Passing in advance (docs/passing.md). done gets the answer, or null: an old server, or not a player of this game. */
+    passing:function (method, data, done) {
+        $.ajax({
+            type:method,
+            url:this.url + "/game/" + getUrlParam("gameId") + "/passing",
+            cache:false,
+            data:$.extend({participantId:getUrlParam("participantId")}, data),
+            success:function (answer) { done(answer); },
+            error:function () { done(null); },
+            dataType:"json"
+        });
+    },
     cancel:function (errorMap) {
         $.ajax({
             type:"POST",
@@ -1815,6 +1827,31 @@ var GempSwccgCommunication = Class.extend({
             url:this.url + "/playerStats/gameSettings",
             cache:false,
             data:{participantId:getUrlParam("participantId"), form:form, format:format, options:JSON.stringify(options || {})},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** When games ask the player, as kept with the account (docs/passing.md): {kept, two, more, cards: [{card, title, value}]}. */
+    getKeptPassing:function (callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
+
+    /** what: "two" or "more" with a preset, or "card" with the card's blueprint id and ALWAYS, NEVER or NONE. Answers as getKeptPassing. */
+    saveKeptPassing:function (what, value, card, callback, errorMap) {
+        $.ajax({
+            type:"POST",
+            url:this.url + "/playerStats/passing",
+            cache:false,
+            data:{"do":what, value:value, card:card || ""},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"

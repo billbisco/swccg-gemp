@@ -80,6 +80,7 @@ const TableModel = {
             fight: null
         };
         model.boxed = model.boxed && !model.choice && !model.battleChoice;
+        model.passing = TableModel.passing(ui, model);
         model.waits = TableModel.waits(ui, model);
         players.forEach((p) => p.choosing = model.waits ? model.waits.find((w) => w.id === p.id) || null : null);
         const playerOf = (card) => model.players.find((p) => p.id === card.owner);
@@ -199,6 +200,17 @@ const TableModel = {
         return {
             racers: players.filter((p) => racers.length ? racers.indexOf(p.id) >= 0 : Number(p.race) > 0).sort((a, b) => Number(b.race) - Number(a.race) || a.index - b.index),
             next: named("controlOf"), winners: named("winner"), losers: named("losers")
+        };
+    },
+
+    /** When the game asks me (passing.js), as plain values; null where the server has said nothing, and once I am out. */
+    passing: function (ui, model) {
+        const passing = ui.passing, state = passing && passing.state, me = model.players.find((p) => p.mine);
+        if (!state || ui.replayMode || model.spectator || model.result || !me || me.gone)
+            return null;
+        return {
+            words: passing.words(me.turn), preset: state.preset, presets: passing.PRESETS, until: passing.isPassing() ? state.until : "NONE", next: state.next === true, on: passing.isOn(),
+            count: state.passedCount || 0, passed: passing.passed(), cards: state.cards || [], marks: (state.cards || []).reduce((all, c) => { all[c.card] = c.value; return all; }, {})
         };
     },
 

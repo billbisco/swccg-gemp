@@ -83,6 +83,8 @@ public class Card7_068 extends AbstractImmediateEffect {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId);
             action.setText("Make " + opponent + " lose " + forceToLose + " Force");
+            // Nothing is lost by passing: it happens by itself when the phase ends
+            action.setAskHint(null);
             // Update usage limit(s)
             action.appendUsage(
                     new OncePerPhaseEffect(action));

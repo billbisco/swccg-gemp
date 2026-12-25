@@ -79,6 +79,8 @@ var LeaguePages = {
             text = game.winner + " won";
         if (game.week20 && text.indexOf("Week 20") !== 0)
             text = text ? ("Week 20. " + text) : "Week 20";
+        if (game.playoff && text.indexOf("Playoff") !== 0)
+            text = text ? ("Playoff. " + text) : "Playoff";
         return text;
     },
 
@@ -258,7 +260,7 @@ var LeaguePages = {
     /** Director changes that need a reason (swccg-guild/work#1431 R2). Matches NEEDS_REASON on the server. */
     needsReason: {"void": 1, "swap": 1, "release": 1, "extend": 1, "result": 1, "forfeit": 1, "withdraw": 1,
         "seat": 1, "assign": 1, "replay": 1, "leg-settings": 1, "change-seat": 1, "claim-seat": 1,
-        "reinstate": 1, "season-dates": 1, "close-problem": 1, "reviewed": 1, "align-dates": 1},
+        "reinstate": 1, "season-dates": 1, "close-problem": 1, "reviewed": 1, "align-dates": 1, "playoffs": 1, "directors": 1},
 
     actionLabel: {"void": "Void", "void-pairing": "Void", "swap": "Swap sides", "swap-sides": "Swap sides",
         "release": "Release table", "release-table": "Release table", "auto-release": "Table freed by GEMP",
@@ -268,7 +270,8 @@ var LeaguePages = {
         "reinstate": "Reinstated", "season-dates": "Season dates", "seat-claimed": "Seat claimed",
         "change-seat": "Seat change", "claim-seat": "Seat claimed", "game-result": "Game finished",
         "concede": "Conceded before play", "problem": "Problem reported", "problem-closed": "Problem closed",
-        "close-problem": "Close the problem report", "reviewed": "Reviewed", "align-dates": "Dates matched to the Championship"},
+        "close-problem": "Close the problem report", "reviewed": "Reviewed", "align-dates": "Dates matched to the Championship",
+        "playoffs": "Publish the playoffs", "publish-playoffs": "Playoffs published", "directors": "Directors changed"},
 
     /**
      * Asks the director why, for changes that need it. Returns false when they cancel or leave it empty,
@@ -448,6 +451,7 @@ LeagueUI.prototype.show = function (body) {
             .text("Director tools");
         root.append($("<p></p>").append(tools));
     }
+    root.append(LeaguePages.noticesBox(this.server, body && body.id != null ? [body.id] : null));
     root.append(this.leaguePanel(body || {}));
     this.container.empty().append(root);
 };
@@ -491,12 +495,14 @@ LeagueUI.prototype.renderLeagues = function (details) {
     });
     if (this.onDirector)
         this.onDirector(director);
+    var eventIds = $.map(details, function (detail) { return detail ? detail.id : null; });
     if (this.leagueName && details.length === 1 && details[0]) {
-        this.container.empty().append(this.leaguePanel(details[0]));
+        this.container.empty().append(LeaguePages.noticesBox(this.server, eventIds)).append(this.leaguePanel(details[0]));
         return;
     }
     var root = $("<div></div>");
     root.append($("<h1></h1>").text("Leagues"));
+    root.append(LeaguePages.noticesBox(this.server, this.leagueName ? eventIds : null));
     root.append($("<p></p>").text("Open a league. The list starts on you. Light stays on the left until you pick a player."));
     $.each(details, function (i, detail) {
         if (!detail)
@@ -519,6 +525,135 @@ LeagueUI.prototype.renderLeagues = function (details) {
     this.container.empty().append(root);
 };
 
+/** "How scoring works" (#1434 R3): two or three short lines from the event's settings. */
+LeaguePages.scoringBox = function (body) {
+    var lines = (body && body.scoring) || ["Equal records are ordered by differential, then lost-pile differential, then at random."];
+    var box = $("<div class='league-scoring'></div>").css({fontSize: "85%", color: "#8d8d96", margin: "0 0 6px"});
+    $.each(lines, function (i, line) { box.append($("<div></div>").text(line)); });
+    return box;
+};
+
+/**
+ * The director's playoff controls (#1434 R2): which ties need a playoff, and a button that publishes the playoff
+ * games once the season is played, or why it can't yet.
+ */
+LeaguePages.playoffControls = function (body, direct, note) {
+    var box = $("<div class='league-playoffs'></div>").css({margin: "8px 0"});
+    var ties = (body && body.playoffTies) || [];
+    var label = $("<b></b>").text("Playoffs: ");
+    box.append(label);
+    if (!ties.length)
+        box.append(document.createTextNode("no tie needs one. "));
+    $.each(ties, function (i, tie) {
+        box.append(document.createTextNode("place " + tie.place + ": " + (tie.players || []).join(", ") + ". "));
+    });
+    var hasPlayoffGames = false;
+    $.each((body && body.games) || [], function (i, game) {
+        if (game.playoff && game.state !== "VOID")
+            hasPlayoffGames = true;
+    });
+    if (body && body.playoffBlocker) {
+        if (!hasPlayoffGames || body.playoffBlocker.indexOf("already") < 0)
+            box.append($("<span></span>").css({color: "#8d8d96"}).text("(" + body.playoffBlocker + ")"));
+    } else {
+        var publish = $("<button type='button'>Publish playoffs</button>");
+        publish.bind("click", function () { direct({action: "playoffs"}, note); });
+        box.append(publish);
+    }
+    return box;
+};
+
+/** The league's directors, editable by a director (#1428 R4). */
+LeaguePages.directorList = function (body, direct, note) {
+    var box = $("<div class='league-directors'></div>").css({margin: "8px 0"});
+    var input = $("<input type='text' size='40'>").val(((body && body.directors) || []).join(", "));
+    var save = $("<button type='button'>Save directors</button>");
+    save.bind("click", function () { direct({action: "directors", names: input.val()}, note); });
+    return box.append($("<b></b>").text("Directors: ")).append(input).append(" ").append(save);
+};
+
+/**
+ * The viewer's league notices (#1437 R1), newest first. Only notices for the given events when eventIds is set.
+ * "Mark as read" clears the Hall badge.
+ */
+LeaguePages.noticesBox = function (server, eventIds) {
+    var box = $("<div class='league-notices'></div>").css({margin: "0 0 12px"});
+    $.ajax({
+        type: "GET",
+        url: server + "/lr-event/notices",
+        cache: false,
+        dataType: "json",
+        data: {participantId: typeof getUrlParam === "function" ? getUrlParam("participantId") : null},
+        success: function (body) {
+            var list = $.grep((body && body.notices) || [], function (n) {
+                return !eventIds || $.inArray(n.eventId, eventIds) >= 0;
+            });
+            if (!list.length)
+                return;
+            var fresh = $.grep(list, function (n) { return n["new"]; }).length;
+            var head = $("<div></div>").css({fontWeight: "bold", marginBottom: "4px"})
+                .text("Notices" + (fresh ? " (" + fresh + " new)" : ""));
+            box.append(head);
+            var ul = $("<ul></ul>").css({margin: "0 0 4px 18px", padding: 0});
+            $.each(list.slice(0, 8), function (i, n) {
+                var li = $("<li></li>").text(LeaguePages.when(n.at) + " · " + n.text);
+                if (n["new"])
+                    li.css({color: "#fde68a"});
+                ul.append(li);
+            });
+            box.append(ul);
+            if (fresh) {
+                var read = $("<button type='button'>Mark as read</button>");
+                read.bind("click", function () {
+                    $.ajax({
+                        type: "POST",
+                        url: server + "/lr-event/notices/seen",
+                        data: {participantId: typeof getUrlParam === "function" ? getUrlParam("participantId") : null},
+                        dataType: "json",
+                        complete: function () {
+                            head.text("Notices");
+                            ul.find("li").css({color: ""});
+                            read.remove();
+                            LeaguePages.noticeBadge(server);
+                        }
+                    });
+                });
+                box.append(read);
+            }
+        }
+    });
+    return box;
+};
+
+/** A count of new league notices on the Hall's Events tab (#1437 R1). */
+LeaguePages.noticeBadge = function (server) {
+    var tab = $("#tab-events a");
+    if (!tab.length)
+        return;
+    $.ajax({
+        type: "GET",
+        url: server + "/lr-event/notices",
+        cache: false,
+        dataType: "json",
+        data: {participantId: typeof getUrlParam === "function" ? getUrlParam("participantId") : null},
+        success: function (body) {
+            tab.find(".league-notice-badge").remove();
+            var count = (body && body.unseen) || 0;
+            if (count > 0) {
+                tab.append($("<span class='league-notice-badge'></span>").text(count)
+                    .attr("title", count + " new league notice" + (count === 1 ? "" : "s"))
+                    .css({marginLeft: "6px", background: "#b91c1c", color: "#fff", borderRadius: "9px",
+                        padding: "0 6px", fontSize: "80%", fontWeight: "bold"}));
+            }
+        }
+    });
+};
+
+$(function () {
+    if ($("#tab-events").length && typeof GEMP_SERVER !== "undefined")
+        LeaguePages.noticeBadge(GEMP_SERVER);
+});
+
 /** Standings for everyone: wins, losses, and tokens left (#1426 test finding 2). */
 LeaguePages.standingsTable = function (body) {
     var rows = (body && body.standings) || [];
@@ -526,8 +661,7 @@ LeaguePages.standingsTable = function (body) {
     if (!rows.length)
         return box;
     box.append($("<h3></h3>").text("Standings"));
-    box.append($("<p></p>").css({fontSize: "85%", color: "#8d8d96", margin: "0 0 6px"})
-        .text("Equal records are ordered by differential, then lost-pile differential, then at random."));
+    box.append(LeaguePages.scoringBox(body));
     var table = $("<table class='standings'></table>");
     var head = $("<tr></tr>").append($("<th></th>").text("#")).append($("<th></th>").text("Player"))
         .append($("<th></th>").text("Wins")).append($("<th></th>").text("Losses"))
@@ -789,7 +923,20 @@ LeagueGameUI.prototype.show = function (body) {
         cell.append($("<h2></h2>").text(seat.deckName || ""));
         if (seat.name)
             cell.append($("<p></p>").text(seat.name));
-        cell.append($("<pre class='league-deck'></pre>").text(seat.deck || ""));
+        if (seat.cards && seat.cards.length) {
+            var list = $("<div class='league-deck'></div>");
+            $.each(seat.cards, function (g, group) {
+                list.append($("<div></div>").css({fontWeight: "bold", marginTop: "6px"}).text(group.type + " (" + group.total + ")"));
+                $.each(group.cards || [], function (c, card) {
+                    list.append($("<div></div>").text(card.count + "x " + card.title));
+                });
+            });
+            cell.append(list);
+        } else if (seat.deck) {
+            cell.append($("<pre class='league-deck'></pre>").text(seat.deck));
+        } else {
+            cell.append($("<p></p>").css({color: "#8d8d96"}).text("The deck shows here once the game is finished."));
+        }
         if (seat.replay != null && String(seat.replay) !== "") {
             cell.append($("<p></p>").append(
                 $("<a></a>").attr("href", "../game.html?replayId=" + encodeURIComponent(seat.replay)).text("Replay")));
@@ -955,6 +1102,8 @@ LeagueDirectorUI.prototype.directorPanel = function (body, note) {
     var week20 = $("<button type='button'>Fill week 20</button>");
     week20.bind("click", function () { that.direct({action: "week20"}, note); });
     panel.append(week20).append(" ");
+    panel.append(LeaguePages.playoffControls(body, function (fields, n) { that.direct(fields, n); }, note));
+    panel.append(LeaguePages.directorList(body, function (fields, n) { that.direct(fields, n); }, note));
     var outgoing = $("<input type='text' size='12' placeholder='Leaving'>");
     var incoming = $("<input type='text' size='12' placeholder='Taking the seat'>");
     var challenger = $("<input type='text' size='4' placeholder='League 2 id'>");

@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set207.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.cards.evaluators.CardMatchesEvaluator;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
@@ -63,7 +63,7 @@ public class Card207_024 extends AbstractAlien {
 
         // Check condition(s)
         if (TriggerConditions.justLostFromLocation(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.here(self))
-                && GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId)) {
+                && GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId)) {
             final GameState gameState = game.getGameState();
             final PhysicalCard lostCard = ((LostFromTableResult) effectResult).getCard();
             final int numForceToLose = (GameConditions.hasRep(game, playerId, Filters.pirate) || GameConditions.didNotDeployAnObjective(game, playerId)) ? 2 : 1;
@@ -74,7 +74,7 @@ public class Card207_024 extends AbstractAlien {
                 action.setActionMsg("Place " + GameUtils.getCardLink(lostCard) + " out of play");
                 // Update usage limit(s)
                 action.appendUsage(
-                        new OncePerTurnEffect(action));
+                        new ForcePerTurnEffect(action));
                 // Perform result(s)
                 action.appendEffect(
                         new PlayoutDecisionEffect(action, opponent,

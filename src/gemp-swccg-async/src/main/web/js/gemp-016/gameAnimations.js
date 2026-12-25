@@ -890,6 +890,9 @@ var GameAnimations = Class.extend({
                         $(this).removeClass("current");
                 });
 
+                if (that.game.classicSeats)
+                    that.game.classicSeats.update();
+
                 next();
             });
     },
@@ -1673,6 +1676,9 @@ var GameAnimations = Class.extend({
                         that.game.lightRevealedSabaccHandTotal.css({visibility:"hidden"});
                     }
                 }
+
+                if (that.game.classicSeats)
+                    that.game.classicSeats.update();
 
                 next();
             });

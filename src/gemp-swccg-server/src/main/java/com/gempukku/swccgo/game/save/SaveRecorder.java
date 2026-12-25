@@ -63,6 +63,14 @@ public final class SaveRecorder {
         _header.updatedAt = now;
         _header.turn = turnsPlayed(root.game());
         SeatsInPlay seats = root.game().getGameState().getSeatsInPlay();
+        java.util.Map<String, String> passing = new java.util.TreeMap<>();
+        String nothingSet = new com.gempukku.swccgo.game.asking.AskingSettings().toText();
+        for (GameSaveHeader.Seat seat : _header.seats) {
+            String text = seat.bot != null ? nothingSet : root.feedback().getAsking(seat.playerId).toText();
+            if (!text.equals(nothingSet) || seats != null && seat.bot == null)
+                passing.put(seat.playerId, text);
+        }
+        _header.passing = passing.isEmpty() ? null : passing;
         if (seats != null) {
             // the move log can't rebuild these
             _header.clocks = new java.util.TreeMap<>(root.game().getPlayerClocks());

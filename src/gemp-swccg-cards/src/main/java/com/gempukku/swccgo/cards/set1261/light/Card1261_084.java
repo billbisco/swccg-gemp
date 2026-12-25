@@ -1,8 +1,8 @@
 package com.gempukku.swccgo.cards.set1261.light;
 
+import com.gempukku.swccgo.cards.effects.usage.ForcePerTurnEffect;
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
-import com.gempukku.swccgo.cards.effects.usage.OncePerTurnEffect;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -41,14 +41,14 @@ public class Card1261_084 extends AbstractNormalEffect {
         }
         Filter cost = Filters.and(Filters.non_unique, Filters.hasAbility);
         GameTextActionId retrieveId = GameTextActionId.LEGACY__REPUBLIC_LOGISTICS__RETRIEVE_UNIQUE;
-        if (GameConditions.isOncePerTurn(game, self, playerId, gameTextSourceCardId, retrieveId)
+        if (GameConditions.isOncePerTurnForForce(game, self, playerId, gameTextSourceCardId, retrieveId)
                 && GameConditions.canSearchLostPile(game, playerId, self, retrieveId)
                 && Filters.canSpot(game.getGameState().getLostPile(playerId), game, cost)) {
             Filter target = Filters.and(Filters.unique, Filters.not(Filters.or(Icon.PERMANENT_WEAPON, Icon.MAINTENANCE)),
                     Filters.or(Filters.and(Filters.character, Filters.abilityLessThan(5)), Filters.starship, Filters.vehicle));
             TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, retrieveId);
             action.setText("Place a lost card out of play to retrieve a unique card");
-            action.appendUsage(new OncePerTurnEffect(action));
+            action.appendUsage(new ForcePerTurnEffect(action));
             action.appendCost(new PlaceCardOutOfPlayFromLostPileEffect(action, playerId, playerId, cost, false));
             action.appendEffect(new RetrieveCardEffect(action, playerId, target));
             actions.add(action);

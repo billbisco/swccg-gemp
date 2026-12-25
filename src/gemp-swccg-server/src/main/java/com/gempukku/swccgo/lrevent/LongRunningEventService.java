@@ -175,6 +175,243 @@ public class LongRunningEventService {
         reload();
     }
 
+    /** The bottom places of the Championship that go down to the Challenger League each year (rules doc). */
+    public static final int RELEGATED = 3;
+
+    private boolean isChampionship(int eventId) {
+        LongRunningEvent event = events.get(eventId);
+        return event != null && event.scoringConfig() != null && event.scoringConfig().contains(LeagueKind.CHAMPIONSHIP.name());
+    }
+
+    private int relegatedPlaces(int eventId) {
+        return isChampionship(eventId) && allSeatIds(eventId).size() > RELEGATED + 1 ? RELEGATED : 0;
+    }
+
+    /**
+     * The tied groups whose order matters (#1434 R2): equal records sharing a top-three place, or straddling the
+     * Championship's relegation line. Keyed by the first place each group covers.
+     */
+    public synchronized Map<Integer, List<Integer>> playoffTies(int eventId) {
+        List<Week20Pairing.Seed> season = SeasonStandings.rank(allSeatIds(eventId), pairings(eventId), seed(eventId), true,
+                scores(eventId));
+        return SeasonStandings.tiesThatMatter(season, new java.util.HashSet<>(activeSeatIds(eventId)), relegatedPlaces(eventId));
+    }
+
+    /** Why playoffs can't be published yet, or null when they can. */
+    public synchronized String playoffBlocker(int eventId) {
+        boolean finalWeekNeeded = isChampionship(eventId)
+                && ChampionshipSchedule.hasOpenWeek(Math.max(2, Math.min(ChampionshipSchedule.FULL_FIELD, allSeatIds(eventId).size())));
+        boolean finalWeekSeen = false;
+        int unplayed = 0;
+        for (EventPairing pairing : pairings(eventId)) {
+            if (SeasonStandings.isPlayoff(pairing) && pairing.state() != PairingState.VOID)
+                return "The playoffs are already published";
+            if (SeasonStandings.isFinalWeek(pairing) && pairing.state() != PairingState.VOID)
+                finalWeekSeen = true;
+            if (pairing.state() == PairingState.PUBLISHED)
+                unplayed++;
+        }
+        if (pairings(eventId).isEmpty())
+            return "The season has no games yet";
+        if (unplayed > 0)
+            return unplayed + " season game" + (unplayed == 1 ? " is" : "s are") + " not played yet";
+        if (finalWeekNeeded && !finalWeekSeen)
+            return "Publish and play the final week first";
+        if (playoffTies(eventId).isEmpty())
+            return "No tie needs a playoff";
+        return null;
+    }
+
+    /**
+     * Publishes the tie-break playoff games for every tie that matters (rules doc; #1434 R2), in a random format of
+     * the league for each tie: 2 players play two games, one on each side; 3 players play a double round robin, one
+     * game on each side against each other; 4 or more play a single round robin with the sides shared out as evenly
+     * as possible. The games go in the week after the season's last game (two weeks for 3 or more players).
+     */
+    public synchronized int publishPlayoffs(int eventId, String actor, String reason) {
+        String why = requireReason(reason);
+        String blocker = playoffBlocker(eventId);
+        if (blocker != null)
+            throw new IllegalArgumentException(blocker);
+        List<EventLeg> formats = new ArrayList<>(legs(eventId));
+        if (formats.isEmpty())
+            throw new IllegalArgumentException("Event has no formats");
+        formats.sort(java.util.Comparator.comparingInt(EventLeg::order));
+        long lastEnd = 0;
+        for (EventPairing pairing : pairings(eventId))
+            lastEnd = Math.max(lastEnd, pairing.windowEnd());
+        for (EventLeg leg : formats)
+            lastEnd = Math.max(lastEnd, leg.windowEnd());
+        long start = lastEnd + 1;
+        int games = 0;
+        for (Map.Entry<Integer, List<Integer>> tie : playoffTies(eventId).entrySet()) {
+            int place = tie.getKey();
+            List<Integer> group = tie.getValue();
+            EventLeg format = formats.get((int) Math.floorMod(SeasonStandings.tieKey(seed(eventId), 1000 + place), (long) formats.size()));
+            long end = start + (group.size() == 2 ? 1 : 2) * WEEK_MS - 1;
+            for (int[] game : playoffGames(group, seed(eventId))) {
+                repository.insertPairing(published(eventId, format.id(), game[0], game[1], start, end, game[2],
+                        SeasonStandings.PLAYOFF + place));
+                games++;
+            }
+            repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "publish-playoffs", null,
+                    "{\"place\":" + place + ",\"players\":" + group.size() + ",\"format\":\"" + format.formatCode() + "\"}",
+                    null, why));
+        }
+        reload();
+        return games;
+    }
+
+    /** The playoff games of one tie as {playerA, playerB, Light seat}. */
+    static List<int[]> playoffGames(List<Integer> group, long seed) {
+        List<int[]> games = new ArrayList<>();
+        int n = group.size();
+        if (n <= 3) {
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    int a = group.get(i);
+                    int b = group.get(j);
+                    games.add(new int[]{a, b, a});
+                    games.add(new int[]{a, b, b});
+                }
+            }
+            return games;
+        }
+        Map<Integer, Integer> light = new LinkedHashMap<>();
+        Map<Integer, Integer> dark = new LinkedHashMap<>();
+        for (Integer seat : group) {
+            light.put(seat, 0);
+            dark.put(seat, 0);
+        }
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int a = group.get(i);
+                int b = group.get(j);
+                int aNeed = (dark.get(a) - light.get(a)) - (dark.get(b) - light.get(b));
+                boolean aLight = aNeed != 0 ? aNeed > 0
+                        : SeasonStandings.tieKey(seed, a * 31 + b) < 0;
+                int lightSeat = aLight ? a : b;
+                int darkSeat = aLight ? b : a;
+                light.merge(lightSeat, 1, Integer::sum);
+                dark.merge(darkSeat, 1, Integer::sum);
+                games.add(new int[]{a, b, lightSeat});
+            }
+        }
+        return games;
+    }
+
+    /** A short "How scoring works" for the league page (#1434 R3), from the event's settings. */
+    public synchronized List<String> scoringLines(int eventId) {
+        List<String> lines = new ArrayList<>();
+        lines.add("A win is 1, a loss 0. Best record wins" + (isChampionship(eventId) ? "; the final week counts." : "."));
+        int relegated = relegatedPlaces(eventId);
+        lines.add("Ties for the top 3" + (relegated > 0 ? " or across the bottom " + relegated + " (relegated)" : "")
+                + " play playoff games in a random league format.");
+        lines.add("Other ties: differential, then lost-pile differential, then a randomizer.");
+        return lines;
+    }
+
+    /** How long before a deadline a player is reminded of an unplayed game (#1437 R1). */
+    public static final long DEADLINE_NOTICE_MS = 48L * 60 * 60 * 1000;
+
+    /** One league notice for a player (#1437 R1). {@code kind}: schedule, changed, token, result, answered, deadline. */
+    public record Notice(long at, int eventId, Integer pairingId, String kind, String actor, String note) {
+    }
+
+    /**
+     * The league notices for an account, newest first (#1437 R1): schedules published, a director's change to one of
+     * its games, an opponent's token, results recorded or corrected, an answered problem report, and a reminder in
+     * the last 48 hours before an unplayed game's deadline. The account's own actions are left out.
+     */
+    public synchronized List<Notice> notices(int accountId, String accountName, long now) {
+        List<Notice> found = new ArrayList<>();
+        for (Integer eventId : events.keySet()) {
+            EventParticipant seat = seatByAccount(eventId, accountId);
+            if (seat == null)
+                continue;
+            int seatId = seat.id();
+            Set<Integer> mine = new java.util.HashSet<>();
+            boolean inPlayoff = false;
+            for (EventPairing pairing : pairings.getOrDefault(eventId, List.of())) {
+                if (pairing.playerA() == seatId || pairing.playerB() == seatId) {
+                    mine.add(pairing.id());
+                    if (SeasonStandings.isPlayoff(pairing) && pairing.state() != PairingState.VOID)
+                        inPlayoff = true;
+                    if (pairing.state() == PairingState.PUBLISHED && !isTableOpen(pairing.gameId())
+                            && now >= pairing.windowStart() && now <= pairing.windowEnd()
+                            && pairing.windowEnd() - now <= DEADLINE_NOTICE_MS)
+                        found.add(new Notice(pairing.windowEnd() - DEADLINE_NOTICE_MS, eventId, pairing.id(), "deadline", null, null));
+                }
+            }
+            for (EventAudit row : audits.getOrDefault(eventId, List.of())) {
+                if (row.actor() != null && accountName != null && row.actor().equalsIgnoreCase(accountName))
+                    continue;
+                String kind = noticeKind(row, mine, inPlayoff);
+                if (kind != null)
+                    found.add(new Notice(row.at(), eventId, row.pairingId(), kind, row.actor(), row.note()));
+            }
+        }
+        found.sort(java.util.Comparator.comparingLong(Notice::at).reversed());
+        return found.size() > 30 ? new ArrayList<>(found.subList(0, 30)) : found;
+    }
+
+    private static String noticeKind(EventAudit row, Set<Integer> mine, boolean inPlayoff) {
+        String action = row.action();
+        if (action == null)
+            return null;
+        switch (action) {
+            case "publish-championship":
+            case "publish-format":
+            case "publish-week-20":
+                return "schedule";
+            case "publish-playoffs":
+                return inPlayoff ? "schedule" : null;
+            default:
+                break;
+        }
+        if (row.pairingId() == null || !mine.contains(row.pairingId()))
+            return null;
+        switch (action) {
+            case "game-result":
+            case "result":
+            case "forfeit":
+            case "concede":
+                return "result";
+            case "extension":
+                return "1".equals(field(row.afterJson(), "token")) && row.note() != null && row.note().startsWith("Player used")
+                        ? "token" : "changed";
+            case "swap-sides":
+            case "assign":
+            case "void-pairing":
+            case "replay":
+                return "changed";
+            case "problem-closed":
+            case "reviewed":
+                return "answered";
+            default:
+                return null;
+        }
+    }
+
+    /** How many notices are newer than the account last looked (#1437 R1). */
+    public synchronized int unseenNotices(int accountId, String accountName, long now) {
+        long seen = repository.noticesSeen(accountId);
+        int count = 0;
+        for (Notice notice : notices(accountId, accountName, now)) {
+            if (notice.at() > seen)
+                count++;
+        }
+        return count;
+    }
+
+    public synchronized long noticesSeen(int accountId) {
+        return repository.noticesSeen(accountId);
+    }
+
+    public synchronized void markNoticesSeen(int accountId, long at) {
+        repository.markNoticesSeen(accountId, at);
+    }
+
     /** Monday 00:00 in Eastern time. The season calendars are counted in those weeks. */
     public static long monday(String day) {
         LocalDate date;
@@ -545,8 +782,19 @@ public class LongRunningEventService {
      * @return seat id to {differential, lost-pile differential}
      */
     public synchronized Map<Integer, int[]> scores(int eventId) {
+        return scores(eventId, false);
+    }
+
+    /** The same sums over the tie-break playoff games only (#1434 R2), which order a tied group. */
+    public synchronized Map<Integer, int[]> playoffScores(int eventId) {
+        return scores(eventId, true);
+    }
+
+    private Map<Integer, int[]> scores(int eventId, boolean playoffs) {
         Map<Integer, int[]> totals = new LinkedHashMap<>();
         for (EventPairing pairing : pairings.getOrDefault(eventId, List.of())) {
+            if (SeasonStandings.isPlayoff(pairing) != playoffs)
+                continue;
             EventAudit row = scoreRow(pairing);
             if (row == null)
                 continue;
@@ -1059,7 +1307,8 @@ public class LongRunningEventService {
     /** Whether a token could move this game a week earlier right now (inside its format, not yet moved). */
     public synchronized boolean canMoveEarly(int pairingId, long now) {
         EventPairing current = pairingById.get(pairingId);
-        if (current == null || current.state() != PairingState.PUBLISHED || isTableOpen(current.gameId()))
+        if (current == null || current.state() != PairingState.PUBLISHED || isTableOpen(current.gameId())
+                || SeasonStandings.isPlayoff(current))
             return false;
         EventLeg leg = legById(current.eventId(), current.legId());
         return leg != null && current.windowStart() - WEEK_MS >= leg.windowStart()
@@ -1069,7 +1318,8 @@ public class LongRunningEventService {
     /** Whether a token could move this game a week later (its deadline stays inside its format). */
     public synchronized boolean canMoveLate(int pairingId) {
         EventPairing current = pairingById.get(pairingId);
-        if (current == null || current.state() != PairingState.PUBLISHED || isTableOpen(current.gameId()))
+        if (current == null || current.state() != PairingState.PUBLISHED || isTableOpen(current.gameId())
+                || SeasonStandings.isPlayoff(current))
             return false;
         EventLeg leg = legById(current.eventId(), current.legId());
         return leg != null && current.windowStart() + WEEK_MS <= leg.windowEnd()
@@ -1097,6 +1347,16 @@ public class LongRunningEventService {
         EventLeg leg = requireLeg(current.eventId(), current.legId());
         long start = current.windowStart();
         long end = current.windowEnd();
+        if (SeasonStandings.isPlayoff(current)) {
+            // Playoff games sit after the season, outside every format's weeks: no tokens, and only a director
+            // gives them more time.
+            if (useToken || playerNow != null)
+                throw new IllegalArgumentException("Tokens are not used on playoff games");
+            if (early)
+                throw new IllegalArgumentException("A playoff game cannot be moved earlier");
+            leg = new EventLeg(leg.id(), leg.eventId(), leg.order(), leg.formatCode(), leg.gameSetup(),
+                    leg.windowStart(), Long.MAX_VALUE / 2);
+        }
         if (early) {
             if (movedEarly(pairingId))
                 throw new IllegalArgumentException("This game has already been moved a week earlier");
@@ -1381,6 +1641,50 @@ public class LongRunningEventService {
         return id;
     }
 
+    /** The event's directors, in order. */
+    public synchronized List<String> directors(int eventId) {
+        List<String> names = new ArrayList<>();
+        LongRunningEvent event = events.get(eventId);
+        if (event == null || event.tdList() == null)
+            return names;
+        for (String part : event.tdList().replace("[", "").replace("]", "").replace("\"", "").split(",")) {
+            if (!part.trim().isEmpty())
+                names.add(part.trim());
+        }
+        return names;
+    }
+
+    /**
+     * Replaces the director list (#1428 R4). At least one director stays, and a director cannot remove themselves
+     * (so a league is never left without one by mistake).
+     */
+    public synchronized void setDirectors(int eventId, List<String> names, String actor, String reason) {
+        String why = requireReason(reason);
+        LongRunningEvent event = events.get(eventId);
+        if (event == null)
+            throw new IllegalArgumentException("No event " + eventId);
+        List<String> clean = new ArrayList<>();
+        for (String name : names == null ? List.<String>of() : names) {
+            String trimmed = name == null ? "" : name.trim().replace("\"", "").replace(",", "");
+            if (!trimmed.isEmpty() && !clean.contains(trimmed))
+                clean.add(trimmed);
+        }
+        if (clean.isEmpty())
+            throw new IllegalArgumentException("A league needs at least one director");
+        if (actor != null && isDirector(eventId, actor) && !clean.contains(actor))
+            throw new IllegalArgumentException("You cannot remove yourself; ask another director");
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < clean.size(); i++)
+            json.append(i == 0 ? "" : ",").append('"').append(clean.get(i)).append('"');
+        json.append(']');
+        String before = event.tdList();
+        repository.updateEvent(new LongRunningEvent(event.id(), event.name(), event.description(), event.status(),
+                event.scoringConfig(), json.toString()));
+        repository.insertAudit(new EventAudit(0, eventId, actor, System.currentTimeMillis(), "directors",
+                before, json.toString(), null, why));
+        reload();
+    }
+
     public synchronized boolean isDirector(int eventId, String name) {
         LongRunningEvent event = events.get(eventId);
         if (event == null || name == null || event.tdList() == null)
@@ -1410,7 +1714,9 @@ public class LongRunningEventService {
 
     /** Every seat, withdrawn ones included, with every week counted (#1434). */
     public synchronized List<Week20Pairing.Seed> standings(int eventId) {
-        return SeasonStandings.rank(allSeatIds(eventId), pairings(eventId), seed(eventId), true, scores(eventId));
+        List<Week20Pairing.Seed> season = SeasonStandings.rank(allSeatIds(eventId), pairings(eventId), seed(eventId), true,
+                scores(eventId));
+        return SeasonStandings.applyPlayoffs(season, pairings(eventId), playoffScores(eventId), seed(eventId));
     }
 
     /** The seat this account holds in the event, or null. */
