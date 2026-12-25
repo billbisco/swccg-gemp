@@ -28,6 +28,7 @@ public class Card_3_032_Tests {
                     put("card", "3_32"); // Bacta Tank
                     put("luke", "1_19"); // Luke Skywalker
                     put("droid", "1_5"); // C-3PO (See-Threepio)
+                    put("jawa", "12_9"); // Jawa
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168"); // Darth Vader
@@ -99,6 +100,20 @@ public class Card_3_032_Tests {
         scn.PassAllResponses();
         assertInHand(scn.GetLSCard("luke"));
         assertEquals(force - scn.GetLSCard("luke").getBlueprint().getDeployCost(), scn.GetLSForcePileCount(), scn.epsilon);
+    }
+
+    @Test
+    public void BactaTankTakesPatientWhoseDeployCostIsAnAsteriskIntoHandForFree() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSSideOfTable(scn.GetLSCard("card"));
+        scn.StackCardsOn(scn.GetLSCard("card"), scn.GetLSCard("jawa"));
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.LSUseCardAction(scn.GetLSCard("card"), "Take 'patient' into hand");
+        scn.PassAllResponses();
+        assertInHand(scn.GetLSCard("jawa"));
+        assertEquals(force, scn.GetLSForcePileCount());
     }
 
     @Test
