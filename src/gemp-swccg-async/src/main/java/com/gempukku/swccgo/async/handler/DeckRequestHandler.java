@@ -7,6 +7,8 @@ import com.gempukku.swccgo.async.ResponseWriter;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.DeckExtrasDAO;
 import com.gempukku.swccgo.db.DeckSerialization;
+import com.gempukku.swccgo.db.PublicDeckDAO;
+import com.gempukku.swccgo.decks.DeckFinder;
 import com.gempukku.swccgo.game.*;
 import com.gempukku.swccgo.game.formats.DeckFormatIndex;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
@@ -16,6 +18,7 @@ import com.gempukku.swccgo.game.setup.GameOption;
 import com.gempukku.swccgo.hall.HallServer;
 import com.gempukku.swccgo.logic.GameUtils;
 import com.gempukku.swccgo.logic.vo.SwccgDeck;
+import com.gempukku.swccgo.service.PlayerNames;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.QueryStringDecoder;
@@ -49,6 +52,9 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
     /** Versions, Maybe piles and notes; {@code null} where the server has no place for them. */
     private final DeckExtrasDAO _extras;
     static final int MAYBE_CARDS = 100;
+    /** The decks that events made public, and the sample decks; {@code null} where the server does not have them. */
+    private final DeckFinder _finder;
+    static final int FOUND_AT_ONCE = 60, PLAYED_CARDS = 60;
     /** A save with this many characters of any script still fits into one request. */
     static final int NOTES_LENGTH = 2000;
 
@@ -79,6 +85,11 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
         _swccgoServer = extractObject(context, SwccgoServer.class);
         _hallServer = (HallServer) context.get(HallServer.class);
         _extras = (DeckExtrasDAO) context.get(DeckExtrasDAO.class);
+        PublicDeckDAO publicDecks = (PublicDeckDAO) context.get(PublicDeckDAO.class);
+        _finder = publicDecks == null ? null : new DeckFinder(publicDecks, _deckDao, _playerDao, _library, code -> {
+            SwccgFormat format = _formatLibrary.getFormat(code);
+            return format == null ? code : format.getCode();
+        });
     }
 
     /*
@@ -127,6 +138,20 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             listVersions(request, responseWriter);
         } else if (uri.equals("/version") && request.method() == HttpMethod.GET) {
             getVersion(request, responseWriter);
+        /*
+         * GET /gemp-swccg-server/deck/find?year=&event=&player=&side=&start=&kind=&format=&card=&words=&from=0&mine=true
+         * searches the sample decks and the decks that events made public; needs no sign-in. mine: also my own decks.
+         * GET /gemp-swccg-server/deck/found?id=t12
+         * one of the public ones, as an XML format deck list. open=true: to be opened in the deck builder, which needs a sign-in.
+         * GET /gemp-swccg-server/deck/played?start=Hunt Down And Destroy The Jedi
+         * what the public decks with this Objective have in them.
+         */
+        } else if (uri.equals("/find") && request.method() == HttpMethod.GET) {
+            findDecks(request, responseWriter);
+        } else if (uri.equals("/found") && request.method() == HttpMethod.GET) {
+            getFoundDeck(request, responseWriter);
+        } else if (uri.equals("/played") && request.method() == HttpMethod.GET) {
+            getPlayedCards(request, responseWriter);
         /*
          * GET /gemp-swccg-server/deck/html
          * returns an HTML format deck list.
@@ -965,6 +990,122 @@ public class DeckRequestHandler extends SwccgoServerRequestHandler implements Ur
             notes.setTextContent(extras.notes());
             doc.getDocumentElement().appendChild(notes);
         }
+    }
+
+    private static String asked(QueryStringDecoder query, String name) {
+        List<String> values = query.parameters().get(name);
+        String value = values == null || values.isEmpty() ? "" : values.get(0).strip();
+        return value.isEmpty() ? null : value.length() <= 255 ? value : value.substring(0, 255);
+    }
+
+    private DeckFinder finder() throws HttpProcessingException {
+        if (_finder == null)
+            throw new HttpProcessingException(404);
+        return _finder;
+    }
+
+    private void findDecks(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        DeckFinder finder = finder();
+        Player player = getLoggedUser(request) == null && !"true".equals(asked(query, "mine")) ? null : getResourceOwnerSafely(request, asked(query, "participantId"));
+        String side = asked(query, "side"), year = asked(query, "year"), from = asked(query, "from"), formatCode = asked(query, "format");
+        if (side != null && !side.equals("DARK") && !side.equals("LIGHT") || year != null && !year.matches("\\d{4}") || from != null && !from.matches("\\d{1,6}"))
+            throw new HttpProcessingException(400);
+        SwccgFormat format = formatCode == null ? null : _formatLibrary.getFormat(formatCode);
+        if (formatCode != null && (format == null || format.isPlaytesting()
+                && (player == null || !player.hasType(Player.Type.ADMIN) && !player.hasType(Player.Type.PLAYTESTER))))
+            throw new HttpProcessingException(404);
+        boolean mine = "true".equals(asked(query, "mine"));
+        List<DeckFinder.Found> own = mine ? finder.own(_deckDao.getAllDecksForPlayer(player), DeckFinder.MINE) : List.of();
+        Player librarian = format == null ? null : getLibrarian();
+        DeckFinder.Answer answer = finder.find(new DeckFinder.Question(asked(query, "kind"), year == null ? null : Integer.valueOf(year), asked(query, "event"), asked(query, "player"),
+                side == null ? null : Side.valueOf(side), asked(query, "start"), format == null ? null : format.getCode(), asked(query, "card"), asked(query, "words")), own,
+                deck -> isLegal(deck.kind().equals(DeckFinder.MINE) ? player : librarian, deck.deck(), format.getCode()));
+
+        JSONObject json = new JSONObject(true);
+        json.put("count", answer.decks().size());
+        JSONArray decks = new JSONArray();
+        answer.decks().stream().skip(from == null ? 0 : Integer.parseInt(from)).limit(FOUND_AT_ONCE).forEach(deck -> decks.add(foundJson(deck)));
+        json.put("decks", decks);
+        JSONObject choices = new JSONObject(true);
+        answer.choices().forEach((name, list) -> choices.put(name, choicesJson(list, name.equals("player"))));
+        choices.put("card", choicesJson(answer.cards(), false));
+        // Every format, without a number: for a deck that was not played in an event it means where it is legal now
+        boolean playtester = player != null && (player.hasType(Player.Type.ADMIN) || player.hasType(Player.Type.PLAYTESTER));
+        choices.put("format", choicesJson(_formatLibrary.getAllFormats().entrySet().stream().filter(one -> playtester || !one.getValue().isPlaytesting())
+                .map(one -> new DeckFinder.Choice(one.getKey(), one.getValue().getName(), 0)).toList(), false));
+        json.put("choices", choices);
+        responseWriter.writeJsonResponse(json.toString());
+    }
+
+    private boolean isLegal(Player owner, SwccgDeck deck, String format) {
+        ensureDeckIndex(owner, deck, true, format);
+        return DeckFormatIndex.isFreshPass(deck.getFormatIndex(), format, _formatLibrary.stampFor(format));
+    }
+
+    private static JSONArray choicesJson(List<DeckFinder.Choice> choices, boolean players) {
+        JSONArray list = new JSONArray();
+        for (DeckFinder.Choice choice : choices) {
+            JSONObject one = new JSONObject(true);
+            one.put("value", choice.value());
+            one.put("label", players ? PlayerNames.forDisplay(choice.label()) : choice.label());
+            one.put("count", choice.count());
+            list.add(one);
+        }
+        return list;
+    }
+
+    private JSONObject foundJson(DeckFinder.Found deck) {
+        JSONObject json = new JSONObject(true);
+        json.put("id", deck.id());
+        json.put("kind", deck.kind());
+        json.put("name", deck.name());
+        json.put("player", deck.player() == null ? null : PlayerNames.forDisplay(deck.player()));
+        json.put("event", deck.event());
+        SwccgFormat format = deck.format() == null ? null : _formatLibrary.getFormat(deck.format());
+        json.put("format", format == null ? deck.format() : format.getName());
+        json.put("time", deck.time() == 0 ? null : deck.time());
+        json.put("wins", deck.wins());
+        json.put("side", deck.side() == null ? null : deck.side().name());
+        json.put("start", deck.start());
+        json.put("cards", deck.deck().getCards().size());
+        return json;
+    }
+
+    private void getFoundDeck(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        QueryStringDecoder query = new QueryStringDecoder(request.uri());
+        if ("true".equals(asked(query, "open")))
+            getResourceOwnerSafely(request, asked(query, "participantId"));
+        String id = asked(query, "id");
+        DeckFinder.Found deck = id == null ? null : finder().byId(id);
+        if (deck == null)
+            throw new HttpProcessingException(404);
+        Document doc = serializeDeck(deck.deck());
+        doc.getDocumentElement().setAttribute("name", deck.name());
+        responseWriter.writeXmlResponse(doc);
+    }
+
+    private void getPlayedCards(HttpRequest request, ResponseWriter responseWriter) throws Exception {
+        String start = asked(new QueryStringDecoder(request.uri()), "start");
+        if (start == null)
+            throw new HttpProcessingException(400);
+        List<DeckFinder.Found> decks = finder().startingWith(start);
+        JSONObject json = new JSONObject(true);
+        json.put("decks", decks.size());
+        List<Integer> years = decks.stream().map(DeckFinder.Found::year).filter(Objects::nonNull).sorted().toList();
+        json.put("from", years.isEmpty() ? null : years.get(0));
+        json.put("to", years.isEmpty() ? null : years.get(years.size() - 1));
+        JSONArray cards = new JSONArray();
+        for (DeckFinder.Played card : finder().played(decks, PLAYED_CARDS)) {
+            JSONObject one = new JSONObject(true);
+            one.put("title", card.title());
+            one.put("id", card.id());
+            one.put("decks", card.decks());
+            one.put("horizontal", _library.getSwccgoCardBlueprint(card.id()).isHorizontal());
+            cards.add(one);
+        }
+        json.put("cards", cards);
+        responseWriter.writeJsonResponse(json.toString());
     }
 
     private void listVersions(HttpRequest request, ResponseWriter responseWriter) throws Exception {

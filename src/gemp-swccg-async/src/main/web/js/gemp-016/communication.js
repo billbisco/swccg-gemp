@@ -575,6 +575,29 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
+    /** One of the decks that deckFinder.js finds, to be opened here; it is not one of the player's decks and is not saved. */
+    getFoundDeck:function (id, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/found",
+            cache:false,
+            data:{participantId:getUrlParam("participantId"), id:id, open:"true"},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"xml"
+        });
+    },
+    /** What the public decks with this Objective have in them: {"decks", "from", "to", "cards": [{"title", "id", "decks", "horizontal"}]}. */
+    getPlayedCards:function (start, callback, errorMap) {
+        $.ajax({
+            type:"GET",
+            url:this.url + "/deck/played",
+            data:{start:start},
+            success:this.deliveryCheck(callback),
+            error:this.errorCheck(errorMap),
+            dataType:"json"
+        });
+    },
     /** A deck file from the wiki, by its file name; it is not one of the player's decks and is not saved. */
     getWikiDeck:function (fileName, callback, errorMap) {
         $.ajax({

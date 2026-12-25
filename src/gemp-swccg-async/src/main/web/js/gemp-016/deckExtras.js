@@ -123,7 +123,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
 
     tell: function () {
         var count = this.cards().length, on = this.chosen();
-        this.label.text("Maybe pile: " + count + (on ? ", adding here" : count ? ", click to use" : ""));
+        this.label.text(this.narrow ? "Maybe: " + count + (on ? ", adding" : "") : "Maybe pile: " + count + (on ? ", adding here" : count ? ", click to use" : ""));
         this.maybeBut.attr("aria-pressed", String(on)).toggleClass("deckChosen", on);
     },
 
@@ -136,6 +136,10 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
     layout: function (left, top, width, height) {
         var mine = Math.floor(width * this.share());
         this.shown = mine > 0;
+        if (this.narrow !== mine < 180) {
+            this.narrow = mine < 180;
+            this.tell();
+        }
         this.label.add(this.pile).css({display: this.shown && this.ui.workbench.view !== "list" ? "" : "none"});
         this.label.css({position: "absolute", left: left + width - mine + 8, top: top + 2, width: mine - 12});
         this.pile.css({position: "absolute", left: left + width - mine, top: top, width: mine, height: height});
@@ -294,6 +298,18 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
         this.show(this.tab);
     },
 
+    /** Another deck that was found somewhere beside the one here. */
+    compareWith: function (xml, name) {
+        this.tab = "compare";
+        this.open();
+        this.showDeck(xml, name);
+    },
+
+    showDeck: function (xml, name) {
+        this.shownDeck = {theirs: this.cardsOf(xml), mine: "Only in this deck", theirName: "Only in " + name};
+        this.compare();
+    },
+
     show: function (tab) {
         this.tab = tab;
         this.request++;
@@ -426,6 +442,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
             fill("My decks", "mine|", xml);
             this.ui.comm.getLibraryDecks(this.waiting(function (samples) { fill("Sample decks", "sample|", samples); }));
         }));
+        this.offerPlayed(select);
         if (window.SearchPicker)
             new SearchPicker(select, {title: "Compare with", empty: "No other deck here."});
         // The answer to the choice before this one is dropped; the lists of decks still come
@@ -435,11 +452,17 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
             that.lists.empty();
             if (!value)
                 return;
+            if (/^played/.test(value)) {
+                that.showPlayed(name, that.waiting(function (run) {
+                    if (mine === choice)
+                        run();
+                }));
+                return;
+            }
             var show = that.waiting(function (xml) {
                 if (mine !== choice)
                     return;
-                this.shownDeck = {theirs: this.cardsOf(xml), mine: "Only in this deck", theirName: "Only in " + name};
-                this.compare();
+                this.showDeck(xml, name);
             });
             that.ui.comm[/^sample/.test(value) ? "getLibraryDeck" : "getDeck"](name, show, that.failing(function () {
                 if (mine === choice)
@@ -448,8 +471,67 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
         });
     },
 
+    /** The Objective of the deck here, if it has one, is one more thing to compare with: what other decks with it played. */
+    offerPlayed: function (select) {
+        var ids = this.ids(this.ui.snapshotDeck()).deck.map(function (id) { return id.replace(/[*^~]+$/, ""); });
+        ids = ids.filter(function (id, i) { return ids.indexOf(id) === i; }).slice(0, 200);
+        if (ids.length)
+            $.ajax({type: "GET", url: GEMP_SERVER + "/cardFacts", data: {ids: ids.join(","), v: 2}, dataType: "json", cache: true, success: this.waiting(function (facts) {
+                var starts = [];
+                this.facts = facts;
+                $.each(facts, function (id, card) {
+                    if (card.category === "OBJECTIVE" && starts.indexOf(card.title) < 0)
+                        starts.push(card.title);
+                });
+                starts.forEach(function (start) {
+                    select.children("option").first().after($("<option></option>").attr("value", "played|" + start).text("All decks with " + start + ": what they played"));
+                });
+            })});
+    },
+
+    showPlayed: function (start, whenWanted) {
+        var that = this;
+        this.lists.text("Loading...");
+        this.ui.comm.getPlayedCards(start, function (played) {
+            whenWanted(function () { that.drawPlayed(start, played); });
+        }, this.failing(function () { this.lists.text("These decks could not be loaded. Please try again."); }));
+    },
+
+    /** How many of those decks have each card, and which of them are in the deck here. */
+    drawPlayed: function (start, played) {
+        var that = this, box = $("<div class='deckPlayed'></div>");
+        if (!played.decks) {
+            this.lists.text("GEMP has no other decks with " + start + " from its events, and no sample deck.");
+            return;
+        }
+        var years = played.from == null ? "" : played.from === played.to ? ", " + played.from : ", " + played.from + " to " + played.to;
+        box.append($("<p class='deckNote'></p>").text((played.decks === 1 ? "1 deck" : played.decks + " decks") + " with " + start
+            + " from GEMP's events and sample decks" + years + ". The number is the share of them with at least one copy. Yellow: in your deck."));
+        var have = {}, all = this.all = {}, list = $("<div class='deckPlayedList'></div>");
+        this.ui.snapshotDeck().deck.forEach(function (card) {
+            // The card's own title: some printings show another one
+            var facts = (that.facts || {})[card.blueprintId.replace(/[*^~]+$/, "")];
+            have[that.plainTitle(facts != null ? facts.title : card.title)] = true;
+        });
+        played.cards.forEach(function (card) {
+            all[card.id] = {blueprintId: card.id, title: card.title, testingText: null, backSideTestingText: null, horizontal: card.horizontal};
+            var mine = !!have[that.plainTitle(card.title)];
+            list.append($("<div class='deckRow' data-in='deck'></div>").attr("data-compare", card.id).toggleClass("deckHas", mine).append($("<b></b>").text(Math.round(card.decks / played.decks * 100) + "%"),
+                $("<span class='deckName'></span>").text(card.title), mine ? $("<small>in your deck</small>")
+                    : $("<button type='button' data-do='more'>+</button>").attr({"aria-label": "Add one to the deck: " + card.title, title: "Add one to the deck: " + card.title})));
+        });
+        this.redraw = function () { that.drawPlayed(start, played); };
+        this.lists.empty().append(box.append(list));
+    },
+
+    /** Titles without what tells versions of a card apart. */
+    plainTitle: function (title) {
+        return String(title || "").replace(/( \((V|AI|foil)\))+$/i, "").replace(/[\u2022<>]/g, "").trim().toLowerCase();
+    },
+
     /** Three lists: what only this deck has, what only the other one has, and what both have. */
     compare: function () {
+        this.redraw = this.compare;
         var theirs = this.shownDeck.theirs, now = this.ui.snapshotDeck(), all = this.all = {};
         $.each([theirs.outside, theirs.deck, now.outside, now.deck], function (i, cards) {
             $.each(cards, function (j, card) {
@@ -490,7 +572,7 @@ var DeckExtras = typeof Class === "undefined" ? null : Class.extend({
                 ui.removeCardFromDeckOrOutsideDeck(found.last());
         }
         ui.countCopiesLeft();
-        this.compare();
+        this.redraw();
         // The keyboard goes on with the button that took the place of the one pressed
         var buttons = $("[data-do]", this.lists);
         if (buttons.length)
