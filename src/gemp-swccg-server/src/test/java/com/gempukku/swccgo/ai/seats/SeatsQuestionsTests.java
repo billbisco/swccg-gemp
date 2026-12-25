@@ -4,6 +4,9 @@ import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.game.BotIds;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgCardBlueprintLibrary;
+import com.gempukku.swccgo.game.asking.AskingRule;
+import com.gempukku.swccgo.game.asking.AskingSettings;
+import com.gempukku.swccgo.game.asking.Happening;
 import com.gempukku.swccgo.game.formats.SwccgoFormatLibrary;
 import com.gempukku.swccgo.game.seats.SeatsInPlay;
 import com.gempukku.swccgo.game.state.BattleState;
@@ -31,6 +34,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,7 +55,12 @@ public class SeatsQuestionsTests {
         String by = "";
     }
 
+    /** The presets that are asked what they would do, each with its own memory for each player; nobody plays with them. */
+    private static final AskingSettings.Preset[] PRESETS = {AskingSettings.Preset.CONCERNS_ME, AskingSettings.Preset.QUICK};
+
     private static final class Log implements MultiSeatBotRunner.Watcher {
+        final Map<String, AskingSettings> asking = new HashMap<>();
+        String presets = "";
         final PrintWriter out;
         final String name;
         DefaultSwccgGame game;
@@ -75,6 +84,13 @@ public class SeatsQuestionsTests {
             String turnOf = state.getCurrentPlayerId();
             int round = table != null ? table.getRound() : turnOf == null ? 0 : state.getPlayersLatestTurnNumber(turnOf);
             Matter matter = new Matter();
+            presets = "";
+            if (decision instanceof CardActionSelectionDecision && happening(decision) != null)
+                for (AskingSettings.Preset preset : PRESETS) {
+                    AskingSettings settings = asking.computeIfAbsent(preset + asked, key -> new AskingSettings());
+                    settings.setPreset(preset);
+                    presets += AskingRule.decide(game, asked, settings, happening(decision), decision.getText(), ((CardActionSelectionDecision) decision).getActions()).asked() ? "1" : "0";
+                }
             String kind;
             actions = List.of();
             if (decision instanceof CardActionSelectionDecision) {
@@ -110,6 +126,25 @@ public class SeatsQuestionsTests {
                     String.valueOf(actions.size()), cards.toString(), String.valueOf(decision.getText()).replaceAll("<[^>]*>", "").replaceAll("[\\t\\n]", " "));
         }
 
+        /** Why the player is asked; worked out here because the game has taken it from the decision already. */
+        private static Happening happening(AwaitingDecision decision) throws Exception {
+            Object asker = field(decision, "this$");
+            if (asker == null)
+                return null;
+            Object results = field(asker, "_effectResults"), effect = field(asker, "_effect");
+            if (results != null)
+                return Happening.after(new ArrayList<>(castResults(results)));
+            if (effect != null)
+                return Happening.before((Effect) effect);
+            String name = asker.getClass().getSimpleName();
+            return name.startsWith("PlayersPlayPhase") ? Happening.PHASE : name.endsWith("PlayerPlaysNextActionEffect") ? Happening.FIGHT : Happening.ATTACK_RUN;
+        }
+
+        @SuppressWarnings("unchecked")
+        private static Collection<EffectResult> castResults(Object results) {
+            return (Collection<EffectResult>) results;
+        }
+
         private String relation(String asked, String other) {
             SeatsInPlay table = game.getGameState().getSeatsInPlay();
             return other == null ? "" : asked.equals(other) ? "own" : table != null && !table.getOpponents(asked).contains(other) ? "mate" : "other";
@@ -118,7 +153,7 @@ public class SeatsQuestionsTests {
         @Override
         public void answered(String player, AwaitingDecision decision, String answer) {
             boolean used = !actions.isEmpty() && answer != null && answer.matches("\\d+") && Integer.parseInt(answer) < actions.size();
-            out.println(line + "\t" + (used ? answer : ""));
+            out.println(line + "\t" + (used ? answer : "") + "\t" + presets);
         }
 
         /** What this has to do with the player: "target" (their card), "player" (named themselves), "own" (they did it). */
