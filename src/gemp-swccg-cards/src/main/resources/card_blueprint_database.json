@@ -248058,7 +248058,7 @@
       "DEVICE"
     ],
     "lore": "Popular R2 astromech accessory manufactured by Industrial Automaton. Can monitor radiation levels and detect nearby lifeforms.",
-    "gameText": "Deploy on any R-unit droid. Your character present may move as a 'react' from a creature attack. Also, adds 3 to search party destiny draws at same and adjacent sites.",
+    "gameText": "Deploy on any R-unit droid. Your characters present may move as a 'react' from a creature attack. Also, adds 3 to search party destiny draws at same and adjacent sites.",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -248132,7 +248132,7 @@
     ],
     "cardSubtype": "IMMEDIATE",
     "lore": "Luke's defensive maneuver put him out of arm's way.",
-    "gameText": "If you have a character with a weapon at same site as any creature (except Space Slug), deploy on that creature during any deploy phase, Creature is Disarmed (each time ferocity is calculated, draw destiny, subtract that amount). (Immune to Control.)",
+    "gameText": "If you have a character with a weapon at same site as any creature (except Space Slug), deploy on that creature during any deploy phase. Creature is Disarmed (each time ferocity is calculated, draw destiny, subtract that amount). (Immune to Control.)",
     "destiny": 6.0,
     "credits": 0,
     "icons": [
@@ -252999,7 +252999,7 @@
       "DEVICE"
     ],
     "lore": "Pilot fatigues feature digital technology which can be customized for particular starfighters. Increases interface efficiency with a newly assigned craft.",
-    "gameText": "Deploy on your pilot character.  While piloting any starfighter, combat vehicle, or shuttle vehicle, that character is considered to be the \"matching pilot\" (pilot adds 2 to maneuver (limit +2) and draws one battle destiny if not able to otherwise).",
+    "gameText": "Deploy on your pilot character. While piloting any starfighter, combat vehicle or shuttle vehicle, that character is considered to be the \"matching pilot\" (pilot adds 2 to maneuver (limit +2) and draws one battle destiny if not able to otherwise).",
     "destiny": 5.0,
     "credits": 0,
     "icons": [
@@ -257450,7 +257450,7 @@
       "DEVICE"
     ],
     "lore": "Standard technology found on hyperdrive-capable starfighters. Many manufacturers. Converts electronic impulses and high-density electronic languages into readable text.",
-    "gameText": "Deploy on any starfighter. While an astromech character is aboard: If not piloted, starfighter may move and may use power, maneuver and hyperspeed. OR if piloted, starfighter is immune to attrition < 3 (< 6 if matching pilot aboard).",
+    "gameText": "Deploy on any starfighter. While an astromech character is aboard: If not piloted, starfighter may move and may use power, maneuver and hyperspeed. OR If piloted, starfighter is immune to attrition < 3 (< 6 if matching pilot aboard).",
     "destiny": 3.0,
     "credits": 0,
     "icons": [
@@ -258433,6 +258433,98 @@
         "icon": "WARRIOR",
         "count": 1
       }
+    ]
+  },
+  {
+    "cardId": "51_142",
+    "title": "Gold 5",
+    "slug": "gold-5",
+    "slugWithSetName": "gold-5-premiere",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Gold 5",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "PREMIERE",
+    "rarity": "R2",
+    "cardCategory": "STARSHIP",
+    "cardTypes": [
+      "STARSHIP"
+    ],
+    "cardSubtype": "STARFIGHTER",
+    "lore": "Flown by the veteran Rebel fighter pilot Pops during the Battle of Yavin. He personally supervised all repairs and maintenance.",
+    "gameText": "May add 2 pilots or passengers, and 1 astromech. Must have pilot aboard to use power, maneuver or hyperspeed.",
+    "deployCost": 1.0,
+    "destiny": 4.0,
+    "credits": 0,
+    "power": 2.0,
+    "forfeit": 3.0,
+    "maneuver": 3.0,
+    "hyperspeed": 4.0,
+    "astromechCapacity": 1,
+    "icons": [
+      {
+        "icon": "STARSHIP",
+        "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
+        "count": 1
+      }
+    ],
+    "modelTypes": [
+      "Y_WING"
+    ]
+  },
+  {
+    "cardId": "51_145",
+    "title": "Red 3",
+    "slug": "red-3",
+    "slugWithSetName": "red-3-premiere",
+    "side": "LIGHT",
+    "uniqueness": "UNIQUE",
+    "titleComponents": [
+      {
+        "name": "Red 3",
+        "uniqueness": "UNIQUE"
+      }
+    ],
+    "expansionSet": "PREMIERE",
+    "rarity": "R2",
+    "cardCategory": "STARSHIP",
+    "cardTypes": [
+      "STARSHIP"
+    ],
+    "cardSubtype": "STARFIGHTER",
+    "lore": "Biggs Darklighter's fighter at Battle of Yavin. Part of Ecliptic Evaders squadron near Sullust until transferred to Yavin Base.",
+    "gameText": "May add 1 pilot and 1 astromech. Must have pilot aboard to use power, maneuver or hyperspeed.",
+    "deployCost": 2.0,
+    "destiny": 3.0,
+    "credits": 0,
+    "power": 3.0,
+    "forfeit": 5.0,
+    "maneuver": 4.0,
+    "hyperspeed": 5.0,
+    "pilotCapacity": 1,
+    "astromechCapacity": 1,
+    "icons": [
+      {
+        "icon": "STARSHIP",
+        "count": 1
+      },
+      {
+        "icon": "SCOMP_LINK",
+        "count": 1
+      }
+    ],
+    "keywords": [
+      "RED_SQUADRON"
+    ],
+    "modelTypes": [
+      "X_WING"
     ]
   },
   {
