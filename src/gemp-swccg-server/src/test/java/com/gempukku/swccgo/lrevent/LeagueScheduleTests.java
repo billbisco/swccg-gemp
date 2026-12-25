@@ -160,7 +160,7 @@ public class LeagueScheduleTests {
         assertEquals(1, restarted.standings(eventId).get(0).wins());
         int results = 0;
         for (EventAudit audit : restarted.audit(eventId)) {
-            if ("result".equals(audit.action()))
+            if ("game-result".equals(audit.action()))
                 results++;
         }
         assertEquals(1, results);
@@ -235,7 +235,7 @@ public class LeagueScheduleTests {
         assertEquals(6, service.pairings(ids[0]).size());
         assertEquals("four players play four weeks: Series 5 is cut", 4, service.legs(ids[0]).size());
         assertEquals(4, service.participants(ids[0]).size());
-        assertEquals(5, service.legs(ids[1]).size());
+        assertEquals("the Challenger follows the Championship's Series (#1430)", 4, service.legs(ids[1]).size());
         assertEquals(2, service.participants(ids[1]).size());
         assertEquals(0, service.pairings(ids[1]).size());
         assertTrue(service.isDirector(ids[0], "WormTime"));

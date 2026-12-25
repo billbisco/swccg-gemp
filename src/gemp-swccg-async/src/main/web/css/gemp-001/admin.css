@@ -487,3 +487,46 @@
 #add-players-section textarea {
     min-height: 6em;
 }
+
+/* ---- Problem Reports ---- */
+.bug-report-card {
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 0.5em 0.9em 0.9em;
+    margin: 0.8em 0;
+    background: #1b1b1b;
+}
+
+.bug-report-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bug-report-card summary {
+    cursor: pointer;
+    padding: 0.4em 0;
+}
+
+.bug-report-card pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 24em;
+    overflow-y: auto;
+    margin: 0 0 0.5em;
+    padding: 0.6em;
+    background: #000;
+    font-size: 12px;
+}
+
+.bug-report-buttons {
+    margin-top: 0.6em;
+}
+
+/* ---- a phone: the sub-tabs in rows above the page, which gets the whole width ---- */
+@media (max-width: 700px) {
+    #adminMain.ui-tabs-vertical { display: block; }
+    #adminMain.ui-tabs-vertical > .sub-tabs { width: 100%; }
+    #adminMain.ui-tabs-vertical #admin-tabs > ol { float: none; max-width: none; display: flex; flex-wrap: wrap; }
+    #adminMain.ui-tabs-vertical #admin-tabs > ol > li { width: auto; }
+    #adminMain.ui-tabs-vertical .ui-tabs-panel { float: none; width: auto; margin: 0; }
+}

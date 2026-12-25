@@ -118,7 +118,8 @@ public class LegacyBatchDec24SecondVersionsTests {
             assertEquals(s[1], Side.valueOf(s[2]), slip.getSide());
             assertEquals(s[1], Float.parseFloat(s[3]), slip.getDestiny(), 0.001f);
             assertEquals(s[1], s[5], slip.getGameText());
-            assertEquals(s[1], Uniqueness.UNIQUE, slip.getUniqueness());
+            // These two are placed on an Effect whose title prints no dot
+            assertEquals(s[1], s[1].startsWith("Do, Or") || s[1].startsWith("Come Here") ? Uniqueness.UNRESTRICTED : Uniqueness.UNIQUE, slip.getUniqueness());
             assertEquals(s[1], ExpansionSet.VIRTUAL_SHIELDS, slip.getExpansionSet());
             assertEquals(s[1], 1, slip.getIconCount(Icon.LEGACY_BLOCK_D));
             assertEquals(s[1], 1, slip.getIconCount(Icon.DEFENSIVE_SHIELD));

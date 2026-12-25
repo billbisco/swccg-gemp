@@ -95,6 +95,10 @@ $(document).ready(function () {
                 $("#who").text("You are not signed in, and you don't need to be. Your answers are saved as \"guest\".");
             for (var i = 0; i < answer.checks.length; i++)
                 $("#checks").append(row(answer.checks[i]));
+            // lookchecks.html#id, the links on howtotest.html
+            var asked = document.getElementById(window.location.hash.substring(1));
+            if (asked && $(asked).hasClass("check"))
+                asked.scrollIntoView();
             if (answer.admin)
                 $.ajax({ type: "GET", url: url + "/results", cache: false, dataType: "json", data: who,
                     success: function (all) { if (all.results.length > 0) allResults(all.results); } });

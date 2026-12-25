@@ -75,7 +75,8 @@ public class FourTwentyTests {
         assertNull("destiny-0 shield", FourTwenty.violation(card("13_51"))); // A Useless Gesture
         // the few shields with another destiny are refused like any other card
         assertTrue(FourTwenty.violation(card("1103_42")).contains("printed destiny 3")); // Reactor Terminal (V), destiny 3
-        assertTrue(FourTwenty.violation(card("1200_16")).contains("printed destiny 5")); // After Her! (V), destiny 5
+        assertTrue(FourTwenty.violation(card("2200_16")).contains("printed destiny 5")); // After Her! (V), PC card image, destiny 5
+        assertNull("destiny-0 slip", FourTwenty.violation(card("1200_16")));    // After Her! (V), Master List slip
     }
 
     @Test

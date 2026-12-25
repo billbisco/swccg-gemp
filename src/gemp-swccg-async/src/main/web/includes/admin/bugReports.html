@@ -1,0 +1,20 @@
+<script type="text/javascript">
+	// Problem Reports (js/gemp-016/bugReportsAdmin.js). Link: #admin/reports. The server gives them to admins only.
+	$("#bugReportsAdmin").ready(function () { BugReportsAdmin.init(); });
+</script>
+
+<div id="bugReportsAdmin" class="admin-page">
+	<h1>Problem Reports</h1>
+	<p>What players sent with "Report a problem" in a game. The decks and the replays show hidden cards: do not pass them on to
+		players while the game is running, and leave them out of public tickets.</p>
+	<div class="bug-report-buttons">
+		<button type="button" id="bug-reports-open">Open</button>
+		<button type="button" id="bug-reports-done">Done</button>
+	</div>
+	<p id="bug-reports-message" role="status"></p>
+	<div id="bug-reports-list"></div>
+	<div class="bug-report-buttons">
+		<button type="button" id="bug-reports-newer" style="display:none">Newer</button>
+		<button type="button" id="bug-reports-older" style="display:none">Older</button>
+	</div>
+</div>

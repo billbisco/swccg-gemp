@@ -6,6 +6,7 @@ import com.gempukku.swccgo.achievements.AchievementCatalog;
 import com.gempukku.swccgo.achievements.AchievementGrants;
 import com.gempukku.swccgo.achievements.EarnedAchievement;
 import com.gempukku.swccgo.lrevent.SeasonGames;
+import com.gempukku.swccgo.bugreport.BugReports;
 import com.gempukku.swccgo.common.ApplicationConfiguration;
 import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.db.BigGameDAO;
@@ -50,6 +51,7 @@ public class GameRecorder {
     private boolean _unfinishedCleared;
     private AchievementAwardDAO _awardDAO;
     private LongRunningEventService _leagueEvents;
+    private BugReports _bugReports;
 
     /** Awards are written after history. Null leaves finished games unchanged. swccg-guild/work#1447. */
     public void setAchievementAwardDAO(AchievementAwardDAO awardDAO) {
@@ -59,6 +61,21 @@ public class GameRecorder {
     /** Null leaves a finished league game off the standings. The game itself still saves. */
     public void setLeagueEvents(LongRunningEventService leagueEvents) {
         _leagueEvents = leagueEvents;
+    }
+
+    /** Null leaves the reports about a game without its replays. */
+    public void setBugReports(BugReports bugReports) {
+        _bugReports = bugReports;
+    }
+
+    /** @param recordings player name to replay */
+    private void tellReplays(SwccgGameMediator game, Map<String, String> recordings) {
+        List<String> ids = new ArrayList<>();
+        // By folder, not by name: a link stays right when a player is renamed
+        recordings.forEach((player, recording) -> ids.add(folderFor(player) + "$" + recording));
+        game.setReplayIds(ids);
+        if (_bugReports != null)
+            _bugReports.replaysKept(game.getGameId(), ids);
     }
 
     /** One lookup for a new game. Null when awards are not stored. */
@@ -167,15 +184,35 @@ public class GameRecorder {
                 for (Map.Entry<String, GameCommunicationChannel> e : recordingChannels.entrySet())
                     byAccount.put(accountName(e.getKey()), e.getValue());
                 Map<String, String> playerRecordingId = saveRecordedChannels(byAccount, mediator.getGameRulesSummary());
+                tellReplays(mediator, playerRecordingId);
                 String winnerName = accountName(winner);
                 String loserName = accountName(loser);
                 int gameId = _gameHistoryService.addGameHistory(winnerName, loserName, winReason, loseReason, playerRecordingId.get(winnerName), playerRecordingId.get(loserName), formatName, tournament, deckNames.get(winner), deckNames.get(loser), mediator.getDeckArchetypeLabel(winner), mediator.getDeckArchetypeLabel(loser), mediator.getWinningSideString(), mediator.getDeckString(Side.DARK), mediator.getDeckString(Side.LIGHT), leagueType, sealedLeagueType, startData, new Date(),
                         mediator.getGameSetup() != null && !mediator.getGameSetup().isDefault() ? mediator.getGameSetup().toJson() : null);
                 saveAchievements(mediator, gameId, winnerName, loserName, tournament, leagueType);
-                saveLeagueResult(mediator, gameId, winnerName, loserName, winReason);
+                saveLeagueResult(mediator, gameId, winnerName, loserName, winReason, leagueScore(mediator, winner, loser, winReason));
             }
 
-            private void saveLeagueResult(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String winReason) {
+            /** The differential and lost-pile differential of a league game (#1433 R1), or null if unreadable. */
+            private com.gempukku.swccgo.lrevent.LongRunningEventService.GameScore leagueScore(
+                    SwccgGameMediator mediator, String winner, String loser, String winReason) {
+                if (mediator.getLeaguePairingId() == null)
+                    return null;
+                try {
+                    com.gempukku.swccgo.tournament.TournamentGameScore score = com.gempukku.swccgo.tournament.TournamentGameScore.fromPiles(
+                            mediator.getLifeForceRemaining(winner), mediator.getHandCount(winner),
+                            mediator.getLostPileCount(winner), mediator.getHandCount(loser),
+                            mediator.getLostPileCount(loser), winReason);
+                    return new com.gempukku.swccgo.lrevent.LongRunningEventService.GameScore(
+                            score.getWinnerDifferential(), score.getLoserLostPile() - score.getWinnerLostPile(), winReason);
+                } catch (RuntimeException ex) {
+                    LOG.warn("League game score could not be read", ex);
+                    return null;
+                }
+            }
+
+            private void saveLeagueResult(SwccgGameMediator mediator, int gameId, String winnerName, String loserName, String winReason,
+                                          com.gempukku.swccgo.lrevent.LongRunningEventService.GameScore score) {
                 if (_leagueEvents == null || mediator.getLeaguePairingId() == null)
                     return;
                 if (gameId <= 0 || "Game cancelled due to error".equals(winReason)) {
@@ -194,7 +231,7 @@ public class GameRecorder {
                 if (winnerId == null || loserId == null)
                     return;
                 try {
-                    _leagueEvents.recordFinishedGame(mediator.getLeaguePairingId(), winnerId, loserId, String.valueOf(gameId));
+                    _leagueEvents.recordFinishedGame(mediator.getLeaguePairingId(), winnerId, loserId, String.valueOf(gameId), score);
                 } catch (RuntimeException ex) {
                     LOG.warn("League result was not saved for game {}", gameId, ex);
                     return;
@@ -280,6 +317,7 @@ public class GameRecorder {
                         if (replay.finish(getRecordingFile(folder, id), game.getGameRulesSummary()))
                             recordings.put(player, id);
                     });
+                    tellReplays(game, recordings);
                     List<BigGameDAO.Seat> stored = new ArrayList<>();
                     for (FinishOrder.Place place : game.getFinishOrder())
                         for (String player : place.players()) {

@@ -520,6 +520,7 @@ var GempSwccgHallUI = Class.extend({
 
         // The Game Hall sub-bar: Report a Bug, the SWCCG Wiki and the Merchant, as buttons.
         $("#bug-button").button();
+        $("#how-to-test-button").button();
         $("#wiki-button").button();
         $("#merchant-button").button();
         // #504: Sign out posts to Play's own server path (older hosts serve it at the root).
@@ -2190,8 +2191,6 @@ var GempSwccgHallUI = Class.extend({
             var on = key === choice;
             entry.radio.prop("checked", on);
             entry.row.toggleClass("play-form-row--selected", on).toggleClass("play-form-row--dim", !on);
-            if (entry.control)
-                entry.control.attr("aria-disabled", on ? null : "true");
         }
     },
 
