@@ -152,7 +152,7 @@ public class Card211_010 extends AbstractNormalEffect {
         );
     }
 
-    private void appendEffects(SwccgGame game, PhysicalCard self, PhysicalCard selectedCard, TopLevelGameTextAction action, boolean fromReserveDeck) {
+    protected void appendEffects(SwccgGame game, PhysicalCard self, PhysicalCard selectedCard, TopLevelGameTextAction action, boolean fromReserveDeck) {
         String revealedFromLocation;
         Filter filter = Filters.sameTitleAs(selectedCard, true);
         if(fromReserveDeck){

@@ -43,11 +43,11 @@ public class Card3_042 extends AbstractLostInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         String opponent = game.getOpponent(playerId);
 
-        final Filter yourCharactersPresentInBattle = Filters.and(Filters.your(self), Filters.character, Filters.presentInBattle, Filters.canBeTargetedBy(self));
+        final Filter yourCharactersPresentInBattle = Filters.and(Filters.your(self), Filters.character, getCharactersThereFilter(game), Filters.canBeTargetedBy(self));
 
         // Check condition(s)
         if (TriggerConditions.battleInitiatedAt(game, effectResult, opponent, Filters.and(Filters.exterior_site,
-                Filters.wherePresent(self, yourCharactersPresentInBattle), Filters.canBeTargetedBy(self)))
+                Filters.sameLocationAs(self, yourCharactersPresentInBattle), Filters.canBeTargetedBy(self)))
                 && GameConditions.canUseForceToPlayInterrupt(game, playerId, self, 1)) {
 
             final Filter validSitesAdjacentToBattle = Filters.and(Filters.adjacentSite(game.getGameState().getBattleLocation()),Filters.not(Filters.occupies(opponent)),Filters.canBeTargetedBy(self));
@@ -89,5 +89,10 @@ public class Card3_042 extends AbstractLostInterrupt {
             }
         }
         return null;
+    }
+
+    /** Your characters that move away: those present in battle (overridden by the printed text state). */
+    protected Filter getCharactersThereFilter(SwccgGame game) {
+        return Filters.presentInBattle;
     }
 }

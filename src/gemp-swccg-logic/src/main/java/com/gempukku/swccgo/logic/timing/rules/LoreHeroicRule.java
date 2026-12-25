@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.logic.timing.rules;
 
+import com.gempukku.swccgo.common.BlueprintModifiers;
 import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.game.PhysicalCard;
@@ -48,7 +49,7 @@ public class LoreHeroicRule implements Rule {
                 if (LORE_HEROIC_BLUEPRINT_IDS.contains(id)) {
                     return true;
                 }
-                return LORE_HEROIC_BLUEPRINT_IDS.contains(id.replace("*", "").replace("^", ""));
+                return LORE_HEROIC_BLUEPRINT_IDS.contains(BlueprintModifiers.strip(id));
             }
         };
     }

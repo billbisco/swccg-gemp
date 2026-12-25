@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_078 extends Card11_035 {
     public Card15_078() {
         setLore("");
-        setCredits(3);
+        setCredits(2);
         setGameText("USED: If a battle was just initiated, place the top card of your Used Pile on top of your Reserve Deck. LOST: Use 3 Force to cause opponent to reveal hand. All cards opponent has 3 or more of in hand are lost.");
         setAlternateDestiny(4);
         setAsHorizontal(true);

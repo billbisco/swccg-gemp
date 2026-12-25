@@ -134,6 +134,10 @@ var NormalCardGroup = CardGroup.extend({
         if (cardsToLayout.length == 0) {
             return;
         }
+        if (cardsToLayout.some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); })) {
+            this.layoutWithLargeCards(cardsToLayout);
+            return;
+        }
 
         var proportionsArray = this.getCardsWithAttachmentWidthProportion(cardsToLayout);
 
@@ -143,6 +147,69 @@ var NormalCardGroup = CardGroup.extend({
             rows++;
             result = this.layoutInRowsIfPossible(cardsToLayout, proportionsArray, rows);
         } while (!result);
+    },
+
+    /**
+     * With a large card (~) in the group: rows of regular cards, and the large card at exactly twice their size over two
+     * of the rows. The regular cards are as large as lets everything fit, so nothing lies on or outside anything else.
+     */
+    layoutWithLargeCards:function (cardsToLayout) {
+        var that = this;
+        var cards = cardsToLayout.map(function (elem) { return {elem: elem, data: elem.data("card")}; });
+        var best = 0, places = null, bestRows = 0;
+        for (var rows = 2; rows <= 2 * cards.length; rows++) {
+            var most = Math.floor((this.height - this.padding * (rows - 1)) / rows);
+            if (this.maxCardHeight != null)
+                most = Math.min(most, this.maxCardHeight);
+            if (most <= best)
+                break;
+            var low = best, high = most + 1;
+            while (high - low > 1) {
+                var size = (low + high) >> 1;
+                var found = NormalCardGroup.placeInRows(cards.map(function (card) { return that.getSpace(card.data, size); }), rows, this.width, this.padding);
+                if (found) { low = best = size; places = found; bestRows = rows; }
+                else high = size;
+            }
+        }
+        if (places == null) { // no room even for the smallest cards: one below the other, as small as it gets
+            best = Math.max(1, best);
+            bestRows = 2 * cards.length;
+            places = cards.map(function (card, i) { return {row: 2 * i, x: 0}; });
+        }
+        var used = 0;
+        places.forEach(function (place, i) { used = Math.max(used, place.row + that.getSpace(cards[i].data, best).rows); });
+        var yBias = Math.max(0, Math.floor((this.height - used * best - (used - 1) * this.padding) / 2));
+        cards.forEach(function (card, i) {
+            var layoutVars = {x: places[i].x, index: 10}, y = yBias + places[i].row * (best + that.padding);
+            that.layoutWithAttached(card.elem, card.data, y, best, layoutVars);
+        });
+    },
+
+    /** Lays out the cards under this one, each showing a strip at the left, and then the card itself. */
+    layoutWithAttached:function (cardElem, cardData, y, size, layoutVars) {
+        for (var i = 0; i < cardData.attachedCards.length; i++) {
+            var attachedData = cardData.attachedCards[i].data("card");
+            this.layoutWithAttached(cardData.attachedCards[i], attachedData, y, size, layoutVars);
+            layoutVars.x += Math.floor(NormalCardGroup.sizeOf(attachedData, size).width * 0.2);
+            layoutVars.index++;
+        }
+        var own = NormalCardGroup.sizeOf(cardData, size);
+        this.layoutCard(cardElem, this.x + layoutVars.x, this.y + y, own.width, own.height, layoutVars.index, cardData);
+    },
+
+    /** The width a card takes with the cards under it, and over how many rows. */
+    getSpace:function (cardData, size) {
+        var width = NormalCardGroup.sizeOf(cardData, size).width, under = 0, right = 0;
+        (function walk(card) {
+            card.attachedCards.forEach(function (elem) {
+                var attached = elem.data("card");
+                walk(attached);
+                var attachedWidth = NormalCardGroup.sizeOf(attached, size).width;
+                right = Math.max(right, under + attachedWidth);
+                under += Math.floor(attachedWidth * 0.2);
+            });
+        })(cardData);
+        return {width: Math.max(right, under + width), rows: NormalCardGroup.isLarge(cardData) ? 2 : 1};
     },
 
     getAttachedCardsWidth:function (maxDimension, cardData) {
@@ -285,6 +352,45 @@ var NormalCardGroup = CardGroup.extend({
         return true;
     }
 });
+
+/** A large card, or one with a large card under it. */
+NormalCardGroup.isLarge = function (cardData) {
+    return cardData.large === true || cardData.attachedCards.some(function (elem) { return NormalCardGroup.isLarge(elem.data("card")); });
+};
+
+/** A card where the longer side of a regular one is `size`: a large card is exactly twice the regular card. */
+NormalCardGroup.sizeOf = function (cardData, size) {
+    var width = cardData.getWidthForMaxDimension(size), scale = cardData.large === true ? 2 : 1;
+    return {width: scale * width, height: scale * cardData.getHeightForWidth(width)};
+};
+
+/**
+ * Puts spaces ({width, rows}) into `rowCount` rows, each in the first row, and there at the first x, where it lies on no
+ * other. Returns [{row, x}], or null when something finds no place.
+ */
+NormalCardGroup.placeInRows = function (spaces, rowCount, width, padding) {
+    var taken = []; // for each row [from, to], in order of from
+    for (var r = 0; r < rowCount; r++)
+        taken.push([]);
+    var places = [];
+    for (var i = 0; i < spaces.length; i++) {
+        var space = spaces[i], place = null;
+        for (var row = 0; row + space.rows <= rowCount && place == null; row++) {
+            var there = [].concat.apply([], taken.slice(row, row + space.rows)).sort(function (a, b) { return a[0] - b[0]; });
+            var x = 0;
+            for (var t = 0; t < there.length && there[t][0] < x + space.width + padding; t++)
+                x = Math.max(x, there[t][1] + padding);
+            if (x + space.width <= width)
+                place = {row: row, x: x};
+        }
+        if (place == null)
+            return null;
+        for (var own = place.row; own < place.row + space.rows; own++)
+            taken[own].push([place.x, place.x + space.width]);
+        places.push(place);
+    }
+    return places;
+};
 
 var CardPileGroup = NormalCardGroup.extend({
 

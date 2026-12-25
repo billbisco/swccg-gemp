@@ -57,7 +57,7 @@ public class Card3_067 extends AbstractCombatVehicle {
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         // Check condition(s)
         if (TriggerConditions.isSearchPartyDestinyJustDrawnBy(game, effectResult, playerId)
-                && GameConditions.isAllPilotsAboardInSearchParty(game, self)) {
+                && mayAddToSearchPartyDestiny(game, self)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Add 2 to search party destiny");
@@ -67,5 +67,10 @@ public class Card3_067 extends AbstractCombatVehicle {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** All pilots aboard are part of that search party (overridden by the printed text state). */
+    protected boolean mayAddToSearchPartyDestiny(SwccgGame game, PhysicalCard self) {
+        return GameConditions.isAllPilotsAboardInSearchParty(game, self);
     }
 }

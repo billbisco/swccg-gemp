@@ -37,7 +37,7 @@ var CardPoolForm = (function () {
 
     /** A GEMP id as a pool names it: foil and alternate-image marks dropped ("1_80*" -> "1_80"). */
     function normalizeId(id) {
-        return String(id == null ? "" : id).replace(/[*^]/g, "").trim();
+        return String(id == null ? "" : id).replace(/[*^~]/g, "").trim();
     }
 
     /** Ids both allowed and banned (the server also checks other printings of the same card). */

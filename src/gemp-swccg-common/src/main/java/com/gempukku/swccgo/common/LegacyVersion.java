@@ -42,7 +42,7 @@ public record LegacyVersion(String currentPrintingId, String label, String sourc
             throw new IllegalArgumentException("A Legacy version needs its current printing id, a label (empty for the original printing) and a date");
     }
 
-    /** True when the blueprint id (modifiers such as * ^ and _BACK allowed) is a pre-errata Legacy version. */
+    /** True when the blueprint id (modifiers such as * ^ ~ and _BACK allowed) is a pre-errata Legacy version. */
     public static boolean isVersionBlueprint(String blueprintId) {
         return currentPrintingIdOf(blueprintId) != null;
     }
@@ -54,7 +54,7 @@ public record LegacyVersion(String currentPrintingId, String label, String sourc
     public static String currentPrintingIdOf(String blueprintId) {
         if (blueprintId == null)
             return null;
-        String id = blueprintId.replace("*", "").replace("^", "");
+        String id = BlueprintModifiers.strip(blueprintId);
         String[] parts = id.split("_");
         if (parts.length < 2)
             return null;

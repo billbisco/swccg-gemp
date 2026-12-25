@@ -98,7 +98,7 @@ public class Card4_039 extends AbstractNormalEffect {
             actions.add(action);
         }
         // Check condition(s)
-        if (TriggerConditions.isAboutToLeaveTable(game, effectResult, self)
+        if (doStackedCardsReturnToHand(game, effectResult, self)
                 && GameConditions.hasStackedCards(game, self)) {
 
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);
@@ -109,5 +109,12 @@ public class Card4_039 extends AbstractNormalEffect {
             actions.add(action);
         }
         return actions;
+    }
+
+    /**
+     * Determines if the stacked cards return to opponent's hand.
+     */
+    protected boolean doStackedCardsReturnToHand(SwccgGame game, EffectResult effectResult, PhysicalCard self) {
+        return TriggerConditions.isAboutToLeaveTable(game, effectResult, self);
     }
 }

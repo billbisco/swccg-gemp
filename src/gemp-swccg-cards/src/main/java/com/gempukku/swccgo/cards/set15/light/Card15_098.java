@@ -10,7 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 public class Card15_098 extends Card11_037 {
     public Card15_098() {
         setLore("");
-        setCredits(3);
+        setCredits(2);
         setGameText("USED: During battle, place top card of opponent's Lost Pile on top of their Reserve Deck. LOST: Use 1 Force to 'repair' your Podracer. OR Target a Podracer. Draw destiny. If destiny > Podracer's destiny number, target is 'damaged.'");
         setAlternateDestiny(6);
         setAsHorizontal(true);

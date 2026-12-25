@@ -44,8 +44,8 @@ public class Card7_279o extends Card7_279 {
         setLocationLightSideGameText("Opponent's Force drains here are canceled. You may not Force drain here.");
         // supersededOn is an upper bound: the wiki does not date the Players Committee rewrite.
         setTextState(new TextState("7_279", "Printed",
-                "Special Edition printing (Decipher, November 1999)",
-                LocalDate.of(1999, 11, 1), LocalDate.of(2017, 3, 1)));
+                "Special Edition printing (Decipher, November 1998)",
+                LocalDate.of(1998, 11, 1), LocalDate.of(2017, 3, 1)));
     }
 
     @Override

@@ -93,7 +93,7 @@ public class Card2_117 extends AbstractNormalEffect {
         final PhysicalCard battlePlace = Filters.site.accepts(game, location) ? location : capturedStarship;
 
         // "Present with captured starship": aboard the starship card holding it, or present at the site holding it
-        Filter dsCharacterFilter = Filters.and(Filters.your(self), Filters.character, Filters.presentWith(capturedStarship),
+        Filter dsCharacterFilter = Filters.and(Filters.your(self), Filters.character, getBesiegingPlaceFilter(game, capturedStarship),
                 new Filter() {
                     @Override
                     public boolean accepts(GameState gameState, ModifiersQuerying modifiersQuerying, PhysicalCard physicalCard) {
@@ -177,5 +177,10 @@ public class Card2_117 extends AbstractNormalEffect {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Where your characters must be to battle characters aboard the captured starship (overridden by the printed text state). */
+    protected Filter getBesiegingPlaceFilter(SwccgGame game, PhysicalCard capturedStarship) {
+        return Filters.presentWith(capturedStarship);
     }
 }

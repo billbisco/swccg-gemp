@@ -93,7 +93,7 @@ public class Card209_018 extends AbstractNormalEffect {
 
         // Check condition(s)
         if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
-            int num_force = 1;
+            int num_force = forceLost();
 
             if (damageConditionsSatisfied(game, self, playerId)) {
                 final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
@@ -123,7 +123,7 @@ public class Card209_018 extends AbstractNormalEffect {
         // Check if reached end of each control phase and action was not performed yet.
         if (TriggerConditions.isEndOfYourPhase(game, effectResult, Phase.CONTROL, playerId)
                 && GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.CONTROL)) {
-            int num_force = 1;
+            int num_force = forceLost();
 
             if (damageConditionsSatisfied(game, self, playerId)) {
                 final RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
@@ -205,5 +205,10 @@ public class Card209_018 extends AbstractNormalEffect {
         Filter yourSpyThatHasStardust = Filters.and(Filters.your(playerId), Filters.spy, Filters.hasAttached(Filters.Stardust));
         boolean occupiesBattlegroundWithStardust = Filters.canSpot(game, self, Filters.and(Filters.battleground, Filters.occupiesWith(playerId, self, Filters.Stardust)));
         return (Filters.canSpot(game, self, SpotOverride.INCLUDE_UNDERCOVER, yourSpyThatHasStardust) && occupiesBattlegroundWithStardust);
+    }
+
+    /** Force opponent loses during your control phase (text state 209_18o prints another number). */
+    protected int forceLost() {
+        return 1;
     }
 }
