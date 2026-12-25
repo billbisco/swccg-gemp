@@ -14,11 +14,14 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/")
 WEB = ROOT + "gemp-swccg-async/src/main/web"
 FORMATS = json.load(open(ROOT + "gemp-swccg-server/src/main/resources/swccgFormats.json", encoding="utf-8"))
 OUT, ONLY = sys.argv[1] if len(sys.argv) > 1 else None, sys.argv[2:]
-CATALOG = [{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f} for f in FORMATS]
+CATALOG = [{**{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f}, "notes": ["%d cards are banned." % len(f["banned"])] if f.get("banned") else [],
+            "formerCodes": sorted([*f.get("aliases", {}), *f.get("optionAliases", {})])} for f in FORMATS]
+if os.environ.get("FORMAT_DATA"):
+    CATALOG = json.load(open(os.path.join(os.environ["FORMAT_DATA"], "catalog.json"), encoding="utf-8"))
 
 
 def definitions():
-    """Made-up answers about the formats, or the server's own from the folder FORMAT_DATA (all.json, cards.json)."""
+    """Made-up answers about the formats, or the server's own from the folder FORMAT_DATA (all.json, cards.json, catalog.json)."""
     if os.environ.get("FORMAT_DATA"):
         return [json.load(open(os.path.join(os.environ["FORMAT_DATA"], name), encoding="utf-8")) for name in ("all.json", "cards.json")]
     formats, cards = [], {}
@@ -26,7 +29,8 @@ def definitions():
         banned = [i for i in f.get("banned", []) if "-" not in i]
         cards.update({i: {"name": "Card " + i, "side": "dark" if n % 2 else "light", "set": "Set " + i.split("_")[0], "testingText": "x"} for n, i in enumerate(banned)})
         formats.append({"wiki": None, **{k: f[k] for k in ("code", "name", "family", "description", "wiki") if k in f}, "tenets": f.get("tenetsLink"), "minDeckSize": 60, "maxDeckSize": 60, "gameTimer": 60,
-                        "sets": ["Set %d" % n for n in f.get("set", [])], "bannedIcons": [], "bannedRarities": [], "banned": banned, "restricted": [], "alsoValid": [], "rules": []})
+                        "sets": ["Set %d" % n for n in f.get("set", [])], "bannedIcons": [], "bannedRarities": [], "banned": banned, "restricted": [], "alsoValid": [], "rules": [], "texts": [],
+                        "formerCodes": sorted([*f.get("aliases", {}), *f.get("optionAliases", {})])})
     card = next(f["banned"][0] for f in formats if f["code"] == "ewok")
     answers = [{"code": f["code"], "status": "banned", "reason": "Deck contains a copy of banned card: Card " + card} if card in f["banned"] else {"code": f["code"], "status": "allowed"} for f in formats]
     return {"formats": formats, "cards": cards}, {"Card " + card: {"name": "Card " + card, "cards": {card: cards[card]}, "formats": answers}}
@@ -46,6 +50,8 @@ class Server:
     def __init__(self):
         self.saved, self.asked, self.tables, self.library = {}, [], [], []
         self.mine = [{"name": "My dark deck", "side": "dark"}]
+
+    no_catalog = False   # the format descriptions can't be had
 
     def hall(self):
         formats = "".join(xml("format", {"type": f["code"], "minDeckSize": 60, "maxDeckSize": 60}, escape(f["name"])) for f in FORMATS if f.get("hall", True))
@@ -76,6 +82,8 @@ class Server:
             return "application/json", json.dumps({"id": query["blueprintId"], "title": "A card", "version": version, "errata": "", "texts": [], "formats": [], "versions": [version]})
         if path == "/hall/formats/json" and query.get("details") == "true":
             return "application/json", json.dumps(DEFINITIONS)
+        if path == "/hall/formats/json" and self.no_catalog:
+            return "text/plain", "this is no JSON"
         if path == "/hall/formats/json":
             return "application/json", json.dumps(CATALOG)
         if path == "/playerStats/playerInfo":
@@ -177,6 +185,10 @@ def formats(browser):
     page.keyboard.press("ArrowDown")
     check("arrows move, screen readers follow", page.evaluate(ACTIVE) == "Premiere - Original VS10", page.evaluate(ACTIVE))
     page.keyboard.press("ArrowUp")
+    page.keyboard.press("Tab")     # the families, one stop
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    check("left and right go along the families", page.evaluate("() => document.activeElement.textContent") == "Decipher-era", page.evaluate("() => document.activeElement.textContent"))
     page.keyboard.press("Tab")
     page.keyboard.press("Enter")   # the star in the foot
     page.wait_for_timeout(300)
@@ -217,7 +229,7 @@ def formats(browser):
         else:
             button = page.locator("#formatSelect + .sp-button")
         button.click()
-        check("the favorite and the last used are on top in " + name + ", in a new browser", (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]) == (["Favorites", "Last used"], ["Premiere - Original VS1", "Jawa"]),
+        check("the favorite and the last used are on top in " + name + ", in a new browser", (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]) == (["Favorites", "Last used by you"], ["Premiere - Original VS1", "Jawa"]),
               (page.evaluate(HEADINGS)[:2], page.evaluate(LABELS)[:2]))
         if url == "deckBuild.html":
             picture(page, "formats-deckbuilder-1280")
@@ -261,6 +273,106 @@ def formats(browser):
     page.locator(".sp-close").click()
     check("and its button closes it", page.locator(".sp-popup").count() == 0)
     picture(page, "formats-form-390")
+    close(page)
+
+
+def finding(browser):
+    """Every format can be found and browsed to; nothing is chosen by typing; what a format is stands beside the choice."""
+    server = Server()
+    server.saved["picker|formats"] = {"favorites": "gone_format,jawa", "recent": "ewok,gone_too"}
+    server.tables = [table(1, "WAITING", "open", ["ann"], 5, options="Deck: 100 cards")]
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.locator("#create-table-popup .sp-button:visible").first.click()
+    page.wait_for_timeout(300)
+    check("a saved format that is gone is left out, the others stay", page.evaluate(LABELS)[:2] == ["Jawa", "Ewok"], page.evaluate(LABELS)[:4])
+    offered = page.evaluate("() => [...hall.supportedFormatsSelect[0].options].map((o) => [o.value, o.textContent])")
+    family = {f["code"]: f["family"] for f in CATALOG}
+    lost = []
+    for code, name in offered:
+        for typed in (name, code.replace("_", " ")):
+            page.locator(".sp-search").fill(typed)
+            if name not in page.evaluate(LABELS):
+                lost.append(typed)
+    check("each of the %d formats is found by its name and by its code" % len(offered), len(offered) > 50 and not lost, lost)
+    for typed, name in (("open40card", "Open"), ("open no shields", "Open"), ("jpsd", "Premiere - JPSD"), ("anh", "Premiere - A New Hope"), ("block 8.2", "Premiere - Virtual Block 8.2")):
+        page.locator(".sp-search").fill(typed)
+        check("typing %r finds %s" % (typed, name), name in page.evaluate(LABELS), page.evaluate(LABELS))
+    page.locator(".sp-search").fill("")
+    seen = {}
+    for name in page.evaluate("() => [...document.querySelectorAll('.sp-groups button')].slice(1).map((e) => e.textContent)"):
+        page.locator(".sp-groups button", has_text=re.compile("^" + re.escape(name) + "$")).click()
+        seen.update({label: name for label in page.evaluate(LABELS)})
+    check("each is in the list of its family", seen == {name: family.get(code, "Other") for code, name in offered}, set(seen) ^ {name for code, name in offered})
+    picture(page, "formats-family-1280")
+    page.locator(".sp-search").fill("zzz")
+    check("nothing found says so", "Nothing found" in page.locator(".sp-nothing").inner_text())
+    picture(page, "formats-nothing-1280")
+    page.locator(".sp-all").click()
+    check("and leads back to all of them", len(page.evaluate(LABELS)) == len(offered) + 2 and page.evaluate("() => document.activeElement.className") == "sp-search", len(page.evaluate(LABELS)))
+    page.locator(".sp-tool", has_text="Clear last used").click()
+    page.wait_for_timeout(400)
+    check("the last used can be cleared, the favorites stay", server.saved["picker|formats"] == {"favorites": "gone_format,jawa", "recent": ""} and page.evaluate(HEADINGS)[:2] == ["Favorites", "Current play"], (server.saved, page.evaluate(HEADINGS)[:2]))
+    page.keyboard.press("Escape")
+    check("searching and browsing chose nothing", page.evaluate("() => hall.supportedFormatsSelect.val()") == "anything_goes")
+
+    about = page.locator("#create-table-popup .format-about").first
+    known = {f["code"]: f for f in CATALOG}
+    for code in ("ewok", "premiere", "anything_goes"):
+        page.evaluate("(code) => hall.supportedFormatsSelect.val(code)", code)
+        page.wait_for_timeout(100)
+        text = about.inner_text()
+        check("below the field stands what %s is" % code, known[code]["description"] in text and all(note in text for note in known[code]["notes"]) and ("Different here" in text) == bool(known[code]["notes"]), text)
+        if code == "anything_goes":
+            picture(page, "formats-about-1280")
+    links = page.evaluate("() => [...document.querySelector('#create-table-popup .format-about').querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.target])")
+    check("with links that leave the form as it is", links[:2] == [["hall.html#format-anything_goes", "_blank"], ["hall.html#help/formats?compare=anything_goes", "_blank"]], links)
+    page.locator("#create-table-popup .play-close-button:visible").first.click()
+    name = page.locator(".waitingTables a.format-name-text, .tables a.format-name-text, a.format-name-text").first
+    check("the format of a table is a link", name.get_attribute("href") == "hall.html#format-open", name.get_attribute("href"))
+    page.locator("button", has_text="Join table").first.click()
+    page.wait_for_timeout(500)
+    text = page.locator("#join-table-popup .format-about").inner_text()
+    check("before joining: what the format is and what the table chose", known["open"]["description"] in text and "Chosen for this table: Deck: 100 cards." in text, text)
+    picture(page, "formats-join-1280")
+    check("no script errors while finding formats", not page.errors, page.errors)
+    close(page)
+
+    server.no_catalog = True
+    page = open_page(browser, server, "hall.html")
+    play_form(page)
+    page.locator("#create-table-popup .sp-button:visible").first.click()
+    check("without the descriptions all names are there, and no empty box", len(page.evaluate(LABELS)) >= len(offered) and not page.locator("#create-table-popup .format-about").first.is_visible(), len(page.evaluate(LABELS)))
+    close(page)
+    server.no_catalog = False
+
+    page = open_page(browser, server, "hall.html")
+    page.evaluate("""() => { const s = $("<select></select>"), row = $("<div class='play-form-row' style='position:fixed;top:0;left:0;z-index:99999;background:#000'></div>").append(s).appendTo('body');
+        for (let i = 0; i < 3; i++) for (const f of %s) s.append($('<option></option>').val(i ? f.code + i : f.code).text(f.name + (i ? ' copy ' + i + ' with a very long name that goes on and on and on' : ''))); FormatPicker.attach(s, hall.comm); }""" % json.dumps(CATALOG))
+    times = page.evaluate("""() => { const picker = [...document.querySelectorAll('.sp-button')].pop(), measure = (fn) => { const t = performance.now(); fn(); document.body.offsetHeight; return Math.round(performance.now() - t); };
+        const open = measure(() => picker.click()), input = document.querySelector('.sp-search'), all = document.querySelectorAll('.sp-popup .sp-label').length;
+        const type = (text) => measure(() => { input.value = text; input.dispatchEvent(new Event('input')); });
+        const list = document.querySelector('.sp-list'); return {all, open, 'v': type('v'), 'original vs1': type('original vs1'), clear: type(''), wide: list.scrollWidth <= list.clientWidth}; }""")
+    check("three times as many formats: all there, nothing cut off, quick", times["all"] >= 3 * len(CATALOG) and times["wide"] and max(times["open"], times["v"], times["original vs1"], times["clear"]) < 400, times)
+    print("      ", times)
+    close(page)
+
+    page = open_page(browser, server, "hall.html", 390, 780)
+    play_form(page)
+    page.wait_for_timeout(300)
+    picture(page, "formats-about-390")
+    page.locator("#create-table-popup .sp-button:visible").first.click()
+    page.wait_for_timeout(300)
+    page.locator(".sp-groups button", has_text="Decipher-era").tap()
+    picture(page, "formats-family-390")
+    small = page.evaluate("() => [...document.querySelectorAll('.sp-groups button, .sp-foot button, .sp-close')].filter((e) => e.getBoundingClientRect().height < 36).map((e) => e.textContent)")
+    check("on a phone the buttons are large enough and nothing is wider than it", not small and page.evaluate("() => document.scrollingElement.scrollWidth") <= 390, small)
+    page.locator(".sp-close").tap()
+    page.locator("#create-table-popup .play-close-button:visible").first.click()
+    page.locator("button", has_text="Join table").first.click()
+    page.wait_for_timeout(400)
+    picture(page, "formats-join-390")
+    check("no script errors on the phone while finding formats", not page.errors, page.errors)
     close(page)
 
 
@@ -513,6 +625,10 @@ def format_definitions(browser):
     picture(page, "definitions-390")
     wide = page.locator("#formats").bounding_box()["width"]
     check("the page has the width of the phone", wide > 330, wide)
+    page.locator("#format-ewok .fd-facts button").click()
+    page.wait_for_selector(".fd-difference:not(.fd-difference-head)")
+    picture(page, "definitions-compare-390")
+    check("the comparison fits the phone", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390)
     page.evaluate("() => { location.hash = '#help/howtoplay'; }")
     page.wait_for_timeout(500)
     check("the other Help pages fit too", page.evaluate("() => document.scrollingElement.scrollWidth") <= 390 and page.locator("#help-howtoplay .article").bounding_box()["width"] < 390)
@@ -530,6 +646,30 @@ def format_definitions(browser):
     check("no script errors on the phone", not page.errors, page.errors)
     close(page)
 
+    page = open_page(browser, server, "hall.html#help/formats?compare=ewok&with=jawa")
+    page.wait_for_selector(".fd-difference:not(.fd-difference-head)")
+    text = page.locator(".fd-compare").inner_text()
+    of = {f["code"]: f for f in DEFINITIONS["formats"]}
+    check("a link compares two formats", "Ewok" in text and "Jawa" in text and "Banned only here" in text and page.locator(".fd-difference").count() > 1, text[:300])
+    wrong = page.evaluate("""(all) => { const byCode = {}, wrong = []; all.formats.forEach((f) => byCode[f.code] = f);
+        for (const a of all.formats) for (const b of all.formats) { const rows = FormatDefinitionsPage.differences(a, b, (id) => all.cards[id].name), key = (f) => JSON.stringify([f.sets, f.banned, f.restricted, f.alsoValid, f.bannedIcons, f.bannedRarities, f.rules, f.texts, f.minDeckSize, f.maxDeckSize, f.gameTimer].map((x) => Array.isArray(x) ? [...x].sort() : x));
+            if ((rows.length === 0) !== (key(a) === key(b))) wrong.push(a.code + ' ' + b.code); } return wrong; }""", DEFINITIONS)
+    check("no two formats are said to be the same that are not, nor the other way", not wrong, wrong[:5])
+    picture(page, "definitions-compare-1280")
+    page.locator(".fd-compare .sp-button").last.click()
+    page.locator(".sp-search").fill("classic")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    check("another one is chosen there, which is no use of the format", "with=classic" in page.evaluate("() => location.hash") and "recent" not in server.saved.get("picker|formats", {}), (page.evaluate("() => location.hash"), server.saved))
+    page.evaluate("() => { location.hash = '#format-open40card'; }")
+    page.wait_for_timeout(500)
+    check("a link with an older code opens the format it means now, and says so", page.locator("#format-open .fd-body dl").count() == 1 and "is now Open" in page.locator(".fd-status").inner_text(), page.locator(".fd-status").inner_text())
+    page.evaluate("() => { location.hash = '#format-nothing_like_this'; }")
+    page.wait_for_timeout(300)
+    check("an unknown one says so", "no format with this link" in page.locator(".fd-status").inner_text())
+    check("no script errors while comparing", not page.errors, page.errors)
+    close(page)
+
     page = open_page(browser, server, "hall.html")
     play_form(page)
     page.locator("#create-table-popup .sp-button:visible").first.click()
@@ -541,7 +681,7 @@ def format_definitions(browser):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         chromium = playwright.chromium.launch()
-        for name, part in (("formats", formats), ("lists", lists), ("decks", decks), ("definitions", format_definitions)):
+        for name, part in (("formats", formats), ("finding", finding), ("lists", lists), ("decks", decks), ("definitions", format_definitions)):
             if not ONLY or name in ONLY:
                 part(chromium)
         chromium.close()

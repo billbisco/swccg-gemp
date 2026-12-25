@@ -1,10 +1,11 @@
 /**
  * FormatPicker: the SearchPicker for formats, the same wherever a format is asked for: the player's favorites and last
  * used formats on top, then the families of swccgFormats.json (GET /hall/formats/json), each format with a line about it
- * and its wiki page. An option with data-first stays above them all. Favorites are one list for the account. Until the families are here, the names alone are shown.
+ * and its wiki page. Buttons show one family only. An option with data-first stays above them all. Favorites are one list for the account. Until the families are here, the names alone are shown.
  */
 class FormatPicker {
-    static attach(select, comm) {
+    /** @param about an element that says what the chosen format is (formatAbout.js), or nothing */
+    static attach(select, comm, about) {
         const catalog = FormatPicker.catalog(comm), saved = PickerSettings.of(comm);
         const picker = new SearchPicker(select, {
             title: "Choose a format",
@@ -16,9 +17,19 @@ class FormatPicker {
                 return values;
             }),
             onOpen: () => saved.refresh(),
+            onShow: (value) => {
+                if (about)
+                    FormatAbout.show(about, value, comm);
+            },
+            groups: (items) => FormatPicker.families(items.filter((item) => !item.first)),
+            tools: () => saved.get("formats").recent ? [{text: "Clear last used", run: () => saved.change("formats", (values) => {
+                values.recent = "";
+                return values;
+            })}] : [],
             onPick: (value) => {
                 const code = value.split("@")[0];
-                if ($(select)[0].selectedOptions[0].hasAttribute("data-first"))
+                // "Any format", or a list that only looks something up: no format was used
+                if ($(select)[0].selectedOptions[0].hasAttribute("data-first") || $(select)[0].hasAttribute("data-lookup"))
                     return;
                 saved.change("formats", (values) => {
                     values.recent = [code].concat(FormatPicker.codes(values.recent).filter((other) => other !== code)).slice(0, FormatPicker.RECENT).join(",");
@@ -37,6 +48,7 @@ class FormatPicker {
             const known = FormatPicker.known = {formats: {}, waiting: []};
             comm.getFormatCatalog((list) => {
                 (list || []).forEach((format) => known.formats[format.code] = format);
+                known.arrived = true;
                 known.waiting.forEach((fn) => fn());
             }, PickerSettings.errors(() => {}));
         }
@@ -48,7 +60,9 @@ class FormatPicker {
             return {first: true};
         const code = item.value.split("@")[0], known = catalog.formats[code] || {};
         const family = known.family || item.option.getAttribute("data-family") || "Other";
-        return {code: code, family: family, note: known.description || item.option.getAttribute("data-note"), words: family + " " + code,
+        // the older codes are names people still know: "open40card", "open_no_shields"
+        const words = [family, code].concat(known.formerCodes || []).join(" ");
+        return {code: code, family: family, group: family, note: known.description || item.option.getAttribute("data-note"), words: words,
             starred: FormatPicker.codes(saved.favorites).includes(code),
             links: [known.code ? {text: "Full definition of " + known.name, href: "hall.html#format-" + code} : null,
                 known.wiki ? {text: "About " + known.name + " on the wiki", href: FormatPicker.wikiPage(known.wiki)} : null].filter(Boolean)};
@@ -62,11 +76,17 @@ class FormatPicker {
         const pinned = (heading, codes) => ({heading: heading, items: FormatPicker.codes(codes).map((code) => items.find((item) => item.code === code)).filter(Boolean)});
         const first = {items: items.filter((item) => item.first)};
         items = items.filter((item) => !item.first);
-        const families = [...new Set(FormatPicker.FAMILIES.concat(items.map((item) => item.family)))];
+        const families = FormatPicker.families(items);
         const all = families.map((family) => ({heading: family, items: items.filter((item) => item.family === family)}));
-        if (all.filter((section) => section.items.length).length === 1 && all.some((section) => section.heading === "Other" && section.items.length))
+        if (!FormatPicker.known.arrived && all.filter((section) => section.items.length).length === 1 && all.some((section) => section.heading === "Other" && section.items.length))
             all.forEach((section) => section.heading = "All formats");   // the families have not arrived
-        return searching ? [first].concat(all) : [first, pinned("Favorites", saved.favorites), pinned("Last used", saved.recent)].concat(all);
+        return searching ? [first].concat(all) : [first, pinned("Favorites", saved.favorites), pinned("Last used by you", saved.recent)].concat(all);
+    }
+
+    /** The families of these formats, in their usual order. */
+    static families(items) {
+        const there = new Set(items.map((item) => item.family));
+        return [...new Set(FormatPicker.FAMILIES.concat([...there]))].filter((family) => there.has(family));
     }
 
     static codes(text) {

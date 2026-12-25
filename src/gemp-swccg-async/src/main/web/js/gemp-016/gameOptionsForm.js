@@ -465,10 +465,15 @@ var GameOptionsForm = Class.extend({
     }
 });
 
-/** "Open" plus its option chips as a jQuery fragment, for list cells (#116). Text only, never HTML from the server. */
-function gameFormatWithChips(formatName, chipsText) {
+/**
+ * "Open" plus its option chips as a jQuery fragment, for list cells (#116). Text only, never HTML from the server. With the
+ * format's code its name is a link to what the format is.
+ */
+function gameFormatWithChips(formatName, chipsText, formatCode) {
     var cell = $("<span class='format-with-options'></span>");
-    cell.append($("<span class='format-name-text'></span>").text(formatName || ""));
+    var code = String(formatCode || "").split("@")[0];
+    var name = /^\w+$/.test(code) ? $("<a target='_blank' rel='noopener noreferrer' title='What this format is'></a>").attr("href", "hall.html#format-" + code) : $("<span></span>");
+    cell.append(name.addClass("format-name-text").text(formatName || ""));
     if (chipsText) {
         var chips = $("<span class='game-option-chips'></span>");
         $.each(chipsText.split(" \u00b7 "), function (i, chip) {
