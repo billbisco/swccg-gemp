@@ -27,6 +27,8 @@ public class Card_13_7_Tests {
 					put("obiSaber", "1_157");
 					put("luke", "1_19");
 					put("farm", "1_132");
+					put("path", "5_62"); //Path Of Least Resistance
+					put("plaza", "5_84"); //Cloud City: Upper Plaza Corridor
 				}},
 				new HashMap<>() {{
 					put("maul", "11_54");
@@ -400,5 +402,71 @@ public class Card_13_7_Tests {
 
 		skipToLSDeployWithForce(scn, 5);
 		assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("armament")));
+	}
+
+	/** Armament Dismantled was deployed while Maul had no lightsaber; he gets it afterwards. */
+	private VirtualTableScenario deployThenArmMaul(com.gempukku.swccgo.game.PhysicalCardImpl[] site) {
+		var scn = GetScenario();
+		scn.StartGame();
+		site[0] = scn.GetLSStartingLocation();
+		scn.MoveCardsToLocation(site[0], scn.GetLSCard("obi"), scn.GetLSCard("luke"), scn.GetDSCard("maul"));
+		scn.MoveCardsToLSHand(scn.GetLSCard("armament"));
+		skipToLSDeployWithForce(scn, 5);
+		scn.LSPlayCard(scn.GetLSCard("armament"));
+		scn.PassAllResponses();
+		scn.AttachCardsTo(scn.GetDSCard("maul"), scn.GetDSCard("maulSaber"));
+		return scn;
+	}
+
+	@Test
+	public void ArmamentDismantledLimitsLightsaberDeployedLaterToOneSwing() {
+		var site = new com.gempukku.swccgo.game.PhysicalCardImpl[1];
+		var scn = deployThenArmMaul(site);
+		var saber = scn.GetDSCard("maulSaber");
+		scn.SkipToDSTurn(Phase.BATTLE);
+		scn.DSInitiateBattle(site[0]);
+		scn.PrepareDSDestiny(0);
+		scn.PrepareDSDestiny(0);
+		scn.DSUseCardAction(saber, "Fire");
+		scn.DSChooseCard(scn.GetLSCard("obi"));
+		scn.PassAllResponses();
+		scn.LSPass();
+		assertTrue(scn.AwaitingDSWeaponsSegmentActions());
+		assertFalse(scn.DSCardActionAvailable(saber, "Fire"));
+	}
+
+	@Test
+	public void ArmamentDismantledLimitsForceDrainOfLightsaberDeployedLater() {
+		var site = new com.gempukku.swccgo.game.PhysicalCardImpl[1];
+		var scn = deployThenArmMaul(site);
+		var saber = scn.GetDSCard("maulSaber");
+		scn.SkipToPhase(Phase.MOVE);
+		scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("maul"));
+		scn.SkipToDSTurn(Phase.CONTROL);
+		scn.DSForceDrainAt(scn.GetDSStartingLocation());
+		scn.PassForceDrainStartResponses();
+		assertTrue(scn.DSCardActionAvailable(saber, "Add 1 to Force drain"));
+		assertFalse(scn.DSCardActionAvailable(saber, "Add 2 to Force drain"));
+	}
+
+	@Test
+	public void ArmamentDismantledStopsPathOfLeastResistanceOnObiWanThatTurnOnly() {
+		var scn = GetScenario();
+		var armament = scn.GetLSCard("armament");
+		var path = scn.GetLSCard("path");
+		scn.StartGame();
+		scn.MoveLocationToTable(scn.GetLSCard("plaza"));
+		scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("obi"), scn.GetDSCard("maul"));
+		scn.MoveCardsToLSHand(armament, path);
+		skipToLSDeployWithForce(scn, 6);
+		assertTrue(scn.LSCardPlayAvailable(path));
+		scn.LSPlayCard(armament);
+		scn.PassAllResponses();
+		scn.DSPass();
+		assertTrue(scn.AwaitingLSDeployPhaseActions());
+		assertFalse(scn.LSCardPlayAvailable(path));
+		scn.SkipToDSTurn(Phase.DEPLOY);
+		scn.DSPass();
+		assertTrue(scn.LSCardPlayAvailable(path));
 	}
 }

@@ -10,6 +10,7 @@ import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -73,12 +74,20 @@ public class Card_14_071_Tests {
     }
     /** Light Side initiates battle at 3B3-21's site; two battle droids are among the top four cards of Reserve Deck. */
     private VirtualTableScenario GetBattle() {
+        return GetBattle(9, 20);
+    }
+
+    private VirtualTableScenario GetBattle(int force, int maxReserve) {
         var scn = GetScenario();
         scn.StartGame();
         scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetDSCard("card"), scn.GetLSCard("luke"));
         scn.SkipToLSTurn(Phase.DEPLOY);
         scn.EnsureDSForcePile(9);
         scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard("motti"), scn.GetDSCard("trooper"), scn.GetDSCard("droid2"), scn.GetDSCard("droid"));
+        if (scn.GetDSForcePileCount() > force)
+            scn.DrainDSForcePileTo(force);
+        while (scn.GetDSReserveDeckCount() > maxReserve)
+            scn.MoveCardsToTopOfDSLostPile((PhysicalCardImpl) scn.GetDSReserveDeck().get(scn.GetDSReserveDeckCount() - 1));
         scn.SkipToPhase(Phase.BATTLE);
         scn.LSInitiateBattle(scn.GetDSStartingLocation());
         scn.LSPass();
@@ -127,5 +136,35 @@ public class Card_14_071_Tests {
         scn.EnsureDSForcePile(3);
         scn.DSInitiateBattle(scn.GetDSStartingLocation());
         assertFalse(scn.ActionAvailable(scn.GetDecidingPlayer(), scn.GetDSCard("card"), "Reveal"));
+    }
+
+    @Test
+    public void Droid3B321RevealsNoMoreCardsThanForceAvailable() {
+        var scn = GetBattle(2, 20);
+        scn.DSUseCardAction(scn.GetDSCard("card"), "Reveal cards from Reserve Deck");
+        assertEquals(1, scn.DSGetChoiceMin());
+        assertEquals(2, scn.DSGetChoiceMax());
+    }
+
+    @Test
+    public void Droid3B321RevealsNoMoreCardsThanReserveDeckHolds() {
+        var scn = GetBattle(9, 3);
+        scn.DSUseCardAction(scn.GetDSCard("card"), "Reveal cards from Reserve Deck");
+        assertEquals(3, scn.DSGetChoiceMax());
+    }
+
+    @Test
+    public void Droid3B321LosesRevealedBattleDroidThatIsNotDeployed() {
+        var scn = GetBattle();
+        scn.DSUseCardAction(scn.GetDSCard("card"), "Reveal cards from Reserve Deck");
+        scn.DSDecided(1);
+        scn.PassAllResponsesUntil("Top card");
+        scn.LSDismissRevealedCards();
+        scn.DSDismissRevealedCards();
+        scn.PassAllResponses();
+        if (scn.DSHasCardChoiceAvailable(scn.GetDSCard("droid")))
+            scn.DSPass();
+        scn.PassAllResponses();
+        assertInZone(Zone.TOP_OF_LOST_PILE, scn.GetDSCard("droid"));
     }
 }

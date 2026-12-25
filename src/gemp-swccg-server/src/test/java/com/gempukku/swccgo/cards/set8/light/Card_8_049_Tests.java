@@ -31,6 +31,7 @@ public class Card_8_049_Tests {
         return new VirtualTableScenario(
             new HashMap<>() {{
                 put("rescue", "8_49");
+                put("rescue2", "8_49");
                 put("sentry", "8_11"); // Ewok Sentry (scout)
                 put("spearman", "8_12"); // Ewok Spearman (not scout)
                 put("tribesman", "8_13"); // Ewok Tribesman
@@ -392,5 +393,32 @@ public class Card_8_049_Tests {
         assertTrue(scn.IsParticipatingInBattle(spearman));
         assertTrue(scn.IsAboardAsPilot(landspeeder, luke));
         assertAtLocation(dockingBay, landspeeder);
+    }
+
+    @Test
+    public void EwokRescueDoesNothingWhenNoDestinyCanBeDrawn() {
+        var scn = GetScenario();
+        var spearman = scn.GetLSCard("spearman");
+        SetupCaptive(scn, scn.GetDSCard("escort"), spearman);
+        scn.LSPlayCard(scn.GetLSCard("rescue"));
+        scn.LSChooseCard(spearman);
+        scn.LSChooseCard(scn.GetLSCard("rebel"));
+        while (scn.GetLSReserveDeckCount() > 0)
+            scn.MoveCardsToTopOfLSLostPile(scn.GetTopOfLSReserveDeck());
+        scn.PassAllResponses();
+        assertTrue(scn.GetLSCard("rebel").isCaptive());
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("rescue"));
+    }
+
+    @Test
+    public void EwokRescueSecondCopyMayBePlayedInTheSameTurn() {
+        var scn = GetScenario();
+        var spearman = scn.GetLSCard("spearman");
+        SetupCaptive(scn, scn.GetDSCard("escort"), spearman);
+        scn.MoveCardsToLSHand(scn.GetLSCard("rescue2"));
+        PlayRescueForCaptive(scn, spearman, 0);
+        assertTrue(scn.GetLSCard("rebel").isCaptive());
+        scn.DSPass();
+        assertTrue(scn.LSCardPlayAvailable(scn.GetLSCard("rescue2")));
     }
 }

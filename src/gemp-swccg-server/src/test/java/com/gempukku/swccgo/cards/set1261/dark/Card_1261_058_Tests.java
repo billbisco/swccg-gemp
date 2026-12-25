@@ -59,7 +59,7 @@ public class Card_1261_058_Tests {
         assertEquals(b, trooper.getAttachedTo()); assertTrue(trooper.isPassengerOf());
         assertTrue("Completed warrior download must reshuffle Reserve Deck", scn.gameState().getLastMessages()
                 .subList(messages, scn.gameState().getLastMessages().size()).stream().anyMatch(x -> x.contains("shuffles") && x.contains("Reserve Deck")));
-        assertEquals(Zone.RESERVE_DECK, piett.getZone()); assertEquals(force - 6, scn.GetDSForcePileCount());
+        assertTrue(scn.GetDSReserveDeck().contains(piett)); assertEquals(force - 6, scn.GetDSForcePileCount());
     }
 
     private boolean isSelectable(VirtualTableScenario scn, com.gempukku.swccgo.game.PhysicalCardImpl card) {

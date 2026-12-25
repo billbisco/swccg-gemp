@@ -49,9 +49,11 @@ public class Card3_119 extends AbstractUsedInterrupt {
             final PhysicalCard cardMoved = movedResult.getMovedCards().iterator().next();
 
             if (movedResult.isReact() && GameConditions.canSpot(game, self, cardMoved)) {
-                final PhysicalCard toLocation = movedResult.getMovedTo();
+                // a vehicle at a related exterior site may also shuttle to your capital starship there
+                final Filter toLocation = Filters.or(movedResult.getMovedTo(),
+                        Filters.and(Filters.your(self), Filters.capital_starship, Filters.at(movedResult.getMovedTo())));
 
-                final Filter yourVehicleOrStarship = Filters.and(Filters.your(self), Filters.or(Filters.vehicle, Filters.starship), Filters.movableAsRegularMove(playerId, false, 0, false, Filters.and(toLocation)), Filters.canBeTargetedBy(self));
+                final Filter yourVehicleOrStarship = Filters.and(Filters.your(self), Filters.or(Filters.vehicle, Filters.starship), Filters.movableAsRegularMove(playerId, false, 0, false, toLocation), Filters.canBeTargetedBy(self));
                 final Collection<PhysicalCard> yourActiveCards = Filters.filterActive(game, self, yourVehicleOrStarship);
                 if (!yourActiveCards.isEmpty()) {
                     final PlayInterruptAction action = new PlayInterruptAction(game, self);

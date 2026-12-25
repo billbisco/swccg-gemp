@@ -40,7 +40,7 @@ public class Card_1281_018_Tests {
                     put("combat", "9_121");
                     put("mobilization", "9_129");
                 }},
-                10, 10,
+                20, 20,
                 StartingSetup.DefaultLSGroundLocation,
                 dsStart,
                 StartingSetup.NoLSStartingInterrupts,
@@ -260,6 +260,7 @@ public class Card_1281_018_Tests {
         scn.MoveCardsToTopOfLSLostPile(luke);
         scn.SkipToDSTurn(Phase.DEPLOY);
         assertTrue(scn.DSCardActionAvailable(gyttds, "Deploy Son Of Vader from here"));
+        scn.EnsureDSForcePile(5); // his deploy cost
         scn.DSUseCardAction(gyttds, "Deploy Son Of Vader from here");
         for (int i = 0; i < 6; ++i) {
             if (Vb81RestTestSupport.dsCardChoiceAvailable(scn, son)) {

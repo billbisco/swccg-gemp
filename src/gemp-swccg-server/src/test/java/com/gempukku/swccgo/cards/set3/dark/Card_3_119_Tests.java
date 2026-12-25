@@ -545,4 +545,69 @@ public class Card_3_119_Tests {
 
         assertFalse(scn.DSCardPlayAvailable(comscan));
     }
+
+    @Test
+    public void ComScanDetectionCanShuttleVehicleDownToReactDestination() {
+        var scn = GetScenario();
+        var walker = scn.GetDSCard("walker");
+        var devastator = scn.GetDSCard("devastator");
+        var tat_db = scn.GetDSCard("tat_db");
+        var wolfman = scn.GetLSCard("wolfman");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("comscan"));
+        scn.MoveLocationToTable(scn.GetDSCard("tat_par7"));
+        scn.MoveLocationToTable(tat_db);
+        scn.MoveCardsToLocation(scn.GetDSCard("tat_par7"), devastator);
+        scn.BoardAsVehicle(devastator, walker);
+        scn.MoveCardsToLocation(tat_db, scn.GetDSFiller(1));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), wolfman);
+        scn.LSActivateForceCheat(1);
+        scn.SkipToPhase(Phase.CONTROL);
+        int force = scn.GetDSForcePileCount();
+        scn.DSForceDrainAt(tat_db);
+        scn.LSUseCardAction(wolfman, "react");
+        scn.LSChooseCard(tat_db);
+        passUntilJustMoved(scn);
+        scn.DSPlayCard(scn.GetDSCard("comscan"));
+        assertTrue(scn.DSHasCardChoiceAvailable(walker));
+        scn.DSChooseCard(walker);
+        scn.PassAllResponses();
+        assertAtLocation(tat_db, walker, wolfman);
+        assertEquals(force - 1, scn.GetDSForcePileCount());
+    }
+
+    @Test
+    public void ComScanDetectionCanShuttleVehicleUpToStarshipAtReactDestination() {
+        var scn = GetScenario();
+        var walker = scn.GetDSCard("walker");
+        var devastator = scn.GetDSCard("devastator");
+        var hoth = scn.GetDSCard("hoth_par5");
+        var hoth_db = scn.GetDSCard("hoth_db");
+        var evram = scn.GetLSCard("evram");
+        var xwing = scn.GetLSCard("xwing");
+        scn.StartGame();
+        scn.MoveCardsToDSHand(scn.GetDSCard("comscan"));
+        scn.MoveLocationToTable(scn.GetDSCard("tat_par7"));
+        scn.MoveLocationToTable(hoth);
+        scn.MoveLocationToTable(hoth_db);
+        scn.MoveCardsToLocation(hoth_db, evram, walker);
+        scn.MoveCardsToLocation(hoth, scn.GetLSCard("ywing"), devastator);
+        scn.MoveCardsToLocation(scn.GetDSCard("tat_par7"), xwing);
+        scn.LSActivateForceCheat(1);
+        scn.SkipToPhase(Phase.BATTLE);
+        scn.DSInitiateBattle(hoth);
+        scn.LSUseCardAction(evram, "react");
+        scn.LSChooseCard(xwing);
+        passUntilJustMoved(scn);
+        scn.DSPlayCard(scn.GetDSCard("comscan"));
+        assertTrue(scn.DSHasCardChoiceAvailable(walker));
+        scn.DSChooseCard(walker);
+        for (int i = 0; i < 12 && !scn.IsAttachedTo(devastator, walker); i++) {
+            if (scn.DSHasCardChoiceAvailable(devastator))
+                scn.DSChooseCard(devastator);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.IsAttachedTo(devastator, walker));
+    }
 }

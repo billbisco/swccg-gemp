@@ -133,7 +133,7 @@ public class Card_7_184_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.MoveCardsToTopOfDSReserveDeck(dock, desert);
         scn.DSUseCardAction(operative);
-        assertEquals(1, scn.DSGetSelectableCount()); //test1
+        assertEquals(2, scn.DSGetSelectableCount()); //test1: Docking Bay and Extraction Facility
         scn.DSChooseCard(dock);
         scn.DSChoose("Left");
         scn.PassAllResponses();

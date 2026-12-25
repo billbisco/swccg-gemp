@@ -27,6 +27,7 @@ public class Card_2_016_Tests {
                 new HashMap<>()
                 {{
                     put("ra7", "2_016");
+                    put("ra7b", "2_016");
                     put("jawa", "1_012");
                     put("jawaIonGun", "2_078");
                     put("blaster1", "1_152");
@@ -529,4 +530,49 @@ public class Card_2_016_Tests {
         assertFalse(scn.IsAttachedTo(ra7,blaster1));
     }
 
+    @Test
+    public void RA7CanTransferWeaponToAnotherRA7() {
+        var scn = GetScenario();
+        var ra7 = scn.GetLSCard("ra7");
+        var other = scn.GetLSCard("ra7b");
+        var blaster = scn.GetLSCard("blaster1");
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), ra7, other);
+        scn.AttachCardsTo(ra7, blaster);
+        scn.SkipToLSTurn(Phase.DEPLOY);
+        // the receiving RA-7 may carry the weapon, so the transfer is its action
+        scn.LSUseCardAction(other, "Transfer weapon (for free) to");
+        scn.LSChooseCard(blaster);
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(other, blaster));
+    }
+
+    @Test
+    public void RA7CannotFireCarriedWeaponAndItIsLostWithRA7() {
+        var scn = GetScenario();
+        var ra7 = scn.GetLSCard("ra7");
+        var blaster = scn.GetLSCard("blaster1");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, ra7, scn.GetLSFiller(1), scn.GetDSFiller(1), scn.GetDSFiller(2), scn.GetDSFiller(3));
+        scn.AttachCardsTo(ra7, blaster);
+        scn.SkipToLSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(4);
+        scn.LSStartBattleAndSkipToWeaponsSegment(site);
+        assertFalse(scn.LSCardActionAvailable(blaster, "Fire"));
+        scn.SkipToDamageSegment(false);
+        scn.LSChooseCard(ra7);
+        for (int i = 0; i < 20 && !(scn.GetLSLostPile().contains(ra7) && scn.GetLSLostPile().contains(blaster)); i++) {
+            if (scn.LSHasCardChoiceAvailable(blaster))
+                scn.LSChooseCard(blaster);
+            else if (scn.LSHasCardChoiceAvailable(ra7))
+                scn.LSChooseCard(ra7);
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.GetLSLostPile().contains(ra7));
+        assertTrue(scn.GetLSLostPile().contains(blaster));
+    }
 }

@@ -167,8 +167,8 @@ public class Card_1274_017_Tests {
         assertTrue(scn.LSCardActionAvailable(motivator, "Place in Lost Pile to take card into hand"));
         scn.LSUseCardAction(motivator, "Place in Lost Pile to take card into hand");
         scn.PassAllResponses();
-        // What're You Tryin' To Push On Us? and R2-D2 are selectable; Luke is not
-        assertEquals(2, scn.LSGetSelectableCount());
+        // What're You Tryin' To Push On Us?, R2-D2 and Artoo & Threepio are selectable; Luke is not
+        assertEquals(3, scn.LSGetSelectableCount());
         scn.LSChooseCard(push);
         scn.PassAllResponses();
         assertInZone(Zone.LOST_PILE, motivator);

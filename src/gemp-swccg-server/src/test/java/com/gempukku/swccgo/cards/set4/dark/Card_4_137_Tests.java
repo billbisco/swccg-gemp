@@ -337,4 +337,28 @@ public class Card_4_137_Tests {
 		assertInZone(Zone.LOST_PILE, trooper);
 		assertInZone(Zone.AT_LOCATION, trooper2);
 	}
+
+	@Test
+	public void ApologyAcceptedNotPlayableAfterTiedBattleOrOutsideTheEndOfBattlePhase() {
+		var scn = GetScenario();
+		StartBattlePhase(scn);
+		assertFalse(ApologyAcceptedAvailable(scn));
+		scn.MoveCardsToLocation(scn.GetLSCard("cantina"), scn.GetLSFiller(1), scn.GetDSCard("trooper"));
+		scn.SkipToPhase(Phase.BATTLE);
+		scn.DSInitiateBattle(scn.GetLSCard("cantina"));
+		scn.PassBattleStartResponses();
+		scn.SkipToDamageSegment(false);
+		scn.PassAllResponses();
+		EndBattlePhase(scn);
+		assertFalse(ApologyAcceptedAvailable(scn));
+	}
+
+	@Test
+	public void ApologyAcceptedNotPlayableInLaterPhasesAfterALostBattle() {
+		var scn = GetScenario();
+		StartBattlePhase(scn);
+		FinishBattle(scn, scn.GetLSCard("luke"), scn.GetDSCard("trooper"));
+		scn.SkipToPhase(Phase.MOVE);
+		assertFalse(ApologyAcceptedAvailable(scn));
+	}
 }
