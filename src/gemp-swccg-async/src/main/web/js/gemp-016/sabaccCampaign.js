@@ -95,7 +95,7 @@ var SabaccCampaignPage = (function () {
         this.drawChapter();
         if (state.pendingStory && state.pendingStory.length && !$(".cp-story").is(":visible"))
             this.openStory(state.pendingStory, true);
-        $(".cp-story-again").toggle(!!(state.story && state.story.length));
+        $(".cp-story-again, .cp-dot").toggle(!!(state.story && state.story.length));
         $(".cp-restart").show();
         if (!chapters.length)
             $(".cp-chapter").html("<p class='cp-chapter-locked'>The campaign has no chapters yet.</p>");
@@ -157,7 +157,7 @@ var SabaccCampaignPage = (function () {
         var that = this;
         $(".cp-route").empty();
         $(".cp-scene").css("background-image", "url('" + FALLBACK_ART[4] + "')");
-        $(".cp-story-again, .cp-restart").hide();
+        $(".cp-story-again, .cp-restart, .cp-dot").hide();
         var box = $("<div class='cp-start'></div>");
         box.append($("<p></p>").text("Lando Calrissian took everything you had at his table, then left you on Tatooine with a handful of credits. Play your way off the planet, find him, and win it all back."));
         var go = $("<button type='button' class='cp-btn cp-btn-primary'>Begin</button>");
