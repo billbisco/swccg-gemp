@@ -81379,11 +81379,11 @@
     "slug": "an-effective-demonstration",
     "slugWithSetName": "an-effective-demonstration-set-17",
     "side": "DARK",
-    "uniqueness": "UNRESTRICTED",
+    "uniqueness": "UNIQUE",
     "titleComponents": [
       {
         "name": "An Effective Demonstration",
-        "uniqueness": "UNRESTRICTED"
+        "uniqueness": "UNIQUE"
       }
     ],
     "expansionSet": "SET_17",

@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1.light;
 
+import com.gempukku.swccgo.cards.effects.CancelBattleEffect;
 import com.gempukku.swccgo.cards.AbstractUsedInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -38,11 +39,11 @@ public class Card1_088 extends AbstractUsedInterrupt {
 
     @Override
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
-        final Filter starshipVehicleFilter = Filters.and(Filters.your(self), Filters.or(Filters.starship, Filters.vehicle),
+        final Filter starshipVehicleFilter = Filters.and(Filters.your(self), getCardsToMoveAwayFilter(),
                 Filters.participatingInBattle, Filters.movableAsMoveAway(playerId, false, 0, Filters.any));
 
         // Check condition(s)
-        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.and(Filters.system_or_sector, Filters.canBeTargetedBy(self)))
+        if (TriggerConditions.battleInitiatedAt(game, effectResult, Filters.and(getBattleLocationFilter(), Filters.canBeTargetedBy(self)))
                 && GameConditions.canTarget(game, self, starshipVehicleFilter)) {
 
             final PlayInterruptAction action = new PlayInterruptAction(game, self);
@@ -67,6 +68,10 @@ public class Card1_088 extends AbstractUsedInterrupt {
                                             // Get the final targeted card(s)
                                             Collection<PhysicalCard> finalStarshipsAndVehicles = action.getPrimaryTargetCards(targetGroupId1);
                                             // Perform result(s)
+                                            if (cancelsBattle()) {
+                                                action.appendEffect(
+                                                        new CancelBattleEffect(action));
+                                            }
                                             action.appendEffect(
                                                     new MoveCardsAwayEffect(action, playerId, Filters.in(finalStarshipsAndVehicles)));
                                         }
@@ -78,5 +83,18 @@ public class Card1_088 extends AbstractUsedInterrupt {
             return Collections.singletonList(action);
         }
         return null;
+    }
+
+    /** Text states override this (docs/legacy-versions.md "Text states"). */
+    protected Filter getBattleLocationFilter() {
+        return Filters.system_or_sector;
+    }
+
+    protected Filter getCardsToMoveAwayFilter() {
+        return Filters.or(Filters.starship, Filters.vehicle);
+    }
+
+    protected boolean cancelsBattle() {
+        return false;
     }
 }
