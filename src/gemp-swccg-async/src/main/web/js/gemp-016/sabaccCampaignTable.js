@@ -54,7 +54,8 @@
         var bank = c.bank || 0, left = c.bankLeft == null ? bank : Math.max(0, c.bankLeft);
         var share = bank > 0 ? Math.max(0, Math.min(1, left / bank)) : 0;
         var meter = this.$(".sb-camp-bank");
-        meter.find(".sb-camp-bank-who").text((t.dealer ? this.shortName(t.dealer) + "'s" : "Their") + " bank");
+        var who = t.dealer ? this.shortName(t.dealer) + "'s" : "Their";
+        meter.find(".sb-camp-bank-who").text(who.charAt(0).toUpperCase() + who.slice(1) + " bank");
         meter.find(".sb-camp-bank-amount").text(c.beaten ? "broken!" : this.money(left, v.currency) + " / " + this.money(bank, v.currency));
         meter.find(".sb-camp-bank-fill").css("width", (c.beaten ? 0 : share * 100) + "%");
         meter.toggleClass("sb-camp-bank-low", share < 0.25 && !c.beaten);
@@ -72,6 +73,9 @@
     P.shortName = function (name) {
         var clean = String(name || "").replace(/^[•\s]+/, "").replace(/\s*\(.*$/, "");
         var words = clean.split(/[\s,]+/).filter(function (w) { return w; });
+        // A card title that isn't a person's name ("Yavin 4 Trooper", "Rebel Guard"): the trooper, the guard
+        if (/^(Yavin 4 Trooper|Rebel Guard|Rebel Trooper|Echo Base Trooper|Cloud City (Trooper|Technician|Engineer)|Stormtrooper|Moisture Farmer|Jawa)$/i.test(clean))
+            return "the " + words[words.length - 1].toLowerCase();
         // A rank is not a name: "Corporal Grenwick" is Grenwick, "Lt. Pol Treidum" is Treidum (not "Lt.")
         if (words.length > 1 && /^(Lieutenant|Lt\.?|Corporal|Cpl\.?|Major|Trooper|Sergeant|Sgt\.?|Captain|Capt\.?|General|Commander|Admiral|Officer|Private)$/i.test(words[0]))
             return words[words.length - 1];

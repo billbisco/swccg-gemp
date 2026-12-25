@@ -295,6 +295,7 @@ public class SabaccTableGameProcess implements GameProcess {
         if (watch != null && !_callAsked && !result.isDraw() && _dealer.equals(result.winner()) && watch.tellThisHand()) {
             _callAsked = true;
             _called = false;
+            _table.callPending(result);
             String who = _table.getDealerCharacterTitle() != null ? _table.getDealerCharacterTitle() : _dealer;
             game.getUserFeedback().sendAwaitingDecision(_punter,
                     new MultipleChoiceAwaitingDecision(CALL_THE_CHEAT + " " + who + "'s hands moved a little too quickly. If he cheated, the hand is yours. If he didn't, you lose your bet again.",
