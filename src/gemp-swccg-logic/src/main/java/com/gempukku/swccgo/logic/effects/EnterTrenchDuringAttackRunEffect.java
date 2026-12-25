@@ -1,6 +1,5 @@
 package com.gempukku.swccgo.logic.effects;
 
-import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.Filterable;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -41,8 +40,8 @@ public class EnterTrenchDuringAttackRunEffect extends AbstractSubActionEffect {
 
     @Override
     protected SubAction getSubAction(SwccgGame game) {
-        final String lightSidePlayerId = game.getLightPlayer();
-        final String darkSidePlayerId = game.getDarkPlayer();
+        final String lightSidePlayerId = game.getGameState().getAttackingPlayer(_action.getPerformingPlayer());
+        final String darkSidePlayerId = game.getGameState().getDefendingPlayer(_action.getPerformingPlayer());
         _lightSideStarfighterToMoveIntoTrench = Filters.and(Filters.owner(lightSidePlayerId), Filters.starfighter, Filters.canMoveAtStartOfAttackRun(lightSidePlayerId));
         _darkSideTIEToMoveIntoTrench = Filters.and(Filters.owner(darkSidePlayerId), Filters.TIE, Filters.canMoveAtStartOfAttackRun(darkSidePlayerId));
 
@@ -122,7 +121,7 @@ public class EnterTrenchDuringAttackRunEffect extends AbstractSubActionEffect {
                     moveCardSubAction.appendEffect(
                             new StackActionEffect(moveCardSubAction, moveCardAction));
                 }
-                final int numToIncrement = _game.getSide(_playerId) == Side.LIGHT ? _lightSideStarfighterToMoveIntoTrench.acceptsCount(_game, selectedCard) : _darkSideTIEToMoveIntoTrench.acceptsCount(_game, selectedCard);
+                final int numToIncrement = _game.getGameState().isAttackingInAttackRun(_playerId) ? _lightSideStarfighterToMoveIntoTrench.acceptsCount(_game, selectedCard) : _darkSideTIEToMoveIntoTrench.acceptsCount(_game, selectedCard);
                 // Stack sub-action
                 _subAction.stackSubAction(moveCardSubAction);
 
@@ -130,7 +129,7 @@ public class EnterTrenchDuringAttackRunEffect extends AbstractSubActionEffect {
                         new PassthruEffect(_subAction) {
                             @Override
                             protected void doPlayEffect(SwccgGame game) {
-                                if (game.getSide(_playerId) == Side.LIGHT) {
+                                if (game.getGameState().isAttackingInAttackRun(_playerId)) {
                                     _numLightSideEnteredTrench += numToIncrement;
                                     if (_numLightSideEnteredTrench < 3
                                             && Filters.canSpot(_game, _attackRun, _lightSideStarfighterToMoveIntoTrench)) {

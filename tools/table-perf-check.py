@@ -158,7 +158,7 @@ SEEN = """() => [...document.querySelectorAll(document.body.classList.contains('
 class Table:
     def __init__(self, browser, site, screen, view, slow=False, simple=False):
         self.site, self.view, setting = site, view, SCREENS[screen]
-        self.context = browser.new_context(viewport=dict(zip(("width", "height"), setting["size"])), has_touch=screen == "phone", reduced_motion="reduce" if simple else "no-preference")
+        self.context = browser.new_context(viewport=dict(zip(("width", "height"), setting["size"])), has_touch=screen == "phone", is_mobile=screen == "phone", reduced_motion="reduce" if simple else "no-preference")
         self.context.add_init_script(START)
         self.net = SLOW if slow else setting["net"]
         self.setting, self.errors = setting, []

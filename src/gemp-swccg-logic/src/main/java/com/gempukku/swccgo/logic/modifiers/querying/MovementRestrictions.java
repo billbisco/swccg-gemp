@@ -467,12 +467,12 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
         // Dark side starfighters may not move to a Death Star II sector that is not toward the Death Star II system if
         // there are no Light side starfighters at Death Star II sectors.
-        else if (gameState.getSide(card.getOwner()) == Side.DARK
+        else if (gameState.getDeckSide(card.getOwner()) == Side.DARK
                 && Filters.starfighter.accepts(gameState, query(), card)
                 && Filters.Death_Star_II_sector.accepts(gameState, query(), toLocation)) {
 
             // Check if no Light side starfighters at Death Star II sectors.
-            if (gameState.getPlayersOnSide(Side.LIGHT).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
+            if (gameState.getLightPlayersAgainst(card.getOwner()).stream().noneMatch(player -> Filters.canSpot(gameState.getGame(), null, Filters.and(Filters.owner(player), Filters.starfighter, Filters.at(Filters.Death_Star_II_sector))))) {
                 PhysicalCard deathStarII = Filters.findFirstFromTopLocationsOnTable(gameState.getGame(), Filters.Death_Star_II_system);
                 if (deathStarII == null) {
                     return true;
@@ -516,9 +516,8 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not transit through.
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && (isLocationUnderHothEnergyShield(gameState, fromLocation)
-                || isLocationUnderHothEnergyShield(gameState, toLocation))) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), fromLocation)
+                || isStoppedByHothEnergyShield(gameState, card.getOwner(), toLocation)) {
             return true;
         }
 
@@ -548,8 +547,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not land under.
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && isLocationUnderHothEnergyShield(gameState, toLocation)) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), toLocation)) {
             return true;
         }
 
@@ -579,8 +577,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not take off under
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && isLocationUnderHothEnergyShield(gameState, fromLocation)) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), fromLocation)) {
             return true;
         }
 
@@ -609,8 +606,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not move to make a Bombing Run
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && isLocationUnderHothEnergyShield(gameState, toLocation)) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), toLocation)) {
             return true;
         }
 
@@ -631,8 +627,7 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not move from to end a Bombing Run
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && isLocationUnderHothEnergyShield(gameState, fromLocation)) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), fromLocation)) {
             return true;
         }
 
@@ -734,9 +729,8 @@ public interface MovementRestrictions extends BaseQuery, Locations {
             return true;
 
         // Check for "Hoth Energy Shield", which Dark side cards may not shuttle under
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && (isLocationUnderHothEnergyShield(gameState, fromLocation)
-                || isLocationUnderHothEnergyShield(gameState, toLocation))) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), fromLocation)
+                || isStoppedByHothEnergyShield(gameState, card.getOwner(), toLocation)) {
             return true;
         }
 
@@ -799,9 +793,8 @@ public interface MovementRestrictions extends BaseQuery, Locations {
         }
 
         // Check for "Hoth Energy Shield", which Dark side cards may not relocate under
-        if (gameState.getSide(card.getOwner()) == Side.DARK
-                && (isLocationUnderHothEnergyShield(gameState, fromLocation)
-                || isLocationUnderHothEnergyShield(gameState, toLocation))) {
+        if (isStoppedByHothEnergyShield(gameState, card.getOwner(), fromLocation)
+                || isStoppedByHothEnergyShield(gameState, card.getOwner(), toLocation)) {
             return true;
         }
 

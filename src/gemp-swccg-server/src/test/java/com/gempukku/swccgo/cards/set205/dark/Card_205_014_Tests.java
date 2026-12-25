@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -159,5 +160,27 @@ public class Card_205_014_Tests {
         scn.PassAllResponses();
 
         assertTrue(luke.isFlipped());
+    }
+
+    @Test
+    public void FlippedLukeIsThawedAndSeizedByVader() {
+        var scn = scenario(hyperdriveObjective(true));
+        var luke = scn.GetDSCard("luke");
+        var vader = scn.GetDSCard("vader");
+        scn.StartGame();
+        scn.MoveCardsToLocation(scn.GetDSCard("throne"), vader);
+        scn.DSActivateMaxForceAndPass();
+        assertTrue(luke.isFlipped());
+
+        // The back thaws the frozen captive, and Vader seizes him.
+        for (int i = 0; i < 10 && scn.GetCurrentDecision().getText().contains("esponses"); ++i) {
+            if (scn.GetCurrentDecision().getText().contains("Required responses"))
+                scn.PlayerDecided(scn.GetDecidingPlayer(), "0");
+            else
+                scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertFalse(luke.isFrozen());
+        assertTrue(luke.isCaptive());
+        assertSame(vader, luke.getAttachedTo());
     }
 }

@@ -2,6 +2,7 @@ package com.gempukku.swccgo.logic.modifiers.querying;
 
 import com.gempukku.swccgo.common.CardCategory;
 import com.gempukku.swccgo.common.CardSubtype;
+import com.gempukku.swccgo.common.Side;
 import com.gempukku.swccgo.common.SpotOverride;
 import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
@@ -141,6 +142,27 @@ public interface Flags extends BaseQuery {
         return !hasFlagActive(gameState, ModifierFlag.HOTH_ENERGY_SHIELD_RULES_SUSPENDED)
                 && !getModifiersAffectingCard(gameState, ModifierType.UNDER_HOTH_ENERGY_SHIELD, location).isEmpty()
                 && getModifiersAffectingCard(gameState, ModifierType.MAY_NOT_BE_COVERED_BY_HOTH_ENERGY_SHIELD, location).isEmpty();
+    }
+
+    /**
+     * Determines if the "Hoth Energy Shield" at a location stops the player's cards: those of the Dark Side player. In a
+     * same-side game it stops the opponent of the player whose card gives the shield.
+     * @param gameState the game state
+     * @param playerId the player
+     * @param location a location
+     * @return true if the player's cards are stopped, otherwise false
+     */
+    default boolean isStoppedByHothEnergyShield(GameState gameState, String playerId, PhysicalCard location) {
+        if (!gameState.isSameSideGame())
+            return gameState.getSide(playerId) == Side.DARK && isLocationUnderHothEnergyShield(gameState, location);
+        if (!isLocationUnderHothEnergyShield(gameState, location))
+            return false;
+        for (Modifier modifier : getModifiersAffectingCard(gameState, ModifierType.UNDER_HOTH_ENERGY_SHIELD, location)) {
+            PhysicalCard source = modifier.getSource(gameState);
+            if (source != null && !source.getOwner().equals(playerId))
+                return true;
+        }
+        return false;
     }
 
     /**

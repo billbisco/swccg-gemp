@@ -73,7 +73,7 @@ const TableLayout = {
     WIDEST: 150,
     NARROWEST: 34,
     TOTAL: 17, CHIP: 20,
-    TOP: 11, // the top of an attached card is never lower: its V is readable
+    TOP: 14, // the line of an attached card is never lower: its name is readable
     // The gaps and borders of newTable.css; `narrow` is a phone
     ROOM: {gap: 5, head: 29, pad: 14, column: 14}, NARROW_ROOM: {gap: 3, head: 23, pad: 8, column: 7},
 

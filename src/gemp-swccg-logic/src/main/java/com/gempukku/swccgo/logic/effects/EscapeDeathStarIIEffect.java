@@ -33,8 +33,8 @@ public class EscapeDeathStarIIEffect extends AbstractSubActionEffect {
 
     @Override
     protected SubAction getSubAction(SwccgGame game) {
-        final String lightSidePlayerId = game.getLightPlayer();
-        final String darkSidePlayerId = game.getDarkPlayer();
+        final String lightSidePlayerId = game.getGameState().getAttackingPlayer(_action.getPerformingPlayer());
+        final String darkSidePlayerId = game.getGameState().getDefendingPlayer(_action.getPerformingPlayer());
         final Filter lightSideFilter = Filters.movableToEscapeDeathStarII(lightSidePlayerId);
         final Filter darkSideFilter = Filters.movableToEscapeDeathStarII(darkSidePlayerId);
 

@@ -70,6 +70,17 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-show-log:not(.nt-phone) .nt-news { margin-right: 305px; } .nt-phone .nt-news { padding: 4px 6px; gap: 5px; } .nt-phone .nt-news b { display: block; font-size: 16px; line-height: 19px; } .nt-phone .nt-news span { display: block; margin: 0; font-size: 12px; line-height: 14px; } .nt-phone #newTable .nt-news button { min-height: 44px; padding: 0 7px; }
 [data-watch] { cursor: pointer; } #newTable .nt-lv-full .nt-who:is(button) { padding: 0; border: 0; background: none; text-align: left; font-weight: normal; } [data-watch]:hover { box-shadow: inset 0 0 0 2px var(--nt-seat); }
 
+/* What is on a card: its name on a line, with the color of its kind; a number from three on; a stack is one line */
+.nt-top.nt-named { height: auto; background: #d9dee3; color: #0d1013; border-left: 4px solid var(--nt-type, #68737f); }
+.nt-topname { display: block; height: calc(var(--nt-w) * .137); min-height: 14px; padding: 0 2px 0 3px; overflow: hidden; white-space: nowrap; font: bold 11px/14px "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif; font-size: clamp(11px, calc(var(--nt-w) * .115), 14px); line-height: max(14px, calc(var(--nt-w) * .137)); font-stretch: condensed; letter-spacing: -.2px; }
+.nt-top.nt-named .nt-note, .nt-top.nt-named .nt-note + .nt-note { position: static; margin-left: -4px; font: bold 11px/14px Arial, sans-serif; } .nt-site:has(.nt-card > .nt-note) .nt-icons { bottom: 19px; } .nt-top.nt-named .nt-v { background: #0d1013; color: #fff; }
+.nt-count { position: absolute; z-index: 2; left: 0; top: 0; min-width: 17px; padding: 0 3px; background: #0d1013; color: #fff; font: bold 13px/17px Arial, sans-serif; text-align: center; pointer-events: none; }
+#newTable .nt-stackline { display: block; width: 100%; min-height: 0; height: max(14px, calc(var(--nt-w) * .137)); margin-bottom: 1px; padding: 0 2px; border: 0; background: #eef1f4; color: #0d1013; font: 11px/14px Arial, sans-serif; line-height: max(14px, calc(var(--nt-w) * .137)); white-space: nowrap; overflow: hidden; } .nt-stackline b { font-size: 13px; }
+#newTable .nt-stackline { container-type: inline-size; } @container (max-width: 46px) { .nt-stackline span { display: none; } }
+#newTable .nt-stackline:focus-visible { outline-offset: -3px; } .nt-phone #newTable .nt-side .nt-stackline { height: 26px; line-height: 26px; } /* for a finger */
+#newTable .nt-stackline[aria-expanded=true] { background: #5fd068; }
+.nt-menu.nt-stackview { width: min(640px, calc(100vw - 10px)); max-height: calc(100vh - 150px); overflow-y: auto; } .nt-spread { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; --nt-hand-w: 96px; }
+
 /* The table: rows of systems, see tableLayout.js */
 .nt-middle { flex: 1; min-height: 0; display: flex; gap: 5px; }
 .nt-table { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
@@ -101,7 +112,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 .nt-pic { position: relative; overflow: hidden; background: #2b333c; } .nt-pic img { position: absolute; max-width: none; border: 0; }
 .nt-back { aspect-ratio: .714; } .nt-back img { width: 100%; height: 100%; }
 .nt-words { aspect-ratio: 1.5; padding: 3px; background: #ccd2d6; color: #14181d; font-size: 11px; line-height: 1.1; }
-.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 11px; margin-bottom: 1px; }
+.nt-top { overflow: hidden; height: calc(var(--nt-w) * .137); min-height: 14px; margin-bottom: 1px; }
 .nt-top img { position: absolute; width: 107.5%; left: -3.6%; top: calc(var(--nt-w) * -.042); }
 .nt-tophoriz img { width: 105%; left: -2.500%; top: calc(var(--nt-w) * -.030); }
 .nt-topback { height: 4px; min-height: 4px; } .nt-phone .nt-topback { overflow: visible; } .nt-phone .nt-topback::before { content: ""; position: absolute; inset: -8px 0 -4px; } .nt-phone .nt-topback img { left: 0; top: 0; width: 100%; height: 100%; } /* a face-down stack is a thin edge for each card */
@@ -164,7 +175,7 @@ body.nt-unplaced #main > .card:not(.nt-animation) { display: none !important; }
 #newTable [data-card] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 #newTable:is([data-ground=systems], [data-ground=darkHyperspeed], [data-ground=hyperRoute]) .nt-foot { background: rgba(13, 16, 19, .85); }
 /* An achievement's plaque stands above the question, never on its buttons */
-body.new-table #achievementPlaqueLayer { bottom: 136px; } body.new-table.nt-phone #achievementPlaqueLayer { bottom: calc(58px + var(--nt-ask, 52px)); }
+body.new-table #achievementPlaqueLayer { bottom: 136px; } body.new-table.nt-phone #achievementPlaqueLayer { top: 3px; right: 3px; bottom: auto; } /* over the opponent's strip: below are the hand and the questions */
 .nt-lifted { z-index: 3; outline: 3px solid #fff !important; box-shadow: 0 6px 16px #000; transform: scale(1.06); }
 
 /* The original's Settings: how a foil card looks, and the background (Dark Hive, which everybody starts with, is this table's own) */
@@ -231,7 +242,7 @@ body.new-table .ui-dialog.nt-choice { visibility: hidden !important; }
 .nt-phone .nt-fight-panel { flex: 0 0 auto; height: var(--share-phone); padding: 2px 4px 4px; } .nt-phone.nt-fighting .nt-middle { flex-direction: column; } .nt-phone .nt-fhead { gap: 0 12px; padding: 1px 6px; } .nt-phone .nt-fmain b { font-size: 22px; line-height: 22px; } .nt-phone .nt-fnumber b { font-size: 17px; line-height: 18px; } .nt-phone .nt-fnumber span { font-size: 11px; line-height: 12px; } .nt-phone .nt-fasides .nt-group { max-width: 56px; } .nt-phone .nt-fcards { gap: 6px; }
 .nt-phone .nt-fbody { display: grid; grid-template: auto auto auto auto / auto 1fr; align-content: space-between; gap: 3px 8px; } .nt-phone .nt-fside { display: contents; } .nt-phone .nt-fhead { grid-column: 1 / 3; grid-row: 1; } .nt-phone .nt-fnear .nt-fhead { grid-row: 4; } .nt-phone .nt-fcards { grid-column: 2; grid-row: 2; min-height: auto; } .nt-phone .nt-fnear .nt-fcards { grid-row: 3; } .nt-phone .nt-fsite { grid-column: 1; grid-row: 2 / 4; flex-direction: column; justify-content: safe center; gap: 6px; height: 0; min-height: 100%; overflow: auto; } /* never pushes a side out */ .nt-phone .nt-fsite .nt-site .nt-unit { width: 74px; } .nt-phone .nt-frest { --nt-w: 38px; width: 108px; flex-wrap: wrap; } .nt-phone .nt-frest > span { flex: 1 1 100%; max-width: none; } .nt-phone .nt-frest .nt-group { flex-direction: column; } .nt-phone .nt-fight-sabacc .nt-fcards { grid-column: 1 / 3; }
 .nt-phone .nt-foot { height: calc(48px + var(--nt-ask, 52px)); } .nt-phone .nt-tools { width: 100%; flex-direction: row; align-self: flex-end; align-items: center; } #newTable .nt-tools button { flex: none; } .nt-phone #newTable .nt-tools button { min-height: 44px; } .nt-phone .nt-tools [data-tool=hand] { display: block; } .nt-phone .nt-asking { display: none; }
-.nt-phone .nt-hand { display: none; } .nt-phone.nt-handopen .nt-hand { display: flex; flex-wrap: wrap; position: absolute; z-index: 25; left: 0; right: 0; bottom: calc(52px + var(--nt-ask, 52px)); gap: 5px; padding: 10px; background: #1a1f25; border-top: 3px solid #ffc767; } .nt-phone .nt-hand .nt-handcard { margin-left: 0 !important; } .nt-phone .nt-extra { display: contents; } .nt-phone .nt-extra > span { width: 100%; }
+.nt-phone .nt-hand { display: none; } .nt-phone.nt-handopen .nt-hand { display: flex; flex-wrap: wrap; position: absolute; z-index: 25; left: 0; right: 0; bottom: calc(52px + var(--nt-ask, 52px) + var(--nt-mine, 0px)); gap: 5px; padding: 10px; background: #1a1f25; border-top: 3px solid #ffc767; } .nt-phone .nt-hand .nt-handcard { margin-left: 0 !important; } .nt-phone .nt-extra { display: contents; } .nt-phone .nt-extra > span { width: 100%; }
 .nt-phone .nt-menu { left: 0; right: 0; width: auto; bottom: calc(52px + var(--nt-ask, 52px)); } .nt-phone #newTable .nt-menu button { min-height: 44px; }
 body.new-table.nt-phone #main > .nt-question { left: 0 !important; right: 0; bottom: 50px; width: 100% !important; min-height: 52px; max-height: 50%; flex-flow: row wrap; align-items: center; padding: 4px 8px; font-size: 15px; line-height: 19px; gap: 4px 8px; }
 body.new-table.nt-phone .nt-question > div:first-child { flex: 1 1 150px; } body.new-table.nt-phone .nt-question .alertButtons { flex: 0 1 auto; max-width: 100%; }
@@ -333,3 +344,34 @@ body.new-table .nt-question .dontAskAgain { min-height: 28px !important; padding
 body.simple-graphics *, body.simple-graphics *::before, body.simple-graphics *::after { animation: none !important; transition: none !important; }
 body.simple-graphics .nt-menu, body.simple-graphics .nt-lifted, body.simple-graphics .hk-panel { box-shadow: none; }
 body.simple-graphics #newTableReader { box-shadow: 0 0 0 3px #0d1013; } body.simple-graphics .nt-slot .nt-open { box-shadow: 0 0 0 2px var(--nt-seat); } body.simple-graphics .nt-whom { box-shadow: 0 0 0 2px #0d1013; }
+
+/* A finger has no pointer to read a card with: how it is done stands where cards are chosen */
+.nt-phone.nt-handopen .nt-hand::after { content: "Hold a card to read it"; flex: 1 1 100%; grid-column: 1 / -1; font-size: 13px; line-height: 13px; text-align: center; color: #cdd4db; }
+body.new-table.nt-phone .ui-dialog:has(.ui-dialog-content .card) .ui-dialog-title::after { content: " (hold a card to read it)"; font-weight: normal; }
+
+/* A phone held sideways has no height to give away: question and buttons stand beside the table, not under it */
+.nt-flat .nt-board { padding-right: 256px; } .nt-flat .nt-foot { position: absolute; top: 3px; right: 3px; bottom: 3px; width: 250px; height: auto !important; }
+.nt-flat .nt-tools { position: absolute; left: 0; right: 0; bottom: 0; width: auto; flex-wrap: wrap; gap: 3px; } .nt-flat #newTable .nt-tools > button:not(.nt-last) { flex: 1 1 0; padding: 0 4px; } .nt-flat #newTable .nt-tools .nt-last { flex: 1 1 100%; }
+body.new-table.nt-flat #main > .nt-question { left: auto !important; right: 3px; bottom: 97px; width: 250px !important; max-height: calc(100% - 100px); box-sizing: border-box; } body.new-table.nt-flat .ui-dialog.nt-box { inset: auto 3px 97px auto !important; width: 250px !important; max-height: calc(100vh - 100px); }
+.nt-flat:not(.nt-asked):not(.nt-replaying):not(.nt-watching) .nt-last span { left: 0; right: 0; bottom: 94px; } .nt-flat .nt-asks-me { left: 0; right: 0; bottom: calc(97px + var(--nt-box, 52px)); }
+.nt-flat.nt-handopen .nt-hand { right: 256px; bottom: calc(3px + var(--nt-mine, 0px)); } .nt-flat .nt-hand { position: fixed !important; } .nt-flat .nt-menu { right: 256px; bottom: 0; max-height: 100%; box-sizing: border-box; overflow-y: auto; }
+body.new-table.nt-flat.nt-show-log #main > #bottomLeftTabs { right: 256px; bottom: 0; width: auto !important; height: 100% !important; }
+body.new-table.nt-flat .ui-dialog:not(.nt-box) { width: calc(100vw - 262px) !important; top: 2px !important; max-height: calc(100vh - 4px); }
+.nt-flat #newTableReader img { width: auto; height: calc(100vh - 12px); max-height: 490px; } .nt-flat #newTableReader.nt-wide img { width: min(490px, calc((100vh - 12px) * 1.4)); height: auto; } .nt-flat .nt-news { font-size: 13px; } body.nt-flat .achievement-plaque { width: 250px; }
+.nt-flat.nt-replaying #main > .replay { bottom: 97px; } .nt-flat.nt-replaying #newTable .nt-tools .nt-last { margin-right: 0; }
+
+/* A number to choose: it was dark on black; on a phone a finger needs more than the small arrows */
+.new-table .nt-box .SpinnerControl .ValueDisplay { color: #fff; } .nt-phone .nt-box .SpinnerControl { display: flex; float: none; }
+.nt-phone .nt-box .SpinnerControl > .ValueDisplay { box-sizing: border-box; height: 44px; font: bold 19px/42px Arial, sans-serif; }
+.nt-phone .nt-box .SpinnerControl > :is(.LeftButton, .RightButton) { box-sizing: border-box; width: 52px; height: 44px; border: 1px solid #000; background: #1a1f25 !important; color: #fff; font: bold 24px/40px Arial, sans-serif; text-align: center; user-select: none; }
+.nt-phone .nt-box .SpinnerControl > .LeftButton::before { content: "\2212"; } .nt-phone .nt-box .SpinnerControl > .RightButton::before { content: "+"; }
+
+/* The panel with chat and settings on a phone: words large enough to read, boxes large enough for a finger. 16px keeps
+   an iPhone from zooming in on the box one writes in */
+body.new-table.nt-phone #bottomLeftTabs :is(.chatMessages, .slimPanel) { font-size: 14px; line-height: 19px; } body.new-table.nt-phone #bottomLeftTabs .chatMessages .message { font-size: 13px; line-height: 17px; }
+body.new-table.nt-phone #settingsBox { padding: 8px; } body.new-table.nt-phone #settingsBox input[type=checkbox] { width: 24px; height: 24px; margin: 5px 8px 5px 0; vertical-align: middle; } body.new-table.nt-phone #settingsBox select { min-height: 40px; margin: 3px 0; font-size: 16px; }
+body.new-table.nt-phone #bottomLeftTabs input:not([type=checkbox]) { font-size: 16px; }
+
+/* Sideways: windows with cards scroll inside, so that their buttons stay on the screen; a battle takes most of the height */
+body.new-table.nt-flat .ui-dialog:not(.nt-box) > .ui-dialog-content { max-height: calc(100vh - 56px); box-sizing: border-box; overflow-y: auto; } body.new-table.nt-flat .ui-dialog:not(.nt-box):has(> .ui-dialog-buttonpane) > .ui-dialog-content { max-height: calc(100vh - 122px); }
+.nt-flat .nt-fight-panel { height: 76%; }
