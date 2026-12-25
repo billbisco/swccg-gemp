@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set7.dark;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.conditions.MayStillCancelForceDrainThisTurnCondition;
 import com.gempukku.swccgo.cards.conditions.OnTableCondition;
 import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -18,6 +19,7 @@ import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
+import com.gempukku.swccgo.logic.conditions.AndCondition;
 import com.gempukku.swccgo.logic.conditions.Condition;
 import com.gempukku.swccgo.logic.effects.choose.DeployCardToLocationFromReserveDeckEffect;
 import com.gempukku.swccgo.logic.modifiers.MayPlayToCancelForceDrainModifier;
@@ -70,7 +72,9 @@ public class Card7_208 extends AbstractAlien {
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, final PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<Modifier>();
         Condition threeOrMoreMusiciansOnTable = new OnTableCondition(self, 3, Filters.and(Filters.your(self), Filters.musician));
-        modifiers.add(new MayPlayToCancelForceDrainModifier(self, Filters.title(Title.Ommni_Box), threeOrMoreMusiciansOnTable, Filters.relatedSite(self)));
+        Condition oncePerTurn = new MayStillCancelForceDrainThisTurnCondition(self);
+        modifiers.add(new MayPlayToCancelForceDrainModifier(self, Filters.title(Title.Ommni_Box),
+                new AndCondition(threeOrMoreMusiciansOnTable, oncePerTurn), Filters.relatedSite(self)));
         return modifiers;
     }
 }
