@@ -79,7 +79,7 @@ public class Card2240_058 extends Card601_087 {
      * in response to the same hit; if that resolves first, opponent loses 2 Force right away (Bill, 2026-11-07).
      */
     public static RequiredGameTextTriggerAction getHitCharacterLeavesTableTrigger(SwccgGame game, EffectResult effectResult, final PhysicalCard self, final int gameTextSourceCardId) {
-        if (!TriggerConditions.justHitByEvenIfLeftTable(game, effectResult, Filters.and(Filters.opponents(self), Filters.character), Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER)))
+        if (!TriggerConditions.justHitByEvenIfLeftTable(game, effectResult, Filters.character, Filters.or(Persona.GALENS_LIGHTSABER, Persona.VADERS_LIGHTSABER)))
             return null;
         PhysicalCard justHitCard = ((HitResult) effectResult).getCardHit();
         if (justHitCard == null)

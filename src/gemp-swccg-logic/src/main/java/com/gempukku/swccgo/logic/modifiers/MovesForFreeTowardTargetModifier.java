@@ -55,6 +55,8 @@ public class MovesForFreeTowardTargetModifier extends AbstractModifier {
         if (targetSite==null)
             return false;
 
-        return Filters.toward(currentSite, targetSite).accepts(gameState, modifiersQuerying, destination);
+        // A move past the target is also a move toward it (Advanced Rulebook, Cal Alder)
+        return Filters.toward(currentSite, targetSite).accepts(gameState, modifiersQuerying, destination)
+                || Filters.toward(currentSite, destination).accepts(gameState, modifiersQuerying, targetSite);
     }
 }

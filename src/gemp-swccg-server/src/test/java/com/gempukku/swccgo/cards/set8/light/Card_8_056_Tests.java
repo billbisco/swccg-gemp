@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set8.light;
 
+import static org.junit.Assert.assertEquals;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -228,5 +229,31 @@ public class Card_8_056_Tests {
 
         assertTrue(scn.IsActiveBattle());
         assertFalse(scn.LSCardPlayAvailable(know));
+    }
+
+    @Test
+    public void IKnowDeploysLeiaFromHandAsReactWithAnEmptyReserveDeck() {
+        var scn = GetScenario();
+        var know = scn.GetLSCard("know");
+        var leia = scn.GetLSCard("leia");
+
+        scn.StartGame();
+        var site = scn.GetDSStartingLocation();
+        scn.MoveCardsToLSHand(know, leia);
+        scn.MoveCardsToLocation(site, scn.GetDSCard("vader"), scn.GetLSCard("han"));
+        scn.SkipToDSTurn(Phase.BATTLE);
+        while (scn.GetLSReserveDeckCount() > 0) {
+            scn.MoveCardsToTopOfLSLostPile(scn.GetTopOfLSReserveDeck());
+        }
+        scn.DSUseCardAction(site, "Initiate battle");
+        scn.PassForceUseResponses();
+        scn.DSPass();
+        assertEquals(0, scn.GetLSReserveDeckCount());
+        scn.LSPlayCard(know, "react");
+        scn.PassAllResponses();
+        scn.LSChooseCard(leia);
+        scn.PassAllResponses();
+        assertAtLocation(site, leia);
+        assertTrue(scn.IsParticipatingInBattle(leia));
     }
 }

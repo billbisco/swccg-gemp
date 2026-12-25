@@ -40,6 +40,7 @@ public class Card_4_064_Tests {
                     put("ttf", "4_64");
                     put("luke", "1_19");
                     put("accessDenied", "5_15");
+                    put("insert", "1_42"); // an 'insert' Effect
                     put("leia", "1_18");
                     put("han", "1_11");
                     put("chewie", "1_3");
@@ -354,5 +355,19 @@ public class Card_4_064_Tests {
         assertEquals(dsUsedPile, FaceUpCards(scn.GetDSReserveDeck()).size());
         assertEquals(0, FaceUpCards(scn.GetLSReserveDeck()).size());
         assertInZone(Zone.LOST_PILE, ttf);
+    }
+
+    @Test
+    public void ThroughTheForceThingsYouWillSeeOnlyAccessDeniedCountsAsRevealedNotOtherInsertCards() {
+        for (String key : new String[]{"accessDenied", "insert"}) {
+            var scn = GetScenario();
+            var card = scn.GetLSCard(key);
+            scn.StartGame();
+            scn.SkipToLSTurn(Phase.CONTROL);
+            scn.MoveCardsToTopOfOwnReserveDeck(card);
+            card.setFaceUpInReserveDeck(true);
+            scn.SkipToPhase(Phase.MOVE);
+            assertEquals(key, key.equals("accessDenied"), scn.GetLSLostPile().contains(card));
+        }
     }
 }

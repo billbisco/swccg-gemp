@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1113.dark;
 
+import static org.junit.Assert.assertFalse;
 import com.gempukku.swccgo.common.*;
 import com.gempukku.swccgo.framework.StartingSetup;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -135,5 +136,23 @@ public class Card_1113_025_Tests {
         scn.DSPlayCard(scn.GetDSCard("watch"));
         scn.PassAllResponses();
         assertEquals(1, scn.GetDSTotalDestiny());
+    }
+
+    @Test
+    public void WatchYourBackKeepsOnlyTheRedrawnDestinyFromBeingModified() {
+        var scn = DarkDraws(3);
+        var query = scn.game().getModifiersQuerying();
+        assertTrue(Offered(scn, scn.LS, scn.GetLSCard("odds")));
+        scn.LSPlayCard(scn.GetLSCard("odds"));
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("watch")));
+        scn.DSPlayCard(scn.GetDSCard("watch"));
+        // The redrawn 6: Lando's "add 1" does nothing
+        assertTrue(Offered(scn, scn.DS, scn.GetDSCard("lando")));
+        scn.DSUseCardAction(scn.GetDSCard("lando"), "Add 1");
+        scn.PassAllResponses();
+        assertEquals(6, scn.GetDSTotalDestiny());
+        assertTrue(scn.IsActiveBattle());
+        // The destiny is drawn: later battle destinies of this battle may be modified
+        assertFalse(query.mayNotModifyBattleDestinyDraws(scn.gameState(), scn.DS, scn.LS));
     }
 }

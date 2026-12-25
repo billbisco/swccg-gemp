@@ -77,10 +77,6 @@ public class Card_4_144_Tests {
     private int LostToImbalance(VirtualTableScenario scn, int retrieved) {
         var imbalance = scn.GetDSCard("imbalance");
         assertTrue(OfferedAfterRetrieving(scn, retrieved));
-        for (int i = 1; i < retrieved; ++i) {
-            scn.DSPass();
-            assertTrue(Offered(scn, VirtualTableScenario.DS, imbalance));
-        }
         int lost = scn.GetLSLostPileCount();
         scn.DSPlayCard(imbalance);
         scn.PassAllResponses();

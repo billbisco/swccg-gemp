@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1115.light;
 
+import com.gempukku.swccgo.common.Keyword;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.AboardCondition;
@@ -40,6 +41,7 @@ public class Card1115_035 extends AbstractRebel {
         setLore("Served for many years as a gunner with friend Jek Porkins in the Tierfon Yellow Aces. Expert marksmanship helped the Alliance earn some of its earliest victories.");
         setGameText("Adds 2 to power of anything he pilots. While piloting Red 3, it gains [Nav Computer] and Wes draws one battle destiny if unable to otherwise. While aboard a starship or vehicle, its total weapon destiny is +1; if with Jek and it hits a target, opponent loses 1 Force from Reserve Deck.");
         addIcons(Icon.HOTH, Icon.PILOT, Icon.WARRIOR);
+        addKeywords(Keyword.GUNNER);
         addPersona(Persona.WES);
     }
 
