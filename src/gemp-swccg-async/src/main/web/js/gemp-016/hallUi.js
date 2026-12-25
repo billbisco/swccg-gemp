@@ -1326,7 +1326,7 @@ var GempSwccgHallUI = Class.extend({
         this.playOverlay.append(backdrop);
         this.playOverlay.append(panel);
         this.gameOptionsPanel = new GameOptionsPanel(this.gameOptionsForm, panel, this.playOverlay);
-        this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsPanel.summary);
+        this.libraryDeckRow.after(this.gameOptionsPanel.trigger, this.gameOptionsForm.noticeBox, this.gameOptionsPanel.summary);
     },
 
 
@@ -1538,8 +1538,8 @@ var GempSwccgHallUI = Class.extend({
         var message = form.validate();
         if (message != null && form === this.gameOptionsForm && this.gameOptionsPanel)
             this.gameOptionsPanel.showValidation(message);
-        else if (form.invalidInput)
-            form.invalidInput.trigger("focus");
+        else
+            form.showInvalid();
     },
 
     /** The deck lists are complete: choose the deck last used in this format. */
@@ -3346,8 +3346,10 @@ var GempSwccgHallUI = Class.extend({
             return base;
         var message = this.tournamentOptionsForm.validate();
         if (message != null) {
-            if (report)
+            if (report) {
                 report(message);
+                this.tournamentOptionsForm.showInvalid();
+            }
             return report ? null : base;
         }
         return this.tournamentOptionsForm.deckListCode(base);
@@ -3476,8 +3478,10 @@ var GempSwccgHallUI = Class.extend({
             return;
         var tournament = this.playMode === "tournament";
         var form = tournament ? this.tournamentOptionsForm : this.gameOptionsForm;
+        var sizeBefore = form != null ? form.effective("deckSize") : "", deckName = select.val();
         if (form == null || !form.setValue("deckSize", size))
             return;
+        form.tell("\u201c" + deckName + "\u201d has " + size + " cards, so every deck at this table must have " + size + (sizeBefore ? " now, not " + sizeBefore : "") + ".");
         var fmt = tournament ? this.tournamentFormatCode() : this.playFormatCode();
         if (fmt)
             this.updateDecks(fmt, "default");
