@@ -88,7 +88,7 @@ public class Card_210_034_Tests {
         scn.PassAllResponses();
         assertEquals(1, scn.DSGetSelectableCount());
         scn.DSChooseCard(scn.GetDSCard("xizor"));
-        if (scn.DSDecisionAvailable("capacity slot")) scn.DSChoose("Pilot");
+        scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboard(scn.GetDSCard("card"), scn.GetDSCard("xizor")));
         assertEquals(force - 4 - 4, scn.GetDSForcePileCount());
@@ -108,7 +108,7 @@ public class Card_210_034_Tests {
         scn.SkipToPhase(Phase.DEPLOY);
         scn.DSDeployCard(scn.GetDSCard("xizor"));
         scn.DSChooseCard(scn.GetDSCard("card"));
-        if (scn.DSDecisionAvailable("capacity slot")) scn.DSChoose("Pilot");
+        scn.DSChoose("Pilot");
         scn.PassAllResponses();
         assertTrue(scn.IsAboardAsPilot(scn.GetDSCard("card"), scn.GetDSCard("xizor")));
     }
