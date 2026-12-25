@@ -25,7 +25,7 @@ public class Card_7_015_Tests {
                     put("speeders", "1_112");
                     put("astromech", "2_15");
                     put("second", "1_24");
-                    put("xwing", "1_146");
+                    put("xwing", "2_71");
                     put("trooper", "1_28");
                     put("lost", "1_28");
                 }},
@@ -92,7 +92,6 @@ public class Card_7_015_Tests {
         LSReady(scn, 10);
         scn.MoveCardsToTopOfLSLostPile(scn.GetLSCard("lost"));
         scn.LSDeployCard(scn.GetLSCard(card));
-        if (aboard) System.out.println("DBG0 " + scn.DescribeDecision(VirtualTableScenario.LS) + scn.GetADParamAsList(VirtualTableScenario.LS, "cardId") + scn.GetLSCard("xwing").getCardId());
         Pick(scn, VirtualTableScenario.LS, aboard ? scn.GetLSCard("xwing") : scn.GetLSStartingLocation());
         return scn;
     }
@@ -113,8 +112,6 @@ public class Card_7_015_Tests {
         assertFalse(OfferedUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("merchant"), "Activate", scn::AwaitingDSDeployPhaseActions)); //test3
         assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("second"));
     }
-
-
 
     private void Pick(VirtualTableScenario scn, String player, PhysicalCardImpl card) {
         for (int i = 0; i < 40 && !mayChoose(scn, player, card); i++) Step(scn);
@@ -154,7 +151,6 @@ public class Card_7_015_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
@@ -185,5 +181,36 @@ public class Card_7_015_Tests {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
+    }
+
+    @Test
+    public void SpaceportSpeedersMayBePlayedAtSameSiteAsDroidMerchant() {
+        //test1: droid at another site; test2: droid here is sold: 2 + 1 Force
+        var scn = Start();
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("merchant"));
+        scn.MoveCardsToLocation(scn.GetDSStartingLocation(), scn.GetLSCard("astromech"));
+        scn.MoveCardsToLSHand(scn.GetLSCard("speeders"));
+        StepTo(scn, VirtualTableScenario.LS, Phase.CONTROL);
+        assertFalse(scn.LSCardPlayAvailable(scn.GetLSCard("speeders"))); //test1
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("astromech"));
+        StepTo(scn, VirtualTableScenario.LS, Phase.DEPLOY);
+        int force = scn.GetLSForcePileCount();
+        scn.PrepareLSDestiny(2);
+        scn.PrepareLSDestiny(1);
+        scn.LSPlayCard(scn.GetLSCard("speeders"));
+        scn.LSChooseCard(scn.GetLSCard("astromech"));
+        Settle(scn);
+        assertEquals(force + 3, scn.GetLSForcePileCount()); //test2
+        assertTrue(scn.GetLSLostPile().contains(scn.GetLSCard("astromech")));
+    }
+
+    @Test
+    public void DroidMerchantRetrievesOneForceWhenYouDeployAstromechToStarfighter() {
+        var scn = Deploys("astromech", true);
+        PassUntil(scn, VirtualTableScenario.LS, scn.GetLSCard("merchant"), "Retrieve 1 Force");
+        scn.LSUseCardAction(scn.GetLSCard("merchant"), "Retrieve 1 Force");
+        Settle(scn);
+        assertFalse(scn.GetLSLostPile().contains(scn.GetLSCard("lost")));
+        assertTrue(scn.IsAboard(scn.GetLSCard("xwing"), scn.GetLSCard("astromech")));
     }
 }

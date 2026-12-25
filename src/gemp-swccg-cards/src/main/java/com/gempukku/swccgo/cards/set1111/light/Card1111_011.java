@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1111.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerDuelEffect;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
@@ -90,9 +92,17 @@ public class Card1111_011 extends AbstractRepublic {
                 && GameConditions.isDuringDuelWithParticipant(game, Filters.Dark_Jedi)
                 && TriggerConditions.isDuelDestinyJustDrawn(game, effectResult);
 
-        if (duringBattleWithDarkJedi || duringDuelWithDarkJedi) {
+        boolean mayUseDuringBattle = duringBattleWithDarkJedi && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId);
+        boolean mayUseDuringDuel = duringDuelWithDarkJedi && GameConditions.isOncePerDuel(game, self, playerId, gameTextSourceCardId);
+
+        if (mayUseDuringBattle || mayUseDuringDuel) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel opponent's destiny");
+            // Update usage limit(s)
+            if (mayUseDuringBattle)
+                action.appendUsage(new OncePerBattleEffect(action));
+            if (mayUseDuringDuel)
+                action.appendUsage(new OncePerDuelEffect(action));
             action.appendCost(new UseForceEffect(action, playerId, 1));
             action.allowResponses("Cancel opponent's destiny", new RespondableCancelDestinyEffect(action, game));
             actions.add(action);

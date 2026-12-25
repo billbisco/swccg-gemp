@@ -103,8 +103,8 @@ public class Card211_001 extends AbstractAlienImperial {
 
                                                                 final RequiredGameTextTriggerAction action2 = new RequiredGameTextTriggerAction(self, self.getCardId());
                                                                 action2.setOpponentMeant(game.getOpponent(playerId));
-                                                                action2.setText("Make opponent lose 1 force.");
-                                                                action2.setActionMsg("Make opponent lose 1 force.");
+                                                                action2.setText("Make opponent lose 1 Force");
+                                                                action2.setActionMsg("Make opponent lose 1 Force");
                                                                 // Actually retrieve the force
                                                                 action2.appendEffect(new SetWhileInPlayDataEffect(action, location, null));
                                                                 action2.appendEffect(new LoseForceEffect(action2, game.getOpponent(playerId), 1));

@@ -132,7 +132,7 @@ public class Card601_172 extends AbstractUsedOrLostInterrupt {
                         action.addAnimationGroup(toSite);
                         // Pay cost(s)
                         action.appendCost(
-                                new LoseForceEffect(action, playerId, 2));
+                                new LoseForceEffect(action, playerId, 2, true));
                         // Allow response(s)
                         action.allowResponses("Relocate " + GameUtils.getAppendedNames(cardsToRelocate) + " to " + GameUtils.getCardLink(toSite),
                                 new RespondablePlayCardEffect(action) {

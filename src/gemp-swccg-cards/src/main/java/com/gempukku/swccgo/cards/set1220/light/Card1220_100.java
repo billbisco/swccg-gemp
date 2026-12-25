@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1220.light;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractRebel;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.common.ExpansionSet;
@@ -53,12 +54,15 @@ public class Card1220_100 extends AbstractRebel {
 
         boolean withScomp = GameConditions.isAtLocation(game, self, Filters.icon(Icon.SCOMP_LINK))
                 || GameConditions.isPresentWith(game, self, Filters.has_Scomp_link);
-        if (GameConditions.isDuringYourPhase(game, self, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && withScomp
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction deployAction = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             deployAction.setText("Deploy battleground system");
+            // Update usage limit(s)
+            deployAction.appendUsage(
+                    new OncePerPhaseEffect(deployAction));
             deployAction.setActionMsg("Deploy a battleground system from Reserve Deck");
             deployAction.appendEffect(
                     new DeployCardFromReserveDeckEffect(deployAction, Filters.battleground_system, true));

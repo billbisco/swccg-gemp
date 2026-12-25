@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set1112.dark;
 
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
@@ -72,10 +73,13 @@ public class Card1112_024 extends AbstractAlien {
             }
         };
         if (here != null
-                && GameConditions.isDuringOpponentsPhase(game, self, Phase.ACTIVATE)
+                && GameConditions.isOnceDuringOpponentsPhase(game, self, playerId, gameTextSourceCardId, Phase.ACTIVATE)
                 && GameConditions.canTarget(game, self, siteWithJedi)) {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, playerId, gameTextSourceCardId);
             action.setText("Relocate to a Jedi's site");
+            // Update usage limit(s)
+            action.appendUsage(
+                    new OncePerPhaseEffect(action));
             action.appendTargeting(
                     new ChooseCardOnTableEffect(action, playerId, "Choose site with a Jedi", siteWithJedi) {
                         @Override

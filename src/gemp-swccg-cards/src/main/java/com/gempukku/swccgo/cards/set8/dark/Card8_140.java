@@ -45,7 +45,7 @@ public class Card8_140 extends AbstractUsedInterrupt {
     protected List<PlayInterruptAction> getGameTextOptionalAfterActions(final String playerId, final SwccgGame game, EffectResult effectResult, final PhysicalCard self) {
         // Check condition(s)
         if (TriggerConditions.battleInitiated(game, effectResult)
-                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.trooper, Filters.armedWith(Filters.weapon), Filters.participatingInBattle))) {
+                && GameConditions.canSpot(game, self, 2, Filters.and(Filters.your(self), Filters.trooper, Filters.armedWith(Filters.weapon), Filters.presentInBattle))) {
             Filter filter = Filters.and(Filters.opponents(self), Filters.character, Filters.presentInBattle);
             TargetingReason targetingReason = TargetingReason.TO_BE_CAPTURED;
             if (GameConditions.canTarget(game, self, targetingReason, filter)) {

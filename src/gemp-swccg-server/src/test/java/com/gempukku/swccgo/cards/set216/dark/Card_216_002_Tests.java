@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set216.dark;
 
+import static com.gempukku.swccgo.framework.Assertions.assertInZone;
+import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.StartingSetup;
@@ -14,8 +16,12 @@ public class Card_216_002_Tests {
 	protected VirtualTableScenario GetScenario() {
 		return new VirtualTableScenario(
 				new HashMap<>() {{
+					put("momaw", "1_20");
 				}},
 				new HashMap<>() {{
+					put("scum", "6_149");
+					put("chamber", "6_162");
+					put("weequay", "6_131");
 					put("alienMob1", "216_002");
 					put("alienMob2", "216_002");
 					put("cruiser", "7_304"); // Jabba's Space Cruiser
@@ -223,5 +229,35 @@ public class Card_216_002_Tests {
 		scn.DSDeployCard(alienMob2);
 		assertFalse(scn.DSHasCardChoiceAvailable(downtownPlaza));
 		assertTrue(scn.DSHasCardChoiceAvailable(tatDb));
+	}
+
+	@Test
+	public void AlienMobPlacesTopCardOfUsedPileOnForcePileAfterTheLastCardOfARetrieval() {
+		//test1: offered once, with both cards retrieved; test2: the last card retrieved goes to the Force Pile
+		var scn = GetScenario();
+		var plaza = scn.GetDSCard("downtownPlaza");
+		var mob = scn.GetDSCard("alienMob1");
+		var first = scn.GetDSCard("deathStar");
+		var last = scn.GetDSCard("cruiser");
+
+		scn.StartGame();
+		scn.gameState().setRep(VirtualTableScenario.DS, scn.GetDSCard("weequay"));
+		scn.MoveLocationToTable(plaza);
+		scn.MoveLocationToTable(scn.GetDSCard("chamber"));
+		scn.AttachCardsTo(scn.GetDSCard("chamber"), scn.GetDSCard("scum")); // retrieves 2 Force when you initiate battle
+		scn.MoveCardsToLocation(plaza, mob, scn.GetLSCard("momaw"));
+		scn.MoveCardsToTopOfDSLostPile(last, first);
+		scn.DSActivateForceCheat(4);
+		scn.SkipToPhase(Phase.BATTLE);
+		scn.DSInitiateBattle(plaza);
+		for (int i = 0; i < 40 && !(scn.GetDecidingPlayer().equals(VirtualTableScenario.DS) && scn.DSCardActionAvailable(mob)); i++) {
+			assertTrue(scn.GetCurrentDecision().getText().toLowerCase().contains("response"));
+			scn.PlayerPass(scn.GetDecidingPlayer());
+		}
+		assertEquals(0, scn.GetDSLostPileCount()); //test1
+		scn.DSUseCardAction(mob, "Force Pile");
+		scn.PassAllResponses();
+		assertInZone(Zone.FORCE_PILE, last); //test2
+		assertInZone(Zone.USED_PILE, first);
 	}
 }

@@ -40,6 +40,18 @@ public class ReflectionsGoldDarkComboBattleTests {
         s.PrepareDSDestiny(2); s.DSPlayCard(card,"Draw destiny"); s.PassAllResponses();
         assertEquals(before+2,s.GetDSBattleDestinyCount()); assertTrue(s.GetDSUsedPile().contains(card));
     }
+    @Test public void WattosChanceCubeAndYouSwindledMeFailedDestinyResetsTotalBattleDestinyToZero() {
+        var light=new HashMap<String,String>(); light.put("obi","1_21");
+        var dark=new HashMap<String,String>(); dark.put("card","15_302"); dark.put("watto","11_65"); dark.put("vader","1_168");
+        var s=new VirtualTableScenario(light,dark); var card=s.GetDSCard("card");
+        s.StartGame(); s.MoveCardsToDSHand(card);
+        s.MoveCardsToLocation(s.GetDSStartingLocation(),s.GetLSCard("obi"),s.GetDSCard("watto"),s.GetDSCard("vader"));
+        s.SkipToDSTurn(Phase.BATTLE); s.DSInitiateBattle(s.GetDSStartingLocation()); s.PassAllResponses();
+        s.DSActivateForceCheat(s.GetDSReserveDeckCount());
+        s.DSPlayCard(card,"Draw destiny"); s.PassAllResponses();
+        s.PrepareDSDestiny(6); s.PrepareLSDestiny(0); s.SkipToEndOfPowerSegment(true);
+        assertEquals(0,s.GetDSTotalDestiny()); assertEquals(1,s.gameState().getBattleState().getNumBattleDestinyDrawn(s.DS));
+    }
     @Test public void WattosChanceCubeAndYouSwindledMeOddDestinyResetsTotalBattleDestinyToZero() {
         var light=new HashMap<String,String>(); light.put("obi","1_21");
         var dark=new HashMap<String,String>(); dark.put("card","15_302"); dark.put("watto","11_65"); dark.put("vader","1_168");

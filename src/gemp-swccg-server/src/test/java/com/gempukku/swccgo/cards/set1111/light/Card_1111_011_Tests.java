@@ -14,6 +14,7 @@ import com.gempukku.swccgo.common.Title;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.common.Zone;
 import com.gempukku.swccgo.framework.StartingSetup;
+import com.gempukku.swccgo.game.PhysicalCardImpl;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
 import org.junit.Test;
 
@@ -36,6 +37,7 @@ public class Card_1111_011_Tests {
                 }},
                 new HashMap<>() {{
                     put("vader", "1_168");
+                    put("saber", "1_324");
                 }},
                 10, 10,
                 StartingSetup.DefaultLSGroundLocation,
@@ -111,5 +113,40 @@ public class Card_1111_011_Tests {
         }
         scn.PassAllResponses();
         assertEquals(Zone.HAND, disarmed.getZone());
+    }
+
+    /** Plays the battle on to its damage segment; Light Side uses the action each time it is offered. Returns how often. */
+    private int TimesUsedUntilDamageSegment(VirtualTableScenario scn, PhysicalCardImpl card, String action) {
+        int used = 0;
+        for (int i = 0; i < 60 && scn.IsActiveBattle() && !scn.AwaitingLSBattleDamagePayment() && !scn.AwaitingDSBattleDamagePayment(); i++) {
+            if (scn.LSDecisionAvailable("battle destiny?")) scn.LSChooseYes();
+            else if (scn.DSDecisionAvailable("battle destiny?")) scn.DSChooseYes();
+            else if (scn.LSDecisionAvailable("Optional responses") && scn.LSCardActionAvailable(card, action)) {
+                scn.LSUseCardAction(card, action);
+                used++;
+            }
+            else if (scn.LSAnyDecisionsAvailable()) scn.LSPass();
+            else scn.DSPass();
+        }
+        return used;
+    }
+
+    @Test
+    public void ObiWanKenobiJediKnightCancelsOnlyOneDestinyEachBattle() {
+        var scn = GetScenario();
+        var obiwan = scn.GetLSCard("obiwan");
+        var saber = scn.GetDSCard("saber");
+        var site = scn.GetLSStartingLocation();
+
+        scn.StartGame();
+        scn.MoveCardsToLocation(site, obiwan, scn.GetDSCard("vader"));
+        scn.AttachCardsTo(scn.GetDSCard("vader"), saber);
+        scn.SkipToDSTurn(Phase.BATTLE);
+        scn.EnsureLSForcePile(5);
+        scn.DSStartBattleAndSkipToWeaponsSegment(site);
+        scn.PrepareDSDestiny(1);
+        scn.DSUseCardAction(saber, "Fire");
+        scn.DSChooseCard(obiwan);
+        assertEquals(1, TimesUsedUntilDamageSegment(scn, obiwan, "Cancel opponent's destiny"));
     }
 }

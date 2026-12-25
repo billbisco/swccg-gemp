@@ -117,4 +117,25 @@ public class Card_2_144_Tests {
         scn.PassAllResponses();
         assertFalse(scn.GetDSCard("tatooine").isBlownAway());
     }
+
+    @Test
+    public void DeathStarConferenceRoomMayBeDeclinedByLightSide() {
+        var scn = GetIgnition("trooper");
+        assertTrue(PassUntilOffered(scn, scn.LS));
+        scn.PassAllResponses();
+        scn.LSChoose("X: 1");
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSCard("tatooine").isBlownAway());
+    }
+
+    @Test
+    public void DeathStarConferenceRoomLetsDarkSideAddOneToCommencePrimaryIgnitionWithLeaderHere() {
+        var scn = GetIgnition("tarkin");
+        assertTrue(PassUntilOffered(scn, scn.DS));
+        scn.DSUseCardAction(scn.GetDSCard("room"), "Add 1");
+        scn.PassAllResponsesUntil("Choose value for Z");
+        scn.LSChoose("X: 1");
+        scn.PassAllResponses();
+        assertTrue(scn.GetDSCard("tatooine").isBlownAway());
+    }
 }

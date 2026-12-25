@@ -108,16 +108,15 @@ public class Card_5_168_Tests {
 		scn.StartGame();
 		scn.MoveLocationToTable(site);
 		if (control) scn.MoveCardsToLocation(site, scn.GetLSCard("luke"));
-		scn.MoveCardsToLSHand(scn.GetLSCard("milk"));
 		scn.SkipToLSTurn(Phase.CONTROL);
+		scn.MoveCardsToLSHand(scn.GetLSCard("milk"));
+		scn.SkipToPhase(Phase.DEPLOY);
 		int force = scn.GetLSForcePileCount();
-		scn.LSPlayUsedInterrupt(scn.GetLSCard("milk"));
-		System.out.println("DBG " + scn.DescribeDecision("Light Side Player") + scn.LSGetDecision().getDecisionParameters().keySet());
+		scn.LSPlayCard(scn.GetLSCard("milk"));
 		scn.LSChoose("Light");
 		scn.PassAllResponses();
 		return scn.GetLSForcePileCount() - force;
 	}
-
 
 	private int JekCost(boolean here) {
 		var scn = GetScenario();
@@ -140,5 +139,11 @@ public class Card_5_168_Tests {
 	public void DiningRoomMakesJekDeployMinusTwo() {
 		assertEquals(0, JekCost(true));
 		assertEquals(2, JekCost(false));
+	}
+
+	@Test
+	public void DiningRoomDoublesBlueMilkWhenLightSideControls() {
+		assertEquals(2, ActivatedWithBlueMilk(true));
+		assertEquals(1, ActivatedWithBlueMilk(false));
 	}
 }

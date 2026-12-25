@@ -24,7 +24,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1116_031_Tests {
-    /** Plays the card as the Starting Interrupt and draws the given number of cards. */
+    /** Plays the card as the Starting Interrupt, draws 8 cards and then goes on to the given number. */
     private static StartingSetup startingWith(int cards) {
         return new StartingSetup() {
             @Override
@@ -34,11 +34,17 @@ public class Card_1116_031_Tests {
             public void Setup(VirtualTableScenario scn) {
                 scn.LSExpectDecision("Choose starting interrupt");
                 scn.LSChooseCard(scn.GetLSCard("card"));
-                scn.LSExpectDecision("Choose number of cards to draw in starting hand");
-                assertEquals(8, scn.LSGetChoiceMin());
-                assertEquals(12, scn.LSGetChoiceMax());
-                scn.LSDecided(cards);
                 scn.PassAllResponses();
+                for (int drawn = 8; drawn < 12; drawn++) {
+                    scn.LSExpectDecision("Draw another card into your starting hand (up to " + (12 - drawn) + " more)?");
+                    assertEquals(drawn, scn.GetLSHandCount());
+                    if (drawn == cards) {
+                        scn.LSChooseNo();
+                        break;
+                    }
+                    scn.LSChooseYes();
+                }
+                assertFalse(scn.LSDecisionAvailable("Draw another card"));
             }
         };
     }
@@ -124,7 +130,10 @@ public class Card_1116_031_Tests {
         scn.StartGame(false);
         assertEquals(cards, scn.GetLSHandCount());
         assertEquals(8, scn.GetDSHandCount());
-        assertInZone(Zone.RESERVE_DECK, scn.GetLSCard("card"));
+        // It went to Reserve Deck before the hand was drawn, so it may have been drawn
+        assertTrue(scn.GetLSHand().contains(scn.GetLSCard("card")) || scn.gameState().getReserveDeck(scn.LS).contains(scn.GetLSCard("card")));
+        assertEquals(0, scn.GetLSLostPileCount());
+        assertEquals(0, scn.GetLSUsedPileCount());
     }
 
     @Test
@@ -135,6 +144,11 @@ public class Card_1116_031_Tests {
     @Test
     public void DontTreadOnMeVMayStopAtEightCardsInStartingHand() {
         checkStartingHand(8);
+    }
+
+    @Test
+    public void DontTreadOnMeVMayStopAfterTwoMoreCardsInStartingHand() {
+        checkStartingHand(10);
     }
 
     @Test

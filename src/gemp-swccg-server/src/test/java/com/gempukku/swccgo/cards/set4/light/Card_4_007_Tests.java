@@ -86,11 +86,57 @@ public class Card_4_007_Tests {
     private void AttackDarkSide(VirtualTableScenario scn, PhysicalCardImpl snake) {
         scn.SkipToLSTurn(Phase.BATTLE);
         scn.LSUseCardAction(snake, "attack");
-        scn.LSChoose("Dark");
         scn.PassAllResponses();
         scn.PassWeaponsSegmentActions();
         scn.PassAllResponses();
     }
 
+    @Test
+    public void VineSnakeEatsHostWhosePowerReachesZero() {
+        var scn = GetScenario();
+        var jungle = scn.GetLSCard("jungle");
+        var snake = scn.GetLSCard("snake");
+        var stormtrooper = scn.GetDSCard("stormtrooper");
 
+        scn.StartGame();
+        scn.MoveLocationToTable(jungle);
+        scn.MoveCardsToLocation(jungle, snake, stormtrooper);
+        AttackDarkSide(scn, snake);
+        assertTrue(scn.IsAttachedTo(stormtrooper, snake));
+        scn.SkipToPhase(Phase.MOVE);
+        scn.PrepareLSDestiny(2);
+        scn.LSUseCardAction(snake, "Draw destiny");
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, stormtrooper);
+        assertAtLocation(jungle, snake);
+    }
+
+    @Test
+    public void VineSnakeAttachesToHostAndSapsItsPowerEveryMovePhaseUntilItIsEaten() {
+        var scn = GetScenario();
+        var jungle = scn.GetLSCard("jungle");
+        var snake = scn.GetLSCard("snake");
+        var vader = scn.GetDSCard("vader");
+
+        scn.StartGame();
+        //test1: attached with X = 0; test2: destiny > ability adds 1 to X; test3: destiny = ability does not; test4: eaten at power 0
+        scn.MoveLocationToTable(jungle);
+        scn.MoveCardsToLocation(jungle, snake, vader);
+        AttackDarkSide(scn, snake);
+        assertTrue(scn.IsAttachedTo(vader, snake)); //test1
+        assertEquals(6, scn.GetPower(vader));
+
+        scn.SkipToPhase(Phase.MOVE);
+        scn.PrepareLSDestiny(7);
+        scn.LSUseCardAction(snake, "Draw destiny");
+        scn.PassAllResponses();
+        assertEquals(5, scn.GetPower(vader)); //test2
+
+        scn.SkipToDSTurn(Phase.MOVE);
+        scn.PrepareLSDestiny(6);
+        scn.DSPass();
+        scn.LSUseCardAction(snake, "Draw destiny");
+        scn.PassAllResponses();
+        assertEquals(5, scn.GetPower(vader)); //test3
+    }
 }

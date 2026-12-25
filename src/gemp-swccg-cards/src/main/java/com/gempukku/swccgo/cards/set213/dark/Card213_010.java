@@ -37,7 +37,7 @@ import java.util.List;
 public class Card213_010 extends AbstractSith {
     public Card213_010() {
         super(Side.DARK, .5F, 4, 4, 6, 8, "Maul", Uniqueness.UNIQUE, ExpansionSet.SET_13, Rarity.V);
-        setLore("Gangster. Crimson Dawn leader.");
+        setLore("Crimson Dawn leader. Gangster.");
         setGameText("Never deploys to a battleground. Once per turn, may add or subtract 1 from a just drawn battle destiny or blaster weapon destiny. Battle destiny draws may not be canceled where you have a non-unique blaster. Immune to attrition < 5.");
         addPersona(Persona.MAUL);
         addKeywords(Keyword.GANGSTER, Keyword.CRIMSON_DAWN, Keyword.LEADER);

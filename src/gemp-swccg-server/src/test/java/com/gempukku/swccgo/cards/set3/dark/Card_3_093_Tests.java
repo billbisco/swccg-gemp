@@ -98,6 +98,28 @@ public class Card_3_093_Tests {
         scn.PrepareLSDestiny(1);
         scn.DSUseCardAction(scn.GetDSCard("card"), "Initiate attack");
         scn.PassAllResponses();
+        scn.PassWeaponsSegmentActions();
+        scn.PassAllResponsesUntil("Do you want to draw 1 destiny?");
+        scn.LSChooseYes();
+        scn.PassAllResponses();
         return scn;
+    }
+
+    @Test
+    public void WampaLetsOpponentOfVictimRelocateDefeatedCharacterToWampaCave() {
+        var scn = GetAttack(true);
+        scn.DSExpectDecision("relocated");
+        scn.DSChooseYes();
+        scn.PassAllResponses();
+        assertAtLocation(scn.GetDSCard("cave"), scn.GetLSCard("luke"));
+    }
+
+    @Test
+    public void WampaEatsDefeatedCharacterWhenNotRelocated() {
+        var scn = GetAttack(true);
+        scn.DSExpectDecision("relocated");
+        scn.DSChooseNo();
+        scn.PassAllResponses();
+        assertInZone(Zone.LOST_PILE, scn.GetLSCard("luke"));
     }
 }

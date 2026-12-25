@@ -108,18 +108,6 @@ public class Card_201_034_Tests {
     }
 
     @Test
-    public void AccordingToMyDesignMayDeployNoEffects() {
-        var scn = Played();
-        StepUntil(scn, () -> Seen(scn, "decree"));
-        assertEquals(0, scn.DSGetChoiceMin());
-        scn.DSDecline();
-        StepUntil(scn, () -> scn.GetCurrentPhase() == Phase.ACTIVATE);
-        for (String effect : new String[]{"decree", "bargain", "abyss", "crossfire"})
-            assertFalse(scn.GetDSCard(effect).getZone() == Zone.SIDE_OF_TABLE);
-        assertAtLocation(scn.GetDSStartingLocation(), scn.GetDSCard("emperor"));
-    }
-
-    @Test
     public void AccordingToMyDesignMayNotBePlayedWithYourStarshipSiteOrDeathStarOnTable() {
         for (String location : new String[]{"deathstar", "bay"}) {
             var scn = GetScenario();

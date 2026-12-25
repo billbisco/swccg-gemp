@@ -47,7 +47,7 @@ public class Card213_012 extends AbstractImperial {
     @Override
     protected List<Modifier> getGameTextWhileActiveInPlayModifiers(SwccgGame game, PhysicalCard self) {
         List<Modifier> modifiers = new LinkedList<>();
-        modifiers.add(new ImmuneToAttritionLessThanModifier(self, Filters.and(Filters.here(self), Filters.or(Keyword.INQUISITOR, Filters.probe_droid)), 4));
+        modifiers.add(new ImmuneToAttritionLessThanModifier(self, Filters.and(Filters.your(self), Filters.here(self), Filters.or(Keyword.INQUISITOR, Filters.probe_droid)), 4));
         modifiers.add(new AttritionModifier(self, Filters.here(self), new WithCondition(self, Filters.or(Filters.Jedi, Filters.padawan, Filters.probe_droid, Filters.hasStacked(Filters.hatredCard), Filters.at(Filters.hasStacked(Filters.hatredCard)))), -1, self.getOwner()));
         return modifiers;
     }
@@ -56,7 +56,7 @@ public class Card213_012 extends AbstractImperial {
     protected List<TopLevelGameTextAction> getGameTextTopLevelActions(String playerId, SwccgGame game, PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
         final int forceToUse;
-        if (GameConditions.isWith(game, self, Filters.probe_droid)) {
+        if (GameConditions.isWith(game, self, Filters.and(Filters.your(self), Filters.probe_droid))) {
             forceToUse = 0;
         } else {
             forceToUse = 1;

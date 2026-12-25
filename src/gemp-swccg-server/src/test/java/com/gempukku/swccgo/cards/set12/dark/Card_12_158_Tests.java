@@ -104,7 +104,6 @@ public class Card_12_158_Tests {
         return scn;
     }
 
-
     private boolean DSOnlySees(VirtualTableScenario scn, String card) {
         return !mayChoose(scn, VirtualTableScenario.DS, scn.GetDSCard(card))
                 && scn.GetADParamAsList(VirtualTableScenario.DS, "blueprintId").contains(scn.GetDSCard(card).getBlueprintId(true));
@@ -132,7 +131,6 @@ public class Card_12_158_Tests {
         String decider = scn.GetDecidingPlayer();
         String prompt = scn.GetAwaitingDecision(decider).getText();
         boolean dark = decider.equals(VirtualTableScenario.DS);
-        System.out.println("DBG L" + new Throwable().getStackTrace()[2].getLineNumber() + (dark ? " DS:" : " LS:") + prompt + scn.GetAvailableActions(decider) + " MSG:" + scn.gameState().getLastMessages().getLast());
         if (prompt.contains("battle destiny?")) scn.PlayerChooseYes(decider);
         else if (prompt.startsWith("Choose Activate action") && dark) scn.DSActivateMaxForceAndPass();
         else if (prompt.startsWith("Choose Activate action")) scn.LSActivateMaxForceAndPass();
@@ -163,5 +161,19 @@ public class Card_12_158_Tests {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
+    }
+
+    @Test
+    public void ShortRangeFightersAndWatchYourBackUsesManeuverOfUniqueStarfighterForBattleDestiny() {
+        //test1: Black 2's maneuver, 4, is the battle destiny; test2: Lost Interrupt
+        var scn = BattleWith("black2");
+        PassUntil(scn, VirtualTableScenario.DS, scn.GetDSCard("combo"), "Substitute");
+        scn.DSPlayCard(scn.GetDSCard("combo"), "Substitute");
+        scn.DSChooseCard(scn.GetDSCard("black2"));
+        assertEquals(4, scn.GetManeuver(scn.GetDSCard("black2")));
+        assertEquals(4, BattleDestinyTotal(scn, VirtualTableScenario.DS)); //test1
+        Settle(scn);
+        assertTrue(scn.GetDSLostPile().contains(scn.GetDSCard("combo"))); //test2
+        assertTrue(scn.GetDSReserveDeck().contains(scn.GetDSCard("black3")));
     }
 }

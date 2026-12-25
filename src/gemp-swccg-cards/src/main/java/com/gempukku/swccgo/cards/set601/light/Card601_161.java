@@ -75,7 +75,7 @@ public class Card601_161 extends AbstractRepublic {
             action.appendUsage(
                     new OncePerBattleEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.allowResponses("Cancel opponent's destiny",
                     new RespondableCancelDestinyEffect(action, game));
@@ -96,7 +96,7 @@ public class Card601_161 extends AbstractRepublic {
             action.appendUsage(
                     new OncePerDuelEffect(action));
             action.appendCost(
-                    new LoseForceEffect(action, playerId, 1));
+                    new LoseForceEffect(action, playerId, 1, true));
             // Perform result(s)
             action.allowResponses("Cancel opponent's destiny",
                     new RespondableCancelDestinyEffect(action, game));

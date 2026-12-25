@@ -24,7 +24,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class Card_1116_064_Tests {
-    /** Plays the card as the Starting Interrupt and draws the given number of cards. */
+    /** Plays the card as the Starting Interrupt, draws 8 cards and then goes on to the given number. */
     private static StartingSetup startingWith(int cards) {
         return new StartingSetup() {
             @Override
@@ -34,11 +34,17 @@ public class Card_1116_064_Tests {
             public void Setup(VirtualTableScenario scn) {
                 scn.DSExpectDecision("Choose starting interrupt");
                 scn.DSChooseCard(scn.GetDSCard("card"));
-                scn.DSExpectDecision("Choose number of cards to draw in starting hand");
-                assertEquals(8, scn.DSGetChoiceMin());
-                assertEquals(12, scn.DSGetChoiceMax());
-                scn.DSDecided(cards);
                 scn.PassAllResponses();
+                for (int drawn = 8; drawn < 12; drawn++) {
+                    scn.DSExpectDecision("Draw another card into your starting hand (up to " + (12 - drawn) + " more)?");
+                    assertEquals(drawn, scn.GetDSHandCount());
+                    if (drawn == cards) {
+                        scn.DSChooseNo();
+                        break;
+                    }
+                    scn.DSChooseYes();
+                }
+                assertFalse(scn.DSDecisionAvailable("Draw another card"));
             }
         };
     }
@@ -124,7 +130,10 @@ public class Card_1116_064_Tests {
         scn.StartGame(false);
         assertEquals(cards, scn.GetDSHandCount());
         assertEquals(8, scn.GetLSHandCount());
-        assertInZone(Zone.RESERVE_DECK, scn.GetDSCard("card"));
+        // It went to Reserve Deck before the hand was drawn, so it may have been drawn
+        assertTrue(scn.GetDSHand().contains(scn.GetDSCard("card")) || scn.gameState().getReserveDeck(scn.DS).contains(scn.GetDSCard("card")));
+        assertEquals(0, scn.GetDSLostPileCount());
+        assertEquals(0, scn.GetDSUsedPileCount());
     }
 
     @Test
@@ -135,6 +144,11 @@ public class Card_1116_064_Tests {
     @Test
     public void SurfaceDefenseVMayStopAtEightCardsInStartingHand() {
         checkStartingHand(8);
+    }
+
+    @Test
+    public void SurfaceDefenseVMayStopAfterTwoMoreCardsInStartingHand() {
+        checkStartingHand(10);
     }
 
     @Test

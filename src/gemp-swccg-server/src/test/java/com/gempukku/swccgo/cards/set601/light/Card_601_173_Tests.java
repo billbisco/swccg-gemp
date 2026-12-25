@@ -19,6 +19,7 @@ public class Card_601_173_Tests {
     protected VirtualTableScenario GetScenario() {
         return new VirtualTableScenario(
                 new HashMap<>() {{
+                    put("worse", "1_90");
                     put("maris", "601_173");
                     put("saitorr", "601_58"); // Sai'torr Kal Fas
                     put("saber", "601_164"); // Elegant Lightsaber
@@ -211,5 +212,25 @@ public class Card_601_173_Tests {
             Step(scn);
         }
         assertTrue(Offered(scn, player, card, text));
+    }
+
+    @Test
+    public void MarisBroodFallenJediForceLossToDeployElegantLightsaberIsACostThatMayNotBeReduced() {
+        //test1: It Could Be Worse is never playable; test2: 2 Force lost
+        var scn = Searching(true);
+        scn.LSActivateForceCheat(3);
+        scn.MoveCardsToLSHand(scn.GetLSCard("worse"));
+        int lost = scn.GetLSLostPileCount();
+        scn.LSUseCardAction(scn.GetLSCard("maris"), "Elegant Lightsaber");
+        for (int i = 0; i < 20 && scn.GetLSLostPileCount() < lost + 2; i++) {
+            assertFalse(LSMayPlay(scn, "worse")); //test1
+            Step(scn);
+        }
+        assertEquals(lost + 2, scn.GetLSLostPileCount()); //test2
+    }
+
+    private boolean LSMayPlay(VirtualTableScenario scn, String card) {
+        var decision = scn.GetAwaitingDecision(VirtualTableScenario.LS);
+        return decision != null && decision.getDecisionParameters().containsKey("actionId") && scn.LSCardPlayAvailable(scn.GetLSCard(card));
     }
 }

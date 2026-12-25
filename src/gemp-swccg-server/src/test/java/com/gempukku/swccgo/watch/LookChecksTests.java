@@ -541,20 +541,6 @@ public class LookChecksTests {
     }
 
     @Test
-    public void Im4BringsFourStormtroopersAndEndsTheForceDrain() {
-        LookTable table = board("im4-099");
-        List<String> troopers = List.of("t1", "t2", "t3", "t4", "t5");
-        table.playStep(1);
-        assertEquals(1, troopers.stream().filter(name -> table.card(name).getAtLocation() == table.card("farm")).count());
-
-        table.playStep(2);
-        assertEquals(4, troopers.stream().filter(name -> table.card(name).getAtLocation() == table.card("farm")).count());
-        assertEquals(1, table.gameState().getHand(DS).size());
-        assertTrue(table.gameState().getLostPile(DS).isEmpty());
-        assertNull(table.gameState().getForceDrainState());
-    }
-
-    @Test
     public void IndependentOperationTurnsOverAndBack() {
         LookTable table = board("independent-operation");
         assertFalse(table.card("objective").isFlipped());

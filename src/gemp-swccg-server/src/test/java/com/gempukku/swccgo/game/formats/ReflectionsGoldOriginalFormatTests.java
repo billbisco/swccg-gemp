@@ -30,7 +30,7 @@ import static org.junit.Assert.*;
  * selectable in Anything Goes and in Reflections Gold Original (2001 playtest), which plays set 15 only with them.
  */
 public class ReflectionsGoldOriginalFormatTests {
-    private static final Set<String> OWN_CLASS = Set.of("15_2o", "15_62o", "15_72o", "15_82o", "15_116o", "15_133o",
+    private static final Set<String> OWN_CLASS = Set.of("15_2o", "15_62o", "15_72o", "15_82o", "15_133o",
             "15_136o", "15_150o", "15_162o", "15_309o");
     private static SwccgCardBlueprintLibrary library;
     private static SwccgoFormatLibrary formats;

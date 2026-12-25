@@ -66,7 +66,7 @@ public class Card1112_002 extends AbstractNormalEffect {
                 && GameConditions.numCardsInForcePile(game, playerId) >= 2) {
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Cancel an attack");
-            action.appendCost(new LoseForceEffect(action, playerId, 2));
+            action.appendCost(new LoseForceEffect(action, playerId, 2, true));
             action.appendEffect(new CancelAttackEffect(action));
             actions.add(action);
         }
