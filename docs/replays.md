@@ -18,5 +18,6 @@
 - **Undo:** what a player's page is sent after an undo is the whole table again. `UndoInBattleTests` and `ReplayWithUndoTests`
   compare a game after an undo with one that never took the step: its memory (`WholeGame`), what the inspector says, what
   the pages have on the table (`ClientTable`). `ReplayBoardDump` with undos writes such games for `tools/undo-check.py`,
-  which compares the page of a live game in a browser. The modifiers of cards in play are made anew after an undo,
-  because their conditions may hold the card they belong to; an action that is waiting must ask the game for its cards.
+  which compares the page of a live game in a browser.
+  An undo puts the snapshot into the cards there are (`SnapshotData.keeping`), because conditions, filters and lasting
+  effects hold the cards they were made for. `-Dcourses=3-20` lets `ReplayWithUndoTests` play more games, by seed.
