@@ -723,3 +723,52 @@ hr.event-section-rule {
 .champ-top button { background: #222; color: #ccc; border: 1px solid #555; border-bottom: 0; padding: 8px 14px; font: inherit; cursor: pointer; }
 .champ-top button.champ-top-on { background: #3a3a3a; color: #fff; }
 .champ-top svg { vertical-align: middle; margin-right: 6px; }
+
+/* ---- a phone or a tablet (hallPhone.css has the rest of the hall) ---- */
+.calendar-agenda { display: none; }
+@media (pointer: coarse) {
+    .article.events-article { width: auto; min-width: 0; margin-left: 6px; margin-right: 6px; }
+    .calendar-grid { --calendar-lane: 28px; }
+    .event-links a, .champ-top button { display: inline-flex; align-items: center; min-height: 40px; }
+    .event-history-month-title { box-sizing: border-box; min-height: 40px; line-height: 34px; }
+    .event-history-dropdown a, .event-history-dropdown button { min-height: 40px; }
+    .event-drawer .ui-tabs-nav li a, .event-history-detail .ui-tabs-nav li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
+    .event-history-table .event-history-dates { white-space: normal; }
+    .standings td:nth-child(2) { min-width: 110px; overflow-wrap: anywhere; }
+}
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    .calendar-title { min-width: 0; flex: 1; font-size: 115%; }
+    .calendar-header .calendar-legend { flex: 1 0 100%; }
+    .calendar-grid { display: none; }
+    .calendar-agenda { display: block; }
+    .calendar-agenda h3 { margin: 12px 0 4px; font-size: 14px; color: #cccccc; }
+    .calendar-agenda h3.today { color: #ffcc66; }
+    .calendar-agenda h3.today::after { content: " (today)"; }
+    .calendar-item { box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 0 0 4px; padding: 6px 8px; text-align: left; font: 14px/1.3 Arial, sans-serif; color: #ffffff; border: 0; border-radius: 4px; cursor: pointer; }
+    .calendar-item.kind-league { background: #2f6b9a; }
+    .calendar-item.kind-tournament { background: #8a4b1f; }
+    .calendar-item.kind-projected { background: #3d7a3d; }
+    .calendar-item.has-error { background: #8a1f1f; }
+    .calendar-item.joined { font-weight: bold; }
+    .calendar-item-when { flex: none; }
+    .calendar-past > summary { min-height: 40px; line-height: 40px; cursor: pointer; }
+
+    hr.event-section-rule { margin: 18px 0; }
+    .event-row-title { font-size: 130%; }
+    .event-row-date { white-space: normal; }
+    .event-drawer .standings, .event-history-detail .standings { font-size: 12px; }
+    .standings th { font-size: 10px; }
+    .event-drawer .standings td:nth-child(2), .event-history-detail .standings td:nth-child(2) { min-width: 76px; }
+    .event-drawer .ui-tabs-panel, .event-history-detail .ui-tabs-panel { padding-left: 0; padding-right: 0; }
+    .event-drawer, .event-history-detail { margin-left: 0; margin-right: 0; padding-left: 6px; padding-right: 6px; }
+
+    /* a completed event: its button, its name, and the rest under them */
+    table.event-history-table, .event-history-table tbody { display: block; }
+    .event-history-table thead { display: none; }
+    .event-history-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 0; border-bottom: 1px solid #444; }
+    .event-history-table .event-history-row > td { border: 0; padding: 0; width: auto; }
+    .event-history-row > td.event-history-name { flex: 1 1 60%; }
+    .event-history-row > td[data-label]::after { content: " " attr(data-label); }
+    .event-history-row.expanded { background: #2a2a2a; }
+    .event-history-detail-row, .event-history-table > tbody > tr.event-history-detail-row > td { display: block; }
+}

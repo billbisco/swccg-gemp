@@ -158,6 +158,9 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         this.hand = [];
         this.destinies = [];
         this.phone = $("body").hasClass("deckPhone");
+        this.touch = $("body").hasClass("deckTouch");
+        // The editor over a form of the hall has no Maybe pile
+        this.extras = ui.extras || {chosen: function () { return false; }, cards: function () { return $(); }, tell: function () { }};
         this.view = window.deckLayout || "classic";
         this.tab = "deck";
         this.build();
@@ -170,8 +173,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             that.menu.append($("<option></option>").attr("value", layout.id).text(layout.name));
         });
         this.menu.val(this.view).change(function () { that.show(that.menu.val()); });
-        // Below the deck, so that the deck's name keeps its room; a phone has room in its toolbar
-        if (this.phone)
+        // Below the deck, so that the deck's name keeps its room; on a touch screen there is room in the toolbar
+        if (this.touch)
             this.ui.manageDecksDiv.append(this.menu);
         else
             this.ui.bottomBarDiv.prepend(this.menu);
@@ -202,6 +205,8 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
                 }));
             });
             $("body").append(this.tabs);
+        }
+        if (this.touch) {
             // The buttons say what they do: a finger gets no tooltip
             var words = {"New deck": "New", "Save deck": "Save", "Undo": "Undo", "Maybe pile: cards you may want, beside the deck": "Maybe", "Notes, earlier versions and compare": "Notes", "Redo": "Redo", "Rename deck": "Rename", "Copy deck to new": "Copy", "Deck list": "My decks", "Sample decks": "Samples",
                 "Import Deck": "Import", "Validate Deck": "Check", "Add Light Shields": "Light shields", "Add Dark Shields": "Dark shields"};
@@ -315,13 +320,24 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         return !this.phone && this.view !== "classic" && seen >= 440 ? Math.min(this.SIDE, Math.floor(seen * 0.45)) : 0;
     },
 
-    /** On a phone the cards found get at least half of the page; the filters scroll. */
+    /** On a touch screen the cards found get at least half of the page; the filters scroll. */
     filtersHeight: function (height, pageHeight) {
-        return this.phone ? Math.min(height, Math.round((pageHeight - 40) * 0.48)) : height;
+        return this.touch ? Math.min(height, Math.round((pageHeight - 40) * 0.48)) : height;
     },
 
     toolbarHeight: function (height) {
-        return this.phone ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
+        // the bar of the editor over a form gets lines while the page is open: the deck below it moves down
+        if (this.touch && !this.watch && window.ResizeObserver) {
+            var ui = this.ui, bar = ui.manageDecksDiv, seen = null;
+            this.watch = new ResizeObserver(function () {
+                var now = bar.outerHeight();
+                if (seen != null && now !== seen)
+                    ui.layoutUI(true);
+                seen = now;
+            });
+            this.watch.observe(bar[0]);
+        }
+        return this.touch ? this.ui.manageDecksDiv.css({height: "auto"}).outerHeight() : height;
     },
 
     /** Called at the end of the page's layout with the place of the deck and of the cards outside it. */
@@ -329,7 +345,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var list = this.view === "list";
         this.menu.toggleClass("classic", this.view === "classic");
         var hidden = Math.max(0, this.ui.deckDiv.width() - this.seenWidth(this.ui.deckDiv.width()));
-        this.menu.css({marginRight: hidden});
+        this.menu.css({marginRight: this.touch ? 0 : hidden});
         this.ui.drawDeckDiv.add(this.ui.outsideDeckDiv).add(this.ui.drawDeckLabelDiv).add(this.ui.outsideDeckLabelDiv).css({display: list ? "none" : ""});
         this.list.css({display: list ? "" : "none", left: left, top: top, width: Math.min(width, Math.max(150, this.seenWidth(this.ui.deckDiv.width()) - left)), height: height});
 
@@ -386,7 +402,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
             this.forgetHand();
         this.cards = cards;
         this.titles = {};
-        $(".card", this.ui.drawDeckDiv).add($(".card", this.ui.outsideDeckDiv)).add(this.ui.extras.cards()).each(function () {
+        $(".card", this.ui.drawDeckDiv).add($(".card", this.ui.outsideDeckDiv)).add(this.extras.cards()).each(function () {
             var card = $(this).data("card");
             that.titles[card.blueprintId] = that.titles[card.blueprintId] || card;
         });
@@ -410,7 +426,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
     tellTabs: function () {
         var outside = this.total(this.outside);
         this.tabs.children("[data-tab=deck]").text("Deck: " + this.total(this.rows) + (outside ? " + " + outside : ""));
-        this.tabs.children("[data-tab=cards]").text(this.ui.extras.chosen() ? "Cards (Maybe)" : this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout ? "Cards (outside)" : "Cards");
+        this.tabs.children("[data-tab=cards]").text(this.extras.chosen() ? "Cards (Maybe)" : this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout ? "Cards (outside)" : "Cards");
     },
 
     ask: function (ids) {
@@ -488,9 +504,11 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
 
     drawList: function () {
         var that = this, columns = $("<div class='deckColumns'></div>"), scroll = this.list.scrollTop();
-        var adding = this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout, maybe = this.ui.extras.chosen();
+        var adding = this.ui.selectionFunc === this.ui.addCardToOutsideDeckAndLayout, maybe = this.extras.chosen();
         var bar = $("<div class='deckButtons'></div>").append($("<span></span>").text(this.total(this.rows) + " in the deck, " + this.total(this.outside) + " outside" + (this.maybe.length ? ", " + this.total(this.maybe) + " in the Maybe pile" : "") + ". New cards go: "));
         $.each([["deck", "in the deck", !adding && !maybe], ["outside", "outside the deck", adding], ["maybe", "in the Maybe pile", maybe]], function (i, zone) {
+            if (zone[0] === "maybe" && that.ui.extras == null)
+                return;
             bar.append($("<button type='button'></button>").attr({"data-zone": zone[0], "aria-pressed": zone[2]}).text(zone[1]));
         });
         var group = function (name, rows, zone) {
@@ -553,7 +571,7 @@ var DeckWorkbench = typeof Class === "undefined" ? null : Class.extend({
         var ui = this.ui, zone = target.attr("data-zone");
         if (zone != null) {
             ui.selectionFunc = zone === "maybe" ? ui.addCardToMaybeAndLayout : zone === "outside" ? ui.addCardToOutsideDeckAndLayout : ui.addCardToDeckAndLayout;
-            ui.extras.tell();
+            this.extras.tell();
             if (this.phone)
                 this.tellTabs();
             this.drawList();

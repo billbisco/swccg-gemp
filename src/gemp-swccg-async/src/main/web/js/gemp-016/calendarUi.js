@@ -201,7 +201,7 @@ var EventCalendarUI = Class.extend({
 
         var grid = $("<div class='calendar-grid'></div>");
         var weekdays = $("<div class='calendar-weekdays'></div>");
-        var dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        var dayNames = EventCalendarUI.weekdayNames;
         for (var d = 0; d < 7; d++)
             weekdays.append($("<div class='calendar-weekday'></div>").text(dayNames[d]));
         grid.append(weekdays);
@@ -213,6 +213,73 @@ var EventCalendarUI = Class.extend({
             weekStart = EventCalendarUI.addDays(weekStart, 7);
         }
         this.container.append(grid);
+        this.container.append(this.renderAgenda(todayIso));
+    },
+
+    // The month as a list of its days, for a phone, where a day of the grid is too narrow to read or to touch (events.css
+    // shows one or the other).  Leagues, which run for weeks, stand first; the days that are over are folded away.
+    renderAgenda: function (todayIso) {
+        var that = this;
+        var month = EventCalendarUI.isoDate(new Date(Date.UTC(this.year, this.month - 1, 1))).substring(0, 8);
+        var agenda = $("<div class='calendar-agenda'></div>");
+        var add = function (target, title, events, day) {
+            if (events.length == 0)
+                return;
+            target.append($("<h3></h3>").text(title).toggleClass("today", day == todayIso));
+            $.each(events, function (i, event) {
+                var item = $("<button type='button' class='calendar-item kind-" + event.kind + "'></button>")
+                    .toggleClass("joined", !!event.joined).toggleClass("has-error", event.kind == "projected" && !!event.error).data("calendarEvent", event);
+                if (event.kind == "tournament" && event.startTime)
+                    item.append($("<span class='calendar-item-when'></span>").text(event.startTime.substring(11, 16)));
+                else if (event.end != event.start)
+                    item.append($("<span class='calendar-item-when'></span>").text(event.start.substring(5) + " to " + event.end.substring(5)));
+                item.append($("<span></span>").text(event.name || ""));
+                item.click(function () {
+                    that.eventClicked(event);
+                    that.scrollToDetails();
+                });
+                target.append(item);
+            });
+        };
+
+        var sorted = this.events.slice().sort(function (a, b) {
+            return String(a.startTime || a.start).localeCompare(String(b.startTime || b.start));
+        });
+        var first = month + "01", last = EventCalendarUI.isoDate(new Date(Date.UTC(this.year, this.month, 0)));
+        add(agenda, "Running this month", $.grep(sorted, function (event) {
+            return event.start && event.end && event.start != event.end && event.start <= last && event.end >= first;
+        }));
+        var past = $("<details class='calendar-past'></details>"), over = 0;
+        for (var day = 1; day <= parseInt(last.substring(8), 10); day++) {
+            var iso = month + (day < 10 ? "0" : "") + day;
+            var events = $.grep(sorted, function (event) { return event.start == iso && event.end == iso; });
+            var isOver = iso < todayIso && todayIso <= last;
+            if (isOver && events.length > 0) {
+                over += events.length;
+                if (over == events.length)
+                    agenda.append(past);
+            }
+            add(isOver ? past : agenda, EventCalendarUI.weekdayNames[(new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7] + " " + day, events, iso);
+        }
+        past.prepend($("<summary></summary>").text("Earlier this month (" + over + ")"));
+        if (agenda.children().length == 0)
+            agenda.append($("<p></p>").text("Nothing is planned for this month."));
+        return agenda;
+    },
+
+    // From an event of the list to its details, which stand under the list.
+    scrollToDetails: function () {
+        var details = this.options.details;
+        if (!details)
+            return;
+        var keeper = this.scrollKeeper;
+        if (keeper == null) {
+            details[0].scrollIntoView();
+            return;
+        }
+        var top = keeper.isDocument ? 0 : keeper.scroller.getBoundingClientRect().top;
+        keeper.pinnedTop = keeper.scroller.scrollTop + details[0].getBoundingClientRect().top - top - 6;
+        keeper.fit();
     },
 
     hasKind: function (kind) {
@@ -243,7 +310,7 @@ var EventCalendarUI = Class.extend({
 
         var segments = this.weekSegments(weekDays[0], weekDays[6]);
         var lanes = this.assignLanes(segments);
-        week.css("grid-template-rows", "auto" + (lanes > 0 ? " repeat(" + lanes + ", 1.25em)" : ""));
+        week.css("grid-template-rows", "auto" + (lanes > 0 ? " repeat(" + lanes + ", var(--calendar-lane, 1.25em))" : ""));
         for (var s = 0; s < segments.length; s++)
             week.append(this.renderBar(segments[s], weekDays));
         return week;
@@ -706,6 +773,7 @@ EventCalendarUI.serieLabel = function (series, index) {
     return serie.name || ("Serie " + (index + 1));
 };
 
+EventCalendarUI.weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 EventCalendarUI.monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
     "October", "November", "December"];
 

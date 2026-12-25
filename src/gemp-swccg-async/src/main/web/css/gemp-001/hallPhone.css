@@ -8,8 +8,9 @@
 @media (pointer: coarse) {
     #tabs .ui-tabs-nav li { font-size: 13px; }
     #tabs .ui-tabs-nav li > a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
-    #infoButtons .ui-button, .eventHeader, .hall-connection-readout, .hall-filter-clear, .hall-finished-more { min-height: 40px; }
-    #infoButtons .ui-button { display: inline-flex; align-items: center; font-size: 13px; }
+    #infoButtons .ui-button, #find-decks-button, .eventHeader, .hall-connection-readout, .hall-filter-clear, .hall-finished-more { min-height: 40px; }
+    #infoButtons .ui-button, #find-decks-button { display: inline-flex; align-items: center; font-size: 13px; }
+    #find-decks-button { justify-content: center; }
     .hall-connection-readout { min-width: 40px; }
     .hall-filter-field > input, .hall-filter-field > select:not(.sp-native), .hall-filter-field > .sp-button { height: 40px; font-size: 16px; }
     table.tables td .ui-button { min-height: 40px; min-width: 40px; }
@@ -25,6 +26,10 @@
     /* the pages of the other tabs, but for the admins' */
     #main > .ui-tabs-panel > :not(#adminMain) :is(input:not([type=checkbox]):not([type=radio]), select:not(.sp-native), textarea) { box-sizing: border-box; min-height: 40px; font-size: 16px; }
     #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-height: 40px; }
+    #main > .ui-tabs-panel > :not(#adminMain, #gameHallMain) :is(button, .ui-button) { min-width: 40px; }
+    #main .article { max-width: 100%; box-sizing: border-box; }
+    .fd-pictures { display: inline-flex; align-items: center; min-height: 40px; }
+    .fd-index a { padding: 11px 4px; }
     #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { box-sizing: border-box; min-height: 40px; display: flex; align-items: center; }
 
     .play-flow select:not(.sp-native), .play-flow textarea, .play-flow input:not([type=checkbox]):not([type=radio]), .play-flow .sp-button, .sp-popup .sp-search { box-sizing: border-box; min-height: 40px; font-size: 16px; }
@@ -42,6 +47,8 @@
 }
 
 /* ---- a phone: the lists have the screen, the bar with Play is under the thumb, the chat opens over the lists ---- */
+/* on a tablet the rule for all of these buttons would show it again */
+@media (min-width: 701px) and (min-height: 501px) { #infoButtons .hall-phone-only { display: none; } }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
     html, body { height: 100%; }
     body { box-sizing: border-box; margin: 0; padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: hidden; }
@@ -62,7 +69,7 @@
     #infoButtons > #feedback-button { order: 0; }
     #infoButtons > #hall-more-toggle { order: 1; }
     /* named one by one, so that something new, as a notice for the player, is seen */
-    body:not(.hall-more-open) #infoButtons > :is(#how-to-test-button, #wiki-button, #merchant-button, #account-link, #signout-form, .hk-open) { display: none !important; }
+    body:not(.hall-more-open) #infoButtons > :is(#how-to-test-button, #wiki-button, #merchant-button, #account-link, #signout-form, #find-decks-more, .hk-open) { display: none !important; }
     #infoButtons .ui-button { box-sizing: border-box; width: 100%; margin: 0; justify-content: center; }
     .hall-more-open #signout-form { display: block !important; }
     .motd { overflow-wrap: anywhere; }
@@ -71,6 +78,7 @@
     #main > .buttons-gutter > .hall-connection { flex: 0 0 auto; min-width: 0; }
     #main > .buttons-gutter > .hall-primary-actions { flex: 1 1 auto; height: auto; gap: 6px; }
     .hall-primary-actions > * { flex: 1 1 0; }
+    #find-decks-button { display: none; }
     .hall-primary-actions .hall-play-button { min-height: 44px; margin: 0; white-space: nowrap; }
     .hall-connection-label { display: none; }
     .hall-connection-readout { justify-content: center; }
@@ -101,7 +109,6 @@
     .ui-dialog { max-width: calc(100vw - 8px); }
     #main > .ui-tabs-panel > :not(#adminMain) .sub-tabs li a { justify-content: center; }
     #main .article.events-article { min-width: 0; }
-    #eventCalendar { overflow-x: auto; }
     #main :is(.article, .page) { box-sizing: border-box; width: auto; max-width: 100%; margin-left: 4px; margin-right: 4px; }
 }
 

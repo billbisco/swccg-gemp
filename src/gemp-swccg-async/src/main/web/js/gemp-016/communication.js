@@ -587,12 +587,12 @@ var GempSwccgCommunication = Class.extend({
             dataType:"xml"
         });
     },
-    /** What the public decks with this Objective have in them: {"decks", "from", "to", "cards": [{"title", "id", "decks", "horizontal"}]}. */
-    getPlayedCards:function (start, callback, errorMap) {
+    /** What the public decks with this Objective have in them, all or those around a year: {"decks", "from", "to", "cards": [{"title", "id", "decks", "horizontal"}]}. */
+    getPlayedCards:function (start, year, callback, errorMap) {
         $.ajax({
             type:"GET",
             url:this.url + "/deck/played",
-            data:{start:start},
+            data:year ? {start:start, year:year} : {start:start},
             success:this.deliveryCheck(callback),
             error:this.errorCheck(errorMap),
             dataType:"json"

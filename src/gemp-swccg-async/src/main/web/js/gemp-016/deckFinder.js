@@ -1,6 +1,6 @@
 /*
- * Find a deck by year, event, player, card and more: the sample decks and the decks that events have made public, and for
- * somebody in the deck builder their own decks too. The server does the searching (GET /deck/find) and says for each list
+ * Find a deck by year, event, player, card and more: the sample decks, the decks that events have made public and the
+ * decklists of the wiki, and for somebody in the deck builder their own decks too. The server does the searching (GET /deck/find) and says for each list
  * what every choice would leave, so a list never offers what leads nowhere.
  *
  * Used by the page decks.html, which needs no sign-in and keeps the search in its address, and by the deck builder, in a
@@ -10,7 +10,7 @@
  *   mine      true: also my own decks
  *   search    "?card=Darth+Vader": what to start with
  *   changed   function (search), after each search
- *   buttons   function (deck): [{text, run}] for a deck that is shown
+ *   buttons   function (deck): [{text, run}] for a deck that is shown. deck.xml has its cards; when deck.listed, only their names
  * })
  */
 class DeckFinder {
@@ -20,6 +20,8 @@ class DeckFinder {
         this.asked = DeckFinder.read(this.page.search);
         this.request = 0;
         this.fields = {};
+        this.pickers = {};
+        this.more = {};
         this.build();
         this.find();
     }
@@ -50,11 +52,26 @@ class DeckFinder {
         return day.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][day.getUTCMonth()] + " " + day.getUTCFullYear();
     }
 
+    /** "2001", "2001-07" or "2001-07-14", said as exactly as it is known. */
+    static knownDate(date) {
+        const parts = date.split("-");
+        return parts.length === 3 ? DeckFinder.date(Date.UTC(parts[0], parts[1] - 1, parts[2])) : parts.length === 2 ? DeckFinder.date(Date.UTC(parts[0], parts[1] - 1, 1)).replace(/^1 /, "") : date;
+    }
+
+    /** The wiki has "1", "2nd", "Top 8" and "5th-8th". */
+    static place(finish) {
+        if (!/^\d+$/.test(finish))
+            return finish;
+        const n = Number(finish), end = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+        return n + end + " place";
+    }
+
     /** The line under a deck's name: who, where, when, what. */
     static about(deck) {
-        return [deck.player, deck.event, deck.time ? DeckFinder.date(deck.time) : null, deck.format, deck.wins ? deck.wins + (deck.wins === 1 ? " win" : " wins") : null,
+        return [deck.player, deck.event ? deck.event + (deck.stage ? ", " + deck.stage : "") : null, deck.date ? DeckFinder.knownDate(deck.date) : deck.time ? DeckFinder.date(deck.time) : null, deck.format,
+            deck.finish ? DeckFinder.place(deck.finish) : null, deck.wins ? deck.wins + (deck.wins === 1 ? " win" : " wins") : null,
             {sample: "Sample deck", mine: "My deck"}[deck.kind], {DARK: "Dark Side", LIGHT: "Light Side"}[deck.side],
-            deck.start && deck.start.toLowerCase() !== deck.name.toLowerCase() ? deck.start : null, deck.cards !== 60 ? deck.cards + " cards" : null].filter(Boolean).join(" · ");
+            deck.start && deck.start.toLowerCase() !== deck.name.toLowerCase() ? deck.start : null, deck.whole === false ? "only a part of its cards is known" : deck.cards !== 60 ? deck.cards + " cards" : null, deck.page ? "Wiki" : null].filter(Boolean).join(" · ");
     }
 
     build() {
@@ -71,7 +88,7 @@ class DeckFinder {
         add(box, "card", "Has this card", line("Darth Vader").attr("list", "df-cards"));
         box.append($("<datalist id='df-cards'></datalist>"));
         add(more, "side", "Side", list());
-        add(more, "start", "Objective", list());
+        add(more, "start", "Starts with", list());
         add(more, "format", "Format", list());
         add(more, "kind", "Where from", list());
         add(more, "words", "Words in the name", line("Worlds"));
@@ -95,7 +112,7 @@ class DeckFinder {
             this.typing = setTimeout(() => this.choose(name, this.fields[name].val().trim()), 350);
         }));
         if (window.SearchPicker)
-            [["event", "Event"], ["player", "Player"], ["start", "Objective"], ["format", "Format"]].forEach(([name, title]) => new SearchPicker(this.fields[name], {title: title}));
+            [["event", "Event"], ["player", "Player"], ["start", "Starts with"], ["format", "Format"]].forEach(([name, title]) => this.pickers[name] = new SearchPicker(this.fields[name], {title: title, onOpen: () => this.fillList(name)}));
     }
 
     choose(name, value) {
@@ -125,6 +142,22 @@ class DeckFinder {
             this.page.changed(DeckFinder.write(this.asked));
     }
 
+    /** A long list comes with its most used choices only. The rest is asked for when somebody opens it. */
+    fillList(name) {
+        if (!this.more[name])
+            return;
+        const request = this.request, data = Object.assign({list: name}, this.asked);
+        if (this.page.mine)
+            data.mine = "true";
+        delete this.more[name];
+        $.ajax({type: "GET", url: GEMP_SERVER + "/deck/find", cache: false, dataType: "json", data: data, success: (answer) => {
+            if (request !== this.request)
+                return;
+            this.options(name, answer.choices);
+            this.pickers[name].draw();
+        }});
+    }
+
     options(name, choices) {
         const select = this.fields[name], chosen = this.asked[name] || "", names = DeckFinder.NAMES[name] || {};
         select.empty().append($("<option value=''></option>").text(DeckFinder.ALL[name]));
@@ -137,6 +170,8 @@ class DeckFinder {
     }
 
     show(answer, from) {
+        this.more = Object.assign({}, answer.more);
+        this.member = answer.member;
         ["year", "event", "player", "side", "start", "format", "kind"].forEach((name) => this.options(name, answer.choices[name] || []));
         ["card", "words"].forEach((name) => {
             if (this.fields[name][0] !== document.activeElement || !this.asked[name])
@@ -172,20 +207,76 @@ class DeckFinder {
         this.deck.empty().append(bar, $("<h2></h2>").text(deck.name), $("<p></p>").text(DeckFinder.about(deck)), cards).show();
         scrolls.scrollTop(0);
         back.focus();
-        const mine = deck.kind === "mine";
-        $.ajax({type: "GET", url: GEMP_SERVER + (mine ? "/deck" : "/deck/found"), cache: false, dataType: "xml", data: mine ? {deckName: deck.name} : {id: deck.id}, success: (xml) => {
+        const mine = deck.kind === "mine", file = this.member && deck.file;
+        const load = (url, data, failed) => $.ajax({type: "GET", url: GEMP_SERVER + url, cache: false, dataType: "xml", data: data, success: (xml) => {
             if (request !== this.request)
                 return;
             deck.xml = xml;
             this.page.buttons(deck).forEach((button) => bar.append(button.href ? $("<a class='df-go'></a>").attr("href", button.href).text(button.text)
                 : $("<button type='button' class='df-go'></button>").text(button.text).click(button.run)));
+            if (deck.page)
+                bar.append($("<a class='df-wiki' target='_blank' rel='noopener'>Wiki page</a>").attr("href", DeckFinder.wikiPage(deck.page)));
             cards.empty();
+            this.drawOthers(cards, xml);
             this.drawCards(cards, xml, "card", "In the deck");
             this.drawCards(cards, xml, "cardOutsideDeck", "Outside the deck");
+            this.drawLines(cards, xml, "listed", "In the deck");
+            this.drawLines(cards, xml, "listedOutside", "Outside the deck");
         }, error: () => {
             if (request === this.request)
-                cards.text("This deck could not be loaded. Please try again.");
+                failed();
         }});
+        const last = () => cards.text("This deck could not be loaded. Please try again.");
+        // A deck of the wiki comes with pictures from its deck file. Without one, or for a visitor, it is the list of the page.
+        const found = () => load("/deck/found", {id: deck.id}, last);
+        deck.listed = !!deck.page && !file;
+        if (mine)
+            load("/deck", {deckName: deck.name}, last);
+        else if (file)
+            load("/deck/wiki", {file: deck.file}, () => {
+                deck.listed = true;
+                deck.file = null;
+                found();
+            });
+        else
+            found();
+    }
+
+    static wikiPage(title) {
+        return "https://wiki.swccg.com/" + encodeURIComponent(title.replace(/ /g, "_"));
+    }
+
+    /** The cards of a wiki page by name, each a link to its own page. */
+    drawLines(box, xml, tag, heading) {
+        const list = $("<ul class='df-lines'></ul>");
+        let all = 0;
+        $(xml.getElementsByTagName(tag)).each(function () {
+            const count = Number(this.getAttribute("count")), title = this.getAttribute("title"), page = this.getAttribute("page");
+            all += count;
+            list.append($("<li></li>").append($("<span></span>").text(count + "x "), page ? $("<a target='_blank' rel='noopener'></a>").attr("href", DeckFinder.wikiPage(page)).text(title)
+                : $("<span></span>").text(title + " (not known which card)")));
+        });
+        if (all)
+            box.append($("<h3></h3>").text(heading + ": " + all), list);
+    }
+
+    /** What the player had and GEMP does not, or not in that version. */
+    drawOthers(box, xml) {
+        const say = (tag, text) => {
+            const lines = $(xml.getElementsByTagName(tag)).map(function () { return text(this); }).get();
+            return lines.length > 12 ? lines.slice(0, 12).join(", ") + " and " + (lines.length - 12) + " more" : lines.join(", ");
+        };
+        const missing = say("missingCard", (card) => (card.getAttribute("count") > 1 ? card.getAttribute("count") + "x " : "") + card.getAttribute("title"));
+        const unread = say("unreadCard", (card) => card.getAttribute("title")), wrong = say("otherSideCard", (card) => card.getAttribute("title"));
+        const others = say("standIn", (card) => card.getAttribute("played"));
+        if (missing)
+            box.append($("<p class='df-other'></p>").text("Not in GEMP yet: " + missing + "."));
+        if (unread)
+            box.append($("<p class='df-other'></p>").text("Nobody could tell which card this is: " + unread + "."));
+        if (wrong)
+            box.append($("<p class='df-other'></p>").text("Listed, but of the other side: " + wrong + "."));
+        if (others)
+            box.append($("<p class='df-other'></p>").text("Played in a version that GEMP doesn't have, shown in the closest one: " + others + "."));
     }
 
     drawCards(box, xml, tag, heading) {
@@ -221,8 +312,8 @@ class DeckFinder {
     }
 }
 DeckFinder.FILTERS = ["year", "event", "player", "card", "side", "start", "format", "kind", "words"];
-DeckFinder.ALL = {year: "All years", event: "All events", player: "All players", side: "Both sides", start: "Any Objective, or none", format: "All formats", kind: "All decks"};
-DeckFinder.NAMES = {side: {DARK: "Dark Side", LIGHT: "Light Side"}, kind: {tournament: "Tournaments", league: "Leagues", sample: "Sample decks", mine: "My decks"}};
+DeckFinder.ALL = {year: "All years", event: "All events", player: "All players", side: "Both sides", start: "Anything", format: "All formats", kind: "All decks"};
+DeckFinder.NAMES = {side: {DARK: "Dark Side", LIGHT: "Light Side"}, kind: {tournament: "Tournaments", league: "Leagues", sample: "Sample decks", mine: "My decks", wiki: "Decklists of the wiki"}};
 if (typeof window !== "undefined")
     window.DeckFinder = DeckFinder;
 if (typeof module !== "undefined")

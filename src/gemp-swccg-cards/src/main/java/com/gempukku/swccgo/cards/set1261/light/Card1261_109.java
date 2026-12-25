@@ -4,6 +4,7 @@ import com.gempukku.swccgo.cards.AbstractCombatVehicle;
 import com.gempukku.swccgo.cards.AbstractPermanentAboard;
 import com.gempukku.swccgo.cards.AbstractPermanentPilot;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -53,9 +54,13 @@ public class Card1261_109 extends AbstractCombatVehicle {
         if (TriggerConditions.isAboutToDrawBattleDestiny(game, effectResult, playerId)
                 && GameConditions.isInBattle(game, self)
                 && GameConditions.canSpot(game, self, Filters.and(Filters.other(self), Filters.T_47, Filters.with(self)))
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canDrawDestinyAndChoose(game, 1)) {
             OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Draw two battle destiny and choose one");
+            // "During battle, if ... about to draw a battle destiny": once per battle (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             action.appendEffect(new DrawDestinyAndChooseInsteadEffect(action, 2, 1));
             return Collections.singletonList(action);
         }

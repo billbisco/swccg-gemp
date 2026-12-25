@@ -32,9 +32,9 @@ import java.util.List;
  * Title: Carbonite Chamber Console
  * Text state: o (as printed; docs/legacy-versions.md "Text states")
  * <p>
- * Printed text from wiki.swccg.com [[Carbonite Chamber Console]] (Decipher archive scan): the Reserve Deck search has no
- * once-per-turn limit. Decipher's Glossary Version 2.0 (November 1998) made it once during each of your turns, which the
- * current card (Card5_107) plays, so this state differs only in that limit.
+ * Printed text from wiki.swccg.com [[Carbonite Chamber Console]] (Decipher archive scan). It prints no "once", but "during
+ * your turn ... take one" is once per turn by the One Rule (Advanced Rulebook), as Decipher's Glossary Version 2.0
+ * (November 1998) then wrote on the current card (Card5_107); so this state plays like that card.
  */
 public class Card5_107o extends Card5_107 {
     public Card5_107o() {
@@ -50,14 +50,16 @@ public class Card5_107o extends Card5_107 {
         GameTextActionId gameTextActionId = GameTextActionId.CARBONITE_CHAMBER_CONSOLE__UPLOAD_UGNAUGHT_PREPARE_THE_CHAMBER_OR_CARBON_FREEZING;
 
         // Check condition(s)
-        if (GameConditions.isDuringYourTurn(game, playerId)
+        if (GameConditions.isOnceDuringYourTurn(game, self, playerId, gameTextSourceCardId, gameTextActionId)
                 && GameConditions.canUseForce(game, playerId, 1)
                 && GameConditions.canTakeCardsIntoHandFromReserveDeck(game, playerId, self, gameTextActionId)) {
 
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setText("Take card into hand from Reserve Deck");
             action.setActionMsg("Take an Ugnaught, Prepare The Chamber, or Carbon-Freezing into hand from Reserve Deck");
-            // As printed: no once-per-turn limit
+            // "During your turn, you may ... take one": once per turn (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerTurnEffect(action));
             // Pay cost(s)
             action.appendCost(
                     new UseForceEffect(action, playerId, 1));

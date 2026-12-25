@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * Title: Mara Jade, The Emperor's Hand (V)
- * Text state: o (Original Virtual Set 12 slip (by 24 October 2007); docs/legacy-versions.md "Text states")
+ * Text state: o (Original Virtual Set 12 slip (9 January 2007); docs/legacy-versions.md "Text states")
  * <p>
  * Deploy cost 6.
  */
@@ -44,8 +44,8 @@ public class Card1112_038o extends AbstractAlienImperial {
         addIcons(Icon.PREMIUM, Icon.WARRIOR, Icon.PERMANENT_WEAPON);
         addKeywords(Keyword.FEMALE, Keyword.SPY);
         setTextState(new TextState("1112_38", "Printed",
-                "Original Virtual Set 12 slip (by 24 October 2007)",
-                LocalDate.of(2007, 10, 24), LocalDate.of(2006, 12, 4)));
+                "Original Virtual Set 12 slip (9 January 2007)",
+                LocalDate.of(2007, 1, 9), LocalDate.of(2008, 3, 21)));
     }
 
     @Override

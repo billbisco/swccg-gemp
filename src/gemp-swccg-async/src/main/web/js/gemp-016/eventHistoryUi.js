@@ -554,9 +554,9 @@ var EventHistoryUI = Class.extend({
             row.append($("<td class='event-history-dates'></td>").text(EventHistoryUI.orDash(event.startDate)));
         }
         row.append($("<td></td>").text(EventHistoryUI.orDash(event.format)));
-        row.append($("<td class='event-history-number'></td>").text(EventHistoryUI.orDash(event.playerCount)));
+        row.append($("<td class='event-history-number' data-label='players'></td>").text(EventHistoryUI.orDash(event.playerCount)));
         if (this.kind == "tournament")
-            row.append($("<td class='event-history-number'></td>").text(EventHistoryUI.orDash(event.rounds)));
+            row.append($("<td class='event-history-number' data-label='rounds'></td>").text(EventHistoryUI.orDash(event.rounds)));
 
         if (isAdmin)
             row.append(this.renderAdminCell(event));

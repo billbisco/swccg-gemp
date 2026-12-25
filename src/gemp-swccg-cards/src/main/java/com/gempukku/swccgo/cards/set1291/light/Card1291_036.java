@@ -3,6 +3,7 @@ package com.gempukku.swccgo.cards.set1291.light;
 import com.gempukku.swccgo.cards.AbstractRepublic;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.conditions.WithCondition;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.Icon;
 import com.gempukku.swccgo.common.Keyword;
@@ -51,10 +52,14 @@ public class Card1291_036 extends AbstractRepublic {
         // Check condition(s)
         if (TriggerConditions.isAboutToDrawBattleDestiny(game, effectResult, playerId)
                 && GameConditions.isInBattle(game, self)
+                && GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)
                 && GameConditions.canDrawDestinyAndChoose(game, 1)) {
 
             final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
             action.setText("Draw two battle destiny and choose one");
+            // "During battle, if ... about to draw a battle destiny": once per battle (Advanced Rulebook, the One Rule).
+            action.appendUsage(
+                    new OncePerBattleEffect(action));
             // Perform result(s)
             action.appendEffect(
                     new DrawDestinyAndChooseInsteadEffect(action, 2, 1));

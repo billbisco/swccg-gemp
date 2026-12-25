@@ -28,8 +28,8 @@ public class Card_200_104_TextStates_Tests extends ModernTextStateTestBase {
     }
 
     @Test
-    public void BlasterRackPrintedDeploysMatchingWeaponOnEachUniqueCharacterJustDeployed() {
-        // twice in one deploy phase, and not for a character that was already on table
+    public void BlasterRackPrintedDeploysMatchingWeaponOnOneUniqueCharacterJustDeployedEachDeployPhase() {
+        // once in a deploy phase, and not for a character that was already on table
         var scn = start();
         var rack = scn.GetDSCard("rack");
         var site = scn.GetDSStartingLocation();
@@ -42,6 +42,10 @@ public class Card_200_104_TextStates_Tests extends ModernTextStateTestBase {
             scn.MoveCardsToTopOfDSReserveDeck(scn.GetDSCard(pair[1]));
             scn.DSDeployCard(scn.GetDSCard(pair[0]));
             scn.DSChooseCard(site);
+            if (pair[0].equals("fett")) {
+                assertFalse(offeredBefore(scn, DS, rack, "Deploy a matching weapon", scn::AwaitingLSDeployPhaseActions));
+                break;
+            }
             useWhenOffered(scn, DS, rack, "Deploy a matching weapon");
             for (int i = 0; i < 30 && !scn.AwaitingLSDeployPhaseActions(); i++) {
                 if (mayChoose(scn, DS, scn.GetDSCard(pair[1]))) scn.DSChooseCard(scn.GetDSCard(pair[1]));
@@ -50,8 +54,9 @@ public class Card_200_104_TextStates_Tests extends ModernTextStateTestBase {
             }
             assertTrue(scn.IsAttachedTo(scn.GetDSCard(pair[0]), scn.GetDSCard(pair[1])));
             scn.LSPass();
+            assertFalse(scn.DSCardActionAvailable(rack));
         }
-        assertFalse(scn.DSCardActionAvailable(rack));
+        assertFalse(scn.IsAttachedTo(scn.GetDSCard("fett"), scn.GetDSCard("fettRifle")));
     }
 
     @Test

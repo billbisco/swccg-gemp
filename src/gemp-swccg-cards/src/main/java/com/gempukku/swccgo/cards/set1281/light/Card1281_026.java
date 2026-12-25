@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1281.light;
 
 import com.gempukku.swccgo.cards.AbstractAlien;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerBattleEffect;
 import com.gempukku.swccgo.cards.effects.usage.OncePerGameEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
@@ -97,9 +98,15 @@ public class Card1281_026 extends AbstractAlien {
         // A weapon that hits and sets forfeit = 0 reduces the forfeit right after the 'hit', so the just-hit
         // character may also be targeted when its forfeit was just reduced to 0.
         PhysicalCard justHitCard = null;
-        if (GameConditions.isDuringBattle(game)) {
+        // "During battle, may target a just-hit character": once per battle (Advanced Rulebook, the One Rule).
+        if (GameConditions.isOncePerBattle(game, self, playerId, gameTextSourceCardId)) {
             if (TriggerConditions.justHit(game, effectResult, Filters.character)) {
-                justHitCard = ((HitResult) effectResult).getCardHit();
+                // Not offered while the forfeit is normal: that would spend the use before the weapon reduces the forfeit.
+                PhysicalCard hitCard = ((HitResult) effectResult).getCardHit();
+                Float printedForfeit = hitCard.getBlueprint().getForfeit();
+                if (printedForfeit == null || game.getModifiersQuerying().getForfeit(game.getGameState(), hitCard) != printedForfeit) {
+                    justHitCard = hitCard;
+                }
             }
             else if (TriggerConditions.forfeitJustReducedToZero(game, effectResult, Filters.and(Filters.character, Filters.hit))) {
                 justHitCard = ((ForfeitReducedToZeroResult) effectResult).getCard();
@@ -111,6 +118,9 @@ public class Card1281_026 extends AbstractAlien {
 
                 final OptionalGameTextTriggerAction action = new OptionalGameTextTriggerAction(self, gameTextSourceCardId);
                 action.setText("Restore " + GameUtils.getFullName(hitCard) + "'s forfeit to normal");
+                // Update usage limit(s)
+                action.appendUsage(
+                        new OncePerBattleEffect(action));
                 // Choose target(s)
                 action.appendTargeting(
                         new TargetCardOnTableEffect(action, playerId, "Choose just-hit character", hitCard) {

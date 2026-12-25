@@ -889,6 +889,10 @@ var CardFilter = Class.extend({
         filterTable.append("<tr>" + numberCells(CardFilterNumbers[4]) + "<td colspan='2'></td></tr>");
         filterTable.append('<tr><td colspan="4"><div class="buttonHolder">' + this.resetAdvancedFiltersButton[0].outerHTML + this.resetAllFiltersButton[0].outerHTML + '</div></td></tr>');
 
+        // on a phone the labels may take two lines
+        if (typeof window !== "undefined" && (window.deckPhone || window.deckTablet || window.merchantTouch))
+            $(".filterLabel", filterTable).each(function () { $(this).text($(this).text().replace(/\u00a0/g, " ")); });
+
         this.fullFilterDiv.append(filterTable);
         elem.append(this.fullFilterDiv);
 

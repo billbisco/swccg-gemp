@@ -2,6 +2,7 @@ package com.gempukku.swccgo.cards.set1230.light;
 
 import com.gempukku.swccgo.cards.AbstractNormalEffect;
 import com.gempukku.swccgo.cards.GameConditions;
+import com.gempukku.swccgo.cards.effects.usage.OncePerPhaseEffect;
 import com.gempukku.swccgo.common.ExpansionSet;
 import com.gempukku.swccgo.common.GameTextActionId;
 import com.gempukku.swccgo.common.Icon;
@@ -60,7 +61,7 @@ public class Card1230_094 extends AbstractNormalEffect {
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
         GameTextActionId gameTextActionId = GameTextActionId.OVS__SUPERFICIAL_DAMAGE__DEPLOY_WEAPON;
-        if (GameConditions.isDuringYourPhase(game, playerId, Phase.DEPLOY)
+        if (GameConditions.isOnceDuringYourPhase(game, self, playerId, gameTextSourceCardId, gameTextActionId, Phase.DEPLOY)
                 && TriggerConditions.justDeployed(game, effectResult, playerId, Filters.or(Filters.vehicle, Filters.starship))
                 && GameConditions.canDeployCardFromReserveDeck(game, playerId, self, gameTextActionId)) {
             final PhysicalCard justDeployed = ((PlayCardResult) effectResult).getPlayedCard();
@@ -68,6 +69,9 @@ public class Card1230_094 extends AbstractNormalEffect {
                 final OptionalGameTextTriggerAction deployWeapon = new OptionalGameTextTriggerAction(self, gameTextSourceCardId, gameTextActionId);
                 deployWeapon.setText("Deploy a weapon for free");
                 deployWeapon.setActionMsg("Deploy a weapon for free on " + GameUtils.getCardLink(justDeployed) + " from Reserve Deck");
+                // "During your deploy phase, ... may deploy a weapon": once per deploy phase (Advanced Rulebook, the One Rule).
+                deployWeapon.appendUsage(
+                        new OncePerPhaseEffect(deployWeapon));
                 deployWeapon.appendEffect(
                         new DeployCardToTargetFromReserveDeckEffect(deployWeapon, Filters.weapon, Filters.sameCardId(justDeployed), true, true));
                 return Collections.singletonList(deployWeapon);
