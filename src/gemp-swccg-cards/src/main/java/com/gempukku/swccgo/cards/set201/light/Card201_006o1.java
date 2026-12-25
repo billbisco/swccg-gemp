@@ -56,7 +56,7 @@ public class Card201_006o1 extends AbstractDroid {
 
     @Override
     protected List<OptionalGameTextTriggerAction> getGameTextOptionalAfterTriggers(final String playerId, SwccgGame game, final EffectResult effectResult, final PhysicalCard self, int gameTextSourceCardId) {
-        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
+        GameTextActionId gameTextActionId = GameTextActionId.R2D2_ARTOO_DETOO_V__PLACE_IN_USED_PILE;
 
         // While with a Scomp link, once per game, if about to be lost, may place in Used Pile.
         if ((TriggerConditions.isAboutToBeLostIncludingAllCardsSituation(game, effectResult, self)

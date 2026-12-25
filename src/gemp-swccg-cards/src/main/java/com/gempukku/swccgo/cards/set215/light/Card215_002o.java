@@ -5,6 +5,7 @@ import com.gempukku.swccgo.common.TextState;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.logic.TriggerConditions;
 import com.gempukku.swccgo.logic.actions.RequiredGameTextTriggerAction;
 import com.gempukku.swccgo.logic.effects.AddUntilEndOfTurnModifierEffect;
 import com.gempukku.swccgo.logic.effects.PlaceCardOutOfPlayFromTableEffect;
@@ -53,7 +54,9 @@ public class Card215_002o extends Card215_002 {
         String playerId = self.getOwner();
 
         // That Old Man Did It!
-        if (!GameConditions.hasStackedCards(game, self)
+        if (TriggerConditions.isTableChanged(game, effectResult)
+                && !GameConditions.isDeathStarPowerShutDown(game)
+                && !GameConditions.hasStackedCards(game, self)
                 && GameConditions.occupies(game, playerId, self.getAttachedTo())
                 && GameConditions.occupies(game, playerId, Filters.and(Filters.Death_Star_site, Filters.other(self.getAttachedTo())))) {
             RequiredGameTextTriggerAction action = new RequiredGameTextTriggerAction(self, gameTextSourceCardId);

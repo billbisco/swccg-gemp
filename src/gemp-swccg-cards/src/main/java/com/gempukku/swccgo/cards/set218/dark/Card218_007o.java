@@ -89,7 +89,7 @@ public class Card218_007o extends Card218_007 {
                 });
         actions.add(battleDestinyAction);
 
-        GameTextActionId gameTextActionId = GameTextActionId.OTHER_CARD_ACTION_1;
+        GameTextActionId gameTextActionId = GameTextActionId.A_DARK_TIME_FOR_THE_REBELLION_AND_TARKINS_ORDERS__SEARCH_OPPONENTS_LOST_PILE;
         if (GameConditions.canSearchOpponentsLostPile(game, playerId, self, gameTextActionId)) {
             final PlayInterruptAction deviceAction = new PlayInterruptAction(game, self, gameTextActionId);
             deviceAction.setText("Search opponent's Lost Pile");
