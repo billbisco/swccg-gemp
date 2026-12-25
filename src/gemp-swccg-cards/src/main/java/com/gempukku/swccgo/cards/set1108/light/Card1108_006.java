@@ -1,5 +1,7 @@
 package com.gempukku.swccgo.cards.set1108.light;
 
+import com.gempukku.swccgo.logic.effects.CancelCardBeingPlayedEffect;
+import com.gempukku.swccgo.logic.effects.RespondableDeploySingleCardEffect;
 import com.gempukku.swccgo.cards.AbstractUsedOrLostInterrupt;
 import com.gempukku.swccgo.cards.GameConditions;
 import com.gempukku.swccgo.cards.effects.CancelTargetingEffect;
@@ -67,7 +69,8 @@ public class Card1108_006 extends AbstractUsedOrLostInterrupt {
         if (effect instanceof RespondableEffect
                 && !effect.isCanceled()
                 && effect.getAction() != null
-                && TargetingActionUtils.isTargeting(game, effect.getAction(), Filters.droid)) {
+                && (TargetingActionUtils.isTargeting(game, effect.getAction(), Filters.droid)
+                || TriggerConditions.isPlayingCardTargeting(game, effect, Filters.any, Filters.droid))) {
             final RespondableEffect respondableEffect = (RespondableEffect) effect;
             final PlayInterruptAction action = new PlayInterruptAction(game, self, CardSubtype.USED);
             action.setText("Cancel targeting");
@@ -75,8 +78,13 @@ public class Card1108_006 extends AbstractUsedOrLostInterrupt {
                     new RespondablePlayCardEffect(action) {
                         @Override
                         protected void performActionResults(Action targetingAction) {
-                            action.appendEffect(
-                                    new CancelTargetingEffect(action, respondableEffect));
+                            // A card whose deployment on the droid is canceled is not deployed at all
+                            if (effect instanceof RespondableDeploySingleCardEffect)
+                                action.appendEffect(
+                                        new CancelCardBeingPlayedEffect(action, (RespondableDeploySingleCardEffect) effect));
+                            else
+                                action.appendEffect(
+                                        new CancelTargetingEffect(action, respondableEffect));
                         }
                     }
             );

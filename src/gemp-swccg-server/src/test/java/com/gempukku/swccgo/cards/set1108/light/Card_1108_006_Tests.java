@@ -36,7 +36,7 @@ public class Card_1108_006_Tests {
                 }},
                 new HashMap<>() {{
                     put("trooper", "1_194"); put("vader", "1_168");
-                    put("saber", "1_324"); put("barrier", "1_249");
+                    put("saber", "1_324"); put("barrier", "1_249"); put("bolt", "1_205");
                 }},
                 30, 30,
                 StartingSetup.DefaultLSGroundLocation,
@@ -191,6 +191,57 @@ public class Card_1108_006_Tests {
         assertFalse(scn.LSPlayUsedInterruptAvailable(scn.GetLSCard("droids")));
         scn.PassAllResponses();
         assertTrue(scn.game().getModifiersQuerying().isProhibitedFromParticipatingInBattle(scn.gameState(), scn.GetLSCard("luke"), scn.LS));
+    }
+
+    private VirtualTableScenario BoltDeployedOnC3PO() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("droids"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("bolt"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("c3po"), scn.GetDSCard("trooper"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSDeployCard(scn.GetDSCard("bolt"));
+        scn.DSChooseCard(scn.GetLSCard("c3po"));
+        scn.PassForceUseResponses();
+        return scn;
+    }
+
+    @Test
+    public void DontForgetTheDroidsUsedCancelsDeploymentOfRestrainingBoltOnDroid() {
+        var scn = BoltDeployedOnC3PO();
+        scn.LSPlayCard(scn.GetLSCard("droids"), "Cancel targeting");
+        scn.PassAllResponses();
+        assertInZone(Zone.USED_PILE, scn.GetLSCard("droids"));
+        assertInZone(Zone.LOST_PILE, scn.GetDSCard("bolt"));
+        assertAtLocation(scn.GetLSStartingLocation(), scn.GetLSCard("c3po"));
+    }
+
+    @Test
+    public void DontForgetTheDroidsUsedDeclinedLetsRestrainingBoltDeployOnDroid() {
+        var scn = BoltDeployedOnC3PO();
+        assertTrue(scn.LSPlayUsedInterruptAvailable(scn.GetLSCard("droids")));
+        scn.PassAllResponses();
+        assertTrue(scn.IsAttachedTo(scn.GetLSCard("c3po"), scn.GetDSCard("bolt")));
+        assertInHand(scn.GetLSCard("droids"));
+    }
+
+    @Test
+    public void DontForgetTheDroidsUsedDoesNotCancelDeploymentOnNonDroid() {
+        var scn = GetScenario();
+        scn.StartGame();
+        scn.MoveCardsToLSHand(scn.GetLSCard("droids"));
+        scn.MoveCardsToDSHand(scn.GetDSCard("saber"));
+        scn.MoveCardsToLocation(scn.GetLSStartingLocation(), scn.GetLSCard("c3po"), scn.GetDSCard("vader"));
+        scn.EnsureDSForcePile(3);
+        scn.SkipToDSTurn(Phase.DEPLOY);
+        scn.DSDeployCard(scn.GetDSCard("saber"));
+        scn.DSChooseCard(scn.GetDSCard("vader"));
+        for (int i = 0; i < 10 && !scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")); i++) {
+            assertFalse(scn.LSAnyDecisionsAvailable() && scn.LSPlayUsedInterruptAvailable(scn.GetLSCard("droids")));
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        assertTrue(scn.IsAttachedTo(scn.GetDSCard("vader"), scn.GetDSCard("saber")));
     }
 
     private VirtualTableScenario BarrierReady(String target) {

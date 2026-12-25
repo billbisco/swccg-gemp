@@ -32,6 +32,7 @@ public class Card_219_031_Tests {
                 new HashMap<>() {{
                     put("fett", "15_157"); // Boba Fett
                     put("vader", "15_165"); // Lord Vader, Lord Of The Sith
+                    put("presence", "1_227"); // Presence Of The Force
                     put("bunker", "8_160"); // Endor: Bunker, no battleground
                 }},
                 20, 20,
@@ -89,20 +90,51 @@ public class Card_219_031_Tests {
         assertEquals(3, DeployCost(scn, scn.GetLSCard("wedge"), temple), scn.epsilon);
     }
 
-    /** Does Dark Side get a Force drain through at the Jedi Council Chamber? */
-    private boolean MayForceDrainAtCouncilChamber(boolean jediAtTemple) {
+    /** The player's Force drain at the Jedi Council Chamber; returns whether the opponent had to lose Force. */
+    private boolean ForceDrainAtCouncilChamberSucceeds(boolean dark, boolean jediAtTemple) {
         var scn = GetPreparedScenario();
-        scn.MoveLocationToTable(scn.GetLSCard("council"));
-        scn.MoveCardsToLocation(scn.GetLSCard("council"), scn.GetDSCard("vader"));
+        var council = scn.GetLSCard("council");
+        scn.MoveLocationToTable(council);
+        // Adds the dark icon that Light Side needs for a Force drain there
+        scn.AttachCardsTo(council, scn.GetDSCard("presence"));
+        scn.MoveCardsToLocation(council, dark ? scn.GetDSCard("vader") : scn.GetLSCard("anakin"));
         scn.MoveCardsToLocation(scn.GetLSCard("temple"), scn.GetLSCard(jediAtTemple ? "ben" : "wedge"));
-        scn.SkipToDSTurn(Phase.CONTROL);
-        return scn.DSForceDrainAvailable(scn.GetLSCard("council"));
+        if (dark) {
+            scn.SkipToDSTurn(Phase.CONTROL);
+            assertTrue(scn.DSForceDrainAvailable(council));
+            scn.DSForceDrainAt(council);
+            scn.PassAllResponses();
+            return scn.AwaitingLSForceLossPayment();
+        }
+        scn.SkipToLSTurn(Phase.CONTROL);
+        assertTrue(scn.LSForceDrainAvailable(council));
+        scn.LSForceDrainAt(council);
+        scn.PassAllResponses();
+        return scn.AwaitingDSForceLossPayment();
     }
 
     @Test
-    public void CoruscantJediTempleStopsForceDrainsAtJediCouncilChamberOnlyWhileJediHere() {
-        assertFalse(MayForceDrainAtCouncilChamber(true));
-        assertTrue(MayForceDrainAtCouncilChamber(false));
+    public void CoruscantJediTempleCancelsOpponentsForceDrainAtJediCouncilChamberOnlyWhileJediHere() {
+        assertFalse(ForceDrainAtCouncilChamberSucceeds(true, true));
+        assertTrue(ForceDrainAtCouncilChamberSucceeds(true, false));
+    }
+
+    @Test
+    public void CoruscantJediTempleCancelsYourForceDrainAtJediCouncilChamberOnlyWhileJediHere() {
+        assertFalse(ForceDrainAtCouncilChamberSucceeds(false, true));
+        assertTrue(ForceDrainAtCouncilChamberSucceeds(false, false));
+    }
+
+    @Test
+    public void CoruscantJediTempleDoesNotCancelForceDrainElsewhere() {
+        var scn = GetPreparedScenario();
+        var walkway = scn.GetLSStartingLocation();
+        scn.MoveCardsToLocation(scn.GetLSCard("temple"), scn.GetLSCard("ben"));
+        scn.MoveCardsToLocation(walkway, scn.GetDSCard("vader"));
+        scn.SkipToDSTurn(Phase.CONTROL);
+        scn.DSForceDrainAt(walkway);
+        scn.PassAllResponses();
+        assertTrue(scn.AwaitingLSForceLossPayment());
     }
 
     /** Answers the choices for a move by location text; only an [Episode I] Jedi and battleground sites may be chosen. */

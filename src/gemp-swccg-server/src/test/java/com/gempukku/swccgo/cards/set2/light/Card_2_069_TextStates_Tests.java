@@ -1,5 +1,6 @@
 package com.gempukku.swccgo.cards.set2.light;
 
+import com.gempukku.swccgo.common.Phase;
 import com.gempukku.swccgo.cards.textstates.TextStateTestBase;
 import com.gempukku.swccgo.common.Uniqueness;
 import com.gempukku.swccgo.framework.VirtualTableScenario;
@@ -80,5 +81,56 @@ public class Card_2_069_TextStates_Tests extends TextStateTestBase {
         assertEquals(2, printed.GetPower(printed.GetLSCard("xwing")));
         var bare = forfeitGold2("2_69");
         assertEquals(3, bare.GetPower(bare.GetLSCard("xwing")));
+    }
+
+    @Test
+    public void Gold2PrintedTakesThePlaceOfStarfighterHitDuringAttackRun() {
+        var scn = space(Map.of("gold2", "2_69o", "xwing", "1_146", "luke", "1_19", "torpedoes", "1_158", "ywing", "1_147", "wingman", "1_27",
+                        "pilot", "1_27", "trench", "2_62", "attackRun", "2_42"),
+                Map.of("tie", "1_303", "cannon", "2_158", "deathstar", "2_143"));
+        var trench = scn.GetLSCard("trench");
+        var gold2 = scn.GetLSCard("gold2");
+        var xwing = scn.GetLSCard("xwing");
+        var ywing = scn.GetLSCard("ywing");
+        scn.StartGame();
+        scn.MoveLocationToTable(scn.GetDSCard("deathstar"));
+        scn.MoveLocationToTable(trench);
+        scn.AttachCardsTo(trench, scn.GetLSCard("attackRun"));
+        scn.MoveCardsToLocation(scn.GetDSCard("deathstar"), xwing, ywing, gold2);
+        scn.BoardAsPilot(xwing, scn.GetLSCard("luke"));
+        scn.BoardAsPilot(ywing, scn.GetLSCard("wingman"));
+        scn.BoardAsPilot(gold2, scn.GetLSCard("pilot"));
+        scn.AttachCardsTo(xwing, scn.GetLSCard("torpedoes"));
+        scn.MoveCardsToLocation(trench, scn.GetDSCard("tie"));
+        scn.AttachCardsTo(scn.GetDSCard("tie"), scn.GetDSCard("cannon"));
+        scn.SkipToLSTurn(Phase.MOVE);
+        scn.EnsureDSForcePile(3);
+        scn.LSUseCardAction(scn.GetLSCard("attackRun"), "Attempt to 'blow away' Death Star");
+        passUntilLSIsAsked(scn, "Choose starfighter to move into trench");
+        scn.LSChooseCard(ywing);
+        passUntilLSIsAsked(scn, "Choose starfighter to move into trench");
+        scn.LSChooseCard(gold2);
+        passUntilLSIsAsked(scn, "provide cover");
+        scn.LSPass();
+        scn.PrepareDSDestiny(7);
+        scn.DSUseCardAction(scn.GetDSCard("cannon"), "Fire");
+        scn.DSChooseCard(ywing);
+        for (int i = 0; i < 40 && !(scn.LSAnyDecisionsAvailable() && scn.LSCardActionAvailable(gold2)); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.LSUseCardAction(gold2, "Forfeit in place of");
+        scn.PassAllResponses();
+        scn.LSChooseCard(scn.GetLSCard("pilot"));
+        scn.PassAllResponses();
+        assertTrue(lost(gold2));
+        assertFalse(ywing.isHit());
+        assertAtLocation(trench, ywing);
+    }
+
+    private static void passUntilLSIsAsked(VirtualTableScenario scn, String text) {
+        for (int i = 0; i < 60 && !scn.LSDecisionAvailable(text); i++) {
+            scn.PlayerPass(scn.GetDecidingPlayer());
+        }
+        scn.LSExpectDecision(text);
     }
 }
