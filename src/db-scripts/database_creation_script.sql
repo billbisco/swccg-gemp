@@ -709,6 +709,62 @@ COLLATE=utf8_bin;
 
 
 
+-- -----------------------------------------------------
+-- The deck catalogue; what is in it: update_add_deck_catalog.sql
+-- -----------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT ,
+  `source` VARCHAR(10) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `source_key` VARCHAR(190) NOT NULL ,
+  `alias` VARCHAR(190) NULL ,
+  `revision` CHAR(40) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `name` VARCHAR(190) NOT NULL ,
+  `page` VARCHAR(255) NULL ,
+  `player` VARCHAR(190) NULL ,
+  `event_id` VARCHAR(190) NULL ,
+  `event` VARCHAR(190) NULL ,
+  `stage` VARCHAR(60) NULL ,
+  `format` VARCHAR(100) NULL ,
+  `format_name` VARCHAR(100) NULL ,
+  `played_at` BIGINT NOT NULL ,
+  `date` VARCHAR(10) NULL ,
+  `year` SMALLINT NULL ,
+  `side` CHAR(1) CHARACTER SET 'ascii' COLLATE 'ascii_bin' NULL ,
+  `finish` VARCHAR(60) NULL ,
+  `wins` SMALLINT NULL ,
+  `start` VARCHAR(190) NULL ,
+  `archetype` VARCHAR(120) NULL ,
+  `size` SMALLINT NOT NULL ,
+  `complete` TINYINT(1) NOT NULL ,
+  `cards` TEXT CHARACTER SET 'ascii' COLLATE 'ascii_bin' NOT NULL ,
+  `notes` MEDIUMTEXT NULL ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `deck_catalog_source` (`source`, `source_key`) ,
+  INDEX `idx_deck_catalog_alias` (`alias`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog_title` (
+  `id` MEDIUMINT UNSIGNED NOT NULL AUTO_INCREMENT ,
+  `title` VARCHAR(190) NOT NULL ,
+  PRIMARY KEY (`id`) ,
+  UNIQUE INDEX `deck_catalog_title_once` (`title`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `gemp-swccg`.`deck_catalog_card` (
+  `title_id` MEDIUMINT UNSIGNED NOT NULL ,
+  `deck_id` INT UNSIGNED NOT NULL ,
+  PRIMARY KEY (`title_id`, `deck_id`) ,
+  INDEX `idx_deck_catalog_card_deck` (`deck_id`)
+)
+ENGINE=InnoDB;
+
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
