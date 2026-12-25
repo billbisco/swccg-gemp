@@ -426,6 +426,8 @@ var SabaccCampaignPage = (function () {
     };
 
     SabaccCampaignPage.prototype.fatal = function (text, href, label) {
+        // Logged out or broken: nothing to reread or restart, and no purse to show
+        $(".cp-story-again, .cp-restart, .cp-dot, .cp-purse").hide();
         $(".cp-route").empty();
         $(".cp-chapter").empty().append($("<div class='cp-start'></div>").append($("<p></p>").text(text))
             .append($("<a class='cp-btn cp-btn-primary'></a>").attr("href", href).text(label)));
