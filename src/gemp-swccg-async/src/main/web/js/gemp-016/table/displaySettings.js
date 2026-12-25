@@ -12,6 +12,8 @@ class DisplaySettings {
         {key: "icons", label: "Force icons", on: true},
         {key: "power", label: "Total power", on: true},
         {key: "asking", label: "Always/never ask signs", on: true},
+        // On by itself when the browser asks for less movement (simpleGraphics.js)
+        {key: "simple", label: "Simple graphics", on: () => typeof SimpleGraphics !== "undefined" && SimpleGraphics.wanted()},
         {key: "log", label: "Chat and actions", on: true, phone: false}
     ];
     static STORE = "gempTableDisplay";
@@ -37,7 +39,8 @@ class DisplaySettings {
         if (typeof value === "boolean")
             return value;
         const choice = DisplaySettings.CHOICES.find((c) => c.key === key);
-        return this.phone && choice.phone !== undefined ? choice.phone : choice.on;
+        const usual = this.phone && choice.phone !== undefined ? choice.phone : choice.on;
+        return typeof usual === "function" ? usual() : usual;
     }
 
     toggle(key) {

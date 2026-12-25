@@ -47,6 +47,9 @@ class TableView {
         this.root = $("<div id='newTable'></div>");
         this.reader = $("<div id='newTableReader'></div>").appendTo(this.root);
         this.board = $("<div class='nt-board'></div>").appendTo(this.root);
+        this.scans = {}; // the cards shown with the whole scan: {address: true}
+        // A card without a small picture shows its scan. Errors of pictures do not rise, so this listens on their way down
+        this.board[0].addEventListener("error", (e) => { if (e.target.getAttribute("data-full")) this.useScan(e.target.getAttribute("data-full")); }, true);
         this.bind();
     }
 
@@ -89,15 +92,43 @@ class TableView {
         return (card.horizontal ? 490 / 350 : 350 / 490) * (f[2] - f[0]) / (f[3] - f[1]);
     }
 
+    /**
+     * The attributes of a card's picture. It is the small one (200 pixels) and loads when it is on the screen; where that is
+     * too small, sharpen() brings the scan, which is then used everywhere.
+     */
+    source(url) {
+        const small = typeof Card === "undefined" || this.scans[url] ? url : Card.thumbnailUrl(url);
+        return small === url ? "loading='lazy' src='" + TableView.esc(url) + "'" : "loading='lazy' data-full='" + TableView.esc(url) + "' src='" + TableView.esc(small) + "'";
+    }
+
+    /** Once the table stands still: the scan for every picture on the screen that is shown larger than the small one allows. */
+    sharpen() {
+        this.board[0].querySelectorAll("img[data-full]").forEach((img) => {
+            const url = img.getAttribute("data-full"), side = this.scans[url] ? 0 : Math.min(img.offsetWidth, img.offsetHeight);
+            if (!side || !Card.isTooSmall(side))
+                return;
+            const box = img.getBoundingClientRect();
+            if (box.bottom > 0 && box.right > 0 && box.top < window.innerHeight && box.left < window.innerWidth)
+                Card.loadScan(url, () => this.useScan(url));
+        });
+    }
+
+    useScan(url) {
+        if (this.scans[url])
+            return;
+        this.scans[url] = true;
+        this.actions.redraw();
+    }
+
     picture(card, facts) {
-        const url = TableView.esc(card.image);
+        const source = this.source(card.image);
         if (!card.image)
             return "<div class='nt-pic nt-words'>" + TableView.esc(card.text || (facts && facts.title) || "Card") + "</div>";
         if (card.faceDown)
-            return "<div class='nt-pic nt-back'><img src='" + url + "' alt='Face-down card'></div>";
+            return "<div class='nt-pic nt-back'><img " + source + " alt='Face-down card'></div>";
         const f = TableView.frame(card, facts), w = f[2] - f[0], h = f[3] - f[1];
         const unsure = !facts && !card.horizontal && !TableView.isSystem(card) && this.facts.pending(card.blueprintId);
-        return "<div class='nt-pic' style='aspect-ratio:" + TableView.ratio(card).toFixed(3) + "'>" + (unsure ? "" : "<img alt='' src='" + url + "' style='width:" + (100 / w).toFixed(2) + "%;height:"
+        return "<div class='nt-pic' style='aspect-ratio:" + TableView.ratio(card).toFixed(3) + "'>" + (unsure ? "" : "<img alt='' " + source + " style='width:" + (100 / w).toFixed(2) + "%;height:"
             + (100 / h).toFixed(2) + "%;left:" + (-100 * f[0] / w).toFixed(2) + "%;top:" + (-100 * f[1] / h).toFixed(2) + "%'>") + "</div>";
     }
 
@@ -114,8 +145,7 @@ class TableView {
     /** An attached card: the top of the real card. */
     top(card) {
         const facts = this.facts.get(card.blueprintId);
-        const url = TableView.esc(card.image);
-        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' src='" + url + "'>" + this.notes(card) + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-top" + (card.faceDown ? " nt-topback" : "") + (card.horizontal ? " nt-tophoriz" : "")) + "><img alt='' " + this.source(card.image) + ">" + this.notes(card) + this.mark(facts) + "</div>";
     }
 
     /** My card that I marked: always ask me about it, or never. */
@@ -157,7 +187,7 @@ class TableView {
     /** A whole card, as in the hand. */
     full(card, extra) {
         const facts = this.facts.get(card.blueprintId);
-        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' src='" + TableView.esc(card.image) + "'>" + this.asking(card) + this.mark(facts) + "</div>";
+        return "<div" + this.attrs(card, facts, "nt-handcard" + (extra || "") + (card.large && !card.faceDown ? " nt-oversized" : "")) + "><img alt='' " + this.source(card.image) + ">" + this.asking(card) + this.mark(facts) + "</div>";
     }
 
     // Two players: mine is the first color. More: a seat has the same color and number for everybody.
@@ -213,14 +243,14 @@ class TableView {
     /** The back of this player's cards, once one is seen, for the hand. */
     back(player) {
         const card = Object.keys(player.piles).map((key) => player.piles[key]).find((c) => c.faceDown);
-        return card && Number(player.handSize) > 0 ? "<img alt='' src='" + TableView.esc(card.image) + "'>" : "";
+        return card && Number(player.handSize) > 0 ? "<img alt='' " + this.source(card.image) + ">" : "";
     }
 
     pile(player, key, label, count) {
         const card = player.piles[key];
         const number = card ? card.count || count || "" : count || "0";
         const face = card
-            ? "<div" + this.attrs(card, card.faceDown ? null : this.facts.get(card.blueprintId), "nt-pilecard") + "><img alt='' src='" + TableView.esc(card.image) + "'></div>"
+            ? "<div" + this.attrs(card, card.faceDown ? null : this.facts.get(card.blueprintId), "nt-pilecard") + "><img alt='' " + this.source(card.image) + "></div>"
             : "<div class='nt-pilecard nt-empty'></div>";
         // Where the pile's top card is not drawn (a phone), its number shows it
         return "<div class='nt-pile nt-p-" + key + "'" + (card && !card.faceDown ? " data-look='" + TableView.esc(card.id) + "'" : "") + ">" + face + "<b>" + TableView.esc(number) + "</b><span>" + label + "</span></div>";
@@ -777,6 +807,8 @@ class TableView {
             this.showChoices();
             this.keepFocus(focus);
             this.keepReader();
+            clearTimeout(this.sharpening);
+            this.sharpening = setTimeout(() => this.sharpen(), 500);
         };
         // A fight and a new plan of the table are laid out one after the other, so that the page is free in between
         const fight = this.fightShape;
@@ -1089,10 +1121,12 @@ class TableView {
         const hidden = found.card.zone === "STACKED_FACE_DOWN" && !found.card.canExamineFaceDown();
         const wide = found.card.previewAsHorizontal();
         const other = hidden ? null : TableView.otherSide(found.card), turned = this.turned && other !== null;
-        const image = TableView.esc(hidden ? found.card.getTableImageUrl() : turned ? other : found.card.imageUrl);
+        const url = hidden ? found.card.getTableImageUrl() : turned ? other : found.card.imageUrl, image = TableView.esc(url);
+        // The small picture, mostly loaded already, stands there until the scan has come
+        const under = TableView.esc("background:url(\"" + Card.thumbnailUrl(url) + "\") 0 0/100% 100%");
         const stack = this.stackOf(id);
         if (this.reading === null || this.reading.image !== image || this.reading.id !== id)
-            this.reader.html("<div class='nt-readcard" + (found.card.foil === true && !hidden ? " nt-foil" : "") + "'><img alt='' src='" + image + "'></div>" + (other === null ? "" : this.touching ? "<button type='button' data-turn='1'>Other side</button>" : "<p>Tap <b>Shift</b> for the other side</p>")
+            this.reader.html("<div class='nt-readcard" + (found.card.foil === true && !hidden ? " nt-foil" : "") + "'><img alt='' style='" + under + "' src='" + image + "'></div>" + (other === null ? "" : this.touching ? "<button type='button' data-turn='1'>Other side</button>" : "<p>Tap <b>Shift</b> for the other side</p>")
                 + (this.touching && stack.length > 1 ? "<button type='button' data-next='1'>Next in this stack (" + (stack.indexOf(String(id)) + 1) + " of " + stack.length + ")</button>" : ""));
         this.reading = {id: id, x: x, image: image};
         this.reader.toggleClass("nt-wide", wide).toggleClass("nt-oversized", found.card.large === true && !hidden).toggleClass("nt-left", x > window.innerWidth / 2).addClass("nt-open");
@@ -1378,7 +1412,7 @@ class TableView {
                 break;
             }
             case "data-seat": this.seatOpen = this.seatOpen === player ? null : player; this.seatPointed = null; break;
-            case "data-choice": this.settings.toggle(value); break;
+            case "data-choice": this.settings.toggle(value); if (value === "simple") this.actions.look(); break;
             case "data-preset": this.ui.passing.preset(value); break;
             case "data-mark": this.ui.passing.wants(value); break;
             case "data-view": this.menuOpen = false; return this.actions.use(value);

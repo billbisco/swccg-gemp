@@ -171,6 +171,7 @@ var GameAnimations = Class.extend({
                     var cardHeight = (gameHeight / 2);
                     var cardWidth = card.getWidthForHeight(cardHeight);
                     that.handleCardAnimatedStart(cardDiv);
+                    Card.fitPicture(cardDiv.children("img")[0], Math.min(cardWidth, cardHeight));
                     $(cardDiv).css(
                         {
                             position:"absolute",
@@ -229,6 +230,7 @@ var GameAnimations = Class.extend({
                     var cardHeight = (gameHeight / 2);
                     var cardWidth = card.getWidthForHeight(cardHeight);
                     that.handleCardAnimatedStart(cardDiv);
+                    Card.fitPicture(cardDiv.children("img")[0], Math.min(cardWidth, cardHeight));
                     $(cardDiv).css(
                         {
                             position:"absolute",

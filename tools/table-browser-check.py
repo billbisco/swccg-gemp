@@ -17,7 +17,9 @@ and plain stand-in pictures, asks nothing from any network, and checks in the ne
      whom?: strips glow, the list of the players asked about, with their numbers; the marks explained; the keyboard;
      a battle with several players on a side, whom to battle and whether to help (made-up events, docs/multiplayer.md);
      the words on cards (Hit, Missing, ...), the end of a big game, being out of it early, a watcher who changes places;
-  6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar.
+  6. the enlarged card of a question, in both tables: inside the window, and the page gets no scroll bar;
+  7. pictures: the small ones, the whole scan where a card is shown large or has no small one; simple graphics: by itself
+     only when the browser asks for less movement, and the same cards in the same places, seen as long.
 """
 import gzip, mimetypes, os, re, sys, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
@@ -74,10 +76,10 @@ def read(path):
 
 
 class Page:
-    def __init__(self, playwright, xml, size, view, server=None, touch=False):
+    def __init__(self, playwright, xml, size, view, server=None, touch=False, **more):
         """server: a game instead of a replay; it answers (what, parameters) with xml."""
         self.browser = playwright.chromium.launch()
-        self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch)
+        self.page = self.browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=touch, **more)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
 
@@ -787,6 +789,53 @@ def battles_of_several(p, report):
             report("no errors", not t.errors, "" if not t.errors else str(t.errors[:3]))
 
 
+PUT = '<ge type="PCIP" blueprintId="%s" cardId="%d" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="0" horizontal="false" phase="Deploy"/>'
+SOURCES = {"new": "[...document.querySelectorAll('#newTable .nt-board img')].map((e) => e.getAttribute('src'))", "original": "[...document.querySelectorAll('#main .card > img')].map((e) => e.getAttribute('src'))"}
+# Every place and look of the cards, without what the pictures' addresses are
+PLACES = "[...document.querySelectorAll('#main .card')].map((e) => [$(e).data('card').cardId, e.className, e.style.cssText].join('|')).concat([...document.querySelectorAll('#newTable [data-card]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.card, e.className, r.left, r.top, r.width].join('|'); })).sort().join('\\n')"
+
+
+def pictures_and_simple(p, report):
+    start = '<gameReplay><ge type="P" allParticipantIds="you,me" participantId="me"/></gameReplay>'
+    few = re.search(r"<ge .*/>", start)[0] + PUT % ("1_290", 1, "me", "me", "LOCATIONS") + PUT % ("1_19", 2, "me", "me", "AT_LOCATION") + PUT % ("1_5", 3, "me", "me", "HAND")
+    many = few + "".join(PUT % ("1_%d" % (20 + i), 20 + i, "me" if i % 2 else "you", "me" if i % 2 else "you", "AT_LOCATION") for i in range(30))
+    for view in ("new", "original"):
+        def shown(xml, size, missing=False, **more):
+            with Page(p, start, size, view, **more) as t:
+                if missing:
+                    t.page.route("**/thumb/**", lambda route: route.fulfill(status=404, body=""))
+                t.feed(xml)
+                t.page.wait_for_timeout(1500)
+                return t.page.evaluate(SOURCES[view]), t.errors
+        small, errors = shown(many, (1280, 800))
+        report(f"pictures: a full {view} table takes the small ones", len(small) > 30 and all("/thumb/" in src for src in small) and not errors, str(small[:2] + errors))
+        large, errors = shown(few + PUT % ("1_6~", 4, "me", "me", "HAND"), (1900, 1400), device_scale_factor=2)
+        report(f"pictures: the scan for a card shown large on the {view} table", any("/thumb/" not in src for src in large) and not errors, str(large))
+        without, errors = shown(few, (1280, 800), True)
+        report(f"pictures: a card of the {view} table without a small one shows its scan", len(without) >= 3 and not any("/thumb/" in src for src in without) and not errors, str(without))
+
+        found = {}
+        for motion in ("no-preference", "reduce"):
+            with Page(p, start, (1280, 800), view, reduced_motion=motion) as t:
+                page = t.page
+                t.feed(many)
+                began = page.evaluate("performance.now()")
+                page.evaluate("(xml) => ui.processGameEvent(new DOMParser().parseFromString(xml, 'text/xml').documentElement, true)", PUT % ("1_70", 70, "you", "you", "AT_LOCATION"))
+                page.wait_for_timeout(150)
+                page.wait_for_function("$('#main').queue().length === 0", timeout=20000)
+                took = page.evaluate("performance.now()") - began
+                page.wait_for_timeout(1500)
+                found[motion] = {"on": page.evaluate("[$('body').hasClass('simple-graphics'), $('#simpleGraphics').prop('checked')]"), "places": page.evaluate(PLACES), "took": took, "errors": t.errors}
+                if motion == "reduce":
+                    page.evaluate("$('#simpleGraphics').prop('checked', false).change(); 0")
+                    page.reload()
+                    page.wait_for_timeout(700)
+                    found["kept"] = page.evaluate("[$('body').hasClass('simple-graphics'), $('#simpleGraphics').prop('checked')]")
+        usual, simple = found["no-preference"], found["reduce"]
+        report(f"simple graphics on the {view} table: only when the browser asks, and the player's choice stays", usual["on"] == [False, False] and simple["on"] == [True, True] and found["kept"] == [False, False], str([usual["on"], simple["on"], found["kept"]]))
+        report(f"simple graphics on the {view} table: the same cards in the same places, a played card is seen as long", usual["places"] == simple["places"] and abs(usual["took"] - simple["took"]) < 400 and not usual["errors"] + simple["errors"], str([usual["took"], simple["took"]] + simple["errors"]))
+
+
 def main(files):
     failed = 0
 
@@ -843,6 +892,7 @@ def main(files):
         words_and_ends(p, report)
         whom_help_keys(p, report)
         battles_of_several(p, report)
+        pictures_and_simple(p, report)
 
         parameters = lambda name, values: "".join(f'<parameter name="{name}" value="{v}"/>' for v in values)
         for view in ("original", "new"):

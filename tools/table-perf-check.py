@@ -18,10 +18,20 @@ not, so --no-times leaves them out of the verdict. The end is an error (1) when 
 import argparse, base64, gzip, hashlib, http.server, json, mimetypes, os, queue, re, statistics, sys, threading, time, urllib.parse
 from playwright.sync_api import sync_playwright
 
-WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
+WEB = os.environ.get("TABLE_WEB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/gemp-swccg-async/src/main/web")
 BUDGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "table-perf-budget.json")
 PICTURE = b"<svg xmlns='http://www.w3.org/2000/svg' width='350' height='490'><rect width='350' height='490' fill='#357'/></svg>"
 SCREENS = {"desktop": {"size": (1440, 900), "slower": 1, "net": (0, 5_000_000)}, "phone": {"size": (390, 844), "slower": 4, "net": (85, 1_125_000)}}
+SLOW = (150, 200_000)   # a slow phone connection, 1.6 Mbit/s
+# The pictures come from here too, as stand-ins with the usual weight in KB (the average of this board's cards, December 2026)
+WEIGHT = [("/thumb/", 15), ("cardback", 460), ("carbonite", 85), ("collapsed", 90), ("holo", 14), ("gray", 6), ("pixel", 0), ("", 158)]
+
+
+def picture(path):
+    """A picture of the right shape and weight for this address: a scan, or the 200 pixel one beside it."""
+    width, height = (200, 280) if "/thumb/" in path else (350, 490)
+    text = "<svg xmlns='http://www.w3.org/2000/svg' width='%d' height='%d'><rect width='100%%' height='100%%' fill='#357'/></svg>" % (width, height)
+    return (text + "<!--" + "x" * (1024 * next(kb for part, kb in WEIGHT if part in path)) + "-->").encode()
 
 put = '<ge type="PCIP" blueprintId="%s" cardId="%d" participantId="%s" zoneOwnerId="%s" zone="%s" locationIndex="%d" horizontal="%s" phase="Deploy"%s/>'
 
@@ -84,6 +94,8 @@ class Site:
                 path = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
                 if path == "/gemp-swccg-server/game/1":
                     return self.answer(200, gzip.compress(('<gameState cn="1">' + board() + "</gameState>").encode()), Content_Encoding="gzip")
+                if path.startswith(("/cards/", "/gemp/", "/packs/")):
+                    return self.answer(200, picture(path), "image/svg+xml", Cache_Control="public, max-age=31536000, immutable")
                 if "/chat/" in path:
                     return self.answer(200, b'<chat roomName="Game1"/>')
                 if path.endswith(("/cardFacts", "/passing")):
@@ -127,7 +139,7 @@ class Site:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
 
-CARDS = {"new": "document.querySelectorAll('#newTable [data-card]').length", "original": "[...document.querySelectorAll('#main .card')].filter((e) => e.offsetWidth > 0).length"}
+CARDS = {"new": "document.querySelectorAll('#newTable [data-card]').length", "original": "[...document.querySelectorAll('#main .card')].filter((e) => e.style.position === 'absolute').length"}
 FRAMES = """() => { const f = window.FRAMES = {gaps: [], long: [], on: true}; let last = performance.now();
   const step = (now) => { f.gaps.push(now - last); last = now; if (f.on) requestAnimationFrame(step); }; requestAnimationFrame(step);
   f.watch = new PerformanceObserver((list) => list.getEntries().forEach((e) => f.long.push(e.duration))); f.watch.observe({entryTypes: ['longtask']}); }"""
@@ -135,10 +147,20 @@ FEED = """(xml) => new Promise((done) => { Array.from(new DOMParser().parseFromS
   $('#main').queue((next) => { ui.layoutUI(false); next(); setTimeout(done, 90); }); })"""
 
 
+# Set before the page's own scripts run: where the pictures come from, and what moves on the page without a player's doing
+START = """window.SWCCG_RES_ORIGIN = location.origin; window.SHIFTS = 0;
+  new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.SHIFTS += e.value; })).observe({type: 'layout-shift', buffered: true});"""
+# Every card's picture that is on the screen is there
+SEEN = """() => [...document.querySelectorAll(document.body.classList.contains('new-table') ? '#newTable img' : '#main .card > img')].every((e) => {
+  const r = e.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || (e.complete && e.naturalWidth > 0); })"""
+
+
 class Table:
-    def __init__(self, browser, site, screen, view):
+    def __init__(self, browser, site, screen, view, slow=False, simple=False):
         self.site, self.view, setting = site, view, SCREENS[screen]
-        self.context = browser.new_context(viewport=dict(zip(("width", "height"), setting["size"])), has_touch=screen == "phone")
+        self.context = browser.new_context(viewport=dict(zip(("width", "height"), setting["size"])), has_touch=screen == "phone", reduced_motion="reduce" if simple else "no-preference")
+        self.context.add_init_script(START)
+        self.net = SLOW if slow else setting["net"]
         self.setting, self.errors = setting, []
 
     def open(self):
@@ -154,17 +176,21 @@ class Table:
         cdp.on("Network.loadingFinished", lambda e: sizes.__setitem__(e["requestId"], e["encodedDataLength"]))
         cdp.send("Network.enable")
         cdp.send("Performance.enable", {"timeDomain": "threadTicks"})   # work, not waiting for a busy computer
-        latency, speed = self.setting["net"]
+        latency, speed = self.net
         cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": latency, "downloadThroughput": speed, "uploadThroughput": speed})
         cdp.send("Emulation.setCPUThrottlingRate", {"rate": self.setting["slower"]})
         start = time.time()
         page.goto(self.site.address + "game.html?gameId=1&participantId=me&view=" + self.view, wait_until="commit")
         page.wait_for_function("() => typeof ui !== 'undefined' && window.$ && " + CARDS[self.view] + " >= 90", timeout=90000, polling=50)
         ready = time.time() - start
+        page.wait_for_function(SEEN, timeout=240000, polling=100)
+        seen = time.time() - start
         page.wait_for_timeout(1500)
+        page.wait_for_function(SEEN, timeout=240000, polling=100)
+        pictures = [sizes.get(i, 0) for i, (k, url) in kinds.items() if re.match(r"http://[^/]+/(cards|gemp|packs)/", url)]
         own = [(k, url, sizes.get(i, 0)) for i, (k, url) in kinds.items() if url.startswith(self.site.address)]
         code = [x for x in own if x[0] in ("Script", "Stylesheet", "Document")]
-        return {"readySeconds": round(ready, 2), "codeKB": sum(s for *_, s in code) // 1024, "files": len(code), "otherKB": sum(s for k, _, s in own if k not in ("Script", "Stylesheet", "Document")) // 1024,
+        return {"readySeconds": round(ready, 2), "picturesSeconds": round(seen, 2), "pictures": len(pictures), "picturesKB": sum(pictures) // 1024, "shift": round(page.evaluate("SHIFTS"), 3), "codeKB": sum(s for *_, s in code) // 1024, "files": len(code), "otherKB": sum(s for k, _, s in own if k not in ("Script", "Stylesheet", "Document")) // 1024,
                 "scriptSeconds": round(self.metrics()["ScriptDuration"], 2)}
 
     def metrics(self):
@@ -229,12 +255,15 @@ class Table:
         self.page.evaluate("ui.replayMode = false; ui.animations.replaySpeed = 1; 0")
 
 
-def measure(browser, screen, view, profile=False):
+def measure(browser, screen, view, profile=False, slow=False, simple=False):
     site = Site()
-    t = Table(browser, site, screen, view)
+    t = Table(browser, site, screen, view, slow, simple)
     result = {"first": t.open()}
     t.page.close()
     result["second"] = t.open()
+    if slow:
+        t.context.close()
+        return result
     result["clockMs"] = round(t.clock(), 1)
     result["clockCounts"] = t.counts(lambda i: t.tick(), 5)
     result["moveMs"], result["moveCounts"] = t.move(0)
@@ -274,19 +303,21 @@ def verdict(name, found, budget, times):
     """[(what, measured, most)] of everything in the budget; budget: {"what": most} for all tables and for this one."""
     memory = found["memory"]
     rows = {"first visit: KB of pages, scripts and styles": found["first"]["codeKB"], "first visit: number of these files": found["first"]["files"],
-            "second visit: KB of these": found["second"]["codeKB"], "elements on a full board": memory["start"]["onPage"],
+            "second visit: KB of these": found["second"]["codeKB"], "first visit: KB of card pictures": found["first"]["picturesKB"],
+            "first visit: thousandths of the page that jump": round(1000 * found["first"]["shift"]), "elements on a full board": memory["start"]["onPage"],
             "clock: script functions": found["clockCounts"]["functions"], "clock: layouts": found["clockCounts"]["layouts"],
             "move: script functions": found["moveCounts"]["functions"], "move: layouts": found["moveCounts"]["layouts"], "script errors": len(found["errors"])}
     for more, key in (("MB of memory", "heapMB"), ("elements in memory", "elements"), ("listeners", "listeners")):
         rows["500 more events: " + more] = round(memory["after1000"][key] - memory["after500"][key], 2)
     if times:
-        rows.update({"seconds: first visit until the cards are there": found["first"]["readySeconds"], "seconds: second visit": found["second"]["readySeconds"],
+        rows.update({"seconds: first visit until the cards are there": found["first"]["readySeconds"], "seconds: first visit until the pictures are there": found["first"]["picturesSeconds"],
+                     "seconds: second visit": found["second"]["readySeconds"],
                      "ms: clock": found["clockMs"], "ms: move": found["moveMs"]["TaskDuration"], "ms: p95 of a frame during beats": found["beats"]["slowFrame95"],
                      "ms: page blocked in twelve beats": found["beats"]["blockedMs"]})
     most = dict(budget["every table"], **budget[name])
     missing = [what for what in rows if what not in most]
     if missing:
-        raise SystemExit("not in the budget: " + ", ".join(missing))
+        raise SystemExit(name + " " + json.dumps(found["first"]) + " not in the budget: " + ", ".join(missing))
     return [(what, value, most[what]) for what, value in rows.items()]
 
 
@@ -296,6 +327,8 @@ def main():
     parser.add_argument("--only", metavar="NAMES", help="some of desktop-new, desktop-original, phone-new, phone-original")
     parser.add_argument("--no-times", action="store_true", help="for a computer of unknown speed: seconds and milliseconds do not count")
     parser.add_argument("--profile", action="store_true", help="also show which functions take the time")
+    parser.add_argument("--slow", action="store_true", help="only the two visits, over a slow connection (1.6 Mbit/s); shown, not judged")
+    parser.add_argument("--simple", action="store_true", help="with simple graphics, as when the browser asks for reduced motion")
     asked = parser.parse_args()
     names = [screen + "-" + view for screen in SCREENS for view in CARDS]
     chosen = asked.only.split(",") if asked.only else names
@@ -305,10 +338,14 @@ def main():
     with sync_playwright() as p:
         for name in chosen:
             browser = p.chromium.launch(args=["--enable-precise-memory-info"])
-            found = results[name] = measure(browser, *name.split("-"), asked.profile)
+            found = results[name] = measure(browser, *name.split("-"), asked.profile, asked.slow, asked.simple)
             browser.close()
             hottest = found.pop("profile", {})
             print("\n" + name)
+            if asked.slow:
+                for visit in ("first", "second"):
+                    print("  %-6s visit: cards after %s s, all their pictures after %s s; %s pictures, %s KB; %s of the page jumped" % ((visit,) + tuple(found[visit][k] for k in ("readySeconds", "picturesSeconds", "pictures", "picturesKB", "shift"))))
+                continue
             found["over"] = []
             for what, value, most in verdict(name, found, budget, not asked.no_times):
                 bad = value > most
