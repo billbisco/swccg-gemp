@@ -18,6 +18,8 @@ Two more hints mark cards where the simple rule is right but worth knowing:
 - **GRABBER** (39 cards, 11 in test decks), such as [Allegations Of Corruption](https://wiki.swccg.com/Allegations_Of_Corruption) and [A Tragedy Has Occurred](https://wiki.swccg.com/A_Tragedy_Has_Occurred): offered at every Interrupt anybody plays until it is used. Asked only when that Interrupt is about you.
 - **ABOUT_ME** (10 cards): it is about your hand. The chosen opponent shows that; a target does not.
 
+**Set in the code:** GAIN stands on the cards. ONCE_A_ROUND comes from the effect these cards share. MOMENT comes from the conditions that name the opponent's turn or phase, and stands on the cards that ask for it in another way (Thrown Back, Drop!, the race destiny of a Podrace). NEAR_ME, EVERYBODY and NEW are rules of the engine.
+
 ## Where passing is safe although it looks otherwise
 - **"Make opponent lose Force" once in a phase** ([Legendary Starfighter](https://wiki.swccg.com/Legendary_Starfighter), [Search And Destroy](https://wiki.swccg.com/Search_And_Destroy)): happens by itself when the phase ends.
 - **"During either player's phase"** ([Point Man](https://wiki.swccg.com/Point_Man), [Lateral Damage](https://wiki.swccg.com/Lateral_Damage)): can be done in your own turn as well.

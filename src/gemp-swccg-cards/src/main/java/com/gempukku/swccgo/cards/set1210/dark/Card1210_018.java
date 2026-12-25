@@ -16,6 +16,7 @@ import com.gempukku.swccgo.filters.Filter;
 import com.gempukku.swccgo.filters.Filters;
 import com.gempukku.swccgo.game.PhysicalCard;
 import com.gempukku.swccgo.game.SwccgGame;
+import com.gempukku.swccgo.game.asking.AskHint;
 import com.gempukku.swccgo.logic.actions.TopLevelGameTextAction;
 import com.gempukku.swccgo.logic.effects.RespondableEffect;
 import com.gempukku.swccgo.logic.effects.choose.StealCardIntoHandFromLostPileEffect;
@@ -54,6 +55,7 @@ public class Card1210_018 extends AbstractAlien {
             final TopLevelGameTextAction action = new TopLevelGameTextAction(self, gameTextSourceCardId, gameTextActionId);
             action.setOpponentMeant(game.getOpponent(playerId));
             action.setText("Steal card from Lost Pile");
+            action.setAskHint(AskHint.MOMENT);
             action.setActionMsg("Steal a device, droid, starfighter, vehicle, or weapon from opponent's Lost Pile into hand");
             action.appendUsage(
                     new OncePerTurnEffect(action));
